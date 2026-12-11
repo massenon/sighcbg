@@ -18,6 +18,21 @@ List<F> jeu(String nom) => liste(jsonDecode(File('../../apps/poste/test/fixtures
 String _v(Object? x) => x is num && x == x.truncate() ? '${x.toInt()}' : '${x ?? ''}';
 String cle(F e) => [for (final k in ['numero', 'date', 'journal', 'compte', 'compteLibelle', 'debit', 'credit', 'libelle', 'statut', 'origine', 'origineCloture', 'pieceOrigine']) _v(e[k])].join('|');
 
+/// Comptes validés par le comptable (07/12/2026) : les vecteurs de la maquette portent la caisse 571000 « Caisse » et la banque 521000 « Banque » ; le jeu
+/// de référence porte 571100 « Caisse siège social » et 521100 « Banques locales ». Numéro, intitulé et identifiant dérivé du numéro sont relus ; les
+/// montants restent ceux de la maquette.
+const _valides = {'571000': ('571100', 'Caisse siège social'), '521000': ('521100', 'Banques locales')};
+F maq(F att) {
+  final v = _valides['${att['compte']}'];
+  if (v == null) return att;
+  return {
+    ...att,
+    'compte': v.$1,
+    if (att.containsKey('compteLibelle')) 'compteLibelle': v.$2 else if (att.containsKey('libelle')) 'libelle': v.$2,
+    if (att['id'] is String) 'id': (att['id'] as String).replaceAll('${att['compte']}', v.$1),
+  };
+}
+
 void main() {
   brancherDocumentsFiscauxDeTest();
   final f = File('test/vecteurs/exercice.json');
@@ -169,7 +184,7 @@ void main() {
       expect(cpcResultatDe(cpcEcrituresDe(valides(actives(ecr)), 2026)), closeTo(v['resultat2026'] as num, 0.001));
     });
     test('les soldes par compte, triés comme Object.keys().sort()', () {
-      final att = liste(v['soldes2026']);
+      final att = liste(v['soldes2026']).map(maq).toList();
       final s = cpcSoldesParCompte(cpcEcrituresDe(valides(actives(ecr)), 2026));
       expect(s.length, att.length);
       for (var i = 0; i < s.length; i++) {
@@ -179,7 +194,7 @@ void main() {
     });
     test('les à-nouveaux provisoires de 2027 sont calculés, jamais stockés ; 2026 n\'en a pas (2025 vient de la liasse)', () {
       final p = cpcANouveauxProvisoires(exo, valides(actives(ecr)), 2027);
-      final att = liste(v['provisoires2027']);
+      final att = liste(v['provisoires2027']).map(maq).toList();
       expect(p.length, att.length);
       for (var i = 0; i < p.length; i++) {
         expect([p[i]['compte'], p[i]['compteLibelle'], p[i]['debit'], p[i]['credit'], p[i]['lettrable'], p[i]['id'], p[i]['libelle']],
@@ -536,7 +551,9 @@ void main() {
       final res = cpcLignesOuverture(s, 2026);
       expect(res.length, lignes.length);
       for (var i = 0; i < res.length; i++) {
-        final cel = (lignes[i]['cellules'] as List).cast<String>();
+        final cel0 = (lignes[i]['cellules'] as List).cast<String>();
+        final m = _valides[nt(cel0[0])];
+        final cel = m == null ? cel0 : [m.$1, m.$2, ...cel0.skip(2)];
         final solde = res[i]['solde'] as double;
         expect([res[i]['compte'], res[i]['libelle'], solde > 0 ? nt(money(solde, avecDevise: false)) : '', solde < 0 ? nt(money(-solde, avecDevise: false)) : ''], cel.map(nt).toList());
       }
@@ -551,7 +568,7 @@ void main() {
       final r = cpcReporterANouveaux(s, 2026, dejaEcrits: 0);
       expect(r.ok, true);
       expect(r.numero, 'AN-2027-00001');
-      final ins = liste(carte(carte(o['ecart'])['inserts'])['ecritures']);
+      final ins = liste(carte(carte(o['ecart'])['inserts'])['ecritures']).map(maq).toList();
       expect(r.lignes.map(cle).toList()..sort(), ins.map(cle).toList()..sort());
       expect(r.lignes.every((l) => l['statut'] == 'brouillon' && l['journal'] == 'AN'), true);
       expect(r.lignes.last['compte'], s.resultat >= 0 ? '131000' : '139000');

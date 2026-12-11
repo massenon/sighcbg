@@ -1,12 +1,12 @@
 {
- "_doc": "ENGENDRÉ par prototype_html/build/vecteurs.js — sorties de la MAQUETTE, telles quelles. Ne pas éditer.",
+ "_doc": "ENGENDRÉ par prototype_html/build/vecteurs.js — sorties de la MAQUETTE, telles quelles. Ne pas éditer. Exception : sorties reprises à la main le 09/12/2026 pour le format décidé par la Direction (rang sur 3 chiffres au moins, année sur 2 chiffres ; la maquette n'est pas dans ce dépôt).",
  "cas": [
   {
    "entree": {
     "ordre": 1,
     "annee": 2026
    },
-   "sortie": "CBG/1/26"
+   "sortie": "CBG/001/26"
   },
   {
    "entree": {
@@ -27,14 +27,14 @@
     "ordre": 7,
     "annee": 1999
    },
-   "sortie": "CBG/7/99"
+   "sortie": "CBG/007/99"
   },
   {
    "entree": {
     "ordre": 10,
     "annee": 2000
    },
-   "sortie": "CBG/10/00"
+   "sortie": "CBG/010/00"
   },
   {
    "entree": {
@@ -48,21 +48,21 @@
     "ordre": 5,
     "annee": "2026"
    },
-   "sortie": "CBG/5/26"
+   "sortie": "CBG/005/26"
   },
   {
    "entree": {
     "ordre": 12,
     "annee": 26
    },
-   "sortie": "CBG/12/26"
+   "sortie": "CBG/012/26"
   },
   {
    "entree": {
     "ordre": 3,
     "annee": 5
    },
-   "sortie": "CBG/3/5"
+   "sortie": "CBG/003/05"
   }
  ]
 }

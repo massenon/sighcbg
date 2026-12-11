@@ -449,7 +449,7 @@ void main() {
       final c = celluleDepuisValeur('97 •• •• 12', '97456712');
       expect(c, isA<CelluleTexte>());
       expect((c as CelluleTexte).texte, '97 •• •• 12');
-      expect(texteCsvDepuisValeur('Information réservée', 'valeur en clair'), 'Information réservée');
+      expect(texteCsvDepuisValeur('Information restreinte', 'valeur en clair'), 'Information restreinte');
     });
     test('sans valeur déclarée : la cellule part du texte, comme avant', () {
       expect((celluleDepuisValeur('12 500 F', null) as CelluleNombre).valeur, 12500);

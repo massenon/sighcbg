@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/service_parametres.dart';
+import 'package:sigh_poste/donnees/imprimantes_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/mecef_poste.dart';
 import 'package:sigh_poste/donnees/normalisation_mecef.dart';
@@ -112,34 +113,36 @@ void main() {
     expect(m.collection('factures').parId(f['id'])!['statutMecef'], 'en_attente');
   });
 
-  // L'IMPRIMANTE DE CAISSE (E3761, E3762) : aucun modèle fourni pour Baguidi — « à renseigner », à valider ; la largeur sert l'aperçu du ticket.
-  test('l’imprimante se LIT au registre : intégrée au boîtier par défaut (une machine, deux fonctions), papier 80 mm semé ; décochée, « à renseigner » ; une version datée règle la largeur', () {
+  // L'IMPRIMANTE DE CAISSE (Direction, 04/12/2026) : une imprimante de tickets DISTINCTE du boîtier, détectée sur le poste, papier de 80 mm ; la largeur sert l'aperçu du ticket.
+  test('l’imprimante se LIT au registre : distincte du boîtier par défaut, papier 80 mm semé, « à renseigner » tant qu’aucune n’est choisie ; cochée, c’est le boîtier ; une version datée règle la largeur', () {
     final m = magasin();
     final i = imprimanteCaisseDuPoste(m, aujourdhui);
+    expect([i.integree, i.modele, i.interface, i.largeurMm, i.aRenseigner], [false, null, null, 80, true]);
+    final dep = serviceParametres(m, auteur: () => 'DAF', horloge: () => aujourdhui);
+    expect(dep.regler(cleImprimanteIntegree, true, parametreDateIso(aujourdhui), motif: 'imprimante du boîtier').ok, isTrue);
     final boitier = modeleBoitierDuPoste(m, aujourdhui);
     expect(boitier, isNotNull);
-    expect([i.integree, i.modele, i.interface, i.largeurMm, i.aRenseigner], [true, boitier, imprimanteInterfaceIntegree, 80, false]);
-    final dep = serviceParametres(m, auteur: () => 'DAF', horloge: () => aujourdhui);
-    expect(dep.regler(cleImprimanteIntegree, false, parametreDateIso(aujourdhui), motif: 'imprimante distincte').ok, isTrue);
-    final distincte = imprimanteCaisseDuPoste(m, aujourdhui);
-    expect([distincte.integree, distincte.modele, distincte.interface, distincte.aRenseigner], [false, null, null, true]);
+    final integree = imprimanteCaisseDuPoste(m, aujourdhui);
+    expect([integree.integree, integree.modele, integree.interface, integree.aRenseigner], [true, boitier, imprimanteInterfaceIntegree, false]);
     final m2 = magasin();
     final s = serviceParametres(m2, auteur: () => 'DAF', horloge: () => aujourdhui);
     expect(s.regler(cleImprimanteLargeurPapier, 58, parametreDateIso(aujourdhui), motif: 'essai').ok, isTrue);
     expect(imprimanteCaisseDuPoste(m2, aujourdhui).largeurMm, 58);
   });
 
-  casM14('« Imprimante de caisse » : intégrée au boîtier (une machine, deux fonctions), 80 mm ; décochée, « à renseigner » ; réglée sous le droit « configuration MECeF », la largeur passe à l’aperçu du ticket', (t) async {
+  casM14('« Imprimante de caisse » : imprimante de tickets détectée sur le poste, 80 mm ; on la choisit dans la liste, l’interface se déduit de son port ; réglée sous le droit « configuration MECeF », la largeur passe à l’aperçu du ticket', (t) async {
+    detectionPourTests = () async => const [ImprimanteSysteme(nom: 'Microsoft Print to PDF', port: 'PORTPROMPT:'), ImprimanteSysteme(nom: 'EPSON TM-T20II Receipt', port: 'USB001')];
+    addTearDown(() => detectionPourTests = null);
     final m = magasin();
     await ouvrirM14(t, m, 'mecef-config', horloge: aujourdhui);
     final carte = find.byKey(const Key('mecef:imprimante'));
     expect(carte, findsOneWidget);
-    final boitier = modeleBoitierDuPoste(m, aujourdhui)!;
-    expect(find.descendant(of: carte, matching: find.text(boitier)), findsOneWidget, reason: 'le modèle de l’imprimante est celui du boîtier');
-    expect(find.descendant(of: carte, matching: find.text(imprimanteInterfaceIntegree)), findsOneWidget);
-    expect(find.descendant(of: carte, matching: find.text('à renseigner')), findsNothing);
+    expect(find.descendant(of: carte, matching: find.text('à renseigner')), findsWidgets);
+    expect(find.descendant(of: carte, matching: find.text('Choisir l’imprimante dans la liste détectée')), findsOneWidget);
     expect(find.descendant(of: carte, matching: find.text('80 mm')), findsOneWidget);
-    expect(find.descendant(of: carte, matching: find.text('À valider : à renseigner par la clinique')), findsNothing);
+    expect(find.textContaining('valeur d’attente, à valider'), findsNothing, reason: 'le papier de 80 mm est validé par la Direction');
+    expect(find.byKey(const Key('mecef:imprimante-detecter')), findsOneWidget);
+    expect(find.byKey(const Key('mecef:imprimante-aucune')), findsNothing);
     // Bandeaux retirés par la Direction (24/11/2026) : « une machine, deux fonctions » (×2) et « Ce réglage DÉCRIT l’appareil… ».
     expect(find.byKey(const Key('mecef:imprimante-integree')), findsNothing);
     expect(find.byKey(const Key('mecef:boitier-imprimante')), findsNothing);
@@ -150,20 +153,27 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer l’imprimante'));
     expect(find.text('Largeur du papier refusée.'), findsOneWidget);
     expect(m.collection('parametres').toutes.where((v) => v['cle'] == cleImprimanteLargeurPapier && v['version'] != 0), isEmpty);
-    await toucherM14(t, find.text('L’imprimante de caisse est le boîtier MECeF (une machine, deux fonctions)').first);
-    await saisir(t, 'imprimanteModele', 'Modèle essai');
+    // Le choix se fait dans la liste des imprimantes détectées (les tickets d'abord) ; l'interface se déduit du port.
+    await choisirM14(t, 'imprimanteModele', 'EPSON TM-T20II Receipt — USB (USB001) — ticket probable');
     await saisir(t, 'imprimanteLargeur', '58');
-    await saisir(t, 'imprimanteInterface', 'USB');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer l’imprimante'));
     final i = imprimanteCaisseDuPoste(m, aujourdhui);
-    expect([i.integree, i.modele, i.largeurMm, i.interface, i.aRenseigner], [false, 'Modèle essai', 58, 'USB', false]);
-    expect(find.descendant(of: carte, matching: find.text('À valider : à renseigner par la clinique')), findsNothing);
+    expect([i.integree, i.modele, i.largeurMm, i.interface, i.aRenseigner], [false, 'EPSON TM-T20II Receipt', 58, 'USB (USB001)', false]);
+    expect(find.descendant(of: carte, matching: find.text('Choisir l’imprimante dans la liste détectée')), findsNothing);
     // L'aperçu du ticket prend la largeur réglée et dit l'imprimante.
     final ctx = t.element(find.byType(CarteSigh).first);
     afficherApercuTicket(ctx, EntreeTicket(operateur: 'CAISSE', numero: 'FN-1', date: aujourdhui, partPatient: 1000, total: 1000), 'T-1');
     await t.pump(const Duration(milliseconds: 600));
     expect(t.getSize(find.byKey(const Key('impression:ticket'))).width, closeTo(mm(58), 0.01));
-    expect(find.text('Imprimante de caisse : Modèle essai — papier 58 mm — interface : USB'), findsOneWidget);
+    expect(find.text('Imprimante de caisse : EPSON TM-T20II Receipt — papier 58 mm — interface : USB (USB001)'), findsOneWidget);
+  });
+
+  casM14('aucune imprimante détectée : la liste le dit et le bouton « Détecter les imprimantes » reste proposé', (t) async {
+    detectionPourTests = () async => const [];
+    addTearDown(() => detectionPourTests = null);
+    await ouvrirM14(t, magasin(), 'mecef-config', horloge: aujourdhui);
+    expect(find.byKey(const Key('mecef:imprimante-aucune')), findsOneWidget);
+    expect(find.byKey(const Key('mecef:imprimante-detecter')), findsOneWidget);
   });
 
   casM14('sans le droit « configuration MECeF », l’imprimante se lit sans se régler (commande absente)', (t) async {

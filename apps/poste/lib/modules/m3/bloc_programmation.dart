@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../m8/facture_sortie_vue.dart' show blocFacturePrestations, champPrestationTarifee;
 import 'bloc_commun.dart';
 import 'bloc_dossier.dart';
 import 'bloc_registre.dart';
@@ -87,6 +88,16 @@ List<OptionChamp> _optionsPersonnel(Magasin m, {bool vide = false}) => [
 List<ChampDef> _champsProgrammation(Magasin m) => [
       ChampDef(nom: 'patientCode', libelle: 'Patient', type: TypeChamp.select, requis: true, options: optionsPatientsBloc(m)),
       const ChampDef(nom: 'acte', libelle: 'Acte ou intervention prévu', requis: true),
+      // La FACTURE DE SORTIE (02/12/2026) : l'acte tarifé de l'intervention, l'anesthésie et les consommables du bloc s'ajoutent à la facture du séjour (ou du patient ambulatoire).
+      champPrestationTarifee(m, libelle: 'Acte tarifé de l’intervention (facture de sortie)'),
+      champPrestationTarifee(m, nom: 'codeAnesthesie', libelle: 'Anesthésie tarifée (facultatif)'),
+      const ChampDef(
+          nom: 'consommablesTexte',
+          libelle: 'Consommables du bloc facturables (facultatif)',
+          type: TypeChamp.textarea,
+          lignes: 2,
+          col: ColChamp.plein,
+          aide: 'Une ligne par consommable : CODE x quantité (le code est celui du référentiel des prix). Un consommable sans code ne se facture pas automatiquement.'),
       ChampDef(
           nom: 'salleId',
           libelle: 'Salle d’opération',
@@ -112,6 +123,9 @@ Map<String, Object?> _valeursInitiales(Fiche? i) => {
       if (i != null) ...{
         'patientCode': i['patientCode'],
         'acte': i['acte'],
+        'codePrestation': i['codePrestation'] ?? '',
+        'codeAnesthesie': i['codeAnesthesie'] ?? '',
+        'consommablesTexte': ((i['consommables'] as List?) ?? const []).map((c) => '${(c as Map)['code']} x ${(c)['quantite'] ?? 1}').join('\n'),
         'salleId': i['salleId'],
         'date': i['date'],
         'heure': i['heure'],
@@ -173,12 +187,17 @@ class _Programme extends StatelessWidget {
   }
 
   void _etat(BuildContext ctx, Fiche i, String vers) {
+    // Spécification Hospitalisation & Bloc (08/12/2026) : une urgence n'est pas refusée faute de CPA ou de check-liste, mais c'est dit.
+    final alertes = BlocProgrammationPoste.securiteTransition(c.magasin, i, vers).alertes;
     final refus = BlocProgrammationPoste.changerEtat(c.magasin, i, vers, role: c.role);
     if (refus != null) {
       ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 10));
       return;
     }
     ToastsSigh.afficher(ctx, 'Intervention ${blocEtatLibelle(vers).toLowerCase()}.', type: TypeToast.succes, detail: '${i['reference']}');
+    for (final a in alertes) {
+      ToastsSigh.afficher(ctx, '${a.code} : ${a.motif}', type: TypeToast.attention, detail: 'Intervention urgente : signalé, non refusé.', duree: const Duration(seconds: 10));
+    }
   }
 
   Future<void> _annuler(BuildContext ctx, Fiche i) async {
@@ -196,6 +215,21 @@ class _Programme extends StatelessWidget {
     }
     ToastsSigh.afficher(ctx, 'Intervention annulée.', type: TypeToast.attention, detail: '${i['reference']}');
   }
+
+  /// À LA SORTIE DE BLOC (Direction, 02/12/2026) : l'acte tarifé, l'anesthésie et les consommables de l'intervention terminée s'ajoutent à la facture de sortie du SÉJOUR (patient hospitalisé) ;
+  /// sans admission, ils se facturent au patient ambulatoire par le même bouton « Établir la facture de sortie ».
+  void _factureBloc(BuildContext ctx, Fiche i) => afficherTiroir<void>(ctx,
+      titre: 'Facture de sortie du bloc',
+      sousTitre: '${i['reference']} — ${i['patient']}',
+      largeurMax: 672,
+      corps: '${i['admissionId'] ?? ''}'.isNotEmpty
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const NoteSigh('Le patient est hospitalisé : les actes du bloc réalisés s’ajoutent à la facture de sortie du séjour, établie à « Sorties d’hospitalisation » (une seule facture par séjour).',
+                  key: Key('bloc:sejour'), icone: LucideIcons.receipt),
+              const SizedBox(height: 8),
+              Align(alignment: Alignment.centerLeft, child: BoutonSigh(libelle: 'Ouvrir les sorties', variante: VarianteBouton.secondaire, onPressed: () => c.aller('m3-sorties'))),
+            ])
+          : blocFacturePrestations(ctx, c, patientId: i['patientId'], services: const {'bloc'}, cle: const Key('bloc:facture')));
 
   void _dossier(BuildContext ctx, Fiche i) => afficherTiroir<void>(ctx, titre: '${i['reference']}', sousTitre: 'Dossier opératoire', largeurMax: 720, corps: DossierOperatoireVue(intervention: i));
 
@@ -240,6 +274,43 @@ class _Programme extends StatelessWidget {
       ],
       lignes: lignes,
       messageVide: 'Aucune intervention programmée.',
+      // FILTRES AVANCÉS (Direction, 07/12/2026) : période, salle, chirurgien, anesthésiste, type (programmée / urgence), statut.
+      filtres: [
+        FiltreTableau(
+            nom: 'periode',
+            libelle: 'Période',
+            options: const [OptionChamp('jour', 'Aujourd’hui'), OptionChamp('semaine', 'Sept prochains jours'), OptionChamp('passees', 'Passées')],
+            correspond: (r, v) {
+              final j = iso(c.aujourdhui);
+              final fin = iso(c.aujourdhui.add(const Duration(days: 6)));
+              return switch (v) {
+                'jour' => blocFiltrerProgrammation([r], du: j, au: j).isNotEmpty,
+                'semaine' => blocFiltrerProgrammation([r], du: j, au: fin).isNotEmpty,
+                _ => '${r['date'] ?? ''}'.compareTo(j) < 0,
+              };
+            }),
+        FiltreTableau(nom: 'salle', libelle: 'Salle', options: [for (final x in {for (final i in lignes) '${i['salle'] ?? ''}'}.where((x) => x.isNotEmpty)) OptionChamp(x)]),
+        FiltreTableau(
+            nom: 'chirurgien',
+            libelle: 'Chirurgien',
+            options: [
+              for (final x in {for (final i in lignes) for (final e in blocEquipe(i)) if (e['poste'] == blocPosteOperateur) '${e['nom']}'}) OptionChamp(x)
+            ],
+            correspond: (r, v) => blocEquipe(r).any((e) => e['poste'] == blocPosteOperateur && '${e['nom']}' == v)),
+        FiltreTableau(
+            nom: 'anesthesiste',
+            libelle: 'Anesthésiste',
+            options: [
+              for (final x in {for (final i in lignes) for (final e in blocEquipe(i)) if (e['poste'] == blocPosteAnesthesie) '${e['nom']}'}) OptionChamp(x)
+            ],
+            correspond: (r, v) => blocEquipe(r).any((e) => e['poste'] == blocPosteAnesthesie && '${e['nom']}' == v)),
+        FiltreTableau(
+            nom: 'urgence',
+            libelle: 'Type',
+            options: const [OptionChamp('programmee', 'Programmée'), OptionChamp('urgence', 'Urgence')],
+            correspond: (r, v) => (r['urgence'] == true) == (v == 'urgence')),
+        FiltreTableau(nom: 'etat', libelle: 'Statut', options: [for (final e in blocEtats) OptionChamp(e, blocEtatLibelle(e))]),
+      ],
       actions: [
         if (peutProgrammer && m.collection(colSallesBloc).actives.isNotEmpty)
           BoutonSigh(key: const Key('programme:nouvelle'), libelle: 'Programmer une intervention', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _saisir(context)),
@@ -253,6 +324,7 @@ class _Programme extends StatelessWidget {
           BoutonIcone(icone: LucideIcons.folderOpen, libelle: 'Dossier opératoire', onPressed: () => _dossier(ctx, r)),
           if (c.droit.editer && etat == blocEtatProgrammee) BoutonIcone(icone: LucideIcons.play, libelle: 'Démarrer', onPressed: () => _etat(ctx, r, blocEtatEnCours)),
           if (c.droit.editer && etat == blocEtatEnCours) BoutonIcone(icone: LucideIcons.circleCheck, libelle: 'Terminer', onPressed: () => _etat(ctx, r, blocEtatTerminee)),
+          if (c.droit.editer && etat == blocEtatTerminee) BoutonIcone(icone: LucideIcons.receipt, libelle: 'Facture de sortie du bloc', onPressed: () => _factureBloc(ctx, r)),
           if (peutProgrammer && ouverte) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(ctx, existante: r)),
           if (peutAnnuler && ouverte) BoutonIcone(icone: LucideIcons.ban, libelle: 'Annuler l’intervention', onPressed: () => _annuler(ctx, r)),
         ];

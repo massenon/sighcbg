@@ -1,0 +1,1546 @@
+{
+ "_doc": "Prise en charge du personnel (Direction, 06/12/2026) : les soins du personnel sont gratuits ; la part prise en charge n'est pas imputée en comptabilité (ni chiffre d'affaires, ni créance, ni charge, ni écriture) mais reste traçable. Écrit à la main depuis la décision, pas engendré par la maquette. « imputation » : partPersonnelDeLaPiece et montantImputeDeLaPiece. « ecritures » : ecritureEncaissement(facture, montantRegle) rend les lignes attendues (compte, débit, crédit), toujours équilibrées (RG-10), une liste vide quand rien n'est imputé. « avoirs » : emettreAvoir sur la pièce, code du refus ou null. « etat » : lignesPrisesEnChargePersonnel sous filtre (identifiants des lignes dans l'ordre), totaux et regroupements. Données fictives.",
+ "imputation": [
+  {
+   "nom": "pièce entièrement prise en charge : rien n’est imputé",
+   "facture": {
+    "id": "f1",
+    "numero": "FAC-2026-00001",
+    "date": "2026-12-01T09:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f1",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Paracétamol 500 mg",
+      "quantite": 2,
+      "prixUnitaire": 600,
+      "montantBrut": 1200,
+      "remise": 0,
+      "montant": 1200,
+      "partAssureur": 0,
+      "partPersonnel": 1200,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 6200,
+    "montantTTC": 6200,
+    "montantBrut": 6200,
+    "partAssurance": 0,
+    "partPersonnel": 6200,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee"
+   },
+   "partPersonnel": 6200,
+   "impute": 0
+  },
+  {
+   "nom": "pièce mixte : seule la part du patient est imputée",
+   "facture": {
+    "id": "f2",
+    "numero": "FAC-2026-00002",
+    "date": "2026-12-02T10:30:00.000",
+    "type": "Prescription",
+    "patientId": "p-f2",
+    "patient": "AGENT Second",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 8000,
+    "montantTTC": 8000,
+    "montantBrut": 8000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 3000,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-2",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 3000,
+    "statutPaiement": "impayee"
+   },
+   "partPersonnel": 5000,
+   "impute": 3000
+  },
+  {
+   "nom": "pièce mixte avec assureur : part du patient et part de l’assureur",
+   "facture": {
+    "id": "f3",
+    "numero": "FAC-2026-00003",
+    "date": "2026-12-03T08:15:00.000",
+    "type": "Prescription",
+    "patientId": "p-f3",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "analyse",
+      "designation": "Numération formule sanguine",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L003",
+      "categorie": "analyse",
+      "designation": "Glycémie",
+      "quantite": 1,
+      "prixUnitaire": 4000,
+      "montantBrut": 4000,
+      "remise": 0,
+      "montant": 4000,
+      "partAssureur": 3200,
+      "partPersonnel": 0,
+      "partPatient": 800,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 12000,
+    "montantTTC": 12000,
+    "montantBrut": 12000,
+    "partAssurance": 3200,
+    "partPersonnel": 5000,
+    "partPatient": 3800,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": "Compagnie Test",
+    "montantPaye": 0,
+    "reliquat": 3800,
+    "statutPaiement": "impayee"
+   },
+   "partPersonnel": 5000,
+   "impute": 7000
+  },
+  {
+   "nom": "pièce ordinaire : le total, au franc près",
+   "facture": {
+    "id": "f4",
+    "numero": "FAC-2026-00004",
+    "date": "2026-12-03T11:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f4",
+    "patient": "PATIENT Test",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 4000,
+      "partPersonnel": 0,
+      "partPatient": 1000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 5000,
+    "montantTTC": 5000,
+    "montantBrut": 5000,
+    "partAssurance": 4000,
+    "partPersonnel": 0,
+    "partPatient": 1000,
+    "priseEnChargePersonnel": false,
+    "personnelId": null,
+    "assureur": "Compagnie Test",
+    "montantPaye": 0,
+    "reliquat": 1000,
+    "statutPaiement": "impayee"
+   },
+   "partPersonnel": 0,
+   "impute": 5000
+  },
+  {
+   "nom": "pièce sans ligne détaillée : l’en-tête répond",
+   "facture": {
+    "id": "f9",
+    "numero": "FAC-2026-00009",
+    "date": "2026-12-05",
+    "type": "Prescription",
+    "patient": "AGENT Second",
+    "montantTTC": 7000,
+    "partPersonnel": 7000,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-2"
+   },
+   "partPersonnel": 7000,
+   "impute": 0
+  },
+  {
+   "nom": "ligne en attente de prix : elle n’ajoute rien",
+   "facture": {
+    "id": "f6",
+    "numero": "FAC-2026-00006",
+    "date": "2026-11-20T11:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f6",
+    "patient": "AGENT Troisième",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "vitamine",
+      "designation": "Vitamine C",
+      "quantite": 1,
+      "prixUnitaire": 800,
+      "montantBrut": 800,
+      "remise": 0,
+      "montant": 800,
+      "partAssureur": 0,
+      "partPersonnel": 800,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Produit sans prix",
+      "quantite": 1,
+      "prixUnitaire": null,
+      "montantBrut": null,
+      "remise": 0,
+      "montant": null,
+      "partAssureur": null,
+      "partPersonnel": null,
+      "partPatient": null,
+      "prixAValoriser": true,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 800,
+    "montantTTC": 800,
+    "montantBrut": 800,
+    "partAssurance": 0,
+    "partPersonnel": 800,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-3",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee",
+    "lignesAValoriser": 1
+   },
+   "partPersonnel": 800,
+   "impute": 0
+  }
+ ],
+ "ecritures": [
+  {
+   "nom": "pièce entièrement prise en charge : aucune écriture",
+   "facture": {
+    "id": "f1",
+    "numero": "FAC-2026-00001",
+    "date": "2026-12-01T09:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f1",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Paracétamol 500 mg",
+      "quantite": 2,
+      "prixUnitaire": 600,
+      "montantBrut": 1200,
+      "remise": 0,
+      "montant": 1200,
+      "partAssureur": 0,
+      "partPersonnel": 1200,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 6200,
+    "montantTTC": 6200,
+    "montantBrut": 6200,
+    "partAssurance": 0,
+    "partPersonnel": 6200,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee"
+   },
+   "montantRegle": 0,
+   "attendu": []
+  },
+  {
+   "nom": "pièce mixte : seule la part encaissée est écrite",
+   "facture": {
+    "id": "f2",
+    "numero": "FAC-2026-00002",
+    "date": "2026-12-02T10:30:00.000",
+    "type": "Prescription",
+    "patientId": "p-f2",
+    "patient": "AGENT Second",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 8000,
+    "montantTTC": 8000,
+    "montantBrut": 8000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 3000,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-2",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 3000,
+    "statutPaiement": "impayee"
+   },
+   "montantRegle": 3000,
+   "attendu": [
+    {
+     "compte": "571000",
+     "debit": 3000,
+     "credit": 0
+    },
+    {
+     "compte": "706000",
+     "debit": 0,
+     "credit": 3000
+    }
+   ]
+  },
+  {
+   "nom": "pièce mixte avec assureur : caisse, créance de l’assureur, produit de leur somme",
+   "facture": {
+    "id": "f3",
+    "numero": "FAC-2026-00003",
+    "date": "2026-12-03T08:15:00.000",
+    "type": "Prescription",
+    "patientId": "p-f3",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "analyse",
+      "designation": "Numération formule sanguine",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L003",
+      "categorie": "analyse",
+      "designation": "Glycémie",
+      "quantite": 1,
+      "prixUnitaire": 4000,
+      "montantBrut": 4000,
+      "remise": 0,
+      "montant": 4000,
+      "partAssureur": 3200,
+      "partPersonnel": 0,
+      "partPatient": 800,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 12000,
+    "montantTTC": 12000,
+    "montantBrut": 12000,
+    "partAssurance": 3200,
+    "partPersonnel": 5000,
+    "partPatient": 3800,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": "Compagnie Test",
+    "montantPaye": 0,
+    "reliquat": 3800,
+    "statutPaiement": "impayee"
+   },
+   "montantRegle": 3800,
+   "attendu": [
+    {
+     "compte": "571000",
+     "debit": 3800,
+     "credit": 0
+    },
+    {
+     "compte": "411110",
+     "debit": 3200,
+     "credit": 0
+    },
+    {
+     "compte": "706000",
+     "debit": 0,
+     "credit": 7000
+    }
+   ]
+  },
+  {
+   "nom": "pièce mixte avec assureur, rien d’encaissé : la seule créance de l’assureur",
+   "facture": {
+    "id": "f3",
+    "numero": "FAC-2026-00003",
+    "date": "2026-12-03T08:15:00.000",
+    "type": "Prescription",
+    "patientId": "p-f3",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "analyse",
+      "designation": "Numération formule sanguine",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L003",
+      "categorie": "analyse",
+      "designation": "Glycémie",
+      "quantite": 1,
+      "prixUnitaire": 4000,
+      "montantBrut": 4000,
+      "remise": 0,
+      "montant": 4000,
+      "partAssureur": 3200,
+      "partPersonnel": 0,
+      "partPatient": 800,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 12000,
+    "montantTTC": 12000,
+    "montantBrut": 12000,
+    "partAssurance": 3200,
+    "partPersonnel": 5000,
+    "partPatient": 3800,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": "Compagnie Test",
+    "montantPaye": 0,
+    "reliquat": 3800,
+    "statutPaiement": "impayee"
+   },
+   "montantRegle": 0,
+   "attendu": [
+    {
+     "compte": "411110",
+     "debit": 3200,
+     "credit": 0
+    },
+    {
+     "compte": "706000",
+     "debit": 0,
+     "credit": 3200
+    }
+   ]
+  },
+  {
+   "nom": "pièce ordinaire : inchangée",
+   "facture": {
+    "id": "f4",
+    "numero": "FAC-2026-00004",
+    "date": "2026-12-03T11:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f4",
+    "patient": "PATIENT Test",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 4000,
+      "partPersonnel": 0,
+      "partPatient": 1000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 5000,
+    "montantTTC": 5000,
+    "montantBrut": 5000,
+    "partAssurance": 4000,
+    "partPersonnel": 0,
+    "partPatient": 1000,
+    "priseEnChargePersonnel": false,
+    "personnelId": null,
+    "assureur": "Compagnie Test",
+    "montantPaye": 0,
+    "reliquat": 1000,
+    "statutPaiement": "impayee"
+   },
+   "montantRegle": 1000,
+   "attendu": [
+    {
+     "compte": "571000",
+     "debit": 1000,
+     "credit": 0
+    },
+    {
+     "compte": "411110",
+     "debit": 4000,
+     "credit": 0
+    },
+    {
+     "compte": "706000",
+     "debit": 0,
+     "credit": 5000
+    }
+   ]
+  }
+ ],
+ "avoirs": [
+  {
+   "nom": "avoir sur une pièce entièrement prise en charge : refusé",
+   "facture": {
+    "id": "f1",
+    "numero": "FAC-2026-00001",
+    "date": "2026-12-01T09:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f1",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Paracétamol 500 mg",
+      "quantite": 2,
+      "prixUnitaire": 600,
+      "montantBrut": 1200,
+      "remise": 0,
+      "montant": 1200,
+      "partAssureur": 0,
+      "partPersonnel": 1200,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 6200,
+    "montantTTC": 6200,
+    "montantBrut": 6200,
+    "partAssurance": 0,
+    "partPersonnel": 6200,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee"
+   },
+   "lignes": [
+    {
+     "id": "L001",
+     "montant": 5000
+    }
+   ],
+   "deja": 0,
+   "code": "AVOIR_PART_PERSONNEL"
+  },
+  {
+   "nom": "avoir de la part du patient d’une pièce mixte : accepté",
+   "facture": {
+    "id": "f2",
+    "numero": "FAC-2026-00002",
+    "date": "2026-12-02T10:30:00.000",
+    "type": "Prescription",
+    "patientId": "p-f2",
+    "patient": "AGENT Second",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 8000,
+    "montantTTC": 8000,
+    "montantBrut": 8000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 3000,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-2",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 3000,
+    "statutPaiement": "impayee"
+   },
+   "lignes": [
+    {
+     "id": "L002",
+     "montant": 3000
+    }
+   ],
+   "deja": 0,
+   "code": null,
+   "montant": 3000
+  },
+  {
+   "nom": "avoir au-delà de la part imputée d’une pièce mixte : refusé",
+   "facture": {
+    "id": "f2",
+    "numero": "FAC-2026-00002",
+    "date": "2026-12-02T10:30:00.000",
+    "type": "Prescription",
+    "patientId": "p-f2",
+    "patient": "AGENT Second",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 8000,
+    "montantTTC": 8000,
+    "montantBrut": 8000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 3000,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-2",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 3000,
+    "statutPaiement": "impayee"
+   },
+   "lignes": [
+    {
+     "id": "L001",
+     "montant": 5000
+    }
+   ],
+   "deja": 0,
+   "code": "AVOIR_PART_PERSONNEL"
+  },
+  {
+   "nom": "cumul des avoirs au-delà de la part imputée : refusé",
+   "facture": {
+    "id": "f2",
+    "numero": "FAC-2026-00002",
+    "date": "2026-12-02T10:30:00.000",
+    "type": "Prescription",
+    "patientId": "p-f2",
+    "patient": "AGENT Second",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 8000,
+    "montantTTC": 8000,
+    "montantBrut": 8000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 3000,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-2",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 3000,
+    "statutPaiement": "impayee"
+   },
+   "lignes": [
+    {
+     "id": "L002",
+     "montant": 1000
+    }
+   ],
+   "deja": 2500,
+   "code": "AVOIR_PART_PERSONNEL"
+  },
+  {
+   "nom": "pièce ordinaire : la règle générale, inchangée",
+   "facture": {
+    "id": "f5",
+    "numero": "FAC-2026-00005",
+    "date": "2026-12-04T11:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f5",
+    "patient": "PATIENT Test",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 5000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 5000,
+    "montantTTC": 5000,
+    "montantBrut": 5000,
+    "partAssurance": 0,
+    "partPersonnel": 0,
+    "partPatient": 5000,
+    "priseEnChargePersonnel": false,
+    "personnelId": null,
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 5000,
+    "statutPaiement": "impayee"
+   },
+   "lignes": [
+    {
+     "id": "L001",
+     "montant": 5000
+    }
+   ],
+   "deja": 0,
+   "code": null,
+   "montant": 5000
+  }
+ ],
+ "etat": {
+  "factures": [
+   {
+    "id": "f1",
+    "numero": "FAC-2026-00001",
+    "date": "2026-12-01T09:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f1",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Paracétamol 500 mg",
+      "quantite": 2,
+      "prixUnitaire": 600,
+      "montantBrut": 1200,
+      "remise": 0,
+      "montant": 1200,
+      "partAssureur": 0,
+      "partPersonnel": 1200,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 6200,
+    "montantTTC": 6200,
+    "montantBrut": 6200,
+    "partAssurance": 0,
+    "partPersonnel": 6200,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee"
+   },
+   {
+    "id": "f2",
+    "numero": "FAC-2026-00002",
+    "date": "2026-12-02T10:30:00.000",
+    "type": "Prescription",
+    "patientId": "p-f2",
+    "patient": "AGENT Second",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 8000,
+    "montantTTC": 8000,
+    "montantBrut": 8000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 3000,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-2",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 3000,
+    "statutPaiement": "impayee"
+   },
+   {
+    "id": "f3",
+    "numero": "FAC-2026-00003",
+    "date": "2026-12-03T08:15:00.000",
+    "type": "Prescription",
+    "patientId": "p-f3",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "analyse",
+      "designation": "Numération formule sanguine",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Amoxicilline 500 mg",
+      "quantite": 1,
+      "prixUnitaire": 3000,
+      "montantBrut": 3000,
+      "remise": 0,
+      "montant": 3000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 3000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L003",
+      "categorie": "analyse",
+      "designation": "Glycémie",
+      "quantite": 1,
+      "prixUnitaire": 4000,
+      "montantBrut": 4000,
+      "remise": 0,
+      "montant": 4000,
+      "partAssureur": 3200,
+      "partPersonnel": 0,
+      "partPatient": 800,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 12000,
+    "montantTTC": 12000,
+    "montantBrut": 12000,
+    "partAssurance": 3200,
+    "partPersonnel": 5000,
+    "partPatient": 3800,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": "Compagnie Test",
+    "montantPaye": 0,
+    "reliquat": 3800,
+    "statutPaiement": "impayee"
+   },
+   {
+    "id": "f4",
+    "numero": "FAC-2026-00004",
+    "date": "2026-12-03T11:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f4",
+    "patient": "PATIENT Test",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 4000,
+      "partPersonnel": 0,
+      "partPatient": 1000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 5000,
+    "montantTTC": 5000,
+    "montantBrut": 5000,
+    "partAssurance": 4000,
+    "partPersonnel": 0,
+    "partPatient": 1000,
+    "priseEnChargePersonnel": false,
+    "personnelId": null,
+    "assureur": "Compagnie Test",
+    "montantPaye": 0,
+    "reliquat": 1000,
+    "statutPaiement": "impayee"
+   },
+   {
+    "id": "f5",
+    "numero": "FAC-2026-00005",
+    "date": "2026-12-04T11:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f5",
+    "patient": "PATIENT Test",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 0,
+      "partPatient": 5000,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 5000,
+    "montantTTC": 5000,
+    "montantBrut": 5000,
+    "partAssurance": 0,
+    "partPersonnel": 0,
+    "partPatient": 5000,
+    "priseEnChargePersonnel": false,
+    "personnelId": null,
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 5000,
+    "statutPaiement": "impayee"
+   },
+   {
+    "id": "f6",
+    "numero": "FAC-2026-00006",
+    "date": "2026-11-20T11:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f6",
+    "patient": "AGENT Troisième",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "vitamine",
+      "designation": "Vitamine C",
+      "quantite": 1,
+      "prixUnitaire": 800,
+      "montantBrut": 800,
+      "remise": 0,
+      "montant": 800,
+      "partAssureur": 0,
+      "partPersonnel": 800,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     },
+     {
+      "id": "L002",
+      "categorie": "medicament",
+      "designation": "Produit sans prix",
+      "quantite": 1,
+      "prixUnitaire": null,
+      "montantBrut": null,
+      "remise": 0,
+      "montant": null,
+      "partAssureur": null,
+      "partPersonnel": null,
+      "partPatient": null,
+      "prixAValoriser": true,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 800,
+    "montantTTC": 800,
+    "montantBrut": 800,
+    "partAssurance": 0,
+    "partPersonnel": 800,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-3",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee",
+    "lignesAValoriser": 1
+   },
+   {
+    "id": "f7",
+    "numero": "FAC-2026-00007",
+    "date": "2026-12-01T12:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f7",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 5000,
+    "montantTTC": 5000,
+    "montantBrut": 5000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee",
+    "statut": "archive"
+   },
+   {
+    "id": "f8",
+    "numero": "PRO-2026-00001",
+    "date": "2026-12-01T12:00:00.000",
+    "type": "Prescription",
+    "patientId": "p-f8",
+    "patient": "AGENT Premier",
+    "lignes": [
+     {
+      "id": "L001",
+      "categorie": "consultation",
+      "designation": "Consultation générale",
+      "quantite": 1,
+      "prixUnitaire": 5000,
+      "montantBrut": 5000,
+      "remise": 0,
+      "montant": 5000,
+      "partAssureur": 0,
+      "partPersonnel": 5000,
+      "partPatient": 0,
+      "statutPaiement": "du",
+      "montantRegle": 0
+     }
+    ],
+    "montantHT": 5000,
+    "montantTTC": 5000,
+    "montantBrut": 5000,
+    "partAssurance": 0,
+    "partPersonnel": 5000,
+    "partPatient": 0,
+    "priseEnChargePersonnel": true,
+    "personnelId": "ag-1",
+    "assureur": null,
+    "montantPaye": 0,
+    "reliquat": 0,
+    "statutPaiement": "impayee",
+    "proforma": true
+   }
+  ],
+  "personnel": [
+   {
+    "id": "ag-1",
+    "matricule": "M-001",
+    "nom": "AGENT",
+    "prenom": "Premier",
+    "nomComplet": "AGENT Premier",
+    "service": "Laboratoire"
+   },
+   {
+    "id": "ag-2",
+    "matricule": "M-002",
+    "nom": "AGENT",
+    "prenom": "Second",
+    "service": "Maternité"
+   },
+   {
+    "id": "ag-3",
+    "matricule": "M-003",
+    "nom": "AGENT",
+    "prenom": "Troisième",
+    "service": ""
+   }
+  ],
+  "cas": [
+   {
+    "nom": "sans filtre : toutes les lignes servies, la plus récente d’abord ; archive, pro-forma et pièces ordinaires écartées",
+    "filtre": {},
+    "ids": [
+     "f3:L001",
+     "f2:L001",
+     "f1:L001",
+     "f1:L002",
+     "f6:L001",
+     "f6:L002"
+    ],
+    "totaux": {
+     "lignes": 6,
+     "pieces": 4,
+     "agents": 3,
+     "valeur": 17000,
+     "aValoriser": 1
+    }
+   },
+   {
+    "nom": "par période",
+    "filtre": {
+     "du": "2026-12-01",
+     "au": "2026-12-02"
+    },
+    "ids": [
+     "f2:L001",
+     "f1:L001",
+     "f1:L002"
+    ],
+    "totaux": {
+     "lignes": 3,
+     "pieces": 2,
+     "agents": 2,
+     "valeur": 11200,
+     "aValoriser": 0
+    }
+   },
+   {
+    "nom": "par agent",
+    "filtre": {
+     "agent": "ag-1"
+    },
+    "ids": [
+     "f3:L001",
+     "f1:L001",
+     "f1:L002"
+    ],
+    "totaux": {
+     "lignes": 3,
+     "pieces": 2,
+     "agents": 1,
+     "valeur": 11200,
+     "aValoriser": 0
+    }
+   },
+   {
+    "nom": "par service",
+    "filtre": {
+     "service": "Maternité"
+    },
+    "ids": [
+     "f2:L001"
+    ],
+    "totaux": {
+     "lignes": 1,
+     "pieces": 1,
+     "agents": 1,
+     "valeur": 5000,
+     "aValoriser": 0
+    }
+   },
+   {
+    "nom": "par type de prestation",
+    "filtre": {
+     "type": "pharmacie"
+    },
+    "ids": [
+     "f1:L002",
+     "f6:L002"
+    ],
+    "totaux": {
+     "lignes": 2,
+     "pieces": 2,
+     "agents": 2,
+     "valeur": 1200,
+     "aValoriser": 1
+    }
+   },
+   {
+    "nom": "filtres croisés sans résultat",
+    "filtre": {
+     "agent": "ag-2",
+     "type": "laboratoire"
+    },
+    "ids": [],
+    "totaux": {
+     "lignes": 0,
+     "pieces": 0,
+     "agents": 0,
+     "valeur": 0,
+     "aValoriser": 0
+    }
+   }
+  ],
+  "groupes": {
+   "agent": [
+    [
+     "AGENT Premier",
+     3,
+     11200,
+     0
+    ],
+    [
+     "AGENT Second",
+     1,
+     5000,
+     0
+    ],
+    [
+     "AGENT Troisième",
+     2,
+     800,
+     1
+    ]
+   ],
+   "service": [
+    [
+     "Laboratoire",
+     3,
+     11200,
+     0
+    ],
+    [
+     "Maternité",
+     1,
+     5000,
+     0
+    ],
+    [
+     "Service non renseigné",
+     2,
+     800,
+     1
+    ]
+   ],
+   "type": [
+    [
+     "Consultation",
+     2,
+     10000,
+     0
+    ],
+    [
+     "Laboratoire",
+     1,
+     5000,
+     0
+    ],
+    [
+     "Pharmacie",
+     2,
+     1200,
+     1
+    ],
+    [
+     "Autres prestations",
+     1,
+     800,
+     0
+    ]
+   ]
+  }
+ }
+}

@@ -2,7 +2,7 @@
  "id": "m2-imagerie-scanner",
  "titre": "Tableau Scanner",
  "libelle": "Tableau Scanner",
- "domaine": "Soins",
+ "domaine": "Examens",
  "module": "M2",
  "moduleLibelle": "Imagerie médicale",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 1258
+ "dureeMs": 711
 }

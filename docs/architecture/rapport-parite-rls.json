@@ -28,8 +28,8 @@
         {
             "id": "rls-codes",
             "route": "panneau.codes",
-            "attendus": 10,
-            "presents": 10,
+            "attendus": 8,
+            "presents": 8,
             "taux": 1,
             "manquants": []
         },

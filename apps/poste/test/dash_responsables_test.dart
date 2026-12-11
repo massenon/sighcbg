@@ -6,6 +6,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'aide_kpis.dart';
 import 'aide_polices.dart';
 
 /// TABLEAUX DE BORD DES RESPONSABLES RADIOLOGIE ET ASSURANCE (demande de la Direction du 25/11/2026) : montés sous la VRAIE matrice des droits, sous le rôle
@@ -44,7 +45,8 @@ Future<void> monter(WidgetTester t, Magasin m, {required String role, String? ec
   }
 }
 
-String kpi(WidgetTester t, String libelle) => t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == libelle)).valeur;
+/// Carte ou ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
+String kpi(WidgetTester t, String libelle) => valeurIndicateur(t, libelle);
 
 Set<String> raccourcis(WidgetTester t) => {for (final w in t.widgetList<RaccourcisSigh>(find.byType(RaccourcisSigh))) for (final i in w.items) i.id};
 
@@ -58,9 +60,10 @@ void main() {
       await monter(t, m, role: 'responsable_radiologie');
       expect(find.text('Tableau de bord — Responsable Radiologie'), findsWidgets);
       expect(find.byKey(const Key('tbb:premier-regard')), findsOneWidget);
-      final kpis = t.widgetList<KpiSigh>(find.byType(KpiSigh)).map((k) => k.libelle).toList();
+      final kpis = libellesIndicateurs(t);
       expect(kpis, containsAll(['En attente de la caisse', 'Payés, à exécuter', 'Demandes du jour', 'Urgentes en cours', 'Comptes rendus à rédiger', 'Comptes rendus à rendre', 'Rendus ce mois-ci', 'Délai moyen de rendu']));
       expect(find.byType(KpiGrilleSigh), findsOneWidget, reason: 'la grille du kit aligne les cartes');
+      expect(find.byType(KpiSigh), findsNWidgets(4), reason: 'quatre cartes au plus par écran (Direction, 07/12/2026) : la suite en ligne de synthèse');
       expect(find.byKey(const Key('tbb-radio:alertes')), findsOneWidget);
       expect(find.byKey(const Key('tbb-radio:jour')), findsOneWidget);
       expect(find.byKey(const Key('tbb-radio:modalites')), findsOneWidget);
@@ -102,7 +105,7 @@ void main() {
       final m = jeuReference();
       await monter(t, m, role: 'responsable_assurance');
       expect(find.text('Tableau de bord — Responsable Assurance'), findsWidgets);
-      final kpis = t.widgetList<KpiSigh>(find.byType(KpiSigh)).map((k) => k.libelle).toList();
+      final kpis = libellesIndicateurs(t);
       expect(kpis, containsAll(['Prises en charge du jour', 'Assurés actifs', 'Cartes expirées', 'Créances des assureurs', 'Factures à un tiers émises', 'Factures à un tiers en attente', 'Impayé des tiers', 'Règlements du mois']));
       for (final k in ['tbb-assu:alertes', 'tbb-assu:pec-jour', 'tbb-assu:releves', 'tbb-assu:creances', 'tbb-assu:tiers']) {
         expect(find.byKey(Key(k)), findsOneWidget, reason: k);

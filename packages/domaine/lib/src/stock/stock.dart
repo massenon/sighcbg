@@ -55,6 +55,12 @@ bool sousSeuil(Object? stock, Object? seuil) {
 bool sousSeuilHorsRupture(Object? stock, Object? seuil) =>
     nombreOuZero(stock) > 0 && sousSeuil(stock, seuil);
 
+/// LE COMPTEUR « SOUS LE SEUIL » : une seule manière de compter, partout. Un produit est compté une fois (une fiche = un produit), RUPTURE COMPRISE, sur le stock visé par [champ] :
+/// `stock` (stock total, détail + gros : c'est le stock auquel le seuil de la fiche est fixé), `stockDetail` (pharmacie) ou `stockGros` (magasin). Un seuil non fixé ne compte que la rupture.
+/// Le seuil est celui de la fiche, le même pour les trois stocks : un stock de détail ou de gros, plus petit que le total, passe donc plus souvent sous le seuil.
+int nombreSousSeuil(Iterable<FicheStock> produits, {String champ = 'stock'}) =>
+    produits.where((p) => sousSeuil(p[champ], p['seuilAlerte'])).length;
+
 /// Quantité à commander pour revenir à deux fois le seuil : `max(2 × seuil − stock, 0)`. NON CALCULABLE (`null`) sans seuil fixé.
 double? aCommander(Object? stock, Object? seuil) {
   if (!seuilFixe(seuil)) return null;

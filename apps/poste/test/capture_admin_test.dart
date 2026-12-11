@@ -353,7 +353,7 @@ class _SourceReprise implements SourceReprise {
 
   @override
   Future<CodeReprise> emettre({required String uuid, required String etiquette}) async =>
-      CodeReprise(code: 'K7M4Q9XP', expireMs: _jour.add(const Duration(minutes: 15)).millisecondsSinceEpoch, validiteSecondes: 900);
+      CodeReprise(code: 'K7M4Q9XP');
 }
 
 /// Deux fiches d'aide d'EXEMPLE (aucun contenu de la clinique : l'écran n'en livre aucun), écrites par un auteur de démonstration : l'une ordinaire, l'autre qui engage un professionnel.

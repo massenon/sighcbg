@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
 import 'cpa_commun.dart';
+import 'cpa_v2_blocs.dart';
 
 /// `m12-grand-livre` — « Grand livre » : le détail chronologique des mouvements par compte, avec solde progressif. Écran en LECTURE SEULE : le grand
 /// livre est reconstitué depuis les écritures de l'exercice ; toute correction passe par l'écriture d'origine, qui doit rester équilibrée (RG-10).
@@ -203,7 +204,8 @@ class _EtatGrandLivre extends State<EcranGrandLivre> {
               key: const Key('gl-ouverture-cloture'),
               titre: 'Ouverture et clôture du compte — exercice $annee',
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                KpiGrilleSigh(colonnes: 3, kpis: [
+                // Quatre cartes au plus par écran (Direction, 07/12/2026) : l'ouverture et la clôture se lisent en synthèse.
+                SyntheseKpisSigh(kpis: [
                   KpiSigh(
                       libelle: 'Solde d’ouverture au 01/01/$annee',
                       valeur: o.solde == null ? 'Inconnu' : money(o.solde!),
@@ -258,6 +260,9 @@ class _EtatGrandLivre extends State<EcranGrandLivre> {
                           fontFeatures: const [FontFeature.tabularFigures()]))),
             ],
           ),
+          const SizedBox(height: 24),
+          // Grand livre auxiliaire (06/12/2026) : par tiers, sur une fourchette de comptes, lettrées ou non.
+          const GrandLivreAuxiliaire(),
         ]);
       },
     );

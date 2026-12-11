@@ -286,11 +286,11 @@ void mainModale() {
       expect(saisie(), 'autre.exemple.bj', reason: 'le champ reste modifiable');
       await fin(t);
 
-      // Une adresse déjà réglée (config-clinique.json ou activation) : la graine ne propose rien.
+      // Une adresse déjà réglée (installateur /RELAIS, config-clinique.json ou activation) : elle préremplit le champ, la graine ne propose rien d'autre.
       ConfigCliniquePoste.valeur.value = const ConfigClinique(relais: 'https://deja.exemple.bj');
       await installeEtConnecte(t);
       await toucher(t, find.byKey(const Key('ins:activer')));
-      expect(saisie(), isEmpty);
+      expect(saisie(), 'deja.exemple.bj');
       await fin(t);
     });
 
@@ -309,6 +309,9 @@ void mainModale() {
       await toucher(t, find.byKey(const Key('ins:reporter')));
       expect(service.etat.etat('mere'), EtapeEtat.reportee);
       expect(find.byKey(const Key('ins:verifier-cfg-entetes')), findsOneWidget, reason: 'reportée, la mère déverrouille les autres étapes');
+      // Le BANDEAU de l'étape 2 tant que la mère n'est que reportée (décision de l'utilisateur du 10/12/2026).
+      expect(find.descendant(of: find.byKey(const Key('ins:etape-configurations')), matching: find.byKey(const Key('ins:avertissement-configurations'))), findsOneWidget);
+      expect(find.text(EtatInstallation.avertissementMereReportee), findsOneWidget);
       await fin(t);
     });
 

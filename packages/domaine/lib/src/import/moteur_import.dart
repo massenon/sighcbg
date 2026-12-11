@@ -88,7 +88,11 @@ class ColonneImport {
     this.exemple,
     this.aide,
     this.sousMin,
+    this.anciennes = const [],
   });
+
+  /// Les valeurs d'une colonne « liste » qu'un fichier d'AVANT porte encore (une liste qui a changé depuis) : relues telles quelles, jamais proposées par le modèle.
+  final List<String> anciennes;
 
   /// Types : `texte`, `entier`, `decimal`, `date`, `liste`, `tarif` (montant, NC ou tiret).
   final String cle, label, type;
@@ -470,6 +474,8 @@ _Cellule _lireCellule(ColonneImport col, Object? brut, dynamic ctx) {
       final cle = normaliser(texteDe(v)).trim();
       final trouve = choix.where((c) => normaliser(c.valeur) == cle || normaliser(c.label) == cle).firstOrNull;
       if (trouve == null) {
+        final ancienne = col.anciennes.where((a) => normaliser(a) == cle).firstOrNull;
+        if (ancienne != null) return _Cellule.valeur(ancienne);
         return _Cellule.erreur(_err('VALEUR_HORS_LISTE', '« ${texteDe(v)} » n’est pas une valeur permise',
             'Choisissez parmi : ${choix.take(8).map((c) => c.label).join(', ')}${choix.length > 8 ? ', …' : ''}.'));
       }

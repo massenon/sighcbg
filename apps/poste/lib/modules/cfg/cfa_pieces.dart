@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/donnees_navigation.dart' show DonneesNavigation;
 import '../../core/jetons_shell.dart';
+import '../../donnees/certificats_poste.dart' show CertificatsPoste;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/apercu.dart';
@@ -13,8 +14,9 @@ import '../../shell/contexte_ecran.dart';
 import '../m1/commun_m1.dart' show dateFrM1;
 import '../m1/pieces.dart' show EcranPieces, typesPiece;
 import 'cfa_commun.dart';
+import 'cfg_groupe_taxe.dart';
 import 'cfa_texte_vigueur.dart';
-import 'cft_tarifs.dart' show ouvrirPrixPrestation;
+import 'cft_tarifs.dart' show ouvrirHistoriquePrix, ouvrirPrixPrestation;
 
 /// Un acte de la GRILLE par son code (`D.tarif(code)`), au prix du RÉFÉRENTIEL en vigueur à [date] (PRD-TARIFS, lot T6).
 Fiche? _tarif(Magasin m, Object? code, DateTime date) => TarifsPoste.entreeGrille(m, code, aujourdhui: date, ouCode: true);
@@ -48,9 +50,11 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
     final catalogue = c.magasin.collection('versionsTarif');
     final pieces = c.magasin.collection('pieces');
     return ListenableBuilder(
-        listenable: Listenable.merge([col, catalogue, pieces, c.magasin.collection('rbac')]),
+        listenable: Listenable.merge([col, catalogue, pieces, c.magasin.collection('rbac'), c.magasin.collection(colModelesCertificat)]),
         builder: (ctx, _) {
           final rows = col.actives;
+          // Les MODÈLES PROPOSÉS (10/12/2026) encore à adopter : un type sans texte qui correspond à l'un des treize modèles de la graine.
+          final aAdopter = peutReglerTexteVigueur(c) ? planModelesProposes(c).where((x) => x.fiche != null).length : 0;
           // Un sigle est en COLLISION quand plusieurs pièces actives le portent : l'état se CALCULE à chaque affichage (modifier un sigle le retire de lui-même), il n'est plus un drapeau stocké.
           final enCollision = cfaSiglesEnCollision(rows);
           final collisions = rows.where((r) => enCollision.containsKey(cfaSigle(r['sigle']))).length;
@@ -70,7 +74,8 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
               prefixeId: 'TPC',
               // Règle « sigle unique » : même sigle + même nom + même sens = doublon refusé ; même sigle, autre pièce = collision signalée, sigle CMA-1, CMA-2…
               sigle: const SigleUnique(champ: 'sigle', champLibelle: 'libelle', champsSens: [_champSens], entite: 'type de pièce'),
-              messageVide: 'Aucun type de pièce enregistré.',
+              // Catalogue livré VIDE (06/12/2026) : l'écran dit comment le remplir, par l'import en tête d'écran ou à la main.
+              messageVide: 'Aucun type de pièce enregistré. Le catalogue est livré vide : importez le classeur par « Importer » (en tête de l’écran), ou créez un type par « Nouveau type de pièce ».',
               nomExport: 'types-piece',
               actions: [
                 // Réservé à qui peut écrire sur l'écran ET détient le GESTE réservé `sigles_resoudre_collisions` (Direction, 23/11/2026 : droit distinct, réglé à la fiche de rôle) :
@@ -83,6 +88,15 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                       variante: VarianteBouton.secondaire,
                       taille: TailleBouton.sm,
                       onPressed: () => _resoudreCollisions(ctx, c, col, pieces)),
+                // Réservé à qui écrit l'écran ET détient `certificat_modeles_regler` ; ABSENT sinon, et absent quand aucun type sans texte ne correspond à un modèle proposé.
+                if (c.droit.editer && aAdopter > 0)
+                  BoutonSigh(
+                      key: const Key('cfa:adopter-modeles'),
+                      libelle: 'Adopter les modèles proposés ($aAdopter, à valider)',
+                      icone: LucideIcons.fileCheck,
+                      variante: VarianteBouton.secondaire,
+                      taille: TailleBouton.sm,
+                      onPressed: () => adopterModelesProposes(ctx, c)),
               ],
               lignes: (a) => trierPar(a, (r) => r['libelle']),
               colonnes: [
@@ -96,6 +110,8 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                         ])),
                 const ColonneTableau(cle: 'libelle', libelle: 'Pièce'),
                 const ColonneTableau(cle: 'direction', libelle: 'Direction'),
+                ColonneTableau(cle: 'moduleCible', libelle: 'Module cible', texte: (r) => cfaOuTiret(r['moduleCible'])),
+                ColonneTableau(cle: 'obligatoire', libelle: 'Obligatoire', texte: (r) => r['obligatoire'] == true ? 'Obligatoire' : 'Facultative'),
                 ColonneTableau(
                     cle: 'tarifCode',
                     libelle: 'Tarif',
@@ -104,11 +120,24 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                       final t = cfaVrai(r['tarifCode']) ? _tarif(c.magasin, r['tarifCode'], c.aujourdhui) : null;
                       return t == null ? '—' : (t['prixNonAssure'] == null ? 'à valider' : cfaMoney(t['prixNonAssure'], devise: true));
                     }),
+                // Le groupe de taxe DGI de la prestation du type (Configuration v2, 07/12/2026) : vide par défaut, en attente du comptable.
+                ColonneTableau(
+                    cle: 'groupeTaxe',
+                    libelle: 'Groupe de taxe',
+                    texte: (r) => cfaVrai(r['tarifCode']) ? texteGroupeTaxe(groupeTaxeDuCode(c.magasin, r['tarifCode'])) : '—',
+                    rendu: (_, r) => cfaVrai(r['tarifCode']) ? celluleGroupeTaxe(groupeTaxeDuCode(c.magasin, r['tarifCode'])) : const Text('—')),
               ],
               champs: (e) => [
                 const ChampDef(nom: 'sigle', libelle: 'Sigle de référence', requis: true, aide: 'Le nom court de la pièce, repris dans son numéro de référence.'),
                 const ChampDef(nom: 'libelle', libelle: 'Intitulé de la pièce', requis: true),
-                const ChampDef(nom: 'direction', libelle: 'Direction émettrice', requis: true, aide: 'Le segment du numéro de référence : DG/DE, DA, CN, DM/DA…'),
+                const ChampDef(nom: 'direction', libelle: 'Direction émettrice', requis: true, aide: 'Le segment technique du numéro de référence (par exemple DG/DE ou CN) ; la Direction émettrice s’affiche en clair.'),
+                // Configuration v2 (07/12/2026) : le module cible (où la pièce se délivre) et son caractère obligatoire ou facultatif.
+                ChampDef(nom: 'moduleCible', libelle: 'Module cible', type: TypeChamp.select, options: [
+                  const OptionChamp('', '—'),
+                  for (final m in const [('M1', 'M1 Patients'), ('M2', 'M2 Consultations'), ('M3', 'M3 Hospitalisation et bloc'), ('M4', 'M4 Maternité'), ('M5', 'M5 Laboratoire'), ('M10', 'M10 Ressources humaines')])
+                    OptionChamp(m.$1, m.$2),
+                ]),
+                const ChampDef(nom: 'obligatoire', libelle: 'Pièce obligatoire (sinon facultative)', type: TypeChamp.case_),
                 // La ligne de tarification et le prix ne se saisissent PAS ici (décision de la Direction du 21/11/2026) : le bouton « Tarifer » de la ligne ouvre la modale de « Tarifs et prix »,
                 // crée la prestation de la famille CERTIFICAT au besoin et y rattache le type.
                 const ChampDef(nom: 'exigeSignataire', libelle: 'Exige un médecin signataire', type: TypeChamp.case_, aide: 'Décoché : la pièce se délivre sans signataire et s’imprime sans bloc de signature.'),
@@ -214,15 +243,33 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
               },
               // Le PRIX ne se saisit plus dans la modale du type (il bloquait quand l'acte n'existait pas au catalogue) : « Tarifer » / « Modifier le prix » ouvre la modale de prix de « Tarifs et prix »
               // (création de la prestation comprise), et rattache le type à sa prestation.
+              // UN TYPE DÉJÀ ATTRIBUÉ NE SE SUPPRIME PLUS (Direction, 01/12/2026) : dès qu'une pièce délivrée (patient interne ou externe) porte ce type, l'archivage est refusé et le message dit pourquoi ;
+              // le type reste modifiable (intitulé, sigle, direction, prix), et tout écran qui le lit suit aussitôt.
+              refusArchivage: (f) {
+                final delivrees = c.magasin.collection('pieces').toutes.where((p) => '${p['typeId']}' == '${f['id']}').length;
+                if (delivrees == 0) return null;
+                return RefusArchivage(
+                    code: 'TYPE_PIECE_ATTRIBUE',
+                    motif: 'ce type est déjà attribué.',
+                    geste:
+                        '« ${f['libelle']} » porte déjà $delivrees pièce${delivrees > 1 ? 's' : ''} délivrée${delivrees > 1 ? 's' : ''} à des patients. Un type attribué ne s’archive pas : le modifier (intitulé, sigle, prix) suffit, et le changement vaut sur tous les écrans.');
+              },
               actionsLigneSup: (ctx2, r) => [
                 // LE TEXTE EN VIGUEUR (24/11/2026), pour TOUT type : réservé à qui écrit l'écran ET détient le geste `certificat_modeles_regler` ; ABSENT sinon (jamais grisé).
                 if (peutReglerTexteVigueur(c))
                   BoutonIcone(key: Key('cfa:modele:${r['id']}'), icone: LucideIcons.fileText, libelle: 'Texte en vigueur', onPressed: () => ouvrirTexteVigueur(ctx2, c, r)),
+                if (cfaVrai(r['tarifCode']))
+                  BoutonIcone(
+                      key: Key('cfa:historique-prix-type:${r['id']}'),
+                      icone: LucideIcons.history,
+                      libelle: 'Historique des prix',
+                      onPressed: () => ouvrirHistoriquePrix(ctx2, c, code: '${r['tarifCode']}', titre: 'Historique du prix : ${r['libelle']}')),
                 BoutonIcone(
                     key: Key('cfa:prix-type:${r['id']}'),
                     icone: LucideIcons.tag,
                     libelle: cfaVrai(r['tarifCode']) ? 'Modifier le prix' : 'Tarifer',
                     onPressed: () => _prixDuType(ctx2, c, r)),
+                if (cfaVrai(r['tarifCode'])) ...commandeGroupeTaxe(ctx2, c, r['tarifCode'], titre: 'Groupe de taxe — ${r['libelle']}'),
               ],
               detail: (ctx2, r) {
                 final t = cfaVrai(r['tarifCode']) ? _tarif(c.magasin, r['tarifCode'], c.aujourdhui) : null;
@@ -231,7 +278,7 @@ class EcranTypesPiece extends StatelessWidget with EcranMaquette {
                   DescListeSigh([
                     ('Sigle', '${r['sigle'] ?? ''}'),
                     ('Pièce', '${r['libelle'] ?? ''}'),
-                    ('Direction émettrice', '${r['direction'] ?? ''}'),
+                    ('Direction émettrice', CertificatsPoste.libelleDirection(r['direction'])),
                     ('Numérotation', cfaNumerotationPiece(r, c.aujourdhui.year)),
                     ('Tarif', t != null ? (t['prixNonAssure'] == null ? 'à valider' : cfaMoney(t['prixNonAssure'], devise: true)) : 'non tarifé'),
                     ('Couverture', t != null ? (t['assurable'] == 'sos' ? 'SOS seule' : 'aucune') : '—'),

@@ -71,11 +71,14 @@ void main() {
       final avoirsCrees = liste(c['avoirsCrees']);
       expect(r.avoir == null, avoirsCrees.isEmpty);
       if (avoirsCrees.isNotEmpty) {
-        memes(r.avoir!.avoir, avoirsCrees.single, 'avoir');
+        // ÉCART VOULU (07/12/2026) : l'avoir d'une pièce de patient dit comment il se range (reste dû, compagnie, trop-payé) ; la maquette ne le disait pas.
+        memes(r.avoir!.avoir, avoirsCrees.single, 'avoir', ignorer: const {'montantResteDu', 'montantCompagnie', 'montantCredit'});
         final obtenues = [...r.avoir!.ecritures]
           ..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
-        final attEcr = liste(c['ecrituresCreees'])
-          ..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
+        // Comptes validés par le comptable (07/12/2026) : la caisse des vecteurs (571000) est la caisse en vigueur (`compteCaisse`).
+        final attEcr = [
+          for (final x in liste(c['ecrituresCreees'])) {...x, if (x['compte'] == '571000') 'compte': compteCaisse}
+        ]..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
         memes(obtenues, attEcr, 'ecritures', ignorer: const {'pieceId'});
         expect(r.remboursement['avoirId'], 'AVR-TEST');
         expect(r.remboursement['avoirNumero'], avoirsCrees.single['reference']);
@@ -90,7 +93,8 @@ void main() {
       if (r.patchFacture != null) {
         memes(r.patchFacture, {
           'statutPaiement': patch['statutPaiement'],
-          'statutMecef': patch['statutMecef'],
+          // ÉCART VOULU (décision de la Direction du 06/12/2026) : la maquette écrivait « rejete » pour l'annulation d'une pièce jamais normalisée ; la cible écrit « sans_objet ».
+          'statutMecef': patch['statutMecef'] == 'rejete' ? 'sans_objet' : patch['statutMecef'],
           'annulee': patch['annulee'],
         }, 'patch');
       } else {

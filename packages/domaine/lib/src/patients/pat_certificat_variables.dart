@@ -62,10 +62,21 @@ const List<PatVariableCertificat> patVariablesCertificat = [
   PatVariableCertificat('patient_sexe', 'Sexe du patient', PatOrigineVariable.patient, 'féminin', groupe: 'Patient'),
   PatVariableCertificat('patient_adresse', 'Adresse du patient', PatOrigineVariable.patient, 'Quartier Exemple, Ville', groupe: 'Patient'),
   PatVariableCertificat('patient_profession', 'Profession du patient', PatOrigineVariable.patient, 'Enseignante', groupe: 'Patient'),
+  // Modèles de certificats du 10/12/2026 : l'âge (« âgé(e) de … ans »), calculé de la date de naissance à la date de délivrance, sinon l'âge déclaré du dossier externe.
+  PatVariableCertificat('patient_age', 'Âge du patient (ans)', PatOrigineVariable.patient, '34', groupe: 'Patient'),
   PatVariableCertificat('date_jour', 'Date du jour (de délivrance)', PatOrigineVariable.delivrance, '15/06/2000', groupe: 'Délivrance'),
   PatVariableCertificat('date_examen', 'Date de l’examen', PatOrigineVariable.saisie, '15/06/2000', saisie: 'date', groupe: 'Délivrance'),
   PatVariableCertificat('motif', 'Motif', PatOrigineVariable.saisie, 'syndrome grippal', saisie: 'texte', groupe: 'Délivrance'),
   PatVariableCertificat('duree_arret', 'Durée d’arrêt (jours)', PatOrigineVariable.saisie, '3', saisie: 'nombre', groupe: 'Délivrance'),
+  // Modèles de certificats du 10/12/2026 : les parties variables des modèles papier qui ne se lisent pas au dossier, SAISIES à la délivrance (demandées seulement si le texte
+  // les emploie). Une partie LIBRE (circonstances, diagnostic, lien de parenté…) n'est pas une variable : elle reste une zone « …… » à compléter.
+  PatVariableCertificat('duree', 'Durée (en clair)', PatOrigineVariable.saisie, '3 mois', saisie: 'texte', groupe: 'Délivrance'),
+  PatVariableCertificat('date_debut', 'Date de début (« du », « à compter du »)', PatOrigineVariable.saisie, '10/06/2000', saisie: 'date', groupe: 'Délivrance'),
+  PatVariableCertificat('date_fin', 'Date de fin (« au »)', PatOrigineVariable.saisie, '14/06/2000', saisie: 'date', groupe: 'Délivrance'),
+  PatVariableCertificat('date_evenement', 'Date de l’événement (accouchement, décès)', PatOrigineVariable.saisie, '12/06/2000', saisie: 'date', groupe: 'Délivrance'),
+  PatVariableCertificat('heure_evenement', 'Heure de l’événement', PatOrigineVariable.saisie, '14 h 30', saisie: 'texte', groupe: 'Délivrance'),
+  PatVariableCertificat('sexe_enfant', 'Sexe de l’enfant', PatOrigineVariable.saisie, 'féminin', saisie: 'texte', groupe: 'Délivrance'),
+  PatVariableCertificat('candidature', 'Candidature (concours, emploi, examen)', PatOrigineVariable.saisie, 'au concours d’entrée Exemple', saisie: 'texte', groupe: 'Délivrance'),
   PatVariableCertificat('piece_numero', 'Numéro de la pièce', PatOrigineVariable.piece, 'CMR n°12/12/CBG/DG-DE/2026', groupe: 'Pièce'),
   PatVariableCertificat('medecin_signataire', 'Médecin signataire', PatOrigineVariable.medecin, 'Dr EXEMPLE Paul', groupe: 'Médecin'),
   PatVariableCertificat('medecin_titre', 'Titre du médecin', PatOrigineVariable.medecin, 'Docteur en médecine', groupe: 'Médecin'),
@@ -220,10 +231,12 @@ List<String> patVariablesManquantes(String? json, Map<String, String?> valeurs) 
     [for (final k in patVariablesDuTexteRiche(json)) if (patVariableCertificat(k) != null && (valeurs[k] == null || valeurs[k]!.trim().isEmpty)) k];
 
 /// Les valeurs LUES pour un certificat : le dossier du patient, le signataire, la clinique, la pièce, la date. Une donnée vide ou absente reste `null` (jamais inventée). Les valeurs
-/// SAISIES (motif, durée d'arrêt, date de l'examen) viennent de [saisies].
+/// SAISIES (motif, durée d'arrêt, date de l'examen) viennent de [saisies]. Le N° d'inscription à l'Ordre vient de [numeroOrdre] (lu par `numeroOrdreDe` sur la fiche de
+/// soignant) : le champ `numeroOrdre` de la fiche d'AGENT est son numéro au registre du personnel, il ne s'imprime jamais comme N° d'Ordre.
 Map<String, String?> patValeursVariables({
   required Map<String, Object?> patient,
   Map<String, Object?>? medecin,
+  String? numeroOrdre,
   required String nomMedecin,
   required String reference,
   required String dateDelivrance,
@@ -245,7 +258,24 @@ Map<String, String?> patValeursVariables({
   final nom = t(patient['nom']);
   final prenom = t(patient['prenom']);
   final sexe = switch ('${patient['sexe'] ?? ''}'.trim().toUpperCase()) { 'M' => 'masculin', 'F' => 'féminin', _ => null };
+  // L'âge en années révolues à la date de délivrance, de la date de naissance ; à défaut l'âge déclaré (patient adressé de l'extérieur) ; sinon rien (jamais inventé).
+  String? age() {
+    final n = DateTime.tryParse('${patient['dateNaissance'] ?? ''}'.trim());
+    final j = DateTime.tryParse(dateDelivrance.trim());
+    if (n != null && j != null && !n.isAfter(j)) {
+      var a = j.year - n.year;
+      if (j.month < n.month || (j.month == n.month && j.day < n.day)) a--;
+      return '$a';
+    }
+    final d = t(patient['age']);
+    return d == null ? null : (num.tryParse(d.replaceAll(',', '.'))?.floor().toString() ?? d);
+  }
+
   return {
+    // Les valeurs SAISIES à la délivrance, pour chaque variable saisie du jeu (une date ISO s'écrit JJ/MM/AAAA) : la liste vient du jeu, jamais d'une énumération à part.
+    for (final v in patVariablesCertificat)
+      if (v.saisie != null) v.cle: v.saisie == 'date' ? date(saisies[v.cle]) : t(saisies[v.cle]),
+    'patient_age': age(),
     'patient_nom': nom,
     'patient_prenom': prenom,
     'patient_nom_complet': (nom == null && prenom == null) ? null : [if (nom != null) nom, if (prenom != null) prenom].join(' '),
@@ -254,13 +284,10 @@ Map<String, String?> patValeursVariables({
     'patient_adresse': t(patient['adresse']) ?? t(patient['quartier']),
     'patient_profession': t(patient['profession']),
     'date_jour': date(dateDelivrance),
-    'date_examen': date(saisies['date_examen']),
-    'motif': t(saisies['motif']),
-    'duree_arret': t(saisies['duree_arret']),
     'piece_numero': t(reference),
     'medecin_signataire': t(nomMedecin),
     'medecin_titre': t(medecin?['titreMedical']),
-    'medecin_numero_ordre': t(medecin?['numeroOrdre']),
+    'medecin_numero_ordre': t(numeroOrdre),
     'clinique_nom': t(clinique.nom),
     'clinique_adresse': t(clinique.adresse),
     'clinique_ville': t(clinique.ville),

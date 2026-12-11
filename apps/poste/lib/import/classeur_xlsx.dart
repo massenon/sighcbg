@@ -142,7 +142,9 @@ Uint8List ecrireClasseur(List<FeuilleXlsx> feuilles) {
   for (var i = 0; i < xmlFeuilles.length; i++) {
     ajouter('xl/worksheets/sheet${i + 1}.xml', xmlFeuilles[i]);
   }
-  return Uint8List.fromList(ZipEncoder().encode(archive));
+  // L'horodatage ZIP (date et heure « DOS », sans fuseau) se calcule sinon à l'heure LOCALE de la machine : les octets changeraient d'un fuseau à
+  // l'autre (UTC au banc, UTC+1 au poste de Parakou). On le pose en composantes UTC du même instant (24/11/2026 00:00 UTC) : mêmes octets partout.
+  return Uint8List.fromList(ZipEncoder().encode(archive, modified: DateTime.fromMillisecondsSinceEpoch(1795478400 * 1000, isUtc: true)));
 }
 
 // --- Lecture ---------------------------------------------------------------------------------------------------------------------

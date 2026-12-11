@@ -35,6 +35,9 @@ Widget pilKpis(List<PilKpi> kpis, List<IconData> icones, {int? colonnes}) => Kpi
         KpiSigh(libelle: k.libelle, valeur: k.valeur, indice: k.indice, ton: pilTon(k.ton), icone: i < icones.length ? icones[i] : null)
     ]);
 
+/// Une rangée d'indicateurs NON CARTÉE (quatre cartes au plus par écran, Direction, 07/12/2026) : la ligne de synthèse, mêmes libellés et valeurs.
+Widget pilSynthese(List<PilKpi> kpis) => SyntheseSigh(elements: [for (final k in kpis) (k.libelle, k.valeur)], indices: [for (final k in kpis) k.indice]);
+
 /// Un graphique du domaine, peint avec le kit (palette de la maquette).
 Widget pilGraphique(PilGraphique g, {double hauteur = 260}) {
   final s = [

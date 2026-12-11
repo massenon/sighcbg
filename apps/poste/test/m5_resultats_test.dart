@@ -404,6 +404,7 @@ void main() {
       expect(apres['anormales'], 1);
       expect(apres['resultatStructure'], true);
       expect('${apres['resultat']}', contains('${vars.first['libelle']}'));
+      expect(apres['valideTechniquePar'], 'KELE Gedur', reason: 'sans choix, le valideur technique est l’agent connecté');
       expect(find.text('Validation technique portée.'), findsOneWidget);
       expect(find.textContaining('Le prescripteur NE VOIT PAS encore ce résultat'), findsOneWidget);
       expect(peutVoirResultat(apres, const SessionLabo(fonction: 'medecin')).autorise, isFalse);
@@ -517,7 +518,7 @@ void main() {
 
     cas('un profil sans accès aux résultats ne voit rien à imprimer (et l\'écran le dit)', (t) async {
       final m = jeuImp();
-      await monter(t, m, const EcranImpressionResultats(), role: 'infirmier', utilisateur: 'Inf');
+      await monter(t, m, const EcranImpressionResultats(), role: 'comptable', utilisateur: 'Compta');
       expect(kpi(t, 'Résultats rendus'), '0');
       expect(find.text('Aucun résultat rendu dans votre périmètre.'), findsOneWidget);
     });

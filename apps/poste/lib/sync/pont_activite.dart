@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show rhCollectionsActivite, hosCollectionsFusion, hosFicheSynchronisable, hosCollectionsIdentiteContenu, hosIdentiteContenu, hosReferencesChamps, hosFusionnerRecu, hosAdministrationsEnDoublon, champRoleAuteur, blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions;
+import 'package:sigh_domaine/sigh_domaine.dart' show cfbActiviteSynchroniseeVague2, cfbActiviteSynchroniseeAjoutSeul, rhCollectionsActivite, hosCollectionsFusion, hosFicheSynchronisable, hosCollectionsIdentiteContenu, hosIdentiteContenu, hosReferencesChamps, hosFusionnerRecu, hosAdministrationsEnDoublon, champRoleAuteur, blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions, syncV3Fiches, syncV3AjoutSeul;
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
 import 'reservation_stock.dart';
@@ -15,8 +15,10 @@ import 'transcription_mobile.dart' show PieceSync;
 /// sans danger, et les mots de passe hachés (un mot de passe changé sur un fileul remonte à la mère, qui le rediffuse). Un geste local arme une minuterie ; une
 /// interrogation périodique relit le journal. Rien n'est supprimé en route (RG-14) : un archivage est un champ `statut` qui voyage comme les autres.
 ///
-/// CE QUE LE PONT NE PORTE PAS, ET QU'IL FAUT DIRE : factures, avoirs, écritures (numérotation certifiée), stock, lots et mouvements (RG-03), admissions et lits
-/// (un lit, une admission active). Leurs règles de fusion ne sont pas posées : les y faire passer en « dernier geste gagne » les corromprait.
+/// CE QUE LE PONT PORTE AVEC DES RÈGLES PROPRES (commentaire corrigé le 10/12/2026 : il disait encore que factures, stock et admissions ne voyageaient pas) : factures, avoirs et
+/// écritures (numéros en doublon MARQUÉS, règlements additionnés : `fusion_activite.dart`), stock des produits et des lots (jamais comme un champ : par ses VARIATIONS,
+/// `deltasCompteurs`, et la RÉSERVE de chaque poste, RG-03), admissions (un lit pris deux fois est MARQUÉ `litEnConflit`). Les registres numérotés reçoivent leur rang définitif de la
+/// mère (`tout_synchroniser.dart` du domaine). Ce qui reste propre au poste est nommé, avec son motif, dans `syncV3LocalesAuPoste`.
 const Set<String> collectionsActivite = {
   'patients',
   'rendezvous',
@@ -34,6 +36,8 @@ const Set<String> collectionsActivite = {
   // poste. Le fichier lui-même reste chez la mère (`/sync/fichier/*`).
   'courriers',
   'documentsPatient',
+  // Les DOCUMENTS COMPTABLES NUMÉRISÉS (Direction, 01/12/2026) : mêmes fiches de scan (métadonnées), le fichier chez la mère. Jamais vers un téléphone (donnée financière).
+  'documentsComptables',
   'fichiers',
   // Lot OCR-C : les LECTURES du texte des scans (versions lues par machine, corrections signées d'une personne) : une fiche par version, identité commune (`OCR-…` / `COR-…`, déterministe),
   // AJOUT SEUL, jamais vers un téléphone (RG-13). La FILE de lecture (`fileOcr`) reste locale au poste ; le RÉGLAGE descend de la mère avec la configuration.
@@ -140,11 +144,22 @@ const Set<String> collectionsActivite = {
   // COMMUNE : la première version porte l'identité de son contenu (agent + poste + début + type), les suivantes `<lignée>#v<n>` ; la même affectation saisie sur deux postes est UNE fiche. Le rôle de
   // l'auteur est DÉCLARÉ : la mère relit le geste dans sa matrice, puis applique `rhAffectationDecider` (clôture jamais défaite, version la plus récente, chevauchement nommé). Jamais vers un téléphone.
   ...rhCollectionsActivite,
+  // LA PASSE D'INTÉGRATION DE LA VAGUE 2 (07/12/2026) : les collections d'activité des chantiers du 06/12 et du 07/12 (créneaux bloqués de l'agenda, notes de service, réclamations, réglages
+  // des états et requêtes sauvegardées, bons de prise en charge, dotations et ventes au comptoir, assurance du personnel, demandes de remboursement, compléments RH). Une seule liste, au
+  // domaine : la mère les connaît (famille A) et ne les envoie jamais vers un téléphone.
+  ...cfbActiviteSynchroniseeVague2,
+  ...cfbActiviteSynchroniseeAjoutSeul,
+  // TOUT SYNCHRONISER (décision de l'utilisateur du 10/12/2026) : les collections que le poste écrivait sans qu'aucune table les déclare (maternité, soins et urgences, laboratoire, banque de
+  // sang, bloc, pharmacie et achats, comptabilité, paie…) : fiches descriptives (famille A de la mère, fusion champ à champ, conflit consigné), et le journal fiscal en ajout seul. Les
+  // référentiels de configuration de la même passe (spécialités, fonctions, rappels, chambres) descendent de la mère avec la configuration (`collectionsConfiguration`). Jamais vers
+  // un téléphone. Une seule liste, au domaine (`tout_synchroniser.dart`).
+  ...syncV3Fiches,
+  ...syncV3AjoutSeul,
 };
 
 /// Les collections en AJOUT SEUL (famille B de la mère) : une fiche écrite ne se modifie jamais, ni ici ni là-bas. Quand le journal porte déjà la fiche, le pont n'y renvoie RIEN : la copie
 /// de ce poste, de contenu différent (même version lue à une autre seconde), ne devient pas une « modification » que la mère refuserait.
-const Set<String> collectionsAjoutSeul = {'lecturesOcr'};
+const Set<String> collectionsAjoutSeul = {'lecturesOcr', ...cfbActiviteSynchroniseeAjoutSeul, ...syncV3AjoutSeul};
 
 /// Les référentiels d'ACTIVITÉ que la mère seule écrit (famille R de la mère) : un fileul les reçoit, il ne les envoie pas.
 const Set<String> collectionsDeLaMereSeule = {'produits', 'instantanesStock', colAvoirsTiersAncienne};
@@ -457,7 +472,7 @@ class PontActivite {
       if (enLectureSeule.contains(c)) continue;
       final col = magasin.collection(c);
       List<PieceSync>? distant;
-      for (final f in List<Fiche>.of(col.toutes)) {
+      for (final f in List<Fiche>.of(col.toutesAvecSupprimees)) {
         if ('${f['id'] ?? ''}'.isEmpty) continue;
         // LOT IMP-E : une fiche que la mère n'a pas confirmée (ou a refusée) est PROPRE À CE POSTE, et un mouvement qui s'appuie sur un article propre à ce poste aussi : aucun autre poste
         // ne voit un stock que la mère n'a pas accepté.
@@ -724,7 +739,7 @@ class PontActivite {
   }
 
   Fiche? _parSync(CollectionMagasin col, String cle) {
-    for (final f in col.toutes) {
+    for (final f in col.toutesAvecSupprimees) {
       if (f['idSync'] == cle) return f;
     }
     return null;

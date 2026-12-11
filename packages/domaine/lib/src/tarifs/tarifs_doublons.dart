@@ -69,7 +69,7 @@ class TarArbitrageDoublon {
 }
 
 /// ARBITRE : garder la fiche [gardeId] du doublon [doublon]. [prixEnVigueurNA] / [prixEnVigueurA] : le prix que le référentiel lit aujourd'hui pour ce code (`null` : aucun) ; [peutDecider] : le geste
-/// réservé « décider un prix » (la Direction, la DAF, l'administrateur : lu de la matrice par l'appelant, jamais une liste de rôles ici).
+/// réservé « décider un prix » (la Direction, l'administrateur : lu de la matrice par l'appelant, jamais une liste de rôles ici).
 /// Refus nommés : `ARBITRAGE_RESERVE` (le geste manque), `MOTIF_REQUIS` (RG-12), `CANDIDAT_INCONNU`.
 TarArbitrageDoublon tarArbitrerDoublon(
   TarDoublonPrix doublon, {

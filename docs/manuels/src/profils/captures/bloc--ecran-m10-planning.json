@@ -11,33 +11,30 @@
   {
    "libelle": "Propositions de planning",
    "rect": [
-    830.4,
+    1000.6,
     141.0,
     225.4,
     38.0
    ]
   },
   {
-   "libelle": "Mon espace",
+   "libelle": "Temps & présence",
    "rect": [
-    1063.8,
+    1234.0,
     141.0,
-    138.7,
-    38.0
-   ]
-  },
-  {
-   "libelle": "Ressources humaines",
-   "rect": [
-    1210.5,
-    141.0,
-    205.5,
+    182.0,
     38.0
    ]
   }
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -154,49 +151,49 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   162.4,
    60.0,
-   156.9,
+   129.2,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   291.6,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   488.7,
+   393.4,
    60.0,
-   74.1,
+   55.0,
    36.0
   ],
   "domaine-Administration": [
-   562.8,
+   448.3,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.5,
+   575.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   844.6,
+  "raccourci-Assistant": [
+   679.9,
    60.0,
-   99.1,
+   107.0,
    36.0
   ],
   "ruban-bascule": [

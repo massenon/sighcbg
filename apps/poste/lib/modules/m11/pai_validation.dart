@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../donnees/magasin.dart' show EcritureRefusee;
+import '../../donnees/parametres_aib.dart' show comptesAib;
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'pai_commun.dart';
@@ -19,6 +20,9 @@ import 'pai_commun.dart';
 /// contrôlé avant écriture, refus nommé sinon), et un lot validé se DIFFUSE (statut « Diffusé »), commande absente sans le droit d'écrire.
 ///
 /// Écarts portés : (E685) la maquette offrait le bouton à tout profil qui ouvre l'écran (corrigé à la maquette, porté derrière `droit.editer`).
+///
+/// PAIE V2 (Direction, 06/12/2026) : la validation est un VERROUILLAGE DÉFINITIF (plus d'« Annuler » : les bulletins portent `verrouille`, ne se recalculent plus) ; l'écriture
+/// passe le contrôle commun du domaine comptable (`cpaRefusEquilibreAuto`, RG-10) et ses charges sont VENTILÉES par service vers les centres analytiques (`paiVentilerPiece`).
 class EcranValidationPaie extends StatelessWidget with EcranMaquette {
   const EcranValidationPaie({super.key});
 
@@ -39,10 +43,12 @@ class EcranValidationPaie extends StatelessWidget with EcranMaquette {
     final lot = col.actives.where((b) => b['periode'] == l.periode && b['statutBulletin'] == 'a_valider').toList();
     // Un agent à valeur d'attente n'entre pas dans une paie validée SANS signalement nommé : la confirmation les nomme, le journal les retient.
     final attente = paiSignalementValeursAttente(lot);
+    // CONTRÔLES AVANT SIGNATURE : la pièce est construite d'abord, son écart est DIT (il doit être nul).
+    final controle = paiPieceDePaie(l.periode, lot, date: iso(c.aujourdhui), ecritures: c.magasin.collection('ecritures').toutes, montantTexte: money, compteAibRetenu: comptesAib(c.magasin, c.aujourdhui).retenu);
     final ok = await confirmerSigh(ctx,
         titre: 'Valider la paie de ${l.periode} ?',
         message:
-            'Cette validation autorise la diffusion de ${l.nb} bulletin(s) pour un net à payer total de ${money(l.net)}. L’opération est journalisée au nom de l’agent connecté, et l’écriture de paie est posée en brouillon.${attente == null ? '' : '\n\nATTENTION — $attente'}',
+            'Cette validation autorise la diffusion de ${l.nb} bulletin(s) pour un net à payer total de ${money(l.net)}. Elle est DÉFINITIVE : les bulletins sont verrouillés et ne se recalculent plus. L’opération est journalisée au nom de l’agent connecté, et l’écriture de paie est posée en brouillon.\n\nContrôle de l’écriture : débit ${money(controle.debit)}, crédit ${money(controle.credit)}, écart ${money((controle.debit - controle.credit).abs())}.${attente == null ? '' : '\n\nATTENTION — $attente'}',
         libelleOk: 'Valider la paie');
     if (!ok || !ctx.mounted) return;
     if (attente != null) {
@@ -65,15 +71,26 @@ class EcranValidationPaie extends StatelessWidget with EcranMaquette {
     }
     // B6 : la pièce comptable d'abord (RG-10 contrôlé) ; refusée, rien n'est validé.
     final ecritures = c.magasin.collection('ecritures');
-    final piece = paiPieceDePaie(l.periode, lot, date: iso(c.aujourdhui), ecritures: ecritures.toutes, montantTexte: money);
+    final piece = paiPieceDePaie(l.periode, lot, date: iso(c.aujourdhui), ecritures: ecritures.toutes, montantTexte: money, compteAibRetenu: comptesAib(c.magasin, c.aujourdhui).retenu);
     if (!piece.ok) {
       c.magasin.journaliser('Écriture de paie refusée, déséquilibre', 'M12', 'Ecriture', paiIdentifiantPiece(l.periode), null, {'debit': piece.debit, 'credit': piece.credit});
       ToastsSigh.afficher(ctx, 'Validation refusée.', type: TypeToast.erreur, detail: piece.refus);
       return;
     }
+    // VENTILATION ANALYTIQUE par service (centre dont la fiche rattache le service ; à défaut la Direction), puis le contrôle COMMUN de l'équilibre (RG-10).
+    final centres = c.magasin.collection('centresCouts').actives;
+    String centreDuService(String service) =>
+        '${centres.where((x) => cpaServicesDuCentre(x).contains(normaliser(service))).firstOrNull?['code'] ?? 'direction'}';
+    final fiches = paiVentilerPiece(piece.fiches, lot, centreDuService, comptesCharges: {for (final k in const ['remuneration', 'chargesSociales', 'vps']) k: paiComptes[k]!});
+    final desequilibre = cpaRefusEquilibreAuto(fiches, origine: 'Écriture de paie');
+    if (desequilibre != null) {
+      c.magasin.journaliser('Écriture de paie refusée, déséquilibre', 'M12', 'Ecriture', paiIdentifiantPiece(l.periode), null, {'motif': desequilibre.motif});
+      ToastsSigh.afficher(ctx, 'Validation refusée.', type: TypeToast.erreur, detail: '${desequilibre.motif} ${desequilibre.geste}');
+      return;
+    }
     final annulations = <VoidCallback>[];
     try {
-      for (final f in piece.fiches) {
+      for (final f in fiches) {
         annulations.add(ecritures.inserer({'statut': 'brouillon', ...f}, prefixe: 'ECR').annuler);
       }
     } on EcritureRefusee {
@@ -85,7 +102,7 @@ class EcranValidationPaie extends StatelessWidget with EcranMaquette {
       return;
     }
     for (final b in lot) {
-      annulations.add(col.mettreAJour(b['id'], {'statutBulletin': 'valide', 'validePar': validateur, 'valideParId': acteur(c).utilisateurId, 'dateValidation': iso(c.aujourdhui), 'ecritureNumero': piece.numero}));
+      annulations.add(col.mettreAJour(b['id'], {'statutBulletin': 'valide', 'verrouille': true, 'validePar': validateur, 'valideParId': acteur(c).utilisateurId, 'dateValidation': iso(c.aujourdhui), 'ecritureNumero': piece.numero}));
     }
     // E1174 : les retenues du lot sont écrites (prêts, avances, participations), annulables d'un bloc avec la validation.
     final imputations = paiImputationsDeRetenues(lot,
@@ -97,14 +114,12 @@ class EcranValidationPaie extends StatelessWidget with EcranMaquette {
     for (final i in imputations) {
       annulations.add(c.magasin.collection(i.collection).mettreAJour(i.id, i.champs));
     }
+    c.magasin.journaliser('Paie validée et verrouillée', 'M11', 'BulletinPaie', l.periode, null,
+        {'bulletins': lot.length, 'ecriture': piece.numero, 'debit': piece.debit, 'credit': piece.credit, 'validePar': validateur});
+    // VERROUILLAGE DÉFINITIF : aucune annulation n'est offerte (une régularisation passe par la paie suivante).
     ToastsSigh.afficher(ctx, 'Paie de ${l.periode} validée par $validateur.',
         type: TypeToast.succes,
-        detail: '${lot.length} bulletin(s) autorisé(s) à la diffusion ; écriture ${piece.numero} posée en brouillon ; ${imputations.length} retenue(s) imputée(s).',
-        annuler: () {
-          for (final u in annulations) {
-            u();
-          }
-        });
+        detail: '${lot.length} bulletin(s) verrouillé(s) et autorisé(s) à la diffusion ; écriture ${piece.numero} posée en brouillon (débit = crédit = ${money(piece.debit)}) ; ${imputations.length} retenue(s) imputée(s).');
   }
 
   Future<void> _diffuser(BuildContext ctx, ContexteEcran c, PaiLot l) async {
@@ -150,7 +165,15 @@ class EcranValidationPaie extends StatelessWidget with EcranMaquette {
                 ColonneEtat(libelle: 'Retenues', droite: true, valeur: (r) => money(f(r, 'totalRetenues'), avecDevise: false), somme: (r) => f(r, 'totalRetenues')),
                 ColonneEtat(libelle: 'Net à payer', droite: true, valeur: (r) => money(f(r, 'net'), avecDevise: false), somme: (r) => f(r, 'net')),
                 ColonneEtat(libelle: 'Émargement', valeur: (r) => ''),
-              ], lignes: b)
+              ], lignes: b),
+              TableauEtat(colonnes: [
+                ColonneEtat(libelle: 'Service', valeur: (r) => r['service']),
+                ColonneEtat(libelle: 'Rémunérations', droite: true, valeur: (r) => money(f(r, 'r'), avecDevise: false), somme: (r) => f(r, 'r')),
+                ColonneEtat(libelle: 'CNSS patronale', droite: true, valeur: (r) => money(f(r, 'c'), avecDevise: false), somme: (r) => f(r, 'c')),
+                ColonneEtat(libelle: 'VPS', droite: true, valeur: (r) => money(f(r, 'v'), avecDevise: false), somme: (r) => f(r, 'v')),
+              ], lignes: [
+                for (final v in paiVentilationParService(b)) {'service': v.service, 'r': v.remunerations, 'c': v.cnssPatronale, 'v': v.vps}
+              ]),
             ],
             signatures: [
               const Signature('Le Responsable RH'),
@@ -191,11 +214,10 @@ class EcranValidationPaie extends StatelessWidget with EcranMaquette {
           ]),
           const SizedBox(height: 16),
           if (lots.isEmpty)
-            CarteSigh(
-                child: VideSigh('Aucun bulletin généré.',
-                    icone: LucideIcons.fileText,
-                    indice: 'Lancer le calcul de la paie puis générer les bulletins avant de les soumettre à validation.',
-                    action: BoutonSigh(libelle: 'Calculer la paie', icone: LucideIcons.calculator, onPressed: () => c.aller('m11-calcul'))))
+            CorpsVideSigh('Aucun bulletin généré.',
+                icone: LucideIcons.fileText,
+                indice: 'Lancer le calcul de la paie puis générer les bulletins avant de les soumettre à validation.',
+                action: BoutonSigh(libelle: 'Calculer la paie', icone: LucideIcons.calculator, onPressed: () => c.aller('m11-calcul')))
           else
             TableauSigh(
               titre: 'Lots de paie par période',

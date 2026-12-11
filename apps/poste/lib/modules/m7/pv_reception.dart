@@ -8,6 +8,8 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'v2_commun.dart';
+import 'v2_pv.dart';
 
 String _date(Object? v) {
   final d = DateTime.tryParse('${v ?? ''}');
@@ -82,7 +84,7 @@ PieceA4 piecePv(Fiche r,
     ],
     signatures: [
       Signature('Le Magasinier', nom: '${r['magasinier'] ?? ''}'),
-      const Signature('La Directrice de l’Administration et des Finances',
+      const Signature('La Direction',
           qualite: PaiQualite.daf),
       Signature('Le représentant du fournisseur',
           nom: '${r['representantFournisseur'] ?? ''}'),
@@ -95,6 +97,10 @@ Future<void> imprimerPv(BuildContext ctx, Fiche r, String nature) => afficherApe
 /// Le PV complet, tel qu'[imprimerPv] le produit (extrait pour « Imprimer la sélection », un PV par page, sans rien y changer).
 PieceA4 pieceDuPv(BuildContext ctx, Fiche r, String nature) {
   final c = ContexteEcran.of(ctx);
+  // Un PV de la vague du 06/12/2026 (il porte sa commission) sort le PDF officiel ; un PV d'avant garde sa pièce d'origine.
+  if (r['commission'] is Map) {
+    return piecePvV2(r, nature: nature, utilisateur: acteur(c).nom, edite: c.aujourdhui, reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()));
+  }
   return piecePv(r, nature: nature, utilisateur: acteur(c).nom, edite: c.aujourdhui, reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()));
 }
 
@@ -113,6 +119,8 @@ Widget detailPv(Fiche r, String nature) => Column(
             ('Conclusion', r['conclusion']),
             ('Magasinier', r['magasinier']),
             ('Représentant fournisseur', r['representantFournisseur'] ?? '—'),
+            // Statut, commission, contrôles des réactifs et visa du biologiste (06/12/2026).
+            if (r['commission'] is Map || nature == natureReactifs) ...pairesPvV2(r, nature),
           ]),
           const SizedBox(height: 16),
           SectionSigh(
@@ -248,6 +256,33 @@ class EcranPvReception extends StatelessWidget with EcranMaquette {
                       rendu: (_, r) => BadgeSigh('${r['conclusion'] ?? ''}',
                           ton: _tonConclusion(r['conclusion']))),
                   const ColonneTableau(cle: 'magasinier', libelle: 'Magasinier'),
+                  ColonneTableau(
+                      cle: 'statutPv',
+                      libelle: 'Statut',
+                      valeur: achStatutPv,
+                      texte: (r) => achLibelleStatutPv(achStatutPv(r)),
+                      rendu: (_, r) => BadgeSigh(achLibelleStatutPv(achStatutPv(r)),
+                          ton: achStatutPv(r) == 'valide' ? TonSigh.succes : (achStatutPv(r) == 'signe' ? TonSigh.info : TonSigh.neutre))),
+                  if (_reactifs)
+                    ColonneTableau(
+                        cle: 'visaBiologiste',
+                        libelle: 'Visa du biologiste',
+                        valeur: (r) => r['visaBiologiste'] is Map ? 'vise' : 'attente',
+                        texte: (r) => r['visaBiologiste'] is Map ? 'Visé' : 'En attente',
+                        rendu: (_, r) =>
+                            r['visaBiologiste'] is Map ? const BadgeSigh('Visé', ton: TonSigh.succes) : const BadgeSigh('En attente', ton: TonSigh.attention)),
+                ],
+                filtres: [
+                  filtreCalcule('statutPv', 'Statut', achStatutsPv, achStatutPv),
+                  FiltreTableau(nom: 'conclusion', libelle: 'Conclusion', options: [for (final x in conclusionsPv) OptionChamp(x)]),
+                  if (_reactifs)
+                    filtreCalcule('visa', 'Visa du biologiste', const [('vise', 'Visé'), ('attente', 'En attente')], (r) => r['visaBiologiste'] is Map ? 'vise' : 'attente'),
+                  filtrePeriodeAchats(c),
+                  // 08/12/2026 : fournisseur ; pour les réactifs, chaîne du froid respectée (température à l'arrivée).
+                  filtreDistinct('fournisseurNom', 'Fournisseur', rows),
+                  if (_reactifs)
+                    filtreCalcule('_chaineFroid', 'Chaîne du froid respectée', const [('oui', 'Oui'), ('non', 'Non'), ('-', 'Non relevée')],
+                        (r) => r['temperature'] == 'conforme' ? 'oui' : (r['temperature'] == 'hors_plage' ? 'non' : '-')),
                 ],
                 alClicLigne: (r) => _consulter(context, r),
                 actionsLigne: (ctx, r) => [
@@ -259,6 +294,7 @@ class EcranPvReception extends StatelessWidget with EcranMaquette {
                       icone: LucideIcons.printer,
                       libelle: 'Imprimer le PV',
                       onPressed: () => imprimerPv(ctx, r, nature)),
+                  ...actionsPvV2(ctx, c, r, nature),
                 ],
                 actions: [
                   if (c.droit.editer)
@@ -323,7 +359,7 @@ class EcranPvReception extends StatelessWidget with EcranMaquette {
             libelle: 'Chaîne du froid respectée à l’arrivée',
             type: TypeChamp.case_,
             aide:
-                'Un réactif arrivé hors température se refuse — le PV en fait foi.'),
+                'Température à l’arrivée conforme (cochée) ou hors plage (décochée). Un réactif arrivé hors température se refuse — le PV en fait foi.'),
       ChampDef(
           nom: 'conclusion',
           libelle: 'Conclusion du contrôle',
@@ -342,10 +378,13 @@ class EcranPvReception extends StatelessWidget with EcranMaquette {
           nom: 'representantFournisseur',
           libelle: 'Représentant du fournisseur (nom)',
           requis: true),
+      // Commission de réception, contrôles des réactifs, observations (06/12/2026).
+      ...champsPvV2(_reactifs),
     ], {
       'date': iso(c.aujourdhui),
       'conclusion': conclusionConforme,
       'chaineFroid': true,
+      ...valeursPvV2(c, _reactifs),
     });
     afficherModale<void>(ctx,
         titre: 'Nouveau PV de réception — ${libelleNature(nature)}',
@@ -364,7 +403,10 @@ class EcranPvReception extends StatelessWidget with EcranMaquette {
                     if (v == null) return;
                     final Fiche pv;
                     try {
-                      pv = etablirPv(
+                      // La commission et, pour les réactifs, les contrôles : un refus nommé (commission incomplète, conclusion incohérente) n'écrit rien.
+                      final complement = complementPvDepuisSaisie(nature, v);
+                      pv = {
+                        ...etablirPv(
                           nature: nature,
                           saisie: v,
                           livraisons: m.collection('livraisons').actives,
@@ -374,7 +416,12 @@ class EcranPvReception extends StatelessWidget with EcranMaquette {
                               '${x['reference'] ?? ''}'
                           ],
                           // Le magasinier du PV est l'agent de la session : aucun nom n'est écrit dans le code.
-                          nomSession: acteurNom(c));
+                          nomSession: acteurNom(c)),
+                        ...complement,
+                      };
+                    } on AchRefus catch (e) {
+                      refuserAch(ctx, e);
+                      return;
                     } on RefusPv catch (e) {
                       if (e.motif != null) {
                         ToastsSigh.afficher(ctx, e.motif!,

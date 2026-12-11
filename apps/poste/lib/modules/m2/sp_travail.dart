@@ -7,13 +7,15 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m1/commun_m1.dart' show imprimerM1;
 import '../m1/pieces.dart' show EcranPieces;
+import '../m8/factures_tiers.dart' show tiersPoste;
 import '../../impression/piece.dart' show BlocTexte, Signature;
 import 'ag_commun.dart';
 import 'ag_rendezvous.dart' show EcranCrudAg;
 import 'sp_commun.dart';
 import 'sp_natures_travail.dart';
 import 'sp_prestataire_externe.dart';
-import 'sp_ecrans.dart' show dateHeureFr, specVrai;
+import 'sp_ecrans.dart' show dateHeureFr, specVrai, constantesAccueil;
+import 'sp_socle.dart' show socleCliniqueSpec;
 
 /// LA MÉDECINE DU TRAVAIL — cœur de métier de la clinique et seule spécialité aux écrans propres : les visites (embauche, périodique, reprise) et la
 /// fiche d'aptitude, les entreprises clientes et leurs salariés, les conventions de visites. Les règles vivent dans `spec_travail.dart` du domaine.
@@ -132,7 +134,9 @@ String _jour(Object? v) {
 
 /// LE geste unique d'une visite : refus nommé sans rien écrire, sinon la consultation (au dossier du patient, avec son avis d'aptitude), sa pièce de
 /// caisse (l'acte MT01 / MT02 / MT03 au tarif de la grille), et — si demandé — la fiche d'aptitude.
-ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Map<String, Object?> v, {bool avecFiche = true}) {
+///
+/// [existante] : la visite PLANIFIÉE (rendez-vous, campagne) qu'on réalise — elle DEVIENT la visite et garde sa campagne ; il n'en naît pas une seconde.
+ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Map<String, Object?> v, {bool avecFiche = true, Fiche? existante}) {
   final m = c.magasin;
   final patient = patientParCode(m, v['patientCode']);
   if (patient == null) throw RefusSpec('Patient introuvable au répertoire : ${v['patientCode']}.');
@@ -144,9 +148,10 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
   final re = mdtResoudreEntreprise(v['entrepriseId'], nomLibre: v['entrepriseAutre'], entreprises: entreprisesClientes(m));
   if (re.entreprise == null) throw _refusVisite(re.refus!);
   final choisie = re.entreprise!;
-  final refus = specRefusSaisie(spec['modele'], v);
+  // Le modèle EFFECTIF : celui de la fiche et les questions de ses outils (Spécification Spécialités, 08/12/2026).
+  final refus = specRefusSaisie(specModeleEffectif(spec), v);
   if (refus != null) throw RefusSpec(refus);
-  final saisie = specSeparer(spec['modele'], v);
+  final saisie = specSeparer(specModeleEffectif(spec), v);
   final aptitude = '${saisie.reponses['aptitude'] ?? ''}';
   if (aptitude.isEmpty) throw const RefusSpec('Porter l’avis d’aptitude : c’est la conclusion de la visite.');
   // La fiche d'aptitude se numérote sous SON type de pièce, lu de la collection (aucun type en dur, 25/11/2026) : sans lui, refus nommé AVANT toute écriture.
@@ -216,8 +221,10 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
   final montant = emission == null ? 0 : emission.factures.fold<num>(0, (a, f) => a + nombreOuZero(f['montantTTC']));
   // Visite réalisée par un prestataire externe : résolue avant toute écriture (refus nommé), écrite avec la visite.
   final externe = resoudrePrestationExterne(m, v);
-  final praticien = externe?.nom ?? '${v['medecin'] ?? ''}';
-  final praticienId = externe != null ? null : m.collection('personnel').actives.where((e) => e['nomComplet'] == praticien).map((e) => '${e['id']}').firstOrNull;
+  // Le médecin du travail se lit par son IDENTIFIANT (personnel RH, sans doublon) ; son nom s'écrit sur la visite.
+  final choisi = externe != null ? null : praticienChoisi(m, spec, v['medecin']);
+  final praticien = externe?.nom ?? choisi!.nom;
+  final praticienId = choisi?.id;
   final champsExterne = externe == null ? const <String, Object?>{} : ecrirePrestationExterne(m, externe, specialite: 'Médecine du travail', date: date, annulations: annulations);
   final base = specNouvelleConsultation(
       fiche: spec,
@@ -226,10 +233,10 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
       praticien: praticien,
       praticienId: praticienId,
       date: date,
-      reference: numeroSuivant('consultation.consultations', date: date, existants: col.toutes),
+      reference: existante != null && '${existante['reference'] ?? ''}'.isNotEmpty ? '${existante['reference']}' : numeroSuivant('consultation.consultations', date: date, existants: col.toutes),
       motif: '${v['motif'] ?? ''}'.trim().isEmpty ? '${nature.libelle} — ${choisie.nom}' : '${v['motif']}'.trim(),
       tarif: montant);
-  final ins = col.inserer({
+  final donneesVisite = <String, Object?>{
     ...base,
     'type': specTypeMedecineTravail,
     'natureVisite': nature.code,
@@ -242,14 +249,22 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
     ...champsExterne,
     if (emission != null) 'factureId': emission.factures.first['id'],
     if (emission != null) 'factureNumero': emission.factures.first['numero'],
-  }, prefixe: 'CON');
-  annulations.add(ins.annuler);
+    if (existante?['campagneId'] != null) 'campagneId': existante!['campagneId'],
+  };
+  Fiche ecrite;
+  if (existante != null) {
+    annulations.add(col.mettreAJour(existante['id'], donneesVisite));
+    ecrite = col.parId(existante['id']) ?? {...existante, ...donneesVisite};
+  } else {
+    final ins = col.inserer(donneesVisite, prefixe: 'CON');
+    annulations.add(ins.annuler);
+    ecrite = ins.fiche;
+  }
   if (emission != null) {
     for (final f in emission.factures) {
-      m.collection('factures').mettreAJour(f['id'], {'consultationId': ins.fiche['id']});
+      m.collection('factures').mettreAJour(f['id'], {'consultationId': ecrite['id']});
     }
   }
-  var ecrite = ins.fiche;
   if (avecFiche) {
     final fa = delivrerFicheAptitude(c, ecrite, date: date);
     annulations.add(fa.annuler);
@@ -263,6 +278,107 @@ ConsultationEnregistree enregistrerVisiteTravail(ContexteEcran c, Fiche spec, Ma
           u();
         }
       });
+}
+
+// =============================================================================================================================================
+// LA CAMPAGNE ET LA FACTURE GROUPÉE À L'ENTREPRISE (INT-FIN-02, 07/12/2026)
+// =============================================================================================================================================
+
+/// Les visites PLANIFIÉES de la médecine du travail (rendez-vous, campagnes) : elles deviennent la visite quand on la réalise.
+List<Fiche> visitesPlanifiees(Magasin m) => [
+      for (final x in m.collection('consultations').actives)
+        if (specDeLaConsultation(x) == _code && x['statut'] == 'planifiee') x
+    ];
+
+/// PLANIFIER UNE CAMPAGNE : un rendez-vous par salarié de l'entreprise (patients rattachés), jamais deux pour le même salarié (`mdtPlanCampagne`). Les rendez-vous portent la
+/// campagne : sa clôture facture l'entreprise d'un seul geste. Rend le nombre planifié, les écartés et de quoi tout défaire.
+({int planifies, int ecartes, String campagneId, VoidCallback annuler}) planifierCampagne(ContexteEcran c, Fiche spec,
+    {required String entrepriseId, required DateTime date, required String nature, Object? medecin}) {
+  final m = c.magasin;
+  final e = entreprisesClientes(m).where((x) => x['id'] == entrepriseId).firstOrNull;
+  if (e == null) throw const RefusSpec('MDT_ENTREPRISE_INCONNUE — L’entreprise choisie n’est pas une entreprise cliente. Choisir une entreprise de la liste.');
+  final salaries = salariesDe(m, entrepriseId);
+  if (salaries.isEmpty) throw RefusSpec('MDT_SANS_SALARIE — ${e['nom']} n’a aucun salarié rattaché. Rattacher les salariés (dossier du patient, entreprise) ou les importer, puis planifier.');
+  final plan = mdtPlanCampagne(salaries: salaries, visites: visitesPlanifiees(m), jour: iso(c.aujourdhui));
+  final col = m.collection('consultations');
+  final campagneId = 'CMP-${iso(date)}-$entrepriseId';
+  final choisi = praticienChoisi(m, spec, medecin);
+  final libelle = mdtNature(nature)?.libelle ?? nature;
+  final annulations = <VoidCallback>[];
+  for (final s in plan.aPlanifier) {
+    final rdv = agNouveauRendezVous({'patientCode': s['code'], 'medecin': choisi.nom, 'date': dateHeureLocale(date), 'motif': '$libelle — ${e['nom']}', 'type': specTypeMedecineTravail},
+        patients: m.collection('patients').actives, existantes: col.toutes);
+    final ins = col.inserer({
+      ...rdv,
+      if (choisi.id != null) 'medecinId': choisi.id,
+      'specialite': _code,
+      'specialiteLibelle': libelleSpec(spec),
+      'entrepriseId': entrepriseId,
+      'entreprise': e['nom'],
+      'natureVisite': nature,
+      'campagneId': campagneId,
+    }, prefixe: 'CON');
+    annulations.add(ins.annuler);
+  }
+  return (
+    planifies: plan.aPlanifier.length,
+    ecartes: plan.ecartes.length,
+    campagneId: campagneId,
+    annuler: () {
+      for (final u in annulations.reversed) {
+        u();
+      }
+    }
+  );
+}
+
+/// LE TIERS PAYEUR d'une entreprise cliente : la fiche de « Factures à un tiers » rattachée au souscripteur (`souscripteurId`), à défaut celle qui porte son IFU, à défaut
+/// une fiche créée au vol (type « entreprise », nom et IFU LUS du souscripteur, jamais ressaisis). Null si la création est refusée (le refus est rendu).
+({Fiche? tiers, Map<String, Object?>? refus}) tiersDeLEntreprise(ContexteEcran c, Fiche entreprise) {
+  final tp = tiersPoste(c);
+  final ifu = '${entreprise['ifu'] ?? ''}'.replaceAll(RegExp('[\\s  ]'), '');
+  final courantes = [for (final v in tp.colTiers.actives) if (v['dateFin'] == null) v];
+  final lie = courantes.where((v) => v['souscripteurId'] == entreprise['id']).firstOrNull ?? (ifu.isEmpty ? null : courantes.where((v) => v['ifu'] == ifu).firstOrNull);
+  if (lie != null) return (tiers: lie, refus: null);
+  final r = tp.creerTiers({'nom': entreprise['nom'], 'ifu': ifu, 'type': 'entreprise', 'contact': entreprise['contact'], 'adresse': entreprise['adresse']});
+  if (r['ok'] != true) return (tiers: null, refus: r);
+  tp.colTiers.mettreAJour(r['id'], {'souscripteurId': entreprise['id']});
+  return (tiers: tp.colTiers.parId(r['id']) ?? (r['fiche'] as Map).cast<String, Object?>(), refus: null);
+}
+
+/// LA FACTURE GROUPÉE À L'ENTREPRISE (INT-FIN-02) : les visites réalisées de l'entreprise (de la campagne si [campagneId]) qui ne sont pas encore facturées à un tiers sont
+/// portées sur UNE facture à un tiers (brouillon du circuit « Factures à un tiers » : décision de l'AIB, émission et normalisation, règlement par virement ou chèque y suivent).
+/// Jamais deux fois : une visite déjà portée est écartée, et le circuit des tiers refuse une ligne déjà prise. Geste réservé (`facture_tiers_emettre`) : sans lui, refus nommé.
+Map<String, Object?> facturerVisitesEntreprise(ContexteEcran c, String entrepriseId, {String? campagneId}) {
+  final m = c.magasin;
+  final tp = tiersPoste(c);
+  if (!tp.peutEmettre) {
+    return RefusTiersPayeur('FACTURE_TIERS_RESERVEE', 'Facturer l’entreprise est un geste réservé (« $gesteEmettreFactureTiers ») que votre rôle ne détient pas.', 'Demander la facture groupée à un rôle qui détient ce geste.').toJson();
+  }
+  final e = entreprisesClientes(m).where((x) => x['id'] == entrepriseId).firstOrNull;
+  if (e == null) return const RefusTiersPayeur('MDT_ENTREPRISE_INCONNUE', 'L’entreprise choisie n’est pas une entreprise cliente.', 'Choisir une entreprise de la liste.').toJson();
+  final lg = mdtLignesFactureGroupee(visites: visitesTravail(m), entrepriseId: entrepriseId, campagneId: campagneId, facture: tp.facturePatient, piecesTiers: tp.colFactures.actives);
+  if (lg.demandees.isEmpty) {
+    return {
+      ...RefusTiersPayeur('MDT_RIEN_A_FACTURER', 'Aucune visite de ${e['nom']} ne reste à facturer${lg.ecartees.isEmpty ? '.' : ' : ${lg.ecartees.first.motif}'}',
+              'Réaliser les visites (leur pièce de caisse naît avec elles) ou valider le prix de la visite, puis refaire la facture groupée.')
+          .toJson(),
+      'ecartees': [for (final x in lg.ecartees) {'visiteId': x.visiteId, 'motif': x.motif}],
+    };
+  }
+  final t = tiersDeLEntreprise(c, e);
+  if (t.tiers == null) return t.refus!;
+  final visites = {for (final d in lg.demandees) '${d['visiteId']}'};
+  final r = tp.proposer({
+    'tiersCode': '${t.tiers!['code']}',
+    'lignes': [for (final d in lg.demandees) {'factureId': d['factureId'], 'ligneId': d['ligneId'], 'montant': d['montant']}],
+    'note': 'Facture groupée de médecine du travail — ${visites.length} visite(s)${campagneId == null ? '' : ', campagne $campagneId'}.',
+  });
+  if (r['ok'] != true) return r;
+  for (final id in visites) {
+    m.collection('consultations').mettreAJour(id, {'factureTiersId': r['id'], 'statutFacturation': 'facturee_entreprise'});
+  }
+  return {...r, 'visites': visites.length, 'ecartees': [for (final x in lg.ecartees) {'visiteId': x.visiteId, 'motif': x.motif}]};
 }
 
 // =============================================================================================================================================
@@ -296,6 +412,8 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
         listenable: Listenable.merge([m.collection('consultations'), m.collection('pieces'), m.collection('factures'), m.collection('specialites')]),
         builder: (context, _) {
           final rows = trierPar<Fiche>(visitesTravail(m), (x) => x['date'], descendant: true);
+          final planifiees = trierPar<Fiche>(visitesPlanifiees(m), (x) => x['date']);
+          final peutFacturer = tiersPoste(c).peutEmettre;
           final annee = '${c.aujourdhui.year}';
           final deLAnnee = rows.where((x) => '${x['date']}'.startsWith(annee)).toList();
           int n(String nature) => deLAnnee.where((x) => _codeNature(x['natureVisite']) == nature).length;
@@ -319,8 +437,9 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
             ]),
             const SizedBox(height: 16),
             TableauSigh(
+              archivage: ArchivageLot(collection: c.magasin.collection('consultations'), droit: c.droit.annuler, entite: 'visite', archiver: effetArchivageAvecMotif(c.magasin.collection('consultations'))),
               titre: 'Visites',
-              lignes: rows,
+              lignes: [...planifiees, ...rows],
               taillePage: 10,
               nomExport: 'visites-medecine-travail',
               libelleRecherche: 'Rechercher un salarié, une entreprise…',
@@ -328,15 +447,47 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
               triInitial: 'date',
               sensInitial: 'desc',
               filtres: [
+                // La période (Spécification Spécialités, 08/12/2026) ; le salarié se cherche par la recherche.
+                FiltreTableau(
+                    nom: 'periode',
+                    libelle: 'Période',
+                    options: const [OptionChamp('jour', 'Aujourd’hui'), OptionChamp('mois', 'Ce mois'), OptionChamp('annee', 'Cette année')],
+                    correspond: (r, v) => specFiltrer([r],
+                            du: iso(switch (v) {
+                              'jour' => c.aujourdhui,
+                              'mois' => DateTime(c.aujourdhui.year, c.aujourdhui.month),
+                              _ => DateTime(c.aujourdhui.year),
+                            }),
+                            au: iso(c.aujourdhui))
+                        .isNotEmpty),
                 FiltreTableau(
                     nom: 'nature',
                     libelle: 'Nature',
                     options: [for (final x in mdtNaturesProposees(naturesAjoutees(m))) OptionChamp(x.code, x.libelle)],
                     correspond: (r, v) => (_codeNature(r['natureVisite']) ?? '${r['natureVisite']}') == v),
                 FiltreTableau(nom: 'aptitude', libelle: 'Avis', options: [for (final a in mdtAptitudes) OptionChamp(a)], correspond: (r, v) => r['aptitude'] == v),
+                FiltreTableau(
+                    nom: 'entreprise',
+                    libelle: 'Entreprise',
+                    options: [for (final e in entreprisesClientes(m)) OptionChamp('${e['id']}', '${e['nom']}')],
+                    correspond: (r, v) => r['entrepriseId'] == v),
+                FiltreTableau(
+                    nom: 'statutVisite',
+                    libelle: 'Statut',
+                    options: [for (final s in mdtStatutsVisite.entries) OptionChamp(s.key, s.value)],
+                    correspond: (r, v) => mdtStatutVisite(r) == v),
+                FiltreTableau(
+                    nom: 'medecin',
+                    libelle: 'Médecin du travail',
+                    options: [for (final n in {for (final x in [...planifiees, ...rows]) if (specVrai(x['medecin'])) '${x['medecin']}'}) OptionChamp(n)],
+                    correspond: (r, v) => r['medecin'] == v),
               ],
               actions: [
                 if (c.droit.editer) BoutonSigh(libelle: 'Nouvelle visite', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _nouvelle(context)),
+                if (c.droit.editer)
+                  BoutonSigh(libelle: 'Planifier une campagne', icone: LucideIcons.calendarRange, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _campagne(context)),
+                if (peutFacturer)
+                  BoutonSigh(libelle: 'Facturer l’entreprise', icone: LucideIcons.receipt, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _facturer(context)),
               ],
               alClicLigne: (r) => _detail(context, r),
               colonnes: [
@@ -353,16 +504,117 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
                 ColonneTableau(
                     cle: 'fiche',
                     libelle: 'Fiche d’aptitude',
-                    texte: (r) => (r['ficheAptitude'] as Map?)?['reference'] == null ? 'À délivrer' : '${(r['ficheAptitude'] as Map)['reference']}'),
+                    texte: (r) => r['statut'] != 'terminee' ? '—' : ((r['ficheAptitude'] as Map?)?['reference'] == null ? 'À délivrer' : '${(r['ficheAptitude'] as Map)['reference']}')),
+                ColonneTableau(
+                    cle: 'statutVisite',
+                    libelle: 'Statut',
+                    valeur: (r) => mdtStatutVisite(r),
+                    texte: (r) => mdtStatutsVisite[mdtStatutVisite(r)] ?? '',
+                    rendu: (_, r) => BadgeSigh(mdtStatutsVisite[mdtStatutVisite(r)] ?? '',
+                        ton: switch (mdtStatutVisite(r)) { 'facturee_entreprise' => TonSigh.succes, 'realisee' => TonSigh.info, _ => TonSigh.neutre })),
               ],
               actionsLigne: (ctx, r) => [
-                if (c.droit.editer && !specVrai(r['ficheAptitude']))
+                if (c.droit.editer && r['statut'] == 'planifiee')
+                  BoutonIcone(icone: LucideIcons.stethoscope, libelle: 'Saisir l’examen et la décision d’aptitude', onPressed: () => _nouvelle(context, rdv: r)),
+                if (c.droit.editer && r['statut'] == 'terminee' && !specVrai(r['ficheAptitude']))
                   BoutonIcone(icone: LucideIcons.fileSignature, libelle: 'Délivrer la fiche d’aptitude', onPressed: () => _delivrer(context, r)),
-                BoutonIcone(icone: LucideIcons.eye, libelle: 'Voir la visite', onPressed: () => _detail(context, r)),
+                if (r['statut'] == 'terminee') BoutonIcone(icone: LucideIcons.eye, libelle: 'Voir la visite', onPressed: () => _detail(context, r)),
               ],
             ),
           ]);
         });
+  }
+
+  /// « Planifier une campagne » : l'entreprise, la date, la nature et le médecin ; un rendez-vous par salarié, jamais deux.
+  void _campagne(BuildContext ecran) {
+    final c = ContexteEcran.of(ecran);
+    final m = c.magasin;
+    final spec = specialiteDeCode(m, _code);
+    if (spec == null) {
+      ToastsSigh.afficher(ecran, 'La fiche « Médecine du travail » est archivée : la rouvrir depuis « Spécialités » avant de planifier.', type: TypeToast.erreur);
+      return;
+    }
+    final ctl = ControleurFormulaire([
+      ChampDef(
+          nom: 'entrepriseId',
+          libelle: 'Entreprise cliente',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [const OptionChamp('', '— Choisir l’entreprise —'), for (final e in entreprisesClientes(m)) OptionChamp('${e['id']}', '${e['nom']}')]),
+      ChampDef(nom: 'nature', libelle: 'Nature des visites', type: TypeChamp.select, requis: true, options: [for (final x in mdtNaturesProposees(naturesAjoutees(m))) OptionChamp(x.code, x.libelle)]),
+      ChampDef(nom: 'medecin', libelle: 'Médecin du travail', type: TypeChamp.select, requis: true, options: optionsPraticiens(m, spec)),
+      const ChampDef(nom: 'date', libelle: 'Date et heure des visites', type: TypeChamp.dateHeure, requis: true),
+    ], {'date': dateHeureLocale(c.aujourdhui), 'nature': 'periodique'});
+    afficherModale<void>(ecran,
+        titre: 'Planifier une campagne de visites',
+        sousTitre: 'Un rendez-vous par salarié rattaché à l’entreprise ; un salarié déjà planifié n’en reçoit pas un second.',
+        taille: TailleModale.md,
+        corps: FormulaireSigh(controleur: ctl),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  libelle: 'Planifier la campagne',
+                  icone: LucideIcons.calendarRange,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    try {
+                      final r = planifierCampagne(c, spec,
+                          entrepriseId: '${v['entrepriseId']}', date: DateTime.tryParse('${v['date']}') ?? c.aujourdhui, nature: '${v['nature']}', medecin: v['medecin']);
+                      fermer();
+                      ToastsSigh.afficher(ecran, 'Campagne planifiée : ${r.planifies} visite(s).',
+                          type: TypeToast.succes, detail: r.ecartes == 0 ? null : '${r.ecartes} salarié(s) déjà planifié(s) : aucun second rendez-vous.', annuler: r.annuler, messageAnnulation: 'Campagne annulée.');
+                    } on RefusSpec catch (e) {
+                      ToastsSigh.afficher(ecran, e.message, type: TypeToast.erreur);
+                    }
+                  }),
+            ]);
+  }
+
+  /// « Facturer l'entreprise » : la facture groupée (INT-FIN-02), pour toutes les visites non facturées de l'entreprise ou pour une campagne.
+  void _facturer(BuildContext ecran) {
+    final c = ContexteEcran.of(ecran);
+    final m = c.magasin;
+    final campagnes = {for (final x in [...visitesTravail(m), ...visitesPlanifiees(m)]) if (specVrai(x['campagneId'])) '${x['campagneId']}'};
+    final ctl = ControleurFormulaire([
+      ChampDef(
+          nom: 'entrepriseId',
+          libelle: 'Entreprise cliente',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [const OptionChamp('', '— Choisir l’entreprise —'), for (final e in entreprisesClientes(m)) OptionChamp('${e['id']}', '${e['nom']}')]),
+      ChampDef(
+          nom: 'campagneId',
+          libelle: 'Campagne (facultatif)',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          options: [const OptionChamp('', 'Toutes les visites non facturées'), for (final k in campagnes) OptionChamp(k)]),
+    ], {'campagneId': ''});
+    afficherModale<void>(ecran,
+        titre: 'Facturer l’entreprise',
+        sousTitre: 'Une facture à un tiers groupée, à l’IFU de l’entreprise : l’AIB se décide, l’émission normalise, le règlement par virement ou chèque suit dans « Factures à un tiers ».',
+        taille: TailleModale.md,
+        corps: FormulaireSigh(controleur: ctl),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  libelle: 'Proposer la facture groupée',
+                  icone: LucideIcons.receipt,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final r = facturerVisitesEntreprise(c, '${v['entrepriseId']}', campagneId: specVrai(v['campagneId']) ? '${v['campagneId']}' : null);
+                    if (r['ok'] != true) {
+                      ToastsSigh.afficher(ecran, '${r['code']} — ${r['motif']}', type: TypeToast.erreur, detail: '${r['geste'] ?? ''}');
+                      return;
+                    }
+                    fermer();
+                    ToastsSigh.afficher(ecran, 'Facture groupée proposée : ${r['visites']} visite(s).',
+                        type: TypeToast.succes, detail: 'Brouillon dans « Factures à un tiers » : décision de l’AIB puis émission.');
+                  }),
+            ]);
   }
 
   void _delivrer(BuildContext ecran, Fiche r) {
@@ -379,7 +631,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
         annuler: fa.annuler);
   }
 
-  void _nouvelle(BuildContext ecran) {
+  void _nouvelle(BuildContext ecran, {Fiche? rdv}) {
     final c = ContexteEcran.of(ecran);
     final m = c.magasin;
     final spec = specialiteDeCode(m, _code);
@@ -432,9 +684,20 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
               : f,
       const ChampDef(nom: 'avecFiche', libelle: 'Délivrer la fiche d’aptitude (pièce tarifée par la caisse)', type: TypeChamp.case_, col: ColChamp.plein),
     ];
-    final ctl = ControleurFormulaire(champs, {'date': dateHeureLocale(c.aujourdhui), 'avecFiche': true});
+    final ctl = ControleurFormulaire(champs, {
+      'date': dateHeureLocale(c.aujourdhui),
+      'avecFiche': true,
+      // La visite PLANIFIÉE qu'on réalise : son salarié, son entreprise, sa nature, son médecin.
+      if (rdv != null) ...{
+        'patientCode': rdv['patientCode'],
+        if (specVrai(rdv['entrepriseId'])) 'entrepriseId': rdv['entrepriseId'],
+        if (mdtNature(rdv['natureVisite']) != null) 'nature': mdtNature(rdv['natureVisite'])!.code,
+        if (valeurPraticien(m, spec, rdv) != null) 'medecin': valeurPraticien(m, spec, rdv),
+        'motif': rdv['motif'],
+      },
+    });
     afficherModale<void>(ecran,
-        titre: 'Nouvelle visite de médecine du travail',
+        titre: rdv == null ? 'Nouvelle visite de médecine du travail' : 'Réaliser la visite planifiée',
         sousTitre: 'Le formulaire est celui du modèle de la fiche « Médecine du travail ».',
         taille: TailleModale.lg,
         corps: FormulaireSigh(controleur: ctl),
@@ -450,7 +713,7 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
                       return;
                     }
                     try {
-                      final r = enregistrerVisiteTravail(c, spec, v, avecFiche: v['avecFiche'] == true);
+                      final r = enregistrerVisiteTravail(c, spec, v, avecFiche: v['avecFiche'] == true, existante: rdv);
                       fermer();
                       final f = r.emission?.factures.firstOrNull;
                       final fa = (r.consultation['ficheAptitude'] as Map?)?['reference'];
@@ -472,13 +735,16 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
   void _detail(BuildContext ecran, Fiche r) {
     final c = ContexteEcran.of(ecran);
     final spec = specialiteDeCode(c.magasin, _code);
-    final lisibles = spec == null ? const <({String libelle, String valeur})>[] : specReponsesLisibles(spec['modele'], (r['reponses'] as Map?)?.cast<String, Object?>() ?? const {});
+    final lisibles = spec == null ? const <({String libelle, String valeur})>[] : specReponsesLisibles(specModeleEffectif(spec), (r['reponses'] as Map?)?.cast<String, Object?>() ?? const {});
     final fa = (r['ficheAptitude'] as Map?)?.cast<String, Object?>();
     afficherTiroir<void>(ecran,
         titre: '${r['patient']}',
         sousTitre: '${r['reference'] ?? ''} — ${mdtLibelleNature(r).isEmpty ? 'Visite' : mdtLibelleNature(r)}',
         largeurMax: 672,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // LE SOCLE COMMUN DU POSTE (Spécification Spécialités, 08/12/2026) : alerte clinique, constantes, état du compte rendu, onglets de prescription.
+          ...socleCliniqueSpec(ecran, c, consultation: r, retour: 'm2-mdt-visites', constantes: constantesAccueil(c.magasin, r)),
+          const SizedBox(height: 12),
           DescListeSigh([
             ('Salarié', '${r['patient']} — ${r['patientCode']}'),
             ('Entreprise', r['entreprise']),
@@ -491,6 +757,8 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
             if (fa != null) ('Fiche d’aptitude', '${fa['reference']}${fa['valableJusqua'] != null ? ' — valable jusqu’au ${_jour(fa['valableJusqua'])}' : ''}'),
             if (fa?['pieceReference'] != null) ('Pièce certifiante', '${fa!['pieceReference']}'),
             if (specVrai(r['factureNumero'])) ('Pièce de caisse (visite)', r['factureNumero']),
+            ('Statut', mdtStatutsVisite[mdtStatutVisite(r)]),
+            if (specVrai(r['campagneId'])) ('Campagne', r['campagneId']),
           ]),
           if (lisibles.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -503,6 +771,22 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
           ],
         ]),
         pied: (fermer) => [
+              // Le compte rendu de la visite se valide, puis il est verrouillé (08/12/2026) ; commande absente sans le droit d'écrire.
+              if (c.droit.editer && !specCrValide(r))
+                BoutonSigh(
+                    key: const Key('spec:cr-valider'),
+                    libelle: 'Valider le compte rendu',
+                    icone: LucideIcons.lock,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () {
+                      try {
+                        final annuler = validerCrSpec(c, r);
+                        fermer();
+                        ToastsSigh.afficher(ecran, 'Compte rendu validé : il est verrouillé.', type: TypeToast.succes, annuler: annuler, messageAnnulation: 'Validation annulée.');
+                      } on RefusSpec catch (e) {
+                        ToastsSigh.afficher(ecran, e.message, type: TypeToast.erreur);
+                      }
+                    }),
               if (fa != null)
                 BoutonSigh(
                     libelle: 'Imprimer la fiche d’aptitude',
@@ -520,6 +804,8 @@ class EcranMdtVisites extends StatelessWidget with EcranMaquette {
                         blocs: [
                           BlocTexte('Avis : ${fa['conclusion']}', gras: true),
                           if (fa['valableJusqua'] != null) BlocTexte('Valable jusqu’au ${_jour(fa['valableJusqua'])}.'),
+                          // Le document est remis à l'employeur : il ne porte QUE l'aptitude (secret médical), jamais le diagnostic ni le bilan.
+                          const BlocTexte('Document destiné à l’employeur : il ne mentionne que la décision d’aptitude, le secret médical couvre l’examen et le bilan.'),
                         ],
                         signatures: [Signature('Le Médecin du travail', nom: '${r['medecin']}', mention: 'Signature et cachet')])),
               if (c.droit.annuler)

@@ -4,13 +4,11 @@
 /// QUE pour cet utilisateur ([appRefusSessionPoste]) ; un code sans utilisateur reste possible (« poste partagé ») et borne seulement les écrans au profil. Le changement
 /// d'utilisateur ou de profil d'un appareil appairé est poussé au poste par la synchronisation (la mère le rend à chaque tirage), sans nouvel appairage.
 ///
-/// Chaque événement (code émis, modifié, annulé, expiré ; appareil appairé, modifié, révoqué ; échec d'appairage) s'écrit au journal d'appairage de la mère (RG-12) et devient une
+/// Chaque événement (code émis, modifié, annulé ; appareil appairé, modifié, révoqué ; échec d'appairage) s'écrit au journal d'appairage de la mère (RG-12) et devient une
 /// notification à la cloche des rôles qui détiennent le geste réservé « gérer l'appairage ». Le texte ne contient JAMAIS le code ni un secret ([appNotification]).
 library;
 
-import '../parametres/definitions.dart' show definitionDeParametre;
 import 'demande_acces.dart' show daTypesEvenements, daLibelleEvenement, daDetailNotification, daEvtRecue, daEvtBloquee, daEvtRelancee;
-import 'reprise_poste_regles.dart' show cleValiditeCodeAppairage;
 
 /// Un refus nommé de l'appairage : `code`, `motif`, `geste`.
 class RefusAppairage {
@@ -28,6 +26,10 @@ class RefusAppairage {
 const String appEvtCodeEmis = 'code_emis';
 const String appEvtCodeModifie = 'code_modifie';
 const String appEvtCodeAnnule = 'code_annule';
+
+/// Un code clos (annulé) RETIRÉ DE LA LISTE par la Direction (26/11/2026) : il reste au registre et au journal, il n'est plus affiché.
+const String appEvtCodeRetire = 'code_retire';
+/// Événement HÉRITÉ : avant le 03/12/2026 un code pouvait expirer ; les anciennes lignes du journal se lisent encore, plus aucune n'est écrite.
 const String appEvtCodeExpire = 'code_expire';
 const String appEvtAppareilAppaire = 'appareil_appaire';
 const String appEvtAppareilModifie = 'appareil_modifie';
@@ -65,6 +67,7 @@ String appLibelleEvenement(String type) => switch (type) {
       appEvtCodeEmis => 'Code d’appairage émis',
       appEvtCodeModifie => 'Code d’appairage modifié',
       appEvtCodeAnnule => 'Code d’appairage annulé',
+      appEvtCodeRetire => 'Code d’appairage retiré de la liste',
       appEvtCodeExpire => 'Code d’appairage expiré',
       appEvtAppareilAppaire => 'Appareil appairé',
       appEvtAppareilModifie => 'Appareil modifié',
@@ -122,7 +125,7 @@ String appLibelleType(String? role) => switch (role) {
     appEvtCodeEmis => 'Un code à usage unique a été émis pour un $genre$pour$profil. Il ne se relit nulle part : s’il n’a pas été noté à son émission, en régénérer un depuis « Appareils et appairage ».$par',
     appEvtCodeModifie => 'L’attribution du code en attente a changé ($genre$pour$profil).$par',
     appEvtCodeAnnule => 'Le code en attente a été annulé avant usage : il ne sert plus ($genre$pour).$motif$par',
-    appEvtCodeExpire => 'Le code n’a pas été saisi à temps : il ne sert plus. En émettre un nouveau si l’appareil doit être appairé ($genre$pour).',
+    appEvtCodeExpire => 'Ancien événement : ce code avait expiré. Les codes d’appairage n’expirent plus ; en émettre un nouveau si l’appareil doit être appairé ($genre$pour).',
     appEvtAppareilAppaire => 'Le $genre a saisi son code et est appairé$pour$profil. Il télécharge ses réglages par la synchronisation.',
     appEvtAppareilModifie => 'L’appareil a été modifié ($genre$pour$profil). La nouvelle version lui parvient à son prochain échange.$par',
     appEvtAppareilRevoque => 'L’appareil est révoqué : il est coupé à son prochain échange, ses données locales sont conservées et la ligne reste au registre.$motif$par',
@@ -143,7 +146,6 @@ String appPrioriteNotification(String type) =>
 // --- L'état d'une ligne du tableau ------------------------------------------------------------------------------------------------------------
 
 const String appEtatCodeEmis = 'code_emis';
-const String appEtatCodeExpire = 'code_expire';
 const String appEtatCodeAnnule = 'code_annule';
 const String appEtatAppaire = 'appaire';
 const String appEtatRevoque = 'revoque';
@@ -158,7 +160,6 @@ const String appMessageAReappairerPin =
 
 String appLibelleEtat(String etat) => switch (etat) {
       appEtatCodeEmis => 'Code émis',
-      appEtatCodeExpire => 'Code expiré',
       appEtatCodeAnnule => 'Code annulé',
       appEtatAppaire => 'Appairé',
       appEtatRevoque => 'Révoqué',
@@ -167,28 +168,11 @@ String appLibelleEtat(String etat) => switch (etat) {
       _ => 'Inconnu',
     };
 
-/// L'état d'un CODE (ligne du tableau avant l'appairage), à l'instant [maintenantMs].
-String appEtatCode({required bool annule, required bool utilise, required int expireMs, required int maintenantMs}) {
-  if (annule) return appEtatCodeAnnule;
-  if (!utilise && maintenantMs > expireMs) return appEtatCodeExpire;
-  return appEtatCodeEmis;
-}
+/// L'état d'un CODE (ligne du tableau avant l'appairage) : annulé, sinon émis. Un code d'appairage n'a PAS de durée de validité (Direction, 03/12/2026) : il reste valable tant qu'il
+/// n'est ni utilisé ni annulé.
+String appEtatCode({required bool annule}) => annule ? appEtatCodeAnnule : appEtatCodeEmis;
 
 // --- Les contrôles -----------------------------------------------------------------------------------------------------------------------------
-
-/// LA DURÉE DE VALIDITÉ CHOISIE à l'émission d'un code (minutes) : bornée par la définition du réglage de la clinique (`mere.validiteCodeAppairageMinutes`, min et max),
-/// jamais par un nombre écrit ici. `null` ou vide : la durée réglée de la clinique s'applique.
-RefusAppairage? appRefusValidite(Object? minutes) {
-  if (minutes == null || '$minutes'.trim().isEmpty) return null;
-  final d = definitionDeParametre(cleValiditeCodeAppairage);
-  final v = minutes is num ? minutes : num.tryParse('$minutes'.trim());
-  final min = d?.min ?? 1, max = d?.max ?? 1;
-  if (v == null || v != v.roundToDouble() || v < min || v > max) {
-    return RefusAppairage('validite_invalide', 'Durée de validité invalide : un nombre entier de minutes entre ${min.toInt()} et ${max.toInt()} est attendu.',
-        'Saisir une durée dans les bornes, ou laisser vide pour la durée réglée de la clinique');
-  }
-  return null;
-}
 
 /// Le motif d'une révocation ou d'une annulation est OBLIGATOIRE (journalisé, RG-12).
 RefusAppairage? appRefusMotif(String? motif) => (motif ?? '').trim().isEmpty

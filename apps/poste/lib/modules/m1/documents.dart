@@ -10,6 +10,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m2/cs_modale.dart' show modaleFormulaire;
 import 'commun_m1.dart';
 
 String _t(Object? v, [String vide = '—']) => patVrai(v) ? '$v' : vide;
@@ -319,6 +320,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                           'patient': p != null ? '${p['nom']} ${p['prenom']}' : '—',
                         };
                       },
+                      // « Supprimer » = ARCHIVER (RG-14) : « Retirer du dossier » archive le document avec son motif ; il reste restaurable.
                       libelleArchiver: 'Retirer du dossier',
                       messageArchive: 'Document retiré du dossier.',
                       titreArchivage: (f) => 'Retirer « ${f['type']} » du dossier ?',
@@ -426,6 +428,71 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
         lots: ListesReference.entrees('listes.m1.lotsNumerisation'));
   }
 
+  /// L'INDEXATION des documents scannés (Direction, 06/12/2026) : statut par document (scanné / indexé / rejeté, `patStatutNumerisation`), indexation sur un dossier du
+  /// répertoire, rejet motivé. Rien n'est supprimé (RG-14).
+  Widget _indexation(BuildContext ecran, ContexteEcran c) {
+    final m = c.magasin;
+    final patients = m.collection('patients').actives;
+    final docs = [for (final d in m.collection('documentsPatient').actives) {...d, '_num': patStatutNumerisation(d, patients)}];
+    final col = m.collection('documentsPatient');
+    return TableauSigh(
+      titre: 'Indexation des documents scannés',
+      lignes: docs,
+      taillePage: 10,
+      nomExport: 'indexation-numerisation',
+      proposerImport: false,
+      messageVide: 'Aucun document déposé.',
+      filtres: [FiltreTableau(nom: '_num', libelle: 'Statut', options: [for (final s in patStatutsNumerisation) OptionChamp(s.code, s.libelle)])],
+      colonnes: [
+        ColonneTableau(cle: 'reference', libelle: 'Référence', texte: (r) => '${r['reference'] ?? ''}'),
+        ColonneTableau(cle: 'type', libelle: 'Type', texte: (r) => '${r['type'] ?? ''}'),
+        ColonneTableau(cle: 'patient', libelle: 'Dossier', texte: (r) => r['_num'] == 'indexe' ? '${r['code'] ?? ''} — ${r['patient'] ?? ''}' : '—'),
+        ColonneTableau(
+            cle: '_num',
+            libelle: 'Numérisation',
+            texte: (r) => patLibelleNumerisation(r['_num']),
+            rendu: (_, r) => BadgeSigh(patLibelleNumerisation(r['_num']),
+                ton: switch (r['_num']) { 'indexe' => TonSigh.succes, 'rejete' => TonSigh.danger, _ => TonSigh.attention })),
+      ],
+      actionsLigne: (ctx, r) => [
+        if (c.droit.editer && r['_num'] != 'indexe')
+          BoutonIcone(
+              icone: LucideIcons.link,
+              libelle: 'Indexer sur un dossier du répertoire',
+              onPressed: () => modaleFormulaire(ecran,
+                  titre: 'Indexer — ${r['reference'] ?? ''}',
+                  libelleOk: 'Indexer',
+                  champs: [
+                    ChampDef(nom: 'patientId', libelle: 'Dossier patient', type: TypeChamp.select, requis: true, recherche: true, col: ColChamp.plein, options: [
+                      for (final p in trierPar(patients, (p) => p['code'])) OptionChamp('${p['id']}', '${p['code']} — ${p['nom']} ${p['prenom']}')
+                    ]),
+                  ],
+                  valider: (v) {
+                    final x = patIndexerDocument(r, m.collection('patients').parId(v['patientId']), acteur(c).nom, c.aujourdhui);
+                    if (x.refus != null) return x.refus;
+                    col.mettreAJour(r['id'], x.patch!);
+                    ToastsSigh.afficher(ecran, 'Document indexé.', type: TypeToast.succes);
+                    return null;
+                  })),
+        if (c.droit.editer && r['_num'] != 'rejete')
+          BoutonIcone(
+              icone: LucideIcons.fileX,
+              libelle: 'Rejeter le document',
+              onPressed: () => modaleFormulaire(ecran,
+                  titre: 'Rejeter — ${r['reference'] ?? ''}',
+                  libelleOk: 'Rejeter',
+                  champs: const [ChampDef(nom: 'motif', libelle: 'Motif (illisible, incomplet, mauvais dossier)', requis: true, col: ColChamp.plein)],
+                  valider: (v) {
+                    final x = patRejeterDocument(r, '${v['motif'] ?? ''}', acteur(c).nom, c.aujourdhui);
+                    if (x.refus != null) return x.refus;
+                    col.mettreAJour(r['id'], x.patch!);
+                    ToastsSigh.afficher(ecran, 'Document rejeté (conservé).', type: TypeToast.succes);
+                    return null;
+                  })),
+      ],
+    );
+  }
+
   static String _pc(int? fait, int? total) => fait == null || total == null || total == 0 ? 'non calculable' : pourcent(fait / total * 100);
 
   @override
@@ -482,7 +549,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                         for (final l in p.lots) {'lot': l.libelle, 'total': l.total, 'fait': l.fait}
                       ])),
                     ],
-                    signatures: const [Signature('Le Secrétaire Médical'), Signature('La Directrice Administrative', qualite: PaiQualite.daf)]))
+                    signatures: const [Signature('La Direction', qualite: PaiQualite.daf)]))
           ],
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final l in p.lots)
@@ -509,6 +576,8 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                                   : (l.fait! > 0 ? JetonsShell.navy500 : JetonsShell.slate300)))),
                   ])),
           ])),
+      const SizedBox(height: 16),
+      _indexation(context, c),
       const SizedBox(height: 16),
       LayoutBuilder(builder: (_, w) {
         final barres = CarteSigh(

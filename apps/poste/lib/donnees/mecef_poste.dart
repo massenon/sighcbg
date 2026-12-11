@@ -3,6 +3,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' as d;
 import '../core/service_parametres.dart';
 import 'boitier_usb_poste.dart';
 import 'magasin.dart';
+import 'surcharges_poste.dart';
 
 /// Le MODE de certification MECeF en vigueur à [maintenant] (lot L3, décision de la Direction du 09/11/2026) : le paramètre `mecef.mode` du registre du lot L0,
 /// LU en base (défaut `boitier`, versionné par date, synchronisé par le journal), jamais une constante. Une valeur inconnue retombe sur le défaut.
@@ -32,13 +33,26 @@ d.AdaptateurMecef adaptateurDuPoste(Magasin m, DateTime maintenant) => d.adaptat
 /// largeur du papier, interface), LUS en base. Depuis le 17/11/2026, le boîtier ELTRADE CC300 est AUSSI l'imprimante de caisse : tant que le réglage
 /// « intégrée au boîtier » reste coché (défaut), le modèle est celui du boîtier (`mecef.modeleBoitier`) et l'interface celle du boîtier. Décoché, aucun autre
 /// modèle n'est fourni pour Baguidi : modèle et interface restent « à renseigner » tant que la clinique ne les a pas réglés. Seule la largeur est appliquée (aperçu et PDF du ticket de caisse) ; aucun pilote n'est branché.
-d.ImprimanteCaisse imprimanteCaisseDuPoste(Magasin m, DateTime maintenant) {
+///
+/// Depuis le 01/12/2026, un FILEUL peut tenir pour lui-même une valeur propre de chacun des quatre réglages (`SurchargesPoste`) : elle prime sur celle de la clinique pour CE poste
+/// seul. Ce lecteur rend la valeur EFFECTIVE (ce que le poste imprime) ; [imprimanteCaisseDeLaClinique] rend celle de la clinique (l'écran qui la règle).
+d.ImprimanteCaisse imprimanteCaisseDuPoste(Magasin m, DateTime maintenant) => _imprimante(m, maintenant, surcharges: true);
+
+/// L'imprimante de caisse de la CLINIQUE (registre des paramètres), sans la valeur propre de ce poste.
+d.ImprimanteCaisse imprimanteCaisseDeLaClinique(Magasin m, DateTime maintenant) => _imprimante(m, maintenant, surcharges: false);
+
+d.ImprimanteCaisse _imprimante(Magasin m, DateTime maintenant, {required bool surcharges}) {
   final service = serviceParametres(m, auteur: () => m.utilisateur, horloge: () => maintenant);
   final date = d.parametreDateIso(maintenant);
+  Object? lire(String cle) {
+    final clinique = service.valeur(cle, date);
+    return surcharges ? SurchargesPoste.effective(m, cle, clinique) : clinique;
+  }
+
   return d.imprimanteCaisseEnVigueur(
-      integree: service.valeur(d.cleImprimanteIntegree, date) != false,
+      integree: lire(d.cleImprimanteIntegree) != false,
       modeleBoitier: service.valeur(d.mecefCleModeleBoitier, date),
-      modele: service.valeur(d.cleImprimanteModele, date),
-      largeur: service.valeur(d.cleImprimanteLargeurPapier, date),
-      interface: service.valeur(d.cleImprimanteInterface, date));
+      modele: lire(d.cleImprimanteModele),
+      largeur: lire(d.cleImprimanteLargeurPapier),
+      interface: lire(d.cleImprimanteInterface));
 }

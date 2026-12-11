@@ -56,6 +56,8 @@ const blocConclusionsCpa = [
   'Apte à l’anesthésie',
   'Apte avec réserves',
   'Intervention à reporter',
+  // Spécification Hospitalisation & Bloc (Direction, 08/12/2026) : décision « contre-indiqué ».
+  'Contre-indiqué',
 ];
 const blocDecisionsReveil = [
   'Retour dans le service',

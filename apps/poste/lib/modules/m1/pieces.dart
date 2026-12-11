@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../core/service_parametres.dart' show seuilClinique;
+import '../../donnees/lecture_factures_poste.dart' show avecServiceDesLignes;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/apercu.dart';
@@ -11,6 +12,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../cfg/cfa_texte_vigueur.dart' show cleTexteType, variablesInsertables;
+import '../m2/cs_commun.dart' show mentionSignatureOrdre;
 import 'commun_m1.dart';
 
 String _t(Object? v, [String vide = '—']) => patVrai(v) ? '$v' : vide;
@@ -198,21 +200,26 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
     final corps = peutRedigerTexteCertificat(c) && !texteRicheVide(propose) ? propose : modele;
     final lisible = texteRicheRefus(corps);
     if (lisible != null) return (riche: null, brut: null, refus: (code: lisible.code, motif: lisible.motif, geste: lisible.geste));
-    final externe = {'nom': s['extNom'], 'prenom': s['extPrenom'], 'sexe': s['extSexe'], 'adresse': s['extResidence']};
+    // L'âge déclaré d'un patient adressé de l'extérieur sert la variable {{patient_age}} à défaut de date de naissance (modèles du 10/12/2026).
+    final externe = {'nom': s['extNom'], 'prenom': s['extPrenom'], 'sexe': s['extSexe'], 'adresse': s['extResidence'], 'age': s['extAge']};
     Fiche? dossier = patient;
     if (dossier == null && patVrai(s['patientCode'])) dossier = m.collection('patients').actives.where((x) => x['code'] == s['patientCode']).firstOrNull;
     final t = typesPiece(m).where((x) => x.id == typeId).firstOrNull;
     final ref = reference ?? (t == null ? '' : patNumeroter(t, m.collection('pieces').toutes, c.aujourdhui.year).reference);
     final nomMedecin = '${s['medecin'] ?? ''}';
     String? chiffre(Object? v) => v is num ? (v == v.truncate() ? '${v.truncate()}' : '$v') : (v == null ? null : '$v');
+    final agentMedecin = m.collection('personnel').actives.where((a) => '${a['nomComplet']}' == nomMedecin).firstOrNull;
     final valeurs = patValeursVariables(
         patient: dossier ?? externe,
-        medecin: m.collection('personnel').actives.where((a) => '${a['nomComplet']}' == nomMedecin).firstOrNull,
+        medecin: agentMedecin,
+        // Le N° d'Ordre est lu sur la fiche de SOIGNANT (`numeroOrdreDe`) ; le `numeroOrdre` de la fiche d'agent est son numéro au registre du personnel.
+        numeroOrdre: numeroOrdreDe(m.collection('soignants').toutes, id: agentMedecin?['id'], nom: nomMedecin),
         nomMedecin: nomMedecin,
         reference: ref,
         dateDelivrance: jour,
         clinique: (nom: IdentiteClinique.nom, adresse: IdentiteClinique.adresse, ville: IdentiteClinique.ville),
-        saisies: {'date_examen': chiffre(s['var_date_examen']), 'motif': chiffre(s['var_motif']), 'duree_arret': chiffre(s['var_duree_arret'])});
+        // Toutes les variables SAISIES du jeu (le jeu s'est enrichi le 10/12/2026 : durée, dates de début et de fin, événement, sexe de l'enfant, candidature) : la liste vient du moteur.
+        saisies: {for (final v in patVariablesCertificat) if (v.saisie != null) v.cle: chiffre(s['var_${v.cle}'])});
     return patRendreContenuRiche(corps, valeurs, jetons: jetons);
   }
 
@@ -300,7 +307,8 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                 libelle: v.libelle,
                 type: switch (v.saisie) { 'nombre' => TypeChamp.nombre, 'date' => TypeChamp.date, _ => TypeChamp.texte },
                 col: ColChamp.tiers,
-                condition: (controle: 'typeId', quand: riches.keys.toList()),
+                // Le champ d'une variable saisie paraît pour les types dont le texte l'emploie ; le praticien qui rédige (il peut insérer une variable) les a toutes (10/12/2026).
+                condition: (controle: 'typeId', quand: [for (final e in riches.entries) if (peutRediger || patVariablesDuTexteRiche(e.value).contains(v.cle)) e.key]),
                 requisSi: (vals) => patVariablesDuTexteRiche(
                         peutRediger && !texteRicheVide('${vals['texteRiche'] ?? ''}') ? '${vals['texteRiche']}' : riches['${vals['typeId']}']).contains(v.cle),
                 aide: 'Facultatif sauf si le texte emploie la variable {{${v.cle}}}.'),
@@ -424,7 +432,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
           nouvelId: (p) => '$p${DateTime.now().microsecondsSinceEpoch}',
           date: c.aujourdhui);
       if (fac != null) {
-        m.collection('factures').inserer(fac.facture, prefixe: 'FAC');
+        m.collection('factures').inserer(avecServiceDesLignes(m, fac.facture), prefixe: 'FAC');
         m.collection('taches').inserer(fac.tache, prefixe: 'TCH');
       }
     }
@@ -456,7 +464,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
     final jour = '${s['dateDelivrance'] ?? iso(c.aujourdhui)}';
     final riche = _rendreRiche(c, s,
         patient: pt, reference: nu.reference, jetons: trame == null ? const {} : {...valeursTrame, 'praticien': '${s['medecin'] ?? ''}', 'patient': '${pt['nom']} ${pt['prenom']}'});
-    for (final k in ['texteRiche', 'var_date_examen', 'var_motif', 'var_duree_arret']) {
+    for (final k in ['texteRiche', for (final v in patVariablesCertificat) if (v.saisie != null) 'var_${v.cle}']) {
       out.remove(k);
     }
     if (riche != null && riche.riche != null) {
@@ -517,7 +525,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
         ],
         blocs: blocsPiece(r, acces),
         // Un type qui n'exige pas de signataire s'imprime sans bloc de signature.
-        signatures: r['exigeSignataire'] == false ? const [] : [Signature('Le Médecin', nom: '${r['medecin']}', mention: 'Signature et cachet')]);
+        signatures: r['exigeSignataire'] == false ? const [] : [Signature('Le Médecin', nom: '${r['medecin']}', mention: mentionSignatureOrdre(ContexteEcran.of(ctx), r['medecin']))]);
   }
 
   @override
@@ -566,6 +574,20 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                 // On corrige par un NOUVEAU certificat qui référence l'ancien : commande réservée au geste `certificat_rediger_texte` ET au droit d'écrire l'écran.
                 modifiable: false,
                 actionsSup: (ctx, r) => [
+                  // PDF « Enregistrer sous » (ouvert sur Téléchargements) : la même pièce qu'« Imprimer ».
+                  BoutonIcone(icone: LucideIcons.fileDown, libelle: 'Enregistrer en PDF', onPressed: () => telechargerPdf(ctx, piece(ctx, r))),
+                  if (!archive && c.droit.editer && patStatutSignature(r).code == 'a_signer')
+                    BoutonIcone(
+                        icone: LucideIcons.penLine,
+                        libelle: 'Constater la signature',
+                        onPressed: () {
+                          final s = patConstaterSignature(r, acteur(c).nom, c.aujourdhui);
+                          if (s.refus != null) {
+                            ToastsSigh.afficher(ctx, s.refus!, type: TypeToast.erreur);
+                            return;
+                          }
+                          ToastsSigh.afficher(ctx, 'Signature constatée.', type: TypeToast.succes, annuler: col.mettreAJour(r['id'], s.patch!));
+                        }),
                   if (!archive && c.droit.editer && peutRedigerTexteCertificat(c))
                     BoutonIcone(
                         key: Key('piece-corriger:${r['id']}'),
@@ -596,6 +618,7 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                       ('Montant', x['montant'] == null ? (x['prixAValider'] == true ? 'prix à valider' : 'non tarifé') : money(x['montant'])),
                       ('Couverture', acces.masquerSi('couverture_assurance', _t(x['couverture']))),
                       ('Règlement', s.label),
+                      ('Signature', patVrai(x['signeeLe']) ? 'Signée — constatée par ${_t(x['signeePar'])} le ${dateFrM1(x['signeeLe'])}' : patStatutSignature(x).label),
                       ('Pièce de caisse', _t(x['factureNumero'], 'aucune')),
                     ]),
                     const SizedBox(height: 12),
@@ -649,6 +672,12 @@ class EcranPieces extends StatelessWidget with EcranMaquette {
                       triable: false,
                       texte: (r) => st(r).label,
                       rendu: (_, r) => BadgeSigh(st(r).label, ton: tonDe(st(r).ton))),
+                  ColonneTableau(
+                      cle: 'signature',
+                      libelle: 'Signature',
+                      triable: false,
+                      texte: (r) => patStatutSignature(r).label,
+                      rendu: (_, r) => BadgeSigh(patStatutSignature(r).label, ton: tonDe(patStatutSignature(r).ton))),
                 ],
               );
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

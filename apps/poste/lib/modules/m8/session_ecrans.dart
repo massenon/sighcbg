@@ -50,44 +50,36 @@ class GardeSessionCaisse extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------------------------------
-// LE BILLETAGE (saisie des coupures lues du référentiel)
-// ---------------------------------------------------------------------------------------------------------------------------------------------
-
-ControleurFormulaire _formBilletage(List<Coupure> coupures, {bool avecMotif = false, String libelleMotif = 'Motif de l’écart'}) => ControleurFormulaire([
-      for (final cp in coupures) ChampDef(nom: cp.id, libelle: cp.libelle, type: TypeChamp.nombre, col: ColChamp.tiers),
-      if (avecMotif) ChampDef(nom: 'motif', libelle: libelleMotif, type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
-    ], {
-      for (final cp in coupures) cp.id: '',
-    });
-
-Map<String, Object?> _billetageSaisi(ControleurFormulaire f, List<Coupure> coupures) => {
-      for (final cp in coupures)
-        if ('${f[cp.id]}'.trim().isNotEmpty) cp.id: '${f[cp.id]}'.trim(),
-    };
-
-num _total(ControleurFormulaire f, List<Coupure> coupures) {
-  final r = totalBilletage(_billetageSaisi(f, coupures), coupures);
-  return r.ok ? r.total : 0;
+/// L'identifiant de session proposé d'office : `CAISSE-AAAA-MM-JJ` ; si une session du jour le porte déjà, `CAISSE-AAAA-MM-JJ-2`, `-3`…
+String identifiantSessionDuJour(ContexteEcran c) {
+  final base = 'CAISSE-${iso(c.aujourdhui)}';
+  final pris = {for (final s in c.magasin.collection(colSessionsCaisse).toutes) '${s['tiroir'] ?? ''}'};
+  if (!pris.contains(base)) return base;
+  var n = 2;
+  while (pris.contains('$base-$n')) {
+    n++;
+  }
+  return '$base-$n';
 }
 
-/// OUVRIR MA CAISSE : le billetage du fond de caisse reporté, comparé au montant attendu (clôture précédente du poste ou fond fixe réglé) ; l'écart est dit dès la validation. Avec le réglage
+/// OUVRIR MA CAISSE : UN SEUL champ « Fond de caisse » (Direction, 01/12/2026 : plus de saisie par coupure, comme à la clôture), comparé au montant attendu (clôture précédente du poste ou fond fixe réglé) ; l'écart est dit dès la validation. Avec le réglage
 /// « plusieurs sessions par guichet », le tiroir (identifiant propre à la session) se saisit ici.
 void afficherOuvertureCaisse(BuildContext ctx) {
   final c = ContexteEcran.of(ctx);
-  final coupures = SessionCaissePoste.coupures(c.magasin);
   final plusieurs = SessionCaissePoste.plusieursParGuichet(c.magasin, c.aujourdhui);
   final attendu = montantAttenduOuverture(c.magasin.collection(colSessionsCaisse).toutes, poste: c.magasin.poste, fondFixe: SessionCaissePoste.fondFixe(c.magasin, c.aujourdhui));
+  // Direction, 01/12/2026 : « Session » (ex-« Tiroir ») et « Fond de caisse » sur une rangée ; la session se remplit d'office (CAISSE-AAAA-MM-JJ), modifiable.
   final form = ControleurFormulaire([
-    if (plusieurs) const ChampDef(nom: 'tiroir', libelle: 'Tiroir (identifiant propre à cette session)', col: ColChamp.plein, aide: 'Un tiroir = une session : obligatoire quand le guichet porte déjà une session.'),
-    for (final cp in coupures) ChampDef(nom: cp.id, libelle: cp.libelle, type: TypeChamp.nombre, col: ColChamp.tiers),
+    if (plusieurs) const ChampDef(nom: 'tiroir', libelle: 'Session', aide: 'Rempli d’office (CAISSE-date) ; modifiable.'),
+    const ChampDef(nom: 'fond', libelle: 'Fond de caisse', type: TypeChamp.nombre, requis: true, aide: 'Le montant des espèces laissées au tiroir.'),
     const ChampDef(nom: 'motif', libelle: 'Motif de l’écart d’ouverture (facultatif)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
-  ], {for (final cp in coupures) cp.id: ''});
+  ], {'fond': '', if (plusieurs) 'tiroir': identifiantSessionDuJour(c)});
+  int? fond() => int.tryParse('${form['fond']}'.trim().replaceAll(RegExp(r'\s'), ''));
   final aTraiter = RemboursementsAttendus.de(c);
   afficherModale<void>(ctx,
       titre: 'Ouvrir ma caisse',
-      sousTitre: 'Déclarer le fond de caisse reporté (espèces laissées au tiroir), par coupure',
-      taille: TailleModale.lg,
+      sousTitre: 'Déclarer le fond de caisse reporté (espèces laissées au tiroir)',
+      taille: TailleModale.md,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         NoteSigh(
             attendu.montant == null
@@ -105,7 +97,7 @@ void afficherOuvertureCaisse(BuildContext ctx) {
         ListenableBuilder(
             listenable: form,
             builder: (_, __) {
-              final t = _total(form, coupures);
+              final t = fond() ?? 0;
               final ecart = attendu.montant == null ? null : t - attendu.montant!;
               return Text('Fond de caisse reporté déclaré : ${money(t)}${ecart == null || t == 0 ? '' : ecart == 0 ? ' — conforme au montant attendu.' : ' — écart de ${money(ecart)} avec le montant attendu.'}',
                   key: const Key('ouverture:total'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: JetonsShell.slate800));
@@ -118,8 +110,13 @@ void afficherOuvertureCaisse(BuildContext ctx) {
                 libelle: 'Ouvrir la session',
                 icone: LucideIcons.lockOpen,
                 onPressed: () {
+                  final montant = fond();
+                  if (montant == null) {
+                    ToastsSigh.afficher(ctx, 'Saisir le fond de caisse.', type: TypeToast.erreur, detail: 'Un montant en francs (0 si le tiroir est vide).');
+                    return;
+                  }
                   final r = SessionCaissePoste.ouvrir(c.magasin,
-                      role: c.role, billetage: _billetageSaisi(form, coupures), maintenant: c.magasin.horloge(), motifEcart: '${form['motif'] ?? ''}', tiroir: plusieurs ? '${form['tiroir'] ?? ''}'.trim() : '');
+                      role: c.role, billetage: const {}, maintenant: c.magasin.horloge(), motifEcart: '${form['motif'] ?? ''}', tiroir: plusieurs ? '${form['tiroir'] ?? ''}'.trim() : '', totalDeclare: montant);
                   if (!r.ok) {
                     ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
                     return;
@@ -138,9 +135,9 @@ void afficherOuvertureRapide(BuildContext ctx) {
   final c = ContexteEcran.of(ctx);
   final plusieurs = SessionCaissePoste.plusieursParGuichet(c.magasin, c.aujourdhui);
   final form = ControleurFormulaire([
-    if (plusieurs) const ChampDef(nom: 'tiroir', libelle: 'Tiroir (identifiant propre à cette session)', col: ColChamp.plein),
+    if (plusieurs) const ChampDef(nom: 'tiroir', libelle: 'Session', aide: 'Rempli d’office (CAISSE-date) ; modifiable.'),
     const ChampDef(nom: 'motif', libelle: 'Motif de l’ouverture rapide', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein, requis: true, aide: 'Pourquoi l’encaissement ne pouvait pas attendre le comptage du tiroir.'),
-  ], {});
+  ], {if (plusieurs) 'tiroir': identifiantSessionDuJour(c)});
   afficherModale<void>(ctx,
       titre: 'Ouverture rapide',
       sousTitre: 'Fond de caisse reporté déclaré à 0 FCFA : à compter dès que possible',
@@ -166,29 +163,89 @@ void afficherOuvertureRapide(BuildContext ctx) {
           ]);
 }
 
-/// CLÔTURER MA CAISSE : le comptage par billetage, le théorique, l'écart (motif obligatoire s'il n'est pas nul).
+/// CLÔTURER MA CAISSE : « Fond de caisse » (le total compté) ou le BILLETAGE par coupure (les coupures des paramètres de caisse : le total s'en déduit), les totaux
+/// DÉCLARÉS des modes hors espèces (TPE, Mobile Money), l'écart PAR MODALITÉ (motif obligatoire s'il n'est pas nul). La session close est verrouillée : elle part en validation.
 void afficherClotureCaisse(BuildContext ctx, Fiche session) {
   final c = ContexteEcran.of(ctx);
-  final coupures = SessionCaissePoste.coupures(c.magasin);
-  final form = _formBilletage(coupures, avecMotif: true);
-  final theorique = totauxSession(session,
-          versements: c.magasin.collection(colVersements).toutes, mouvements: c.magasin.collection(colMouvementsCaisse).toutes, typesFiches: c.magasin.collection(colTypesVersement).toutes)
-      .theorique;
+  final mg = c.magasin;
+  final form = ControleurFormulaire([
+    const ChampDef(nom: 'fond', libelle: 'Fond de caisse', type: TypeChamp.nombre, requis: true, col: ColChamp.tiers, aide: 'Le total compté ; ou le détailler par coupure ci-dessous.'),
+    const ChampDef(nom: 'motif', libelle: 'Motif de l’écart', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+  ], {'fond': ''});
+  // LE BILLETAGE (06/12/2026) : les coupures EN SERVICE des paramètres de caisse, jamais une liste écrite ici.
+  final coupures = SessionCaissePoste.coupures(mg);
+  final billets = ControleurFormulaire([
+    for (final cp in coupures) ChampDef(nom: cp.id, libelle: cp.libelle, type: TypeChamp.nombre, col: ColChamp.sixieme),
+  ], {for (final cp in coupures) cp.id: ''});
+  // LES MODES HORS ESPÈCES : un total déclaré par type que le journal de la session connaît ou qui est en service.
+  final horsEspeces = [
+    for (final e in ecartsClotureParModalite(
+        session: session, versements: mg.collection(colVersements).toutes, mouvements: mg.collection(colMouvementsCaisse).toutes, typesFiches: mg.collection(colTypesVersement).toutes))
+      if (!e.especes) e
+  ];
+  final decl = ControleurFormulaire([
+    for (final e in horsEspeces) ChampDef(nom: e.type, libelle: 'Total déclaré — ${e.libelle}', type: TypeChamp.nombre, col: ColChamp.tiers, aide: 'Ticket de télécollecte ou solde marchand. Vide : non déclaré.'),
+  ], {for (final e in horsEspeces) e.type: ''});
+  int? entier(Object? v) => int.tryParse('${v ?? ''}'.trim().replaceAll(RegExp(r'\s'), ''));
+  Map<String, Object?> billetage() => {
+        for (final cp in coupures)
+          if ('${billets[cp.id] ?? ''}'.trim().isNotEmpty) cp.id: '${billets[cp.id]}'.trim()
+      };
+  int? compte() {
+    final b = billetage();
+    if (b.isEmpty) return entier(form['fond']);
+    final t = totalBilletage(b, coupures);
+    return t.ok ? t.total : null;
+  }
+
+  Map<String, num?> declares() => {for (final e in horsEspeces) e.type: entier(decl[e.type])};
+  List<EcartModalite> ecarts() => ecartsClotureParModalite(
+      session: session,
+      versements: mg.collection(colVersements).toutes,
+      mouvements: mg.collection(colMouvementsCaisse).toutes,
+      typesFiches: mg.collection(colTypesVersement).toutes,
+      especesComptees: compte(),
+      declares: declares());
+  final theorique = ecarts().first.theorique;
+  const titre = TextStyle(color: JetonsShell.slate500, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.6);
   afficherModale<void>(ctx,
       titre: 'Clôturer ma caisse',
-      sousTitre: 'Session ${session['numero']} : compter le tiroir, par coupure',
+      sousTitre: 'Session ${session['numero']}',
       taille: TailleModale.lg,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         FormulaireSigh(controleur: form),
         const SizedBox(height: 8),
         ListenableBuilder(
-            listenable: form,
+            listenable: Listenable.merge([form, billets]),
             builder: (_, __) {
-              final t = _total(form, coupures);
+              final t = compte() ?? 0;
               final ecart = t - theorique;
               return Text('Compté ${money(t)} ; théorique ${money(theorique)} ; écart ${ecart == 0 ? '0' : money(ecart)}.',
-                  key: const Key('cloture:total'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ecart == 0 ? JetonsShell.slate800 : const Color(0xFFB45309)));
+                  key: const Key('cloture:total'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ecart == 0 ? JetonsShell.slate800 : JetonsShell.warning600));
             }),
+        if (coupures.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          const Text('BILLETAGE (FACULTATIF) : NOMBRE DE BILLETS ET DE PIÈCES PAR COUPURE', key: Key('cloture:billetage'), style: titre),
+          const SizedBox(height: 6),
+          FormulaireSigh(controleur: billets),
+        ],
+        if (horsEspeces.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          const Text('TOTAUX DÉCLARÉS HORS ESPÈCES', key: Key('cloture:declares'), style: titre),
+          const SizedBox(height: 6),
+          FormulaireSigh(controleur: decl),
+          const SizedBox(height: 6),
+          ListenableBuilder(
+              listenable: Listenable.merge([form, billets, decl]),
+              builder: (_, __) => MiniTableauSigh(key: const Key('cloture:ecarts'), colonnes: [
+                    ColonneMini('Modalité', (r) => '${r['libelle']}'),
+                    ColonneMini('Journal de la session', (r) => m(r['theorique']), droite: true),
+                    ColonneMini('Déclaré', (r) => r['declare'] == null ? 'Non déclaré' : m(r['declare']), droite: true),
+                    ColonneMini('Écart', (r) => r['ecart'] == null ? '—' : m(r['ecart']), droite: true),
+                  ], lignes: [
+                    for (final e in ecarts()) e.enFiche()
+                  ])),
+        ],
       ]),
       pied: (fermer) => [
             BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
@@ -197,14 +254,16 @@ void afficherClotureCaisse(BuildContext ctx, Fiche session) {
                 libelle: 'Clôturer la session',
                 icone: LucideIcons.lock,
                 onPressed: () {
-                  final r = SessionCaissePoste.cloturer(c.magasin, session, role: c.role, billetage: _billetageSaisi(form, coupures), maintenant: c.magasin.horloge(), motifEcart: '${form['motif'] ?? ''}');
+                  final b = billetage();
+                  final r = SessionCaissePoste.cloturer(mg, session,
+                      role: c.role, billetage: b, maintenant: mg.horloge(), motifEcart: '${form['motif'] ?? ''}', totalDeclare: b.isEmpty ? (entier(form['fond']) ?? 0) : null, declares: declares());
                   if (!r.ok) {
                     ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
                     return;
                   }
                   fermer();
                   ToastsSigh.afficher(ctx, 'Session ${session['numero']} clôturée : en attente de validation.', type: TypeToast.succes,
-                      detail: 'Écart ${money(r.fiche!['ecart'])}${n(r.fiche!['ecart']) == 0 ? '' : ' : il repose au compte d’attente jusqu’à sa qualification par le comptable'}. Vous ne validez pas votre propre clôture.');
+                      detail: 'Écart ${money(r.fiche!['ecart'])}${n(r.fiche!['ecart']) == 0 ? '' : ' : il repose au compte d’attente jusqu’à sa qualification par le comptable'}.');
                   imprimerBrouillard(ctx, r.fiche!);
                 }),
           ]);
@@ -264,6 +323,27 @@ void imprimerBrouillard(BuildContext ctx, Fiche session) {
               ], lignes: lignes),
               titre: 'Encaissements par mode et par catégorie (contre-passations déduites)'),
           BlocTexte('Espèces : fond ${money(t.ouverture)} + encaissé ${money(t.encaissementsEspeces)} − contre-passations ${money(t.contrepassationsEspeces)} − remboursements ${money(t.remboursementsEspeces)} + alimentations ${money(t.alimentations)} = ${money(t.theorique)}.'),
+          if ((session['billetageCloture'] as List? ?? const []).isNotEmpty)
+            BlocTableau(
+                TableauEtat(colonnes: [
+                  ColonneEtat(libelle: 'Coupure', valeur: (r) => r['libelle']),
+                  ColonneEtat(libelle: 'Nombre', valeur: (r) => r['nombre'], droite: true),
+                  ColonneEtat(libelle: 'Montant', valeur: (r) => m(r['montant']), droite: true, somme: (r) => n(r['montant'])),
+                ], lignes: [
+                  for (final l in (session['billetageCloture'] as List)) (l as Map).cast<String, Object?>()
+                ]),
+                titre: 'Billetage de clôture'),
+          if ((session['ecartsModalites'] as List? ?? const []).isNotEmpty)
+            BlocTableau(
+                TableauEtat(colonnes: [
+                  ColonneEtat(libelle: 'Modalité', valeur: (r) => r['libelle']),
+                  ColonneEtat(libelle: 'Théorique', valeur: (r) => m(r['theorique']), droite: true),
+                  ColonneEtat(libelle: 'Déclaré', valeur: (r) => r['declare'] == null ? 'Non déclaré' : m(r['declare']), droite: true),
+                  ColonneEtat(libelle: 'Écart', valeur: (r) => r['ecart'] == null ? '—' : m(r['ecart']), droite: true),
+                ], lignes: [
+                  for (final l in (session['ecartsModalites'] as List)) (l as Map).cast<String, Object?>()
+                ]),
+                titre: 'Écart de clôture par modalité'),
           if ('${session['motifEcart'] ?? ''}'.isNotEmpty) BlocTexte('Motif de l’écart : ${session['motifEcart']}', italique: true),
         ],
         signatures: [
@@ -286,13 +366,14 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
   String get titre => 'Sessions de caisse';
 
   @override
-  String get description => 'Ouvrir et clôturer sa caisse par billetage, voir le brouillard par mode et par catégorie, valider les clôtures.';
+  String get description => 'Ouvrir et clôturer sa caisse (un seul montant : le fond de caisse), voir le brouillard par mode et par catégorie, valider les clôtures.';
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection(colSessionsCaisse);
-    return ListenableBuilder(
+    return FiltreCaissierSessions(
+        builder: (caissier, tous) => ListenableBuilder(
         listenable: Listenable.merge([col, c.magasin.collection(colVersements), c.magasin.collection(colMouvementsCaisse), c.magasin.collection(colBonsRetour)]),
         builder: (ctx, _) {
           final g = gestesEcran(c);
@@ -302,7 +383,8 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
           final mvts = c.magasin.collection(colMouvementsCaisse).toutes;
           final ouverte = SessionCaissePoste.ouverte(c.magasin);
           final liq = SessionCaissePoste.liquidite(c.magasin, c.aujourdhui);
-          final sessions = [...col.actives]..sort((a, b) => '${b['ouvreLe']}'.compareTo('${a['ouvreLe']}'));
+          // « Ouvrir les sessions de caisse » depuis « Recettes par caissier » (relecture des manuels, 09/12/2026) : les sessions de CE caissier seulement, jusqu'à « Tous les caissiers ».
+          final sessions = [for (final s in col.actives) if (caissier == null || (caiCaissierDeSession(s).isEmpty ? cleAxeNonRenseigne : caiCaissierDeSession(s)) == caissier) s]..sort((a, b) => '${b['ouvreLe']}'.compareTo('${a['ouvreLe']}'));
           final enAttente = sessions.where((s) => s['statut'] == statutSessionEnAttente).length;
           final ecartsAQualifier_ = ecartsAQualifier(sessions, mvts).length;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -336,11 +418,26 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
               const SizedBox(height: 12),
               Align(alignment: Alignment.centerLeft, child: BoutonSigh(key: const Key('sessions:ouvrir'), libelle: 'Ouvrir ma caisse', icone: LucideIcons.lockOpen, onPressed: () => afficherOuvertureCaisse(ctx))),
             ],
+            if (caissier != null) ...[
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                NoteSigh('Sessions du caissier : $caissier', key: const Key('sessions:caissier'), icone: LucideIcons.user),
+                BoutonSigh(key: const Key('sessions:tous'), libelle: 'Tous les caissiers', variante: VarianteBouton.secondaire, taille: TailleBouton.sm, icone: LucideIcons.users, onPressed: tous),
+              ]),
+            ],
             const SizedBox(height: 16),
             KpiGrilleSigh(kpis: [
               KpiSigh(libelle: 'Sessions', valeur: nombre(sessions.length), icone: LucideIcons.clock),
               KpiSigh(libelle: 'En attente de validation', valeur: nombre(enAttente), icone: LucideIcons.hourglass, ton: enAttente == 0 ? TonSigh.succes : TonSigh.attention),
               KpiSigh(libelle: 'Écarts à qualifier', valeur: nombre(ecartsAQualifier_), icone: LucideIcons.scale, ton: ecartsAQualifier_ == 0 ? TonSigh.succes : TonSigh.attention),
+              // Indicateur du 11/12/2026 (`kpiEncaisse` du domaine) : les versements vivants du jour des sessions affichées (filtre du caissier compris) ; « — » sans versement.
+              KpiSigh(
+                  libelle: 'Encaissé aujourd’hui',
+                  valeur: kpiTexteMontant(
+                      kpiEncaisse(c.magasin.collection(colVersements).toutes, periode: kpiJour(c.aujourdhui), sessions: {for (final s in sessions) '${s['id']}'})),
+                  icone: LucideIcons.banknote,
+                  ton: TonSigh.info,
+                  indice: caissier == null ? 'sessions affichées, tous modes' : 'sessions de $caissier'),
             ]),
             const SizedBox(height: 16),
             TableauSigh(
@@ -371,7 +468,21 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
                 ColonneTableau(cle: 'montantTheorique', libelle: 'Théorique', droite: true, texte: (s) => s['montantTheorique'] == null ? '—' : m(s['montantTheorique'])),
                 ColonneTableau(cle: 'montantReel', libelle: 'Compté', droite: true, texte: (s) => s['montantReel'] == null ? '—' : m(s['montantReel'])),
                 ColonneTableau(cle: 'ecart', libelle: 'Écart', droite: true, texte: (s) => s['ecart'] == null ? '—' : m(s['ecart'])),
-                ColonneTableau(cle: 'statut', libelle: 'Statut'),
+                ColonneTableau(
+                    cle: 'ecartsModalites',
+                    libelle: 'Écarts hors espèces',
+                    triable: false,
+                    texte: (s) {
+                      final l = [for (final e in (s['ecartsModalites'] as List? ?? const [])) if (e is Map && e['especes'] != true && e['declare'] != null) e];
+                      return l.isEmpty ? '—' : [for (final e in l) '${e['libelle']} : ${n(e['ecart']) == 0 ? 'juste' : m(e['ecart'])}'].join(' ; ');
+                    }),
+                // Une session close est VERROUILLÉE : plus aucun encaissement ne s'y rattache, sa fiche ne se réécrit pas (validation et qualification s'y ajoutent).
+                // Libellé lisible par le référentiel des statuts du kit (`statutsMetier`, 10/12/2026), jamais le code brut ; une session close reste verrouillée.
+                ColonneTableau(
+                    cle: 'statut',
+                    libelle: 'Statut',
+                    // Texte et non pastille : la colonne est étroite à 1 440 px, une pastille sur quatre lignes se lit mal.
+                    texte: (s) => '${statutsMetier['${s['statut']}']?.$1 ?? s['statut']}${s['statut'] == statutSessionOuverte ? '' : ' — verrouillée'}'),
                 ColonneTableau(
                     cle: 'ecartStatut',
                     libelle: 'Écart',
@@ -382,7 +493,7 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
               ],
             ),
           ]);
-        });
+        }));
   }
 
   /// QUALIFIER L'ÉCART (comptable) : manquant (charge) ou excédent (produit), écriture de régularisation datée et motivée ; la session close n'est pas réécrite.
@@ -431,6 +542,39 @@ class EcranSessionsCaisse extends StatelessWidget with EcranMaquette {
   }
 }
 
+/// LE CAISSIER PRÉSÉLECTIONNÉ des « Sessions de caisse » (relecture des manuels, 09/12/2026) : « Ouvrir les sessions de caisse » (Recettes par caissier) dépose le nom du caissier
+/// (passerelle des fiches, type `agent`, écran `m8-sessions-caisse`) ; l'écran le prend à l'ouverture, ou déjà ouvert. `null` : tous les caissiers.
+class FiltreCaissierSessions extends StatefulWidget {
+  const FiltreCaissierSessions({super.key, required this.builder});
+  final Widget Function(String? caissier, VoidCallback tous) builder;
+
+  @override
+  State<FiltreCaissierSessions> createState() => _EtatFiltreCaissierSessions();
+}
+
+class _EtatFiltreCaissierSessions extends State<FiltreCaissierSessions> {
+  String? _caissier;
+  VoidCallback? _desabonner;
+
+  @override
+  void initState() {
+    super.initState();
+    _caissier = CiblesFiches.prendre(TypeFiche.agent, ecran: 'm8-sessions-caisse');
+    _desabonner = CiblesFiches.abonner(TypeFiche.agent, (id) {
+      if (mounted) setState(() => _caissier = id);
+    }, ecran: 'm8-sessions-caisse');
+  }
+
+  @override
+  void dispose() {
+    _desabonner?.call();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_caissier, () => setState(() => _caissier = null));
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // L'ÉCRAN « REMBOURSEMENTS À EFFECTUER » (m8-remboursements-caisse)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -448,8 +592,7 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
   String get description => 'Proposer, valider et payer les remboursements (retour de médicament, erreur de facturation, prise en charge tardive) ; alimenter la caisse depuis le coffre.';
 
   @override
-  String get regle =>
-      'Un remboursement exige un bon de retour ou d’avoir validé (un seul geste, « valider un remboursement » : le pharmacien pour un retour de médicament, la Direction ou le comptable pour les autres motifs), rattaché à un avoir ou à un trop-perçu conservé, donc au reçu d’origine : un même reçu ne se rembourse jamais deux fois. Le remboursement est un décaissement d’espèces de la session ouverte ; l’écriture est équilibrée : débit des clients (411) pour une facture payée remboursée sur avoir, débit du crédit patient (4191) pour la restitution d’un crédit, crédit de la caisse. Le crédit d’un patient reste attaché à son dossier, jamais au caissier. L’alimentation depuis le coffre est un mouvement interne ; le compte du coffre se règle aux paramètres de clinique.';
+  String? get regle => null;
 
   @override
   Widget build(BuildContext context) {
@@ -468,7 +611,7 @@ class EcranRemboursementsCaisse extends StatelessWidget with EcranMaquette {
           final file = remboursementsAEffectuer(bons, mg.collection(colMouvementsCaisse).toutes);
           final liq = SessionCaissePoste.liquidite(mg, c.aujourdhui);
           final aValider = bons.where((b) => b['statut'] == statutBonPropose).toList();
-          final avoirs = mg.collection('avoirs').actives.where((a) => a['remboursement'] != 'especes').toList();
+          final avoirs = mg.collection('avoirs').actives.where((a) => montantCreditDeLAvoir(a) > 0).toList();
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (liq.alerte != null) ...[
               NoteSigh('${liq.alerte!.code} : ${liq.alerte!.motif}', key: const Key('remboursements:liquidite'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert),

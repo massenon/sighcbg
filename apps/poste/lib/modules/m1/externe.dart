@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/lecture_factures_poste.dart' show avecServiceDesLignes;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/piece.dart';
@@ -40,7 +41,8 @@ class EcranExterne extends StatelessWidget with EcranMaquette {
       'Le patient externe arrive avec une ordonnance d’un médecin extérieur. L’accueil la transcrit en cochant les examens au catalogue, puis l’oriente vers la caisse. Le prélèvement n’a lieu qu’après règlement, et le résultat lui est remis directement — il n’a pas de clinicien dans la maison à qui l’adresser.';
 
   List<ChampDef> _champs(ContexteEcran c) {
-    final analyses = collectionAnalyses(c.magasin).actives;
+    // Une analyse SUSPENDUE pour rupture de réactif est absente de l'accueil (Spécification Laboratoire, 08/12/2026).
+    final analyses = collectionAnalyses(c.magasin).actives.where((a) => a['suspendue'] != true);
     return [
       const ChampDef.section('Identité du patient — obligatoire pour lui remettre son résultat'),
       const ChampDef(nom: 'nom', libelle: 'Nom', requis: true),
@@ -193,7 +195,7 @@ class EcranExterne extends StatelessWidget with EcranMaquette {
     for (final d in r.demandes.reversed) {
       m.collection('demandesAnalyses').inserer(d, prefixe: 'DEM');
     }
-    m.collection('factures').inserer(r.facture, prefixe: 'FAC');
+    m.collection('factures').inserer(avecServiceDesLignes(m, r.facture), prefixe: 'FAC');
     for (final t in r.taches) {
       m.collection('taches').inserer(t, prefixe: 'TCH');
     }
@@ -229,7 +231,7 @@ class EcranExterne extends StatelessWidget with EcranMaquette {
     for (final d in r.demandes) {
       m.collection('demandesImagerie').inserer(d, prefixe: 'IME');
     }
-    m.collection('factures').inserer(r.facture, prefixe: 'FAC');
+    m.collection('factures').inserer(avecServiceDesLignes(m, r.facture), prefixe: 'FAC');
     m.collection('taches').inserer(r.tacheEncaissement, prefixe: 'TCH');
     m.collection('taches').inserer(r.tacheExamen, prefixe: 'TCH');
     m.collection('notifications').inserer(r.notification, prefixe: 'NOT');
@@ -400,8 +402,44 @@ class EcranExterne extends StatelessWidget with EcranMaquette {
             icone: LucideIcons.fileSignature,
             libelle: imagerie ? 'Saisir le compte rendu (poste d’imagerie)' : 'Saisir le résultat (laboratoire)',
             onPressed: () => c.aller(imagerie ? 'm2-imagerie-demandes' : 'm5-resultats')),
+      // « Remettre le résultat » (Direction, 06/12/2026) : le résultat validé est remis au patient externe ; qui et quand restent écrits.
+      if (c.droit.editer && patStatutExterne(r).resultatPret && !patVrai(r['remisLe']))
+        BoutonIcone(
+            icone: LucideIcons.handHelping,
+            libelle: 'Remettre le résultat au patient',
+            onPressed: () {
+              final x = patRemettreResultat(r, acteur(c).nom, c.aujourdhui);
+              if (x.refus != null) {
+                ToastsSigh.afficher(ctx, x.refus!, type: TypeToast.erreur);
+                return;
+              }
+              final col = c.magasin.collection(patVrai(r['examenCode']) ? 'demandesImagerie' : 'demandesAnalyses');
+              ToastsSigh.afficher(ctx, 'Résultat remis.', type: TypeToast.succes, annuler: col.mettreAJour(r['id'], x.patch!));
+            }),
+      BoutonIcone(icone: LucideIcons.printer, libelle: 'Bon d’examen', onPressed: () => _bonExamen(ctx, c, r)),
       BoutonIcone(icone: LucideIcons.folderOpen, libelle: 'Ouvrir le dossier du patient', onPressed: () => c.aller('m1-patient-profil')),
     ];
+  }
+
+  /// LE BON D'EXAMEN d'une demande externe : patient, examen, prescripteur extérieur, statut lu (enregistré / facturé / résultat remis).
+  void _bonExamen(BuildContext ctx, ContexteEcran c, Fiche r) {
+    final s = patStatutExterne(r);
+    imprimerM1(ctx,
+        titre: 'Bon d’examen — patient externe',
+        sousTitre: '${r['reference'] ?? ''}',
+        cartouche: [
+          ('Patient', '${r['patient'] ?? ''}'),
+          ('Dossier', '${r['patientCode'] ?? ''}'),
+          ('Date', dateFrM1(r['dateHeure'])),
+          ('Examen', '${r['analyse'] ?? r['examen'] ?? ''}'),
+          ('Prescripteur extérieur', _t(r['prescripteur'])),
+          ('Statut', s.label),
+        ],
+        blocs: [
+          BlocTexte(s.code == 'enregistre'
+              ? 'À régler à la caisse avant l’examen : seul un examen réglé est exécuté.'
+              : 'Examen réglé : à présenter au poste d’exécution.'),
+        ]);
   }
 
   Widget _tableau(BuildContext ctx, ContexteEcran c, List<Fiche> rows, {required String titre, required String vide, String libelleExamen = 'Examen'}) {
@@ -442,6 +480,13 @@ class EcranExterne extends StatelessWidget with EcranMaquette {
               final e = patEtatLigne(r);
               return BadgeSigh(e.$1, ton: tonDe(e.$2));
             }),
+        // Le statut du parcours externe en trois valeurs (Direction, 06/12/2026), lu (`patStatutExterne`).
+        ColonneTableau(
+            cle: 'parcours',
+            libelle: 'Statut',
+            triable: false,
+            texte: (r) => patStatutExterne(r).label,
+            rendu: (_, r) => BadgeSigh(patStatutExterne(r).label, ton: tonDe(patStatutExterne(r).ton))),
       ],
       actionsLigne: (cx, r) => _actions(cx, c, r),
     );
@@ -485,6 +530,18 @@ class EcranExterne extends StatelessWidget with EcranMaquette {
                       icone: LucideIcons.plus,
                       taille: TailleBouton.sm,
                       onPressed: () => _nouvelle(context, c))),
+              // CLIENT LIBRE (sans dossier) : le circuit de la caisse le porte déjà (« Nouvelle facture », comptant intégral, ni crédit ni assurance).
+              if (c.ouvre?.call('m8-facturation') ?? false) ...[
+                const SizedBox(height: 8),
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: BoutonSigh(
+                        libelle: 'Client libre (sans dossier) — à la caisse',
+                        icone: LucideIcons.userRound,
+                        taille: TailleBouton.sm,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () => c.aller('m8-facturation'))),
+              ],
             ],
             const SizedBox(height: 16),
             OngletsSigh(onglets: [

@@ -315,7 +315,8 @@ void main() {
       expect(find.text('Réseau local'), findsNWidgets(2));
       expect(find.text('0123-4567-89AB-CDEF'), findsOneWidget, reason: 'l’empreinte de la clinique, à saisir sur le poste');
       expect(find.byKey(const Key('dac-approuver-d-1')), findsOneWidget);
-      expect(find.byKey(const Key('dac-approuver-d-3')), findsNothing, reason: 'une demande tranchée n’a plus de commande');
+      expect(find.byKey(const Key('dac-approuver-d-3')), findsNothing, reason: 'une demande tranchée n’a plus de commande de décision');
+      expect(find.byKey(const Key('dac-detail-d-3')), findsOneWidget, reason: 'mais elle garde son « Détail » (26/11/2026)');
       expect(find.textContaining('empreinte du mot'), findsNothing);
       await _capture(t, 'cap-mra', '157-mere-demandes-acces');
 

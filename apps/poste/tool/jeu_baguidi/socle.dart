@@ -27,8 +27,7 @@ const List<String> collectionsGeneriques = [
   'modelesBadge', 'modelesMessage', 'enquetes', 'identiteLegale', 'tachesPlanifiees',
   // le répertoire des ambulances : neuf fiches fictives, marquées « Numéro fictif de démonstration », qui disent elles-mêmes qu'elles sont à remplacer
   'ambulances',
-  // le barème de l'AIB par situation de l'acheteur (modèle de la maquette) : 5 % arrêté depuis le 07/09/2026 (décision de Baguidi), 1 % et 3 % non arrêtés et
-  // marqués à valider ; versionné par date d'effet
+  // le barème de l'AIB par situation de l'acheteur (modèle de la maquette), versionné par date d'effet ; le socle n'en garde que les taux en vigueur (01/12/2026)
   'situationsAib', 'baremeAib',
   // les PARAMÈTRES de l'AIB (base de la retenue, branchement IFU, taux de repli, longueur de l'IFU) : la graine, une version 1 par rubrique, à valider aux
   // Paramètres ; les validations ajoutent des versions datées, elles n'écrasent rien
@@ -46,7 +45,7 @@ const List<String> sousComptesSigh = [
   '235100', '241000', '244100', '244200', '245000', '245100', '275000', '281000', '31000', '311000',
   '312000', '401000', '401110', '401120', '401130', '408000', '411000', '411110', '411200', '422000',
   '423000', '428101', '428200', '431000', '431300', '441100', '442100', '443000', '447000', '449200',
-  '521000', '521100', '521200', '521300', '571000', '601000', '601100', '602100', '603201', '603202',
+  '521000', '521100', '521200', '521300', '571000', '571100', '601000', '601100', '602100', '603201', '603202',
   '604100', '604200', '604300', '604410', '604420', '604430', '604600', '604700', '605000', '605100',
   '605200', '605300', '605400', '605600', '605700', '605800', '605900', '605901', '608100', '612000',
   '616000', '618100', '618300', '622000', '622300', '622800', '624100', '624200', '624300', '625000',
@@ -55,7 +54,22 @@ const List<String> sousComptesSigh = [
   '638900', '641100', '641200', '641300', '645000', '646100', '646200', '646210', '646400', '646800',
   '647200', '648000', '651100', '658200', '658800', '661100', '664120', '671200', '701000', '706000',
   '706100', '706200',
+  // Référentiel SYSCOHADA de la Direction (07/12/2026, à valider par le comptable) : les comptes par défaut des paramètres comptables (créances patient / compagnie,
+  // litigieuse, chèques et cartes à encaisser, monnaie électronique par opérateur, commission TPE, charges HAO).
+  '411120', '416100', '513000', '515000', '552000', '552100', '552200', '552300', '631500', '831000',
+  // Validations de l'utilisateur du 10/12/2026 : le compte du fournisseur de la sous-traitance du laboratoire (`laboratoire.sousTraitanceCompteFournisseur`), absent du plan livré.
+  // Le compte de charge (605800) y figurait déjà.
+  '401100',
+  // Décision du 10/12/2026 : les sous-comptes de la maternité (`maternite.comptesProduits`), sous le 7061 « dans la Région ».
+  '706110', '706120', '706130',
 ];
+
+/// Les LIBELLÉS propres de certains sous-comptes SIGH (sinon : le libellé du compte parent suivi de « (sous-compte SIGH) »).
+const Map<String, String> libellesSousComptesSigh = {
+  '706110': 'Prestations — Maternité : accouchements',
+  '706120': 'Prestations — Maternité : CPN, CPoN et planification familiale',
+  '706130': 'Prestations — Maternité : hospitalisation et suites de couches',
+};
 
 void generer(Contexte ctx) {
   _conserverLesGeneriques(ctx);
@@ -84,21 +98,21 @@ void _conserverLesGeneriques(Contexte ctx) {
         if ('${f['motif'] ?? ''}'.startsWith('Compte demandé par la Direction')) 'motif': 'Compte demandé par la Direction.',
       }
   ]);
-  // Les deux barèmes de l'AIB (compléments du 16/11/2026, section 7 « Fiscal ») : chaque situation dit son BARÈME ; la retenue sur la facture d'un TIERS
-  // (3 % personne physique, 5 % personne morale) s'ajoute, non arrêtée et à confirmer. Le jeu de référence des tests garde le barème d'origine seul.
+  // Les deux barèmes de l'AIB (compléments du 16/11/2026, section 7 « Fiscal ») : chaque situation dit son BARÈME ; les deux catégories de la retenue sur la facture d'un
+  // TIERS s'ajoutent, SANS taux : l'administrateur le saisit (01/12/2026). Le jeu de référence des tests garde le barème d'origine seul.
   ctx.remplacer('situationsAib', [
     for (final f in ctx.fiches('situationsAib')) {...f, if (f['bareme'] == null) 'bareme': 'situation_acheteur'},
     {'id': 'SAI04', 'statut': 'actif', 'code': 'tiers_personne_physique', 'libelle': 'Tiers personne physique', 'bareme': 'retenue_tiers', 'declencheur': 'choix', 'ordre': 4, 'description': 'Retenue sur la facture d’un tiers personne physique. Choisie à la main par le comptable, jamais d’office.'},
     {'id': 'SAI05', 'statut': 'actif', 'code': 'tiers_personne_morale', 'libelle': 'Tiers personne morale', 'bareme': 'retenue_tiers', 'declencheur': 'choix', 'ordre': 5, 'description': 'Retenue sur la facture d’un tiers personne morale. Choisie à la main par le comptable, jamais d’office.'},
   ]);
-  ctx.remplacer('baremeAib', [
-    ...ctx.fiches('baremeAib'),
-    {'id': 'BAI04', 'statut': 'actif', 'situation': 'tiers_personne_physique', 'taux': 3, 'statutArret': 'non_arrete', 'arrete': false, 'aValider': true, 'source': 'barème de la retenue sur la facture d’un tiers. Proposition à valider : la valeur ne vient que de la décision, texte réglementaire à produire.', 'motif': 'Taux de 3 % (tiers personne physique) semé d’après la décision du 16/11/2026 : à confirmer (motif obligatoire, geste réservé « Confirmer un taux fiscal »).'},
-    {'id': 'BAI05', 'statut': 'actif', 'situation': 'tiers_personne_morale', 'taux': 5, 'statutArret': 'non_arrete', 'arrete': false, 'aValider': true, 'source': 'barème de la retenue sur la facture d’un tiers. Proposition à valider : la valeur ne vient que de la décision, texte réglementaire à produire.', 'motif': 'Taux de 5 % (tiers personne morale) semé d’après la décision du 16/11/2026 : à confirmer (motif obligatoire, geste réservé « Confirmer un taux fiscal »).'},
-  ]);
+  // LE TAUX SE SAISIT (décision du 01/12/2026) : plus aucun taux semé, pas même le 5 % ; le barème est vide. Les taux généraux (salaires, prestations) se règlent
+  // aux paramètres datés et se modifient à l'opération ; pour un assureur, le taux se saisit à chaque facture.
+  ctx.remplacer('baremeAib', const []);
   _rouvrirLePharmacien(ctx);
   _rouvrirLeRh(ctx);
   _creerLeResponsableBloc(ctx);
+  _reglerLeComptable(ctx);
+  _ouvrirLaBanqueDeSangAuLaborantin(ctx);
   ctx.note('socle : ${collectionsGeneriques.length} collections génériques recopiées du jeu de référence');
 }
 
@@ -164,6 +178,115 @@ void _rouvrirLePharmacien(Contexte ctx) {
               e.key: switch ('${e.key}') {
                 'M1' || 'RAP' => const [1, 0, 0],
                 'M6' => const [1, 1, 1],
+                _ => e.value,
+              },
+          },
+        }
+      else
+        f,
+  ]);
+}
+
+/// LA BANQUE DE SANG AU LABORANTIN (décision de l'utilisateur du 10/12/2026) : le Laborantin (`laborantin`) VOIT et MODIFIE « Banque de sang » (`m5-banque-sang`) et
+/// « Donneurs & transfusions » (`m5-donneurs`), sans archivage. La matrice engendrée (`rbac.json`) n'est pas éditée : la décision est une case de la fiche de rôle de la graine,
+/// que la clinique règle ensuite dans « Rôles et permissions ». Les postes déjà installés la recevront par la liste versionnée des migrations de droits (A-FAIRE).
+void _ouvrirLaBanqueDeSangAuLaborantin(Contexte ctx) {
+  const ecriture = {'voir': true, 'editer': true, 'annuler': false};
+  ctx.remplacer('rbac', [
+    for (final f in ctx.fiches('rbac'))
+      if (f['role'] != 'laborantin')
+        f
+      else
+        {
+          ...f,
+          'droitsEcrans': {...(f['droitsEcrans'] as Map? ?? const {}), 'm5-banque-sang': ecriture, 'm5-donneurs': ecriture},
+          'motif': '${f['motif'] ?? ''} Décision de l’utilisateur du 10/12/2026 : il voit et modifie la banque de sang et les donneurs & transfusions (sans archivage).',
+        }
+  ]);
+}
+
+/// LE RÔLE COMPTABLE (décision de la Direction du 07/12/2026, « Certificats, droits du comptable, visa des chefs de service »). Même mécanique que le pharmacien et le RH : la matrice
+/// engendrée (`rbac.json`) n'est pas éditée ; la fiche de rôle (`RBAC22`, datée, motivée) et la fiche de base (`rolesBase`) du jeu portent la décision, puis
+/// `tools/baguidi/reporter-role-rouvert.mjs --role=comptable` la reporte dans la matrice.
+///  * ACCÈS COMPLET : comptabilité SYSCOHADA (M12), rapprochement des paiements (caisse M8), lettrage et rejets (assurances M9), validation des factures fournisseurs (achats),
+///    validation de la paie, approbation des remboursements de caisse ; il ne modifie jamais une écriture validée (garde d'intangibilité, contrepassation seulement) ;
+///  * LECTURE SEULE : dossiers financiers des patients, registre et bordereaux MECeF, valorisation des stocks (PAMP) ;
+///  * RETIRÉS : les tableaux de bord de la Direction (`dash-da`, `dash-croise`), le coût par agent, la rentabilité des groupes ;
+///  * les pertes sur créances : sous le seuil paramétré, il les solde ; au-delà, sans seuil réglé, ou en HAO (831), la Direction valide (moteur du recouvrement, refus nommé).
+/// Ce sont des CASES de la fiche, pas du code : la clinique les change dans « Rôles et permissions ».
+void _reglerLeComptable(Contexte ctx) {
+  const tout = {'voir': true, 'editer': true, 'annuler': true};
+  const ecriture = {'voir': true, 'editer': true, 'annuler': false};
+  const lectureSeule = {'voir': true, 'editer': false, 'annuler': false};
+  const ferme = {'voir': false, 'editer': false, 'annuler': false};
+  final avant = ctx.fiches('rbac').where((f) => f['role'] == 'comptable').firstOrNull;
+  if (avant == null) return;
+  final droits = {...(avant['droits'] as Map? ?? const {})};
+  final ecrans = {...(avant['droitsEcrans'] as Map? ?? const {})};
+  final fiche = <String, Object?>{
+    ...avant,
+    'droits': {
+      ...droits,
+      'M12': {'editer': true, 'annuler': true},
+      // Lettrage et rejets : écriture et gestes du recouvrement ; pas d'archivage d'une pièce d'assurance (comme le Responsable Assurance, décision du 11/11/2026).
+      'M9': {'editer': true, 'annuler': false},
+      // MECeF en LECTURE SEULE (séparation des tâches) : registre, bordereaux et journal se lisent, rien ne se transmet ni ne se règle.
+      'MECEF': {'editer': false, 'annuler': false},
+      'M6': {'editer': false, 'annuler': false},
+      'M1': {'editer': false, 'annuler': false},
+    },
+    'droitsEcrans': {
+      ...ecrans,
+      'm8-rapprochement-mm': tout,
+      'm8-remboursements-caisse': ecriture,
+      'm7-factures-fournisseurs': ecriture,
+      'm11-validation': ecriture,
+      // L'AIB fait partie de la comptabilité (accès complet) : les validations de l'AIB restent ouvertes au comptable.
+      'cfg-validations-aib': tout,
+      'mecef-config': lectureSeule,
+      'dash-da': ferme,
+      'dash-croise': ferme,
+      'm10-cout-agent': ferme,
+      'm12-rentabilite-groupes': ferme,
+    },
+    'definiLe': '2026-12-07',
+    'definiPar': 'Direction',
+    'motif': 'Décision de la Direction du 07/12/2026. Accès complet : comptabilité SYSCOHADA, rapprochement des paiements de la caisse, lettrage et rejets des assurances, validation des '
+        'factures fournisseurs, validation de la paie, approbation des remboursements de caisse (jamais la modification d’une écriture validée : contrepassation seulement). Lecture seule : '
+        'dossiers financiers des patients, MECeF, valorisation des stocks (PAMP). Retirés : tableaux de bord de la Direction, coût par agent, rentabilité des groupes. Pertes sur créances : '
+        'sous le seuil paramétré ; au-delà, ou en HAO, validation de la Direction. Les cases se règlent dans « Rôles et permissions ».',
+  };
+  ctx.remplacer('rbac', [for (final f in ctx.fiches('rbac')) f['role'] == 'comptable' ? fiche : f]);
+  // La fiche de base : les écrans que la SUPERPOSITION ouvre réellement (matrice engendrée + fiches de la référence, celle du comptable remplacée par la décision) — le même calcul que
+  // la parité « matrice recalculée = matrice extraite » (`droits_a_chaud_test`) : le report converge en une passe de plus.
+  List<Map<String, Object?>> lire(String p) => [for (final f in jsonDecode(File(p).readAsStringSync()) as List) (f as Map).cast<String, Object?>()];
+  final baseMatrice = d.MatriceDroits.depuisJson((jsonDecode(File('assets/donnees/rbac.json').readAsStringSync()) as Map).cast<String, Object?>());
+  final manifeste = d.Manifeste.depuisJson((jsonDecode(File('assets/donnees/manifeste.json').readAsStringSync()) as Map).cast<String, Object?>());
+  final references = lire('assets/donnees/rbac.reference.json');
+  final fichesRef = [
+    for (final f in references) f['role'] == 'comptable' ? fiche : f,
+    if (!references.any((f) => f['role'] == 'comptable')) fiche,
+  ];
+  final mx = d.superposerDroits(baseMatrice, manifeste, rbac: fichesRef, modulesActifs: lire('assets/donnees/modulesActifs.reference.json'));
+  // Les pages communes d'abord, puis ce que la superposition ouvre RÉELLEMENT (qui l'emporte : la fiche d'enquête publique, module M13 en lecture, s'y lit sans s'écrire).
+  final ouverts = <String, List<int>>{
+    for (final e in const ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'aide-apropos', 'contact-editeur', 'sup-assistant', 'enquete-publique', 'parametres-hub']) e: const [1, 1, 1],
+    for (final e in manifeste.tousLesEcrans)
+      if (!e.hub && mx.peutVoir('comptable', e.id))
+        e.id: [1, mx.peutEditer('comptable', e.id) ? 1 : 0, mx.peutAnnuler('comptable', e.id) ? 1 : 0],
+  };
+  ctx.remplacer('rolesBase', [
+    for (final f in ctx.fiches('rolesBase'))
+      if (f['id'] == 'comptable')
+        {
+          ...f,
+          'ecrans': {for (final id in ouverts.keys.toList()..sort()) id: ouverts[id]},
+          'modules': {
+            for (final e in (f['modules'] as Map).entries)
+              e.key: switch ('${e.key}') {
+                'M12' => const [1, 1, 1],
+                'M9' => const [1, 1, 0],
+                'MECEF' || 'M6' || 'M1' => const [1, 0, 0],
                 _ => e.value,
               },
           },
@@ -369,7 +492,7 @@ void _planComptable(Contexte ctx) {
       }
     }
     if (parent == null) throw StateError('Le sous-compte $num n\'a aucun compte parent dans le plan.');
-    ajouts[num] = (libelle: '${plan[parent]} (sous-compte SIGH)', parent: parent);
+    ajouts[num] = (libelle: libellesSousComptesSigh[num] ?? '${plan[parent]} (sous-compte SIGH)', parent: parent);
   }
   final tous = <String, Fiche>{
     for (final e in plan.entries)
@@ -553,6 +676,15 @@ void _organisation(Contexte ctx) {
     ('MGE', 'Médecine générale', 'IDOHOU Abraham', 'Médecin', 'medecin'),
     ('SOI', 'Soins infirmiers', 'AKONDE Octave', 'Infirmier', 'infirmier'),
     ('ADM', 'Administration', '', 'Direction', 'direction'),
+    // Les services de l'organigramme que les neuf personnes ne couvrent pas (Direction, 25/11/2026 : « RH, assurance, radiologie manquent ») : sans responsable nommé, à désigner par la Direction.
+    ('RAD', 'Radiologie', '', 'Responsable radiologie', 'responsable_radiologie'),
+    ('ASS', 'Assurance', '', 'Responsable assurance', 'responsable_assurance'),
+    ('LAB', 'Laboratoire', '', 'Responsable laboratoire', 'laborantin'),
+    ('MAT', 'Maternité', '', 'Responsable maternité', 'sage_femme'),
+    ('ECH', 'Échographie', '', 'Responsable échographie', 'echographiste'),
+    ('BLO', 'Bloc opératoire', '', 'Responsable bloc opératoire', 'responsable_bloc'),
+    ('CAI', 'Facturation et caisse', '', 'Facturation caisse', 'caissier'),
+    ('INF', 'Informatique', '', 'Responsable informatique', 'admin'),
   ];
   var i = 0;
   ctx.remplacer('secteurs', [
@@ -637,7 +769,7 @@ void _organisation(Contexte ctx) {
   // Les mentions de la fiche (référence, date, version, titres, mention de propriété) et la grille du graphe : la GRAINE du domaine, amorcée en base. C'est la
   // fiche de la collection qui est en force, modifiable à « Organisation & organigramme ».
   ctx.remplacer('fichesDocumentaires', [d.ParametresFiche.graine.versFiche()]);
-  ctx.note('socle : 6 secteurs limités aux neuf personnes ; ${postes.length} postes de l\'organigramme réel (FCH_GRH_006) et sa fiche documentaire');
+  ctx.note('socle : 14 secteurs (les six des neuf personnes et ceux de la fiche d’organisation) ; ${postes.length} postes de l\'organigramme réel (FCH_GRH_006) et sa fiche documentaire');
 }
 
 // --- Calendrier fiscal (décisions du 06/11/2026 et du 09/11/2026) -----------------------------------------------------------------------------

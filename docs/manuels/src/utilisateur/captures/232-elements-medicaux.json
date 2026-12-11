@@ -11,18 +11,18 @@
   {
    "libelle": "Répertoire des patients",
    "rect": [
-    775.3,
+    821.8,
     141.0,
     215.1,
     38.0
    ]
   },
   {
-   "libelle": "Constantes à l’accueil",
+   "libelle": "Patient externe",
    "rect": [
-    998.4,
+    1044.9,
     141.0,
-    205.6,
+    159.1,
     38.0
    ]
   },
@@ -38,7 +38,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    563.0,
+    892.8,
     475.0,
     102.3,
     30.0
@@ -47,7 +47,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    673.3,
+    1003.1,
     475.0,
     97.1,
     30.0
@@ -56,7 +56,7 @@
   {
    "libelle": "Nouvel élément",
    "rect": [
-    778.4,
+    1108.2,
     476.0,
     137.1,
     28.0
@@ -230,6 +230,12 @@
    1440.0,
    1000.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -245,7 +251,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -267,55 +273,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   1032.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1072.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1116.7,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1222.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1247.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1262.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1308.0,
    0.0,
    120.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1354.0,
    14.5,
    52.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1354.0,
    28.5,
    44.7,
    13.0
@@ -329,61 +347,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.8,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.9,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.2,
+   255.9,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.2,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.1,
+   481.5,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   489.3,
+   583.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.3,
+   638.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.9,
+   765.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   845.1,
+  "raccourci-Assistant": [
+   869.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   946.2,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1085.5,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -535,25 +553,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    1032.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1072.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1116.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1222.0,
     10.0,
     36.0,
     36.0
@@ -562,7 +589,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1262.0,
     10.0,
     36.0,
     36.0
@@ -571,7 +598,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1308.0,
     0.0,
     120.0,
     56.0

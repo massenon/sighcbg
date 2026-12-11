@@ -39,9 +39,10 @@ void main() {
       expect(preparerNormalisation(vente, acheteurSaisi: {'ifu': '12', 'nom': 'X'}).refus!.code, 'IFU_INVALIDE');
     });
 
-    test('les refus qui ne tiennent pas à l’acheteur demeurent (pro-forma, règlement absent, montants)', () {
+    test('les refus qui ne tiennent pas à l’acheteur demeurent (pro-forma, montants) ; la facture d’un patient à crédit se normalise sans règlement (06/12/2026)', () {
       expect(preparerNormalisation({...vente, 'proforma': true}, facturePatient: true).refus!.code, 'PROFORMA');
-      expect(preparerNormalisation({...vente, 'montantPaye': 0}, facturePatient: true).refus!.code, 'VENTE_NON_ENCAISSEE');
+      expect(preparerNormalisation({...vente, 'montantPaye': 0}, facturePatient: true).ok, isTrue);
+      expect(preparerNormalisation({...vente, 'montantPaye': 0}).refus!.code, 'VENTE_NON_ENCAISSEE');
       expect(preparerNormalisation({...vente, 'montantTTC': 10001}, facturePatient: true).refus!.code, 'TOTAL_INCOHERENT');
     });
 
@@ -72,8 +73,10 @@ void main() {
       }
     });
 
-    test('porté puis corrigé : la pièce de la maquette (vente à un tiers) garde l’AIB du régime', () {
-      final fn = factureNormalisee(f, const ParamFiscal());
+    // Décision du 01/12/2026 : l'AIB d'une vente à un tiers est un taux SAISI (plus de taux du régime) : sans saisie, aucun AIB ; avec 1 % saisi, la ligne d'AIB.
+    test('porté puis corrigé : la vente à un tiers ne porte que l’AIB SAISI', () {
+      expect(factureNormalisee(f, const ParamFiscal()).netAPayer, 10000);
+      final fn = factureNormalisee({...f, 'aibTaux': 1}, const ParamFiscal());
       expect(fn.netAPayer, 10100);
       expect(taxes(fn).last, 'AIB 1 % (AIB2)');
     });

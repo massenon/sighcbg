@@ -10,6 +10,7 @@ import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
 import 'rhc_commun.dart';
 import 'rhc_evenements.dart';
+import 'rhe_hybrides.dart';
 
 /// `m10-participations` — « Frais de participation » : le registre agent par agent. Deux modes de règlement, au choix de l'agent : IMPUTATION SUR SALAIRE (la retenue figure
 /// au bulletin du mois de paiement) ou PAIEMENT AU COMPTANT (avec reçu). Une participation déjà réglée ne se modifie plus : elle s'ANNULE, et l'annulation est tracée (RG-12) et
@@ -85,9 +86,15 @@ class _EtatParticipations extends State<EcranParticipations> {
       ];
 
   @override
-  Widget build(BuildContext context) => RhbEcoute(collections: const ['participations', 'evenements', 'personnel'], construire: _corps);
+  Widget build(BuildContext context) => RhbEcoute(collections: const ['participations', 'evenements', 'personnel', rh2ColFormations], construire: _corps);
 
-  Widget _corps(BuildContext context, ContexteEcran c) {
+  /// ÉCRAN HYBRIDE (Direction, 06/12/2026) : l'onglet « Cotisations » GARDE l'existant ; l'onglet « Formations & congrès » s'y ajoute (demandé, approuvé, payé, pièce).
+  Widget _corps(BuildContext context, ContexteEcran c) => OngletsSigh(key: const Key('rhe:onglets-participations'), onglets: [
+        OngletDef(id: 'cotisations', libelle: 'Cotisations', construire: (ctx) => _cotisations(ctx, c)),
+        OngletDef(id: 'formations', libelle: 'Formations & congrès', compte: rhbActives(c, rh2ColFormations).length, construire: (_) => const RheFormations()),
+      ]);
+
+  Widget _cotisations(BuildContext context, ContexteEcran c) {
     final rows = _lignes(c);
     final payees = [for (final x in rows) if (x['statutPaiement'] == 'paye') x];
     final surSalaire = [for (final x in rows) if (x['mode'] == 'salaire' && x['statutPaiement'] != 'paye') x];

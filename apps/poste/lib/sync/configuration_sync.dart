@@ -31,7 +31,9 @@ import 'transcription_mobile.dart' show PieceSync;
 /// MODULE RH, lot 6 (24/11/2026) : les AFFECTATIONS quittent la configuration (`rhCollectionsActivite`) : elles suivent le dossier du personnel vers la mère par le pont d'activité, et un fileul
 /// qui détient le geste les écrit. Lignes de rémunération et grille restent ici (la mère seule les écrit ; un fileul les dépose).
 Set<String> collectionsConfiguration() =>
-    {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres, 'reglagesOcr', colSeriesNumerotation, colDocumentsFiscaux, ...tarCollectionsReferentiel}
+    // `secretsRh` (Direction, 06/12/2026) : la clé de signature des badges, tirée par la mère, diffusée aux postes desktop ; jamais vers un téléphone (`collectionsPosteSeulement` de la mère).
+    // TOUT SYNCHRONISER (10/12/2026) : les référentiels de configuration qu'aucune table ne déclarait (spécialités, fonctions, rappels) et les chambres (déjà R à la mère, jamais publiées).
+    {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres, 'reglagesOcr', colSeriesNumerotation, colDocumentsFiscaux, ...tarCollectionsReferentiel, rhColSecretsBadges, ...cfbConfigurationMereVague2, ...syncV3ConfigurationMere}
         .difference({'rolesBase', 'modulesManifeste', 'reglages', 'audit', ...rhCollectionsActivite});
 
 /// Les collections qu'un fileul continue d'ÉCRIRE lui-même : un agent s'y connecte, change son mot de passe, voit son compteur d'échecs monter. Elles ne sont
@@ -91,7 +93,7 @@ class PublicateurConfiguration {
     var n = 0;
     try {
       for (final nom in collections) {
-        for (final f in magasin.collection(nom).toutes) {
+        for (final f in magasin.collection(nom).toutesAvecSupprimees) {
           final id = '${f['id'] ?? ''}';
           if (id.isEmpty) continue;
           final cle = '$nom/$id';

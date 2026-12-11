@@ -2,7 +2,7 @@
  "id": "m2-dashboard-imagerie",
  "titre": "Poste d’imagerie médicale",
  "libelle": "Poste d’imagerie médicale",
- "domaine": "Soins",
+ "domaine": "Examens",
  "module": "M2",
  "moduleLibelle": "Imagerie médicale",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 1966
+ "dureeMs": 824
 }

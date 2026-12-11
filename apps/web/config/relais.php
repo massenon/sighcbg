@@ -40,6 +40,12 @@ return [
     // CONSIGNES DE SÉCURITÉ DU RELAIS EN PRODUCTION (Direction, 24/11/2026 ; ADR-0010 ; liste de contrôle dans docs/guides/DEPLOIEMENT-CPANEL.md). Tout se règle dans le .env (sans SSH).
     // (a) Adresses autorisées pour le PANNEAU (IP ou CIDR, séparées par des virgules) ; vide : aucune restriction (essai seulement). Jamais appliqué aux routes des appareils.
     'panneau_adresses' => env('RELAIS_PANNEAU_ADRESSES', ''),
+    // (a) suite, 09/12/2026 : proxies de CONFIANCE (IP ou CIDR) quand l'hébergeur place un proxy ou un CDN devant le relais ; leur en-tête X-Forwarded-For donne alors l'adresse
+    // réelle du visiteur. Vide (défaut) : aucun proxy cru, l'adresse est celle de la connexion. « * », « ** » et toute plage /0 sont REFUSÉS (jamais de confiance à tous).
+    'proxies_confiance' => env('RELAIS_PROXIES_CONFIANCE', ''),
+    // Secours sans SSH du cache de configuration : ce fichier, déposé par le gestionnaire de fichiers de cPanel, fait vider le cache par la tâche planifiée
+    // `relais:config-recharger --fichier` (chaque minute), qui l'efface ensuite.
+    'config_recharger_fichier' => env('RELAIS_CONFIG_RECHARGER_FICHIER', storage_path('app/config-recharger.txt')),
     // (b) HTTPS obligatoire (redirection des pages, refus nommé des appels d'API en HTTP) et durée HSTS (secondes ; 0 : pas d'en-tête).
     'https_obligatoire' => (bool) env('RELAIS_HTTPS_OBLIGATOIRE', false),
     'hsts_secondes' => (int) env('RELAIS_HSTS_SECONDES', 31536000),
@@ -79,6 +85,17 @@ return [
     'seuil_indicateurs_clinique_ms' => (int) env('RELAIS_SEUIL_INDICATEURS_CLINIQUE_MS', 3600000),
     // Taille maximale du corps d'un instantané (octets) : un instantané est petit, un corps volumineux est refusé sans être lu.
     'indicateurs_clinique_octets_max' => (int) env('RELAIS_INDICATEURS_CLINIQUE_OCTETS_MAX', 16384),
+
+    // CONTACT DE L'ÉDITEUR (11/12/2026) : la mère dépose une demande (message ou anomalie, pièce jointe facultative) ; le relais l'envoie par SA messagerie à l'adresse
+    // RELAIS_CONTACT_EDITEUR, puis n'en garde rien (journal : identifiant, taille, présence d'une pièce). L'adresse ne vit QUE dans le .env du serveur (jamais dans le dépôt,
+    // jamais envoyée aux postes). Vide : rien ne part, le refus se nomme (contact_non_configure) et la demande attend sur le poste.
+    'contact' => [
+        'editeur' => env('RELAIS_CONTACT_EDITEUR', ''),
+        // Taille maximale de la pièce jointe (octets) : 2 Mio, la même borne que le domaine (accContactPieceOctetsMax), proposition à valider.
+        'piece_octets_max' => (int) env('RELAIS_CONTACT_PIECE_OCTETS_MAX', 2097152),
+        // Taille maximale du corps d'une demande (octets), pièce en base64 comprise ; refusé sans être lu au-delà.
+        'octets_max' => (int) env('RELAIS_CONTACT_OCTETS_MAX', 3145728),
+    ],
 
     // ADR-0009 : les SMS par le relais. Le relais transporte un SMS déjà composé par la mère (un numéro, un texte), l'envoie par la tâche planifiée
     // `relais:sms-envoyer` (cron `schedule:run`), puis EFFACE le numéro et le texte. Les identifiants du fournisseur ne vivent QUE dans le .env du relais.

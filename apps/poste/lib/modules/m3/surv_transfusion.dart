@@ -3,9 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/magasin.dart';
+import '../../impression/apercu.dart';
+import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'surv_commun.dart';
+import 'surv_imprimees.dart';
 
 /// `m3-transfusion` — « Surveillance transfusionnelle » : un PROTOCOLE à temps imposés (avant la pose, 15, 30, 60, 90 min, fin, 1 h et 2 h après) sur
 /// huit éléments. Elle reste ouverte quand la banque de sang est fermée : la clinique ne collecte pas de sang mais elle en pose. Règles :
@@ -27,6 +30,52 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
   String get regle =>
       'Les temps de relevé sont imposés par le protocole : ce n’est pas une périodicité de confort, c’est la fenêtre pendant laquelle un accident transfusionnel se déclare. Cette fiche reste ouverte quand la banque de sang est fermée : la clinique ne collecte pas de sang mais elle en pose, et doit le surveiller.';
 
+  /// « Imprimer une fiche vierge » (Direction, 10/12/2026) : la fiche papier à remplir au lit, pré-identifiée par le patient choisi (facultatif). Imprimer est une lecture.
+  @override
+  List<Widget> actionsEntete(BuildContext context) => [
+        BoutonSigh(
+            key: const Key('transfusion:fiche-vierge'),
+            libelle: 'Imprimer une fiche vierge',
+            icone: LucideIcons.printer,
+            variante: VarianteBouton.secondaire,
+            onPressed: () => _choisirFicheVierge(context)),
+      ];
+
+  /// La pièce « Fiche de surveillance transfusionnelle » : remplie avec [fiche], ou vierge (pré-identifiée par [patient]).
+  static PieceA4 pieceFiche(ContexteEcran c, {Fiche? fiche, Fiche? patient}) => PieceA4(
+      titre: 'FICHE DE SURVEILLANCE TRANSFUSIONNELLE',
+      sousTitre: fiche == null ? null : '${fiche['reference'] ?? ''}',
+      paysage: true,
+      lieuDate: false,
+      blocs: blocsFicheTransfusion(fiche: fiche, patient: patient, structure: IdentiteClinique.nom, auj: c.aujourdhui),
+      signatures: [signatureTransfusion(fiche)],
+      reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+      utilisateur: acteur(c).nom,
+      edite: c.aujourdhui);
+
+  static void _choisirFicheVierge(BuildContext ctx) {
+    final c = ContexteEcran.of(ctx);
+    final ctl = ControleurFormulaire([
+      ChampDef(nom: 'patientCode', libelle: 'Patient (facultatif)', type: TypeChamp.select, col: ColChamp.plein, options: [const OptionChamp('', '— Aucun : fiche entièrement vierge —'), ...optionsPatientsM3(c.magasin)]),
+    ], const {'patientCode': ''});
+    afficherModale<void>(ctx,
+        titre: 'Fiche de surveillance transfusionnelle vierge',
+        sousTitre: 'À remplir à la main au lit du patient ; la saisie se fait ensuite par « Nouvelle surveillance ».',
+        corps: FormulaireSigh(controleur: ctl),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('transfusion:fiche-vierge:imprimer'),
+                  libelle: 'Aperçu',
+                  icone: LucideIcons.printer,
+                  onPressed: () {
+                    final patient = patientParCode(c.magasin, ctl['patientCode']);
+                    fermer();
+                    afficherApercu(ctx, pieceFiche(c, patient: patient));
+                  }),
+            ]);
+  }
+
   static List<ChampDef> champs(Magasin m) => [
         ChampDef(
             nom: 'patientCode',
@@ -41,6 +90,21 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
             libelle: 'Référence de la poche de PSL',
             requis: true,
             aide: 'Le numéro porté sur la poche — c’est lui qui rattache un incident à un produit.'),
+        // COMPATIBILITÉ ET CONTRÔLE ULTIME (Spécification Hospitalisation & Bloc, Direction, 08/12/2026) : le démarrage est refusé en le nommant si les groupes sont
+        // incompatibles (table `transfusion.compatibilite`, proposée, à valider par le biologiste et le médecin chef), si la poche est périmée ou sans contrôle ultime.
+        ChampDef.section('Produit, groupes et contrôle ultime'),
+        ChampDef(nom: 'produit', libelle: 'Produit sanguin', type: TypeChamp.select, requis: true, options: [for (final p in hosProduitsSanguins) OptionChamp(p.code, p.libelle)]),
+        const ChampDef(nom: 'peremption', libelle: 'Péremption de la poche', type: TypeChamp.date),
+        ChampDef(nom: 'aboPatient', libelle: 'Groupe ABO du patient', type: TypeChamp.select, requis: true, options: [for (final g in hosGroupesAbo) OptionChamp(g, 'Groupe $g')]),
+        ChampDef(nom: 'rhPatient', libelle: 'Rhésus du patient', type: TypeChamp.select, requis: true, options: [for (final r in hosRhesus) OptionChamp(r.code, r.libelle)]),
+        ChampDef(nom: 'aboPoche', libelle: 'Groupe ABO de la poche', type: TypeChamp.select, requis: true, options: [for (final g in hosGroupesAbo) OptionChamp(g, 'Groupe $g')]),
+        ChampDef(nom: 'rhPoche', libelle: 'Rhésus de la poche', type: TypeChamp.select, requis: true, options: [for (final r in hosRhesus) OptionChamp(r.code, r.libelle)]),
+        const ChampDef(
+            nom: 'controleUltime',
+            libelle: 'Contrôle ultime au lit validé (concordance patient, poche, groupes)',
+            type: TypeChamp.case_,
+            col: ColChamp.plein,
+            aide: 'Table de compatibilité : $hosMentionProposeBiologiste.'),
         const ChampDef(nom: 'debut', libelle: 'Heure du début de la transfusion', requis: true),
         ChampDef(
             nom: 'responsableId',
@@ -71,6 +135,10 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
             col: ColChamp.plein),
       ];
 
+  /// LE CONTRÔLE AVANT DÉMARRAGE (Spécification Hospitalisation & Bloc, 08/12/2026) : `hosRefusTransfusion`, table de compatibilité EN VIGUEUR à la date (paramètre daté).
+  static RefusHosMat? refus(Magasin m, Map<String, Object?> v, DateTime aujourdhui) => hosRefusTransfusion({...v, 'poche': v['pochePSL']},
+      reglage: reglageTexteA(m.collection(parCollectionParametres).toutes, cleTransfusionCompatibilite, iso(aujourdhui)), jour: '${v['date'] ?? iso(aujourdhui)}');
+
   /// La fiche qu'écrit « Enregistrer » : les relevés par temps, le nombre de temps relevés sur les huit attendus.
   static Fiche construire(Magasin m, CollectionMagasin col, Map<String, Object?> v) {
     final pt = patientParCode(m, v['patientCode']);
@@ -84,6 +152,8 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
       'service': v['service'],
       'date': v['date'],
       'pochePSL': v['pochePSL'],
+      for (final k in const ['produit', 'peremption', 'aboPatient', 'rhPatient', 'aboPoche', 'rhPoche']) k: v[k],
+      'controleUltime': v['controleUltime'] == true,
       'debut': v['debut'],
       'responsableId': v['responsableId'],
       'responsable': nomSoignant(m, v['responsableId']),
@@ -155,6 +225,15 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
               'date': '${c.aujourdhui.year.toString().padLeft(4, '0')}-${c.aujourdhui.month.toString().padLeft(2, '0')}-${c.aujourdhui.day.toString().padLeft(2, '0')}'
             },
             construire: (v, _) => construire(c.magasin, col, v),
+            avant: (v, _) => refus(c.magasin, v, c.aujourdhui)?.message,
+            filtres: [
+              FiltreTableau(nom: 'produit', libelle: 'Produit', options: [for (final p in hosProduitsSanguins) OptionChamp(p.code, p.libelle)]),
+              FiltreTableau(
+                  nom: 'incident',
+                  libelle: 'Incident',
+                  options: const [OptionChamp('oui', 'Avec incident'), OptionChamp('non', 'Sans incident')],
+                  correspond: (r, v) => vrai(r['incident']) == (v == 'oui')),
+            ],
             toastApres: (ctx, f, annuler) {
               final complet = f['releves'] == f['attendus'];
               ToastsSigh.afficher(
@@ -171,6 +250,14 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
               }
             },
             titreFiche: (r) => '${r['reference']}',
+            // LA FICHE IMPRIMÉE (Direction, 10/12/2026) : la surveillance enregistrée, au format du formulaire papier ; imprimer est une lecture.
+            actionsLigneSupp: (ctx, r) => [
+              BoutonIcone(
+                  key: Key('transfusion:imprimer:${r['id']}'),
+                  icone: LucideIcons.printer,
+                  libelle: 'Imprimer la fiche',
+                  onPressed: () => afficherApercu(ctx, pieceFiche(c, fiche: r, patient: patientDeTransfusion(c.magasin, r)))),
+            ],
             colonnes: [
               const ColonneTableau(cle: 'reference', libelle: 'Référence'),
               ColonneTableau(cle: 'date', libelle: 'Date', texte: (r) => dateTexte(r['date'])),
@@ -210,6 +297,9 @@ class EcranTransfusion extends StatelessWidget with EcranMaquette {
                   ('Service', r['service']),
                   ('Date', dateTexte(r['date'])),
                   ('Référence de la poche de PSL', r['pochePSL']),
+                  if (vrai(r['produit'])) ('Produit', [for (final p in hosProduitsSanguins) if (p.code == r['produit']) p.libelle].join()),
+                  if (vrai(r['aboPatient'])) ('Groupes (patient → poche)', '${r['aboPatient']} ${r['rhPatient'] == 'neg' ? 'Rh−' : 'Rh+'} → ${r['aboPoche']} ${r['rhPoche'] == 'neg' ? 'Rh−' : 'Rh+'}'),
+                  if (vrai(r['produit'])) ('Contrôle ultime au lit', r['controleUltime'] == true ? 'Validé' : 'Non validé'),
                   ('Heure de début de la transfusion', r['debut']),
                   ('Responsable de la surveillance', r['responsable']),
                   (

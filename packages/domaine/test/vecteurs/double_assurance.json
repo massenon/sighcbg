@@ -1,0 +1,143 @@
+{
+ "source": "Direction, 06/12/2026 (double assurance, factures chaînées). MECeF (06/12/2026) : la facture n°1 est normalisée sur son montant brut, la n°2 ne se normalise pas (base 0). Vecteurs écrits À LA MAIN : le premier cas est l’exemple chiffré de la Direction (NFS 10 000 ; 70 % ; 80 % du ticket modérateur). Taux, noms et codes sont des valeurs d’ESSAI.",
+ "garanties": [
+  {"id": "G1", "souscripteurId": "S1", "assureur": "AAA", "categorie": "analyse", "libelle": "Analyses", "taux": 70, "plafond": null},
+  {"id": "G2", "souscripteurId": "S2", "assureur": "MUT", "categorie": "analyse", "libelle": "Analyses", "taux": 80, "plafond": null},
+  {"id": "G3", "souscripteurId": "S2", "assureur": "MUT", "categorie": "consultation", "libelle": "Consultations", "taux": 50, "plafond": 1000, "unitePlafond": "acte"},
+  {"id": "G4", "souscripteurId": "S1", "assureur": "AAA", "categorie": "consultation", "libelle": "Consultations", "taux": 60, "plafond": null}
+ ],
+ "cas": [
+  {
+   "nom": "l’exemple de la Direction : NFS 10 000, 70 % puis 80 % du ticket modérateur — 7 000, 2 400, reste 600",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "reglement": null,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 10000, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 3000, "montantPaye": 0, "reliquat": 0, "mecef": true, "baseMecef": 10000},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 3000, "partAssurance": 2400, "partPatient": 600, "montantPaye": 600, "reliquat": 0, "mecef": false, "baseMecef": 0}
+   ]
+  },
+  {
+   "nom": "règlement partiel : rien ne s’encaisse sur la facture n°1, la n°2 reste partielle et n’est pas normalisée",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "reglement": 200,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 10000, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 3000, "montantPaye": 0, "reliquat": 0, "mecef": true, "baseMecef": 10000},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 3000, "partAssurance": 2400, "partPatient": 600, "montantPaye": 200, "reliquat": 400, "mecef": false, "baseMecef": 0}
+   ]
+  },
+  {
+   "nom": "plafond de la complémentaire par acte : deux consultations de 5 000 — 60 % puis 50 % du ticket plafonné à 1 000 par acte",
+   "lignes": [{"nature": "libre", "designation": "Consultation de médecine", "quantite": 2, "prixUnitaire": 5000}],
+   "reglement": null,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 10000, "partAssurance": 6000, "partPatient": 0, "ticketModerateur": 4000, "montantPaye": 0, "reliquat": 0, "mecef": true, "baseMecef": 10000},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 4000, "partAssurance": 2000, "partPatient": 2000, "montantPaye": 2000, "reliquat": 0, "mecef": false, "baseMecef": 0}
+   ]
+  },
+  {
+   "nom": "une ligne que la principale ne couvre pas reste au patient (pièce -B) ; seule la pièce couverte se chaîne",
+   "lignes": [
+    {"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000},
+    {"nature": "libre", "designation": "Divers", "quantite": 1, "prixUnitaire": 500}
+   ],
+   "reglement": null,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 10000, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 3000, "montantPaye": 0, "reliquat": 0, "mecef": true, "baseMecef": 10000},
+    {"rangAssurance": null, "assureur": null, "montantTTC": 500, "partAssurance": 0, "partPatient": 500, "montantPaye": 500, "reliquat": 0, "mecef": true, "baseMecef": 500},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 3000, "partAssurance": 2400, "partPatient": 600, "montantPaye": 600, "reliquat": 0, "mecef": false, "baseMecef": 0}
+   ]
+  }
+ ],
+ "_remises": "Direction, 08/12/2026 : la remise GLOBALE (assiette part assuré) s’applique APRÈS la complémentaire de rang 2. La complémentaire calcule sa part sur le VRAI reste à charge (le ticket modérateur avant remise) ; la remise réduit ensuite ce que le patient paie lui-même, au prorata de ce reste. La remise est portée par la facture n°1 (montant net normalisé, 709000) ; la n°2 garde la part de la complémentaire et sa base perd la part de remise.",
+ "remises": [
+  {
+   "nom": "NFS 10 000, 70 % puis 80 % du ticket : remise globale de 300 — la complémentaire garde 2 400, le patient paie 300 au lieu de 600",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "remiseGlobale": 300,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 9700, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 2700, "montantRemises": 300, "remiseGlobale": 300, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 2700, "partAssurance": 2400, "partPatient": 300, "montantRemises": 0, "montantPaye": 300, "reliquat": 0}
+   ]
+  },
+  {
+   "nom": "remise globale égale au reste du patient (600) : le patient ne paie rien, la complémentaire garde 2 400",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "remiseGlobale": 600,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 9400, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 2400, "montantRemises": 600, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 2400, "partAssurance": 2400, "partPatient": 0, "montantPaye": 0, "reliquat": 0}
+   ]
+  },
+  {
+   "nom": "une ligne couverte et une ligne non couverte : la remise de 600 se répartit au prorata de ce que le patient paie lui-même (600 et 500) — 328 et 272",
+   "lignes": [
+    {"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000},
+    {"nature": "libre", "designation": "Divers", "quantite": 1, "prixUnitaire": 500}
+   ],
+   "remiseGlobale": 600,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 9672, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 2672, "montantRemises": 328, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": null, "assureur": null, "montantTTC": 228, "partAssurance": 0, "partPatient": 228, "montantRemises": 272, "montantPaye": 228, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 2672, "partAssurance": 2400, "partPatient": 272, "montantPaye": 272, "reliquat": 0}
+   ]
+  }
+ ],
+ "_conventionComplementaire": "F3 (Direction, 09/12/2026 ; adoptée, à contresigner par le comptable) : la remise conventionnelle s'applique AUSSI à la complémentaire de rang 2 qui a un taux sur sa fiche, calculée sur SA part, portée par SA facture (n°2 : montantRemises, remiseConventionnelle, 709000). La remise globale reste APRÈS la complémentaire. Le patient paie la même chose que sans remise conventionnelle. Taux d'ESSAI.",
+ "conventionComplementaire": [
+  {
+   "nom": "NFS 10 000, complémentaire à 10 % : sa part 2 400 devient 2 160 (remise 240 sur SA facture), le patient paie toujours 600",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "assureurs": [{"code": "MUT", "nom": "Mutuelle Deux", "tauxRemiseConvention": 10}],
+   "remiseGlobale": 0,
+   "remiseComplementaire": 240,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 10000, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 3000, "montantRemises": 0, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 2760, "partAssurance": 2160, "partPatient": 600, "montantRemises": 240, "remiseConventionnelle": 240, "tauxRemiseConventionnelle": 10,"montantPaye": 600, "reliquat": 0}
+   ]
+  },
+  {
+   "nom": "principale à 5 % et complémentaire à 10 % : chacune sur SA part (350 sur la n°1, 240 sur la n°2), le patient paie toujours 600",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "assureurs": [{"code": "AAA", "nom": "Assureur Un", "tauxRemiseConvention": 5}, {"code": "MUT", "nom": "Mutuelle Deux", "tauxRemiseConvention": 10}],
+   "remiseGlobale": 0,
+   "remiseComplementaire": 240,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 9650, "partAssurance": 6650, "partPatient": 0, "ticketModerateur": 3000, "montantRemises": 350, "remiseConventionnelle": 350, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 2760, "partAssurance": 2160, "partPatient": 600, "montantRemises": 240, "remiseConventionnelle": 240, "montantPaye": 600, "reliquat": 0}
+   ]
+  },
+  {
+   "nom": "complémentaire à 10 % et remise globale de 300 : la remise globale reste APRÈS la complémentaire (le patient paie 300) ; la complémentaire perd 240 sur SA part",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "assureurs": [{"code": "MUT", "nom": "Mutuelle Deux", "tauxRemiseConvention": 10}],
+   "remiseGlobale": 300,
+   "remiseComplementaire": 240,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 9700, "partAssurance": 7000, "partPatient": 0, "ticketModerateur": 2700, "montantRemises": 300, "remiseGlobale": 300, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 2460, "partAssurance": 2160, "partPatient": 300, "montantRemises": 240, "remiseConventionnelle": 240, "montantPaye": 300, "reliquat": 0}
+   ]
+  },
+  {
+   "nom": "complémentaire plafonnée (1 000 par acte) à 10 % : 200 sur SA part de 2 000",
+   "lignes": [{"nature": "libre", "designation": "Consultation de médecine", "quantite": 2, "prixUnitaire": 5000}],
+   "assureurs": [{"code": "MUT", "nom": "Mutuelle Deux", "tauxRemiseConvention": 10}],
+   "remiseGlobale": 0,
+   "remiseComplementaire": 200,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 10000, "partAssurance": 6000, "partPatient": 0, "ticketModerateur": 4000, "montantRemises": 0, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 3800, "partAssurance": 1800, "partPatient": 2000, "montantRemises": 200, "remiseConventionnelle": 200, "montantPaye": 2000, "reliquat": 0}
+   ]
+  },
+  {
+   "nom": "complémentaire sans taux : aucune remise sur la n°2 (comportement d'avant)",
+   "lignes": [{"nature": "analyse", "designation": "NFS", "quantite": 1, "prixUnitaire": 10000}],
+   "assureurs": [{"code": "AAA", "nom": "Assureur Un", "tauxRemiseConvention": 5}],
+   "remiseGlobale": 0,
+   "remiseComplementaire": 0,
+   "pieces": [
+    {"rangAssurance": 1, "assureur": "AAA", "montantTTC": 9650, "partAssurance": 6650, "partPatient": 0, "ticketModerateur": 3000, "montantRemises": 350, "montantPaye": 0, "reliquat": 0},
+    {"rangAssurance": 2, "assureur": "MUT", "montantTTC": 3000, "partAssurance": 2400, "partPatient": 600, "montantRemises": 0, "montantPaye": 600, "reliquat": 0}
+   ]
+  }
+ ]
+}

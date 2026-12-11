@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
+import 'rhf_complements.dart' show RhfEtatsPermanences;
 
 /// `m10-stats-permanences` — « Statistiques des permanences » : la permanence (08h–18h) n'est PAS la garde (24 h) — deux fatigues, deux rémunérations, deux
 /// lignes de la NS 132. Les compter ensemble effacerait la distinction que la note de service a établie. Repos et congés restent exclus.
@@ -115,6 +116,8 @@ class _EtatStatsPermanences extends State<EcranStatsPermanences> {
       rhbBarre([_periode!, _date!, _service!], colonnes: 6, boutons: [
         BoutonSigh(libelle: 'Imprimer l’état', icone: LucideIcons.printer, onPressed: () => _imprimer(context, c)),
       ]),
+      // PLANIFIÉE, EFFECTUÉE, REMPLACÉE (Direction, 06/12/2026) : règle `rh2EtatPermanence`, mois en cours.
+      const RhfEtatsPermanences(),
       NoteSigh(
           '${libellePeriode(b)} — ${nombre(total)} permanence(s) assurée(s) par ${nombre(rows.length)} agent(s). La permanence court de 08h à 18h ; la garde de vingt-quatre heures est comptée sur son propre écran. Seules les permanences validées sont comptées : une permanence « à valider » n’y figure pas.',
           icone: LucideIcons.clock9),

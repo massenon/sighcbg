@@ -29,7 +29,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    370.0,
+    940.3,
     300.0,
     102.3,
     30.0
@@ -38,7 +38,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    480.3,
+    1050.6,
     300.0,
     97.1,
     30.0
@@ -164,7 +164,7 @@
    "libelle": "Fermer",
    "icone": true,
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0
@@ -258,6 +258,12 @@
    1440.0,
    900.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -273,7 +279,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -295,63 +301,81 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   765.3,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   805.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   849.3,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1008.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1114.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1139.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1154.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1174.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1200.0,
    0.0,
-   254.2,
+   228.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1246.0,
    14.5,
    160.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1246.0,
    28.5,
-   186.2,
+   160.0,
    13.0
   ],
   "onglets-domaines": [
@@ -363,61 +387,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   531.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   586.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   676.9,
+   713.5,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.5,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   906.0,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1023.8,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -541,147 +565,153 @@
    16.0
   ],
   "kit:modale-panneau": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
-   611.0
+   896.0,
+   664.0
   ],
   "kit:modale-entete": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
+   896.0,
    69.0
   ],
   "kit:modale-titre": [
-   404.0,
+   292.0,
    64.0,
    148.0,
    24.0
   ],
   "kit:modale-corps": [
-   384.0,
+   272.0,
    117.0,
-   672.0,
-   542.0
+   896.0,
+   595.0
   ],
   "recherche-champ": [
-   404.0,
+   292.0,
    133.0,
-   632.0,
+   856.0,
    48.0
   ],
   "recherche-type:patient": [
-   404.0,
+   292.0,
    189.0,
    77.2,
    30.0
   ],
   "recherche-type:facture": [
-   487.2,
+   375.2,
    189.0,
    80.4,
    30.0
   ],
   "recherche-type:fournisseur": [
-   573.6,
+   461.6,
    189.0,
    103.4,
    30.0
   ],
   "recherche-type:compagnie": [
-   683.1,
+   571.1,
    189.0,
    101.2,
    30.0
   ],
   "recherche-type:agent": [
-   790.3,
+   678.3,
    189.0,
    87.6,
    30.0
   ],
   "recherche-type:produit": [
-   883.9,
+   771.9,
    189.0,
    106.3,
    30.0
   ],
   "recherche-type:acte": [
-   404.0,
-   223.0,
+   884.2,
+   189.0,
    64.6,
    30.0
   ],
   "recherche-type:piece": [
-   474.6,
-   223.0,
+   954.8,
+   189.0,
    89.8,
    30.0
   ],
   "recherche-type:resultat": [
-   570.4,
-   223.0,
+   1050.7,
+   189.0,
    83.4,
    30.0
   ],
   "recherche-type:prescripteur": [
-   659.8,
+   292.0,
    223.0,
    106.0,
    30.0
   ],
   "recherche-type:analyse": [
-   771.8,
+   404.0,
    223.0,
    82.9,
    30.0
   ],
   "recherche-type:compte": [
-   860.8,
+   492.9,
    223.0,
    82.0,
    30.0
   ],
   "resultat:m6-produit-fiche:Paracétamol 1 g injectable": [
-   404.0,
+   292.0,
    295.0,
-   632.0,
+   856.0,
    53.0
   ],
   "pastille:produit": [
-   883.4,
+   995.4,
    312.5,
    128.6,
    18.0
   ],
   "resultat:m6-produit-fiche:Paracétamol 500 mg comprimé": [
-   404.0,
+   292.0,
    348.0,
-   632.0,
+   856.0,
    53.0
   ],
   "resultat:m6-produit-fiche:Bandelettes urinaires 10 paramètres": [
-   404.0,
+   292.0,
    401.0,
-   632.0,
+   856.0,
    53.0
   ],
   "resultat:m6-produit-fiche:Eau pour préparation injectable 10 ml": [
-   404.0,
+   292.0,
    454.0,
-   632.0,
+   856.0,
    53.0
   ],
   "resultat:m6-produit-fiche:Sparadrap 5 cm": [
-   404.0,
+   292.0,
    507.0,
-   632.0,
+   856.0,
+   53.0
+  ],
+  "resultat:cfg-parametres-poste:Paramètres de ce poste": [
+   292.0,
+   590.0,
+   856.0,
    53.0
   ],
   "resultat:m6-inventaire:Inventaires": [
-   404.0,
-   590.0,
-   632.0,
+   292.0,
+   643.0,
+   856.0,
    53.0
   ]
  },
@@ -689,25 +719,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    765.3,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    805.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    849.3,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1008.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1114.0,
     10.0,
     36.0,
     36.0
@@ -716,7 +764,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1154.0,
     10.0,
     36.0,
     36.0
@@ -725,9 +773,9 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1200.0,
     0.0,
-    254.2,
+    228.0,
     56.0
    ]
   },
@@ -815,7 +863,7 @@
   {
    "message": "Fermer",
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0

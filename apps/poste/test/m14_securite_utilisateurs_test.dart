@@ -18,10 +18,11 @@ void main() {
 
   Future<void> onglet(WidgetTester t, String libelle) => toucherM14(t, find.descendant(of: find.byKey(const Key('kit:onglets-barre')), matching: find.textContaining(libelle)));
 
-  casM14('six indicateurs, quatre onglets, huit lignes de politique avec leur source et leur application', (t) async {
+  casM14('quatre indicateurs, quatre onglets, huit lignes de politique avec leur source et leur application', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'm14-securite-utilisateurs');
-    for (final e in ['Comptes actifs', 'Comptes bloqués', 'Mots de passe à renouveler', 'Double facteur manquant', 'Tentatives refusées', 'Sessions ouvertes']) {
+    // Direction, 01/12/2026 : quatre cartes ; « Mots de passe à renouveler » et « Sessions ouvertes » ne s'affichent plus.
+    for (final e in ['Comptes actifs', 'Comptes bloqués', 'Double facteur manquant', 'Tentatives refusées']) {
       expect(find.text(e), findsOneWidget, reason: e);
     }
     expect(kpi('Comptes bloqués', '0'), findsOneWidget);
@@ -67,8 +68,8 @@ void main() {
     expect(e['action'], 'Modification');
     expect(e['module'], 'M14');
     expect(find.text('14 caractères'), findsOneWidget);
-    expect(kpi('Sessions ouvertes', '12'), findsOneWidget);
-    expect(find.text('Verrou à 10 min'), findsOneWidget);
+    // Direction, 01/12/2026 : la carte « Sessions ouvertes » (et son indice « Verrou à 10 min ») est retirée.
+    expect(find.text('Verrou à 10 min'), findsNothing);
   });
 
   casM14('bloquer un compte par le geste : motif obligatoire, blocage écrit et journalisé, indicateur à jour, puis débloquer', (t) async {
@@ -114,7 +115,7 @@ void main() {
     expect(imposes.length, 1);
     expect(imposes.single['reinitialisationImposeeLe'], isNotNull);
     expect(imposes.single.keys.where((k) => k.toLowerCase() == 'motdepasse' || k.toLowerCase() == 'secret'), isEmpty);
-    expect(kpi('Mots de passe à renouveler', '1'), findsOneWidget);
+    // Direction, 01/12/2026 : la carte « Mots de passe à renouveler » est retirée ; la réinitialisation imposée se lit dans les fiches ci-dessus.
     // Le même geste, redemandé, est refusé en le disant (la règle du domaine).
     final r = secImposerReinitialisation(imposes.single, acteur: const SecActeurCompte(identifiant: 'a', nom: 'A'), maintenant: aujourdhui);
     expect(r.refus!.code, 'DEJA_IMPOSEE');

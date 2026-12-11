@@ -197,7 +197,7 @@ void main() {
     final appels = <String>[];
     mrbClientMere = clientMere(appels, etat: etatMere, code: 'ABCD2345');
     await monterSeul(t, const EcranRlsCodes(), fauxRelais());
-    for (final k in ['Codes valides', 'Utilisés (30 j)', 'Expirés']) {
+    for (final k in ['Codes valides', 'Utilisés (30 j)', 'Coupés']) {
       expect(kpi(t, k), 'non disponible', reason: k);
     }
     await t.tap(bouton('Émettre un code d’appairage'));

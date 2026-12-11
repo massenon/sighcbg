@@ -83,18 +83,11 @@ class ValidationPoste {
           : BadgeSigh('Refusée par la mère', key: Key('val:badge:$famille:$id'), ton: TonSigh.danger);
     }
     if (e.enAttente) return BadgeSigh('À valider', key: Key('val:badge:$famille:$id'), ton: TonSigh.attention);
-    final morceaux = [
-      if (e.valideRole != null) e.valideRole!,
-      if (e.valideLe != null) _dateCourte(e.valideLe!),
-    ];
-    final t = e.valideLe == null ? 'Validé' : 'Validé (${morceaux.join(', ')})';
-    return BadgeSigh(t, key: Key('val:badge:$famille:$id'), ton: TonSigh.succes);
+    return BadgeSigh(_mention(e), key: Key('val:badge:$famille:$id'), ton: TonSigh.succes);
   }
 
-  static String _dateCourte(String iso) {
-    final d = DateTime.tryParse(iso.length >= 10 ? iso.substring(0, 10) : iso);
-    return d == null ? iso : dateFR(d);
-  }
+  /// K4 (Direction, 09/12/2026) : PARTOUT « Validé par <nom> (<rôle>) le JJ/MM/AAAA » (`mentionValideePar` du domaine) ; jamais dans une notification.
+  static String _mention(EtatValidation e) => e.valideLe == null ? 'Validé' : mentionValideePar(nom: e.validePar, role: e.valideRole, le: e.valideLe);
 
   /// Le texte du badge en clair (colonnes triables, exports).
   String texteBadge(String famille, Object? id) {
@@ -105,7 +98,7 @@ class ValidationPoste {
       if (d != null) return d.enAttente ? 'Transmise à la mère, en attente' : 'Refusée par la mère';
       return 'À valider';
     }
-    return e.valideLe == null ? 'Validé' : 'Validé (${[if (e.valideRole != null) e.valideRole!, _dateCourte(e.valideLe!)].join(', ')})';
+    return _mention(e);
   }
 
   /// Le geste : refus nommé, ou écriture du marquage et de ses trois traces, UNE ligne de journal (RG-12).

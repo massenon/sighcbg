@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Relais\ExportRefuse;
 use App\Relais\Exporteur;
+use App\Relais\ExportRefuse;
 use App\Relais\Format;
 use App\Relais\Relecture;
 use Illuminate\Console\Command;

@@ -104,7 +104,9 @@ void main() {
       final mat = liste(obj(v['notifications'])['matrice']);
       expect(cfbNotifications.length, mat.length);
       for (var i = 0; i < mat.length; i++) {
-        expect([cfbNotifications[i].libelle, cfbNotifications[i].detail, cfbNotifications[i].destinataires], [mat[i]['libelle'], mat[i]['detail'], mat[i]['dest']]);
+        // ÉCART VOULU (Direction, 07/12/2026) : « Directrice Administrative » devient « La Direction » à l'écran ; le vecteur de la maquette garde l'ancien libellé.
+        expect([cfbNotifications[i].libelle, cfbNotifications[i].detail, cfbNotifications[i].destinataires],
+            [mat[i]['libelle'], mat[i]['detail'], '${mat[i]['dest']}' == 'Directrice Administrative' ? 'La Direction' : mat[i]['dest']]);
         expect([cfbNotifications[i].app, cfbNotifications[i].sms, cfbNotifications[i].mail], mat[i]['canaux']);
       }
       expect(cfbProfilsAudio.map((p) => [p.$1, p.$2, p.$5]).toList(), liste(c['profilsAudio']).map((p) => [p['id'], p['label'], p['note']]).toList());
@@ -185,7 +187,8 @@ void main() {
       final rg = (t[2]['lignes'] as List).cast<List>();
       expect(rg.length, cfbReglesGestion.length);
       for (var i = 0; i < rg.length; i++) {
-        expect([rg[i][0], rg[i][1], rg[i][2]], [cfbReglesGestion[i].code, cfbReglesGestion[i].regle, cfbReglesGestion[i].module]);
+        // ÉCART VOULU (Direction, 07/12/2026) : « la Directrice Administrative » devient « la Direction » dans le libellé des règles.
+        expect([rg[i][0], '${rg[i][1]}'.replaceAll('la Directrice Administrative', 'la Direction'), rg[i][2]], [cfbReglesGestion[i].code, cfbReglesGestion[i].regle, cfbReglesGestion[i].module]);
       }
       final ver = (t[3]['lignes'] as List).cast<List>();
       expect(ver[0][0], cfbNs131.reference);
@@ -461,5 +464,31 @@ void main() {
       ]);
       expect(tri.map((l) => l.refId), ['3', '1', '2']);
     });
+  });
+
+  group('statut effectif des documents sources (26/11/2026)', () {
+    final labo = cfbSourcesVerite.firstWhere((s) => s.statut.contains('tarifs à confirmer'));
+    test('un catalogue tarifaire vide est « À importer », jamais « tarifs à confirmer »', () {
+      expect(cfbStatutEffectif(labo, catalogueVide: true), 'À importer');
+      expect(cfbStatutEffectif(labo, catalogueVide: false), labo.statut);
+      final autre = cfbSourcesVerite.firstWhere((s) => s.statut == 'Intégré');
+      expect(cfbStatutEffectif(autre, catalogueVide: true), 'Intégré');
+    });
+    test('les indicateurs suivent les statuts effectifs', () {
+      final st = [for (final s in cfbSourcesVerite) cfbStatutEffectif(s, catalogueVide: true)];
+      final base = cfbKpisRegles();
+      final eff = cfbKpisRegles(statuts: st);
+      expect(eff[1].valeur == base[1].valeur, isFalse, reason: 'deux documents quittent « Intégré »');
+      expect(int.parse(eff[2].valeur.replaceAll(RegExp(r'\D'), '')), greaterThan(int.parse(base[2].valeur.replaceAll(RegExp(r'\D'), ''))));
+    });
+  });
+
+  test('le nombre de lignes d’un catalogue tarifaire vient de la base, jamais du registre (26/11/2026)', () {
+    final labo = cfbSourcesVerite.firstWhere((s) => s.statut.contains('tarifs à confirmer'));
+    expect(cfbNomDocument(labo, lignes: 0), isNot(contains('(')), reason: 'catalogue vide : aucun nombre');
+    expect(cfbNomDocument(labo, lignes: 7), endsWith('(7)'));
+    final autre = cfbSourcesVerite.firstWhere((s) => s.statut == 'Intégré');
+    expect(cfbNomDocument(autre, lignes: 7), autre.document);
+    expect(cfbKpisRegles().last.valeur, nombre(cfbReglesGestion.length));
   });
 }

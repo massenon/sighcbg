@@ -2,9 +2,9 @@
  "id": "cfg-imagerie-catalogue",
  "titre": "Catalogue de l’imagerie",
  "libelle": "Catalogue de l’imagerie",
- "domaine": "Système",
+ "domaine": "Accueil",
  "module": "CFG",
- "moduleLibelle": "Configuration Clinique",
+ "moduleLibelle": "Tarification & information patient",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 600
+ "dureeMs": 1021
 }

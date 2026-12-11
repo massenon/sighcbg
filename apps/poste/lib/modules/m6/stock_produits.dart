@@ -12,6 +12,7 @@ import '../m1/elements_medicaux.dart' show enrichirElementsMedicaux;
 import 'stock_commun.dart';
 import 'stock_crud.dart';
 import 'stock_prix_achat.dart';
+import 'v2_commun.dart' show optionsDistinctes;
 
 /// `m6-produits` — « Référentiel produits » : le catalogue de tous les articles gérés. Création et modification en modale (RG-02 : un médicament se
 /// vend au prix d'achat, sans marge ; RG-03 : le stock ne devient jamais négatif), archivage annulable (RG-14), fiche en tiroir (fiche, lots FEFO,
@@ -106,6 +107,8 @@ class EcranProduitsStock extends StatelessWidget with EcranMaquette {
                 final b = v == null ? null : vp.badge('valorisation_sage', v['id']);
                 return b ?? Text('sans objet', style: TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate300));
               }),
+          // DCI et code-barres : une colonne, la DERNIÈRE, pour que la recherche les trouve (06/12/2026).
+          ColonneTableau(cle: 'dci', libelle: 'DCI / code-barres', texte: (p) => ['${p['dci'] ?? ''}', '${p['codeBarres'] ?? ''}'].where((x) => x.isNotEmpty).join(' · ')),
         ],
         filtres: [
           FiltreTableau(
@@ -119,9 +122,25 @@ class EcranProduitsStock extends StatelessWidget with EcranMaquette {
                 OptionChamp('rupture', 'En rupture'),
                 OptionChamp('critique', 'Sous le seuil'),
                 OptionChamp('normal', 'Normal'),
+                // 08/12/2026 : le surstock (au-dessus du seuil maximum de la fiche).
+                OptionChamp('surstock', 'Surstock (au-dessus du maximum)'),
               ],
-              correspond: (p, v) =>
-                  etatStock(p['stock'], p['seuilAlerte']) == v),
+              correspond: (p, v) => v == 'surstock' ? stkNiveauStock(p) == 'surstock' : etatStock(p['stock'], p['seuilAlerte']) == v),
+          // 08/12/2026 : la conservation (chaîne du froid) de l'article.
+          FiltreTableau(
+              nom: 'conservation',
+              libelle: 'Conservation',
+              options: [for (final x in stkConservations) OptionChamp(x.$1, x.$2)],
+              correspond: (p, v) => '${p['conservation'] ?? ''}' == v),
+          // FILTRES DU 06/12/2026 : forme, groupe de taxe DGI, statut d'assurance. Le code, le code-barres, le nom et la DCI se cherchent dans la barre de recherche
+          // (colonnes « Code » et « Désignation », et la colonne « DCI / code-barres »).
+          FiltreTableau(nom: 'forme', libelle: 'Forme', options: optionsDistinctes(c.magasin.collection('produits').actives, 'forme')),
+          FiltreTableau(nom: 'groupeTaxe', libelle: 'Groupe de taxe DGI', options: optionsDistinctes(c.magasin.collection('produits').actives, 'groupeTaxe')),
+          FiltreTableau(
+              nom: 'assurance',
+              libelle: 'Assurance',
+              options: const [OptionChamp('remboursable', 'Remboursable'), OptionChamp('exclu', 'Exclu de l’assurance')],
+              correspond: (p, v) => stkStatutAssurance(p) == v),
           // LA LISTE « À VALORISER » : les articles repris avec leur stock mais sans prix d'achat en vigueur.
           FiltreTableau(
               nom: 'valoriser',
@@ -140,7 +159,7 @@ class EcranProduitsStock extends StatelessWidget with EcranMaquette {
               icone: LucideIcons.wallet,
               ton: TonSigh.info),
           KpiSigh(
-              libelle: 'Sous le seuil',
+              libelle: 'Sous le seuil, hors rupture (stock total)',
               valeur: nombre(rows
                   .where(
                       (p) => sousSeuilHorsRupture(p['stock'], p['seuilAlerte']))
@@ -164,18 +183,23 @@ class EcranProduitsStock extends StatelessWidget with EcranMaquette {
         },
         transformer: (_, v) {
           enrichirElementsMedicaux(c.magasin, allergies: patListe(v['allergenes']));
-          return transformerProduit(v);
+          return _numeriquesV2(transformerProduit(v));
         },
         // À la MODIFICATION la fiche ne reçoit NI prix d'achat NI prix de vente de ce formulaire (ils se proposent : version ajoutée, jamais réécriture). Le calcul du CUMP part du prix tenu.
         transformerExistante: (_, v, existante) {
           enrichirElementsMedicaux(c.magasin, allergies: patListe(v['allergenes']));
-          if (existante == null) return transformerProduit(v);
-          final f = {...transformerProduit({...v, 'prixAchat': existante['prixAchat'], 'prixVente': existante['prixVente']})};
+          if (existante == null) return _numeriquesV2(transformerProduit(v));
+          final f = {..._numeriquesV2(transformerProduit({...v, 'prixAchat': existante['prixAchat'], 'prixVente': existante['prixVente']}))};
           f.remove('prixAchat');
           f.remove('prixVente');
+          // INTÉGRITÉ (08/12/2026) : à la modification, les compteurs de stock ne viennent pas du formulaire (ils n'y sont plus) : le stock ne bouge que par un
+          // mouvement tracé (réception, transfert, dispensation, perte, inventaire), jamais par la fiche.
+          f.remove('stockGros');
+          f.remove('stockDetail');
+          f.remove('stock');
           return f;
         },
-        refuserExistante: (v, existante) => existante == null ? _refuserCreation(v) : refuserProduit(v),
+        refuserExistante: (v, existante) => _refuserSeuilsV2(v) ?? _refuserCode(c, v, existante) ?? (existante == null ? _refuserCreation(v) : refuserProduit(v)),
         // La version 1 du prix d'achat naît AVEC la fiche, par la MÊME voie que tout changement de prix.
         apresCreation: (ctx, fiche) {
           final r = tarifsDeLEcran(c).creerPrixProduit(fiche, source: 'Saisi à l’écran « Référentiel produits »');
@@ -202,6 +226,17 @@ List<ChampDef> _champs(Magasin m, bool edition) => [
       const ChampDef(nom: 'designation', libelle: 'Désignation', requis: true, col: ColChamp.plein),
       ChampDef(nom: 'categorie', libelle: 'Catégorie', type: TypeChamp.select, requis: true, options: optionsCategories()),
       const ChampDef(nom: 'unite', libelle: 'Unité', requis: true, indicatif: 'Comprimé, Flacon, Boîte…'),
+      const ChampDef(nom: 'codeBarres', libelle: 'Code-barres', aide: 'Le code lu par la douchette. Facultatif : sans lui, l’étiquette porte le code article.'),
+      const ChampDef(nom: 'dci', libelle: 'DCI', indicatif: 'Dénomination commune internationale'),
+      ChampDef(nom: 'forme', libelle: 'Forme', indicatif: 'Comprimé, sirop, injectable…', suggestions: [for (final o in optionsDistinctes(m.collection('produits').actives, 'forme')) o.valeur]),
+      const ChampDef.section('Fiscalité et assurance'),
+      _champGroupeTaxe(m),
+      const ChampDef(
+          nom: 'assurance',
+          libelle: 'Assurance',
+          type: TypeChamp.select,
+          options: [OptionChamp('', 'Non renseigné'), OptionChamp('remboursable', 'Remboursable'), OptionChamp('exclu', 'Exclu de l’assurance')],
+          aide: 'Indicatif : la part de l’assureur d’une pièce est décidée par le contrat (cascade des garanties), à la caisse.'),
       ChampDef.section(edition ? 'Tarification : le prix d’achat se change par « Changer le prix d’achat »' : 'Tarification'),
       if (!edition) ...[
         const ChampDef(
@@ -214,10 +249,21 @@ List<ChampDef> _champs(Magasin m, bool edition) => [
       ],
       const ChampDef(nom: 'cump', libelle: 'CUMP (FCFA)', type: TypeChamp.nombre, aide: 'Calculé automatiquement à chaque entrée en stock.'),
       const ChampDef.section('Stock et rangement'),
-      const ChampDef(nom: 'stockGros', libelle: 'Stock gros', type: TypeChamp.nombre),
-      const ChampDef(nom: 'stockDetail', libelle: 'Stock détail', type: TypeChamp.nombre),
+      // Le stock de départ se saisit à la création seulement ; ensuite il ne bouge que par un mouvement tracé (08/12/2026).
+      if (!edition) ...const [
+        ChampDef(nom: 'stockGros', libelle: 'Stock gros', type: TypeChamp.nombre),
+        ChampDef(nom: 'stockDetail', libelle: 'Stock détail', type: TypeChamp.nombre),
+      ],
       const ChampDef(nom: 'seuilAlerte', libelle: 'Seuil d’alerte', type: TypeChamp.nombre, requis: true),
+      const ChampDef(nom: 'seuilMax', libelle: 'Seuil maximum', aide: 'Facultatif. La proposition de commande remonte le stock jusqu’à ce seuil ; vide, elle remonte au seuil d’alerte.'),
+      const ChampDef(nom: 'unitesParBoite', libelle: 'Unités par boîte', aide: 'Facultatif. Sans lui, le déconditionnement boîte → unités est refusé.'),
       const ChampDef(nom: 'emplacement', libelle: 'Emplacement (rayon / casier)', col: ColChamp.plein),
+      // Conservation (08/12/2026) : un article « Chaîne du froid » rangé hors d'un emplacement froid est signalé à « Étiquetage & emplacements ».
+      ChampDef(
+          nom: 'conservation',
+          libelle: 'Conservation',
+          type: TypeChamp.select,
+          options: [const OptionChamp('', 'Non renseignée'), for (final x in stkConservations) OptionChamp(x.$1, x.$2)]),
       ChampDef(
           nom: 'allergenes',
           libelle: 'Substances / allergènes concernés',
@@ -234,6 +280,46 @@ List<ChampDef> _champs(Magasin m, bool edition) => [
             for (final f in m.collection('fournisseurs').actives) OptionChamp('${f['code']}', '${f['nom']}')
           ]),
     ];
+
+/// LE GROUPE DE TAXE DGI : choisi parmi les groupes du référentiel de la machine de certification EN VIGUEUR (`referentielsEmcf`) ; sans référentiel chargé, il se
+/// saisit en texte libre et l'aide le dit (aucun groupe n'est inventé ici).
+ChampDef _champGroupeTaxe(Magasin m) {
+  final ref = ReferentielEmcf.enVigueur(m.collection('referentielsEmcf').actives, iso(m.horloge()));
+  final groupes = ref?.groupesTaxe ?? const [];
+  if (groupes.isEmpty) {
+    return const ChampDef(nom: 'groupeTaxe', libelle: 'Groupe de taxe DGI', aide: 'Aucun référentiel de la DGI n’est chargé : le groupe se saisit tel que la DGI le nomme.');
+  }
+  return ChampDef(nom: 'groupeTaxe', libelle: 'Groupe de taxe DGI', type: TypeChamp.select, options: [
+    const OptionChamp('', 'Non renseigné'),
+    for (final g in groupes) OptionChamp(g.code, g.libelle.isEmpty ? g.code : '${g.code} — ${g.libelle}')
+  ]);
+}
+
+/// Les seuils et le conditionnement saisis en texte deviennent des nombres ; vides, ils sont RETIRÉS de la fiche (un seuil vide n'est pas un seuil de zéro).
+Map<String, Object?> _numeriquesV2(Map<String, Object?> v) {
+  final f = {...v};
+  for (final k in const ['seuilMax', 'unitesParBoite']) {
+    if (!f.containsKey(k)) continue;
+    final n = num.tryParse('${f[k] ?? ''}'.trim().replaceAll(',', '.'));
+    f[k] = n;
+  }
+  return f;
+}
+
+/// UN CODE, UN ARTICLE (recette de la spécification du 08/12/2026) : refus NOMMÉ `CODE_PRODUIT_EXISTANT` si un autre article, archivé compris, porte déjà ce code.
+String? _refuserCode(ContexteEcran c, Map<String, Object?> v, Fiche? existante) {
+  final r = stkRefusCodeProduit(v['code'], c.magasin.collection('produits').toutes.where((f) => !CollectionMagasin.estSupprimee(f)), idCourant: existante?['id']);
+  return r == null ? null : '${r.code} : ${r.motif} ${r.geste}';
+}
+
+/// Le refus NOMMÉ des seuils (maximum sous le minimum, seuil négatif ou illisible).
+String? _refuserSeuilsV2(Map<String, Object?> v) {
+  final r = stkRefuserSeuils(v['seuilAlerte'], v['seuilMax'], designation: '${v['designation'] ?? ''}');
+  if (r != null) return '${r.code} : ${r.motif} ${r.geste}';
+  final u = '${v['unitesParBoite'] ?? ''}'.trim();
+  if (u.isNotEmpty && (num.tryParse(u.replaceAll(',', '.')) ?? 0) < 1) return 'CONDITIONNEMENT_ILLISIBLE : « Unités par boîte » est un nombre supérieur ou égal à 1. Corriger la saisie, ou laisser vide.';
+  return null;
+}
 
 /// À la CRÉATION : le prix d'achat est obligatoire (absent, tiret ou nul : refus NOMMÉ, `PRIX_ACHAT_ABSENT`) et RG-02 s'écrit (un médicament avec un prix de vente différent est refusé en le nommant).
 /// Un refus de stock négatif (RG-03) passe avant, comme au registre.

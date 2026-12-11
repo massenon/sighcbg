@@ -484,10 +484,12 @@ class _OngletMatrice extends StatelessWidget {
                             icone: LucideIcons.listTree,
                             libelle: 'Régler écran par écran',
                             onPressed: () => _editerEcrans(context, x, r)),
-                        BoutonIcone(
-                            icone: LucideIcons.pencil,
-                            libelle: 'Renommer ce rôle',
-                            onPressed: () => _renommer(context, x, r)),
+                        // Rôle nommé par le réglage des libellés (point E, 09/12/2026) : il se renomme dans les Paramètres système, la commande d'ici est absente.
+                        if (LibellesRoles.de(r.id) == null)
+                          BoutonIcone(
+                              icone: LucideIcons.pencil,
+                              libelle: 'Renommer ce rôle',
+                              onPressed: () => _renommer(context, x, r)),
                         if (ServiceDroits.de(x.m).graineDuRole(r.id) != null)
                           BoutonIcone(
                               icone: LucideIcons.rotateCcw,
@@ -595,6 +597,9 @@ class _OngletDetail extends StatelessWidget {
                                   taille: TailleBouton.sm,
                                   variante: VarianteBouton.secondaire,
                                   onPressed: () => _editerRole(context, x, r)),
+                              // Un rôle nommé par le réglage « Libellés affichés des rôles » (Paramètres système, point E du 09/12/2026) se renomme par une version datée de ce réglage :
+                              // la commande d'ici est absente pour lui.
+                              if (LibellesRoles.de(r.id) == null) ...[
                               const SizedBox(width: 4),
                               BoutonSigh(
                                   libelle: 'Renommer',
@@ -602,6 +607,7 @@ class _OngletDetail extends StatelessWidget {
                                   taille: TailleBouton.sm,
                                   variante: VarianteBouton.secondaire,
                                   onPressed: () => _renommer(context, x, r)),
+                              ],
                             ]),
                           ],
                         ]));
@@ -747,13 +753,13 @@ class _OngletSensiblesState extends State<_OngletSensibles> {
     final x = widget.x;
     final c = x.c;
     final roles = x.actifs;
-    if (roles.isEmpty) return const VideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
+    if (roles.isEmpty) return const CorpsVideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
     final role = roles.where((r) => r.id == _role).firstOrNull ?? roles.first;
     final droits = DroitsSensibles(fiches: x.m.collection('rbac').actives, peutVoirEcran: c.donnees?.matrice.peutVoir);
     final modifiable = c.droit.editer;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const NoteSigh(
-          'Un droit par catégorie de données sensibles du patient, par rôle. Une catégorie masquée le dit (« Information réservée ») dans la fiche patient, le tiroir du répertoire, la consultation, les impressions, la recherche globale et l’application mobile. Sans décision, le droit suit celui de l’écran indiqué ; la décision de la clinique l’emporte, à tout moment, sans redémarrage.',
+          'Un droit par catégorie de données sensibles du patient, par rôle. Une catégorie masquée le dit (« Information restreinte ») dans la fiche patient, le tiroir du répertoire, la consultation, les impressions, la recherche globale et l’application mobile. Sans décision, le droit suit celui de l’écran indiqué ; la décision de la clinique l’emporte, à tout moment, sans redémarrage.',
           key: Key('m14:sensibles:note'),
           ton: TonSigh.info,
           icone: LucideIcons.eyeOff),
@@ -859,7 +865,7 @@ class _OngletGestesState extends State<_OngletGestes> {
     final x = widget.x;
     final c = x.c;
     final roles = x.actifs;
-    if (roles.isEmpty) return const VideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
+    if (roles.isEmpty) return const CorpsVideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
     final role = roles.where((r) => r.id == _role).firstOrNull ?? roles.first;
     final mat = c.donnees?.matrice;
     final droits = DroitsGestes(fiches: x.m.collection('rbac').actives, estArchive: mat?.estArchive, ecranActif: mat?.ecranActif);
@@ -967,7 +973,7 @@ class _OngletImportState extends State<_OngletImport> {
     final x = widget.x;
     final c = x.c;
     final roles = x.actifs;
-    if (roles.isEmpty) return const VideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
+    if (roles.isEmpty) return const CorpsVideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
     final role = roles.where((r) => r.id == _role).firstOrNull ?? roles.first;
     final modifiable = c.droit.editer;
     final regime = ServiceDemandesImport.de(x.m).regime;
@@ -2108,7 +2114,7 @@ void _imprimerMatrice(BuildContext ctx, _Ctx x) {
         ],
         signatures: const [
           Signature('L’Administrateur système'),
-          Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+          Signature('La Direction', qualite: PaiQualite.daf),
           Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical),
         ],
       ));

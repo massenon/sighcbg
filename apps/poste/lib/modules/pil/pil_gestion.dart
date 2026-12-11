@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
-import '../../core/service_parametres.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
@@ -11,6 +10,8 @@ import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../donnees/tarifs_poste.dart';
+import '../m10/rhf_complements.dart' show rhfPrimesPourPaie;
+import 'filtres_tableau_bord.dart';
 import 'pil_commun.dart';
 
 /// Le pilotage de GESTION : m10-cout-agent (coût global d'un agent), m12-rentabilite-groupes (recettes et charges par groupe) et m12-tableau-decisionnel
@@ -64,30 +65,105 @@ class _EtatCoutAgent extends State<EcranCoutAgent> {
     ]);
     final f = _f!;
     return ListenableBuilder(
-      listenable: Listenable.merge([pilEcoute(c, ['personnel', 'bulletins', 'avances']), f]),
+      listenable: Listenable.merge([pilEcoute(c, ['personnel', 'bulletins', 'avances', rh2ColLotsPrimes, colBonsPersonnel]), f]),
       builder: (context, _) {
         Fiche? a;
         for (final x in agents) {
           if ('${x['id']}' == '${f['agent']}') a = x;
         }
-        return pilPile([
-          CarteSigh(
-              child: LayoutBuilder(builder: (_, k) {
-            final large = k.maxWidth >= 640;
-            return Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.end, children: [
-              SizedBox(width: large ? (k.maxWidth - 24 - 24) * 0.5 : k.maxWidth, child: PilChamp(f, 'agent')),
-              SizedBox(width: 200, child: PilChamp(f, 'du')),
-              SizedBox(width: 200, child: PilChamp(f, 'au')),
-            ]);
-          })),
-          if (a == null)
-            const CarteSigh(child: VideSigh('Choisir un agent pour lire son coût global et l’historique de ses paies.', icone: LucideIcons.user))
-          else
-            ..._corps(c, a, pilBorne(f, 'du'), pilBorne(f, 'au')),
+        // Deux onglets (10/12/2026) : le coût d'UN agent (l'écran d'avant, inchangé) et la vue d'ensemble filtrée et exportable de TOUS les agents.
+        return OngletsSigh(onglets: [
+          OngletDef(
+              id: 'agent',
+              libelle: 'Par agent',
+              construire: (_) => pilPile([
+                    CarteSigh(
+                        child: LayoutBuilder(builder: (_, k) {
+                      final large = k.maxWidth >= 640;
+                      return Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.end, children: [
+                        SizedBox(width: large ? (k.maxWidth - 24 - 24) * 0.5 : k.maxWidth, child: PilChamp(f, 'agent')),
+                        SizedBox(width: 200, child: PilChamp(f, 'du')),
+                        SizedBox(width: 200, child: PilChamp(f, 'au')),
+                      ]);
+                    })),
+                    if (a == null)
+                      const CarteSigh(child: VideSigh('Choisir un agent pour lire son coût global et l’historique de ses paies.', icone: LucideIcons.user))
+                    else
+                      ..._corps(c, a, pilBorne(f, 'du'), pilBorne(f, 'au')),
+                  ])),
+          OngletDef(id: 'tous', libelle: 'Tous les agents (filtres et export)', construire: (_) => _vueEnsemble(c)),
         ]);
       },
     );
   }
+
+  /// LA VUE D'ENSEMBLE FILTRÉE ET EXPORTABLE (décision de l'utilisateur du 10/12/2026) : le coût de TOUS les agents retenus par les filtres avancés (période des paies, service,
+  /// fonction, catégorie), avec « Exporter » (Excel) et « Imprimer » (aperçu, enregistré en PDF) du bandeau commun des tableaux de bord : deux gestes réservés, absents sans
+  /// le droit ; journalisés (RG-12). Les montants sont ceux du moteur (`pilCoutAgent`) : rien n'est recalculé ici ; un agent sans salaire de base est dit « non calculable ».
+  Widget _vueEnsemble(ContexteEcran c) => FiltresTableauBord(
+        nom: 'cout-global-agents',
+        titre: 'Coût global des agents',
+        libellePeriode: 'Période des paies',
+        ecoute: pilEcoute(c, ['personnel', 'bulletins']),
+        axes: (c) {
+          final tous = pilActives(c, 'personnel');
+          return [
+            tbChoix('service', 'Service', 'Tous les services', tbDistincts(tous, 'service')),
+            tbChoix('fonction', 'Fonction', 'Toutes les fonctions', tbDistincts(tous, 'fonction'), etiquette: tbLibelleCode),
+            tbChoix('categorie', 'Catégorie', 'Toutes les catégories', tbDistincts(tous, 'categorie')),
+          ];
+        },
+        construire: (context, fl, sortie) {
+          final taux = PaiTauxPaie.aLaDate(c.magasin.collection(parCollectionParametres).toutes, c.aujourdhui);
+          final ortb = PaiParametresOrtb.aLaDate(c.aujourdhui, obligations: c.magasin.collection('obligationsFiscales').toutes, historique: c.magasin.collection('historiqueObligations').toutes);
+          final bulletins = pilActives(c, 'bulletins');
+          final lignes = <Fiche>[];
+          num cout = 0, brut = 0, net = 0;
+          var nonCalculables = 0;
+          for (final a in trierPar(pilActives(c, 'personnel'), (a) => a['nomComplet'])) {
+            if (!(fl.egal('service', a['service']) && fl.egal('fonction', a['fonction']) && fl.egal('categorie', a['categorie']))) continue;
+            if (!pilCoutAgentCalculable(a)) {
+              nonCalculables++;
+              lignes.add({'agent': a['nomComplet'], 'service': a['service'], 'fonction': a['fonction'], 'cout': null, 'paies': 0, 'brut': null, 'net': null});
+              continue;
+            }
+            final r = pilCoutAgent(a, bulletins, fl.du, fl.au, taux: taux, ortb: ortb);
+            final b = r.bulletins.fold<num>(0, (s, x) => s + x.$2), n = r.bulletins.fold<num>(0, (s, x) => s + x.$3);
+            cout += r.coutMensuel;
+            brut += b;
+            net += n;
+            lignes.add({'agent': a['nomComplet'], 'service': a['service'], 'fonction': a['fonction'], 'cout': r.coutMensuel, 'paies': r.bulletins.length, 'brut': b, 'net': n});
+          }
+          String mt(Object? v) => v is num ? money(v, avecDevise: false) : 'non calculable';
+          for (final l in lignes) {
+            sortie.ligne('Agent', l['agent'], mt(l['cout']), serie: 'Coût employeur mensuel');
+          }
+          return pilPile([
+            KpiGrilleSigh(colonnes: 4, kpis: sortie.kpis([
+              KpiSigh(libelle: 'Agents retenus', valeur: nombre(lignes.length), icone: LucideIcons.users, ton: TonSigh.navy, indice: nonCalculables > 0 ? '$nonCalculables non calculable(s)' : null),
+              KpiSigh(libelle: 'Coût employeur mensuel', valeur: money(cout), icone: LucideIcons.building2, ton: TonSigh.info),
+              KpiSigh(libelle: 'Brut versé sur la période', valeur: money(brut), icone: LucideIcons.wallet, ton: TonSigh.succes),
+              KpiSigh(libelle: 'Net payé sur la période', valeur: money(net), icone: LucideIcons.handCoins, ton: TonSigh.neutre),
+            ])),
+            TableauSigh(
+              titre: 'Coût global par agent',
+              nomExport: 'cout-global-agents',
+              taillePage: 15,
+              messageVide: 'Aucun agent ne correspond aux filtres.',
+              lignes: lignes,
+              colonnes: [
+                const ColonneTableau(cle: 'agent', libelle: 'Agent'),
+                const ColonneTableau(cle: 'service', libelle: 'Service'),
+                ColonneTableau(cle: 'fonction', libelle: 'Fonction', texte: (l) => tbLibelleCode('${l['fonction'] ?? ''}')),
+                ColonneTableau(cle: 'cout', libelle: 'Coût employeur mensuel', droite: true, texte: (l) => mt(l['cout'])),
+                ColonneTableau(cle: 'paies', libelle: 'Paies', droite: true, texte: (l) => nombre(l['paies'] ?? 0)),
+                ColonneTableau(cle: 'brut', libelle: 'Brut versé', droite: true, texte: (l) => mt(l['brut'])),
+                ColonneTableau(cle: 'net', libelle: 'Net payé', droite: true, texte: (l) => mt(l['net'])),
+              ],
+            ),
+          ]);
+        },
+      );
 
   List<Widget> _corps(ContexteEcran c, Fiche a, String du, String au) {
     if (!pilCoutAgentCalculable(a)) return [pilNote(pilCoutAgentNonCalculable(a), icone: LucideIcons.wallet)];
@@ -96,8 +172,18 @@ class _EtatCoutAgent extends State<EcranCoutAgent> {
         taux: PaiTauxPaie.aLaDate(c.magasin.collection(parCollectionParametres).toutes, c.aujourdhui),
         ortb: PaiParametresOrtb.aLaDate(c.aujourdhui, obligations: c.magasin.collection('obligationsFiscales').toutes, historique: c.magasin.collection('historiqueObligations').toutes));
     final note = pilNoteAvances(pilActives(c, 'avances'), a);
+    // Relevé du 07/12/2026 : le coût GLOBAL du mois (borne « au », à défaut le mois courant) = coût employeur + primes du lot validé + consommation M10.
+    final mois = (au.length >= 7 ? au : iso(c.aujourdhui)).substring(0, 7);
+    final primes = rhfPrimesPourPaie(c.magasin, mois, employeId: a['id']);
+    final global = pilKpisCoutGlobal(
+        coutEmployeur: r.coutMensuel,
+        primes: primes.lignes.fold<num>(0, (s, l) => s + l.montant),
+        primesValidees: primes.valide,
+        consommation: pilConsommationM10Mois(pilActives(c, colBonsPersonnel), agentId: a['id'], mois: mois),
+        mois: mois);
     return [
       pilKpis(r.vue.kpis, const [LucideIcons.wallet, LucideIcons.building2, LucideIcons.calendar, LucideIcons.radio]),
+      CarteSigh(titre: 'Coût global du mois', child: pilKpis(global, const [LucideIcons.building2, LucideIcons.award, LucideIcons.pill, LucideIcons.sigma])),
       CarteSigh(titre: 'Composition mensuelle', sansRemplissage: true, child: pilMiniTable(r.vue.tables[0], aGauche: const [0, 1])),
       TableauSigh(
         titre: 'Historique des paies — ${a['nomComplet']}',
@@ -228,6 +314,22 @@ class EcranTableauDecisionnel extends StatelessWidget with EcranMaquette {
 
 const _registresPilotage = ['factures', 'produits', 'facturesFournisseurs', 'mouvements', 'admissions', 'facturesMere', 'objectifsPilotage', 'assureurs'];
 
+/// L'HORIZON d'observation du tableau décisionnel (relevé du 07/12/2026) : 3, 6 ou 12 mois glissants ; partagé par la grille et l'impression. `null` (à
+/// l'ouverture) : la période paramétrée `comptabilite.periodeBfrJours`, jamais une constante.
+final ValueNotifier<String?> _horizonMois = ValueNotifier<String?>(null);
+
+/// Les horizons : les périodicités de la Direction (trimestre, semestre, année), en fenêtre GLISSANTE de même longueur.
+final List<(String, String)> _horizons = [for (final p in pilPeriodicitesDa) if (const {'trimestre', 'semestre', 'annee'}.contains(p.$1)) (p.$1, '${p.$2} glissant${p.$1 == 'annee' ? 'e' : ''}')];
+
+/// Les jours de l'horizon choisi (la longueur de la période calendaire qui contient [auj]) ; `null` : la période paramétrée.
+int? _horizonJours(DateTime auj) {
+  final n = _horizonMois.value;
+  if (n == null) return null;
+  final b = pilBornesDa(n, auj);
+  return b.fin.difference(b.debut).inDays + 1;
+}
+
+// Relevé du 07/12/2026 : le reste dû RÉEL des compagnies (factures à la compagnie lues) et le stock au PAMP.
 List<PilIndicateur> _indicateurs(ContexteEcran c) => pilIndicateurs(
     factures: pilActives(c, 'factures'),
     produits: pilActives(c, 'produits'),
@@ -236,13 +338,17 @@ List<PilIndicateur> _indicateurs(ContexteEcran c) => pilIndicateurs(
     admissions: pilActives(c, 'admissions'),
     facturesMere: pilActives(c, 'facturesMere'),
     objectifs: pilActives(c, 'objectifsPilotage'),
-    auj: c.aujourdhui);
+    auj: c.aujourdhui,
+    jours: _horizonJours(c.aujourdhui),
+    resteDuReel: true);
 
 CpcBfr _bfr(ContexteEcran c) => cpcBfr(
     factures: pilActives(c, 'factures'),
     produits: pilActives(c, 'produits'),
     facturesFournisseurs: pilActives(c, 'facturesFournisseurs'),
-    auj: c.aujourdhui);
+    meres: pilActives(c, 'facturesMere'),
+    auj: c.aujourdhui,
+    jours: _horizonJours(c.aujourdhui));
 
 class _GrilleObjectifReel extends StatelessWidget {
   const _GrilleObjectifReel();
@@ -282,7 +388,7 @@ class _GrilleObjectifReel extends StatelessWidget {
                 }
             ])),
           ],
-          signatures: const [Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf), Signature('La Direction', qualite: PaiQualite.direction)],
+          signatures: const [Signature('La Direction', qualite: PaiQualite.direction)],
         ));
   }
 
@@ -290,13 +396,15 @@ class _GrilleObjectifReel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: pilEcoute(c, _registresPilotage),
+      listenable: Listenable.merge([pilEcoute(c, _registresPilotage), _horizonMois]),
       builder: (context, _) {
         final ind = _indicateurs(c);
         final b = _bfr(c);
         final aValider = ind.where((x) => x.aValider).length;
         final k = pilCompteGrille(ind);
-        final alertes = cpcAlertesRecouvrement(factures: pilActives(c, 'factures'), objectifs: pilActives(c, 'objectifsPilotage'), auj: c.aujourdhui);
+        final alertes = cpcAlertesRecouvrement(
+            factures: pilActives(c, 'factures'), objectifs: pilActives(c, 'objectifsPilotage'), auj: c.aujourdhui, meres: pilActives(c, 'facturesMere'));
+        final delaiPaiement = pilDelaiPaiementAssureurs(pilActives(c, 'facturesMere'));
         final noms = {for (final a in pilActives(c, 'assureurs')) '${a['code']}': '${a['nom']}'};
         return pilPile([
           if (aValider > 0)
@@ -310,6 +418,21 @@ class _GrilleObjectifReel extends StatelessWidget {
             PilKpi('Seuils franchis', nombre(k.alertes), ton: 'danger'),
             PilKpi('Non calculables', nombre(k.indisponibles), indice: k.indisponibles > 0 ? 'donnée manquante, jamais un zéro' : null),
           ], const [LucideIcons.checkCircle2, LucideIcons.eye, LucideIcons.siren, LucideIcons.circleHelp]),
+          // Quatre cartes au plus par écran (Direction, 07/12/2026) : le délai de paiement des compagnies se lit dans la ligne de synthèse ; le choix de l'horizon vient après.
+          SyntheseSigh(elements: [
+            // Du dépôt du relevé au dernier règlement reçu, en moyenne.
+            ('Délai de paiement des compagnies', delaiPaiement == null ? 'Non calculable' : '${nombre(delaiPaiement)} j'),
+          ]),
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            const Text('Horizon :', style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+            for (final h in _horizons)
+              BoutonSigh(
+                  key: Key('pil:horizon:${h.$1}'),
+                  libelle: h.$2,
+                  taille: TailleBouton.sm,
+                  variante: _horizonMois.value == h.$1 ? VarianteBouton.primaire : VarianteBouton.secondaire,
+                  onPressed: () => _horizonMois.value = h.$1),
+          ]),
           pilNote(
               'Besoin en fonds de roulement au ${dateFR(DateTime.parse(b.arrete))} : ${money(b.bfr)}${b.bfrJours != null ? ', soit ${nombre(b.bfrJours)} jours de chiffre d’affaires' : ''}.',
               icone: LucideIcons.scale),
@@ -441,6 +564,7 @@ class _ObjectifsSeuils extends StatelessWidget {
             'Une cible corrigée ici est arrêtée par la Direction : la mention « à valider » tombe d’elle-même. Le sens dit de quel côté se trouve la réussite — un DSO se veut bas, un taux d’occupation haut ; sans lui, la grille colorerait en rouge un indicateur excellent.',
             icone: LucideIcons.target),
         TableauSigh(
+          archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'objectif'),
           titre: 'Objectifs et seuils d’alerte',
           taillePage: 12,
           nomExport: 'objectifs-pilotage',

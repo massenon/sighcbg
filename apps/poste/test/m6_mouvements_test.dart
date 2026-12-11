@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show nombre, trierPar, ciblesInventaire;
+import 'package:sigh_domaine/sigh_domaine.dart' show nombre, trierPar, ciblesInventaire, stkReceptionnerTransfert, cpaEcartsParPiece;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -122,7 +122,9 @@ void main() {
         await ouvrir(t, m, id);
         final p = mesurer(t, id);
         // Écart voulu du 23/11/2026 (Direction) : le cadre « Ce que la validation écrit » quitte l'écran de la feuille d'inventaire.
-        final manquants = [for (final x in p.manquants) if (!(id == 'm6-inventaire-feuille' && x == 'ce que la validation écrit')) x];
+        // Écart voulu du 06/12/2026 (Direction, comptage à l'aveugle) : ni théorique, ni écart, ni valeur à l'écran avant la validation.
+        const aveugle = {'ce que la validation écrit', 'articles inventoriés', 'écarts constatés', 'valeur des écarts', 'valeur', 'théorique', 'écart'};
+        final manquants = [for (final x in p.manquants) if (!(id == 'm6-inventaire-feuille' && aveugle.contains(x))) x];
         expect(manquants, isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
       });
     }
@@ -143,13 +145,14 @@ void main() {
       expect(find.text('Nouveau transfert'), findsOneWidget);
     });
 
-    cas('un bon de deux lignes : le magasin est débité, la pharmacie créditée, deux mouvements symétriques par ligne, numéro TR-00001', (t) async {
+    cas('DOUBLE VALIDATION SEULE (06/12/2026) : le brouillon ne bouge rien ; l’expédition débite le magasin ; la réception, par une AUTRE personne, crédite la pharmacie', (t) async {
       final m = magasin();
       final a = article(m), b = article(m, rang: 1);
       final avantA = (n(a['stockGros']), n(a['stockDetail'])), avantB = (n(b['stockGros']), n(b['stockDetail']));
       final mvtAvant = m.collection('mouvements').actives.length;
       await ouvrir(t, m, 'm6-transferts');
       await toucher(t, find.text('Nouveau transfert'));
+      expect(find.widgetWithText(BoutonSigh, 'Valider le transfert'), findsNothing, reason: 'le transfert direct en un geste est FERMÉ : la commande est absente');
       await choisir(t, 'demandeur', 'Laboratoire');
       await choisir(t, 'article', libelleArticle(a), recherche: '${a['designation']}');
       await saisir(t, 'quantite', '2');
@@ -158,30 +161,44 @@ void main() {
       await saisir(t, 'quantite', '4');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Ajouter'));
       expect(find.textContaining('2 ligne(s) — valeur totale'), findsOneWidget);
-      await toucher(t, find.widgetWithText(BoutonSigh, 'Valider le transfert'));
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer le brouillon'));
       final bon = m.collection('transferts').actives.single;
       expect(bon['reference'], 'TR-00001');
-      expect(bon['demandeur'], 'Laboratoire');
+      expect(bon['statutTransfert'], 'brouillon');
       expect((bon['lignes'] as List).length, 2);
-      expect(bon['nbLignes'], 2);
-      expect(bon['quantiteTotale'], 6);
-      expect(m.collection('produits').parId(a['id'])!['stockGros'], avantA.$1 - 2);
-      expect(m.collection('produits').parId(a['id'])!['stockDetail'], avantA.$2 + 2);
-      expect(m.collection('produits').parId(b['id'])!['stockGros'], avantB.$1 - 4);
-      final mv = m.collection('mouvements').actives.where((x) => x['reference'] == 'TR-00001').toList();
-      expect(mv.length, 4);
-      expect(mv.where((x) => x['stockType'] == 'gros').length, 2);
-      expect(mv.every((x) => x['justificatif'] == 'Bon de transfert TR-00001'), isTrue);
-      expect(m.collection('mouvements').actives.length, mvtAvant + 4);
-      expect(m.collection('audit').toutes.any((e) => e['entite'] == 'transferts' || e['reference'] == 'TR-00001'), isTrue, reason: 'Journalisé');
-
-      // L'annulation restitue TOUTES les lignes.
-      await toucher(t, find.text('Annuler').last);
-      expect(m.collection('transferts').actives, isEmpty);
-      expect(m.collection('produits').parId(a['id'])!['stockGros'], avantA.$1);
-      expect(m.collection('produits').parId(a['id'])!['stockDetail'], avantA.$2);
-      expect(m.collection('produits').parId(b['id'])!['stockGros'], avantB.$1);
+      expect(m.collection('produits').parId(a['id'])!['stockGros'], avantA.$1, reason: 'un brouillon ne déplace rien');
       expect(m.collection('mouvements').actives.length, mvtAvant);
+      ToastsSigh.viderPourTests();
+      await t.pump();
+      // Première validation : l'expédition débite le MAGASIN, la pharmacie ne bouge pas encore.
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Expédier').first);
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Expédier').last);
+      expect(m.collection('transferts').parId(bon['id'])!['statutTransfert'], 'en_transit');
+      expect(m.collection('produits').parId(a['id'])!['stockGros'], avantA.$1 - 2);
+      expect(m.collection('produits').parId(b['id'])!['stockGros'], avantB.$1 - 4);
+      expect(m.collection('produits').parId(a['id'])!['stockDetail'], avantA.$2, reason: 'le détail ne monte qu’à la réception');
+      expect(m.collection('produits').parId(b['id'])!['stockDetail'], avantB.$2);
+      ToastsSigh.viderPourTests();
+      await t.pump();
+      // La réception par la MÊME personne est refusée, nommée.
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Réceptionner').first);
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Réceptionner').last);
+      expect(m.collection('transferts').parId(bon['id'])!['statutTransfert'], 'en_transit');
+      expect(m.collection('produits').parId(a['id'])!['stockDetail'], avantA.$2);
+      // Une AUTRE personne réceptionne : la pharmacie est créditée.
+      final e = stkReceptionnerTransfert(
+          bon: m.collection('transferts').parId(bon['id'])!,
+          produits: m.collection('produits').actives,
+          mouvementsExistants: m.collection('mouvements').toutes,
+          instant: aujourdhui.toIso8601String(),
+          utilisateur: 'Pharmacienne de garde',
+          utilisateurId: 'U-AUTRE');
+      for (final x in e.produits) {
+        m.collection('produits').mettreAJour(x.id, x.patch);
+      }
+      expect(m.collection('produits').parId(a['id'])!['stockDetail'], avantA.$2 + 2);
+      expect(m.collection('produits').parId(b['id'])!['stockDetail'], avantB.$2 + 4);
+      await t.pump(const Duration(seconds: 15));
     });
 
     cas('Une ligne qui dépasse le stock est refusée en NOMMANT l\'article ; « déjà N sur ce bon » ; le même article se cumule', (t) async {
@@ -210,19 +227,19 @@ void main() {
       await choisir(t, 'article', libelleArticle(a), recherche: '${a['designation']}');
       await saisir(t, 'quantite', '1');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Ajouter'));
-      await toucher(t, find.widgetWithText(BoutonSigh, 'Valider le transfert'));
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer le brouillon'));
       final bon = m.collection('transferts').actives.single;
       expect((bon['lignes'] as List).length, 1, reason: 'le même article se cumule sur une seule ligne');
-      expect(((bon['lignes'] as List).single as Map)['quantite'], gros);
-      expect(m.collection('produits').parId(a['id'])!['stockGros'], 0, reason: 'le cumul exact du stock est accepté, jamais au-delà');
+      expect(((bon['lignes'] as List).single as Map)['quantite'], gros, reason: 'le cumul exact du stock est accepté, jamais au-delà');
+      expect(m.collection('produits').parId(a['id'])!['stockGros'], gros, reason: 'un brouillon ne déplace rien');
     });
 
     cas('un bon vide est refusé, rien n\'est écrit', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm6-transferts');
       await toucher(t, find.text('Nouveau transfert'));
-      await toucher(t, find.widgetWithText(BoutonSigh, 'Valider le transfert'));
-      expect(find.text('Ajouter au moins un article au bon.'), findsOneWidget);
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer le brouillon'));
+      expect(find.textContaining('TRANSFERT_VIDE'), findsOneWidget);
       expect(m.collection('transferts').actives, isEmpty);
     });
 
@@ -297,19 +314,37 @@ void main() {
       expect(m.collection('produits').parId(p['id'])!['stockGros'], gros, reason: 'écart E20 : un mouvement saisi ne modifie pas le stock');
     });
 
-    cas('l\'onglet « Archivés » : un mouvement archivé y passe, restaurable', (t) async {
+    cas('JOURNAL INALTÉRABLE (06/12/2026) : ni « Modifier » ni « Archiver » ; le moteur refuse en nommant ; « Corriger » écrit le mouvement inverse tracé', (t) async {
       final m = magasin();
+      final col = m.collection('mouvements');
+      final premier = col.actives.firstWhere((x) => x['type'] == 'entree' && n(x['quantite']) > 0);
+      expect(() => col.archiver(premier['id']), throwsA(isA<EcritureRefusee>().having((e) => e.motif, 'motif', startsWith('MOUVEMENT_INALTERABLE'))));
+      expect(() => col.mettreAJour(premier['id'], {'quantite': n(premier['quantite']) + 1}), throwsA(isA<EcritureRefusee>()));
+      expect(col.parId(premier['id'])!['statut'], isNot('archive'));
+      // Le « Annuler » du geste qui vient d'écrire un mouvement le défait encore (fiche insérée sur ce poste).
+      final ins = col.inserer({'reference': 'M-TEST', 'type': 'entree', 'quantite': 1, 'produitId': premier['produitId']});
+      ins.annuler();
+      expect(col.parId(ins.fiche['id'])!['statut'], 'archive');
       await ouvrir(t, m, 'm6-mouvements');
-      final premier = m.collection('mouvements').actives.first;
-      m.collection('mouvements').archiver(premier['id']);
-      await t.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('Archivés'), findsWidgets);
-      await toucher(t, find.textContaining('Archivés').first);
-      expect(find.byTooltip('Restaurer'), findsWidgets);
+      expect(find.byTooltip('Modifier'), findsNothing);
+      expect(find.byTooltip('Archiver'), findsNothing);
+      expect(find.byTooltip('Corriger (mouvement inverse)'), findsWidgets);
+      final p = m.collection('produits').parId(premier['produitId']);
+      final avantGros = n(p?['stockGros']), avantTotal = col.actives.length;
+      await toucher(t, find.byTooltip('Corriger (mouvement inverse)').first);
+      await t.enterText(find.byType(TextField).last, 'Saisie en double');
+      await t.pump(const Duration(milliseconds: 100));
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Écrire le mouvement inverse'));
+      expect(col.actives.length, avantTotal + 1);
+      final inverse = col.actives.firstWhere((x) => '${x['corrige'] ?? ''}'.isNotEmpty);
+      final corrige = col.parId(col.actives.firstWhere((x) => x['reference'] == inverse['corrige'])['id'])!;
+      expect(corrige['corrigePar'], inverse['reference']);
+      expect('${inverse['justificatif']}', contains('Saisie en double'));
+      if (p != null && corrige['stockType'] == 'gros' && corrige['type'] == 'entree' && corrige['saisieRegistre'] != true) {
+        expect(m.collection('produits').parId(p['id'])!['stockGros'], avantGros - n(corrige['quantite']));
+      }
     });
-  });
 
-  group('feuille d\'inventaire', () {
     cas('un inventaire du magasin DÉTAIL régularise le détail seul : un mouvement par écart, annulable en bloc', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm6-inventaire');
@@ -325,10 +360,20 @@ void main() {
       final theo = n(p['stockDetail']);
       final gros = n(p['stockGros']), stock = n(p['stock']);
       final regulAvant = m.collection('mouvements').actives.where((x) => x['type'] == 'inventaire').length;
+      // COMPTAGE À L'AVEUGLE (06/12/2026) : ni théorique ni écart à l'écran avant la validation.
+      expect(find.text('THÉORIQUE'), findsNothing);
+      expect(find.text('ÉCART'), findsNothing);
       await t.enterText(find.byKey(Key('inv:${p['code']}')), '${theo.toInt() + 5}');
       await t.pump(const Duration(milliseconds: 200));
-      expect(find.text('+5'), findsWidgets);
+      expect(find.text('+5'), findsNothing, reason: 'l’écart n’apparaît qu’après la validation');
+      final ecrAvant = m.collection('ecritures').actives.length;
       await toucher(t, find.widgetWithText(BoutonSigh, 'Valider l’inventaire').last);
+      expect(find.text('+5'), findsWidgets, reason: 'l’écart apparaît après la validation');
+      // L'écart passe en ÉCRITURE ÉQUILIBRÉE (RG-10), comptes lus à l'automatisation du plan.
+      final ecr = m.collection('ecritures').actives.where((e) => e['pieceNumero'] == 'INV-0001').toList();
+      expect(ecr.length, 2);
+      expect(cpaEcartsParPiece(ecr), isEmpty);
+      expect(m.collection('ecritures').actives.length, ecrAvant + 2);
       final inv = m.collection('inventaires').actives.single;
       expect(inv['reference'], 'INV-0001');
       expect(inv['magasin'], 'detail');
@@ -352,6 +397,7 @@ void main() {
       expect(restitue['stockDetail'], theo);
       expect(restitue['stock'], stock);
       expect(m.collection('mouvements').actives.where((x) => x['type'] == 'inventaire').length, regulAvant);
+      expect(m.collection('ecritures').actives.where((e) => e['pieceNumero'] == 'INV-0001'), isEmpty, reason: 'l’annulation défait aussi l’écriture');
     });
 
     cas('AP (23/11/2026) : la case de chaque ligne part VIDE ; la validation avec des articles non comptés ne bloque pas, les dit, et ne régularise que ce qui est compté', (t) async {

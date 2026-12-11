@@ -103,7 +103,7 @@ void main() {
         'souscripteur': souscripteur,
         'ifu': ifuAcheteur,
         'nom': 'Entreprise fictive SARL',
-        'situation': 'prestation_service',
+        'aibTaux': '5', 'aibMode': 'base_plus_aib',
       };
 
   test('famille A à la mère Dart et au banc Node, pont du poste (le fileul n\'envoie rien), jamais vers un téléphone, ni dans la configuration conservée à la mise en production', () {
@@ -194,7 +194,7 @@ void main() {
     // 1. Refus nommés DÈS LE POSTE, rien de déposé : geste, IFU, avecReleve.
     expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(), role: 'medecin', acteur: 'Agent Fileul').refus!.code, 'TIERS_PAYEUR_RESERVE');
     expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(), role: 'caissier', acteur: 'Agent Fileul').refus!.code, 'AIB_DECISION_RESERVEE', reason: 'BE 1 : le caissier ne décide jamais de l’AIB');
-    expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(ifuAcheteur: ''), role: 'comptable', acteur: 'Agent Fileul').refus!.code, 'IFU_ACHETEUR_REQUIS');
+    expect(s1.deposerFactureTiers(factureTiersActionEmettre, emission(ifuAcheteur: '12'), role: 'comptable', acteur: 'Agent Fileul').refus!.code, 'IFU_INVALIDE', reason: 'l’IFU n’est plus exigé (01/12/2026), mais s’il est saisi il est contrôlé');
     expect(f1.collection(valCollectionDepots).toutes, isEmpty);
 
     // 2. F1 : la demande d'ÉMISSION (avecReleve : Employeur Alpha, 16 000 F sur deux factures patients). La mère l'applique sous le rôle ET le nom de l'auteur.
@@ -208,7 +208,7 @@ void main() {
     expect(sm.traiter(), 1);
     final piece = mm.collection(colFacturesTiers).toutes.single;
     expect(piece['numero'], 'FT-2031-0001');
-    expect([piece['acheteurIfu'], piece['acheteurNom'], piece['aibSituation'], piece['aibTaux']], [ifu, 'Entreprise fictive SARL', 'prestation_service', 5]);
+    expect([piece['acheteurIfu'], piece['acheteurNom'], piece['aibTaux'], piece['aibMode']], [ifu, 'Entreprise fictive SARL', 5, 'base_plus_aib']);
     expect(piece['montantTTC'], 16000, reason: 'la part prise en charge de la ligne du avecReleve, rejouée par la mère avec SES factures');
     expect(piece['emisePar'], 'Agent Fileul', reason: 'la mère signe sous le nom de l\'auteur du geste');
     expect(piece['demandeDepotId'], deposee(mm, dep.fiche!['id'])!['id'], reason: 'la pièce porte la trace de la demande qui l\'a fait naître');

@@ -8,6 +8,8 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'stock_commun.dart';
+import 'v2_alertes.dart';
+import 'v4_filtres.dart';
 
 /// `m6-alertes` — « Alertes & seuils » : ruptures, stocks sous le seuil, péremptions. Écran en LECTURE SEULE, recalculé à chaque affichage depuis les
 /// stocks, les seuils et les dates de péremption.
@@ -36,6 +38,8 @@ class EcranAlertesStock extends StatelessWidget with EcranMaquette {
       taillePage: 15,
       nomExport: 'alertes-stock',
       messageVide: vide,
+      // Filtres avancés (08/12/2026) : catégorie, dépôt où l'article est en alerte, fournisseur habituel.
+      filtres: [filtreCategorieV4(), filtreDepotAlerteV4(), filtreDistinctV4('_fournisseur', 'Fournisseur', rows, champ: 'fournisseur')],
       colonnes: [
         colCode(),
         colDesignation(),
@@ -112,12 +116,12 @@ class EcranAlertesStock extends StatelessWidget with EcranMaquette {
             children: [
               KpiGrilleSigh(kpis: [
                 KpiSigh(
-                    libelle: 'Ruptures de stock',
+                    libelle: 'Ruptures de stock (stock total)',
                     valeur: nombre(ruptures.length),
                     icone: LucideIcons.circleX,
                     ton: TonSigh.danger),
                 KpiSigh(
-                    libelle: 'Sous le seuil d’alerte',
+                    libelle: 'Sous le seuil d’alerte (hors rupture, stock total)',
                     valeur: nombre(critiques.length),
                     icone: LucideIcons.trendingDown,
                     ton: TonSigh.attention),
@@ -213,6 +217,8 @@ class EcranAlertesStock extends StatelessWidget with EcranMaquette {
                                 cle: 'emplacement', libelle: 'Emplacement'),
                           ],
                         )),
+                // PROPOSITIONS ET SEUILS (06/12/2026) : `v2_alertes.dart`, règles au domaine (`stkProposerCommande`, `stkProposerTransfert`, `stkRefuserSeuils`).
+                ...ongletsPropositions(c, prods),
               ]),
               const SizedBox(height: 16),
               NoteSigh(

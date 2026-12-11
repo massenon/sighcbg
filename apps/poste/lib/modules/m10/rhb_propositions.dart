@@ -7,13 +7,15 @@ import '../../donnees/planning_rh_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../visa_service_commande.dart';
 import 'rhb_circuit.dart';
 import 'rhb_commun.dart';
 
 /// `m10-propositions-planning` — « Propositions de planning » (lot L6, Direction, 09/11/2026, Planning Q4) : l'agent PROPOSE une modification ou un échange de
 /// son planning, le surveillant VALIDE. Une proposition ne change JAMAIS le planning validé tant qu'elle n'est pas validée ; le contrôle d'incompatibilité est
 /// fait à la proposition (l'agent l'apprend tout de suite, rien n'est enregistré si refus) et refait à la validation. L'écran est celui de TOUT agent
-/// (`universel` au manifeste) : chacun n'y voit que SES propositions (RG-13) ; le surveillant, la DAF et l'administrateur voient tout et tranchent.
+/// (`universel` au manifeste) : chacun n'y voit que SES propositions (RG-13) ; le surveillant, la Direction et l'administrateur voient tout et tranchent. Direction, 01/12/2026 : le
+/// détenteur du droit d'encadrer le planning peut AUSSI saisir, modifier et archiver une proposition « à valider » À LA PLACE de l'agent (traçabilité : `proposePar`, `pourAgent`, `saisiPourLeCompte`).
 class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
   const EcranPropositionsPlanning({super.key});
 
@@ -22,7 +24,7 @@ class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une proposition ne change jamais le planning validé tant qu’elle n’est pas validée par le surveillant. Le contrôle d’incompatibilité (repos après une garde) est fait à la proposition puis refait à la validation. Chaque agent ne voit que ses propres propositions. Selon le réglage du poste, l’agent peut aussi modifier directement ses vacations ; un échange avec un collègue passe toujours par la validation.';
+      'Une proposition ne change jamais le planning validé tant qu’elle n’est pas validée par le surveillant. Le contrôle d’incompatibilité (repos après une garde) est fait à la proposition puis refait à la validation. Chaque agent ne voit que ses propres propositions ; le responsable du planning voit tout et peut saisir, modifier ou archiver une proposition à valider à la place de l’agent. Selon le réglage du poste, l’agent peut aussi modifier directement ses vacations ; un échange avec un collègue passe toujours par la validation.';
 
   @override
   Widget build(BuildContext context) =>
@@ -63,11 +65,29 @@ class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
         const NoteSigh('Votre compte ne correspond à aucun agent du personnel : aucune proposition ne peut être rattachée. Se connecter avec le compte nominatif de l’agent.',
             ton: TonSigh.attention),
       TableauSigh(
+        // Même moteur que la commande de ligne (PlanningRhPoste.archiverProposition) : mêmes gardes (droit, état « à valider », équipe du responsable), refus nommés repris tels quels.
+        archivage: ArchivageLot(
+            collection: c.magasin.collection('propositionsPlanning'),
+            droit: valideur,
+            entite: 'proposition',
+            refuser: (f) => p.peutGererProposition(f)
+                ? null
+                : const RefusArchivage(
+                    code: 'PROPOSITION_NON_GERABLE',
+                    motif: 'Cette proposition n’est plus à valider ou n’est pas d’un agent de votre équipe.',
+                    geste: 'Seule une proposition « à valider » de votre équipe s’archive.'),
+            archiver: (f, motif) {
+              final r = p.archiverProposition(f['id'], motif);
+              if (r['ok'] != true) throw RefusArchivageLigne(RefusArchivage(code: '${r['code'] ?? 'ARCHIVAGE_REFUSE'}', motif: '${r['motif']}', geste: '${r['geste']}'));
+              return r['annuler'] as VoidCallback;
+            }),
         titre: valideur ? 'Propositions des agents' : 'Mes propositions',
         lignes: rows,
         taillePage: 15,
         nomExport: 'propositions-planning',
         actions: [
+          if (valideur && p.agentsPlanifiables().isNotEmpty)
+            BoutonSigh(libelle: 'Nouvelle proposition pour un agent', icone: LucideIcons.userPlus, taille: TailleBouton.sm, onPressed: () => _choisirAgent(context, c, p)),
           if (moi != null) BoutonSigh(libelle: 'Proposer une modification', icone: LucideIcons.calendarPlus, taille: TailleBouton.sm, onPressed: () => _proposer(context, c, p, moi)),
         ],
         colonnes: [
@@ -89,7 +109,10 @@ class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
         ],
         actionsLigne: (ctx, x) {
           if (x['etat'] != 'proposee') return const [];
+          // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : absent hors du chef du service de l'agent, ou visa inactif.
+          final viser = commandeViserService(ctx, c, 'propositionsPlanning', x);
           return [
+            if (viser != null) viser,
             if (moi != null && x['employeId'] == moi['id'])
               BoutonIcone(
                   icone: LucideIcons.undo2,
@@ -102,6 +125,10 @@ class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
                     }
                     ToastsSigh.afficher(ctx, 'Proposition retirée.', type: TypeToast.succes, annuler: r['annuler'] as VoidCallback);
                   }),
+            if (valideur && p.peutGererProposition(x)) ...[
+              BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier cette proposition', onPressed: () => _modifier(ctx, c, p, x)),
+              BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver cette proposition', onPressed: () => _archiver(ctx, p, x)),
+            ],
             if (valideur) ...[
               BoutonIcone(icone: LucideIcons.check, libelle: 'Valider cette proposition', onPressed: () => _trancher(ctx, p, x, 'valider')),
               BoutonIcone(icone: LucideIcons.x, libelle: 'Refuser cette proposition', onPressed: () => _trancher(ctx, p, x, 'refuser')),
@@ -139,22 +166,73 @@ class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
     rhbToastSuite(ctx, r, decision == 'valider' ? 'Proposition validée : planning modifié.' : 'Proposition refusée.');
   }
 
-  void _proposer(BuildContext ctx, ContexteEcran c, PlanningRhPoste p, Fiche moi) {
+  void _proposer(BuildContext ctx, ContexteEcran c, PlanningRhPoste p, Fiche moi) => _formulaire(ctx, c, p, moi);
+
+  /// Première étape de « Nouvelle proposition pour un agent » : le responsable choisit l'agent concerné parmi ceux qu'il peut planifier.
+  void _choisirAgent(BuildContext ctx, ContexteEcran c, PlanningRhPoste p) {
+    final agents = p.agentsPlanifiables();
+    final ctl = ControleurFormulaire([
+      ChampDef(nom: 'agentId', libelle: 'Agent concerné', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [for (final e in agents) OptionChamp('${e['id']}', '${e['nomComplet']}')]),
+    ], {'agentId': '${agents.first['id']}'});
+    afficherModale<void>(ctx,
+        titre: 'Nouvelle proposition pour un agent',
+        taille: TailleModale.md,
+        corps: FormulaireSigh(controleur: ctl),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  libelle: 'Continuer',
+                  icone: LucideIcons.arrowRight,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final agent = agents.where((e) => '${e['id']}' == '${v['agentId']}').firstOrNull;
+                    if (agent == null) return;
+                    fermer();
+                    _formulaire(ctx, c, p, agent, pourLeCompte: true);
+                  }),
+            ]);
+  }
+
+  void _modifier(BuildContext ctx, ContexteEcran c, PlanningRhPoste p, Fiche x) {
+    final agent = c.magasin.collection('personnel').parId(x['employeId']);
+    if (agent == null) {
+      rhbToastRefus(ctx, const RefusRh('AGENT_INTROUVABLE', 'L’agent désigné n’existe pas au personnel.', 'Choisir un agent du personnel.').toJson());
+      return;
+    }
+    _formulaire(ctx, c, p, agent, pourLeCompte: true, existante: x);
+  }
+
+  Future<void> _archiver(BuildContext ctx, PlanningRhPoste p, Fiche x) async {
+    final motif = await confirmerAvecMotif(ctx,
+        titre: 'Archiver cette proposition ?', message: '${_typeLabel(x['type'])} · ${x['employe']}. Elle quitte la liste ; l’archivage se défait depuis la corbeille.', libelleOk: 'Archiver', dangereux: true, motifObligatoire: false);
+    if (motif == null || !ctx.mounted) return;
+    final r = p.archiverProposition(x['id'], motif);
+    if (r['ok'] != true) {
+      rhbToastRefus(ctx, r);
+      return;
+    }
+    ToastsSigh.afficher(ctx, 'Proposition archivée.', type: TypeToast.succes, annuler: r['annuler'] as VoidCallback);
+  }
+
+  /// Le formulaire de proposition : celui de l'agent pour lui-même, ou — [pourLeCompte] — celui du responsable pour [agent] (création, ou modification de [existante]).
+  void _formulaire(BuildContext ctx, ContexteEcran c, PlanningRhPoste p, Fiche agent, {bool pourLeCompte = false, Fiche? existante}) {
     final auj = iso(c.aujourdhui);
     final plan = c.magasin.collection('planning').actives;
-    final miennes = trierPar([for (final v in plan) if (v['employeId'] == moi['id'] && '${v['date']}'.compareTo(auj) >= 0) v], (v) => v['date']);
+    final miennes = trierPar([for (final v in plan) if (v['employeId'] == agent['id'] && '${v['date']}'.compareTo(auj) >= 0) v], (v) => v['date']);
     final autres = trierPar([
       for (final v in plan)
-        if (v['employeId'] != moi['id'] && '${v['date']}'.compareTo(auj) >= 0 && (rhbTypePlanning(v['type'])?.duree ?? 0) > 0) v
+        if (v['employeId'] != agent['id'] && '${v['date']}'.compareTo(auj) >= 0 && (rhbTypePlanning(v['type'])?.duree ?? 0) > 0) v
     ], (v) => v['date']);
     final ctl = ControleurFormulaire([
       ChampDef(nom: 'type', libelle: 'Demande', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [for (final t in typesPropositionRh) OptionChamp(t.id, t.libelle)]),
       ChampDef(
           nom: 'vacationId',
-          libelle: 'Ma vacation',
+          libelle: pourLeCompte ? 'Vacation de l’agent' : 'Ma vacation',
           type: TypeChamp.select,
           requis: true,
-          col: ColChamp.plein,
+          // Sur une rangée avec la vacation du collègue lors d'un échange (Direction, 01/12/2026).
+          col: ColChamp.demi,
           condition: (controle: 'type', quand: const ['modification', 'retrait', 'echange']),
           options: [for (final v in miennes) OptionChamp('${v['id']}', '${_dateFr(v['date'])} · ${rhbTypePlanningLabel(v['type'])}')]),
       ChampDef(
@@ -162,52 +240,71 @@ class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
           libelle: 'Vacation du collègue',
           type: TypeChamp.select,
           requis: true,
-          col: ColChamp.plein,
+          col: ColChamp.demi,
           condition: (controle: 'type', quand: const ['echange']),
           options: [for (final v in autres) OptionChamp('${v['id']}', '${v['employe']} · ${_dateFr(v['date'])} · ${rhbTypePlanningLabel(v['type'])}')]),
-      const ChampDef(nom: 'date', libelle: 'Date', type: TypeChamp.date, requis: true, condition: (controle: 'type', quand: ['ajout', 'modification'])),
+      const ChampDef(nom: 'date', libelle: 'Date', type: TypeChamp.date, requis: true, col: ColChamp.demi, condition: (controle: 'type', quand: ['ajout', 'modification'])),
       ChampDef(
           nom: 'typeVacation',
           libelle: 'Vacation',
           type: TypeChamp.select,
           requis: true,
+          col: ColChamp.demi,
           condition: (controle: 'type', quand: const ['ajout', 'modification']),
           options: [for (final t in rhbTypesPlanning) OptionChamp(t.id, t.label)]),
       const ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.textarea, lignes: 2, requis: true, col: ColChamp.plein),
-    ], {'type': 'ajout', 'date': iso(ajouterJours(c.aujourdhui, 1))});
+    ], existante == null
+        ? {'type': 'ajout', 'date': iso(ajouterJours(c.aujourdhui, 1))}
+        : {for (final k in ['type', 'vacationId', 'contrepartieId', 'date', 'typeVacation', 'motif']) if (existante[k] != null) k: existante[k]});
     afficherModale<void>(ctx,
-        titre: 'Proposer une modification de mon planning',
-        sousTitre: '${moi['nomComplet']}',
+        titre: existante != null ? 'Modifier la proposition' : (pourLeCompte ? 'Nouvelle proposition pour un agent' : 'Proposer une modification de mon planning'),
+        sousTitre: '${agent['nomComplet']}',
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          NoteSigh(p.agentModifieDirectement()
-              ? 'Réglage du poste : vos modifications s’appliquent aussitôt (le contrôle du repos reste opposable). Un échange passe toujours par la validation du surveillant.'
-              : 'Votre proposition ne change rien tant que le surveillant ne l’a pas validée.'),
-          const SizedBox(height: 12),
+          if (!pourLeCompte) ...[
+            NoteSigh(p.agentModifieDirectement()
+                ? 'Réglage du poste : vos modifications s’appliquent aussitôt (le contrôle du repos reste opposable). Un échange passe toujours par la validation du surveillant.'
+                : 'Votre proposition ne change rien tant que le surveillant ne l’a pas validée.'),
+            const SizedBox(height: 12),
+          ],
           FormulaireSigh(controleur: ctl),
         ]),
         pied: (fermer) => [
               BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
               BoutonSigh(
-                  libelle: 'Transmettre la proposition',
-                  icone: LucideIcons.send,
+                  libelle: existante != null ? 'Enregistrer' : (pourLeCompte ? 'Enregistrer la proposition' : 'Transmettre la proposition'),
+                  icone: existante != null ? LucideIcons.save : LucideIcons.send,
                   onPressed: () {
                     final v = ctl.valider();
                     if (v == null) return;
-                    final r = p.proposer(
-                        type: '${v['type']}',
-                        date: v['date'] as String?,
-                        typeVacation: v['typeVacation'] as String?,
-                        vacationId: v['vacationId'] as String?,
-                        contrepartieId: v['contrepartieId'] as String?,
-                        motif: v['motif'] as String?);
+                    final Map<String, Object?> r;
+                    if (existante != null) {
+                      r = p.modifierProposition(existante['id'],
+                          type: '${v['type']}', date: v['date'] as String?, typeVacation: v['typeVacation'] as String?, vacationId: v['vacationId'] as String?,
+                          contrepartieId: v['contrepartieId'] as String?, motif: v['motif'] as String?);
+                    } else if (pourLeCompte) {
+                      r = p.proposerPourAgent(
+                          agentId: agent['id'], type: '${v['type']}', date: v['date'] as String?, typeVacation: v['typeVacation'] as String?,
+                          vacationId: v['vacationId'] as String?, contrepartieId: v['contrepartieId'] as String?, motif: v['motif'] as String?);
+                    } else {
+                      r = p.proposer(
+                          type: '${v['type']}', date: v['date'] as String?, typeVacation: v['typeVacation'] as String?, vacationId: v['vacationId'] as String?,
+                          contrepartieId: v['contrepartieId'] as String?, motif: v['motif'] as String?);
+                    }
                     if (r['ok'] != true) {
                       rhbToastRefus(ctx, r);
                       return;
                     }
                     fermer();
-                    ToastsSigh.afficher(ctx, r['direct'] == true ? 'Planning modifié directement.' : 'Proposition transmise au surveillant.',
-                        type: TypeToast.succes, annuler: r['annuler'] as VoidCallback?);
+                    ToastsSigh.afficher(
+                        ctx,
+                        existante != null
+                            ? 'Proposition modifiée.'
+                            : pourLeCompte
+                                ? 'Proposition saisie pour ${agent['nomComplet']}.'
+                                : (r['direct'] == true ? 'Planning modifié directement.' : 'Proposition transmise au surveillant.'),
+                        type: TypeToast.succes,
+                        annuler: r['annuler'] as VoidCallback?);
                   }),
             ]);
   }

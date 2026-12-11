@@ -180,7 +180,7 @@ void main() {
     }
 
     cas('prestation réalisée par un prestataire externe de la liste : le prestataire signe, la rémunération suit son tarif par acte, son compteur d\'actes avance', (t) async {
-      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
       final col = m.collection('prestataires');
       final p = col.inserer({'statut': 'actif', 'reference': 'PE-9001', 'nom': 'Cardiologue Test', 'specialite': 'Cardiologie', 'tarifActe': 12000, 'tarifAFournir': false, 'actesRealises': 4, 'factureNormalisee': true}, prefixe: 'PRE').fiche;
       final ctl = await ouvrirNouvelle(t, m);
@@ -193,7 +193,7 @@ void main() {
       expect(ctl.champs.firstWhere((c) => c.nom == 'prestataireId').options.last.libelle, 'Autre prestataire…');
       expect(find.byKey(const Key('kit:champ:remunerationPrestataire')), findsOneWidget);
       expect(find.byKey(const Key('kit:champ:referencePrestataire')), findsOneWidget);
-      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('patientCode', 'CBG/002/26');
       ctl.poser('prestataireId', '${p['id']}');
       ctl.poser('referencePrestataire', 'FAC-EXT-17');
       ctl.poser('diagnostic', 'Hypertension artérielle');
@@ -206,7 +206,7 @@ void main() {
     });
 
     cas('« Autre prestataire… » : la fiche est créée (tarif par acte à fournir, jamais zéro), la rémunération est « à valider », un nom déjà connu ne crée aucun doublon', (t) async {
-      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
       final col = m.collection('prestataires');
       final avant = col.toutes.length;
       var ctl = await ouvrirNouvelle(t, m);
@@ -218,7 +218,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('kit:champ:prestataireAutre')), findsNothing, reason: 'masqué avec son parent : la valeur oubliée ne le fait pas reparaître');
       ctl.poser('realisePar', 'externe');
-      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('patientCode', 'CBG/002/26');
       ctl.poser('prestataireAutre', 'Dr Nouveau Intervenant');
       ctl.poser('diagnostic', 'RAS');
       await toucher(t, find.text('Enregistrer la consultation').last);
@@ -232,7 +232,7 @@ void main() {
       ctl = await ouvrirNouvelle(t, m);
       ctl.poser('realisePar', 'externe');
       ctl.poser('prestataireId', '__autre__');
-      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('patientCode', 'CBG/002/26');
       ctl.poser('prestataireAutre', ' dr nouveau intervenant ');
       ctl.poser('diagnostic', 'RAS');
       await toucher(t, find.text('Enregistrer la consultation').last);
@@ -241,11 +241,11 @@ void main() {
     });
 
     cas('prestataire externe sans choix, sans nom, ou rémunération illisible : refus, rien d\'écrit', (t) async {
-      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
       final avant = m.collection('prestataires').toutes.length;
       final ctl = await ouvrirNouvelle(t, m);
       ctl.poser('realisePar', 'externe');
-      ctl.poser('patientCode', 'CBG/2/26');
+      ctl.poser('patientCode', 'CBG/002/26');
       ctl.poser('diagnostic', 'RAS');
       await toucher(t, find.text('Enregistrer la consultation').last);
       expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'le prestataire est obligatoire');
@@ -269,7 +269,7 @@ void main() {
       ctl.poser('prestataireAutre', 'Médecin du travail vacataire');
       await choisir(t, 'nature', 'Visite médicale d’embauche');
       await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'q_poste', 'Imprimeur');
       await choisir(t, 'q_aptitude', 'Apte');
       await saisir(t, 'diagnostic', 'Apte');
@@ -280,14 +280,14 @@ void main() {
     });
 
     cas('on crée une consultation de cardiologie, elle passe par la caisse et se retrouve au dossier du patient', (t) async {
-      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
       await ouvrir(t, m, 'spec-cardiologie-consultation', role: 'medecin');
       await toucher(t, find.text('Nouvelle consultation').first);
       // Le formulaire est celui du MODÈLE de la fiche : ses questions, l'examen de l'appareil cardio-vasculaire, la conclusion.
       expect(find.text('Fréquence cardiaque (bpm)'), findsOneWidget);
       expect(find.text('Appareil cardio-vasculaire — Auscultation'), findsOneWidget);
       expect(find.textContaining('Diagnostic retenu'), findsWidgets);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'q_fc', '88');
       await saisir(t, 'q_tension', '15/9');
       await saisir(t, 'ex.cardio_vasculaire.auscultation', 'B1 B2 réguliers, pas de souffle');
@@ -296,7 +296,7 @@ void main() {
 
       final c = m.collection('consultations').toutes.single;
       expect(c['specialite'], 'cardiologie');
-      expect(c['patientCode'], 'CBG/2/26');
+      expect(c['patientCode'], 'CBG/002/26');
       expect(c['statut'], 'terminee');
       expect(c['diagnostic'], 'Hypertension artérielle');
       expect(c['reponses'], {'fc': 88, 'tension': '15/9'});
@@ -325,7 +325,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       await ouvrir(t, m, 'spec-cardiologie-consultation', role: 'medecin');
       await toucher(t, find.text('Nouvelle consultation').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await toucher(t, find.text('Enregistrer la consultation').last);
       expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'le diagnostic est obligatoire');
       await saisir(t, 'diagnostic', 'RAS');
@@ -340,7 +340,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       await ouvrir(t, m, 'spec-sante-publique-consultation', role: 'medecin');
       await toucher(t, find.text('Nouvelle consultation').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'diagnostic', 'Vaccination à jour');
       await toucher(t, find.text('Enregistrer la consultation').last);
       expect(m.collection('consultations').toutes.single['tarif'], 0);
@@ -399,7 +399,8 @@ void main() {
       await toucher(t, find.text('Ajouter').last);
       await toucher(t, find.text('Créer la spécialité').last);
       expect(m.collection('specialites').actives.length, 14);
-      expect(find.textContaining('déjà le code'), findsOneWidget);
+      // Le motif est sous le champ ET repris par le message d'erreur, qui nomme le champ à corriger (05/12/2026).
+      expect(find.textContaining('déjà le code'), findsWidgets);
     });
 
     test('une fiche archivée quitte le ruban sans rien perdre', () {
@@ -464,7 +465,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       await ouvrir(t, m, 'spec-cardiologie-agenda', role: 'medecin');
       await toucher(t, find.text('Nouveau rendez-vous').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'motif', 'Contrôle tensionnel');
       await toucher(t, find.text('Enregistrer le rendez-vous').last);
       final rdv = m.collection('consultations').toutes.single;
@@ -489,7 +490,7 @@ void main() {
       await ouvrir(t, m, 'spec-cardiologie-agenda', role: 'medecin');
       await toucher(t, find.text('File d’attente (0)'));
       await toucher(t, find.text('Inscrire un patient').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'motif', 'Palpitations');
       await toucher(t, find.text('Inscrire').last);
       final tk = m.collection('fileAttente').toutes.single;
@@ -505,7 +506,7 @@ void main() {
     cas('l\'accueil prend le rendez-vous mais ne peut pas consulter : la commande « Consulter » est absente', (t) async {
       final m = magasin(patients: 3, consultations: false);
       m.collection('consultations').inserer({
-        'statut': 'planifiee', 'specialite': 'cardiologie', 'patientId': 'PAT0002', 'patientCode': 'CBG/2/26', 'patient': 'BIO-GUERA Hadjara',
+        'statut': 'planifiee', 'specialite': 'cardiologie', 'patientId': 'PAT0002', 'patientCode': 'CBG/002/26', 'patient': 'BIO-GUERA Hadjara',
         'medecin': 'IDOHOU Abraham', 'date': '2026-08-20T09:00:00.000Z', 'motif': 'Contrôle'
       }, prefixe: 'CON');
       await ouvrir(t, m, 'spec-cardiologie-agenda', role: 'reception');
@@ -522,7 +523,7 @@ void main() {
       await toucher(t, find.text('Nouvelle visite').first);
       await choisir(t, 'nature', 'Visite médicale d’embauche');
       await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'q_poste', 'Imprimeur');
       await choisir(t, 'q_aptitude', 'Apte');
       await saisir(t, 'diagnostic', 'Apte au poste de travail');
@@ -564,7 +565,7 @@ void main() {
       await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
       await toucher(t, find.text('Nouvelle visite').first);
       await choisir(t, 'nature', 'Visite médicale périodique');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'diagnostic', 'RAS');
       await toucher(t, find.text('Enregistrer la visite').last);
       expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'l\'entreprise et l\'avis sont obligatoires');
@@ -584,7 +585,7 @@ void main() {
       await saisir(t, 'natureAutre', 'visite de pré-reprise');
       await choisir(t, 'entrepriseId', 'Autre entreprise…');
       await saisir(t, 'entrepriseAutre', 'Menuiserie du Nord');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'q_poste', 'Menuisier');
       await choisir(t, 'q_aptitude', 'Apte');
       await saisir(t, 'diagnostic', 'RAS');
@@ -616,7 +617,7 @@ void main() {
       await choisir(t, 'nature', 'Visite de pré-reprise');
       await choisir(t, 'entrepriseId', 'Autre entreprise…');
       await saisir(t, 'entrepriseAutre', ' menuiserie DU nord ');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'q_poste', 'Menuisier');
       await choisir(t, 'q_aptitude', 'Apte');
       await saisir(t, 'diagnostic', 'RAS');
@@ -633,7 +634,7 @@ void main() {
         await choisir(t, 'nature', nature);
         if (libre != null) await saisir(t, 'natureAutre', libre);
         await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
-        await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+        await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
         await saisir(t, 'q_poste', 'Menuisier');
         await choisir(t, 'q_aptitude', 'Apte');
         await saisir(t, 'diagnostic', 'RAS');
@@ -662,7 +663,7 @@ void main() {
       await toucher(t, find.text('Nouvelle visite').first);
       await choisir(t, 'nature', 'Autre…');
       await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await choisir(t, 'q_aptitude', 'Apte');
       await saisir(t, 'diagnostic', 'RAS');
       await toucher(t, find.text('Enregistrer la visite').last);
@@ -674,7 +675,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       m.collection('consultations').inserer({
         'statut': 'terminee', 'type': 'Médecine du travail', 'specialite': 'medecine-travail', 'natureVisite': 'periodique', 'entrepriseId': 'SOU001',
-        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/2/26', 'patient': 'BIO-GUERA Hadjara',
+        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/002/26', 'patient': 'BIO-GUERA Hadjara',
         'medecin': 'IDOHOU Abraham', 'date': '2026-08-10T09:00:00.000Z', 'motif': 'Visite périodique', 'diagnostic': 'Apte', 'aptitude': 'Apte', 'poste': 'Imprimeur',
         'reference': 'C00001',
       }, prefixe: 'CON');
@@ -692,7 +693,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       m.collection('consultations').inserer({
         'statut': 'terminee', 'type': 'Médecine du travail', 'specialite': 'medecine-travail', 'natureVisite': 'periodique', 'entrepriseId': 'SOU001',
-        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/2/26', 'patient': 'BIO-GUERA Hadjara',
+        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/002/26', 'patient': 'BIO-GUERA Hadjara',
         'medecin': 'IDOHOU Abraham', 'date': '2026-08-10T09:00:00.000Z', 'motif': 'Visite périodique', 'diagnostic': 'Apte', 'aptitude': 'Apte', 'poste': 'Imprimeur',
         'reference': 'C00001',
       }, prefixe: 'CON');

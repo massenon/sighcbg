@@ -9,35 +9,68 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Fiches de poste",
+   "libelle": "Assurance du personnel",
    "rect": [
-    907.5,
-    424.0,
-    163.6,
+    749.5,
+    433.0,
+    222.3,
     38.0
    ]
   },
   {
-   "libelle": "Personnel",
+   "libelle": "Agents et ayants droit",
    "rect": [
-    1079.2,
-    424.0,
-    123.4,
+    979.9,
+    433.0,
+    205.8,
     38.0
    ]
   },
   {
-   "libelle": "Ressources humaines",
+   "libelle": "Assurance du personnel",
    "rect": [
-    1210.5,
-    424.0,
-    205.5,
+    1193.7,
+    433.0,
+    222.3,
     38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    648.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    648.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    648.0,
+    99.5,
+    30.0
    ]
   }
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -58,7 +91,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -80,61 +113,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   986.6,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1026.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1070.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1176.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1201.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1216.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1236.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1262.0,
    0.0,
    166.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1308.0,
    14.5,
    98.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1308.0,
    28.5,
    84.7,
    13.0
@@ -148,25 +193,37 @@
   "domaine-Logistique": [
    8.0,
    60.0,
-   126.2,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   109.7,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   134.2,
+   212.7,
    60.0,
-   74.1,
+   55.0,
    36.0
   ],
   "domaine-Administration": [
-   208.3,
+   267.7,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   362.9,
+   395.0,
    60.0,
-   110.2,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   499.3,
+   60.0,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -191,313 +248,331 @@
    0.0,
    100.0,
    1440.0,
-   283.0
-  ],
-  "pastille-m10-fiches-poste": [
-   248.0,
-   104.0,
-   155.8,
-   32.0
+   292.0
   ],
   "pastille-m10-dashboard": [
-   405.8,
+   248.0,
    104.0,
-   182.3,
+   168.3,
+   32.0
+  ],
+  "pastille-m10-fiches-poste": [
+   418.3,
+   104.0,
+   144.5,
    32.0
   ],
   "pastille-m10-personnel": [
-   590.1,
+   564.8,
    104.0,
-   115.4,
+   108.3,
    32.0
   ],
   "pastille-m10-employe-profil": [
-   707.5,
+   675.2,
    104.0,
-   146.5,
+   136.2,
    32.0
   ],
   "pastille-m10-contrats": [
-   856.1,
+   813.4,
    104.0,
-   105.4,
+   99.4,
    32.0
   ],
-  "pastille-m10-badges": [
-   963.5,
+  "pastille-m10-affectations": [
+   914.8,
    104.0,
-   192.1,
+   171.6,
    32.0
   ],
-  "pastille-m10-badges-verification": [
-   1157.6,
+  "pastille-m10-remunerations-a-valider": [
+   1088.4,
    104.0,
-   165.6,
+   179.6,
    32.0
   ],
-  "pastille-m10-badges-modeles": [
+  "pastille-m10-grille-salariale": [
+   1270.0,
+   104.0,
+   134.0,
+   32.0
+  ],
+  "pastille-m10-evaluations": [
    248.0,
    136.0,
-   174.2,
+   117.3,
    32.0
   ],
-  "pastille-m10-badges-impression": [
-   424.2,
+  "pastille-m10-sanctions": [
+   367.3,
    136.0,
-   277.4,
+   107.4,
+   32.0
+  ],
+  "pastille-m10-prestataires": [
+   476.7,
+   136.0,
+   177.4,
    32.0
   ],
   "pastille-m10-planning": [
-   703.6,
-   136.0,
-   170.7,
+   248.0,
+   177.0,
+   157.9,
    32.0
   ],
   "pastille-m10-propositions-planning": [
-   876.3,
-   136.0,
-   216.4,
+   407.9,
+   177.0,
+   198.9,
    32.0
   ],
-  "pastille-m10-mes": [
-   1094.7,
-   136.0,
-   131.0,
+  "pastille-m10-presences": [
+   608.8,
+   177.0,
+   186.1,
+   32.0
+  ],
+  "pastille-m10-conges": [
+   796.9,
+   177.0,
+   94.1,
+   32.0
+  ],
+  "pastille-m10-missions": [
+   893.0,
+   177.0,
+   158.4,
    32.0
   ],
   "pastille-m10-stats-gardes": [
-   1227.7,
-   136.0,
-   192.3,
+   1053.4,
+   177.0,
+   177.3,
    32.0
   ],
   "pastille-m10-stats-permanences": [
    248.0,
-   168.0,
-   253.8,
+   209.0,
+   232.4,
    32.0
   ],
   "pastille-m10-stats-presence": [
-   503.8,
-   168.0,
-   250.3,
+   482.4,
+   209.0,
+   229.3,
    32.0
   ],
-  "pastille-m10-presences": [
-   756.2,
-   168.0,
-   202.2,
-   32.0
-  ],
-  "pastille-m10-conges": [
-   960.4,
-   168.0,
-   99.5,
-   32.0
-  ],
-  "pastille-m10-missions": [
-   1061.9,
-   168.0,
-   171.3,
-   32.0
-  ],
-  "pastille-m10-evaluations": [
-   1235.2,
-   168.0,
-   125.4,
-   32.0
-  ],
-  "pastille-m10-sanctions": [
+  "pastille-m10-badges": [
    248.0,
-   200.0,
-   114.4,
+   250.0,
+   177.1,
    32.0
   ],
-  "pastille-m10-primes": [
-   364.4,
-   200.0,
-   94.1,
+  "pastille-m10-badges-impression": [
+   427.1,
+   250.0,
+   253.5,
+   32.0
+  ],
+  "pastille-m10-badges-modeles": [
+   682.6,
+   250.0,
+   161.0,
+   32.0
+  ],
+  "pastille-m10-badges-verification": [
+   845.6,
+   250.0,
+   153.3,
    32.0
   ],
   "pastille-m10-evenements": [
-   460.5,
-   200.0,
-   224.5,
+   1000.9,
+   250.0,
+   206.1,
    32.0
   ],
   "pastille-m10-participations": [
-   687.0,
-   200.0,
-   191.5,
-   32.0
-  ],
-  "pastille-m10-assurance-personnel": [
-   880.5,
-   200.0,
-   213.4,
-   32.0
-  ],
-  "pastille-m10-prestataires": [
-   1095.9,
-   200.0,
-   192.4,
+   1209.0,
+   250.0,
+   176.6,
    32.0
   ],
   "pastille-m10-securite-entretien": [
    248.0,
-   232.0,
-   182.4,
-   32.0
-  ],
-  "pastille-m10-affectations": [
-   248.0,
-   273.0,
-   185.9,
-   32.0
-  ],
-  "pastille-m10-remunerations-a-valider": [
-   435.9,
-   273.0,
-   194.8,
-   32.0
-  ],
-  "pastille-m10-grille-salariale": [
-   632.8,
-   273.0,
-   144.0,
-   32.0
-  ],
-  "pastille-m11-prets-etudes": [
-   248.0,
-   314.0,
-   160.7,
+   282.0,
+   168.4,
    32.0
   ],
   "pastille-m11-dashboard": [
-   410.7,
-   314.0,
-   191.5,
-   32.0
-  ],
-  "pastille-m11-calcul": [
-   604.3,
-   314.0,
-   160.3,
-   32.0
-  ],
-  "pastille-m11-bulletins": [
-   766.6,
-   314.0,
-   160.0,
-   32.0
-  ],
-  "pastille-m11-cotisations": [
-   928.6,
-   314.0,
-   245.7,
+   248.0,
+   323.0,
+   176.6,
    32.0
   ],
   "pastille-m11-heures-sup": [
-   1176.3,
-   314.0,
-   213.4,
+   426.6,
+   323.0,
+   196.2,
    32.0
   ],
-  "pastille-m11-avances": [
-   248.0,
-   346.0,
-   179.8,
+  "pastille-m10-primes": [
+   624.8,
+   323.0,
+   89.2,
    32.0
   ],
-  "pastille-m11-ortb": [
-   429.8,
-   346.0,
-   165.9,
+  "pastille-m11-prets-etudes": [
+   716.0,
+   323.0,
+   149.0,
+   32.0
+  ],
+  "pastille-m11-calcul": [
+   867.0,
+   323.0,
+   148.6,
    32.0
   ],
   "pastille-m11-validation": [
-   597.7,
-   346.0,
-   184.8,
+   1017.6,
+   323.0,
+   170.6,
+   32.0
+  ],
+  "pastille-m11-bulletins": [
+   1190.2,
+   323.0,
+   148.3,
+   32.0
+  ],
+  "pastille-m11-cotisations": [
+   248.0,
+   355.0,
+   225.2,
+   32.0
+  ],
+  "pastille-m11-ortb": [
+   475.2,
+   355.0,
+   153.5,
    32.0
   ],
   "m10-dashboard|fileul": [
    0.0,
-   383.0,
+   392.0,
    1440.0,
-   488.0
+   479.0
   ],
   "fil-ariane": [
    24.0,
-   399.0,
+   408.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   399.0,
+   408.0,
    43.6,
    17.0
   ],
   "fil-lien:2": [
    132.8,
-   399.0,
-   128.9,
+   408.0,
+   120.5,
    17.0
   ],
   "titre-page": [
    24.0,
-   424.0,
+   433.0,
    432.0,
    28.0
   ],
+  "kit:carte-corps": [
+   25.0,
+   526.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:service": [
+   1066.5,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:fonction": [
+   45.0,
+   618.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:typeContrat": [
+   385.5,
+   618.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   648.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:tableau-bord-rh": [
+   912.0,
+   648.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:tableau-bord-rh": [
+   1021.1,
+   648.0,
+   99.5,
+   30.0
+  ],
   "kit:carte-entete": [
    25.0,
-   517.0,
+   716.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   531.0,
+   730.0,
    1350.0,
    20.0
   ],
-  "kit:carte-corps": [
-   25.0,
-   566.0,
-   1390.0,
-   112.0
-  ],
   "kit:kpi": [
    24.0,
-   695.0,
+   894.0,
    339.0,
    106.0
-  ],
-  "kit:kpi-libelle": [
-   41.0,
-   712.0,
-   73.1,
-   16.0
-  ],
-  "kit:kpi-valeur": [
-   41.0,
-   732.0,
-   14.9,
-   32.0
-  ],
-  "kit:kpi-indice": [
-   41.0,
-   768.0,
-   169.2,
-   16.0
-  ],
-  "kit:kpi-pastille": [
-   310.0,
-   712.0,
-   36.0,
-   36.0
   ],
   "pied-legal": [
    0.0,
@@ -516,25 +591,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    986.6,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1026.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1070.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1176.0,
     10.0,
     36.0,
     36.0
@@ -543,7 +627,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1216.0,
     10.0,
     36.0,
     36.0
@@ -552,7 +636,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1262.0,
     0.0,
     166.0,
     56.0

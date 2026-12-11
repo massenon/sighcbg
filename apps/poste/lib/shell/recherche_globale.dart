@@ -5,12 +5,14 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../core/donnees_navigation.dart';
 import '../core/icones.dart';
 import '../core/jetons_shell.dart';
+import '../donnees/chambres_poste.dart';
 import '../donnees/magasin.dart';
 import '../donnees/tarifs_poste.dart';
 import '../kit/champ_sensible.dart' show AccesSensible;
 import '../kit/cible_fiche.dart';
 import '../kit/modale.dart';
 import 'entrees_recherche.dart';
+import 'recherche_synonymes.dart';
 
 /// Un résultat de la recherche globale : où il mène (écran, et onglet si c'est une rubrique).
 class ResultatRecherche {
@@ -65,8 +67,10 @@ List<GroupeRecherche> rechercheGlobale({
   bool fiches = false,
 }) {
   final auj = aujourdhui ?? DateTime.now();
-  final q = requete.trim();
-  if (q.length < 2) return const [];
+  final brut = requete.trim();
+  if (brut.length < 2) return const [];
+  // La recherche élargie (le modal) accepte une PHRASE : « Ouvrir un dossier patient » se cherche sur « dossier patient » (mots vides ignorés).
+  final q = fiches ? requeteSansMotsVides(brut) : brut;
   bool autorise(String id) => ecranOuvertAuRole(nav, role, id);
   bool ok(String texte) => correspond(texte, q);
   // Les écrans et les familles ajoutées (fournisseurs, prescripteurs) cherchent au pluriel près ; les autres familles gardent la correspondance de la maquette (vecteurs de parité).
@@ -74,13 +78,37 @@ List<GroupeRecherche> rechercheGlobale({
   String t(Object? x) => x == null ? '' : '$x';
   final groupes = <GroupeRecherche>[];
   final avecFiches = fiches;
+  // LA RECHERCHE ÉLARGIE (Direction, 03/12/2026) : avec les fiches (le modal), les écrans se cherchent par racine, par mots-clés et par synonymes, et RIEN n'est coupé (le modal en montre cinq par groupe,
+  // « Voir plus » déplie). Sans les fiches (les vecteurs de parité de la maquette), la forme d'origine est conservée à l'identique.
+  final large = fiches;
+  final variantes = large ? variantesParSynonymes(q) : const <String>[];
+  bool trouveParSynonyme(String texte) => variantes.any((v) => correspondElargi(texte, v));
   final acces = AccesSensible.depuis(role: role, magasin: magasin, donnees: nav.matrice);
 
   // LES FICHES (Direction, 23/11/2026) : les neuf types, classés, groupés par type, chacun menant à SA fiche par identifiant ; le filtre « Patients : … » limite au type. Les groupes de fiches
   // passent avant les écrans. Sans `fiches`, les anciennes familles (liste du répertoire) subsistent : c'est la forme des vecteurs de parité de la maquette.
   if (fiches) {
     final entrees = entreesDeRecherche(magasin, acces: acces, aujourdhui: auj);
-    for (final g in RechercheFiches.chercher(entrees, q, autorise: autorise, max: 5)) {
+    final analyse = RechercheFiches.analyser(q);
+    // Les fiches trouvées par la requête, puis par ses synonymes (jamais deux fois la même) ; un « soignant » nomme aussi l'annuaire des prescripteurs & exécutants (noms et postes, jamais une donnée de santé).
+    final parType = <TypeFiche, Map<String, ResultatEntree>>{};
+    for (final qq in [q, if (analyse.filtre == null) ...variantes]) {
+      for (final g in RechercheFiches.chercher(entrees, qq, autorise: autorise, max: 40)) {
+        final m = parType.putIfAbsent(g.type, () => {});
+        for (final r in g.resultats) {
+          m.putIfAbsent(r.entree.id, () => r);
+        }
+      }
+    }
+    if (analyse.filtre == null && racinesDeRequete(q).any((r) => const {'soign', 'prescripteur', 'executant'}.contains(r))) {
+      final m = parType.putIfAbsent(TypeFiche.prescripteur, () => {});
+      for (final e in entrees) {
+        if (e.type == TypeFiche.prescripteur && autorise(e.ecran)) m.putIfAbsent(e.id, () => ResultatEntree(e, 3));
+      }
+    }
+    for (final entree in parType.entries) {
+      if (entree.value.isEmpty) continue;
+      final g = (type: entree.key, resultats: entree.value.values.toList());
       groupes.add(GroupeRecherche(g.type.pluriel, [
         for (final r in g.resultats)
           ResultatRecherche(
@@ -101,15 +129,40 @@ List<GroupeRecherche> rechercheGlobale({
   // la liste n'est plus tronquée à six, elle l'est à douze, après ce classement.
   final parLibelle = <EcranNav>[];
   final parModule = <EcranNav>[];
+  final parSynonyme = <EcranNav>[];
+  // LA BASE ÉLARGIE (décision de l'utilisateur du 10/12/2026) : un écran se cherche aussi par les libellés du RUBAN et du MÉGA-MENU qui le portent (libellé de la rangée, libellé
+  // de l'écran au ruban et au plan du site), lus au manifeste adapté par `donnees_navigation` ; aucune liste recopiée à la main.
+  final rangeesDe = <String, List<String>>{};
+  if (large) {
+    for (final r in nav.manifeste.rangees) {
+      for (final id in r.ecrans) {
+        rangeesDe.putIfAbsent(id, () => []).addAll([r.label, if (r.libellesEcrans[id] case final l?) l, if (r.libellesRuban[id] case final l?) l]);
+      }
+    }
+  }
   for (final e in nav.manifeste.tousLesEcrans) {
-    if (e.standalone || !autorise(e.id)) continue;
+    // Un écran retiré de la navigation (doublon, Direction, 08/12/2026) n'est plus proposé par la recherche.
+    if (e.standalone || !autorise(e.id) || DonneesNavigation.ecransHorsNavigation.contains(e.id)) continue;
+    if (large) {
+      // Titre ; puis module, description et mots-clés de l'écran ; puis synonymes de la requête sur l'ensemble.
+      final titre = '${e.label} ${nav.titreDeclare(e.id) ?? ''} ${(rangeesDe[e.id] ?? const []).skip(1).join(' ')}';
+      final reste = '${e.moduleLabel} ${(rangeesDe[e.id] ?? const []).join(' ')} ${nav.descriptionDeclaree(e.id) ?? ''} ${motsClesEcrans[e.id] ?? ''}';
+      if (correspondElargi(titre, q)) {
+        parLibelle.add(e);
+      } else if (correspondElargi(reste, q) || correspondElargi('$titre $reste', q)) {
+        parModule.add(e);
+      } else if (trouveParSynonyme('$titre $reste')) {
+        parSynonyme.add(e);
+      }
+      continue;
+    }
     if (okTolerant('${e.label} ${nav.titreDeclare(e.id) ?? ''}')) {
       parLibelle.add(e);
     } else if (okTolerant('${e.moduleLabel} ${nav.descriptionDeclaree(e.id) ?? ''}')) {
       parModule.add(e);
     }
   }
-  final ecrans = [...parLibelle, ...parModule].take(12).toList();
+  final ecrans = large ? [...parLibelle, ...parModule, ...parSynonyme] : [...parLibelle, ...parModule].take(12).toList();
   if (ecrans.isNotEmpty) {
     groupes.add(GroupeRecherche('Écrans', [
       for (final e in ecrans) ResultatRecherche(label: e.label, detail: e.moduleLabel, icone: e.icone ?? 'circle', ecran: e.id)
@@ -119,8 +172,10 @@ List<GroupeRecherche> rechercheGlobale({
   // Rubriques : la recherche ouvre la page ET l'onglet concerné.
   final rubriques = [
     for (final r in nav.barre.rubriques)
-      if (ok('${r.label} ${r.motsCles}') && autorise(r.ecran)) r
-  ].take(6).toList();
+      if (autorise(r.ecran) &&
+          (large ? (correspondElargi('${r.label} ${r.motsCles}', q) || trouveParSynonyme('${r.label} ${r.motsCles}')) : ok('${r.label} ${r.motsCles}')))
+        r
+  ].take(large ? 100 : 6).toList();
   if (rubriques.isNotEmpty) {
     groupes.add(GroupeRecherche('Rubriques', [
       for (final r in rubriques)
@@ -130,6 +185,7 @@ List<GroupeRecherche> rechercheGlobale({
         }()
     ]));
   }
+  if (large) groupes.addAll(_ongletsEtReglages(nav, autorise, (id) => nav.matrice.peutVoir(role, id), q, trouveParSynonyme));
 
   void famille(String titre, List<Fiche> fiches, bool Function(Fiche) filtre, int max, ResultatRecherche Function(Fiche) vers,
       {String? droit}) {
@@ -139,7 +195,7 @@ List<GroupeRecherche> rechercheGlobale({
     final l = [
       for (final f in fiches)
         if (filtre(f)) f
-    ].take(max).toList();
+    ].take(large ? 40 : max).toList();
     if (l.isNotEmpty) groupes.add(GroupeRecherche(titre, [for (final f in l) vers(f)]));
   }
 
@@ -191,6 +247,55 @@ List<GroupeRecherche> rechercheGlobale({
   famille('Plan comptable', magasin.collection('comptes').actives, (c) => ok('${t(c['numero'])} ${t(c['intitule'])}'), 4,
       (c) => ResultatRecherche(label: '${t(c['numero'])} : ${t(c['intitule'])}', detail: 'SYSCOHADA', icone: 'book-open', ecran: 'm12-plan-comptable'),
       droit: 'm12-plan-comptable');
+  // LES NOUVEAUTÉS (Direction, 02/12/2026) : fiches de poste, types de pièces, chambres et lits, modèles de messages, opérateurs et modes de règlement, plannings, enquêtes, factures de sortie,
+  // journées d'hospitalisation. Même règle que les autres familles : un résultat n'existe que si le rôle VOIT l'écran visé (`droit`), et l'identification reste minimale (aucune donnée de santé,
+  // aucun montant, aucun contenu de message ni de questionnaire).
+  famille('Fiches de poste', magasin.collection('fichesPoste').actives, (f) => okTolerant('${t(f['intitule'])} ${t(f['rattachement'])} ${t(f['archivage'])}'), 5,
+      (f) => ResultatRecherche(label: t(f['intitule']), detail: [t(f['rattachement']), t(f['archivage'])].where((x) => x.isNotEmpty).join(' · '), icone: 'file-text', ecran: 'm10-fiches-poste'),
+      droit: 'm10-fiches-poste');
+  famille('Types de pièces certifiantes', magasin.collection('typesPiece').actives, (f) => okTolerant('${t(f['libelle'])} ${t(f['sigle'])}'), 5,
+      (f) => ResultatRecherche(label: t(f['libelle']), detail: t(f['sigle']), icone: 'file-badge', ecran: 'cfg-types-piece'),
+      droit: 'cfg-types-piece');
+  famille(
+      'Chambres & lits',
+      [
+        for (final c in ChambresPoste.lire(magasin)) {'id': c.code, 'code': c.code, 'aile': c.aile, 'type': c.type, 'lits': c.lits.join(', ')}
+      ],
+      (c) => okTolerant('${t(c['code'])} ${t(c['aile'])} ${t(c['lits'])}'),
+      5,
+      (c) => ResultatRecherche(label: 'Chambre ${t(c['code'])}', detail: [t(c['aile']), t(c['lits'])].where((x) => x.isNotEmpty).join(' · '), icone: 'bed', ecran: 'm3-chambres'),
+      droit: 'm3-chambres');
+  famille('Modèles de messages', magasin.collection('modelesMessage').actives, (f) => okTolerant('${t(f['libelle'])} ${t(f['occasion'])}'), 5,
+      (f) => ResultatRecherche(label: t(f['libelle']), detail: t(f['occasion']), icone: 'mail', ecran: 'cfg-rappels'),
+      droit: 'cfg-rappels');
+  // Les modes de règlement (Espèces, TPE, Mobile Money) et leurs opérateurs (MTN, Moov, Celtiis) : l'écran qui les montre est celui des opérateurs GSM.
+  famille(
+      'Opérateurs & modes de règlement',
+      [
+        for (final f in magasin.collection('typesVersement').actives) {'id': t(f['id']), 'nom': t(f['libelle']), 'genre': 'Mode de règlement'},
+        for (final f in magasin.collection('modalitesVersement').actives) {'id': t(f['id']), 'nom': t(f['libelle']), 'genre': 'Opérateur Mobile Money'},
+      ],
+      (f) => okTolerant('${t(f['nom'])} ${t(f['genre'])}'),
+      6,
+      (f) => ResultatRecherche(label: t(f['nom']), detail: t(f['genre']), icone: 'smartphone', ecran: 'cfg-operateurs-gsm'),
+      droit: 'cfg-operateurs-gsm');
+  famille('Plannings', magasin.collection('planning').actives, (v) => okTolerant('${t(v['employe'])} ${t(v['service'])} ${t(v['type'])} ${t(v['date'])}'), 5,
+      (v) => ResultatRecherche(label: t(v['employe']), detail: [t(v['date']), t(v['type']), t(v['service'])].where((x) => x.isNotEmpty).join(' · '), icone: 'calendar-days', ecran: 'm10-planning'),
+      droit: 'm10-planning');
+  famille('Enquêtes de satisfaction', magasin.collection('enquetes').actives, (f) => okTolerant('${t(f['titre'])} ${t(f['reference'])}'), 5,
+      (f) => ResultatRecherche(label: t(f['titre']), detail: t(f['reference']), icone: 'clipboard-list', ecran: 'adm-enquetes'),
+      droit: 'adm-enquetes');
+  // La facture de sortie d'hospitalisation : la pièce émise depuis une sortie (`origine: sortie`), retrouvée par son numéro, sous le droit de l'écran des factures.
+  famille('Factures de sortie', [for (final f in magasin.collection('factures').actives) if (f['origine'] == 'sortie') f], (f) => okTolerant('${t(f['numero'])} ${t(f['admissionId'])}'), 5,
+      (f) => ResultatRecherche(label: t(f['numero']).isEmpty ? t(f['id']) : t(f['numero']), detail: 'Facture de sortie d’hospitalisation', icone: 'receipt', ecran: 'm8-factures'),
+      droit: 'm8-factures');
+  famille(
+      'Journées d’hospitalisation',
+      [for (final f in magasin.collection('tarifs').actives) if ('${f['famille']}' == 'HOSPITALISATION') f],
+      (f) => okTolerant('${t(f['libelle'])} ${t(f['code'])}'),
+      5,
+      (f) => ResultatRecherche(label: t(f['libelle']), detail: t(f['code']), icone: 'bed-double', ecran: 'cfg-tarifs'),
+      droit: 'cfg-tarifs');
   return groupes;
 }
 
@@ -205,6 +310,7 @@ Future<void> ouvrirRechercheGlobale(
 }) =>
     afficherModale<void>(context,
         titre: 'Recherche globale',
+        taille: TailleModale.lg,
         corps: _CorpsRecherche(nav: nav, role: role, magasin: magasin, aller: (r) {
           Navigator.of(context, rootNavigator: true).pop();
           aller(r);
@@ -226,6 +332,9 @@ class _EtatRecherche extends State<_CorpsRecherche> {
   final _focus = FocusNode();
   String _q = '';
 
+  /// Les groupes dépliés par « Voir plus » : chaque groupe montre d'abord quelques résultats, jamais une liste coupée sans issue.
+  final Set<String> _deplies = {};
+
   // Les résultats se calculent au GESTE (saisie), jamais pendant la construction : le premier accès à une collection (le plan comptable assainit ses
   // doublons et journalise) écrit au journal, ce que la construction d'un widget ne doit pas déclencher.
   List<GroupeRecherche> _groupes = const [];
@@ -233,6 +342,7 @@ class _EtatRecherche extends State<_CorpsRecherche> {
   void _saisie(String v) {
     final q = v.trim();
     setState(() {
+      if (v.trim() != _q.trim()) _deplies.clear();
       _q = v;
       _groupes = q.length < 2 ? const [] : rechercheGlobale(requete: q, role: widget.role(), nav: widget.nav(), magasin: widget.magasin, fiches: true);
     });
@@ -305,14 +415,14 @@ class _EtatRecherche extends State<_CorpsRecherche> {
             child: Center(child: Text('Aucun résultat pour « $q ».', key: const Key('recherche-aucun'), style: const TextStyle(color: JetonsShell.slate500, fontSize: 14))))
       else
         ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 384),
+          constraints: BoxConstraints(maxHeight: (MediaQuery.sizeOf(context).height - 320).clamp(384.0, 720.0)),
           child: ListView(shrinkWrap: true, children: [
             for (final g in groupes) ...[
               Padding(
                   padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
                   child: Text(g.groupe.toUpperCase(),
                       style: const TextStyle(color: JetonsShell.slate400, fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.8))),
-              for (final r in g.resultats)
+              for (final r in _visibles(g))
                 InkWell(
                   key: Key('resultat:${r.ecran}${r.onglet != null ? '#${r.onglet}' : ''}:${r.label}'),
                   borderRadius: BorderRadius.circular(8),
@@ -342,9 +452,59 @@ class _EtatRecherche extends State<_CorpsRecherche> {
                     ]),
                   ),
                 ),
+              if (g.resultats.length > _seuil(g))
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                        key: Key('recherche-plus:${g.groupe}'),
+                        onPressed: () => setState(() => _deplies.contains(g.groupe) ? _deplies.remove(g.groupe) : _deplies.add(g.groupe)),
+                        child: Text(_deplies.contains(g.groupe) ? 'Voir moins' : 'Voir plus (${g.resultats.length - _seuil(g)})', style: const TextStyle(fontSize: 12)))),
             ],
           ]),
         ),
     ]);
   }
+
+  int _seuil(GroupeRecherche g) => g.groupe == 'Écrans' ? 8 : 5;
+
+  Iterable<ResultatRecherche> _visibles(GroupeRecherche g) => _deplies.contains(g.groupe) ? g.resultats : g.resultats.take(_seuil(g));
 }
+
+/// LES ONGLETS ET LES RÉGLAGES (décision de l'utilisateur du 10/12/2026 : « mode de paiement » ne proposait aucun écran) — la recherche élargie seulement :
+///  * les ONGLETS des écrans fusionnés (`DonneesNavigation.ecransFusionnesEnOnglets`) : le titre de l'écran absorbé est celui de son onglet ; le résultat ouvre l'écran absorbé, que la
+///    coque ouvre sur SON onglet de l'écran qui reste (`OngletDeLien`) ; chaque onglet garde les droits de SON écran d'origine ;
+///  * les RÉGLAGES de « Paramètres système » (`definitionsParametres`, la source unique des réglages) : un réglage trouvé ouvre « Paramètres système » sur l'onglet « Paramètres »
+///    (ex. « Modes de paiement »), seulement pour le profil qui ouvre cet écran.
+/// Les onglets décrits par les rubriques de la barre (`rubriques.json`) restent au groupe « Rubriques ».
+List<GroupeRecherche> _ongletsEtReglages(DonneesNavigation nav, bool Function(String) autorise, bool Function(String) voit, String q, bool Function(String) parSynonyme) {
+  bool trouve(String texte) => correspondElargi(texte, q) || parSynonyme(texte);
+  final out = <GroupeRecherche>[];
+  final onglets = <ResultatRecherche>[];
+  for (final f in DonneesNavigation.ecransFusionnesEnOnglets.entries) {
+    // L'onglet garde les droits de SON écran d'origine, et l'écran qui l'accueille doit être ouvert au profil.
+    if (!voit(f.key) || !autorise(DonneesNavigation.ecranOuvert(f.key))) continue;
+    final titre = nav.titreDeclare(f.key) ?? nav.manifeste.ecran(f.key)?.label;
+    if (titre == null || !trouve(titre)) continue;
+    final hote = nav.manifeste.ecran(f.value);
+    onglets.add(ResultatRecherche(label: titre, detail: '${hote?.label ?? f.value}, onglet', icone: hote?.icone ?? 'panel-top', ecran: f.key));
+  }
+  if (onglets.isNotEmpty) out.add(GroupeRecherche('Onglets', onglets));
+  if (autorise(ecranReglages)) {
+    final reglages = [
+      for (final d in definitionsParametres)
+        if (!parFamillesReglageDedie.contains(d.famille) && d.libelle.trim().isNotEmpty && trouve(d.libelle))
+          ResultatRecherche(
+              label: d.libelle,
+              detail: '${nav.manifeste.ecran(ecranReglages)?.label ?? ecranReglages}, onglet Paramètres — ${libellesFamillesParametres[d.famille] ?? d.famille}',
+              icone: 'sliders-horizontal',
+              ecran: ecranReglages,
+              onglet: ongletReglages)
+    ];
+    if (reglages.isNotEmpty) out.add(GroupeRecherche('Réglages', reglages.take(20).toList()));
+  }
+  return out;
+}
+
+/// L'écran et l'onglet où se règlent les paramètres datés (« Paramètres système », onglet « Paramètres », `cfb_systeme.dart`).
+const String ecranReglages = 'cfg-systeme';
+const String ongletReglages = 'parametres';

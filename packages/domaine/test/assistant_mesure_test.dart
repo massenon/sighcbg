@@ -43,10 +43,10 @@ void main() {
   });
 
   group('catalogue et couverture, tirés du code', () {
-    test('36 lignes, toutes livrées (I26 et I27 répondent par une fiche validée, sinon « pas de fiche » ; I28 à I36 viennent de la relecture du 16/11/2026), statuts fermés, refus nommés connus, sources non vides', () {
-      expect(cat.intentions.length, 36);
-      expect(cat.actives.length, 36);
-      expect(cat.actives.map((i) => i.id).toList(), [for (var i = 1; i <= 36; i++) 'I${i.toString().padLeft(2, '0')}']);
+    test('56 lignes, toutes livrées (I26 et I27 répondent par une fiche validée, sinon « pas de fiche » ; I28 à I36 viennent de la relecture du 16/11/2026 ; I37 à I41 puis I42 à I55 des décisions du 10/12/2026 ; I56, l’activité par secteur, du 11/12/2026), statuts fermés, refus nommés connus, sources non vides', () {
+      expect(cat.intentions.length, 56);
+      expect(cat.actives.length, 56);
+      expect(cat.actives.map((i) => i.id).toList(), [for (var i = 1; i <= 56; i++) 'I${i.toString().padLeft(2, '0')}']);
       for (final i in cat.intentions.values) {
         expect(['calculable', 'petit_lot', 'non_disponible'], contains(i.statut), reason: i.id);
         expect(i.sources, isNotEmpty, reason: '${i.id} sans source');
@@ -62,7 +62,7 @@ void main() {
           expect(i.indices, isNotEmpty);
         }
       }
-      expect(decompteStatuts(cat), {'calculable': 29, 'petit_lot': 7, 'non_disponible': 0});
+      expect(decompteStatuts(cat), {'calculable': 49, 'petit_lot': 7, 'non_disponible': 0});
       expect(cat['I26']!.refus, ['PAS_DE_FICHE']);
       expect(cat['I27']!.refus, ['PAS_DE_FICHE']);
     });
@@ -98,7 +98,15 @@ void main() {
           expect(ids, contains(e), reason: '${i.id} : écran $e hors manifeste');
         }
       }
-      expect(ecransInconnusDeRbac(rbac, cat), isEmpty);
+      // Un écran qu'aucune fiche de rbac.json n'ouvre, mais que la GRAINE de l'installation ouvre par une fiche de rôle (décision de l'utilisateur du 10/12/2026 : la banque de
+      // sang et les donneurs au laborantin), est un écran de lecture légitime : il est lu dans la graine, jamais recopié ici.
+      final graine = [for (final f in jsonDecode(File('../../apps/poste/assets/donnees/jeu/rbac.json').readAsStringSync()) as List) (f as Map).cast<String, Object?>()];
+      final ouvertsParGraine = {
+        for (final f in graine)
+          for (final e in ((f['droitsEcrans'] as Map?) ?? const {}).entries)
+            if (e.value is Map && (e.value as Map)['voir'] == true) '${e.key}'
+      };
+      expect(ecransInconnusDeRbac(rbac, cat).where((e) => !ouvertsParGraine.contains(e)), isEmpty);
     });
 
     test('le tableau de couverture est engendré du catalogue et porte chaque intention', () {

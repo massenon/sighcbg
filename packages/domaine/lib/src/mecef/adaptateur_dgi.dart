@@ -6,6 +6,10 @@
 /// énumérations viennent de là ; rien d'autre n'est affirmé. La spécification ne définit NI liste de codes d'erreur, NI champs obligatoires, NI format du champ
 /// `counters`, NI adresse de l'environnement de test : ces points restent « à valider » et le code ne les devine pas (le champ `counters` reste du texte brut).
 ///
+/// COMPLÉTÉ le 10/12/2026 par la « Spécification de l'API pour l'e-MCF » v1.0 (DGI, 15/01/2021) remise par l'utilisateur : adresses d'essai et de production (p. 6, semées
+/// « à valider » dans les paramètres), liste des erreurs (p. 24), expiration d'une demande (p. 5), contrôle des totaux (p. 5), référence d'avoir sur 24 caractères (p. 9),
+/// champs facultatifs (p. 9-10). Ces règles vivent dans `emecef_protocole.dart`.
+///
 /// Le boîtier physique ELTRADE CC300 n'a AUCUN protocole officiel public : aucun adaptateur de boîtier n'est écrit ici.
 ///
 /// Pur Dart : aucune dépendance réseau ; l'adaptateur REST reçoit un transport injecté. Ne nomme ni IFU, ni jeton, ni adresse de clinique : tout vient des réglages.
@@ -15,6 +19,7 @@
 /// [AdaptateurMecefDgi] et la remplacera à l'étape 3 du plan.
 library;
 
+import 'emecef_protocole.dart' show mecefRefusErreurDgi, mecefReferenceAvoirEmcf, mecefCodeReferenceAvoirInvalide, InformationsEmcf;
 import 'montants.dart' show RefusMecef;
 import 'referentiel_emcf.dart';
 
@@ -45,8 +50,25 @@ class ErreurMecef implements Exception {
 }
 
 class LigneFacture {
-  const LigneFacture({required this.nom, required this.prix, required this.quantite, required this.groupeTaxe, this.code});
+  const LigneFacture({required this.nom, required this.prix, required this.quantite, required this.groupeTaxe, this.code, this.prixOrigine, this.modificationPrix});
   final String nom;
+
+  /// `originalPrice` ([API p. 10] : entier ; [OAS] : décimal) et `priceModification` (« Remise 50% »), facultatifs. TRANCHÉ le 10/12/2026 : ENVOYÉ en entier, LU décimal ou entier.
+  final int? prixOrigine;
+  final String? modificationPrix;
+
+  /// Une ligne LUE d'une réponse de l'e-MCF (`ItemDto` de `GET /api/invoice/{uid}`) : `price` et `originalPrice` acceptés entiers ou décimaux (arrondis au franc), `quantity` décimale.
+  static LigneFacture depuisJson(Map<String, Object?> j) {
+    int? entier(Object? v) => v is num ? v.round() : int.tryParse('${v ?? ''}') ?? double.tryParse('${v ?? ''}')?.round();
+    return LigneFacture(
+        nom: '${j['name'] ?? ''}',
+        prix: entier(j['price']) ?? 0,
+        quantite: (j['quantity'] is num) ? (j['quantity'] as num).toDouble() : double.tryParse('${j['quantity'] ?? ''}') ?? 0,
+        groupeTaxe: '${j['taxGroup'] ?? ''}',
+        code: j['code'] is String ? j['code'] as String : null,
+        prixOrigine: entier(j['originalPrice']),
+        modificationPrix: j['priceModification'] is String ? j['priceModification'] as String : null);
+  }
 
   /// Prix unitaire ENTIER, TTC (`price` int64 de la DGI).
   final int prix;
@@ -60,6 +82,8 @@ class LigneFacture {
         'price': prix,
         'quantity': quantite,
         'taxGroup': groupeTaxe,
+        if (prixOrigine != null) 'originalPrice': prixOrigine,
+        if (modificationPrix != null) 'priceModification': modificationPrix,
       };
 }
 
@@ -94,7 +118,8 @@ class DemandeFacture {
   final String? ifuClient;
   final String? nomClient;
 
-  /// L'uid de la facture d'origine, exigé pour un avoir.
+  /// La RÉFÉRENCE de la facture d'origine, exigée pour un avoir : le code MECeF/DGI que la confirmation de la facture de vente a rendu (`codeMECeFDGI`) — jamais une valeur
+  /// fabriquée. L'adaptateur simulé accepte aussi l'uid de sa propre facture.
   final String? reference;
 
   /// Le refus nommé de la demande selon le référentiel e-MCF [ref], ou `null` si elle est recevable (contrôles locaux seuls : la DGI reste juge).
@@ -118,7 +143,7 @@ class DemandeFacture {
       if (rm != null) return rm;
     }
     if (ref.estAvoir(type) && (reference == null || reference!.trim().isEmpty)) {
-      return r('Un avoir exige la référence de la facture d’origine.', 'Indiquer l’uid de la facture d’origine.');
+      return r('Un avoir exige la référence de la facture d’origine.', 'Indiquer le code MECeF/DGI de la facture d’origine.');
     }
     return null;
   }
@@ -129,10 +154,12 @@ class DemandeFacture {
         if (groupeAib != null) 'aib': groupeAib,
         'type': type,
         'items': [for (final l in lignes) l.toJson()],
-        'client': {
-          if (ifuClient != null) 'ifu': ifuClient,
-          if (nomClient != null) 'name': nomClient,
-        },
+        // `client` est FACULTATIF ([API p. 9]) : il n'est envoyé que s'il porte quelque chose.
+        if (ifuClient != null || nomClient != null)
+          'client': {
+            if (ifuClient != null) 'ifu': ifuClient,
+            if (nomClient != null) 'name': nomClient,
+          },
         'operator': {if (operateurId != null) 'id': operateurId, 'name': operateur},
         'payment': [for (final p in paiements) p.toJson()],
         if (reference != null) 'reference': reference,
@@ -150,6 +177,7 @@ class StatutMecef {
     this.demandesEnAttente = 0,
     this.heureServeur,
     this.jetonValideJusqu,
+    this.etatEmcf,
   });
   final bool actif;
   final bool simulation;
@@ -161,13 +189,19 @@ class StatutMecef {
   final int demandesEnAttente;
   final String? heureServeur;
   final String? jetonValideJusqu;
+
+  /// L'état de l'e-MCF du NIM dans `emcfList` de `GET /api/info/status` ([API p. 19] : « Enregistré », « Actif », « Désactivé ») ; `null` quand la liste ne le dit pas.
+  final String? etatEmcf;
 }
 
 /// La réponse de `POST /api/invoice` (`InvoiceResponseDto`) : l'uid à finaliser et les totaux calculés par la DGI.
 class FactureOuverte {
-  const FactureOuverte({required this.uid, required this.total, required this.simulation, this.totauxBruts = const {}});
+  const FactureOuverte({required this.uid, required this.total, required this.simulation, this.totauxBruts = const {}, this.totalRendu = true});
   final String uid;
   final int total;
+
+  /// Faux quand la réponse ne portait pas `total` : le contrôle des totaux ne le compare pas alors.
+  final bool totalRendu;
   final bool simulation;
 
   /// Les totaux par groupe (`ta`, `tb`, `taa`, `hab`, `vab`, `aib`, `ts`...), rendus tels quels.
@@ -252,7 +286,9 @@ class AdaptateurMecefSimule implements AdaptateurMecefDgi {
     final refus = demande.refusLocalSelon(referentiel);
     if (refus != null) throw ErreurMecef(refus);
     if (!referentiel.estAvoir(demande.type)) throw _avoirTypeFaux;
-    final origine = _ouvertes[demande.reference];
+    // La référence est le code MECeF/DGI rendu à la confirmation (`<uid>-CODE` en simulation) ; l'uid lui-même reste accepté.
+    final ref = demande.reference ?? '';
+    final origine = _ouvertes[ref] ?? _ouvertes[ref.endsWith('-CODE') ? ref.substring(0, ref.length - 5) : ref];
     if (origine == null || origine.etat != 'finalisee') {
       throw const ErreurMecef(RefusMecef(mecefCodeRefusDgi, 'Facture d’origine inconnue ou non finalisée.', 'Finaliser la facture d’origine avant l’avoir.'));
     }
@@ -331,9 +367,9 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
     final j = Map<String, Object?>.from(c);
     final code = j['errorCode'];
     if (code != null && '$code'.isNotEmpty) {
+      // Les codes et leur conduite viennent de l'annexe « Liste d'erreurs » de la spécification de l'API v1.0 (emecef_protocole.dart).
       final desc = '${j['errorDesc'] ?? ''}';
-      throw ErreurMecef(RefusMecef(mecefCodeRefusDgi, 'La DGI refuse : $code${desc.isEmpty ? '' : ' ($desc)'}', 'Corriger selon le message de la DGI.'),
-          codeDgi: '$code', descriptionDgi: desc);
+      throw ErreurMecef(mecefRefusErreurDgi(code, desc), codeDgi: '$code', descriptionDgi: desc);
     }
     return j;
   }
@@ -342,7 +378,7 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
   Future<Object> _transmettre(String methode, String chemin, [Object? corps]) async {
     if (!actif) {
       throw const ErreurMecef(RefusMecef(mecefCodeDesactive, 'L’adaptateur e-MCF est désactivé (réglage de clinique).',
-          'Activer l’adaptateur après avoir obtenu le jeton et l’accès de test de la DGI. La vente reste en attente de certification.'));
+          'Activer l’adaptateur après avoir obtenu le jeton et l’accès de test de la DGI. La vente reste une pro-forma.'));
     }
     final ReponseHttpMecef r;
     try {
@@ -374,15 +410,42 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
     return r;
   }
 
-  StatutMecef _statut(Map<String, Object?> j) => StatutMecef(
-      actif: j['status'] == true,
-      simulation: false,
-      version: j['version'] as String?,
-      nim: j['nim'] as String?,
-      ifu: j['ifu'] as String?,
-      demandesEnAttente: (j['pendingRequestsCount'] as num?)?.toInt() ?? 0,
-      heureServeur: j['serverDateTime'] as String?,
-      jetonValideJusqu: j['tokenValid'] as String?);
+  StatutMecef _statut(Map<String, Object?> j) {
+    String? t(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+    // Le tableau de [API p. 7] et l'OpenAPI nomment le champ `nim` ; l'exemple de [API p. 8] écrit `nime` : les deux sont lus (contradiction conservée, non corrigée).
+    final nim = t(j['nim']) ?? t(j['nime']);
+    String? etat;
+    final liste = j['emcfList'];
+    if (liste is List) {
+      for (final e in liste) {
+        if (e is Map && nim != null && t(e['nim']) == nim) etat = t(e['status']);
+      }
+    }
+    return StatutMecef(
+        actif: j['status'] == true,
+        simulation: false,
+        version: t(j['version']),
+        nim: nim,
+        ifu: t(j['ifu']),
+        demandesEnAttente: (j['pendingRequestsCount'] as num?)?.toInt() ?? 0,
+        heureServeur: t(j['serverDateTime']),
+        jetonValideJusqu: t(j['tokenValid']),
+        etatEmcf: etat);
+  }
+
+  /// LES INFORMATIONS de l'e-MCF ([API p. 21-23]) : `GET /api/info/taxGroups`, `/api/info/invoiceTypes`, `/api/info/paymentTypes`. Lecture seule : rien n'est écrit, aucune facture
+  /// n'est envoyée. Une réponse illisible ou vide refuse (`MECEF_REPONSE_ILLISIBLE`).
+  Future<InformationsEmcf> lireInformations() async {
+    final taxes = await _transmettre('GET', '/api/info/taxGroups');
+    final types = await _transmettre('GET', '/api/info/invoiceTypes');
+    final modes = await _transmettre('GET', '/api/info/paymentTypes');
+    final i = InformationsEmcf.lire(taxGroups: taxes, invoiceTypes: types, paymentTypes: modes);
+    if (i == null) {
+      throw const ErreurMecef(RefusMecef(mecefCodeReponse, 'Les informations rendues par la DGI (groupes de taxe, types de facture, types de paiement) sont illisibles ou vides.',
+          'Réessayer ; si cela persiste, joindre la DGI.'));
+    }
+    return i;
+  }
 
   @override
   Future<StatutMecef> statut() async => _statut(await _appel('GET', '/api/info/status'));
@@ -400,7 +463,14 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
     final refus = demande.refusLocalSelon(referentiel);
     if (refus != null) throw ErreurMecef(refus);
     if (!referentiel.estAvoir(demande.type)) throw _avoirTypeFaux;
-    return _ouverte(await _appel('POST', '/api/invoice', demande.toJson()));
+    // [API p. 9] : la référence est le code MECeF/DGI de la facture d'origine sur 24 caractères ([mecefReferenceAvoirEmcf]) ; le code rendu à la confirmation porte des tirets
+    // (29 caractères, [API p. 15]) : ils sont retirés. TRANCHÉ le 10/12/2026 (la définition fait foi) : une référence d'une autre forme est REFUSÉE ici, rien n'est envoyé.
+    final reference = mecefReferenceAvoirEmcf(demande.reference);
+    if (reference == null) {
+      throw const ErreurMecef(RefusMecef(mecefCodeReferenceAvoirInvalide, 'La référence de la facture d’origine ne compte pas 24 caractères (code MECeF/DGI sans tirets).',
+          'Indiquer le code MECeF/DGI rendu à la confirmation de la facture d’origine.'));
+    }
+    return _ouverte(await _appel('POST', '/api/invoice', {...demande.toJson(), 'reference': reference}));
   }
 
   FactureOuverte _ouverte(Map<String, Object?> j) {
@@ -412,7 +482,7 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
       for (final e in j.entries)
         if (e.value is num && e.key != 'total') e.key: (e.value as num).toInt()
     };
-    return FactureOuverte(uid: uid, total: (j['total'] as num?)?.toInt() ?? 0, simulation: false, totauxBruts: totaux);
+    return FactureOuverte(uid: uid, total: (j['total'] as num?)?.toInt() ?? 0, simulation: false, totauxBruts: totaux, totalRendu: j['total'] is num);
   }
 
   ElementsSecurite _elements(Map<String, Object?> j) {
@@ -438,8 +508,14 @@ class AdaptateurMecefEmcfRest implements AdaptateurMecefDgi {
   @override
   Future<ElementsSecurite> finaliser(String uid) async => _elements(await _appel('PUT', '/api/invoice/${_uid(uid)}/confirm'));
 
+  /// [API p. 14] : la réponse d'une ANNULATION porte un QR code et un code MECeF/DGI VIDES (« le champ est vide si la facture est annulée ») : ils ne sont pas exigés ici, et
+  /// rien de ce qui est rendu ne fait une facture normalisée.
   @override
-  Future<ElementsSecurite> annuler(String uid) async => _elements(await _appel('PUT', '/api/invoice/${_uid(uid)}/cancel'));
+  Future<ElementsSecurite> annuler(String uid) async {
+    final j = await _appel('PUT', '/api/invoice/${_uid(uid)}/cancel');
+    String t(String k) => j[k] is String ? '${j[k]}' : '';
+    return ElementsSecurite(codeMecefDgi: t('codeMECeFDGI'), qrCode: t('qrCode'), nim: t('nim'), dateHeure: t('dateTime'), compteursBruts: t('counters'), simulation: false);
+  }
 
   @override
   Future<CompteursMecef> lireCompteurs() async {

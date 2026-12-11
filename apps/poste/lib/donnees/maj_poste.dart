@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
+import '../core/profil_poste.dart' show UtilisateurPosteCourant;
 import 'base_portable_poste.dart';
 import 'magasin.dart';
 
@@ -26,6 +27,8 @@ class ServiceMiseAJour {
     this.maxHeures,
     this.validiteHeures,
     this.dossierExports,
+    this.compteSession,
+    this.utilisateurAttribue,
     DateTime Function()? horloge,
   }) : horloge = horloge ?? magasin.horloge;
 
@@ -43,6 +46,12 @@ class ServiceMiseAJour {
   final String? dossierExports;
   final DateTime Function() horloge;
 
+  /// Le COMPTE de la session (`utilisateurs.id`) ; absent : celui de l'acteur posé sur le magasin par la coque.
+  final String Function()? compteSession;
+
+  /// L'UTILISATEUR attribué au poste par le code d'appairage (vide : poste partagé) ; absent : la valeur en service ([UtilisateurPosteCourant]).
+  final String? Function()? utilisateurAttribue;
+
   /// UNE COPIE de ce service, sur un service d'export [b] et une décision de droit [p] (parcours « Mise à jour du logiciel », un seul droit : `lancer_mise_a_jour`).
   ServiceMiseAJour avecPeut(bool Function(String geste) p, {required ServiceBasePortable b}) => ServiceMiseAJour(
       magasin: magasin,
@@ -55,6 +64,8 @@ class ServiceMiseAJour {
       maxHeures: maxHeures,
       validiteHeures: validiteHeures,
       dossierExports: dossierExports,
+      compteSession: compteSession,
+      utilisateurAttribue: utilisateurAttribue,
       horloge: horloge);
 
   static final Expando<ServiceMiseAJour> _installes = Expando<ServiceMiseAJour>('ServiceMiseAJour');
@@ -82,6 +93,17 @@ class ServiceMiseAJour {
     }
   }
 
+  /// QUI PRÉPARE (Direction, 08/12/2026, `majControlerPreparation`) : le geste réservé `base_exporter`, OU, sur un FILEUL, l'agent connecté quand le poste lui est attribué ou partagé.
+  /// `null` : la préparation est permise ; sinon le refus nommé. Lu À CHAQUE appel (la session et l'attribution changent pendant que l'application tourne).
+  RefusSauvegarde? refusPreparation() => majControlerPreparation(
+      aLeGeste: peut(gesteBaseExporter),
+      estFileul: role() == epRoleFileul,
+      compteSession: compteSession?.call() ?? magasin.acteur?.utilisateurId ?? '',
+      utilisateurAttribue: utilisateurAttribue != null ? utilisateurAttribue!() : UtilisateurPosteCourant.valeur.value);
+
+  /// La commande « Préparer la mise à jour » est-elle offerte à la session ? (absente sinon, jamais grisée).
+  bool get peutPreparer => refusPreparation() == null;
+
   /// La sauvegarde de la mère, relue (déchiffrée, base ouverte, intégrité contrôlée) : la preuve n'est posée que si la relecture réussit.
   Future<bool> sauvegarder() async {
     _droit(gesteBaseExporter);
@@ -98,13 +120,16 @@ class ServiceMiseAJour {
 
   /// PRÉPARE : sauvegarde et export manquants ou trop anciens sont refaits, puis le verdict décide de l'autorisation. Rend le verdict.
   Future<VerdictMaj> preparer() async {
-    _droit(gesteBaseExporter);
+    final refus = refusPreparation();
+    if (refus != null) throw ErreurExport(refus);
+    // L'agent du fileul SANS le geste réservé : l'export de CE parcours seulement (même service, même chiffrement, même relecture) ; tout autre geste garde son droit.
+    final b = peut(gesteBaseExporter) ? base : base.avecPeut((g) => g == gesteBaseExporter || base.peut(g));
     final avant = verdict();
     final codes = avant.refus.map((r) => r.code).toSet();
     try {
       if (role() != epRoleFileul && codes.any((c) => c.startsWith('SAUVEGARDE_'))) await sauvegarder();
       if (codes.any((c) => c.startsWith('EXPORT_')) || (role() == epRoleFileul && codes.any((c) => c.startsWith('SAUVEGARDE_')))) {
-        await base.exporter(dossierDestination: _dossierExports, prefixe: 'sigh-avant-maj');
+        await b.exporter(dossierDestination: _dossierExports, prefixe: 'sigh-avant-maj');
       }
     } catch (_) {
       // Une préparation qui échoue ne laisse JAMAIS une autorisation d'avant : le blocage reste, la cause remonte nommée.

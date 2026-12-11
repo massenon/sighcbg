@@ -26,7 +26,9 @@ void main() {
     final m = jeuLivre();
     final h = TarifsPoste.lire(m);
     expect(h.tarifs, isNotEmpty);
-    expect(h.versions, isEmpty);
+    // 03/12/2026 : le jeu ne porte plus que les 206 prix de DÉPART validés par la Direction (journées, analyses, imagerie, consultations, actes, gynéco, AMI, certificats), datés du 03/12/2026 : à la date du test (20/11/2026) aucun n'est en vigueur.
+    expect(h.versions.length, 206);
+    expect(h.versions.every((v) => v['dateEffet'] == '2026-12-03' && v['statut'] == 'valide'), isTrue);
     expect([for (final p in h.tarifs) if (h.instantane(p, jour) != null) p['code']], isEmpty);
     // La lecture d'un acte rend « sans prix » (null), jamais zéro.
     final actes = TarifsPoste.actes(m, aujourdhui: DateTime.utc(2026, 11, 20));

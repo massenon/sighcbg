@@ -29,6 +29,73 @@ Future<Map<String, Object?>> _empreinte(String mdp) async {
   return {..._p.toJson(), 'hash': base64.encode(await k.extractBytes()), 'sel': base64.encode(sel)};
 }
 
+/// LES FUITES D'UN TEXTE EN CLAIR dans les lignes stockées par le relais (10/12/2026). Chercher « dm » dans le JSON brut donnait un FAUX POSITIF : du base64 chiffré contient au hasard
+/// toute suite de deux lettres (piège connu, skill `sigh-maitre`). On DÉCODE donc d'abord : une valeur en base64 est décodée et c'est son CONTENU qu'on cherche ; un texte court (moins
+/// de six caractères) ne se cherche que délimité — comme mot dans une valeur claire, entre guillemets dans un contenu décodé (un JSON en clair l'écrirait ainsi) — car quelques octets
+/// aléatoires peuvent le former par hasard. Rend les colonnes où le texte apparaît (vide : aucune fuite).
+final _reBase64 = RegExp(r'^[A-Za-z0-9+/_-]{16,}={0,2}$');
+
+/// Les feuilles textuelles d'une valeur stockée : une chaîne qui est elle-même du JSON (objet ou liste) est ouverte, récursivement.
+Iterable<String> _feuilles(Object? v) sync* {
+  if (v == null) return;
+  if (v is Map) {
+    for (final x in v.values) {
+      yield* _feuilles(x);
+    }
+  } else if (v is List) {
+    for (final x in v) {
+      yield* _feuilles(x);
+    }
+  } else if (v is String) {
+    final t = v.trim();
+    if (t.startsWith('{') || t.startsWith('[')) {
+      try {
+        yield* _feuilles(jsonDecode(t));
+        return;
+      } on FormatException {
+        // pas du JSON : une chaîne ordinaire
+      }
+    }
+    yield v;
+  } else {
+    yield '$v';
+  }
+}
+
+List<String> _fuites(List<Map<String, Object?>> lignes, String clair) {
+  final court = clair.length < 6;
+  // Un mot court n'est délimité que par ce qui n'appartient pas au base64 : « +dm/ » au milieu d'un chiffré n'est pas un mot.
+  final mot = RegExp('(^|[^A-Za-z0-9+/=_-])${RegExp.escape(clair)}([^A-Za-z0-9+/=_-]|\$)');
+  final trouve = <String>[];
+  for (final l in lignes) {
+    for (final e in l.entries) {
+      for (final s in _feuilles(e.value)) {
+        // Un texte long se cherche aussi tel quel (une empreinte en base64 recopiée telle quelle serait une fuite, même dans une colonne en base64).
+        if (!court && s.contains(clair)) {
+          trouve.add(e.key);
+          continue;
+        }
+        String? decode;
+        if (_reBase64.hasMatch(s.trim())) {
+          try {
+            decode = latin1.decode(base64.decode(base64.normalize(s.trim().replaceAll('-', '+').replaceAll('_', '/'))));
+          } on FormatException {
+            decode = null;
+          }
+        }
+        if (decode != null) {
+          final enUtf8 = utf8.decode(latin1.encode(decode), allowMalformed: true);
+          final dedans = court ? (enUtf8.contains('"$clair"') || decode.contains('"$clair"')) : (enUtf8.contains(clair) || decode.contains(clair));
+          if (dedans) trouve.add('${e.key} (décodé)');
+        } else if (court && mot.hasMatch(s)) {
+          trouve.add(e.key);
+        }
+      }
+    }
+  }
+  return trouve;
+}
+
 void main() {
   final raison = RelaisPhp.indisponible();
   RelaisPhp? relais;
@@ -166,10 +233,9 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 250));
         }
       }
-      final stocke = jsonEncode(lignes);
       db.dispose();
       for (final clair in ['ESSAI', 'awa.caisse', ordinaires.first, (await _empreinte(_mdp))['hash'] as String, accesJetonSuivi(d), 'Poste à domicile']) {
-        expect(stocke, isNot(contains(clair)), reason: 'le relais ne voit jamais « $clair »');
+        expect(_fuites(lignes, clair), isEmpty, reason: 'le relais ne voit jamais « $clair »');
       }
 
       // APPROBATION (rôle modifié) à la console : la réponse chiffrée porte le code interne ET la clé d'appairage ; le relais n'en voit que l'empreinte du code.

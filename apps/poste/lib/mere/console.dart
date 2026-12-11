@@ -433,17 +433,14 @@ class _ConsoleMereState extends State<ConsoleMere> {
     try {
       final String code;
       String? cle;
-      int? validite;
       if (mobile) {
         final r = await widget.client.codeMobileEmis(etiquette,
             profil: profil, fonction: profil == 'soignant' ? fonction : (profil == mobProfilDirection ? fonctionDirection : null), service: profil == 'soignant' && service.isNotEmpty ? service : null);
         code = r.code;
         cle = r.cle;
-        validite = r.validiteSecondes;
       } else {
         final r = await widget.client.emettreCodeAppareil(etiquette);
         code = r.code;
-        validite = r.validiteSecondes;
       }
       if (!mounted) return;
       await afficherModale<void>(
@@ -453,7 +450,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           SelectableText(code,
               style: const TextStyle(color: JetonsShell.slate900, fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
-          Text(repPhraseValiditeCode(validite), style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
+          Text(repPhraseValiditeCode(), style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
           if (cle != null) ...[
             const SizedBox(height: 12),
             const Text('Clé de la clinique à saisir sur le téléphone (ne jamais l’envoyer par messagerie) :',

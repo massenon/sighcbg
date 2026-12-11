@@ -39,7 +39,7 @@
    "libelle": "Réinitialiser",
    "rect": [
     1105.0,
-    324.0,
+    340.0,
     134.3,
     38.0
    ]
@@ -47,8 +47,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    684.9,
-    538.0,
+    988.6,
+    578.0,
     102.3,
     30.0
    ]
@@ -56,8 +56,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    795.2,
-    538.0,
+    1098.9,
+    578.0,
     97.1,
     30.0
    ]
@@ -65,18 +65,48 @@
   {
    "libelle": "Éditer l’état des créances",
    "rect": [
-    900.3,
-    539.0,
+    1204.0,
+    579.0,
     195.0,
     28.0
    ]
   },
   {
+   "libelle": "Règlement global (virement réparti sur plusieurs relevés)",
+   "icone": true,
+   "rect": [
+    1367.0,
+    672.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Règlement global (virement réparti sur plusieurs relevés)",
+   "icone": true,
+   "rect": [
+    1367.0,
+    731.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Règlement global (virement réparti sur plusieurs relevés)",
+   "icone": true,
+   "rect": [
+    1367.0,
+    790.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
    "libelle": "Sélectionner la ligne",
    "case": true,
    "rect": [
     37.0,
-    634.0,
+    682.0,
     16.0,
     16.0
    ]
@@ -86,7 +116,7 @@
    "case": true,
    "rect": [
     37.0,
-    675.0,
+    741.0,
     16.0,
     16.0
    ]
@@ -96,7 +126,7 @@
    "case": true,
    "rect": [
     37.0,
-    716.0,
+    800.0,
     16.0,
     16.0
    ]
@@ -104,6 +134,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -124,7 +160,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -146,61 +182,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   939.5,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   979.5,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1023.5,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1128.9,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1153.9,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1168.9,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1188.9,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1214.9,
    0.0,
    213.1,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1260.9,
    14.5,
    145.1,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1260.9,
    28.5,
    124.6,
    13.0
@@ -214,55 +262,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   117.2,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   104.0,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   532.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   587.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.7,
+   714.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   906.0,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -302,7 +356,7 @@
    17.0
   ],
   "fil-lien:2": [
-   168.7,
+   178.1,
    116.0,
    140.5,
    17.0
@@ -317,137 +371,161 @@
    24.0,
    231.0,
    1392.0,
-   34.0
+   50.0
   ],
   "kit:carte-corps": [
    25.0,
-   282.0,
+   298.0,
    1390.0,
    100.0
   ],
   "kit:formulaire": [
    45.0,
-   302.0,
+   318.0,
    170.0,
    60.0
   ],
   "kit:champ:du": [
    45.0,
-   302.0,
+   318.0,
    170.0,
    60.0
   ],
   "kit:champ:au": [
    227.0,
-   302.0,
+   318.0,
    170.0,
    60.0
   ],
   "kit:champ:compagnie": [
    409.0,
-   302.0,
+   318.0,
    260.0,
    60.0
   ],
   "kit:champ:anciennete": [
    681.0,
-   302.0,
+   318.0,
    200.0,
    60.0
   ],
   "kit:champ:seuil": [
    893.0,
-   302.0,
+   318.0,
    200.0,
    60.0
   ],
   "kit:kpi": [
    24.0,
-   399.0,
+   415.0,
    339.0,
    106.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   416.0,
+   432.0,
    100.8,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   436.0,
+   452.0,
    175.9,
    32.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   416.0,
+   432.0,
    36.0,
    36.0
   ],
   "kit:kpi-indice": [
-   1094.0,
-   472.0,
-   112.4,
+   392.0,
+   488.0,
+   153.7,
    16.0
   ],
-  "kit:tableau": [
+  "kit:synthese": [
    24.0,
    521.0,
    1392.0,
-   266.0
+   24.0
+  ],
+  "kit:tableau": [
+   24.0,
+   561.0,
+   1392.0,
+   318.0
   ],
   "kit:tableau-barre": [
    25.0,
-   522.0,
+   562.0,
    1390.0,
    63.0
   ],
   "kit:tableau-recherche": [
    356.9,
-   534.0,
-   320.0,
+   574.0,
+   311.9,
    38.0
   ],
   "kit:tableau-table": [
    25.0,
-   585.0,
+   625.0,
    1390.0,
-   160.0
+   212.0
   ],
   "kit:tableau-entete": [
    65.0,
-   585.0,
-   192.9,
+   625.0,
+   154.8,
    37.0
   ],
   "kit:tableau-ligne": [
-   65.0,
-   624.0,
-   192.9,
-   37.0
+   1332.3,
+   662.0,
+   82.7,
+   57.0
+  ],
+  "creances:reglement-global:NSIA": [
+   1367.0,
+   672.0,
+   36.0,
+   36.0
+  ],
+  "creances:reglement-global:SANLAM": [
+   1367.0,
+   731.0,
+   36.0,
+   36.0
+  ],
+  "creances:reglement-global:SUNU": [
+   1367.0,
+   790.0,
+   36.0,
+   36.0
   ],
   "kit:tableau-pied": [
    25.0,
-   745.0,
+   837.0,
    1390.0,
    41.0
   ],
   "kit:carte-entete": [
    25.0,
-   804.0,
+   896.0,
    686.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   818.0,
+   910.0,
    646.0,
    20.0
   ],
   "graphique:anneau": [
    749.0,
-   873.0,
+   965.0,
    518.4,
    260.0
   ],
@@ -468,34 +546,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
+    939.5,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    928.2,
+    979.5,
     10.0,
     36.0,
     36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1023.5,
+    15.5,
+    97.4,
+    25.0
    ]
   },
   {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1128.9,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "2 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1168.9,
     10.0,
     36.0,
     36.0
@@ -504,7 +591,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1214.9,
     0.0,
     213.1,
     56.0
@@ -517,6 +604,33 @@
     56.0,
     40.0,
     40.0
+   ]
+  },
+  {
+   "message": "Règlement global (virement réparti sur plusieurs relevés)",
+   "rect": [
+    1367.0,
+    672.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Règlement global (virement réparti sur plusieurs relevés)",
+   "rect": [
+    1367.0,
+    731.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Règlement global (virement réparti sur plusieurs relevés)",
+   "rect": [
+    1367.0,
+    790.0,
+    36.0,
+    36.0
    ]
   }
  ],

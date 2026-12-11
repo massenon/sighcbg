@@ -15,6 +15,7 @@ import '../caisse/prise_en_charge.dart' show carteValide;
 import 'img_demandes_etats.dart';
 import 'img_demandes_poste.dart' show FicheImg;
 import '../numerotation/numerotation.dart';
+import '../notifications/notifications_sans_nom.dart' show notifCompte;
 
 
 /// Refus NOMMÉ : [message] s'affiche tel quel. En cas de refus de tarif, les demandes déjà créées sont rendues [archivees] : la maquette les
@@ -302,7 +303,8 @@ OuvertureImagerie ouvrirDemandeImagerie({
     'type': 'demande_imagerie',
     'poste': 'imagerie',
     'destinataire': null,
-    'libelle': 'Nouvelle demande d’imagerie — $nomComplet',
+    // J4 (Direction, 09/12/2026) : le NOMBRE seul, jamais le nom du patient (`notifications_sans_nom.dart`) ; « Voir » ouvre les demandes d'imagerie.
+    'libelle': notifCompte(1, 'nouvelle demande d’imagerie', 'nouvelles demandes d’imagerie'),
     'detail': '$liste — exécutable après passage en caisse',
     'priorite': urgent ? 'haute' : 'normale',
     'demandeId': null,
@@ -356,9 +358,9 @@ RenduImagerie rendreCompteRendu(FicheImg cr, {required String maintenant}) {
       'type': 'imagerie_rendue',
       'poste': 'consultation',
       'destinataire': null,
-      'libelle': 'Compte rendu d’imagerie rendu — ${cr['patient']}',
-      'detail':
-          '${cr['examen']} — ${cr['reference']} — prescripteur ${cr['prescripteur']}',
+      // J4 (Direction, 09/12/2026) : le NOMBRE seul, ni patient ni prescripteur (comme `notificationRenduCR`) ; « Voir » ouvre la liste.
+      'libelle': notifCompte(1, 'compte rendu d’imagerie rendu', 'comptes rendus d’imagerie rendus'),
+      'detail': '${cr['examen']} — ${cr['reference']}',
       'priorite': 'normale',
       'demandeId': null,
       'factureId': null,

@@ -36,7 +36,7 @@ const Map<String, String> libellesEtapesInstallation = {
 };
 
 class EtatInstallation {
-  const EtatInstallation({this.creeLe, this.creePar, this.etapes = const {}, this.clotureLe, this.cloturePar, this.lignesVerifiees = const {}});
+  const EtatInstallation({this.creeLe, this.creePar, this.etapes = const {}, this.clotureLe, this.cloturePar, this.lignesVerifiees = const {}, this.validationsDepliees});
 
   /// L'état d'un poste jamais installé.
   static const vide = EtatInstallation();
@@ -52,6 +52,10 @@ class EtatInstallation {
   /// Les écrans de configuration que l'administrateur a vérifiés SANS rien y changer (la détection ne voit que ce qui s'écrit).
   final Set<String> lignesVerifiees;
 
+  /// LE BLOC « VALIDATIONS » de l'étape 2, replié ou déplié (décision de l'utilisateur du 10/12/2026) : le dernier choix fait sur CE poste (préférence locale, jamais
+  /// synchronisée). `null` : aucun choix, le bloc est replié par défaut ; il ne s'ouvre plus de lui-même (décision du 11/12/2026), son titre dit ce qui reste à contresigner.
+  final bool? validationsDepliees;
+
   PhaseInstallation get phase =>
       clotureLe != null ? PhaseInstallation.cloturee : (creeLe != null ? PhaseInstallation.enCours : PhaseInstallation.nonInstalle);
 
@@ -65,11 +69,25 @@ class EtatInstallation {
   bool get mereReglee => etat('mere') != EtapeEtat.aFaire;
 
   /// Pourquoi l'étape est verrouillée (le motif affiché à côté de la ligne grisée), ou `null` si elle est ouverte. L'étape A n'est jamais verrouillée.
+  ///
+  /// L'étape 2 « Configurer la clinique » RESTE VERROUILLÉE tant que la mère n'est pas activée (comportement confirmé par l'utilisateur le 10/12/2026, garde
+  /// `installation_etat_test`) ; son motif dit où part la configuration une fois la mère activée et la configuration validée : au relais, pour la synchronisation.
   String? motifVerrou(String etape) {
     if (etape == 'mere') return null;
-    if (!mereReglee) return 'Activer d’abord la mère : une configuration saisie avant n’est diffusée à personne.';
+    if (!mereReglee) return etape == 'configurations' ? motifVerrouConfigurations : motifVerrouMere;
     return null;
   }
+
+  /// L'AVERTISSEMENT de l'étape 2 quand la mère est seulement REPORTÉE (décision de l'utilisateur du 10/12/2026) : l'étape reste ouverte (comportement gardé), mais ce qui s'y règle
+  /// n'est diffusé à personne avant l'activation. `null` : rien à avertir (mère activée, ou étape encore verrouillée, ou autre étape).
+  String? avertissement(String etape) => etape == 'configurations' && etat('mere') == EtapeEtat.reportee ? avertissementMereReportee : null;
+
+  static const String avertissementMereReportee =
+      'La mère n’est pas encore activée : ces réglages ne seront diffusés aux autres postes et au relais qu’à son activation.';
+
+  static const String motifVerrouMere = 'Activer d’abord la mère : une configuration saisie avant n’est diffusée à personne.';
+  static const String motifVerrouConfigurations =
+      '$motifVerrouMere Après l’activation de la mère et la validation, la configuration part au relais pour la synchronisation des autres postes et des mobiles.';
 
   /// Toutes les étapes sont-elles `faite` ? La clôture exige en plus deux administrateurs (contrôlé par l'appelant, qui connaît les comptes).
   bool get toutesFaites => etapesInstallation.every((e) => etat(e) == EtapeEtat.faite);
@@ -79,7 +97,7 @@ class EtatInstallation {
 
   /// Le premier compte vient d'être créé.
   EtatInstallation creer({required DateTime maintenant, required String par}) =>
-      EtatInstallation(creeLe: maintenant, creePar: par, etapes: etapes, clotureLe: clotureLe, cloturePar: cloturePar, lignesVerifiees: lignesVerifiees);
+      EtatInstallation(creeLe: maintenant, creePar: par, etapes: etapes, clotureLe: clotureLe, cloturePar: cloturePar, lignesVerifiees: lignesVerifiees, validationsDepliees: validationsDepliees);
 
   /// Marque une étape. Une étape inconnue est refusée (une faute de frappe ne doit pas passer pour une étape faite).
   EtatInstallation marquer(String etape, EtapeEtat valeur) {
@@ -93,14 +111,18 @@ class EtatInstallation {
       case EtapeEtat.faite:
         suite[etape] = 'faite';
     }
-    return EtatInstallation(creeLe: creeLe, creePar: creePar, etapes: suite, clotureLe: clotureLe, cloturePar: cloturePar, lignesVerifiees: lignesVerifiees);
+    return EtatInstallation(creeLe: creeLe, creePar: creePar, etapes: suite, clotureLe: clotureLe, cloturePar: cloturePar, lignesVerifiees: lignesVerifiees, validationsDepliees: validationsDepliees);
   }
 
   EtatInstallation cloturer({required DateTime maintenant, required String par}) =>
-      EtatInstallation(creeLe: creeLe, creePar: creePar, etapes: etapes, clotureLe: maintenant, cloturePar: par, lignesVerifiees: lignesVerifiees);
+      EtatInstallation(creeLe: creeLe, creePar: creePar, etapes: etapes, clotureLe: maintenant, cloturePar: par, lignesVerifiees: lignesVerifiees, validationsDepliees: validationsDepliees);
 
   EtatInstallation verifierLigne(String ecran) =>
-      EtatInstallation(creeLe: creeLe, creePar: creePar, etapes: etapes, clotureLe: clotureLe, cloturePar: cloturePar, lignesVerifiees: {...lignesVerifiees, ecran});
+      EtatInstallation(creeLe: creeLe, creePar: creePar, etapes: etapes, clotureLe: clotureLe, cloturePar: cloturePar, lignesVerifiees: {...lignesVerifiees, ecran}, validationsDepliees: validationsDepliees);
+
+  /// Mémorise le choix replié / déplié du bloc « Validations ».
+  EtatInstallation avecValidationsDepliees(bool depliees) =>
+      EtatInstallation(creeLe: creeLe, creePar: creePar, etapes: etapes, clotureLe: clotureLe, cloturePar: cloturePar, lignesVerifiees: lignesVerifiees, validationsDepliees: depliees);
 
   Map<String, Object?> toJson() => {
         'lignes_verifiees': lignesVerifiees.toList(),
@@ -109,6 +131,7 @@ class EtatInstallation {
         'etapes': etapes,
         'cloture_le': clotureLe?.toIso8601String(),
         'cloture_par': cloturePar,
+        if (validationsDepliees != null) 'validations_depliees': validationsDepliees,
       };
 
   /// Relit l'état ; une clé absente (poste d'avant l'assistant) donne l'état VIDE, jamais une erreur.
@@ -122,6 +145,7 @@ class EtatInstallation {
       clotureLe: DateTime.tryParse('${j['cloture_le'] ?? ''}'),
       cloturePar: j['cloture_par'] as String?,
       lignesVerifiees: j['lignes_verifiees'] is List ? {for (final x in j['lignes_verifiees'] as List) '$x'} : const {},
+      validationsDepliees: j['validations_depliees'] is bool ? j['validations_depliees'] as bool : null,
     );
   }
 }

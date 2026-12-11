@@ -217,9 +217,9 @@ void main() {
     await ouvrirM14(t, m, 'm13-plan-annuel', role: 'da');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Imprimer le plan'));
     // Décision AY (23/11/2026) : sans réglage, la DAF et le Directeur Médical signent ; l'intitulé est celui du poste de l'organigramme (le libellé écrit n'est que le repli).
-    expect(find.text(intituleSigne(m, PaiQualite.daf, 'La Directrice Administrative')), findsWidgets, reason: 'la DAF signe par défaut');
+    expect(find.text('La Direction'), findsWidgets, reason: 'la DAF signe par défaut');
     expect(find.text(intituleSigne(m, PaiQualite.directeurMedical, 'Le Directeur Médical')), findsWidgets, reason: 'le Directeur Médical signe par défaut');
-    expect(find.text('La Direction'), findsNothing);
+    expect(find.text('La Directrice Administrative'), findsNothing);
     expect(racine['poste'], isNotNull);
     await t.pump(const Duration(seconds: 10));
   });

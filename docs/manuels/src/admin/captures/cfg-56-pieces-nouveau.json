@@ -14,8 +14,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    369.0,
-    119.0,
+    750.0,
+    115.0,
     102.3,
     30.0
    ]
@@ -23,8 +23,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    479.3,
-    119.0,
+    860.2,
+    115.0,
     97.1,
     30.0
    ]
@@ -32,8 +32,8 @@
   {
    "libelle": "Nouveau type de pièce",
    "rect": [
-    584.4,
-    120.0,
+    965.3,
+    116.0,
     181.9,
     28.0
    ]
@@ -41,8 +41,8 @@
   {
    "libelle": "Résoudre les collisions",
    "rect": [
-    774.2,
-    119.0,
+    1155.2,
+    115.0,
     182.8,
     30.0
    ]
@@ -51,7 +51,7 @@
    "libelle": "Page précédente",
    "rect": [
     1256.1,
-    904.0,
+    932.0,
     38.0,
     30.0
    ]
@@ -60,7 +60,7 @@
    "libelle": "1",
    "rect": [
     1298.1,
-    905.0,
+    933.0,
     25.2,
     28.0
    ]
@@ -69,7 +69,7 @@
    "libelle": "2",
    "rect": [
     1327.4,
-    904.0,
+    932.0,
     29.6,
     30.0
    ]
@@ -78,7 +78,7 @@
    "libelle": "Page suivante",
    "rect": [
     1361.0,
-    904.0,
+    932.0,
     38.0,
     30.0
    ]
@@ -87,7 +87,7 @@
    "libelle": "Annuler",
    "rect": [
     965.4,
-    797.0,
+    934.0,
     84.1,
     38.0
    ]
@@ -96,7 +96,7 @@
    "libelle": "Créer",
    "rect": [
     1057.5,
-    797.0,
+    934.0,
     90.5,
     36.0
    ]
@@ -105,8 +105,98 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1127.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
+    1167.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1207.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier le prix",
+   "icone": true,
+   "rect": [
     1247.0,
-    213.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    286.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
+    1207.0,
+    286.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -116,7 +206,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    213.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -126,7 +216,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    213.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -136,7 +226,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    213.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -145,48 +235,28 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
-    1247.0,
-    270.0,
+    1167.0,
+    343.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Tarifer",
+   "libelle": "Texte en vigueur",
    "icone": true,
    "rect": [
-    1287.0,
-    270.0,
+    1207.0,
+    343.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Modifier",
-   "icone": true,
-   "rect": [
-    1327.0,
-    270.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    270.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
+   "libelle": "Historique des prix",
    "icone": true,
    "rect": [
     1247.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -196,7 +266,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -206,7 +276,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -216,7 +286,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -225,88 +295,28 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
-    1247.0,
-    384.0,
+    1167.0,
+    400.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Tarifer",
+   "libelle": "Texte en vigueur",
    "icone": true,
    "rect": [
-    1287.0,
-    384.0,
+    1207.0,
+    400.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Modifier",
-   "icone": true,
-   "rect": [
-    1327.0,
-    384.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    384.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
+   "libelle": "Historique des prix",
    "icone": true,
    "rect": [
     1247.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Tarifer",
-   "icone": true,
-   "rect": [
-    1287.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Modifier",
-   "icone": true,
-   "rect": [
-    1327.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1247.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -316,7 +326,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -326,7 +336,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -336,7 +346,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -345,8 +355,28 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1167.0,
+    457.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
+    1207.0,
+    457.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
     1247.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -356,7 +386,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -366,7 +396,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -376,7 +406,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -385,8 +415,78 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1207.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
     1247.0,
-    612.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1127.0,
+    573.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
+    1167.0,
+    573.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1207.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -395,8 +495,18 @@
    "libelle": "Modifier le prix",
    "icone": true,
    "rect": [
+    1247.0,
+    573.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
     1287.0,
-    612.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -406,7 +516,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    612.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -416,7 +526,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    612.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -425,8 +535,18 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1207.0,
+    632.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
     1247.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -436,7 +556,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -446,7 +566,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -456,7 +576,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -465,8 +585,18 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1207.0,
+    689.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
     1247.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -476,7 +606,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -486,7 +616,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -496,7 +626,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -505,48 +635,28 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
-    1247.0,
-    787.0,
+    1127.0,
+    748.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Tarifer",
+   "libelle": "Texte en vigueur",
    "icone": true,
    "rect": [
-    1287.0,
-    787.0,
+    1167.0,
+    748.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Modifier",
+   "libelle": "Historique des prix",
    "icone": true,
    "rect": [
-    1327.0,
-    787.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    787.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1247.0,
-    844.0,
+    1207.0,
+    748.0,
     36.0,
     36.0
    ]
@@ -555,8 +665,18 @@
    "libelle": "Modifier le prix",
    "icone": true,
    "rect": [
+    1247.0,
+    748.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
     1287.0,
-    844.0,
+    748.0,
     36.0,
     36.0
    ]
@@ -566,7 +686,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    844.0,
+    748.0,
     36.0,
     36.0
    ]
@@ -576,7 +696,147 @@
    "icone": true,
    "rect": [
     1367.0,
-    844.0,
+    748.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1127.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
+    1167.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1207.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier le prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1127.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "icone": true,
+   "rect": [
+    1167.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1207.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier le prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    870.0,
     36.0,
     36.0
    ]
@@ -596,7 +856,7 @@
    "case": true,
    "rect": [
     37.0,
-    223.0,
+    237.0,
     16.0,
     16.0
    ]
@@ -606,7 +866,7 @@
    "case": true,
    "rect": [
     37.0,
-    280.0,
+    296.0,
     16.0,
     16.0
    ]
@@ -616,7 +876,7 @@
    "case": true,
    "rect": [
     37.0,
-    337.0,
+    353.0,
     16.0,
     16.0
    ]
@@ -626,7 +886,7 @@
    "case": true,
    "rect": [
     37.0,
-    394.0,
+    410.0,
     16.0,
     16.0
    ]
@@ -636,7 +896,7 @@
    "case": true,
    "rect": [
     37.0,
-    451.0,
+    467.0,
     16.0,
     16.0
    ]
@@ -646,7 +906,7 @@
    "case": true,
    "rect": [
     37.0,
-    508.0,
+    524.0,
     16.0,
     16.0
    ]
@@ -656,7 +916,7 @@
    "case": true,
    "rect": [
     37.0,
-    565.0,
+    583.0,
     16.0,
     16.0
    ]
@@ -666,7 +926,7 @@
    "case": true,
    "rect": [
     37.0,
-    622.0,
+    642.0,
     16.0,
     16.0
    ]
@@ -676,7 +936,7 @@
    "case": true,
    "rect": [
     37.0,
-    679.0,
+    699.0,
     16.0,
     16.0
    ]
@@ -686,7 +946,7 @@
    "case": true,
    "rect": [
     37.0,
-    738.0,
+    758.0,
     16.0,
     16.0
    ]
@@ -696,7 +956,7 @@
    "case": true,
    "rect": [
     37.0,
-    797.0,
+    819.0,
     16.0,
     16.0
    ]
@@ -706,7 +966,7 @@
    "case": true,
    "rect": [
     37.0,
-    854.0,
+    880.0,
     16.0,
     16.0
    ]
@@ -714,6 +974,12 @@
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -734,7 +1000,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -756,61 +1022,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -824,73 +1108,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.8,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.8,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   256.1,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.7,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   583.5,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.1,
+   850.6,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.1,
+   905.6,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   833.8,
+   1032.8,
    60.0,
-   114.8,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.7,
+  "raccourci-Assistant": [
+   1361.0,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.8,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.1,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -919,217 +1221,373 @@
   ],
   "kit:kpi": [
    24.0,
-   0.0,
+   -4.0,
    339.0,
    86.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   17.0,
+   13.0,
    97.5,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   37.0,
+   33.0,
    29.9,
    32.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   17.0,
+   13.0,
    36.0,
    36.0
   ],
   "kit:tableau": [
    24.0,
-   102.0,
+   98.0,
    1392.0,
-   845.0
+   877.0
   ],
   "kit:tableau-barre": [
    25.0,
-   103.0,
+   99.0,
    1390.0,
    63.0
   ],
   "kit:tableau-recherche": [
    41.0,
-   115.0,
+   111.0,
    320.0,
    38.0
   ],
   "cfa:resoudre-collisions": [
-   774.2,
-   119.0,
+   1155.2,
+   115.0,
    182.8,
    30.0
   ],
   "kit:tableau-table": [
    25.0,
-   166.0,
+   162.0,
    1390.0,
-   725.0
+   757.0
   ],
   "kit:tableau-entete": [
    65.0,
-   166.0,
-   190.6,
+   170.0,
+   119.8,
    37.0
   ],
   "kit:tableau-ligne": [
-   1231.0,
-   203.0,
-   184.0,
+   1111.0,
+   217.0,
+   304.0,
    57.0
   ],
+  "cfa:modele:TPC01": [
+   1167.0,
+   227.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC01": [
+   1207.0,
+   227.0,
+   36.0,
+   36.0
+  ],
   "cfa:prix-type:TPC01": [
+   1247.0,
+   227.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-ATG": [
    1287.0,
-   213.0,
+   227.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC01": [
    1327.0,
-   213.0,
+   227.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC16": [
+   1207.0,
+   286.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC16": [
+   1247.0,
+   286.0,
+   36.0,
+   36.0
+  ],
+  "cfa:prix-type:TPC16": [
+   1287.0,
+   286.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:TPC16": [
+   1327.0,
+   286.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC19": [
+   1207.0,
+   343.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC19": [
+   1247.0,
+   343.0,
+   36.0,
+   36.0
+  ],
+  "cfa:prix-type:TPC19": [
+   1287.0,
+   343.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:TPC19": [
+   1327.0,
+   343.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC17": [
+   1207.0,
+   400.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC17": [
+   1247.0,
+   400.0,
+   36.0,
+   36.0
+  ],
+  "cfa:prix-type:TPC17": [
+   1287.0,
+   400.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:TPC17": [
+   1327.0,
+   400.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC18": [
+   1207.0,
+   457.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC18": [
+   1247.0,
+   457.0,
+   36.0,
+   36.0
+  ],
+  "cfa:prix-type:TPC18": [
+   1287.0,
+   457.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:TPC18": [
+   1327.0,
+   457.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC03": [
+   1247.0,
+   514.0,
    36.0,
    36.0
   ],
   "cfa:prix-type:TPC03": [
    1287.0,
-   270.0,
+   514.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC03": [
    1327.0,
-   270.0,
+   514.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC04": [
+   1167.0,
+   573.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC04": [
+   1207.0,
+   573.0,
    36.0,
    36.0
   ],
   "cfa:prix-type:TPC04": [
+   1247.0,
+   573.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-APT": [
    1287.0,
-   327.0,
+   573.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC04": [
    1327.0,
-   327.0,
+   573.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC13": [
+   1247.0,
+   632.0,
    36.0,
    36.0
   ],
   "cfa:prix-type:TPC13": [
    1287.0,
-   384.0,
+   632.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC13": [
    1327.0,
-   384.0,
+   632.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC05": [
+   1247.0,
+   689.0,
    36.0,
    36.0
   ],
   "cfa:prix-type:TPC05": [
    1287.0,
-   441.0,
+   689.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC05": [
    1327.0,
-   441.0,
+   689.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC09": [
+   1167.0,
+   748.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC09": [
+   1207.0,
+   748.0,
    36.0,
    36.0
   ],
   "cfa:prix-type:TPC09": [
+   1247.0,
+   748.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-CBV": [
    1287.0,
-   498.0,
+   748.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC09": [
    1327.0,
-   498.0,
+   748.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC06": [
+   1167.0,
+   809.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC06": [
+   1207.0,
+   809.0,
    36.0,
    36.0
   ],
   "cfa:prix-type:TPC06": [
+   1247.0,
+   809.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-DEC": [
    1287.0,
-   555.0,
+   809.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC06": [
    1327.0,
-   555.0,
+   809.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modele:TPC10": [
+   1167.0,
+   870.0,
+   36.0,
+   36.0
+  ],
+  "cfa:historique-prix-type:TPC10": [
+   1207.0,
+   870.0,
    36.0,
    36.0
   ],
   "cfa:prix-type:TPC10": [
+   1247.0,
+   870.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-DPS": [
    1287.0,
-   612.0,
+   870.0,
    36.0,
    36.0
   ],
   "cfa:modifier:TPC10": [
    1327.0,
-   612.0,
-   36.0,
-   36.0
-  ],
-  "cfa:prix-type:TPC07": [
-   1287.0,
-   669.0,
-   36.0,
-   36.0
-  ],
-  "cfa:modifier:TPC07": [
-   1327.0,
-   669.0,
-   36.0,
-   36.0
-  ],
-  "cfa:prix-type:TPC11": [
-   1287.0,
-   728.0,
-   36.0,
-   36.0
-  ],
-  "cfa:modifier:TPC11": [
-   1327.0,
-   728.0,
-   36.0,
-   36.0
-  ],
-  "cfa:prix-type:TPC02": [
-   1287.0,
-   787.0,
-   36.0,
-   36.0
-  ],
-  "cfa:modifier:TPC02": [
-   1327.0,
-   787.0,
-   36.0,
-   36.0
-  ],
-  "cfa:prix-type:TPC12": [
-   1287.0,
-   844.0,
-   36.0,
-   36.0
-  ],
-  "cfa:modifier:TPC12": [
-   1327.0,
-   844.0,
+   870.0,
    36.0,
    36.0
   ],
   "kit:tableau-pied": [
    25.0,
-   891.0,
+   919.0,
    1390.0,
    55.0
   ],
@@ -1149,7 +1607,7 @@
    272.0,
    48.0,
    896.0,
-   799.0
+   936.0
   ],
   "kit:modale-entete": [
    272.0,
@@ -1167,13 +1625,13 @@
    272.0,
    123.0,
    896.0,
-   661.0
+   798.0
   ],
   "kit:formulaire": [
    292.0,
    139.0,
    856.0,
-   629.0
+   776.0
   ],
   "kit:champ:sigle": [
    292.0,
@@ -1191,131 +1649,161 @@
    292.0,
    235.0,
    420.0,
-   80.0
+   96.0
+  ],
+  "kit:champ:moduleCible": [
+   728.0,
+   235.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:obligatoire": [
+   292.0,
+   347.0,
+   420.0,
+   40.0
   ],
   "kit:champ:exigeSignataire": [
    728.0,
-   235.0,
+   347.0,
    420.0,
    76.0
   ],
   "kit:champ:delaiValiditeJours": [
    292.0,
-   331.0,
+   439.0,
+   420.0,
+   96.0
+  ],
+  "kit:champ:trame": [
+   728.0,
+   439.0,
    420.0,
    96.0
   ],
   "kit:champ:texteVigueur": [
    292.0,
-   443.0,
+   551.0,
    856.0,
-   325.0
+   364.0
   ],
   "kit:champ:texteVigueur:riche": [
    292.0,
-   465.0,
+   573.0,
    856.0,
-   283.0
+   322.0
   ],
   "kit:texte-riche": [
    292.0,
-   465.0,
+   573.0,
    856.0,
-   283.0
+   322.0
   ],
   "kit:texte-riche:outil:gras": [
    299.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:italique": [
    337.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:souligne": [
    375.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:titre1": [
    424.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:titre2": [
    462.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:titre3": [
    500.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:puces": [
    549.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:numeros": [
    587.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:gauche": [
    636.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:centre": [
    674.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:droite": [
    712.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:justifie": [
    750.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:variable": [
    799.0,
-   470.0,
+   578.0,
    162.0,
    36.0
   ],
   "kit:texte-riche:outil:annuler": [
    974.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
   "kit:texte-riche:outil:retablir": [
    1012.0,
-   470.0,
+   578.0,
    36.0,
    36.0
   ],
+  "kit:texte-riche:variables": [
+   293.0,
+   855.0,
+   854.0,
+   39.0
+  ],
+  "kit:texte-riche:variables:basculer": [
+   293.0,
+   856.0,
+   854.0,
+   38.0
+  ],
   "kit:modale-pied": [
    272.0,
-   784.0,
+   921.0,
    896.0,
    63.0
   ]
@@ -1324,25 +1812,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -1351,7 +1857,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -1360,7 +1866,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -1378,8 +1884,89 @@
   {
    "message": "Consulter",
    "rect": [
+    1127.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
+    1167.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1207.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier le prix",
+   "rect": [
     1247.0,
-    213.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    286.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
+    1207.0,
+    286.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -1388,7 +1975,7 @@
    "message": "Modifier le prix",
    "rect": [
     1287.0,
-    213.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -1397,7 +1984,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    213.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -1406,7 +1993,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    213.0,
+    286.0,
     36.0,
     36.0
    ]
@@ -1414,44 +2001,26 @@
   {
    "message": "Consulter",
    "rect": [
-    1247.0,
-    270.0,
+    1167.0,
+    343.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Tarifer",
+   "message": "Texte en vigueur",
    "rect": [
-    1287.0,
-    270.0,
+    1207.0,
+    343.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Modifier",
-   "rect": [
-    1327.0,
-    270.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Archiver",
-   "rect": [
-    1367.0,
-    270.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
+   "message": "Historique des prix",
    "rect": [
     1247.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -1460,7 +2029,7 @@
    "message": "Modifier le prix",
    "rect": [
     1287.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -1469,7 +2038,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -1478,7 +2047,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    327.0,
+    343.0,
     36.0,
     36.0
    ]
@@ -1486,80 +2055,26 @@
   {
    "message": "Consulter",
    "rect": [
-    1247.0,
-    384.0,
+    1167.0,
+    400.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Tarifer",
+   "message": "Texte en vigueur",
    "rect": [
-    1287.0,
-    384.0,
+    1207.0,
+    400.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Modifier",
-   "rect": [
-    1327.0,
-    384.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Archiver",
-   "rect": [
-    1367.0,
-    384.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
+   "message": "Historique des prix",
    "rect": [
     1247.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Tarifer",
-   "rect": [
-    1287.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Modifier",
-   "rect": [
-    1327.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Archiver",
-   "rect": [
-    1367.0,
-    441.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1247.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -1568,7 +2083,7 @@
    "message": "Modifier le prix",
    "rect": [
     1287.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -1577,7 +2092,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -1586,7 +2101,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    498.0,
+    400.0,
     36.0,
     36.0
    ]
@@ -1594,8 +2109,26 @@
   {
    "message": "Consulter",
    "rect": [
+    1167.0,
+    457.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
+    1207.0,
+    457.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
     1247.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -1604,7 +2137,7 @@
    "message": "Modifier le prix",
    "rect": [
     1287.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -1613,7 +2146,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -1622,7 +2155,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    555.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -1630,8 +2163,71 @@
   {
    "message": "Consulter",
    "rect": [
+    1207.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
     1247.0,
-    612.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    514.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1127.0,
+    573.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
+    1167.0,
+    573.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1207.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -1639,8 +2235,17 @@
   {
    "message": "Modifier le prix",
    "rect": [
+    1247.0,
+    573.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
     1287.0,
-    612.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -1649,7 +2254,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    612.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -1658,7 +2263,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    612.0,
+    573.0,
     36.0,
     36.0
    ]
@@ -1666,8 +2271,17 @@
   {
    "message": "Consulter",
    "rect": [
+    1207.0,
+    632.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
     1247.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -1676,7 +2290,7 @@
    "message": "Tarifer",
    "rect": [
     1287.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -1685,7 +2299,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -1694,7 +2308,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    669.0,
+    632.0,
     36.0,
     36.0
    ]
@@ -1702,8 +2316,17 @@
   {
    "message": "Consulter",
    "rect": [
+    1207.0,
+    689.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
     1247.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -1712,7 +2335,7 @@
    "message": "Tarifer",
    "rect": [
     1287.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -1721,7 +2344,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -1730,7 +2353,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    728.0,
+    689.0,
     36.0,
     36.0
    ]
@@ -1738,44 +2361,26 @@
   {
    "message": "Consulter",
    "rect": [
-    1247.0,
-    787.0,
+    1127.0,
+    748.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Tarifer",
+   "message": "Texte en vigueur",
    "rect": [
-    1287.0,
-    787.0,
+    1167.0,
+    748.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Modifier",
+   "message": "Historique des prix",
    "rect": [
-    1327.0,
-    787.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Archiver",
-   "rect": [
-    1367.0,
-    787.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1247.0,
-    844.0,
+    1207.0,
+    748.0,
     36.0,
     36.0
    ]
@@ -1783,8 +2388,17 @@
   {
    "message": "Modifier le prix",
    "rect": [
+    1247.0,
+    748.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
     1287.0,
-    844.0,
+    748.0,
     36.0,
     36.0
    ]
@@ -1793,7 +2407,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    844.0,
+    748.0,
     36.0,
     36.0
    ]
@@ -1802,7 +2416,133 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    844.0,
+    748.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1127.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
+    1167.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1207.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier le prix",
+   "rect": [
+    1247.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    809.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1127.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Texte en vigueur",
+   "rect": [
+    1167.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1207.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier le prix",
+   "rect": [
+    1247.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    870.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    870.0,
     36.0,
     36.0
    ]
@@ -1820,7 +2560,7 @@
    "message": "Gras (Ctrl+B)",
    "rect": [
     299.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1829,7 +2569,7 @@
    "message": "Italique (Ctrl+I)",
    "rect": [
     337.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1838,7 +2578,7 @@
    "message": "Souligné (Ctrl+U)",
    "rect": [
     375.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1847,7 +2587,7 @@
    "message": "Titre 1",
    "rect": [
     424.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1856,7 +2596,7 @@
    "message": "Titre 2",
    "rect": [
     462.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1865,7 +2605,7 @@
    "message": "Titre 3",
    "rect": [
     500.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1874,7 +2614,7 @@
    "message": "Liste à puces",
    "rect": [
     549.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1883,7 +2623,7 @@
    "message": "Liste numérotée",
    "rect": [
     587.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1892,7 +2632,7 @@
    "message": "Aligner à gauche",
    "rect": [
     636.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1901,7 +2641,7 @@
    "message": "Centrer",
    "rect": [
     674.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1910,7 +2650,7 @@
    "message": "Aligner à droite",
    "rect": [
     712.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1919,7 +2659,7 @@
    "message": "Justifier",
    "rect": [
     750.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1928,7 +2668,7 @@
    "message": "Annuler (Ctrl+Z)",
    "rect": [
     974.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -1937,7 +2677,7 @@
    "message": "Rétablir (Ctrl+Y)",
    "rect": [
     1012.0,
-    470.0,
+    578.0,
     36.0,
     36.0
    ]

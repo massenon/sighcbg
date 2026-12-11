@@ -23,14 +23,43 @@ class EcranDashReception extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: tbaEcoute(c, ['fileAttente', 'patients', 'consultations']),
+      listenable: tbaEcoute(c, ['fileAttente', 'patients', 'consultations', 'factures']),
       builder: (context, _) {
         final d = tbaReception(
             fileAttente: tbaActives(c, 'fileAttente'),
             patients: tbaActives(c, 'patients'),
             consultations: tbaActives(c, 'consultations'),
             auj: c.aujourdhui);
+        // Relevé du 07/12/2026 : l'alerte « Débiteur » de l'accueil — les patients attendus ou reçus aujourd'hui qui portent une facture de régularisation non
+        // soldée (rejet de leur compagnie reporté sur eux, `assAlerteDebiteur`). Seulement pour qui voit la couverture et les finances du patient.
+        final factures = tbaActives(c, 'factures');
+        final debiteurs = AccesSensible.de(c).peut('couverture_assurance')
+            ? [
+                for (final id in {for (final x in [...d.rendezVousDuJour, ...tbaActives(c, 'fileAttente')]) if (x['patientId'] != null) x['patientId']})
+                  if (assAlerteDebiteur(id, factures) case final texte?) (id, texte)
+              ]
+            : const <(Object?, String)>[];
+        String nom(Object? id) {
+          final p = c.magasin.collection('patients').parId(id);
+          return p == null ? '$id' : '${p['nom'] ?? ''} ${p['prenom'] ?? ''}'.trim();
+        }
+
         return TbaDash(
+          alerte: debiteurs.isEmpty
+              ? null
+              : tbaCarte(
+                  'Patients débiteurs attendus aujourd’hui',
+                  Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final x in debiteurs)
+                      Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            BadgeSigh('Débiteur', key: Key('dash-reception:debiteur:${x.$1}'), ton: TonSigh.danger),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text('${nom(x.$1)} — ${x.$2}', style: const TextStyle(fontSize: 12, height: 16 / 12))),
+                          ])),
+                  ]),
+                  actions: [tbaLien(c, 'm8-reliquats', 'Reliquats', 'arrow-right')]),
           premier: d.premier,
           rapides: [
             // Les six boutons du Bug 2 des Instructions, posés AVANT les parcours : l'ordre demandé est structurel.

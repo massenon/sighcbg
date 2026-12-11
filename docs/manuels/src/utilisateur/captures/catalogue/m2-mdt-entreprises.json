@@ -2,7 +2,7 @@
  "id": "m2-mdt-entreprises",
  "titre": "Entreprises clientes et salariés",
  "libelle": "Entreprises clientes et salariés",
- "domaine": "Hospitalisation",
+ "domaine": "Soins",
  "module": "M2",
  "moduleLibelle": "Médecine du travail",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 853
+ "dureeMs": 885
 }

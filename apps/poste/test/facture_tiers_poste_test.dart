@@ -72,18 +72,19 @@ void main() {
     expect(find.byKey(const Key('tiers:emettre')), findsOneWidget);
     await saisir(t, 'ifu', ifu);
     await saisir(t, 'nom', 'Université de Parakou');
-    // La situation n'est JAMAIS présumée : sans choix, refus nommé et rien n'est écrit.
+    // LE TAUX SE SAISIT (01/12/2026) : un taux sans « qui la porte » est refusé en le nommant, rien n'est écrit.
+    await saisir(t, 'aibTaux', '5');
     await toucher(t, find.byKey(const Key('tiers:emettre')));
     await t.pump(const Duration(milliseconds: 600));
-    expect(find.textContaining('AIB_SITUATION_A_CHOISIR'), findsOneWidget);
+    expect(find.textContaining('AIB_MODE_ABSENT'), findsOneWidget);
     expect(m.collection(colFacturesTiers).toutes, isEmpty);
     ToastsSigh.viderPourTests();
-    await choisir(t, 'situation', 'Prestation de service retenue par le payeur');
+    await choisir(t, 'aibMode', 'La clinique l’ajoute à sa facture');
     await toucher(t, find.byKey(const Key('tiers:emettre')));
     await t.pump(const Duration(milliseconds: 500));
     final f = m.collection(colFacturesTiers).toutes.single;
     expect(f['numero'], 'FT-2026-0001');
-    expect([f['acheteurIfu'], f['acheteurNom'], f['aibSituation'], f['aibTaux']], [ifu, 'Université de Parakou', 'prestation_service', 5]);
+    expect([f['acheteurIfu'], f['acheteurNom'], f['aibTaux'], f['aibMode']], [ifu, 'Université de Parakou', 5, 'base_plus_aib']);
     expect(f['statutMecef'], 'en_attente', reason: 'aucun appareil : le poste ne fabrique aucun numéro');
     expect(f['codeRetour'], isNotNull, reason: 'le refus nommé de l\'adaptateur est porté');
     expect(f['numeroMecef'], isNull);
@@ -98,7 +99,7 @@ void main() {
     await toucher(t, find.text('Factures à une entreprise').first);
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('FT-2026-0001'), findsWidgets);
-    expect(find.text('En attente de certification'), findsWidgets);
+    expect(find.text('Pro-forma'), findsWidgets);
   });
 
   test('l\'engine : refus nommés sans écriture, numéro suivant le plus grand rang, une facture patient ne se réclame qu\'une fois', () {
@@ -118,7 +119,7 @@ void main() {
         maintenant: DateTime(2026, 8, 16, 12),
         acheteurIfu: ifu,
         acheteurNom: 'Entreprise',
-        situationChoisie: situation,
+        aibTaux: situation == null || '$situation'.isEmpty ? '' : '5', aibMode: 'base_plus_aib',
         compagnieCode: 'AFR',
         compagnieNom: 'AFRICAINE DES ASSURANCES',
         periode: 'mois',

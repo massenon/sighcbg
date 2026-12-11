@@ -36,91 +36,100 @@
    ]
   },
   {
-   "libelle": "Papier à en-tête officiel",
+   "libelle": "PV de réception — réactifs",
    "rect": [
-    309.0,
-    383.0,
-    216.4,
-    38.0
+    322.0,
+    -3.0,
+    205.6,
+    30.0
    ]
   },
   {
-   "libelle": "Paramètres fiscaux (IFU / RCCM)",
+   "libelle": "Bons d’expression de besoins",
    "rect": [
-    601.8,
-    383.0,
-    282.3,
-    38.0
+    322.0,
+    55.0,
+    223.5,
+    30.0
    ]
   },
   {
-   "libelle": "Activité des modules",
+   "libelle": "Bons de commande",
    "rect": [
-    309.0,
-    429.0,
-    198.8,
-    38.0
+    322.0,
+    113.0,
+    163.7,
+    30.0
    ]
   },
   {
-   "libelle": "Tarifs et prix",
+   "libelle": "Factures fournisseurs",
    "rect": [
-    584.2,
-    429.0,
-    141.3,
-    38.0
+    322.0,
+    171.0,
+    176.3,
+    30.0
    ]
   },
   {
-   "libelle": "Natures de facture",
+   "libelle": "Remises au-delà du plafond",
    "rect": [
-    801.9,
-    429.0,
-    183.1,
-    38.0
+    322.0,
+    229.0,
+    211.8,
+    30.0
    ]
   },
   {
-   "libelle": "Paramètres comptables & obligations",
+   "libelle": "Écritures comptables",
    "rect": [
-    309.0,
-    475.0,
-    311.5,
-    38.0
+    322.0,
+    287.0,
+    172.6,
+    30.0
    ]
   },
   {
-   "libelle": "Configuration fiscale (MECeF)",
+   "libelle": "Résultats du laboratoire",
    "rect": [
-    694.4,
-    475.0,
-    262.9,
-    38.0
+    322.0,
+    345.0,
+    187.6,
+    30.0
    ]
   },
   {
-   "libelle": "Rôles & permissions",
+   "libelle": "Validation de la paie",
    "rect": [
-    309.0,
-    521.0,
-    193.4,
-    38.0
+    322.0,
+    403.0,
+    166.1,
+    30.0
    ]
   },
   {
-   "libelle": "Coordonnées de l’éditeur du logiciel",
+   "libelle": "Workflow de validation des documents",
    "rect": [
-    578.9,
-    521.0,
-    303.3,
-    38.0
+    322.0,
+    461.0,
+    277.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Validations en attente",
+   "rect": [
+    322.0,
+    519.0,
+    175.0,
+    30.0
    ]
   },
   {
    "libelle": "Comptes utilisateurs",
    "rect": [
     309.0,
-    673.0,
+    704.0,
     196.4,
     38.0
    ]
@@ -129,7 +138,7 @@
    "libelle": "Appareils et appairage",
    "rect": [
     309.0,
-    825.0,
+    856.0,
     210.3,
     38.0
    ]
@@ -138,7 +147,7 @@
    "libelle": "Clore l’assistant",
    "rect": [
     292.0,
-    938.0,
+    969.0,
     856.0,
     36.0
    ]
@@ -147,7 +156,7 @@
    "libelle": "Fermer",
    "rect": [
     1068.9,
-    1003.0,
+    1034.0,
     79.1,
     38.0
    ]
@@ -170,6 +179,12 @@
    1440.0,
    1100.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -185,7 +200,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -207,67 +222,85 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   249.1,
+   448.0,
    36.0
   ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
   "barre-actions": [
-   794.1,
+   735.2,
    10.0,
-   99.4,
+   36.0,
    36.0
   ],
   "barre-plein-ecran": [
-   897.6,
+   775.2,
    10.0,
    36.0,
    36.0
   ],
   "barre-installation": [
-   943.6,
+   821.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1092.9,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1117.9,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1132.9,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1152.9,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1178.9,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1224.9,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1224.9,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -281,73 +314,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.1,
+   849.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.1,
+   904.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   833.8,
+   1032.1,
    60.0,
-   113.9,
+   90.7,
    36.0
   ],
   "domaine-Poste mère": [
-   947.7,
+   1122.8,
    60.0,
-   132.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   1079.7,
+   1255.9,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1206.9,
+  "raccourci-Assistant": [
+   1360.3,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1307.9,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -396,7 +447,7 @@
    24.0,
    233.0,
    1392.0,
-   1068.0
+   1114.0
   ],
   "hub-carte:mere-supervision": [
    24.0,
@@ -588,7 +639,7 @@
    272.0,
    48.0,
    896.0,
-   1005.0
+   1036.0
   ],
   "kit:modale-entete": [
    272.0,
@@ -606,167 +657,227 @@
    272.0,
    123.0,
    896.0,
-   867.0
-  ],
-  "ins:progression": [
-   292.0,
-   139.0,
-   856.0,
-   16.0
-  ],
-  "ins:etape-mere": [
-   292.0,
-   167.0,
-   856.0,
-   131.0
-  ],
-  "ins:motif-mere": [
-   309.0,
-   208.0,
-   822.0,
-   32.0
+   898.0
   ],
   "ins:etape-configurations": [
    292.0,
-   298.0,
+   -1417.0,
    856.0,
-   290.0
+   2036.0
   ],
-  "ins:motif-configurations": [
+  "ins:validations": [
    309.0,
-   339.0,
+   -1144.0,
    822.0,
-   32.0
+   1734.0
   ],
-  "ins:ouvrir-cfg-entetes": [
-   309.0,
-   383.0,
-   216.4,
-   38.0
+  "ins:validation-m7-pv-reception-reactifs": [
+   322.0,
+   -3.0,
+   429.2,
+   58.0
   ],
-  "ins:ouvrir-cfg-fiscalite": [
-   601.8,
-   383.0,
-   282.3,
-   38.0
+  "ins:valider-ouvrir-m7-pv-reception-reactifs": [
+   322.0,
+   -3.0,
+   205.6,
+   30.0
   ],
-  "ins:ouvrir-cfg-modules": [
-   309.0,
-   429.0,
-   198.8,
-   38.0
+  "ins:validation-ajour-m7-pv-reception-reactifs": [
+   533.6,
+   2.0,
+   105.3,
+   20.0
   ],
-  "ins:ouvrir-cfg-tarifs": [
-   584.2,
-   429.0,
-   141.3,
-   38.0
+  "ins:validation-m7-besoins": [
+   322.0,
+   55.0,
+   324.5,
+   58.0
   ],
-  "ins:ouvrir-cfg-natures-facture": [
-   801.9,
-   429.0,
-   183.1,
-   38.0
+  "ins:valider-ouvrir-m7-besoins": [
+   322.0,
+   55.0,
+   223.5,
+   30.0
   ],
-  "ins:ouvrir-cfg-comptabilite": [
-   309.0,
-   475.0,
-   311.5,
-   38.0
+  "ins:validation-m7-commandes": [
+   322.0,
+   113.0,
+   295.9,
+   58.0
   ],
-  "ins:ouvrir-mecef-config": [
-   694.4,
-   475.0,
-   262.9,
-   38.0
+  "ins:valider-ouvrir-m7-commandes": [
+   322.0,
+   113.0,
+   163.7,
+   30.0
   ],
-  "ins:ouvrir-m14-roles": [
-   309.0,
-   521.0,
-   193.4,
-   38.0
+  "ins:validation-m7-factures-fournisseurs": [
+   322.0,
+   171.0,
+   510.6,
+   58.0
   ],
-  "ins:ouvrir-cfg-systeme": [
-   578.9,
-   521.0,
-   303.3,
-   38.0
+  "ins:valider-ouvrir-m7-factures-fournisseurs": [
+   322.0,
+   171.0,
+   176.3,
+   30.0
   ],
-  "ins:a-saisir-cfg-systeme": [
-   888.2,
-   531.5,
-   44.1,
-   17.0
+  "ins:validation-m8-recettes": [
+   322.0,
+   229.0,
+   742.4,
+   58.0
+  ],
+  "ins:valider-ouvrir-m8-recettes": [
+   322.0,
+   229.0,
+   211.8,
+   30.0
+  ],
+  "ins:validation-m12-ecritures": [
+   322.0,
+   287.0,
+   286.3,
+   58.0
+  ],
+  "ins:valider-ouvrir-m12-ecritures": [
+   322.0,
+   287.0,
+   172.6,
+   30.0
+  ],
+  "ins:validation-ajour-m12-ecritures": [
+   500.6,
+   292.0,
+   105.3,
+   20.0
+  ],
+  "ins:validation-m5-resultats": [
+   322.0,
+   345.0,
+   305.1,
+   58.0
+  ],
+  "ins:valider-ouvrir-m5-resultats": [
+   322.0,
+   345.0,
+   187.6,
+   30.0
+  ],
+  "ins:validation-ajour-m5-resultats": [
+   515.6,
+   350.0,
+   105.3,
+   20.0
+  ],
+  "ins:validation-m11-validation": [
+   322.0,
+   403.0,
+   510.1,
+   58.0
+  ],
+  "ins:valider-ouvrir-m11-validation": [
+   322.0,
+   403.0,
+   166.1,
+   30.0
+  ],
+  "ins:validation-ged-workflow": [
+   322.0,
+   461.0,
+   379.5,
+   58.0
+  ],
+  "ins:valider-ouvrir-ged-workflow": [
+   322.0,
+   461.0,
+   277.7,
+   30.0
+  ],
+  "ins:validation-adm-validations": [
+   322.0,
+   519.0,
+   493.0,
+   58.0
+  ],
+  "ins:valider-ouvrir-adm-validations": [
+   322.0,
+   519.0,
+   175.0,
+   30.0
   ],
   "ins:etape-comptes": [
    292.0,
-   588.0,
+   619.0,
    856.0,
    152.0
   ],
   "ins:motif-comptes": [
    309.0,
-   629.0,
+   660.0,
    822.0,
    32.0
   ],
   "ins:ouvrir-m14-utilisateurs": [
    309.0,
-   673.0,
+   704.0,
    196.4,
    38.0
   ],
   "ins:etape-appairages": [
    292.0,
-   740.0,
+   771.0,
    856.0,
    152.0
   ],
   "ins:motif-appairages": [
    309.0,
-   781.0,
+   812.0,
    822.0,
    32.0
   ],
   "ins:ouvrir-mere-appareils": [
    309.0,
-   825.0,
+   856.0,
    210.3,
    38.0
   ],
   "ins:appareils": [
    527.3,
-   825.0,
+   856.0,
    142.3,
    17.0
   ],
   "ins:refus-cloture": [
    292.0,
-   896.0,
+   927.0,
    856.0,
    34.0
   ],
   "kit:note": [
    292.0,
-   896.0,
+   927.0,
    856.0,
    34.0
   ],
   "ins:cloturer": [
    292.0,
-   938.0,
+   969.0,
    856.0,
    36.0
   ],
   "kit:modale-pied": [
    272.0,
-   990.0,
+   1021.0,
    896.0,
    63.0
   ],
   "ins:modale-fermer": [
    1068.9,
-   1003.0,
+   1034.0,
    79.1,
    38.0
   ]
@@ -775,16 +886,16 @@
   {
    "message": "Actions rapides",
    "rect": [
-    794.1,
+    735.2,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    897.6,
+    775.2,
     10.0,
     36.0,
     36.0
@@ -793,16 +904,34 @@
   {
    "message": "Configurations à faire avant l’utilisation",
    "rect": [
-    943.6,
+    821.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1092.9,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -811,7 +940,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1132.9,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -820,7 +949,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1178.9,
+    1216.0,
     0.0,
     212.0,
     56.0

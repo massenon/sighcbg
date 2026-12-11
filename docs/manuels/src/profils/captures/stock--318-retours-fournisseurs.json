@@ -1,0 +1,893 @@
+{
+ "nom": "stock--318-retours-fournisseurs",
+ "ecran": "m7-retours-fournisseurs",
+ "role": "stock",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Nouveau retour",
+   "rect": [
+    771.4,
+    141.0,
+    159.5,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bons d’expression de besoins",
+   "rect": [
+    938.9,
+    141.0,
+    259.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Achats & Fournisseurs",
+   "rect": [
+    1206.8,
+    141.0,
+    209.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    424.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    424.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    424.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    668.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    668.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1247.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Expédier (sortie de stock)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le bon de retour",
+   "icone": true,
+   "rect": [
+    1327.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1247.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Avoir reçu",
+   "icone": true,
+   "rect": [
+    1287.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le bon de retour",
+   "icone": true,
+   "rect": [
+    1327.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1247.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Clore",
+   "icone": true,
+   "rect": [
+    1287.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le bon de retour",
+   "icone": true,
+   "rect": [
+    1327.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    774.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    835.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    896.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   792.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   832.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   876.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1036.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1141.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1166.4,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1181.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1201.4,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1227.4,
+   0.0,
+   200.6,
+   56.0
+  ],
+  "nom-courant": [
+   1273.4,
+   14.5,
+   132.6,
+   14.0
+  ],
+  "role-courant": [
+   1273.4,
+   28.5,
+   114.4,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Logistique": [
+   8.0,
+   60.0,
+   102.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   110.7,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   189.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   274.8,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   377.8,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   432.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   560.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   664.4,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m7-retours-fournisseurs|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   177.0,
+   116.0,
+   132.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   217.8,
+   28.0
+  ],
+  "rtf:nouveau": [
+   771.4,
+   141.0,
+   159.5,
+   36.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   34.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   302.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:fournisseur": [
+   1066.5,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:motif": [
+   45.0,
+   394.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:etat": [
+   385.5,
+   394.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   424.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:retours-fournisseurs": [
+   912.0,
+   424.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:retours-fournisseurs": [
+   1021.1,
+   424.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   491.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   508.0,
+   52.2,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   528.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-indice": [
+   41.0,
+   564.0,
+   127.8,
+   16.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   508.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   619.0,
+   1392.0,
+   16.0
+  ],
+  "liste:retours-fournisseurs": [
+   24.0,
+   651.0,
+   1392.0,
+   326.0
+  ],
+  "kit:tableau": [
+   24.0,
+   651.0,
+   1392.0,
+   326.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   652.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   664.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   715.0,
+   1390.0,
+   220.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   715.0,
+   123.1,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1231.0,
+   754.0,
+   184.0,
+   57.0
+  ],
+  "rtf:voir:RTF-DEMO-2": [
+   1247.0,
+   764.0,
+   36.0,
+   36.0
+  ],
+  "rtf:expedier:RTF-DEMO-2": [
+   1287.0,
+   764.0,
+   36.0,
+   36.0
+  ],
+  "rtf:imprimer:RTF-DEMO-2": [
+   1327.0,
+   764.0,
+   36.0,
+   36.0
+  ],
+  "rtf:archiver:RTF-DEMO-2": [
+   1367.0,
+   764.0,
+   36.0,
+   36.0
+  ],
+  "rtf:voir:RTF-DEMO-1": [
+   1247.0,
+   825.0,
+   36.0,
+   36.0
+  ],
+  "rtf:avoir:RTF-DEMO-1": [
+   1287.0,
+   825.0,
+   36.0,
+   36.0
+  ],
+  "rtf:imprimer:RTF-DEMO-1": [
+   1327.0,
+   825.0,
+   36.0,
+   36.0
+  ],
+  "rtf:archiver:RTF-DEMO-1": [
+   1367.0,
+   825.0,
+   36.0,
+   36.0
+  ],
+  "rtf:voir:RTF-DEMO-3": [
+   1247.0,
+   886.0,
+   36.0,
+   36.0
+  ],
+  "rtf:clore:RTF-DEMO-3": [
+   1287.0,
+   886.0,
+   36.0,
+   36.0
+  ],
+  "rtf:imprimer:RTF-DEMO-3": [
+   1327.0,
+   886.0,
+   36.0,
+   36.0
+  ],
+  "rtf:archiver:RTF-DEMO-3": [
+   1367.0,
+   886.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   935.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    792.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    832.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    876.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1036.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1141.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "5 alerte(s) en attente",
+   "rect": [
+    1181.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1227.4,
+    0.0,
+    200.6,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1247.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Expédier (sortie de stock)",
+   "rect": [
+    1287.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer le bon de retour",
+   "rect": [
+    1327.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    764.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1247.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Avoir reçu",
+   "rect": [
+    1287.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer le bon de retour",
+   "rect": [
+    1327.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    825.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1247.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Clore",
+   "rect": [
+    1287.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer le bon de retour",
+   "rect": [
+    1327.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    886.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

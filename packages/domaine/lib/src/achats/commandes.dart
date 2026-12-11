@@ -10,21 +10,28 @@ library;
 import 'nombres.dart';
 import 'besoins.dart';
 import '../numerotation/numerotation.dart';
+import '../securite/libelles_roles.dart' show avecLibellesRoles, LibellesRoles, roleArbitreBesoins;
 
 class StatutCommande {
-  const StatutCommande(this.valeur, this.libelle, this.ton);
+  const StatutCommande(this.valeur, this._gabarit, this.ton);
   final String valeur;
-  final String libelle;
+  final String _gabarit;
   final String ton;
+
+  /// Le libellé affiché : le rôle qui valide (`{role:da}`) se lit du réglage des libellés de rôle (point E, 09/12/2026), jamais écrit ici.
+  String get libelle => avecLibellesRoles(_gabarit);
 }
 
 const statutsCommande = [
   StatutCommande('brouillon', 'Brouillon', 'neutral'),
-  StatutCommande('attente_validation', 'En attente de validation Direction', 'warning'),
+  StatutCommande('attente_validation', 'En attente de validation {role:$roleArbitreBesoins}', 'warning'),
   StatutCommande('validee', 'Validée', 'info'),
   StatutCommande('transmise', 'Transmise au fournisseur', 'navy'),
+  // Livraison partielle et annulation (Direction, 06/12/2026) : une commande se livre en plusieurs bons ; une commande sans bon s'annule avec son motif.
+  StatutCommande('partielle', 'Partiellement livrée', 'warning'),
   StatutCommande('livree', 'Livrée', 'success'),
   StatutCommande('soldee', 'Soldée', 'success'),
+  StatutCommande('annulee', 'Annulée', 'danger'),
 ];
 
 String libelleCommande(Object? s) => statutsCommande
@@ -112,7 +119,7 @@ _Commande commandeEnregistree(
       saisie['statutCommande'] != existante?['statutCommande'] &&
       !dejaValideeAvant) {
     throw RefusAchat(
-        'Le statut « ${libelleCommande(saisie['statutCommande'])} » suppose la validation de la commande, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser la commande « En attente de validation Direction ».');
+        'Le statut « ${libelleCommande(saisie['statutCommande'])} » suppose la validation de la commande, geste réservé « Valider les achats » (d’origine : ${LibellesRoles.libelle(roleArbitreBesoins)}) que ce rôle ne détient pas. Laisser la commande « ${libelleCommande('attente_validation')} ».');
   }
   final v = {...saisie};
   final four =
@@ -143,7 +150,7 @@ _Commande commandeEnregistree(
 /// Les commandes à réceptionner : validées ou transmises (jamais avant la validation de la DAF).
 List<_Commande> commandesAReceptionner(Iterable<_Commande> actives) => [
       for (final c in actives)
-        if (const ['validee', 'transmise'].contains(c['statutCommande'])) c
+        if (const ['validee', 'transmise', 'partielle'].contains(c['statutCommande'])) c
     ];
 
 /// Les quatre indicateurs de l'écran des réceptions.

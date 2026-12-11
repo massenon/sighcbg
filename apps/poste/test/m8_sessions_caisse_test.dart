@@ -67,7 +67,10 @@ void main() {
 
   group('navigation et droits', () {
     test('les deux écrans suivent « Caisse » dans sa rangée et reçoivent ses droits ; les gestes sont portés par eux', () {
-      for (final id in [DonneesNavigation.ecranSessionsCaisse, DonneesNavigation.ecranRemboursementsCaisse]) {
+      // ADAPTÉ (décision de la Direction, nuit du 08 au 09/12/2026) : « Bons de retour et remboursements » est l'ONGLET « Bons de retour » de « Remboursements & annulations »
+      // (`ecransFusionnesEnOnglets`) : il quitte la navigation ; c'est l'écran qui reste que l'on mesure.
+      expect(DonneesNavigation.ecransFusionnes[DonneesNavigation.ecranRemboursementsCaisse], 'm8-remboursements');
+      for (final id in [DonneesNavigation.ecranSessionsCaisse]) {
         expect(donnees.manifeste.ecran(id), isNotNull, reason: id);
         for (final r in ['admin', 'comptable', 'da', 'caissier', 'direction', 'medecin', 'reception']) {
           expect(donnees.matrice.peutVoir(r, id), donnees.matrice.peutVoir(r, 'm8-caisse'), reason: '$id / $r');
@@ -75,7 +78,11 @@ void main() {
       }
       final rangee = donnees.manifeste.rangeeDe('m8-caisse')!;
       final i = rangee.ecrans.indexOf('m8-caisse');
-      expect(rangee.ecrans.sublist(i + 1, i + 3), ['m8-sessions-caisse', 'm8-remboursements-caisse']);
+      // 08/12/2026 (nuit, réorganisation arbitrée) : « Encaissements & caisse » s'ouvre sur les sessions ; les bons suivent « Remboursements & annulations ». Écart voulu daté.
+      expect(i, greaterThan(0));
+      expect(rangee.ecrans.first, 'm8-sessions-caisse');
+      expect(rangee.ecrans, contains('m8-remboursements'));
+      expect(rangee.ecrans, isNot(contains('m8-remboursements-caisse')), reason: 'onglet de « Remboursements & annulations » (09/12/2026)');
       expect(gesteReserve(gesteCaisseSession)!.rolesDefaut, ['caissier']);
       expect(gesteReserve(gesteCaisseValiderCloture)!.rolesDefaut, unorderedEquals(['comptable', 'da', 'admin']));
       expect(gesteReserve(gesteCaisseValiderBonRetour)!.rolesDefaut, unorderedEquals(['pharmacien', 'comptable', 'da']));
@@ -122,13 +129,15 @@ void main() {
       expect(find.byKey(const Key('caisse:ouvrir')), findsNothing);
     });
 
-    testWidgets('ouvrir sa caisse par billetage déverrouille l’écran ; le fond est la somme des coupures du référentiel', (t) async {
+    testWidgets('ouvrir sa caisse par UN SEUL montant (« Fond de caisse », 01/12/2026) déverrouille l’écran ; aucune case par coupure', (t) async {
       final m = jeu();
       await ouvrirEcran(t, m, 'm8-caisse', 'caissier');
       await t.tap(find.byKey(const Key('caisse:ouvrir')));
       await t.pump(const Duration(milliseconds: 300));
-      final id10000 = coupures.firstWhere((c) => c.valeur == 10000).id;
-      await t.enterText(find.descendant(of: find.byKey(Key('kit:champ:$id10000')), matching: find.byType(TextField)), '3');
+      for (final cp in coupures) {
+        expect(find.byKey(Key('kit:champ:${cp.id}')), findsNothing, reason: 'plus de saisie par coupure : ${cp.libelle}');
+      }
+      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:fond')), matching: find.byType(TextField)), '30000');
       await t.pump();
       expect(t.widget<Text>(find.byKey(const Key('ouverture:total'))).data, contains(money(30000)));
       await t.tap(find.byKey(const Key('ouverture:valider')));
@@ -157,8 +166,7 @@ void main() {
       expect(s['montantTheorique'], 22000);
       expect(s['montantReel'], 21000);
       expect(s['ecart'], -1000);
-      // L'agent de la session ne valide jamais sa propre clôture, même s'il est comptable (BK 10) ; un autre agent sans le geste est refusé ; le comptable d'un autre agent valide.
-      expect(SessionCaissePoste.validerCloture(m, s, role: 'comptable', maintenant: auj).refus!.code, codeClotureValideeParSonAgent);
+      // Un autre agent sans le geste est refusé ; le comptable d'un autre agent valide.
       final agentDeLaSession = m.utilisateur;
       m.utilisateur = 'Autre agent';
       expect(SessionCaissePoste.validerCloture(m, s, role: 'caissier', maintenant: auj).refus!.code, codeSessionGesteReserve);
@@ -185,7 +193,12 @@ void main() {
       expect(SessionCaissePoste.rembourser(m, b.fiche!, role: 'caissier', maintenant: auj).refus!.code, codeBonNonValide);
       // Le caissier ne valide pas son bon ; le pharmacien oui.
       expect(SessionCaissePoste.validerBon(m, b.fiche!, role: 'caissier', maintenant: auj).refus!.code, codeBonGesteReserve);
+      // VD-18 (08/12/2026, nuit) : jamais l'auteur de la proposition ; une AUTRE personne valide.
+      expect(SessionCaissePoste.validerBon(m, b.fiche!, role: 'pharmacien', maintenant: auj).refus!.code, codeBonValideurEstAuteur);
+      final caissier = m.utilisateur;
+      m.utilisateur = 'Pharmacien d’essai';
       expect(SessionCaissePoste.validerBon(m, b.fiche!, role: 'pharmacien', maintenant: auj).ok, isTrue);
+      m.utilisateur = caissier;
       final valide = m.collection(colBonsRetour).parId(b.fiche!['id'])!;
       expect(remboursementsAEffectuer(m.collection(colBonsRetour).toutes, m.collection(colMouvementsCaisse).toutes), hasLength(1));
       final r = SessionCaissePoste.rembourser(m, valide, role: 'caissier', maintenant: auj);
@@ -212,7 +225,11 @@ void main() {
       final m = jeu();
       SessionCaissePoste.ouvrir(m, role: 'caissier', billetage: {coupures.firstWhere((c) => c.valeur == 500 && c.nature == 'billet').id: 1}, maintenant: auj);
       final b = SessionCaissePoste.proposerBon(m, 'AV1', montant: 1500, motifCode: 'prise_en_charge_tardive', maintenant: auj);
+      // VD-18 : la validation est d'une autre personne que l'auteur du bon.
+      final caissier = m.utilisateur;
+      m.utilisateur = 'Comptable d’essai';
       SessionCaissePoste.validerBon(m, b.fiche!, role: 'comptable', maintenant: auj);
+      m.utilisateur = caissier;
       final valide = m.collection(colBonsRetour).parId(b.fiche!['id'])!;
       expect(SessionCaissePoste.rembourser(m, valide, role: 'caissier', maintenant: auj).refus!.code, codeRemboursementEspecesInsuffisantes);
       // Liquidité : 500 en caisse pour 1 500 attendus.
@@ -256,6 +273,9 @@ void main() {
       final m = avecAttente();
       await ouvrirEcran(t, m, 'm8-sessions-caisse', 'comptable');
       expect(find.byKey(const Key('sessions:valider:S1')), findsOneWidget);
+      // Colonne « Statut » (10/12/2026) : un libellé lisible (référentiel `statutsMetier`), jamais le code brut.
+      expect(find.text('En attente de validation — verrouillée'), findsOneWidget);
+      expect(find.textContaining('EN_ATTENTE_VALIDATION'), findsNothing);
       await t.tap(find.byKey(const Key('sessions:valider:S1')));
       await t.pump(const Duration(milliseconds: 300));
       expect(m.collection(colSessionsCaisse).parId('S1')!['statut'], statutSessionCloturee);

@@ -44,29 +44,17 @@ void main() {
     });
   });
 
-  group('BK 3 : une session par agent et par guichet, plusieurs avec un tiroir propre', () {
-    test('par défaut : un guichet n’a qu’une session, même avec un tiroir ; le refus nomme le réglage', () {
+  group('BK 3 : plusieurs sessions par guichet, tiroir facultatif', () {
+    test('aucun refus : un guichet porte plusieurs sessions, avec ou sans tiroir, même pour un même agent (Direction, 30/11/2026)', () {
       final s1 = ouvrir(tiroir: 'T1').fiche!;
-      final r = ouvrir(sessions: [s1], utilisateur: 'u2', tiroir: 'T2');
-      expect(r.refus!.code, codePosteDejaOuvert);
-      expect(r.refus!.geste, contains('plusieursSessionsParGuichet'));
-    });
-
-    test('réglage oui : le deuxième agent du guichet exige son propre tiroir ; sans tiroir, refus nommé', () {
-      final s1 = ouvrir(tiroir: 'T1', plusieurs: true).fiche!;
-      expect(s1['tiroir'], 'T1');
-      expect(ouvrir(sessions: [s1], utilisateur: 'u2', plusieurs: true).refus!.code, codeSessionTiroirRequis);
-      expect(ouvrir(sessions: [s1], utilisateur: 'u2', plusieurs: true, tiroir: 'T1').refus!.code, codeSessionTiroirDejaUtilise);
+      expect(ouvrir(sessions: [s1], utilisateur: 'u2', tiroir: 'T2').ok, isTrue);
+      expect(ouvrir(sessions: [s1], utilisateur: 'u2', plusieurs: true).ok, isTrue);
+      expect(ouvrir(sessions: [s1], utilisateur: 'u2', plusieurs: true, tiroir: 'T1').ok, isTrue);
       final s2 = ouvrir(sessions: [s1], utilisateur: 'u2', plusieurs: true, tiroir: 'T2');
-      expect(s2.ok, isTrue);
       expect(s2.fiche!['tiroir'], 'T2');
-    });
-
-    test('réglage oui : la session déjà ouverte sans tiroir ne se partage pas ; un même agent n’a toujours qu’une session', () {
       final sansTiroir = ouvrir().fiche!;
-      expect(ouvrir(sessions: [sansTiroir], utilisateur: 'u2', plusieurs: true, tiroir: 'T9').refus!.code, codeSessionTiroirRequis);
-      final s1 = ouvrir(tiroir: 'T1', plusieurs: true).fiche!;
-      expect(ouvrir(sessions: [s1], plusieurs: true, tiroir: 'T2').refus!.code, codeSessionDejaOuverte);
+      expect(ouvrir(sessions: [sansTiroir], utilisateur: 'u2', plusieurs: true, tiroir: 'T9').ok, isTrue);
+      expect(ouvrir(sessions: [s1], plusieurs: true, tiroir: 'T2').ok, isTrue);
     });
 
     test('un tiroir se compare à sa propre clôture précédente, pas à celle du guichet', () {
@@ -89,9 +77,9 @@ void main() {
       expect(r.fiche!['ecartOuverture'], isNull, reason: 'pas d’écart reproché à un fond déclaré après coup');
     });
 
-    test('l’ouverture rapide reste soumise au geste réservé et au verrou d’unicité', () {
+    test('l’ouverture rapide n’est plus soumise au verrou d’unicité', () {
       final s1 = ouvrir().fiche!;
-      expect(ouvrir(sessions: [s1], rapide: true, motifRapide: 'urgence').refus!.code, codeSessionDejaOuverte);
+      expect(ouvrir(sessions: [s1], rapide: true, motifRapide: 'urgence').ok, isTrue);
     });
   });
 
@@ -110,12 +98,12 @@ void main() {
       expect(r2.alertes.map((a) => a.code), isNot(contains(codeFondAConfirmer)));
     });
 
-    test('l’agent de la session ne valide jamais sa propre clôture, même s’il détient le geste', () {
+    test('l’agent de la session peut valider sa propre clôture s’il détient le geste (Direction, 30/11/2026)', () {
       final attente = {...session, 'statut': statutSessionEnAttente};
       final accorde = DroitsGestes(fiches: [
         {'id': 'R1', 'role': 'caissier', 'droitsGestes': {gesteCaisseValiderCloture: true}}
       ]);
-      expect(validerCloture(session: attente, utilisateur: 'u1', role: 'caissier', gestes: accorde, maintenant: 'x').refus!.code, codeClotureValideeParSonAgent);
+      expect(validerCloture(session: attente, utilisateur: 'u1', role: 'caissier', gestes: accorde, maintenant: 'x').ok, isTrue);
       expect(validerCloture(session: attente, utilisateur: 'c1', role: 'comptable', gestes: gestes, maintenant: 'x').ok, isTrue);
     });
   });
@@ -193,9 +181,9 @@ void main() {
       expect(somme(r.ecritures, compteEcartExcedentGraine, 'credit'), 1500);
     });
 
-    test('refus nommés : geste réservé, agent de la session, qualification incohérente, motif absent, déjà qualifié, sans écart, session ouverte', () {
+    test('refus nommés : geste réservé, qualification incohérente, motif absent, déjà qualifié, sans écart, session ouverte', () {
       expect(qualifier(manquant, qualificationManquant, role: 'caissier').refus!.code, codeEcartGesteReserve);
-      expect(qualifier(manquant, qualificationManquant, utilisateur: 'u1').refus!.code, codeEcartParSonAgent);
+      expect(qualifier(manquant, qualificationManquant, utilisateur: 'u1').ok, isTrue, reason: 'l’agent de la session qualifie son propre écart');
       expect(qualifier(manquant, qualificationExcedent).refus!.code, codeEcartQualificationIncoherente);
       expect(qualifier(excedent, qualificationManquant).refus!.code, codeEcartQualificationIncoherente);
       expect(qualifier(manquant, 'autre').refus!.code, codeEcartQualificationIncoherente);
@@ -342,15 +330,10 @@ void main() {
       expect(vieillissementCredits(avoirs: avoirs, mouvements: const [], jour: '2026-11-23', bons: [bon]).map((e) => e.patientId), ['P2']);
     });
 
-    test('la mère refuse au rejeu un encaissement daté après la clôture de sa session ; avant, ou session ouverte, ou régularisation : accepté', () {
+    test('la mère n’oppose plus de refus au rejeu d’un encaissement daté après la clôture (Direction, 30/11/2026)', () {
       final close = {'id': 'S1', 'numero': 'SC-2026-0001', 'statut': statutSessionCloturee, 'fermeLe': '2026-11-23T18:00:00'};
-      expect(refusRejeuSessionCloturee('versements', {'sessionId': 'S1', 'dateHeure': '2026-11-23T18:30:00'}, close)!.code, codeSessionCloturee);
-      expect(refusRejeuSessionCloturee('mouvementsCaisse', {'sessionId': 'S1', 'dateHeure': '2026-11-24T08:00:00', 'sens': sensRemboursement}, close)!.code, codeSessionCloturee);
-      expect(refusRejeuSessionCloturee('versements', {'sessionId': 'S1', 'dateHeure': '2026-11-23T17:59:00'}, close), isNull);
-      expect(refusRejeuSessionCloturee('versements', {'sessionId': 'S1', 'dateHeure': '2026-11-23T18:30:00'}, {...close, 'statut': statutSessionOuverte}), isNull);
-      expect(refusRejeuSessionCloturee('versements', {'sessionId': 'S1', 'dateHeure': '2026-11-23T18:30:00'}, null), isNull);
-      expect(refusRejeuSessionCloturee('mouvementsCaisse', {'sessionId': 'S1', 'dateHeure': '2026-11-24T09:00:00', 'sens': sensRegularisationEcart}, close), isNull);
-      expect(refusRejeuSessionCloturee('factures', {'sessionId': 'S1', 'dateHeure': '2026-11-24T09:00:00'}, close), isNull);
+      expect(refusRejeuSessionCloturee('versements', {'sessionId': 'S1', 'dateHeure': '2026-11-23T18:30:00'}, close), isNull);
+      expect(refusRejeuSessionCloturee('mouvementsCaisse', {'sessionId': 'S1', 'dateHeure': '2026-11-24T08:00:00', 'sens': sensRemboursement}, close), isNull);
     });
 
     test('un crédit ne règle que les pièces de son titulaire (CREDIT_AUTRE_PATIENT) ; au-delà du solde : CREDIT_INSUFFISANT', () {

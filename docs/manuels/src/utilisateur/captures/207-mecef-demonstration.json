@@ -36,10 +36,37 @@
    ]
   },
   {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    1066.5,
+    548.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1252.5,
+    548.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    45.0,
+    590.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
    "libelle": "Colonnes",
    "rect": [
-    1229.2,
-    400.0,
+    824.7,
+    820.0,
     102.3,
     30.0
    ]
@@ -47,18 +74,36 @@
   {
    "libelle": "Exporter",
    "rect": [
-    41.0,
-    442.0,
+    935.0,
+    820.0,
     97.1,
     30.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Synchroniser les en attente",
+   "rect": [
+    1040.1,
+    821.0,
+    207.0,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Livre des ventes",
+   "rect": [
+    1255.1,
+    820.0,
+    143.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
    "icone": true,
    "rect": [
-    1327.0,
-    548.5,
+    1167.0,
+    941.5,
     36.0,
     36.0
    ]
@@ -67,128 +112,48 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    548.5,
+    1207.0,
+    941.5,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    941.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    941.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    610.5,
+    941.5,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Imprimer la facture normalisée",
+   "libelle": "Émettre un avoir",
    "icone": true,
    "rect": [
     1367.0,
-    610.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    676.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer la facture normalisée",
-   "icone": true,
-   "rect": [
-    1367.0,
-    676.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    742.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer la facture normalisée",
-   "icone": true,
-   "rect": [
-    1367.0,
-    742.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    808.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer la facture normalisée",
-   "icone": true,
-   "rect": [
-    1367.0,
-    808.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    874.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer la facture normalisée",
-   "icone": true,
-   "rect": [
-    1367.0,
-    874.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    940.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer la facture normalisée",
-   "icone": true,
-   "rect": [
-    1367.0,
-    940.5,
+    941.5,
     36.0,
     36.0
    ]
@@ -198,67 +163,7 @@
    "case": true,
    "rect": [
     37.0,
-    558.5,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    620.5,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    686.5,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    752.5,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    818.5,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    884.5,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    950.5,
+    951.5,
     16.0,
     16.0
    ]
@@ -266,6 +171,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -286,7 +197,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -308,61 +219,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -376,73 +305,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   117.2,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   86.0,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.5,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.9,
+   850.5,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.9,
+   905.4,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   834.6,
+   1032.7,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.3,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.6,
+  "raccourci-Assistant": [
+   1360.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.7,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.0,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -482,7 +429,7 @@
    17.0
   ],
   "fil-lien:2": [
-   168.7,
+   161.7,
    116.0,
    174.6,
    17.0
@@ -499,64 +446,208 @@
    1392.0,
    34.0
   ],
+  "kit:carte-corps": [
+   25.0,
+   282.0,
+   1390.0,
+   358.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:numero": [
+   1066.5,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:codeMecef": [
+   45.0,
+   374.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:typeFiscal": [
+   385.5,
+   374.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:patient": [
+   726.0,
+   374.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:assureur": [
+   1066.5,
+   374.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:typeVente": [
+   45.0,
+   446.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:statut": [
+   385.5,
+   446.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:fiscal": [
+   726.0,
+   446.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:mode": [
+   1066.5,
+   446.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:encaisseur": [
+   45.0,
+   518.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:service": [
+   385.5,
+   518.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:prestation": [
+   726.0,
+   518.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   1066.5,
+   548.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:factures-normalisees": [
+   1252.5,
+   548.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:factures-normalisees": [
+   45.0,
+   590.0,
+   99.5,
+   30.0
+  ],
   "kit:kpi": [
    24.0,
-   281.0,
+   657.0,
    339.0,
-   86.0
+   106.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   298.0,
+   674.0,
    127.8,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   318.0,
+   694.0,
    44.8,
    32.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   298.0,
+   674.0,
    36.0,
    36.0
   ],
+  "kit:kpi-indice": [
+   743.0,
+   730.0,
+   151.2,
+   16.0
+  ],
+  "kit:synthese": [
+   24.0,
+   763.0,
+   1392.0,
+   24.0
+  ],
   "kit:tableau": [
    24.0,
-   383.0,
+   803.0,
    1392.0,
-   1193.0
+   1373.0
   ],
   "kit:tableau-barre": [
    25.0,
-   384.0,
+   804.0,
    1390.0,
-   101.0
+   63.0
   ],
   "kit:tableau-recherche": [
    295.2,
-   396.0,
-   320.0,
+   816.0,
+   260.8,
    38.0
+  ],
+  "mecef:synchroniser-attente": [
+   1040.1,
+   821.0,
+   207.0,
+   28.0
+  ],
+  "mecef:livre-des-ventes": [
+   1255.1,
+   820.0,
+   143.9,
+   30.0
   ],
   "kit:tableau-table": [
    25.0,
-   485.0,
+   867.0,
    1390.0,
-   1035.0
+   1253.0
   ],
   "kit:tableau-entete": [
    65.0,
-   493.0,
-   379.2,
+   875.0,
+   169.9,
    37.0
   ],
   "kit:tableau-ligne": [
-   1311.0,
-   538.5,
-   104.0,
+   1151.0,
+   931.5,
+   264.0,
    57.0
   ],
   "pied-legal": [
@@ -576,25 +667,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -603,7 +712,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -612,7 +721,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -628,28 +737,10 @@
    ]
   },
   {
-   "message": "Statut fiscal",
+   "message": "Fiche fiscale",
    "rect": [
-    623.2,
-    396.0,
-    320.0,
-    38.0
-   ]
-  },
-  {
-   "message": "Nature",
-   "rect": [
-    951.2,
-    396.0,
-    270.0,
-    38.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    548.5,
+    1167.0,
+    941.5,
     36.0,
     36.0
    ]
@@ -657,116 +748,44 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    548.5,
+    1207.0,
+    941.5,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    941.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    941.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    610.5,
+    941.5,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Imprimer la facture normalisée",
+   "message": "Émettre un avoir",
    "rect": [
     1367.0,
-    610.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    676.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer la facture normalisée",
-   "rect": [
-    1367.0,
-    676.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    742.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer la facture normalisée",
-   "rect": [
-    1367.0,
-    742.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    808.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer la facture normalisée",
-   "rect": [
-    1367.0,
-    808.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    874.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer la facture normalisée",
-   "rect": [
-    1367.0,
-    874.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    940.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer la facture normalisée",
-   "rect": [
-    1367.0,
-    940.5,
+    941.5,
     36.0,
     36.0
    ]

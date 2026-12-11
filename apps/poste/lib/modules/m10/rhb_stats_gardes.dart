@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
+import 'rhe_complements.dart' show RheGardesParJour;
 
 const _navy = Color(0xFF12315E);
 const _bleu = Color(0xFF3765A6);
@@ -264,6 +265,8 @@ class _EtatStatsGardes extends State<EcranStatsGardes> {
           ];
         }(),
       ],
+      // SEMAINE, WEEK-END, FÉRIÉ (Direction, 06/12/2026) : les gardes de la plage classées par type de jour ; les jours fériés viennent du référentiel daté (livré vide).
+      RheGardesParJour(vacations: [for (final v in rows) if ('${v['type']}'.startsWith('garde')) v]),
     ]);
   }
 }

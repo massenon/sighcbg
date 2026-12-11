@@ -66,8 +66,18 @@ void main() {
     expect(daEtat(etat: daEtatEnAttente, creeLeMs: 0, validiteMs: 1000, maintenantMs: 1001), daEtatExpiree);
     expect(daEtat(etat: daEtatRefusee, creeLeMs: 0, validiteMs: 1000, maintenantMs: 99999), daEtatRefusee);
     final d = definitionDeParametre(daCleValiditeHeures)!;
-    expect((d.defaut, d.min, d.max, d.famille), (72, 1, 720, 'mere'), reason: 'durée réglable, datée, avec un défaut');
+    expect((d.defaut, d.min, d.max, d.famille), (0, 0, 720, 'mere'), reason: 'durée réglable, datée, avec un défaut');
     expect(definitionDeParametre(daCleMaxEnAttente)!.defaut, 20);
+  });
+
+  test('sans expiration par défaut : 0 = cent ans, une demande en attente n’expire jamais ; un réglage positif reste une durée en heures', () {
+    expect(definitionDeParametre(daCleValiditeHeures)!.defaut, 0, reason: 'décision du 29/11/2026 : pas de temps de validité par défaut');
+    expect(daValiditeEffectiveHeures(0), daSansExpirationHeures);
+    expect(daValiditeEffectiveHeures(-5), daSansExpirationHeures);
+    expect(daValiditeEffectiveHeures(72), 72);
+    const dixAns = 10 * 365 * 24 * 3600 * 1000;
+    expect(daEtat(etat: daEtatEnAttente, creeLeMs: 0, validiteMs: daValiditeEffectiveHeures(0) * 3600 * 1000, maintenantMs: dixAns), daEtatEnAttente);
+    expect(daEtat(etat: daEtatEnAttente, creeLeMs: 0, validiteMs: daValiditeEffectiveHeures(72) * 3600 * 1000, maintenantMs: dixAns), daEtatExpiree);
   });
 
   test('approbation : close, expirée, premier administrateur, rôle, identifiant, rôle élevé (geste et confirmation renforcée)', () {

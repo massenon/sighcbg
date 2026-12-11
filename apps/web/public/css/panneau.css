@@ -115,6 +115,7 @@ h1 { font-size: var(--t-titre); margin: 0 0 var(--e-1); font-weight: 700; }
 .carte > .table-wrap:last-child, .carte > .table-wrap:only-of-type { margin-bottom: 0; }
 table { width: 100%; border-collapse: collapse; font-size: var(--t-petit); }
 th, td { text-align: left; padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bord); vertical-align: top; }
+th.col-action, td.col-action { position: sticky; right: 0; background: var(--c-surface); box-shadow: -8px 0 8px -8px var(--defilement-ombre); white-space: nowrap; }
 tbody tr:last-child > *, table:not(:has(thead)) tr:last-child > * { border-bottom: 0; }
 th { background: var(--c-neutre-fond); color: var(--c-titre); font-weight: 600; white-space: nowrap; }
 tbody th { white-space: normal; }

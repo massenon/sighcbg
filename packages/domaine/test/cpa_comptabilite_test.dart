@@ -17,6 +17,14 @@ String nt(Object? s) => '$s'.replaceAll(RegExp(r'[\s  ]+'), ' ').trim();
 String mo(Object? v) => nt(cpaMontant(v));
 String mof(Object? v) => nt(money(v));
 
+/// Comptes validés par le comptable (07/12/2026) : les vecteurs de la maquette portent la caisse 571000 « Caisse » et la banque 521000 « Banque » ; le jeu de
+/// référence et le plan portent 571100 « Caisse siège social » et 521100 « Banques locales ». Seuls le numéro et l'intitulé changent ; montants et
+/// mouvements restent ceux de la maquette.
+const comptesValides = {'571000': '571100', '521000': '521100'};
+const intitulesValides = {'571000': 'Caisse siège social', '521000': 'Banques locales'};
+String maq(Object? num) => comptesValides['$num'] ?? '$num';
+String maqLibelle(Object? num, Object? libelle) => intitulesValides['$num'] ?? '$libelle';
+
 List<F> jeu(String nom) => liste(jsonDecode(File('../../apps/poste/test/fixtures/jeu_reference/$nom.json').readAsStringSync()));
 
 void main() {
@@ -37,8 +45,10 @@ void main() {
 
   group('référentiels : ce que la maquette porte', () {
     test('journaux, catégories de dépense, centres de coûts', () {
+      // Comptes validés par le comptable (07/12/2026) : la contrepartie des journaux de caisse et de banque est 571100 / 521100 (la maquette portait 571000 / 521000).
+      const valides = {'571000': '571100', '521000': '521100'};
       expect([for (final j in cpaJournaux) {'code': j.$1, 'libelle': j.$2, 'contrepartie': j.$3}],
-          liste(ref['journaux']).map((j) => {'code': j['code'], 'libelle': j['libelle'], 'contrepartie': j['contrepartie']}).toList());
+          liste(ref['journaux']).map((j) => {'code': j['code'], 'libelle': j['libelle'], 'contrepartie': valides[j['contrepartie']] ?? j['contrepartie']}).toList());
       expect([for (final c in cpaCategoriesDepense) c.$1], liste(ref['categoriesDepense']).map((c) => c['id']).toList());
       expect([for (final c in cpaCategoriesDepense) c.$2], liste(ref['categoriesDepense']).map((c) => c['label']).toList());
       expect([for (final c in cpaCentresCout) [c.$1, c.$2, c.$3]],
@@ -46,9 +56,12 @@ void main() {
     });
     test('le plan statique engendré est celui de D.PLAN_COMPTABLE', () {
       final p = liste(ref['planComptable']);
-      expect(cpaPlanEnFiches().length, p.length);
+      // Comptes validés par le comptable (07/12/2026) : trois comptes s'ajoutent (521100, 571100, 411120) et 411110 se nomme « Clients, patients » ; le reste est la maquette.
+      const ajouts = {'521100', '571100', '411120'};
+      final plan = [for (final x in cpaPlanEnFiches()) if (!ajouts.contains(x['num'])) x];
+      expect(plan.length, p.length);
       for (var i = 0; i < p.length; i++) {
-        expect(cpaPlanEnFiches()[i], {'num': p[i]['num'], 'libelle': p[i]['libelle'], 'classe': p[i]['classe'], 'journal': p[i]['journal'], 'source': p[i]['source']});
+        expect(plan[i], {'num': p[i]['num'], 'libelle': p[i]['num'] == '411110' ? 'Clients, patients' : p[i]['libelle'], 'classe': p[i]['classe'], 'journal': p[i]['journal'], 'source': p[i]['source']});
       }
     });
     test('exercices : 2024 et 2025 clos par la liasse déposée, 2026 ouvert', () {
@@ -129,7 +142,10 @@ void main() {
 
   group('m12-dashboard', () {
     final r = carte(ecrans['m12-dashboard']);
-    final t = cpaTableauDeBord(e26);
+    // 06/12/2026 : le tableau de bord lit désormais par racine de compte et sans les brouillons (`cpa_v2_test.dart`). La comparaison à la maquette se fait sur
+    // SES conventions : brouillons compris, quatre numéros exacts.
+    final t = cpaTableauDeBord(e26,
+        avecBrouillons: true, racines: const CpaRacines(tresorerie: ['571100', '521100'], clients: ['411000', '411200'], clientsAssurances: ['411200'], fournisseurs: ['401000']));
     test('les huit indicateurs', () {
       final k = {for (final x in liste(r['kpis'])) x['label']: nt(x['valeur'])};
       expect(mof(t.tresorerie), k['Trésorerie disponible']);
@@ -174,7 +190,8 @@ void main() {
         final c = att[i];
         expect(c[0], l[i].code);
         expect(c[1], l[i].libelle);
-        expect(c[2], l[i].contrepartie ?? 'Variable');
+        // Comptes validés par le comptable (07/12/2026) : la contrepartie de la maquette (571000 / 521000) est 571100 / 521100.
+        expect(const {'571000': '571100', '521000': '521100'}[c[2]] ?? c[2], l[i].contrepartie ?? 'Variable');
         expect(c[3], '${l[i].nb}');
         expect(c[4], mo(l[i].debit));
         expect(c[5], mo(l[i].credit));
@@ -234,8 +251,8 @@ void main() {
         final mes = trierPar([for (final x in b) if ('${x.classe}' == cl) x], (x) => x.num);
         expect(mes.length, att.length, reason: 'classe $cl');
         for (var i = 0; i < mes.length; i++) {
-          expect(att[i][0], mes[i].num);
-          expect(att[i][1], mes[i].libelle);
+          expect(maq(att[i][0]), mes[i].num);
+          expect(maqLibelle(att[i][0], att[i][1]), mes[i].libelle);
           expect(att[i][2], 'C${mes[i].classe}');
           expect(att[i][3], '${mes[i].nb}');
           expect(att[i][4], mo(mes[i].debit));
@@ -274,20 +291,20 @@ void main() {
     final r = carte(ecrans['m12-grand-livre']);
     test('les comptes mouvementés sont ceux de la maquette', () {
       final mv = cpaComptesMouvementes(comptes, e26).map((c) => c['num']).toList();
-      expect(mv, r['comptesMouvementes'], reason: 'une entrée par numéro (E724)');
+      expect(mv, (r['comptesMouvementes'] as List).map(maq).toList(), reason: 'une entrée par numéro (E724)');
     });
     test('pour chaque compte : mouvements, totaux, solde et solde progressif', () {
       final cs = carte(r['comptes']);
       for (final num in cs.keys) {
         final c = carte(cs[num]);
-        final s = cpaSoldeCompte(e26, num);
+        final s = cpaSoldeCompte(e26, maq(num));
         final k = (c['kpis'] as List).map((x) => (x as List).map((y) => y == null ? null : nt(y)).toList()).toList();
         expect(k[0][1], '${s.nb}', reason: num);
         expect(k[1][1], mof(s.debit), reason: num);
         expect(k[2][1], mof(s.credit), reason: num);
         expect(k[3][1], mof(s.solde), reason: num);
         expect(k[3][2], s.solde >= 0 ? 'Débiteur' : 'Créditeur', reason: num);
-        final gl = cpaGrandLivre(e26, num);
+        final gl = cpaGrandLivre(e26, maq(num));
         expect(c['nb'], gl.length < 20 ? gl.length : 20);
         final att = (c['premieres'] as List).map((l) => (l as List).map(nt).toList()).toList();
         for (var i = 0; i < att.length; i++) {
@@ -435,7 +452,7 @@ void main() {
       expect(e.every((x) => x['statut'] == 'brouillon' && x['numero'] == reference), isTrue);
       expect(e.fold<double>(0, (a, x) => a + (x['debit'] as num)), e.fold<double>(0, (a, x) => a + (x['credit'] as num)), reason: 'RG-10');
       String nb(Object? x) => '${(x as num).round()}';
-      List<String> cle(List<F> l) => [for (final x in l) '${x['compte']}|${nb(x['debit'])}|${nb(x['credit'])}|${x['libelle']}|${x['compteLibelle']}|${x['journal']}']..sort();
+      List<String> cle(List<F> l) => [for (final x in l) '${maq(x['compte'])}|${nb(x['debit'])}|${nb(x['credit'])}|${x['libelle']}|${x['compteLibelle']}|${x['journal']}']..sort();
       expect(cle(e), cle(attendu));
     });
     test('le reçu n\'est pas bloquant ; une ligne sur banque : journal BQE (au référentiel depuis E719), compte 5xx de la fiche', () {

@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'mat_commun.dart';
+import 'mat_registres.dart' show apresAccouchement;
 
 /// `m4-partogramme` — la PARTOGRAPHIE nationale, dynamique. La ligne d'ALERTE part de 4 cm et monte de 1 cm/h ; la ligne d'ACTION lui est parallèle,
 /// décalée de 4 h. Une mesure qui franchit la ligne d'action est SIGNALÉE : le partogramme est un instrument de décision, pas un simple relevé.
@@ -32,6 +33,7 @@ class _EtatPartogramme extends State<EcranPartogramme> {
   String? _courant;
   ControleurFormulaire? _sel;
   String _signature = '';
+  VoidCallback? _desabonner;
 
   Magasin get _m => ContexteEcran.of(context).magasin;
   CollectionMagasin get _col => _m.collection('partogrammes');
@@ -39,6 +41,12 @@ class _EtatPartogramme extends State<EcranPartogramme> {
   @override
   void initState() {
     super.initState();
+    // Relecture des manuels (09/12/2026) : « Ouvrir le partogramme » (salle de naissance) dépose le partogramme de la parturiente ; il est présélectionné, à l'ouverture ou
+    // écran déjà ouvert.
+    _courant = CiblesFiches.prendre(TypeFiche.patient, ecran: 'm4-partogramme');
+    _desabonner = CiblesFiches.abonner(TypeFiche.patient, (id) {
+      if (mounted) setState(() => _courant = id);
+    }, ecran: 'm4-partogramme');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _col.addListener(_maj);
     });
@@ -46,6 +54,7 @@ class _EtatPartogramme extends State<EcranPartogramme> {
 
   @override
   void dispose() {
+    _desabonner?.call();
     try {
       _col.removeListener(_maj);
     } catch (_) {}
@@ -63,11 +72,19 @@ class _EtatPartogramme extends State<EcranPartogramme> {
   void _ouvrirNouveau(BuildContext ctx) {
     final c = ContexteEcran.of(ctx);
     final ctl = ControleurFormulaire([
-      ChampDef(nom: 'patientCode', libelle: 'Parturiente', type: TypeChamp.select, requis: true, options: matOptionsFemmes(c.magasin), col: ColChamp.plein),
+      ChampDef(nom: 'patientCode', libelle: 'Parturiente', type: TypeChamp.select, requis: true, options: matOptionsFemmes(c.magasin), col: ColChamp.plein, creation: matCreationPatiente),
       ...matChampsDateHeure('debut', 'Début du suivi (dilatation ≥ 4 cm)'),
       const ChampDef(nom: 'gestite', libelle: 'Gestité', type: TypeChamp.nombre),
       const ChampDef(nom: 'parite', libelle: 'Parité', type: TypeChamp.nombre),
       ChampDef(nom: 'accoucheur', libelle: 'Accoucheur', type: TypeChamp.select, requis: true, options: matSagesFemmes(c.magasin)),
+      // INT-MAT-01 (Direction, 07/12/2026) : la parturiente non hospitalisée s'ADMET ici sur un lit de la maternité (un séjour : nuitées, soins, médicaments décomptés).
+      ChampDef(
+          nom: 'litAdmission',
+          libelle: 'Admettre en maternité sur le lit',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          aide: 'Sans objet si la parturiente a déjà un séjour en cours. Vide : pas d’admission.',
+          options: [const OptionChamp('', '— pas d’admission —'), ...matOptionsLitsMaternite(c.magasin)]),
     ]);
     afficherModale<void>(ctx,
         titre: 'Ouvrir un partogramme',
@@ -81,6 +98,17 @@ class _EtatPartogramme extends State<EcranPartogramme> {
                     final v = ctl.valider();
                     if (v == null) return;
                     matRattacher(v, matFemmes(c.magasin));
+                    final lit = '${v.remove('litAdmission') ?? ''}';
+                    VoidCallback? annulerAdmission;
+                    if (lit.isNotEmpty && !hosEnCours(c.magasin.collection('admissions').actives).any((a) => '${a['patientId']}' == '${v['patientId']}')) {
+                      final adm = matAdmettre(c, matPatientDe(c.magasin, v['patientCode']), lit, medecin: '');
+                      if (adm.refus != null) {
+                        ToastsSigh.afficher(ctx, adm.refus!, type: TypeToast.erreur, duree: const Duration(seconds: 10));
+                        return;
+                      }
+                      annulerAdmission = adm.annuler;
+                      v['admissionId'] = adm.admission!['id'];
+                    }
                     v['reference'] = numeroSuivant('maternite.partogrammes', date: v['debut'], existants: _col.toutes);
                     matRecomposerDateHeure(v, 'debut');
                     v['debut'] = DateTime.parse('${v['debut']}').toUtc().toIso8601String();
@@ -91,10 +119,72 @@ class _EtatPartogramme extends State<EcranPartogramme> {
                     final r = _col.inserer({'statut': 'actif', ...matSansNuls(v)}, prefixe: 'PAR');
                     fermer();
                     setState(() => _courant = '${r.fiche['id']}');
-                    ToastsSigh.afficher(ctx, 'Partogramme ouvert.', type: TypeToast.succes, annuler: () {
+                    ToastsSigh.afficher(ctx, 'Partogramme ouvert.', type: TypeToast.succes, detail: annulerAdmission == null ? null : 'Parturiente admise au lit $lit.', annuler: () {
                       r.annuler();
+                      annulerAdmission?.call();
                       setState(() => _courant = null);
                     });
+                  }),
+            ]);
+  }
+
+  /// Les seuils de dystocie EN VIGUEUR (paramètres datés ; valeurs d'attente : propositions à valider).
+  static ({int stagnationHeures, int bcfMin, int bcfMax, int contractionsMax}) seuils(Magasin m, DateTime jour) {
+    final f = m.collection(parCollectionParametres).toutes;
+    String? lire(String cle) => reglageTexteA(f, cle, iso(jour))?.toString();
+    return matSeuilsDystocie(
+        stagnation: lire(cleMatDystocieStagnationHeures), bcfMin: lire(cleMatDystocieBcfMin), bcfMax: lire(cleMatDystocieBcfMax), contractions: lire(cleMatDystocieContractionsMax));
+  }
+
+  /// CLÔTURER VERS L'ACCOUCHEMENT : l'accouchement s'enregistre depuis le partogramme (type, issue, nouveau-né), prérempli (parturiente, praticien, durée du travail) ;
+  /// il enclenche ses passerelles (césarienne ↔ bloc, registre des naissances, dossier du nouveau-né). Le partogramme est clos et lié.
+  void _cloturer(BuildContext ctx, Fiche r) {
+    final c = ContexteEcran.of(ctx);
+    final pre = matCloturerPartogramme(r, maintenant: c.aujourdhui, agent: acteur(c).nom);
+    if (pre.refus != null) {
+      ToastsSigh.afficher(ctx, pre.refus!.motif, type: TypeToast.erreur, detail: '${pre.refus!.geste} (${pre.refus!.code})');
+      return;
+    }
+    final ctl = ControleurFormulaire([
+      ChampDef(nom: 'type', libelle: 'Type d’accouchement', type: TypeChamp.select, requis: true, options: [for (final t in matTypesAccouchement) OptionChamp(t)]),
+      const ChampDef(nom: 'issue', libelle: 'Issue', type: TypeChamp.select, requis: true, options: [OptionChamp('Favorable'), OptionChamp('Défavorable')]),
+      const ChampDef(nom: 'nouveauNeSexe', libelle: 'Sexe du nouveau-né', type: TypeChamp.select, options: [OptionChamp('', '—'), OptionChamp('M', 'Masculin'), OptionChamp('F', 'Féminin')]),
+      const ChampDef(nom: 'nouveauNePoids', libelle: 'Poids de naissance (kg)', type: TypeChamp.nombre),
+      const ChampDef(nom: 'nouveauNeVivant', libelle: 'Né vivant', type: TypeChamp.case_),
+    ], {'type': matTypesAccouchement.isEmpty ? '' : matTypesAccouchement.first, 'issue': 'Favorable', 'nouveauNeVivant': true});
+    afficherModale<void>(ctx,
+        titre: 'Clôturer vers l’accouchement',
+        sousTitre: '${r['patient']} — ${r['reference']}',
+        corps: FormulaireSigh(controleur: ctl),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('partogramme:cloturer:valider'),
+                  libelle: 'Enregistrer l’accouchement',
+                  icone: LucideIcons.baby,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final m = c.magasin;
+                    final acc = <String, Object?>{...pre.accouchement!, ...v, 'complications': 'Aucune'};
+                    matRattacher(acc, matFemmes(m));
+                    acc['voie'] = acc['type'] == 'Césarienne' ? 'Césarienne' : 'Voie basse';
+                    acc['admissionId'] = r['admissionId'] ??
+                        hosEnCours(m.collection('admissions').actives).where((a) => '${a['patientId']}' == '${acc['patientId']}').map((a) => a['id']).firstOrNull;
+                    acc['reference'] = numeroSuivant('maternite.accouchements', date: acc['dateHeure'], existants: m.collection('accouchements').toutes);
+                    final ins = m.collection('accouchements').inserer({'statut': 'actif', ...matSansNuls(acc), '_creePar': acteur(c).nom, '_creeLe': c.aujourdhui.toIso8601String()}, prefixe: 'ACC');
+                    final suite = apresAccouchement(c, ins.fiche);
+                    final annulerParto = _col.mettreAJour(r['id'], {...pre.patch!, 'accouchementId': ins.fiche['id']});
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Accouchement ${ins.fiche['reference']} enregistré, partogramme clos.',
+                        type: TypeToast.succes,
+                        detail: suite.message,
+                        duree: const Duration(seconds: 8),
+                        annuler: () {
+                          annulerParto();
+                          suite.annuler?.call();
+                          ins.annuler();
+                        });
                   }),
             ]);
   }
@@ -223,11 +313,29 @@ class _EtatPartogramme extends State<EcranPartogramme> {
               }),
         if (tabCourant != null)
           BoutonSigh(libelle: 'Imprimer', icone: LucideIcons.printer, variante: VarianteBouton.secondaire, onPressed: () => _imprimer(context, tabCourant)),
+        if (c.droit.editer && tabCourant != null && '${tabCourant['accouchementId'] ?? ''}'.isEmpty)
+          BoutonSigh(
+              key: const Key('partogramme:cloturer'),
+              libelle: 'Clôturer vers l’accouchement',
+              icone: LucideIcons.baby,
+              variante: VarianteBouton.secondaire,
+              onPressed: () => _cloturer(context, tabCourant)),
       ])),
       const SizedBox(height: 16),
       if (tabCourant == null)
-        const VideSigh('Aucun partogramme ouvert.', icone: LucideIcons.activity)
+        CorpsVideSigh('Aucun partogramme ouvert.',
+            icone: LucideIcons.activity,
+            indice: 'Choisissez un travail suivi dans la carte ci-dessus, ou ouvrez un partogramme pour tracer la dilatation et les mesures horaires.')
       else ...[
+        // L'ALERTE DE DYSTOCIE (Direction, 07/12/2026) : stagnation, BCF hors bornes, hypercinésie — seuils en paramètres datés (propositions à valider).
+        if (matAlertesDystocie(tabCourant, seuils: seuils(c.magasin, c.aujourdhui)).isNotEmpty) ...[
+          NoteSigh(
+              'ALERTE DE DYSTOCIE : ${matAlertesDystocie(tabCourant, seuils: seuils(c.magasin, c.aujourdhui)).join(' ; ')}. Alerter le médecin de garde (césarienne ?). Seuils : propositions à valider par la Direction.',
+              key: const Key('partogramme:dystocie'),
+              ton: TonSigh.danger,
+              icone: LucideIcons.siren),
+          const SizedBox(height: 16),
+        ],
         if (matFranchitAction(tabCourant)) ...[
           matNote(
               'La ligne d’ACTION est franchie : la dilatation est en retard de plus de ${matTexteNombre(matModelePartogramme.actionDecalageHeures)} heures sur la ligne d’alerte. Le formulaire national appelle une décision — codes 1 à 7 : ${(matPartogrammeModele['actions'] as List).join(', ')}.',

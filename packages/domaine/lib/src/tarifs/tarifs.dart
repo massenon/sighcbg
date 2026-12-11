@@ -938,6 +938,13 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
     if (o.code.trim().isEmpty || '${o.creation!['libelle'] ?? ''}'.trim().isEmpty) {
       return non(const RefusTarif('IDENTITE_INCOMPLETE', 'Une prestation porte un code et un libellé.', 'Renseigner le code et le libellé.'));
     }
+    // Un AUTRE CODE (alias) se résout comme un code : il ne peut pas être déjà porté par une autre prestation (Direction, 08/12/2026).
+    for (final a in (o.creation!['codesAlias'] as List? ?? const [])) {
+      if ('$a'.trim().isNotEmpty && h.parCode['$a'.trim()] != null) {
+        return non(RefusTarif('CODE_EXISTANT', 'L’autre code « ${'$a'.trim()} » est déjà porté par une prestation du référentiel (code ou alias) : un code ne se réutilise pas.',
+            'Retirer cet autre code, ou en choisir un libre.'));
+      }
+    }
   } else if (p == null) {
     return non(RefusTarif('PRESTATION_INTROUVABLE', 'Aucune prestation ne porte le code « ${o.code} ».', 'Choisir une prestation de la liste.'));
   }
@@ -974,6 +981,12 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
     identite = {'id': code, 'code': code, 'libelle': '${c['libelle']}'.trim(), 'famille': famille, 'statut': 'actif'};
     if (c['secteur'] != null && c['secteur'] != '') identite['secteur'] = c['secteur'];
     if (c['source'] != null && c['source'] != '') identite['source'] = c['source'];
+    // LA FICHE COMPLÈTE dès la création (Direction, 08/12/2026) : libellé de grille, autres codes, groupe de taxe DGI, centre de coût — portés tels que saisis, absents s'ils sont vides.
+    if ('${c['libelleGrille'] ?? ''}'.trim().isNotEmpty) identite['libelleGrille'] = '${c['libelleGrille']}'.trim();
+    final alias = [for (final a in (c['codesAlias'] as List? ?? const [])) if ('$a'.trim().isNotEmpty && '$a'.trim() != code) '$a'.trim()];
+    if (alias.isNotEmpty) identite['codesAlias'] = alias;
+    if ('${c['groupeTaxe'] ?? ''}'.trim().isNotEmpty) identite['groupeTaxe'] = '${c['groupeTaxe']}'.trim().toUpperCase();
+    if ('${c['centreCout'] ?? ''}'.trim().isNotEmpty) identite['centreCout'] = '${c['centreCout']}'.trim();
     if (famille == 'ACTE' || famille == 'HOSPITALISATION') {
       identite['codeActe'] = code;
     } else if (famille == 'LABO') {
@@ -1442,7 +1455,9 @@ String? tarGardeVersion(String operation, FicheTarif apres, FicheTarif? avant) {
   for (final k in tarChampsImmuables) {
     if (!_memeValeur(avant[k], apres[k])) return 'Une version de prix est IMMUABLE (champ « $k ») : une correction AJOUTE une version, elle ne réécrit pas l’ancienne.';
   }
-  if (avant['statut'] != apres['statut'] && !(avant['statut'] == 'propose' && const ['valide', 'refuse', 'retire'].contains(apres['statut']))) {
+  // RG-02, ZÉRO DÉCALAGE : la version posée au PAMP par une réception (validée par la règle, pas par un Oui) se RETIRE quand cette réception est annulée ; elle reste lisible (RG-14).
+  final pampAnnule = avant['pampReception'] == true && avant['statut'] == 'valide' && apres['statut'] == 'retire';
+  if (avant['statut'] != apres['statut'] && !pampAnnule && !(avant['statut'] == 'propose' && const ['valide', 'refuse', 'retire'].contains(apres['statut']))) {
     return 'Une version « ${avant['statut']} » ne devient pas « ${apres['statut']} » : seule une proposition se décide ; une version validée se remplace par une nouvelle version.';
   }
   if (!_memeValeur(avant['dateEffet'], apres['dateEffet']) && !(avant['aDater'] == true && apres['statut'] == 'valide')) {

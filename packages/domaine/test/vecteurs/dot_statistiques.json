@@ -1,0 +1,74 @@
+{
+  "_source": "Statistiques des dotations & action sociale (Direction, 08/12/2026 au soir, écran Pilotage › Pilotage & analyse). Vecteurs écrits à la main ; données d'ESSAI fictives. Aucun nom de patient dans les agrégats : les dossiers se comptent. « Non calculable » (null) n'est jamais zéro : une pièce introuvable rend le coût clinique et la part patient non calculables.",
+  "jour": "2026-12-08",
+  "donnees": {
+    "donateurs": [{"id": "DNT1", "nom": "Fondation d’essai"}],
+    "enveloppes": [
+      {"id": "ENV1", "numero": "ENV-2026-00001", "type": "financiere", "donateurId": "DNT1", "libelle": "Maternité (essai)", "montant": 100000, "dateReception": "2026-12-01", "dateExpiration": "2027-06-30", "validee": true, "modaliteId": "MV-ENV1"},
+      {"id": "ENV2", "numero": "ENV-2026-00002", "type": "financiere", "donateurId": "DNT1", "libelle": "Campagne (essai)", "montant": 50000, "dateReception": "2026-11-01", "dateExpiration": "2026-12-20", "validee": true, "modaliteId": "MV-ENV2"},
+      {"id": "ENV3", "numero": "ENV-2026-00003", "type": "financiere", "categorieDonateur": "fonds_interne", "libelle": "Fonds social interne (essai)", "montant": 20000, "dateReception": "2026-12-05", "validee": true, "modaliteId": "MV-ENV3"},
+      {"id": "ENV4", "numero": "ENV-2026-00004", "type": "financiere", "donateurId": "DNT1", "libelle": "Non validée (essai)", "montant": 30000, "dateReception": "2026-12-03", "validee": false, "modaliteId": "MV-ENV4"}
+    ],
+    "factures": [
+      {"id": "FACD1", "numero": "FN-2026-09001", "patientId": "PAT1", "montantTTC": 75000, "partAssurance": 0, "lignes": [{"id": "L1", "designation": "Accouchement (fictif)", "categorie": "acte", "secteur": "Maternité", "montant": 70000}, {"id": "L2", "designation": "Analyse (fictive)", "categorie": "analyse", "montant": 5000}]},
+      {"id": "FACD2", "numero": "FN-2026-09002", "patientId": "PAT2", "montantTTC": 10000, "partAssurance": 0, "lignes": [{"id": "L1", "designation": "Consultation (fictive)", "categorie": "consultation", "montant": 6000}, {"id": "L2", "designation": "Analyse (fictive)", "categorie": "analyse", "montant": 4000}]}
+    ],
+    "versements": [
+      {"id": "VRS1", "sens": "versement", "type": "dotation", "modalite": "MV-ENV1", "montant": 70000, "factureId": "FACD1", "patientId": "PAT1", "date": "2026-12-08", "lignes": ["L1"], "statut": "actif"},
+      {"id": "VRS2", "sens": "versement", "type": "dotation", "modalite": "MV-ENV2", "montant": 8000, "factureId": "FACD2", "patientId": "PAT2", "date": "2026-12-06", "lignes": [], "statut": "actif"},
+      {"id": "VRS3", "sens": "versement", "type": "dotation", "modalite": "MV-ENV3", "montant": 2000, "factureId": "FAC-INTROUVABLE", "patientId": "PAT3", "date": "2026-12-07", "statut": "actif"},
+      {"id": "VRS9", "sens": "versement", "type": "dotation", "modalite": "MV-ENV1", "montant": 5000, "factureId": "FACD1", "patientId": "PAT1", "date": "2026-11-15", "statut": "actif"}
+    ],
+    "pecs": [{"id": "PCS1", "patientId": "PAT1", "motif": "indigence", "enveloppeId": "ENV1", "statutPec": "approuvee", "dateValidation": "2026-11-10"}],
+    "campagnes": [{"id": "CMP1", "enveloppeId": "ENV2", "dateDebut": "2026-12-01", "dateFin": "2026-12-31", "statutCampagne": "ouverte"}],
+    "mouvements": [{"id": "MV1", "circuit": "don_social", "enveloppeId": "ENV1", "patientId": "PAT4", "quantite": 10, "valeurEstimee": 3000, "date": "2026-12-08"}]
+  },
+  "cas": [
+    {
+      "nom": "décembre, sans filtre : 4 indicateurs, agrégats par fonds, donateur, service (prorata des lignes) et motif ; une pièce introuvable rend le coût non calculable ; une enveloppe expire dans 12 jours",
+      "du": "2026-12-01", "au": "2026-12-31", "filtres": {},
+      "attendu": {
+        "fondsRecus": 120000, "consomme": 80000, "soldeDisponible": 85000, "patientsAides": 4,
+        "parFonds": [["ENV1", 70000, 1], ["ENV2", 8000, 1], ["ENV3", 2000, 1]],
+        "parDonateur": [["DNT1", 78000, 2], ["", 2000, 1]],
+        "parService": [["maternite", 70000, 1], ["consultation", 4800, 1], ["laboratoire", 3200, 1], ["non_attribue", 2000, 1]],
+        "parMotif": [["indigence", 70000, 1], ["campagne", 8000, 1], ["non_renseigne", 2000, 1]],
+        "couts": {"coutClinique": null, "partDotation": 80000, "partAssureur": null, "partPatient": null, "medicamentsQuantite": 10, "medicamentsValeur": 3000},
+        "alertes": [{"enveloppeId": "ENV2", "raison": "expiration", "solde": 42000, "tauxRestant": 84, "joursRestants": 12}]
+      }
+    },
+    {
+      "nom": "un seul fonds : toutes ses pièces sont connues, le coût clinique et la part patient se calculent (75 000 − 0 − 70 000)",
+      "du": "2026-12-01", "au": "2026-12-31", "filtres": {"fonds": "ENV1"},
+      "attendu": {
+        "fondsRecus": 100000, "consomme": 70000, "soldeDisponible": 25000, "patientsAides": 2,
+        "parFonds": [["ENV1", 70000, 1]],
+        "parDonateur": [["DNT1", 70000, 1]],
+        "parService": [["maternite", 70000, 1]],
+        "parMotif": [["indigence", 70000, 1]],
+        "couts": {"coutClinique": 75000, "partDotation": 70000, "partAssureur": 0, "partPatient": 5000, "medicamentsQuantite": 10, "medicamentsValeur": 3000},
+        "alertes": []
+      }
+    },
+    {
+      "nom": "filtre de motif « campagne » : seul le versement de la campagne ; coût non calculable (le filtre ne porte que sur une part des pièces) ; aucun médicament",
+      "du": "2026-12-01", "au": "2026-12-31", "filtres": {"motif": "campagne"},
+      "attendu": {
+        "fondsRecus": 120000, "consomme": 8000, "soldeDisponible": 85000, "patientsAides": 1,
+        "parFonds": [["ENV2", 8000, 1]],
+        "parDonateur": [["DNT1", 8000, 1]],
+        "parService": [["consultation", 4800, 1], ["laboratoire", 3200, 1]],
+        "parMotif": [["campagne", 8000, 1]],
+        "couts": {"coutClinique": null, "partDotation": 8000, "partAssureur": null, "partPatient": null, "medicamentsQuantite": 0, "medicamentsValeur": 0},
+        "alertes": [{"enveloppeId": "ENV2", "raison": "expiration", "solde": 42000, "tauxRestant": 84, "joursRestants": 12}]
+      }
+    },
+    {
+      "nom": "seuil d’épuisement à 30 % : l’enveloppe ENV1 (25 % restants) est signalée, avant l’expiration de ENV2",
+      "du": "2026-12-01", "au": "2026-12-31", "filtres": {}, "seuilEpuisementPct": 30,
+      "attendu": {
+        "alertes": [{"enveloppeId": "ENV1", "raison": "epuisement", "solde": 25000, "tauxRestant": 25}, {"enveloppeId": "ENV2", "raison": "expiration", "solde": 42000, "tauxRestant": 84, "joursRestants": 12}]
+      }
+    }
+  ]
+}

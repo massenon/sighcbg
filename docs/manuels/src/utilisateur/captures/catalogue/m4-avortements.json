@@ -1,0 +1,17 @@
+{
+ "id": "m4-avortements",
+ "titre": "Registre des avortements",
+ "libelle": "Registre des avortements",
+ "domaine": "Maternité",
+ "module": "M4",
+ "moduleLibelle": "Registres & comptes rendus",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m4-avortements"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 819
+}

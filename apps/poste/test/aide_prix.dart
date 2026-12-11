@@ -13,6 +13,8 @@ int semerPrix(Magasin m, Map<String, num> prix, {Map<String, num> assure = const
   for (final e in prix.entries) {
     final p = m.collection('tarifs').toutes.where((x) => x['code'] == e.key).firstOrNull;
     if (p == null) throw StateError('Aucune prestation « ${e.key} » au référentiel du jeu : le test doit nommer un code du jeu livré.');
+    // Le prix de DÉPART posé par la Direction (03/12/2026, jeu livré) cède la place au prix que le test crée : sans quoi les deux versions se disputeraient la même prestation.
+    versions.remplacerContenu([for (final v in versions.toutes) if (!(v['code'] == e.key && v['decideLe'] == '2026-12-03')) v]);
     versions.ajouterSansJournal({
       'id': '${e.key}@$origine@1',
       'code': e.key,
@@ -41,6 +43,8 @@ int semerGrilleDeReference(Magasin m, {bool provisoire = true}) {
   final codes = {for (final p in m.collection('tarifs').toutes) '${p['code']}'};
   var n = 0;
   final versions = m.collection('versionsTarif');
+  // Cette grille d'attente MODÈLE l'ancien jeu : les prix de DÉPART posés et validés par la Direction le 03/12/2026 (206 versions du jeu livré) en sont retirés, sans quoi ils s'empileraient sur la grille.
+  versions.remplacerContenu([for (final v in versions.toutes) if (v['decideLe'] != '2026-12-03') v]);
   for (final v in lire('versionsTarif')) {
     if (!codes.contains('${v['code']}')) continue;
     versions.ajouterSansJournal({...v, 'provisoire': provisoire});

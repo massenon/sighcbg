@@ -1,0 +1,55 @@
+{
+  "_source": "RD-N78 (décision de l'utilisateur du 09/12/2026) : tranches de durée de la mise en observation (6/12 h), tranches d'âge du registre des avortements (18/25 ans), origines des demandes et types de prélèvement du laboratoire RÉGLABLES (paramètres datés, défaut = valeur d'avant, adoptés par la Direction, à contresigner par le médecin chef ou le biologiste). Vecteurs écrits à la main.",
+  "observation": {
+    "tranches": [
+      {"reglage": null, "attendu": [6, 12]},
+      {"reglage": "6;12", "attendu": [6, 12]},
+      {"reglage": "12; 4 ;8;4", "attendu": [4, 8, 12]},
+      {"reglage": "6;douze", "attendu": [6, 12], "_note": "illisible : la graine"},
+      {"reglage": "0;6", "attendu": [6, 12], "_note": "une tranche nulle est illisible : la graine"},
+      {"reglage": "", "attendu": [6, 12]}
+    ],
+    "classement": [
+      {"heures": 5, "reference": 24, "tranches": null, "attendu": "moins_6"},
+      {"heures": 7, "reference": 24, "tranches": null, "attendu": "plus_6"},
+      {"heures": 13, "reference": 24, "tranches": null, "attendu": "plus_12"},
+      {"heures": 25, "reference": 24, "tranches": null, "attendu": "plus_reference"},
+      {"heures": 5, "reference": 24, "tranches": [4, 8], "attendu": "plus_4"},
+      {"heures": 9, "reference": 24, "tranches": [4, 8], "attendu": "plus_8"},
+      {"heures": 3, "reference": 24, "tranches": [4, 8], "attendu": "moins_4"},
+      {"heures": 30, "reference": 24, "tranches": [4, 8], "attendu": "plus_reference"}
+    ]
+  },
+  "ageAvortement": {
+    "bornes": [
+      {"reglage": null, "attendu": [18, 25]},
+      {"reglage": "20;16;30", "attendu": [16, 20, 30]},
+      {"reglage": "dix-huit", "attendu": [18, 25]}
+    ],
+    "tranche": [
+      {"age": null, "bornes": null, "attendu": ""},
+      {"age": 17, "bornes": null, "attendu": "<18"},
+      {"age": 18, "bornes": null, "attendu": "18-24"},
+      {"age": 24, "bornes": null, "attendu": "18-24"},
+      {"age": 25, "bornes": null, "attendu": ">=25"},
+      {"age": 15, "bornes": [16, 20, 30], "attendu": "<16"},
+      {"age": 19, "bornes": [16, 20, 30], "attendu": "16-19"},
+      {"age": 29, "bornes": [16, 20, 30], "attendu": "20-29"},
+      {"age": 30, "bornes": [16, 20, 30], "attendu": ">=30"}
+    ],
+    "options": [
+      {"bornes": [18, 25], "attendu": [["<18", "Moins de 18 ans"], ["18-24", "18 à 24 ans"], [">=25", "25 ans et plus"]]}
+    ]
+  },
+  "labo": {
+    "originesGraine": [["externe", "Externe"], ["urgences", "Urgences"], ["maternite", "Maternité"], ["hospitalisation", "Hospitalisation"], ["consultation", "Consultation"]],
+    "typesGraine": [["sanguin", "Sanguin"], ["urinaire", "Urinaire"], ["selles", "Selles"], ["genital", "Vaginal / urétral"], ["autre", "Autre"]],
+    "regle": {"cle": "listes.m5.originesDemandeLabo", "valeur": "urgences=Service des urgences; externe=Externe; ~maternite=Maternité; hospitalisation=Hospitalisation; consultation=Consultation", "attendu": [["urgences", "Service des urgences"], ["externe", "Externe"], ["hospitalisation", "Hospitalisation"], ["consultation", "Consultation"]], "_note": "libellé et ordre réglés, « Maternité » archivée : plus proposée"}
+  },
+  "mentions": [
+    {"cle": "hospitalisation.observationTranchesHeures", "attendu": "Adopté par la Direction le 09/12/2026, à contresigner par le médecin chef."},
+    {"cle": "maternite.avortement.tranchesAge", "attendu": "Adopté par la Direction le 09/12/2026, à contresigner par le médecin chef."},
+    {"cle": "listes.m5.originesDemandeLabo", "attendu": "Adopté par la Direction le 09/12/2026, à contresigner par le biologiste."},
+    {"cle": "listes.m5.typesPrelevementLabo", "attendu": "Adopté par la Direction le 09/12/2026, à contresigner par le biologiste."}
+  ]
+}

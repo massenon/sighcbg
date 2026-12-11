@@ -90,9 +90,11 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
   Widget? _badgeEcart(Fiche l) {
     if (l['ecart'] == null) return null;
     final e = _l.ecart(l['ecart']);
+    // Le gabarit (aucune liasse déposée) garde la clé structurelle d'une ligne sans écart déclaré : pas de badge sans écart du document.
+    if (e == null) return null;
     return Padding(
         padding: const EdgeInsets.only(left: 8),
-        child: Tooltip(message: e == null ? '' : '${e['constat']}', child: const BadgeSigh('écart du document', ton: TonSigh.attention)));
+        child: Tooltip(message: '${e['constat']}', child: const BadgeSigh('écart du document', ton: TonSigh.attention)));
   }
 
   /// `tableLiasse(lignes, colonnes)` : l'en-tête, les rubriques (`section` / `section2`) sur toute la largeur, les lignes — un sous-total en gris, un total
@@ -306,19 +308,6 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
 
   void _imprimer(BuildContext ctx, ContexteEcran c, String quoi) {
     final n = _l.exerciceN, nn1 = _l.exerciceN1;
-    final cartouche = [
-      ('Dénomination sociale', '${_l.depot['denomination']}'),
-      ('IFU', '${_l.depot['ifu']}'),
-      ('Date de dépôt', dateDe(_l.depot['dateDepot'])),
-      ('Code de dépôt', '${_l.depot['code']}'),
-      ('Exercice', '$n (N) — comparé à $nn1 (N-1)'),
-      ('Référentiel', 'Plan comptable SYSCOHADA révisé (AUDCIF)'),
-    ];
-    final signatures = [
-      signComptable,
-      const Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf),
-      const Signature('La Direction', qualite: PaiQualite.direction),
-    ];
     TableauEtat t(List<ColonneEtat> cols, List<Fiche> l) => TableauEtat(colonnes: cols, lignes: l);
     ColonneEtat col(String lib, Object? Function(Fiche) v, {bool droite = false}) => ColonneEtat(libelle: lib, droite: droite, valeur: v);
     String titre, sous = 'Exercice au 31/12/$n';
@@ -338,7 +327,8 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
             col('Net $n', (l) => _m(l['net']), droite: true),
             col('Net $nn1', (l) => _m(l['netN1']), droite: true),
           ], _l.bilanActif)),
-          const BlocTexte('Passif', gras: true),
+          const SautDePage(),
+          const BlocTexte('BILAN', gras: true),
           BlocTableau(t([
             col('Réf.', (l) => l['ref']),
             col('Passif', (l) => l['libelle']),
@@ -398,7 +388,177 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
           BlocTexte(_l.notesSynthese.join(' ')),
         ];
     }
-    afficherApercu(ctx, pieceM9(c, titre: titre, sousTitre: sous, cartouche: cartouche, blocs: blocs, signatures: signatures));
+    // Imprimé comme une page de la liasse déposée à la Direction Générale des Impôts (Direction, 27/11/2026) : en-tête du formulaire, date de dépôt, dénomination, IFU, un tableau par page.
+    afficherApercu(
+        ctx,
+        PieceA4(
+            titre: titre,
+            sousTitre: sous,
+            reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+            utilisateur: acteur(c).nom,
+            edite: c.aujourdhui,
+            blocs: blocs,
+            lieuDate: false,
+            signatures: [signComptable, const Signature('La Direction', qualite: PaiQualite.daf), const Signature('La Direction', qualite: PaiQualite.direction)],
+            liasse: EnteteLiasse(
+                code: '${_l.depot['code']}', dateDepot: dateDe(_l.depot['dateDepot']), denomination: '${_l.depot['denomination']}', ifu: '${_l.depot['ifu']}')));
+  }
+
+  // ----------------------------------------------------------------------------------------------------------------------------------------------
+  // SANS LIASSE DÉPOSÉE : LES FEUILLETS CALCULÉS DEPUIS LE JOURNAL (11/12/2026)
+  // ----------------------------------------------------------------------------------------------------------------------------------------------
+  /// Le texte d'un montant d'une colonne calculée de feuillet (règle `cpbMontantFeuillet` du domaine) : « — » quand le journal n'alimente pas la ligne.
+  static Widget _montantFeuillet(CpbColonne col, CpbLigneFormulaire? l, {bool gras = false}) {
+    final s = l == null || col.nbLignes == 0 ? null : cpbMontantFeuillet(col, l);
+    if (s == null) return const Text('—', style: TextStyle(color: JetonsShell.slate300, fontSize: 14, height: 20 / 14));
+    final v = col.valeurs[l!.cle] ?? 0;
+    return Text(s,
+        style: TextStyle(
+            color: v < 0 ? JetonsShell.danger700 : JetonsShell.slate800,
+            fontSize: 14,
+            height: 20 / 14,
+            fontWeight: gras ? FontWeight.w600 : FontWeight.w400,
+            fontFeatures: const [FontFeature.tabularFigures()]));
+  }
+
+  /// La ligne de formulaire du domaine qui porte la même référence (les deux listes viennent du même gabarit, dans le même ordre).
+  static CpbLigneFormulaire? _ligneDe(List<CpbLigneFormulaire> lignes, int i) => i < lignes.length ? lignes[i] : null;
+
+  static String _ouNon(double? v) => v == null ? 'non calculable' : money(v);
+
+  Widget _vueCalculee(ContexteEcran c, List<Fiche> courant, List<Fiche>? n1, int annee) {
+    final ecr = c.magasin.collection('ecritures').actives;
+    final b = cpbBornesExercice(annee, c.aujourdhui);
+    final res = cpbSourceColonne('resultat', annee, b, ecr);
+    final flux = cpbSourceColonne('flux', annee, b, ecr);
+    final ctl = cpcControleTresorerie(flux);
+    final bil = cpcBilanCalcule(_l.bilanActif, _l.bilanPassif, courant);
+    final sansJournal = res.nbLignes == 0;
+    final annee1 = annee - 1;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      NoteSigh(
+          'Aucune liasse déposée n’est importée : les états ci-dessous sont $cpcMentionCalculee — exercice $annee, écritures validées jusqu’au ${dateFR(b.fin)}, au format des feuillets de la liasse. '
+          'Pour citer le dépôt à côté du calcul, importer la liasse à « Import de la liasse fiscale ».',
+          key: const Key('etats:calcule'),
+          ton: TonSigh.attention,
+          icone: LucideIcons.calculator),
+      const SizedBox(height: 16),
+      KpiGrilleSigh(kpis: [
+        KpiSigh(
+            libelle: 'Chiffre d’affaires calculé',
+            valeur: sansJournal ? 'non calculable' : money(res.val('XB')),
+            icone: LucideIcons.trendingUp,
+            indice: 'Exercice $annee — $cpcMentionCalculee'),
+        KpiSigh(
+            libelle: 'Résultat net calculé',
+            valeur: sansJournal ? 'non calculable' : money(res.val('XI')),
+            icone: !sansJournal && res.val('XI') < 0 ? LucideIcons.frown : LucideIcons.smile,
+            ton: sansJournal ? TonSigh.neutre : (res.val('XI') >= 0 ? TonSigh.succes : TonSigh.danger),
+            indice: '${nombre(res.nbLignes)} ligne(s) d’écriture validée(s)'),
+        KpiSigh(
+            libelle: 'Total de l’actif calculé',
+            valeur: _ouNon(bil.totalActif),
+            icone: LucideIcons.layers,
+            ton: TonSigh.info,
+            indice: bil.ecart == null ? 'Le journal ne porte aucun solde de bilan' : 'Passif ${_ouNon(bil.totalPassif)} · résultat en instance ${_ouNon(bil.resultatEnInstance)}'),
+        KpiSigh(
+            libelle: 'Trésorerie au ${dateFR(b.fin)}',
+            valeur: ctl == null ? 'non calculable' : money(ctl.cloture),
+            icone: LucideIcons.landmark,
+            ton: ctl == null ? TonSigh.neutre : (ctl.concordant ? TonSigh.succes : TonSigh.danger),
+            indice: ctl == null ? 'Le journal ne porte rien de l’exercice' : (ctl.concordant ? 'Contrôle des flux concordant' : 'Écart au contrôle des flux : ${money(ctl.ecart)}')),
+      ]),
+      const SizedBox(height: 16),
+      OngletsSigh(onglets: [
+        OngletDef(
+            id: 'bilan',
+            libelle: 'Bilan',
+            construire: (_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _carte(
+                      'BILAN — ACTIF (feuillet 5/51) — $cpcMentionCalculee',
+                      _table(_l.bilanActif, [
+                        _ref(),
+                        _Col('Actif', (l) => _libelle(l)),
+                        _note(),
+                        _Col('Exercice $annee', (l) => l['t'] != null ? const SizedBox.shrink() : cellule(cpcCalculActif(l, courant), vide: '—'), largeur: _wMontant, droite: true),
+                        if (n1 != null)
+                          _Col('Exercice $annee1', (l) => l['t'] != null ? const SizedBox.shrink() : cellule(cpcCalculActif(l, n1), vide: '—'), largeur: _wMontant, droite: true),
+                      ])),
+                  const SizedBox(height: 16),
+                  _carte(
+                      'BILAN — PASSIF (feuillet 6/51) — $cpcMentionCalculee',
+                      _table(_l.bilanPassif, [
+                        _ref(),
+                        _Col('Passif', (l) => _libelle(l)),
+                        _note(),
+                        _Col('Exercice $annee', (l) => l['t'] != null ? const SizedBox.shrink() : cellule(cpcCalculPassif(l, courant), vide: '—'), largeur: _wMontant, droite: true),
+                        if (n1 != null)
+                          _Col('Exercice $annee1', (l) => l['t'] != null ? const SizedBox.shrink() : cellule(cpcCalculPassif(l, n1), vide: '—'), largeur: _wMontant, droite: true),
+                      ])),
+                  const SizedBox(height: 16),
+                  NoteSigh(
+                      bil.ecart == null
+                          ? 'Le journal ne porte aucun solde de bilan pour l’exercice $annee : rien n’est calculable (aucun zéro n’est affiché à la place).'
+                          : 'Totaux calculés : actif ${_ouNon(bil.totalActif)}, passif ${_ouNon(bil.totalPassif)}, résultat en instance (classes 6 à 8 non encore soldées) ${_ouNon(bil.resultatEnInstance)}. '
+                              '${bil.ecart!.abs() < 1 ? 'Actif = passif + résultat en instance : le bilan calculé s’équilibre.' : 'Écart de ${money(bil.ecart!)} : il vient de comptes que les lignes du formulaire ne reprennent pas (amortissements, tiers du côté opposé…) — signalé, non arbitré.'}',
+                      ton: bil.ecart == null ? TonSigh.neutre : (bil.ecart!.abs() < 1 ? TonSigh.succes : TonSigh.attention),
+                      icone: LucideIcons.scale),
+                ])),
+        OngletDef(
+            id: 'resultat',
+            libelle: 'Compte de résultat',
+            construire: (_) => _carte(
+                'COMPTE DE RÉSULTAT (feuillet 7/51) — $cpcMentionCalculee',
+                _table(_l.resultat, [
+                  _ref(),
+                  _Col('Libellés', (l) => _libelle(l)),
+                  _Col('(2)', (l) => _petit('${l['signe'] ?? ''}'), largeur: 40),
+                  _note(),
+                  _Col('Exercice $annee', (l) => _montantFeuillet(res, _ligneDe(cpbLignesResultat, _l.resultat.indexOf(l)), gras: l['t'] != null),
+                      largeur: _wMontant + 20, droite: true),
+                ]))),
+        OngletDef(
+            id: 'flux',
+            libelle: 'Tableau des flux de trésorerie',
+            construire: (_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _carte(
+                      'TABLEAU DES FLUX DE TRÉSORERIE (feuillet 8/51) — $cpcMentionCalculee',
+                      _table(_l.flux, [
+                        _Col('Réf.', (l) => monoTexte(l['ref'] ?? '', couleur: JetonsShell.slate500), largeur: _wRef),
+                        _Col('Libellés', (l) => _libelle(l)),
+                        _Col('', (l) => Text('${l['repere'] ?? ''}', style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700)), largeur: 32),
+                        _Col('Exercice $annee', (l) => _montantFeuillet(flux, ctl == null ? null : _ligneDe(cpbLignesFlux, _l.flux.indexOf(l)), gras: l['t'] != null),
+                            largeur: _wMontant + 20, droite: true),
+                      ])),
+                  const SizedBox(height: 16),
+                  NoteSigh(
+                      ctl == null
+                          ? 'Contrôle de cohérence non calculable : le journal ne porte aucune écriture validée de l’exercice $annee (ni trésorerie d’ouverture, ni mouvement).'
+                          : 'Contrôle de cohérence : variation de trésorerie calculée par les flux (ZG) ${money(ctl.variationFlux)} ; trésorerie de clôture − d’ouverture = ${money(ctl.cloture)} − ${money(ctl.ouverture)} = ${money(ctl.variationSoldes)}. '
+                              '${ctl.concordant ? 'Les deux concordent.' : 'Écart de ${money(ctl.ecart)}${flux.nonClasses.isEmpty ? '' : ', porté par des comptes que le tableau ne classe pas : ${flux.nonClasses.entries.map((e) => '${e.key} (${money(e.value)})').join(', ')}'}. Il se lève en complétant les écritures, pas en retouchant le tableau.'}',
+                      key: const Key('etats:controle-flux'),
+                      ton: ctl == null ? TonSigh.neutre : (ctl.concordant ? TonSigh.succes : TonSigh.danger),
+                      icone: ctl != null && ctl.concordant ? LucideIcons.circleCheck : LucideIcons.triangleAlert),
+                ])),
+        OngletDef(
+            id: 'disponibilites',
+            libelle: 'Disponibilités',
+            construire: (_) => _carte(
+                '${_l.dispoNote} (feuillet 25/51) — $cpcMentionCalculee',
+                _table(_l.dispoLignes, [
+                  _Col('Libellés', (l) => _libelle(l)),
+                  _Col('Exercice $annee', (l) => l['t'] != null ? const SizedBox.shrink() : cellule(cpcCalculDisponibilite(l, courant), vide: '—'), largeur: _wMontant, droite: true),
+                ]))),
+        OngletDef(
+            id: 'synthese',
+            libelle: 'Fiche de synthèse',
+            construire: (_) => const NoteSigh(
+                'Fiche de synthèse (note 34) : non calculable sans liasse déposée — elle cite les indicateurs du document déposé. Importer la liasse à « Import de la liasse fiscale » pour l’afficher.',
+                ton: TonSigh.neutre,
+                icone: LucideIcons.info)),
+      ]),
+      sourceQual('Écritures validées du journal, exercice $annee ($cpcMentionCalculee) ; aucune liasse déposée n’est importée.'),
+    ]);
   }
 
   @override
@@ -414,7 +574,8 @@ class _EtatEtats extends State<EcranEtatsFinanciers> {
         // L'EXERCICE PRÉCÉDENT, TIRÉ DU JOURNAL : quand il n'a pas été déposé (et que le journal le porte), sa colonne se CALCULE comme celle de l'exercice choisi.
         final prec = cpcSourceExercice(exos, actives, annee - 1);
         final n1 = prec.isEmpty ? null : prec;
-        if (!DocumentsFiscaux.importee(docFiscalLiasse)) return noteSansDocumentFiscal('liasse déposée');
+        // Sans liasse déposée (11/12/2026) : les feuillets CALCULÉS depuis le journal, sur le gabarit du formulaire, avec la mention « calculé depuis le journal, non déposé ».
+        if (!cpcLiasseDeposee) return _vueCalculee(c, courant, n1, annee);
         final ca = _l.ligne(_l.resultat, 'XB')!, res = _l.ligne(_l.resultat, 'XI')!;
         final ta = _l.ligne(_l.bilanActif, 'BZ')!, tp = _l.ligne(_l.bilanPassif, 'DZ')!;
         final d = _l.depot;

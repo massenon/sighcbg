@@ -7,8 +7,11 @@ import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
+
+import 'aide_kpis.dart';
 import 'package:sigh_poste/main.dart';
 import 'aide_remuneration.dart';
+import 'fuseau_aide.dart';
 
 /// Aides communes aux tests de M10 (RH) : les écrans sont montés sur le MAGASIN du poste, à l'horloge 30/10/2026 10 h de la maquette, et rejouent les
 /// vecteurs `rh.json` tirés des écrans réels.
@@ -18,8 +21,8 @@ List<M> liste(Object? o) => [for (final x in (o as List)) obj(x)];
 
 final donnees = DonneesNavigation.depuisDossier();
 final v = obj(jsonDecode(File('../../packages/domaine/test/vecteurs/rh.json').readAsStringSync()));
-final auj = DateTime(2026, 10, 30, 10);
-final aout = DateTime(2026, 8, 20, 10);
+final auj = instantMaquette(2026, 10, 30, 10);
+final aout = instantMaquette(2026, 8, 20, 10);
 
 String sansEspaces(Object? x) => '$x'.replaceAll(RegExp(r'[\s  ]'), '');
 
@@ -52,7 +55,14 @@ Future<void> ouvrir(WidgetTester t, Magasin m, String ecran, {String role = 'adm
 
 void kpisIdentiques(WidgetTester t, Object? attendus) {
   for (final k in liste(attendus)) {
-    final w = t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == k['libelle']));
+    final f = find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == k['libelle']);
+    // Une carte passée dans la ligne de synthèse (quatre cartes au plus, 07/12/2026) : sa valeur est comparée, sans indice ; absente des deux, elle n'est pas comparée.
+    if (f.evaluate().isEmpty) {
+      final s = syntheseAffichee(t).where((x) => x.$1 == k['libelle']).firstOrNull;
+      if (s != null) expect(sansEspaces(s.$2), sansEspaces(k['valeur']), reason: '${k['libelle']}');
+      continue;
+    }
+    final w = t.widget<KpiSigh>(f);
     expect(sansEspaces(w.valeur), sansEspaces(k['valeur']), reason: '${k['libelle']}');
     expect(w.indice, k['indice'], reason: 'indice ${k['libelle']}');
   }

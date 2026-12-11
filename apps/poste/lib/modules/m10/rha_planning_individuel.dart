@@ -12,7 +12,7 @@ import 'rha_commun.dart' show voitRemunerationAgent;
 import 'rha_planning_perso.dart';
 import 'rhb_circuit.dart' show rhbPlanningPoste, rhbToastRefus;
 import 'rhb_commun.dart';
-import 'rhb_planning.dart' show honoraireReserve;
+import 'rhb_planning.dart' show honoraireReserve, honoraireReserveCourt;
 
 /// PLANNING INDIVIDUEL (Direction, 16/11/2026, `docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md` §8) : l'onglet « Planning individuel » de la fiche du personnel — le régime
 /// EFFECTIF de l'agent (catégorie, dérogation champ par champ ou remplacement), champ par champ avec sa provenance et ses valeurs d'attente, son calendrier de la semaine
@@ -233,20 +233,23 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
         ],
       ),
       const SizedBox(height: 16),
-      KpiGrilleSigh(colonnes: 4, kpis: [
-        KpiSigh(libelle: 'Vacations travaillées', valeur: nombre(travaillees.length), icone: LucideIcons.calendarCheck, ton: TonSigh.navy),
+      // PANNEAU LATÉRAL (Direction, 08/12/2026) : la fiche de l'agent s'ouvre dans un panneau étroit ; quatre colonnes y tronquaient les libellés. Deux colonnes (grille 2 × 2),
+      // libellés courts, cartes compactes sans pastille d'icône (la largeur va au texte), et un montant masqué se dit par un tiret, la raison en petit (jamais la phrase à la
+      // taille d'un chiffre).
+      KpiGrilleSigh(key: const Key('pli:compteurs'), colonnes: 2, kpis: [
+        KpiSigh(libelle: 'Vacations travaillées', valeur: nombre(travaillees.length), ton: TonSigh.navy),
         KpiSigh(
             libelle: 'Gardes',
             valeur: nombre(cal.where((j) => vacationsGardeRh.contains(j.vacation?['type']) || j.vacation?['type'] == 'garde_soins').length),
-            icone: LucideIcons.moon,
             ton: TonSigh.danger),
-        KpiSigh(libelle: 'Repos et congés', valeur: nombre(cal.where((j) => j.conge != null || '${j.vacation?['type'] ?? ''}'.startsWith('repos') || j.vacation?['type'] == 'conge').length), icone: LucideIcons.bed, ton: TonSigh.info),
+        KpiSigh(libelle: 'Repos et congés', valeur: nombre(cal.where((j) => j.conge != null || '${j.vacation?['type'] ?? ''}'.startsWith('repos') || j.vacation?['type'] == 'conge').length), ton: TonSigh.info),
         KpiSigh(
-            libelle: 'Honoraire de régime (${moisAnnee(ref)})',
-            valeur: d.montants ? money(hon.montant) : honoraireReserve,
-            icone: LucideIcons.wallet,
+            libelle: 'Honoraire (${moisAnnee(ref)})',
+            valeur: d.montants ? money(hon.montant) : '—',
             ton: TonSigh.succes,
-            indice: hon.aValider ? 'Montant d’attente, à valider' : (hon.montant == 0 ? 'Aucun honoraire du régime ce mois' : 'Planning validé seul')),
+            indice: !d.montants
+                ? honoraireReserveCourt
+                : (hon.aValider ? 'À valider (montant d’attente)' : (hon.montant == 0 ? 'Aucun ce mois' : 'Planning validé seul'))),
       ]),
       // DOUBLE PAIEMENT (17/11/2026) : l'honoraire écarté parce qu'il répète une prime de la note de service des primes déjà versée est DIT, pas seulement absent.
       if (d.montants && hon.exclus.isNotEmpty) ...[

@@ -372,7 +372,7 @@
    ],
    [
     "da",
-    "Directrice de l’Administration et des Finances (DAF)",
+    "Direction Administrative",
     false
    ],
    [
@@ -534,7 +534,7 @@
      "ADMINISTRATION",
      "TACHEDI ArialuComptable",
      "KALOU Avolutu",
-     "Directrice de l’Administration et des Finances (DAF)",
+     "Direction Administrative",
      ""
     ],
     [
@@ -690,7 +690,7 @@
      "Directeur Médical",
      "1",
      "TACHEDI Arialu épse BICHIASI",
-     "Directrice de l’Administration et des Finances (DAF)",
+     "Direction Administrative",
      ""
     ],
     [
@@ -809,7 +809,7 @@
   },
   "arbre": [
    "Directeur Médical(01)BICHIASI Cezoune SichovianDirecteur Médical",
-   "Directrice Administrative(01)TACHEDI Arialu épse BASSONGUIDirectrice de l’Administration et des Finances (DAF)",
+   "Directrice Administrative(01)TACHEDI Arialu épse BASSONGUIDirection Administrative",
    "Comptable(01)KALOU AvolutuComptable",
    "Assistant Comptable(01)GIDJI HiabidjoComptable",
    "Gestionnaire de Stock(01)METIAVI ZoboGestionnaire de Stock",
@@ -856,7 +856,7 @@
      "nom": "BICHIASI Cezoune Sichovian"
     }
    ],
-   "texte": "PosteRattaché àEffectifTitulaire / chef de serviceRôle dans le systèmeDirecteur Médical—1BICHIASI Cezoune SichovianDirecteur MédicalDirectrice AdministrativeDirecteur Médical1TACHEDI Arialu épse BASSONGUIDirectrice de l’Administration et des Finances (DAF)ComptableDirectrice Administrative1KALOU AvolutuComptableAssistant ComptableComptable1GIDJI HiabidjoComptableGestionnaire de StockDirectrice Administrative1METIAVI ZoboGestionnaire de StockSecrétaires MédicauxDirectrice Administrative4ODJIPIAR YUDJOUVOU EdjukavomRéception / AccueilDispensatricesDirectrice Administrative4DATU AmachimPharmacienAgents de SécuritéDirectrice Administrative3OSIAMIAM TEREYAMAAgent AdministratifAgents d’EntretienDirectrice Administrative3ISIASIABU RafiakpeAgent AdministratifChauffeur CoursierDirectrice Administrative1TIAMOU NoupiAmbulancierMédecins GénéralistesDirecteur Médical2YORO M’ABEKPIA FoulumiMédecinÉchographisteDirecteur Médical1AKPOMER RidurMédecinLaborantinsDirecteur Médical2KELE Adjapilo GedurBiologiste médicalInfirmiersDirecteur Médical8GEVAMIAN YeliaInfirmier / Sage-femmeSages-FemmesDirecteur Médical3—Infirmier / Sage-femmeAide-SoignantesDirecteur Médical8TOGA SigbudjaAide-soignante"
+   "texte": "PosteRattaché àEffectifTitulaire / chef de serviceRôle dans le systèmeDirecteur Médical—1BICHIASI Cezoune SichovianDirecteur MédicalDirectrice AdministrativeDirecteur Médical1TACHEDI Arialu épse BASSONGUIDirection AdministrativeComptableDirectrice Administrative1KALOU AvolutuComptableAssistant ComptableComptable1GIDJI HiabidjoComptableGestionnaire de StockDirectrice Administrative1METIAVI ZoboGestionnaire de StockSecrétaires MédicauxDirectrice Administrative4ODJIPIAR YUDJOUVOU EdjukavomRéception / AccueilDispensatricesDirectrice Administrative4DATU AmachimPharmacienAgents de SécuritéDirectrice Administrative3OSIAMIAM TEREYAMAAgent AdministratifAgents d’EntretienDirectrice Administrative3ISIASIABU RafiakpeAgent AdministratifChauffeur CoursierDirectrice Administrative1TIAMOU NoupiAmbulancierMédecins GénéralistesDirecteur Médical2YORO M’ABEKPIA FoulumiMédecinÉchographisteDirecteur Médical1AKPOMER RidurMédecinLaborantinsDirecteur Médical2KELE Adjapilo GedurBiologiste médicalInfirmiersDirecteur Médical8GEVAMIAN YeliaInfirmier / Sage-femmeSages-FemmesDirecteur Médical3—Infirmier / Sage-femmeAide-SoignantesDirecteur Médical8TOGA SigbudjaAide-soignante"
   },
   "roles": {
    "entetes": [
@@ -878,7 +878,7 @@
      "Directrice Administrative",
      "1",
      "TACHEDI Arialu épse BICHIASI",
-     "Directrice de l’Administration et des Finances (DAF)",
+     "Direction Administrative",
      "M1M13CFGM1M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPMEREMEREMEREMEREMEREPILM12DASH"
     ],
     [
@@ -3213,14 +3213,14 @@
     [
      "Rappel de règlement",
      "Échéance de règlement",
-     "Bonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercio…",
+     "Bonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votr…",
      "Oui",
      ""
     ],
     [
      "Résultat disponible",
      "Résultat disponible",
-     "Bonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux …",
+     "Bonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{tele…",
      "Oui",
      ""
     ],
@@ -3241,14 +3241,14 @@
     [
      "Vœux de nouvel an",
      "Nouvel an",
-     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : sa…",
+     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : pa…",
      "Oui",
      ""
     ],
     [
      "Anniversaire",
      "Anniversaire du patient",
-     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire …",
+     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire.…",
      "Oui",
      ""
     ]
@@ -3259,21 +3259,21 @@
     "ligne": [
      "Rappel de règlement",
      "Échéance de règlement",
-     "Bonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercio…",
+     "Bonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votr…",
      "Oui",
      ""
     ],
-    "tiroir": "Rappel de règlementIntituléRappel de règlementOccasionÉchéance de règlementActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercions de bien vouloir passer à la caisse.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, un reliquat reste dû sur votre dossier à CLINIQUE BAGUIDI « L’AS DU CŒUR ». Nous vous remercions de bien vouloir passer à la caisse."
+    "tiroir": "Rappel de règlementIntituléRappel de règlementOccasionÉchéance de règlementActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votre dossier. Tél : {{telephone}}Aperçu, variables remplacéesBonjour, CLINIQUE BAGUIDI « L’AS DU CŒUR » vous remercie de bien vouloir passer à l’accueil pour finaliser votre dossier. Tél : 95 74 69 56"
    },
    {
     "ligne": [
      "Résultat disponible",
      "Résultat disponible",
-     "Bonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux …",
+     "Bonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{tele…",
      "Oui",
      ""
     ],
-    "tiroir": "Résultat disponibleIntituléRésultat disponibleOccasionRésultat disponibleActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux heures d’ouverture.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, votre résultat est disponible à CLINIQUE BAGUIDI « L’AS DU CŒUR ». Vous pouvez le retirer aux heures d’ouverture."
+    "tiroir": "Résultat disponibleIntituléRésultat disponibleOccasionRésultat disponibleActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{telephone}}Aperçu, variables remplacéesBonjour, un document vous attend à CLINIQUE BAGUIDI « L’AS DU CŒUR ». Merci de passer à l’accueil. Tél : 95 74 69 56"
    },
    {
     "ligne": [
@@ -3299,21 +3299,21 @@
     "ligne": [
      "Vœux de nouvel an",
      "Nouvel an",
-     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : sa…",
+     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : pa…",
      "Oui",
      ""
     ],
-    "tiroir": "Vœux de nouvel anIntituléVœux de nouvel anOccasionNouvel anActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : santé, paix et prospérité à vous et à toute votre famille.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, CLINIQUE BAGUIDI « L’AS DU CŒUR » vous présente ses meilleurs vœux pour la nouvelle année : santé, paix et prospérité à vous et à toute votre famille."
+    "tiroir": "Vœux de nouvel anIntituléVœux de nouvel anOccasionNouvel anActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : paix et prospérité à vous et à toute votre famille.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, CLINIQUE BAGUIDI « L’AS DU CŒUR » vous présente ses meilleurs vœux pour la nouvelle année : paix et prospérité à vous et à toute votre famille."
    },
    {
     "ligne": [
      "Anniversaire",
      "Anniversaire du patient",
-     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire …",
+     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire.…",
      "Oui",
      ""
     ],
-    "tiroir": "AnniversaireIntituléAnniversaireOccasionAnniversaire du patientActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être."
+    "tiroir": "AnniversaireIntituléAnniversaireOccasionAnniversaire du patientActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être."
    }
   ],
   "rappelsVide": null,
@@ -3366,7 +3366,7 @@
     "dateNaissance": "2001-11-01"
    }
   ],
-  "texteModele": "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être.",
+  "texteModele": "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être.",
   "premier": {
    "toasts": [
     {
@@ -3384,7 +3384,7 @@
      "telephone": "0395837962",
      "dateEcheance": "2026-11-01",
      "etat": "en_file",
-     "message": "Bonjour BIALI Buke, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être."
+     "message": "Bonjour BIALI Buke, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être."
     },
     {
      "reference": "RPL-00001",
@@ -3394,7 +3394,7 @@
      "telephone": "0372398919",
      "dateEcheance": "2026-11-01",
      "etat": "en_file",
-     "message": "Bonjour TIAMOU Bodje, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être."
+     "message": "Bonjour TIAMOU Bodje, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être."
     }
    ],
    "onglets": [

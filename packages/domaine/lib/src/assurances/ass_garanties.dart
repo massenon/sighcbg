@@ -10,7 +10,7 @@
 /// « une ligne par série » sont propres à Baguidi (E2710 à E2721).
 library;
 
-import '../caisse/prise_en_charge.dart' show cleSerieGarantie, garantiesEnVigueur, souscripteurDe;
+import '../caisse/prise_en_charge.dart' show cleSerieGarantie, garantiesEnVigueur, niveauxCascade, porteeCascadeDefaut, souscripteurDe;
 import '../format/format_fr.dart' show dateFR;
 import 'ass_regles.dart' show assCategoriesGarantie, assDate, assUnitesPlafond;
 
@@ -85,10 +85,16 @@ AssPoseGarantie assPoserGarantie(
   if (sous == null || sous['statut'] == 'archive') {
     return refus('SOUSCRIPTEUR_INCONNU', 'aucun souscripteur actif ne porte cette identité', 'Choisissez un souscripteur connu (écran « Conventions & garanties ») ou importez-le d’abord.');
   }
-  if (!assCategoriesGarantie.any((c) => c.$1 == spec['categorie'])) {
+  // LA CASCADE (06/12/2026) : la portée d'une règle est une catégorie de garantie (la famille) ou l'un des quatre autres niveaux (prestation précise, régime, service, défaut).
+  final niveau = niveauxCascade.where((n) => n.portee != null && n.portee == spec['categorie']).firstOrNull;
+  if (niveau == null && !assCategoriesGarantie.any((c) => c.$1 == spec['categorie'])) {
     return refus('CATEGORIE_INCONNUE', 'la catégorie « ${spec['categorie']} » n’est pas une catégorie de garantie', 'Choisissez une catégorie de la liste.');
   }
-  final libelle = '${spec['libelle'] ?? ''}'.trim();
+  // Le taux par défaut du contrat ne vise rien : son libellé est celui du niveau.
+  final libelle = spec['categorie'] == porteeCascadeDefaut ? niveau!.libelle : '${spec['libelle'] ?? ''}'.trim();
+  if (libelle.isEmpty && niveau != null) {
+    return refus('REGLE_SANS_CIBLE', 'la règle « ${niveau.libelle} » ne dit pas ce qu’elle vise', 'Saisissez la prestation, le type de chambre ou le service visé.');
+  }
   if (libelle.isEmpty) {
     return refus('GARANTIE_SANS_LIBELLE', 'la garantie n’a pas de libellé : la série ne se distinguerait pas des autres garanties de la catégorie', 'Saisissez le libellé de la garantie.');
   }
@@ -150,6 +156,8 @@ AssPoseGarantie assPoserGarantie(
     'plafond': plafond == null ? null : _nombre(plafond),
     'unitePlafond': unite,
     'zone': (rows.isNotEmpty ? rows.first['zone'] : null) ?? spec['zone'],
+    // L'identifiant de l'article visé par une règle « prestation précise » (un médicament) : il suit la série.
+    if ((spec['cibleId'] ?? (rows.isNotEmpty ? rows.first['cibleId'] : null)) != null) 'cibleId': spec['cibleId'] ?? rows.first['cibleId'],
     'dateEffet': sansDate ? null : jour,
     'version': rows.length + 1,
     // Une seconde saisie à la MÊME date d'effet corrige la première (décision du 16/11/2026) : la ligne corrigée reste écrite, la nouvelle prend la main à la lecture.

@@ -9,6 +9,7 @@ import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'aide_kpis.dart';
 import 'aide_polices.dart';
 
 /// Paiements, reliquats, pro-forma : les gestes de la caisse. Encaisser refuse plus que le reste dû, l'annulation est visible, l'insolvabilité exige
@@ -66,11 +67,8 @@ void main() {
     num pour(String mode) => f
         .where((x) => x['modePaiement'] == mode)
         .fold<num>(0, (a, r) => a + ((r['montantPaye'] as num?) ?? 0));
-    final v = [
-      for (final w
-          in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur'))))
-        w.data
-    ];
+    // Cartes puis ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
+    final v = [for (final (_, x) in indicateursAffiches(t)) x];
     expect(v, [
       money(pour('especes')),
       money(pour('tpe')),

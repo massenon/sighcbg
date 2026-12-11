@@ -11,18 +11,18 @@
   {
    "libelle": "Demandes d’analyses",
    "rect": [
-    846.3,
+    811.3,
     141.0,
     205.1,
     38.0
    ]
   },
   {
-   "libelle": "Demandes — maternité",
+   "libelle": "Demandes — hospitalisation",
    "rect": [
-    1059.3,
+    1024.4,
     141.0,
-    215.6,
+    250.6,
     38.0
    ]
   },
@@ -38,8 +38,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    1258.5,
-    436.0,
+    369.0,
+    482.0,
     102.3,
     30.0
    ]
@@ -47,8 +47,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    41.0,
-    478.0,
+    479.3,
+    482.0,
     97.1,
     30.0
    ]
@@ -56,8 +56,8 @@
   {
    "libelle": "Nouveau réactif",
    "rect": [
-    146.1,
-    479.0,
+    584.4,
+    483.0,
     139.3,
     28.0
    ]
@@ -65,8 +65,8 @@
   {
    "libelle": "Bon de demande de réactifs",
    "rect": [
-    293.4,
-    479.0,
+    731.7,
+    483.0,
     211.4,
     28.0
    ]
@@ -75,8 +75,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    578.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    570.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -85,8 +95,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    637.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    629.0,
+    637.0,
     36.0,
     36.0
    ]
@@ -95,8 +115,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    694.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    686.0,
+    694.0,
     36.0,
     36.0
    ]
@@ -105,8 +135,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    751.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    743.0,
+    751.0,
     36.0,
     36.0
    ]
@@ -115,8 +155,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    808.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    800.0,
+    808.0,
     36.0,
     36.0
    ]
@@ -125,8 +175,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    865.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    857.0,
+    865.0,
     36.0,
     36.0
    ]
@@ -135,8 +195,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    922.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    914.0,
+    922.0,
     36.0,
     36.0
    ]
@@ -145,8 +215,18 @@
    "libelle": "Modifier",
    "icone": true,
    "rect": [
+    1327.0,
+    979.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Déclarer l’ouverture du flacon",
+   "icone": true,
+   "rect": [
     1367.0,
-    971.0,
+    979.0,
     36.0,
     36.0
    ]
@@ -156,7 +236,7 @@
    "case": true,
    "rect": [
     37.0,
-    580.0,
+    588.0,
     16.0,
     16.0
    ]
@@ -166,7 +246,7 @@
    "case": true,
    "rect": [
     37.0,
-    639.0,
+    647.0,
     16.0,
     16.0
    ]
@@ -176,7 +256,7 @@
    "case": true,
    "rect": [
     37.0,
-    696.0,
+    704.0,
     16.0,
     16.0
    ]
@@ -186,7 +266,7 @@
    "case": true,
    "rect": [
     37.0,
-    753.0,
+    761.0,
     16.0,
     16.0
    ]
@@ -196,7 +276,7 @@
    "case": true,
    "rect": [
     37.0,
-    810.0,
+    818.0,
     16.0,
     16.0
    ]
@@ -206,7 +286,7 @@
    "case": true,
    "rect": [
     37.0,
-    867.0,
+    875.0,
     16.0,
     16.0
    ]
@@ -216,7 +296,7 @@
    "case": true,
    "rect": [
     37.0,
-    924.0,
+    932.0,
     16.0,
     16.0
    ]
@@ -226,7 +306,7 @@
    "case": true,
    "rect": [
     37.0,
-    981.0,
+    989.0,
     16.0,
     16.0
    ]
@@ -234,6 +314,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -254,7 +340,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -276,61 +362,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   974.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1014.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1058.2,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1163.6,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1188.6,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1203.6,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1223.6,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1249.6,
    0.0,
    178.4,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1295.6,
    14.5,
    110.4,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1295.6,
    28.5,
    94.8,
    13.0
@@ -344,49 +442,55 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.7,
    36.0
   ],
   "domaine-Logistique": [
-   206.2,
+   256.1,
    60.0,
-   126.2,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   357.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   332.4,
+   460.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   406.4,
+   515.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   561.1,
+   643.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   688.3,
+  "raccourci-Assistant": [
+   747.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   789.3,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -426,7 +530,7 @@
    17.0
   ],
   "fil-lien:2": [
-   148.1,
+   168.8,
    116.0,
    67.3,
    17.0
@@ -477,13 +581,13 @@
    24.0,
    419.0,
    1392.0,
-   1054.0
+   1062.0
   ],
   "kit:tableau-barre": [
    25.0,
    420.0,
    1390.0,
-   101.0
+   109.0
   ],
   "kit:tableau-recherche": [
    310.5,
@@ -493,21 +597,69 @@
   ],
   "kit:tableau-table": [
    25.0,
-   521.0,
+   529.0,
    1390.0,
    896.0
   ],
   "kit:tableau-entete": [
    65.0,
-   521.0,
-   118.9,
+   529.0,
+   102.4,
    37.0
   ],
   "kit:tableau-ligne": [
-   1332.3,
-   560.0,
-   82.7,
+   1311.0,
+   568.0,
+   104.0,
    57.0
+  ],
+  "reactif:ouvrir:PRD0121": [
+   1367.0,
+   578.0,
+   36.0,
+   36.0
+  ],
+  "reactif:ouvrir:PRD0122": [
+   1367.0,
+   637.0,
+   36.0,
+   36.0
+  ],
+  "reactif:ouvrir:PRD0123": [
+   1367.0,
+   694.0,
+   36.0,
+   36.0
+  ],
+  "reactif:ouvrir:PRD0124": [
+   1367.0,
+   751.0,
+   36.0,
+   36.0
+  ],
+  "reactif:ouvrir:PRD0125": [
+   1367.0,
+   808.0,
+   36.0,
+   36.0
+  ],
+  "reactif:ouvrir:PRD0126": [
+   1367.0,
+   865.0,
+   36.0,
+   36.0
+  ],
+  "reactif:ouvrir:PRD0127": [
+   1367.0,
+   922.0,
+   36.0,
+   36.0
+  ],
+  "reactif:ouvrir:PRD0128": [
+   1367.0,
+   979.0,
+   36.0,
+   36.0
   ],
   "pied-legal": [
    0.0,
@@ -526,25 +678,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    974.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1014.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1058.2,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1163.6,
     10.0,
     36.0,
     36.0
@@ -553,7 +714,7 @@
   {
    "message": "2 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1203.6,
     10.0,
     36.0,
     36.0
@@ -562,7 +723,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1249.6,
     0.0,
     178.4,
     56.0
@@ -596,10 +757,28 @@
    ]
   },
   {
+   "message": "Statut du flacon",
+   "rect": [
+    41.0,
+    478.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    578.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    570.0,
+    578.0,
     36.0,
     36.0
    ]
@@ -607,8 +786,17 @@
   {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    637.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    629.0,
+    637.0,
     36.0,
     36.0
    ]
@@ -616,8 +804,17 @@
   {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    694.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    686.0,
+    694.0,
     36.0,
     36.0
    ]
@@ -625,8 +822,17 @@
   {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    751.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    743.0,
+    751.0,
     36.0,
     36.0
    ]
@@ -634,8 +840,17 @@
   {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    808.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    800.0,
+    808.0,
     36.0,
     36.0
    ]
@@ -643,8 +858,17 @@
   {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    865.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    857.0,
+    865.0,
     36.0,
     36.0
    ]
@@ -652,8 +876,17 @@
   {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    922.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    914.0,
+    922.0,
     36.0,
     36.0
    ]
@@ -661,8 +894,17 @@
   {
    "message": "Modifier",
    "rect": [
+    1327.0,
+    979.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Déclarer l’ouverture du flacon",
+   "rect": [
     1367.0,
-    971.0,
+    979.0,
     36.0,
     36.0
    ]

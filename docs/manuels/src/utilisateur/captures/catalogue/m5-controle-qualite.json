@@ -1,0 +1,17 @@
+{
+ "id": "m5-controle-qualite",
+ "titre": "Contrôle qualité",
+ "libelle": "Contrôle qualité",
+ "domaine": "Examens",
+ "module": "M5",
+ "moduleLibelle": "Laboratoire",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m5-controle-qualite"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 897
+}

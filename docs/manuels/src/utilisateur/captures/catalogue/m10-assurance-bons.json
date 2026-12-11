@@ -1,0 +1,17 @@
+{
+ "id": "m10-assurance-bons",
+ "titre": "Bons de prise en charge",
+ "libelle": "Bons de prise en charge",
+ "domaine": "Assurance",
+ "module": "M10",
+ "moduleLibelle": "Assurance du personnel",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m10-assurance-bons"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 835
+}

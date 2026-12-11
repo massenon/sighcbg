@@ -9,28 +9,10 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Colonnes",
-   "rect": [
-    1229.2,
-    71.0,
-    102.3,
-    30.0
-   ]
-  },
-  {
-   "libelle": "Exporter",
-   "rect": [
-    41.0,
-    113.0,
-    97.1,
-    30.0
-   ]
-  },
-  {
    "libelle": "Page précédente",
    "rect": [
     1154.6,
-    1204.0,
+    1227.5,
     38.0,
     30.0
    ]
@@ -39,7 +21,7 @@
    "libelle": "1",
    "rect": [
     1196.6,
-    1205.0,
+    1228.5,
     25.2,
     28.0
    ]
@@ -48,7 +30,7 @@
    "libelle": "2",
    "rect": [
     1225.8,
-    1204.0,
+    1227.5,
     29.6,
     30.0
    ]
@@ -57,7 +39,7 @@
    "libelle": "3",
    "rect": [
     1259.4,
-    1204.0,
+    1227.5,
     29.8,
     30.0
    ]
@@ -66,7 +48,7 @@
    "libelle": "4",
    "rect": [
     1293.2,
-    1204.0,
+    1227.5,
     30.1,
     30.0
    ]
@@ -75,7 +57,7 @@
    "libelle": "5",
    "rect": [
     1327.3,
-    1204.0,
+    1227.5,
     29.7,
     30.0
    ]
@@ -84,7 +66,7 @@
    "libelle": "Page suivante",
    "rect": [
     1361.0,
-    1204.0,
+    1227.5,
     38.0,
     30.0
    ]
@@ -117,11 +99,11 @@
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Fiche fiscale",
    "icone": true,
    "rect": [
-    1327.0,
-    219.5,
+    1167.0,
+    36.0,
     36.0,
     36.0
    ]
@@ -130,18 +112,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    219.5,
+    1207.0,
+    36.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    281.5,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    116.0,
     36.0,
     36.0
    ]
@@ -150,18 +172,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    281.5,
+    1207.0,
+    116.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    347.5,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    196.0,
     36.0,
     36.0
    ]
@@ -170,18 +232,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    347.5,
+    1207.0,
+    196.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    413.5,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    276.0,
     36.0,
     36.0
    ]
@@ -190,18 +292,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    413.5,
+    1207.0,
+    276.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    479.5,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    356.0,
     36.0,
     36.0
    ]
@@ -210,18 +352,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    479.5,
+    1207.0,
+    356.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    545.5,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    436.0,
     36.0,
     36.0
    ]
@@ -230,18 +412,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    545.5,
+    1207.0,
+    436.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    611.5,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    516.0,
     36.0,
     36.0
    ]
@@ -250,18 +472,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    611.5,
+    1207.0,
+    516.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    677.5,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    596.0,
     36.0,
     36.0
    ]
@@ -270,18 +532,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    677.5,
+    1207.0,
+    596.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    743.5,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    676.0,
     36.0,
     36.0
    ]
@@ -290,18 +592,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    743.5,
+    1207.0,
+    676.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    809.5,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    756.0,
     36.0,
     36.0
    ]
@@ -310,18 +652,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    809.5,
+    1207.0,
+    756.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    875.5,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    836.0,
     36.0,
     36.0
    ]
@@ -330,18 +712,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    875.5,
+    1207.0,
+    836.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    941.5,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    916.0,
     36.0,
     36.0
    ]
@@ -350,18 +772,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    941.5,
+    1207.0,
+    916.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    1007.5,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    996.0,
     36.0,
     36.0
    ]
@@ -370,18 +832,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    1007.5,
+    1207.0,
+    996.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    1073.5,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    1076.0,
     36.0,
     36.0
    ]
@@ -390,18 +892,58 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
-    1367.0,
-    1073.5,
+    1207.0,
+    1076.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Consulter",
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
    "icone": true,
    "rect": [
     1327.0,
-    1139.5,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche fiscale",
+   "icone": true,
+   "rect": [
+    1167.0,
+    1156.0,
     36.0,
     36.0
    ]
@@ -410,8 +952,48 @@
    "libelle": "Imprimer la facture normalisée",
    "icone": true,
    "rect": [
+    1207.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le ticket de caisse",
+   "icone": true,
+   "rect": [
+    1247.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le ticket (PDF)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vérifier le QR code",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Émettre un avoir",
+   "icone": true,
+   "rect": [
     1367.0,
-    1139.5,
+    1156.0,
     36.0,
     36.0
    ]
@@ -431,7 +1013,7 @@
    "case": true,
    "rect": [
     37.0,
-    229.5,
+    46.0,
     16.0,
     16.0
    ]
@@ -441,7 +1023,7 @@
    "case": true,
    "rect": [
     37.0,
-    291.5,
+    126.0,
     16.0,
     16.0
    ]
@@ -451,7 +1033,7 @@
    "case": true,
    "rect": [
     37.0,
-    357.5,
+    206.0,
     16.0,
     16.0
    ]
@@ -461,7 +1043,7 @@
    "case": true,
    "rect": [
     37.0,
-    423.5,
+    286.0,
     16.0,
     16.0
    ]
@@ -471,7 +1053,7 @@
    "case": true,
    "rect": [
     37.0,
-    489.5,
+    366.0,
     16.0,
     16.0
    ]
@@ -481,7 +1063,7 @@
    "case": true,
    "rect": [
     37.0,
-    555.5,
+    446.0,
     16.0,
     16.0
    ]
@@ -491,7 +1073,7 @@
    "case": true,
    "rect": [
     37.0,
-    621.5,
+    526.0,
     16.0,
     16.0
    ]
@@ -501,7 +1083,7 @@
    "case": true,
    "rect": [
     37.0,
-    687.5,
+    606.0,
     16.0,
     16.0
    ]
@@ -511,7 +1093,7 @@
    "case": true,
    "rect": [
     37.0,
-    753.5,
+    686.0,
     16.0,
     16.0
    ]
@@ -521,7 +1103,7 @@
    "case": true,
    "rect": [
     37.0,
-    819.5,
+    766.0,
     16.0,
     16.0
    ]
@@ -531,7 +1113,7 @@
    "case": true,
    "rect": [
     37.0,
-    885.5,
+    846.0,
     16.0,
     16.0
    ]
@@ -541,7 +1123,7 @@
    "case": true,
    "rect": [
     37.0,
-    951.5,
+    926.0,
     16.0,
     16.0
    ]
@@ -551,7 +1133,7 @@
    "case": true,
    "rect": [
     37.0,
-    1017.5,
+    1006.0,
     16.0,
     16.0
    ]
@@ -561,7 +1143,7 @@
    "case": true,
    "rect": [
     37.0,
-    1083.5,
+    1086.0,
     16.0,
     16.0
    ]
@@ -571,7 +1153,7 @@
    "case": true,
    "rect": [
     37.0,
-    1149.5,
+    1166.0,
     16.0,
     16.0
    ]
@@ -579,6 +1161,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -599,7 +1187,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -621,61 +1209,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -689,73 +1295,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   117.2,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   86.0,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.5,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.9,
+   850.5,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.9,
+   905.4,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   834.6,
+   1032.7,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.3,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.6,
+  "raccourci-Assistant": [
+   1360.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.7,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.0,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -782,63 +1406,33 @@
    1440.0,
    1171.0
   ],
-  "kit:kpi": [
-   24.0,
-   -48.0,
-   339.0,
-   86.0
-  ],
-  "kit:kpi-valeur": [
-   41.0,
-   -11.0,
-   44.8,
-   32.0
-  ],
-  "kit:kpi-pastille": [
-   310.0,
-   -31.0,
-   36.0,
-   36.0
-  ],
   "kit:tableau": [
    24.0,
-   54.0,
+   -102.5,
    1392.0,
-   1193.0
-  ],
-  "kit:tableau-barre": [
-   25.0,
-   55.0,
-   1390.0,
-   101.0
-  ],
-  "kit:tableau-recherche": [
-   295.2,
-   67.0,
-   320.0,
-   38.0
+   1373.0
   ],
   "kit:tableau-table": [
    25.0,
-   156.0,
+   -38.5,
    1390.0,
-   1035.0
+   1253.0
   ],
   "kit:tableau-entete": [
    65.0,
-   164.0,
-   379.2,
+   -30.5,
+   169.9,
    37.0
   ],
   "kit:tableau-ligne": [
-   1311.0,
-   209.5,
-   104.0,
+   1151.0,
+   26.0,
+   264.0,
    57.0
   ],
   "kit:tableau-pied": [
    25.0,
-   1191.0,
+   1214.5,
    1390.0,
    55.0
   ],
@@ -882,7 +1476,7 @@
    323.1,
    155.0,
    793.7,
-   1251.4
+   1272.2
   ],
   "impression:entete": [
    368.5,
@@ -956,6 +1550,12 @@
    703.0,
    97.0
   ],
+  "apercu:qr-fiscal": [
+   667.1,
+   973.1,
+   105.8,
+   105.8
+  ],
   "kit:modale-pied": [
    144.0,
    1221.0,
@@ -967,25 +1567,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -994,7 +1612,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -1003,7 +1621,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -1019,28 +1637,10 @@
    ]
   },
   {
-   "message": "Statut fiscal",
+   "message": "Fiche fiscale",
    "rect": [
-    623.2,
-    67.0,
-    320.0,
-    38.0
-   ]
-  },
-  {
-   "message": "Nature",
-   "rect": [
-    951.2,
-    67.0,
-    270.0,
-    38.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    219.5,
+    1167.0,
+    36.0,
     36.0,
     36.0
    ]
@@ -1048,17 +1648,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    219.5,
+    1207.0,
+    36.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    281.5,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    36.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    116.0,
     36.0,
     36.0
    ]
@@ -1066,17 +1702,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    281.5,
+    1207.0,
+    116.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    347.5,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    116.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    196.0,
     36.0,
     36.0
    ]
@@ -1084,17 +1756,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    347.5,
+    1207.0,
+    196.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    413.5,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    196.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    276.0,
     36.0,
     36.0
    ]
@@ -1102,17 +1810,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    413.5,
+    1207.0,
+    276.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    479.5,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    276.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    356.0,
     36.0,
     36.0
    ]
@@ -1120,17 +1864,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    479.5,
+    1207.0,
+    356.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    545.5,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    356.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    436.0,
     36.0,
     36.0
    ]
@@ -1138,17 +1918,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    545.5,
+    1207.0,
+    436.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    611.5,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    436.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    516.0,
     36.0,
     36.0
    ]
@@ -1156,17 +1972,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    611.5,
+    1207.0,
+    516.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    677.5,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    516.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    596.0,
     36.0,
     36.0
    ]
@@ -1174,17 +2026,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    677.5,
+    1207.0,
+    596.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    743.5,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    596.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    676.0,
     36.0,
     36.0
    ]
@@ -1192,17 +2080,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    743.5,
+    1207.0,
+    676.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    809.5,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    756.0,
     36.0,
     36.0
    ]
@@ -1210,17 +2134,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    809.5,
+    1207.0,
+    756.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    875.5,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    756.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    836.0,
     36.0,
     36.0
    ]
@@ -1228,17 +2188,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    875.5,
+    1207.0,
+    836.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    941.5,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    836.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    916.0,
     36.0,
     36.0
    ]
@@ -1246,17 +2242,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    941.5,
+    1207.0,
+    916.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    1007.5,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    916.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    996.0,
     36.0,
     36.0
    ]
@@ -1264,17 +2296,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    1007.5,
+    1207.0,
+    996.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    1073.5,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    1076.0,
     36.0,
     36.0
    ]
@@ -1282,17 +2350,53 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
-    1367.0,
-    1073.5,
+    1207.0,
+    1076.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
    "rect": [
     1327.0,
-    1139.5,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
+    1367.0,
+    1076.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche fiscale",
+   "rect": [
+    1167.0,
+    1156.0,
     36.0,
     36.0
    ]
@@ -1300,8 +2404,44 @@
   {
    "message": "Imprimer la facture normalisée",
    "rect": [
+    1207.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer le ticket de caisse",
+   "rect": [
+    1247.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le ticket (PDF)",
+   "rect": [
+    1287.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vérifier le QR code",
+   "rect": [
+    1327.0,
+    1156.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Émettre un avoir",
+   "rect": [
     1367.0,
-    1139.5,
+    1156.0,
     36.0,
     36.0
    ]

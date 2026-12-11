@@ -10,6 +10,10 @@
 //   node docs/manuels/generer-profils.mjs [--plan] [--sans-pdf] [--garder] [--sans-controle] [--neutre] [--livraison] [<profil>…]
 //   Page de garde : réelle si un fichier de couverture existe hors du dépôt (SIGH_COUVERTURE, puis ~/.sigh-cbg/couverture.json), sinon neutre ; `--neutre` force la neutre ;
 //   `--livraison` écrit les PDF dans livraison/manuels/profils/ (dossier ignoré par git) au lieu de docs/manuels/profils/.
+//   `--agents <fichier.json>` : MANUELS PERSONNELS. Le fichier (PRIVÉ, HORS DU DÉPÔT) liste { agents: [{ n, nom, poste, profil }] } ; pour chaque agent, le manuel de son
+//   profil reçoit en couverture « Remis à <nom> — <poste> » et s'écrit dans le dossier `pdf/` voisin du fichier, sous le nom `NN-<poste translittéré>-SIGH-xxx.pdf`.
+//   Aucun nom n'est écrit ailleurs : pas de copie à plat, ni pages.json, ni LISEZ-MOI ; le dossier d'assemblage est toujours supprimé ; une sortie dans le dépôt est refusée.
+// Libellés de rôle : ceux de la matrice, remplacés par les libellés RÉGLABLES par défaut de l'installation (`IdentiteClinique.libellesRolesDefaut`, domaine) pour l'affichage.
 // Directives d'un fichier de profil (commentaires HTML) :
 //   <!-- SECTION id -->     reprend la section `id` du manuel complet ; le script ARRÊTE la génération si un écran de ses captures n'est pas ouvert au rôle
 //   <!-- SECTION id? -->    même chose, mais la section est simplement OMISE quand le rôle n'ouvre pas son écran
@@ -23,7 +27,7 @@
 // docs/manuels/src/profils/plan-captures.json, que apps/poste/test/capture_manuel_test.dart (SIGH_PROFILS=1) lit pour produire
 // docs/manuels/src/profils/captures/<profil>--<capture>.png/.json avec le MÊME geste que la capture d'origine.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, rmSync, readdirSync } from 'node:fs';
-import { resolve, join, dirname } from 'node:path';
+import { resolve, join, dirname, relative, isAbsolute } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -41,7 +45,25 @@ const json = (f) => JSON.parse(lire(f));
 const args = process.argv.slice(2);
 const drapeau = (n) => args.includes(`--${n}`);
 const PLAN = drapeau('plan'), SANS_PDF = drapeau('sans-pdf'), GARDER = drapeau('garder'), SANS_CONTROLE = drapeau('sans-controle');
-const demandes = args.filter((a) => !a.startsWith('--'));
+// Manuels personnels : `--agents <fichier.json>` (voir l'en-tête). Le fichier et ses PDF restent hors du dépôt.
+const iAgents = args.indexOf('--agents');
+const fichierAgents = iAgents >= 0 && args[iAgents + 1] ? resolve(args[iAgents + 1]) : null;
+if (iAgents >= 0 && !fichierAgents) {
+  console.error('--agents attend le chemin du fichier des agents.');
+  process.exit(2);
+}
+const demandes = args.filter((a, i) => !a.startsWith('--') && !(iAgents >= 0 && i === iAgents + 1));
+const AGENTS = fichierAgents ? JSON.parse(readFileSync(fichierAgents, 'utf8')).agents : null;
+const dossierPerso = fichierAgents ? join(dirname(fichierAgents), 'pdf') : null;
+if (dossierPerso) {
+  const rel = relative(racine, dossierPerso);
+  if (!rel.startsWith('..') && !isAbsolute(rel)) {
+    console.error(`Refusé : les manuels personnels portent des noms, ils s'écrivent HORS du dépôt (${dossierPerso}).`);
+    process.exit(2);
+  }
+}
+// Le poste translittéré : accents retirés, tout ce qui n'est ni lettre ni chiffre devient un tiret, tirets répétés fusionnés.
+const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const config = json(join(dManuels, 'profils.json'));
 const rbac = json(join(racine, 'packages/rbac/data/rbac.json'));
@@ -78,6 +100,18 @@ const reservesAGeste = {};
   manifeste.ecrans.push(...Object.values(ecrans).filter((e) => e.ajoute && !manifeste.ecrans.includes(e)));
 }
 const roleParId = Object.fromEntries(rbac.roles.map((r) => [r.id, r]));
+// Libellés AFFICHÉS : le poste remplace le libellé de la matrice par le libellé réglable de l'installation (« id=Libellé ; … », lu du domaine : une source).
+// Les gestes réservés (references.json) restent comparés au libellé de la matrice.
+const libellesRegles = {};
+{
+  const f = join(racine, 'packages/domaine/lib/src/impression/identite.dart');
+  const m = existsSync(f) ? lire(f).match(/libellesRolesDefaut = '([^']*)'/) : null;
+  for (const e of (m ? m[1] : '').split(';')) {
+    const [id, ...l] = e.split('=');
+    if (id && id.trim() && l.join('=').trim()) libellesRegles[id.trim()] = l.join('=').trim();
+  }
+}
+const libelleAffiche = (r) => libellesRegles[r] || roleParId[r]?.label || r;
 // Captures de l'écran de travail prises avec le rôle d'un autre profil (le tableau de bord de l'accueil…) : pour un profil qui n'ouvre pas cet écran,
 // elles sont REFAITES sur le tableau de bord du profil, avec le même geste (type : accueil, ruban, recherche, notifications, profil).
 const SUBSTITUTS = { '03-accueil-tableau': 'accueil', '04-ruban-accueil': 'ruban', '05-recherche': 'recherche', '06-notifications': 'notifications', '07-profil': 'profil' };
@@ -105,7 +139,7 @@ function reperes(nom) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Un profil
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-function construire(profil) {
+function construire(profil, destinataire = null) {
   const roles = profil.roles.filter((r) => roleParId[r]);
   const erreurs = [], avertissements = [];
   const dejaPris = new Set();
@@ -123,6 +157,7 @@ function construire(profil) {
   };
   const roleDe = (e) => roles.find((r) => droit(r, e)?.[0]) ?? roles[0];
   const libelles = roles.map((r) => roleParId[r].label);
+  const affiches = roles.map(libelleAffiche);
 
   function sectionPourProfil(id, facultative, douce) {
     if (dejaPris.has(id)) {
@@ -227,7 +262,7 @@ function construire(profil) {
     return config.profils.filter((p) => !p.general).map((p) => {
       const src = lireFichier(join(srcProfils, p.id, 'profil.html'));
       const j = src.match(/<h1 id="journee">[\s\S]*?(<ol class="etapes">[\s\S]*?<\/ol>)/);
-      const rl = p.roles.filter((r) => roleParId[r]).map((r) => roleParId[r].label);
+      const rl = p.roles.filter((r) => roleParId[r]).map(libelleAffiche);
       return `<div class="page-metier" style="break-before:page">
 <h2 id="metier-${p.id}">${esc(p.titre)}</h2>
 <p><strong>Rôle :</strong> ${rl.map(esc).join(' ou ')}.</p>
@@ -255,7 +290,7 @@ ${j ? j[1] : ''}
     .replace(/\{\{titre\}\}/g, esc(profil.titre))
     .replace(/\{\{resume\}\}/g, esc(profil.resume || ''))
     .replace(/\{\{domaine\}\}/g, esc(profil.domaineRuban || ''))
-    .replace(/\{\{roles\}\}/g, esc(profil.rolesLibelle || libelles.join(' ou ')));
+    .replace(/\{\{roles\}\}/g, esc(profil.rolesLibelle || affiches.join(' ou ')));
 
   // Tableau des refus nommés : lu des encadrés « Refus » / « Alertes » des sections reprises.
   corps = corps.replace(/<!--\s*REFUS\s*-->/g, () => {
@@ -359,10 +394,10 @@ ${j ? j[1] : ''}
     <div class="devise">Votre bien-être est notre raison d’être.</div>
     <div class="titre-manuel">Manuel d’utilisation<br>${esc(profil.couverture || profil.titre)}</div>
     <div class="sous-titre">${esc(profil.sousTitre || `SIGH-CBG — guide de l’agent, profil ${profil.titre}`)}</div>
-    <div class="filets"></div>
+${destinataire ? `    <div class="destinataire" style="margin-top:8mm;font-size:15pt;font-weight:600;text-align:center">Remis à ${esc(destinataire.nom)} — ${esc(destinataire.poste)}</div>\n` : ''}    <div class="filets"></div>
   </div>
   <div class="meta">
-    <span>${profil.general ? 'Tous les métiers' : `Rôle : ${libelles.map(esc).join(' ou ')}`}</span>
+    <span>${profil.general ? 'Tous les métiers' : `Rôle : ${affiches.map(esc).join(' ou ')}`}</span>
     <span>Édition du ${esc(config.edition)}</span>
     <span>Document interne</span>
   </div>
@@ -377,7 +412,7 @@ ${corps}
 </body>
 </html>
 `;
-  return { html, erreurs, avertissements, copies, aRefaire, roles, libelles };
+  return { html, erreurs, avertissements, copies, aRefaire, roles, libelles, affiches };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -402,14 +437,29 @@ if (!profils.length) {
 }
 mkdirSync(sortieDir, { recursive: true });
 mkdirSync(platDir, { recursive: true });
+if (dossierPerso) mkdirSync(dossierPerso, { recursive: true });
 const fichierPages = join(sortieDir, 'pages.json');
 const pagesConnues = existsSync(fichierPages) ? json(fichierPages) : {};
 const plan = {};
 let echec = false;
 
-for (const profil of profils) {
-  const r = construire(profil);
-  console.log(`\n== ${profil.titre} (${r.libelles.join(', ')})`);
+// Une tâche par profil ; avec --agents, une tâche par agent (le manuel de son profil, à son nom, dans le dossier privé).
+const taches = AGENTS
+  ? AGENTS.filter((a) => !demandes.length || demandes.includes(a.profil) || demandes.includes(String(a.n))).map((a) => {
+      const profil = config.profils.find((p) => p.id === a.profil);
+      if (!profil) {
+        console.error(`Agent n° ${a.n} : profil inconnu « ${a.profil} » (profils.json).`);
+        process.exit(2);
+      }
+      const nn = String(a.n).padStart(2, '0');
+      const suffixe = (profil.fichier.match(/(SIGH-[A-Za-z]+)\.pdf$/) || [])[1] || 'SIGH';
+      return { profil, destinataire: { nom: a.nom, poste: a.poste }, pdf: join(dossierPerso, `${nn}-${slug(a.poste)}-${suffixe}.pdf`), build: join(srcProfils, `.build-${profil.id}-${nn}`), etiquette: ` — manuel personnel n° ${nn}` };
+    })
+  : profils.map((profil) => ({ profil, destinataire: null, pdf: join(sortieDir, profil.fichier), build: join(srcProfils, `.build-${profil.id}`), etiquette: '' }));
+
+for (const { profil, destinataire, pdf, build, etiquette } of taches) try {
+  const r = construire(profil, destinataire);
+  console.log(`\n== ${profil.titre} (${r.affiches.join(', ')})${etiquette}`);
   for (const a of r.avertissements) console.warn(`  avertissement : ${a}`);
   plan[profil.id] = [...r.aRefaire.values()];
   const manquantes = [];
@@ -428,12 +478,10 @@ for (const profil of profils) {
     echec = true;
     continue;
   }
-  const build = join(srcProfils, `.build-${profil.id}`);
   rmSync(build, { recursive: true, force: true });
   mkdirSync(join(build, 'captures'), { recursive: true });
   writeFileSync(join(build, 'manuel.html'), r.html);
   for (const [nom, dossier] of r.copies) for (const ext of ['png', 'json']) copyFileSync(join(dossier, `${nom}.${ext}`), join(build, 'captures', `${nom}.${ext}`));
-  const pdf = join(sortieDir, profil.fichier);
   if (!SANS_PDF) {
     const g = spawnSync(process.execPath, [join(dManuels, 'generer.mjs'), ...(process.argv.includes('--neutre') ? ['--neutre'] : []), build, pdf], { stdio: 'inherit', cwd: racine });
     if (g.status !== 0) {
@@ -441,8 +489,10 @@ for (const profil of profils) {
       continue;
     }
     const p = pagesDuPdf(pdf);
-    copyFileSync(pdf, join(platDir, profil.fichier));
-    pagesConnues[profil.id] = p.n;
+    if (!destinataire) {
+      copyFileSync(pdf, join(platDir, profil.fichier));
+      pagesConnues[profil.id] = p.n;
+    }
     console.log(`  ${p.n} pages${p.blanches.length ? `, PAGES BLANCHES : ${p.blanches.join(', ')}` : ', aucune page blanche'}.`);
     if (p.blanches.length) echec = true;
     if (profil.maxPages && p.n > profil.maxPages) {
@@ -455,6 +505,9 @@ for (const profil of profils) {
     }
   }
   if (!GARDER && !SANS_PDF) rmSync(build, { recursive: true, force: true });
+} finally {
+  // Le HTML d'assemblage d'un manuel personnel porte le nom de l'agent : il ne reste jamais dans le dépôt.
+  if (destinataire) rmSync(build, { recursive: true, force: true });
 }
 
 if (PLAN) {
@@ -466,7 +519,7 @@ if (PLAN) {
 }
 
 // L'index LISEZ-MOI : profil -> rôle(s) -> écrans principaux -> pages.
-if (!PLAN && !SANS_PDF && !LIVRAISON) {
+if (!PLAN && !SANS_PDF && !LIVRAISON && !AGENTS) {
   writeFileSync(fichierPages, JSON.stringify(pagesConnues, null, 1) + '\n');
   const PEU_UTILES = new Set(['AUTH', 'SUP', 'RAP', 'DASH', 'PIL', 'IMP', 'M10X']);
   const lignes = config.profils.map((p) => {
@@ -483,7 +536,7 @@ if (!PLAN && !SANS_PDF && !LIVRAISON) {
     }
     const principaux = [...compte].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
     if (p.general) return `| **${p.couverture || p.titre}** | Tous les métiers (découverte) | Connexion, navigation, journée type de chaque métier, gestes de base, glossaire | ${pagesConnues[p.id] ?? '—'} (plafond ${p.maxPages}) | \`${p.fichier}\` |`;
-    return `| ${p.titre} | ${rl.map((r) => roleParId[r].label).join(' ; ')} | ${principaux.join(' ; ')} | ${pagesConnues[p.id] ?? '—'} | \`${p.fichier}\` |`;
+    return `| ${p.titre} | ${rl.map(libelleAffiche).join(' ; ')} | ${principaux.join(' ; ')} | ${pagesConnues[p.id] ?? '—'} | \`${p.fichier}\` |`;
   });
   const md = `# Manuels d'utilisation par profil
 

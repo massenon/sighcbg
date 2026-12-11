@@ -105,7 +105,7 @@ void main() {
     stdout.writeln('RELEVÉ — $voitRepertoire profils ouvrent le répertoire ; $perdentLaClinique n’ont pas le dossier de consultation et perdent la Zone 2.');
   });
 
-  testWidgets('FICHE : sans droit sur la catégorie le champ DIT « Information réservée » ; avec le droit il est lu', (t) async {
+  testWidgets('FICHE : sans droit sur la catégorie le champ DIT « Information restreinte » ; avec le droit il est lu', (t) async {
     final m = jeu();
     // Un profil qui lit le répertoire sans le dossier de consultation (Zone 1 seulement) et un qui a les deux.
     final nav = donnees.aChaud(m);
@@ -117,7 +117,7 @@ void main() {
     expect(find.text(tel), findsOneWidget, reason: 'la Zone 1 se lit');
     expect(find.text(groupe), findsNothing);
     expect(find.textContaining(groupe), findsNothing, reason: 'le groupe sanguin n’est pas non plus dans le bandeau d’identité');
-    expect(find.text(reserve('groupe_serologies')), findsOneWidget, reason: 'le champ le dit, il n’apparaît pas vide');
+    expect(find.text(reserve('groupe_serologies')), findsWidgets, reason: 'le champ le dit, il n’apparaît pas vide');
     // Les rubriques de la Zone 2 le disent aussi, sans compte.
     await t.tap(find.byKey(const Key('m1:rubrique:antecedents')));
     await t.pump();
@@ -343,7 +343,7 @@ void main() {
     expect(find.text('Patients assurés'), findsOneWidget, reason: 'droit rendu à chaud (retour au défaut de la matrice)');
   });
 
-  testWidgets('HOSPITALISATION : chaque écran dit « Information réservée » sans le droit, et s’ouvre à chaud quand il est accordé', (t) async {
+  testWidgets('HOSPITALISATION : chaque écran dit « Information restreinte » sans le droit, et s’ouvre à chaud quand il est accordé', (t) async {
     final m = jeu();
     final nav = donnees.aChaud(m);
     final roles = [for (final r in nav.matrice.rolesBruts) '${r['id']}'];

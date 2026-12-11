@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
@@ -7,7 +9,11 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m8/commun.dart' show dateDe;
-import '../m9/commun.dart' show monoTexte;
+import '../m9/commun.dart' show monoTexte, pieceM9;
+import '../m14/soignants.dart' show intervenantsConsolides, ligneIntervenant;
+import '../../documents/panneau_scan.dart' show SelecteursScan;
+import '../../impression/apercu.dart' show afficherApercu;
+import '../../impression/piece.dart';
 import 'blocs_fiche.dart';
 import 'ecran_fiche.dart';
 
@@ -59,7 +65,12 @@ class _EtatFichePrescripteur extends State<EcranFichePrescripteur> {
         for (final n in [...d.collections, 'personnel']) c.magasin.collection(n),
       ]),
       builder: (context, _) {
-        final tous = d.elements(c);
+        // LA LISTE CONSOLIDÉE (Direction, 06/12/2026) : le personnel soignant RH, les soignants habilités et les intervenants externes, sans doublon (la même lecture que
+        // « Prescripteurs & exécutants »), puis les fiches de soignant archivées, lisibles ici.
+        final tous = [
+          ...intervenantsConsolides(c.magasin),
+          for (final s in c.magasin.collection('soignants').archivees) ligneIntervenant(c.magasin, s),
+        ];
         final choisi = tous.where((f) => '${f['id']}' == _id).firstOrNull;
         if (choisi == null)
           return _Selecteur(
@@ -141,7 +152,7 @@ class _Selecteur extends StatelessWidget {
     final k = secCompteSoignants(soignants.where((s) => s['statut'] != 'archive').toList());
     final lignes = <Fiche>[
       for (final s in soignants)
-        {...s, 'matricule': _matricule(c.magasin, s), 'qualiteLibelle': _libelleQualite(s), 'secteursTexte': secSecteursEnTexte(s['secteurs'])}
+        {...s, 'matricule': _matricule(c.magasin, s), 'qualiteLibelle': _libelleQualite(s), 'secteursTexte': secSecteursEnTexte(s['secteurs'], specialites: c.magasin.collection('specialites').toutes)}
     ];
     Widget badge(String t, TonSigh ton) => BadgeSigh(t, ton: ton);
     return FicheSansSelectionSigh(
@@ -170,7 +181,7 @@ class _Selecteur extends StatelessWidget {
         FiltreTableau(
             nom: 'secteurs',
             libelle: 'Secteur',
-            options: [for (final s in secSecteursSoins) OptionChamp('${s['code']}', '${s['label']}')],
+            options: [for (final s in secSecteursExercice(c.magasin.collection('specialites').actives)) OptionChamp('${s['code']}', '${s['label']}')],
             correspond: (r, v) => ((r['secteurs'] as List?) ?? const []).map((e) => '$e').contains(v)),
         FiltreTableau(nom: 'statut', libelle: 'Statut', options: const [OptionChamp('actif', 'Actif'), OptionChamp('archive', 'Archivé')], correspond: (r, v) => (r['statut'] == 'archive') == (v == 'archive')),
       ],
@@ -326,6 +337,18 @@ class _FicheSoignant extends StatelessWidget {
                               ],
                             ),
                             statutBadge(archive ? 'archive' : 'actif'),
+                            // IDENTITÉ PROFESSIONNELLE (Direction, 06/12/2026) : origine, spécialité, N° d'inscription à l'Ordre, rôle clinique — une ligne, jamais une valeur supposée.
+                            Text(
+                              key: const Key('fiche-soignant-identite'),
+                              [
+                                paiLibelleOrigine(paiOrigineIntervenant(x)),
+                                if (texteFiche(x['specialite'], '').isNotEmpty) texteFiche(x['specialite']),
+                                'N° Ordre : ${numeroOrdreDe([x], id: x['id']) ?? 'non renseigné'}',
+                                paiLibelleRoleClinique(paiRoleClinique(x)),
+                                if (paiOrigineIntervenant(x) == paiOrigineExterne && texteFiche(x['structure'], '').isNotEmpty) texteFiche(x['structure']),
+                              ].join(' · '),
+                              style: const TextStyle(color: JetonsShell.slate500, fontSize: 12),
+                            ),
                           ],
                         ),
                       ],
@@ -358,6 +381,13 @@ class _FicheSoignant extends StatelessWidget {
                         'm10-employe-profil',
                       ),
                     ),
+                  BoutonSigh(
+                    key: const Key('fiche-soignant-imprimer'),
+                    libelle: 'Imprimer la fiche',
+                    icone: LucideIcons.printer,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => afficherApercu(context, pieceFicheSoignant(c, x, ordonnances: ordonnances.length, analyses: demandes.length)),
+                  ),
                   if (_ouvre('m14-soignants'))
                     BoutonSigh(
                       libelle: 'Modifier les habilitations',
@@ -419,6 +449,11 @@ class _FicheSoignant extends StatelessWidget {
               compte: demandes.length,
               construire: (_) => _analyses(demandes),
             ),
+            OngletDef(
+              id: 'signature',
+              libelle: 'Signature et cachet',
+              construire: (_) => _SignatureCachet(c: c, x: x),
+            ),
             if (voitJournal)
               OngletDef(
                 id: 'journal',
@@ -457,6 +492,7 @@ class _FicheSoignant extends StatelessWidget {
         'Réaliser des examens d’imagerie',
         x['realiseImagerie'],
       ),
+      ligne('Valider le laboratoire', 'Valider les résultats d’analyses', x['valideLabo']),
     ];
     return _tableau(
       MiniTableauSigh(
@@ -488,7 +524,7 @@ class _FicheSoignant extends StatelessWidget {
             ),
           ],
           lignes: [
-            for (final s in codes) {'code': s, 'libelle': secLibelleSecteurSoins(s)},
+            for (final s in codes) {'code': s, 'libelle': secLibelleSecteurSoins(s, specialites: c.magasin.collection('specialites').toutes)},
           ],
           vide: 'Aucun secteur affecté à ce soignant.',
         ),
@@ -543,3 +579,98 @@ class _FicheSoignant extends StatelessWidget {
 
 /// Le corps de la fiche d'un soignant déjà choisi (la définition [defPrescripteurFiche] le déclare) : sans la commande « Changer de soignant », qui n'a de sens que dans l'écran.
 Widget corpsPrescripteur(BuildContext ctx, ContexteEcran c, Fiche x) => _FicheSoignant(c: c, x: x);
+
+/// LA FICHE IMPRIMÉE d'un prescripteur / exécutant : identité, N° d'Ordre, habilitations, activité. Aucune valeur supposée : ce qui manque s'imprime « Non renseigné ».
+PieceA4 pieceFicheSoignant(ContexteEcran c, Fiche x, {required int ordonnances, required int analyses}) {
+  String oui(Object? v) => secVrai(v) ? 'Oui' : 'Non';
+  return pieceM9(c,
+      titre: 'Fiche prescripteur / exécutant',
+      sousTitre: '${x['nomComplet']}',
+      cartouche: [
+        ('Nom et prénoms', '${x['nomComplet']}'),
+        ('Qualité', texteFiche(secQualite(x['qualite'] ?? x['fonction'])?['label'] ?? x['qualite'] ?? x['fonction'])),
+        ('Spécialité', texteFiche(x['specialite'], 'Non renseignée')),
+        ('N° d’inscription à l’Ordre', numeroOrdreDe([x], id: x['id']) ?? 'Non renseigné'),
+        ('Origine', paiLibelleOrigine(paiOrigineIntervenant(x))),
+        ('Matricule', texteFiche(x['matricule'])),
+      ],
+      blocs: [
+        BlocTableau(TableauEtat(colonnes: [
+          ColonneEtat(libelle: 'Habilitation', valeur: (r) => r['k']),
+          ColonneEtat(libelle: 'Accordée', valeur: (r) => r['v']),
+        ], lignes: [
+          for (final (champ, libelle) in paiHabilitations) {'k': libelle, 'v': oui(x[champ])},
+          {'k': 'Superviser les soins', 'v': oui(x['supervise'])},
+        ])),
+        BlocTexte('Activité enregistrée : $ordonnances ordonnance(s) signée(s), $analyses analyse(s) prescrite(s).'),
+      ],
+      signatures: [Signature('Le Praticien', nom: '${x['nomComplet']}', mention: 'Signature et cachet'), const Signature('La Direction')]);
+}
+
+/// La taille maximale d'une signature ou d'un cachet numérisé, en octets : une image légère (elle voyage avec la fiche).
+const int _tailleMaxSignature = 300 * 1024;
+
+/// « Signature et cachet » : l'image numérisée (PNG ou JPEG) déposée par le sélecteur de NUMÉRISATION existant ; elle se garde sur la fiche de soignant. Un agent RH sans fiche de
+/// soignant reçoit d'abord ses habilitations (écran « Prescripteurs & exécutants »).
+class _SignatureCachet extends StatefulWidget {
+  const _SignatureCachet({required this.c, required this.x});
+  final ContexteEcran c;
+  final Fiche x;
+  @override
+  State<_SignatureCachet> createState() => _EtatSignatureCachet();
+}
+
+class _EtatSignatureCachet extends State<_SignatureCachet> {
+  Future<void> _deposer(String champ) async {
+    final c = widget.c;
+    final f = await SelecteursScan.choisir(docFamillePatient);
+    if (f == null || !mounted) return;
+    final nom = f.nom.toLowerCase();
+    if (!(nom.endsWith('.png') || nom.endsWith('.jpg') || nom.endsWith('.jpeg'))) {
+      ToastsSigh.afficher(context, 'Fichier refusé.', type: TypeToast.erreur, detail: 'SIGNATURE_FORMAT : une signature ou un cachet se dépose en image PNG ou JPEG.');
+      return;
+    }
+    if (f.octets.length > _tailleMaxSignature) {
+      ToastsSigh.afficher(context, 'Fichier refusé.', type: TypeToast.erreur, detail: 'SIGNATURE_TROP_LOURDE : l’image dépasse 300 Ko ; la numériser en plus basse résolution.');
+      return;
+    }
+    final annuler = c.magasin.collection('soignants').mettreAJour(widget.x['id'], {champ: base64Encode(f.octets), '${champ}Nom': f.nom});
+    c.magasin.journaliser(champ == 'signatureImage' ? 'Signature numérisée déposée' : 'Cachet numérisé déposé', 'M14', 'soignant', '${widget.x['id']}', null, {'fichier': f.nom});
+    ToastsSigh.afficher(context, 'Image enregistrée.', type: TypeToast.succes, annuler: annuler);
+  }
+
+  Widget _image(String champ, String titre) {
+    final v = '${widget.x[champ] ?? ''}';
+    Widget apercu;
+    try {
+      apercu = v.isEmpty ? const Text('Aucune image déposée.') : Image.memory(base64Decode(v), height: 96, fit: BoxFit.contain);
+    } catch (_) {
+      apercu = const Text('Image illisible : la déposer à nouveau.');
+    }
+    final peut = widget.c.droit.editer && widget.x['origine'] != 'personnel' && widget.x['aFiche'] != false;
+    return CarteSigh(
+        titre: titre,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          apercu,
+          if (peut) ...[
+            const SizedBox(height: 8),
+            BoutonSigh(
+                key: Key('fiche-soignant-deposer-$champ'),
+                libelle: v.isEmpty ? 'Déposer l’image' : 'Remplacer l’image',
+                icone: LucideIcons.upload,
+                variante: VarianteBouton.secondaire,
+                onPressed: () => _deposer(champ)),
+          ],
+        ]));
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (widget.x['origine'] == 'personnel')
+          const NoteSigh('Cet agent n’a pas encore de fiche de soignant : régler d’abord ses habilitations (« Prescripteurs & exécutants »), puis déposer sa signature.',
+              ton: TonSigh.info),
+        _image('signatureImage', 'Signature numérisée'),
+        const SizedBox(height: 12),
+        _image('cachetImage', 'Cachet numérisé'),
+      ]);
+}

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, cfaModelesProposes, smsModeleProposable, smsModelesProposes;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, cfaModelesProposes, cfaModelesSemesAReformuler, cfaModelesSemesReformules, cfaSourceModeleValide, smsModeleProposable, smsModelesProposes, smsMotifModeleNonProposable;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
@@ -45,18 +45,37 @@ void main() {
     }
   });
 
-  casM14('amorçage : sans modèle au magasin, les six modèles proposés naissent (à valider par la Direction), plus les quatre modèles NEUTRES du canal SMS (E5200)', (t) async {
+  casM14('amorçage : sans modèle au magasin, les six modèles proposés naissent (VALIDÉS par la Direction), plus les quatre modèles NEUTRES du canal SMS (E5200)', (t) async {
     final m = Magasin.depuisDossier([for (final n in Magasin.collectionsDuJeu) if (n != 'modelesMessage') n], 'test/fixtures/jeu_sobre');
     await ouvrirM14(t, m, 'cfg-rappels');
     final tous = m.collection('modelesMessage').actives;
     expect(tous.length, cfaModelesProposes.length + smsModelesProposes.length);
-    expect(tous.where((x) => x['canal'] != 'sms').every((x) => x['source'] == 'Modèle proposé — à valider par la Direction'), isTrue);
+    expect(tous.where((x) => x['canal'] != 'sms').every((x) => x['source'] == cfaSourceModeleValide), isTrue);
+    expect(tous.every((x) => x['aValider'] == false && x['valideLe'] != null), isTrue);
     expect(tous.where((x) => x['canal'] == 'sms').length, smsModelesProposes.length);
-    // seuls les modèles proposables au SMS sont offerts à la composition : jamais « Résultat disponible » ni « Rappel de règlement »
+    // tous les modèles sont proposables au SMS (décision du 02/12/2026) : les textes sont neutres
     final proposables = [for (final x in tous) if (smsModeleProposable(occasion: x['occasion'], texte: '${x['texte']}')) '${x['libelle']}'];
-    expect(proposables, isNot(contains('Résultat disponible')));
-    expect(proposables, isNot(contains('Rappel de règlement')));
+    expect(proposables, containsAll([for (final x in cfaModelesProposes) x.$2]));
+    expect(tous.where((x) => smsMotifModeleNonProposable(occasion: x['occasion'], texte: '${x['texte']}') != null), isEmpty, reason: 'plus aucun « Non proposé »');
     expect(proposables, containsAll([for (final x in smsModelesProposes) x.$2]));
+  });
+
+  test('migration : un poste déjà amorcé voit les textes d’origine reformulés (neutres pour le SMS), un texte réécrit par la clinique reste intact, idempotent', () {
+    final d = Directory.systemTemp.createTempSync('sigh_modeles_');
+    addTearDown(() => d.deleteSync(recursive: true));
+    final anciens = [for (final x in cfaModelesSemesReformules) {'id': 'MSG-${x.$1}', 'statut': 'actif', 'occasion': x.$1, 'libelle': x.$1, 'texte': x.$2, 'actif': true, 'aValider': false, 'valideLe': '2026-12-02'}];
+    final reecrit = {'id': 'MSG-R', 'statut': 'actif', 'occasion': 'resultat', 'libelle': 'Réécrit', 'texte': 'Texte de la clinique', 'actif': true};
+    for (final f in Directory('test/fixtures/jeu_sobre').listSync().whereType<File>()) {
+      f.copySync('${d.path}/${f.uri.pathSegments.last}');
+    }
+    File('${d.path}/modelesMessage.json').writeAsStringSync(jsonEncode([...anciens, reecrit]));
+    final m = Magasin.depuisDossier([for (final n in Magasin.collectionsDuJeu) if (n != 'modelesMessage') n, 'modelesMessage'], d.path);
+    final tous = m.collection('modelesMessage').toutes;
+    for (final x in tous.where((f) => f['id'] != 'MSG-R')) {
+      expect(smsMotifModeleNonProposable(occasion: x['occasion'], texte: '${x['texte']}'), isNull, reason: '${x['occasion']}');
+    }
+    expect(tous.firstWhere((f) => f['id'] == 'MSG-R')['texte'], 'Texte de la clinique');
+    expect(cfaModelesSemesAReformuler(tous), isEmpty);
   });
 
   casM14('onglet Variables : cinq jetons, un jeton inconnu reste visible', (t) async {

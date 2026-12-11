@@ -11,6 +11,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m2/cs_commun.dart' show sessionDe, stockDe;
 import '../m6/stock_commun.dart' show tonDeBadge;
+import '../m8/facture_sortie_vue.dart' show blocFacturePrestations;
 import 'hos_commun.dart';
 
 /// `m3-observation` — « Mise en observation » : surveillance de COURTE durée (24 h de référence), DISTINCTE de l'hospitalisation. Admission en unité
@@ -78,6 +79,15 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
   /// La durée d'un séjour, en toutes lettres d'unité : « 25 h ».
   static String heures(Fiche o, DateTime maintenant) => '${hosHeuresEcoulees(o, maintenant)} h';
 
+  /// LA DURÉE DE RÉFÉRENCE EN VIGUEUR (Spécification Hospitalisation & Bloc, 08/12/2026) : paramètre daté `hospitalisation.observationDureeHeures`, graine 24 h, proposé, à valider
+  /// par le médecin chef. Jamais une constante du code.
+  static int dureeReference(Magasin m, DateTime jour) =>
+      hosSecuriteEntier(reglageTexteA(m.collection(parCollectionParametres).toutes, cleObservationDureeHeures, iso(jour)), cleObservationDureeHeures);
+
+  /// LES TRANCHES DE DURÉE DES FILTRES EN VIGUEUR (RD-N78, 09/12/2026) : réglage daté `hospitalisation.observationTranchesHeures`, graine 6 et 12 h.
+  static List<int> tranchesDuree(Magasin m, DateTime jour) =>
+      hosTranchesObservation(reglageTexteA(m.collection(parCollectionParametres).toutes, cleObservationTranchesHeures, iso(jour)));
+
   static String _num(Object? v) => v is num ? hosNum(v) : '${v ?? ''}';
 
   static Fiche? _patient(Magasin m, Object? code) {
@@ -91,7 +101,6 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
 
   /// Les champs de l'admission en observation ; l'unité annonce ses places libres.
   static List<ChampDef> champsAdmission(Magasin m) {
-    final en = enObservation(m.collection('observations').actives);
     return [
       ChampDef(
           nom: 'patientCode',
@@ -106,10 +115,11 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
           requis: true,
           col: ColChamp.plein,
           aide: 'Douleur thoracique, traumatisme crânien léger, malaise…'),
-      ChampDef(nom: 'unite', libelle: 'Unité d’observation', type: TypeChamp.select, requis: true, options: [
-        for (final u in hosUnitesObservation)
-          OptionChamp(u.id,
-              '${u.label} (${(u.places - en.where((o) => o['unite'] == u.id).length).clamp(0, u.places)} place(s) libre(s))')
+      // F11 (VD-22, 09/12/2026) : la place est un LIT de type « observation » de « Chambres & lits » (la clinique crée ses places, aucun nombre en dur) ; seuls les lits
+      // libres sont proposés. Les unités d'avant (places écrites en dur) ne sont plus proposées ; une observation déjà enregistrée sous l'une d'elles garde son libellé.
+      ChampDef(nom: 'unite', libelle: 'Lit d’observation', type: TypeChamp.select, requis: true, options: [
+        for (final l in hosLitsObservationLibres(m.collection('lits').actives, m.collection('observations').actives))
+          OptionChamp('${l['code']}', libelleLitObservation(m, '${l['code']}'))
       ]),
       const ChampDef(nom: 'place', libelle: 'Place occupée', aide: 'Identifiant de la place dans l’unité.'),
       const ChampDef(nom: 'dateEntree', libelle: 'Date d’entrée', type: TypeChamp.date, requis: true),
@@ -134,9 +144,19 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
   }
 
   /// La fiche d'observation enregistrée à l'admission (`colObs().insert`) ; `reference` : « OBS-2026- » + rang (le millésime est celui de la maquette, E373).
+  /// F11 : le libellé d'un lit d'observation (« Lit d'observation OB LIT1 — aile »).
+  static String libelleLitObservation(Magasin m, String code) {
+    final l = m.collection('lits').actives.where((x) => '${x['code']}' == code).firstOrNull;
+    final ch = l == null ? null : m.collection('chambres').actives.where((x) => '${x['code']}' == '${l['chambre']}').firstOrNull;
+    final aile = '${ch?['aile'] ?? ''}'.trim();
+    return 'Lit d’observation $code${aile.isEmpty ? '' : ' — $aile'}';
+  }
+
   static Fiche construireObservation(Map<String, Object?> v, Magasin m, Iterable<Object?> existantes) {
     final p = _patient(m, v['patientCode'])!;
-    final u = hosUnitesObservation.firstWhere((x) => x.id == v['unite'], orElse: () => HosUnite('${v['unite']}', '${v['unite']}', 0));
+    // F11 : la place est un lit d'observation ; une unité d'avant garde son libellé.
+    final ancienne = hosUnitesObservation.where((x) => x.id == v['unite']).firstOrNull;
+    final u = ancienne ?? HosUnite('${v['unite']}', libelleLitObservation(m, '${v['unite']}'), 1);
     final entree = versHorodatage(v['dateEntree'], v['heureEntree'])!;
     return {
       'reference': numeroSuivant('hospitalisation.observations', date: entree, existants: existantes),
@@ -145,6 +165,7 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
       'patientCode': p['code'],
       'unite': v['unite'],
       'uniteLabel': u.label,
+      if (ancienne == null) 'lit': v['unite'],
       if ('${v['place'] ?? ''}'.isNotEmpty) 'place': v['place'],
       'motif': v['motif'],
       'dateEntree': entree.toUtc().toIso8601String(),
@@ -168,9 +189,14 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
         taille: TailleModale.lg,
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const NoteSigh(
-              'L’heure d’entrée est tracée : c’est elle qui fait courir la durée de référence et déclenche l’alerte au-delà de $hosDureeObservationReference heures.',
+              'L’heure d’entrée est tracée : c’est elle qui fait courir la durée de référence (réglée aux Paramètres) et déclenche l’alerte au-delà.',
               ton: TonSigh.info),
           const SizedBox(height: 12),
+          // F11 : aucun lit d'observation déclaré — la clinique crée ses places (« à renseigner »), le refus le dit avant la saisie.
+          if (hosRefusLitObservation(null, c.magasin.collection('lits').actives, col.actives) case final r? when r.code == 'AUCUN_LIT_OBSERVATION') ...[
+            NoteSigh('${r.motif} ${r.geste}', ton: TonSigh.attention),
+            const SizedBox(height: 12),
+          ],
           FormulaireSigh(controleur: ctl),
         ]),
         pied: (fermer) => [
@@ -181,6 +207,11 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
                   onPressed: () {
                     final v = ctl.valider();
                     if (v == null) return;
+                    final refusLit = hosRefusLitObservation(v['unite'], c.magasin.collection('lits').actives, col.actives);
+                    if (refusLit != null) {
+                      ToastsSigh.afficher(ctx, '${refusLit.code} : ${refusLit.motif}', type: TypeToast.erreur, detail: refusLit.geste);
+                      return;
+                    }
                     fermer();
                     final fiche = construireObservation(v, c.magasin, col.toutes);
                     final r = col.inserer({
@@ -189,10 +220,9 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
                       '_creePar': acteur(c).nom,
                       '_creeLe': maintenant.toUtc().toIso8601String(),
                     }, prefixe: 'OBS');
-                    final u = hosUnitesObservation.where((x) => x.id == v['unite']).firstOrNull;
                     ToastsSigh.afficher(ctx, '${fiche['patient']} mis(e) en observation.',
                         type: TypeToast.succes,
-                        detail: '${u?.label ?? ''} — entrée à ${heureDe(fiche['dateEntree'])}',
+                        detail: '${fiche['uniteLabel'] ?? ''} — entrée à ${heureDe(fiche['dateEntree'])}',
                         annuler: r.annuler);
                   }),
             ]);
@@ -296,7 +326,7 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
       const ChampDef(
           nom: 'destination',
           libelle: 'Établissement de destination',
-          col: ColChamp.plein,
+          col: ColChamp.demi, // Sur une rangée (Direction, 01/12/2026).
           aide: 'À renseigner en cas de transfert.'),
     ], {
       'dateSortie': iso(maintenant),
@@ -376,7 +406,8 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
             col: ColChamp.plein,
             aide: 'Bilans de contrôle demandés pendant la surveillance.',
             options: [
-              for (final a in m.referentiel('analyses')) OptionChamp('${a['code']}', '${a['designation']}')
+              // Le catalogue des analyses de la clinique (collection livrée, enrichie au catalogue du laboratoire), et non le référentiel statique.
+              for (final a in m.collection('analyses').actives) OptionChamp('${a['code']}', '${a['designation']}')
             ]),
         ChampDef(
             nom: 'actes',
@@ -500,7 +531,7 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
     final maintenant = c.aujourdhui;
     final cs = constantesTriees(o);
     final enCours = o['statutObservation'] == 'en_cours';
-    final depasse = hosDepasse(o, maintenant);
+    final depasse = hosDepasse(o, maintenant, heures: dureeReference(c.magasin, maintenant));
     afficherTiroir<void>(ctx,
         titre: '${o['reference']}',
         sousTitre: '${o['patient']} — ${o['uniteLabel']}',
@@ -544,6 +575,11 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
                       ColonneMini('Relevé par', (x) => '${x['par'] ?? ''}'),
                     ], lignes: cs)
                   : const VideSigh('Aucun relevé enregistré.', icone: LucideIcons.thermometer)),
+          // À la clôture de l'observation (sortie, transfert, bloc), même bouton « Établir la facture de sortie » que l'hospitalisation, pour ce qui a été consommé et n'est pas encore facturé.
+          if (!enCours && o['orientation'] != 'hospitalisation' && c.droit.editer) ...[
+            const SizedBox(height: 16),
+            blocFacturePrestations(ctx, c, patientId: o['patientId'], cle: const Key('observation:facture')),
+          ],
           if (cs.length > 1) ...[
             const SizedBox(height: 16),
             CarteSigh(
@@ -593,8 +629,25 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
       alClicLigne: (o) => fiche(context, o),
       filtres: [
         FiltreTableau(nom: 'unite', libelle: 'Unité', options: [
+          // F11 : les lits d'observation déclarés, puis les unités d'avant (observations déjà enregistrées).
+          for (final l in hosLitsObservation(c.magasin.collection('lits').actives)) OptionChamp('${l['code']}', libelleLitObservation(c.magasin, '${l['code']}')),
           for (final u in hosUnitesObservation) OptionChamp(u.id, u.label)
-        ])
+        ]),
+        // Spécification Hospitalisation & Bloc (08/12/2026) : tranches de durée ; la dernière est la durée de référence réglée.
+        FiltreTableau(
+            nom: 'tranche',
+            libelle: 'Durée',
+            // RD-N78 (09/12/2026) : les tranches se lisent du réglage daté `hospitalisation.observationTranchesHeures`, jamais du code.
+            options: [
+              for (final n in tranchesDuree(c.magasin, maintenant)) OptionChamp('plus_$n', 'Plus de $n h'),
+              OptionChamp('plus_reference', 'Plus de ${dureeReference(c.magasin, maintenant)} h'),
+            ],
+            correspond: (o, v) {
+              final h = hosHeuresEcoulees(o, maintenant);
+              final ref = dureeReference(c.magasin, maintenant);
+              final n = v.startsWith('plus_') ? int.tryParse(v.substring('plus_'.length)) : null;
+              return n != null ? h > n : h > ref;
+            }),
       ],
       colonnes: [
         ColonneTableau(
@@ -641,7 +694,7 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
             valeur: (o) => hosHeuresEcoulees(o, maintenant),
             texte: (o) => heures(o, maintenant),
             rendu: (_, o) {
-              final rouge = hosDepasse(o, maintenant) && o['statutObservation'] == 'en_cours';
+              final rouge = hosDepasse(o, maintenant, heures: dureeReference(c.magasin, maintenant)) && o['statutObservation'] == 'en_cours';
               return Text(heures(o, maintenant),
                   style: TextStyle(
                       fontSize: 14,
@@ -699,7 +752,8 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
         final maintenant = c.aujourdhui;
         final toutes = col.actives;
         final actives = enObservation(toutes);
-        final depassements = [for (final o in actives) if (hosDepasse(o, maintenant)) o];
+        final reference = dureeReference(c.magasin, maintenant);
+        final depassements = [for (final o in actives) if (hosDepasse(o, maintenant, heures: reference)) o];
         final clos = [for (final o in toutes) if (o['statutObservation'] != 'en_cours') o];
         final moyenne = actives.isEmpty
             ? '—'
@@ -712,7 +766,7 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
                 icone: LucideIcons.activity,
                 ton: TonSigh.navy),
             KpiSigh(
-                libelle: 'Au-delà de $hosDureeObservationReference h',
+                libelle: 'Au-delà de $reference h',
                 valeur: nombre(depassements.length),
                 icone: LucideIcons.alarmClock,
                 ton: depassements.isNotEmpty ? TonSigh.danger : TonSigh.succes,
@@ -727,7 +781,7 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
           if (depassements.isNotEmpty) ...[
             const SizedBox(height: 16),
             NoteSigh(
-                '${depassements.length} patient(s) en observation depuis plus de $hosDureeObservationReference heures. L’observation n’est pas une hospitalisation : au-delà de la durée de référence, une orientation doit être décidée — sortie, hospitalisation complète ou transfert.',
+                '${depassements.length} patient(s) en observation depuis plus de $reference heures. L’observation n’est pas une hospitalisation : au-delà de la durée de référence, une orientation doit être décidée — sortie, hospitalisation complète ou transfert.',
                 ton: TonSigh.danger,
                 icone: LucideIcons.alarmClock),
           ],
@@ -741,22 +795,27 @@ class EcranObservation extends StatelessWidget with EcranMaquette {
                 ColonneMini('Places', (r) => '${r['places']}', droite: true),
                 ColonneMini('Disponibilité', (r) => '', rendu: (r) {
                   final libres = r['libres'] as int;
+                  if (libres < 0) return const BadgeSigh('Ancienne unité', ton: TonSigh.neutre);
                   return libres > 0
                       ? BadgeSigh('$libres libre(s)', ton: TonSigh.succes)
                       : const BadgeSigh('Complète', ton: TonSigh.danger);
                 }),
               ], lignes: [
-                for (final u in hosUnitesObservation)
+                // F11 (VD-22, 09/12/2026) : une ligne par LIT d'observation déclaré à « Chambres & lits » (une place chacun, aucun nombre en dur) ; une unité d'avant ne paraît
+                // plus que tant qu'une observation en cours y est encore enregistrée (sans nombre de places).
+                for (final l in hosLitsObservation(c.magasin.collection('lits').actives))
                   () {
-                    final n = actives.where((o) => o['unite'] == u.id).length;
-                    return <String, Object?>{
-                      'unite': u.label,
-                      'occupees': n,
-                      'places': u.places,
-                      'libres': (u.places - n) < 0 ? 0 : u.places - n,
-                    };
-                  }()
+                    final n = actives.where((o) => '${o['lit'] ?? ''}' == '${l['code']}').length;
+                    return <String, Object?>{'unite': libelleLitObservation(c.magasin, '${l['code']}'), 'occupees': n, 'places': 1, 'libres': n > 0 ? 0 : 1};
+                  }(),
+                for (final u in hosUnitesObservation)
+                  if (actives.any((o) => o['unite'] == u.id))
+                    <String, Object?>{'unite': u.label, 'occupees': actives.where((o) => o['unite'] == u.id).length, 'places': '—', 'libres': -1},
               ])),
+          if (hosLitsObservation(c.magasin.collection('lits').actives).isEmpty) ...[
+            const SizedBox(height: 8),
+            const NoteSigh('Aucun lit d’observation n’est déclaré : à renseigner par la clinique dans « Chambres & lits » (type de lit « Observation »).', ton: TonSigh.attention),
+          ],
           const SizedBox(height: 16),
           OngletsSigh(onglets: [
             OngletDef(

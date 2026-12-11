@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show gedCleConservation, gedEcrireDurees;
+import 'package:sigh_poste/core/service_parametres.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
+import 'aide_kpis.dart';
 import 'aide_polices.dart';
 import 'aide_qualite.dart';
 
@@ -19,6 +22,17 @@ List<Fiche> docsDe(Object? entrees) => [
     ];
 
 Magasin magasinGed(List<Fiche> docs) => magasinDe({'documents': docs});
+
+/// Vague 2 (Direction, 06/12/2026) : les durées de conservation se lisent au PARAMÈTRE par catégorie (semé vide). Le banc règle celles que portent les documents
+/// de la maquette, pour rejouer ses vecteurs ; sans réglage, l'écran dit « durée à valider » (voir `admin_ged_rap_v2_test.dart`).
+Magasin magasinGedDurees(List<Fiche> docs, {Map<String, int>? durees}) {
+  final m = magasinGed(docs);
+  final d = durees ?? <String, int>{for (final x in docs) if (x['conservation'] is num) '${x['categorie']}': (x['conservation'] as num).toInt()};
+  serviceParametres(m, auteur: () => 'Poste mère', horloge: () => DateTime(2020, 1, 1))
+    ..semerDefauts()
+    ..regler(gedCleConservation, gedEcrireDurees(d), '2020-01-01', motif: 'Durées réglées pour le banc');
+  return m;
+}
 
 void main() {
   setUpAll(chargerPolices);
@@ -72,7 +86,7 @@ void main() {
         expect(find.textContaining('${(x as List)[1]}'), findsWidgets, reason: '${x[0]}');
       }
       expect(find.textContaining('L’Agent administratif'), findsWidgets);
-      expect(find.text('La Directrice Administrative'), findsWidgets, reason: 'la signataire se lit au personnel : sans titulaire, la ligne reste sans nom');
+      expect(find.text('La Direction'), findsWidgets, reason: 'la signataire se lit au personnel : sans titulaire, la ligne reste sans nom');
     });
 
     cas('l’écran est en lecture : aucune commande d’écriture', (t) async {
@@ -213,7 +227,7 @@ void main() {
     final c0 = ar.first;
 
     cas('les indicateurs, les graphiques et la première page sont ceux de la maquette', (t) async {
-      await ouvrir(t, magasinGed(docsDe(c0['entrees'])), 'ged-archives');
+      await ouvrir(t, magasinGedDurees(docsDe(c0['entrees'])), 'ged-archives');
       for (final k in liste(c0['kpis'])) {
         expect(sp(kpi(t, '${k['label']}')), sp(k['valeur']), reason: '${k['label']}');
       }
@@ -235,12 +249,14 @@ void main() {
 
     cas('la conservation échue : badge rouge, KPI rouge, note sur la destruction encadrée', (t) async {
       final b = m_(ar.firstWhere((x) => x['nom'].toString().startsWith('bords')));
-      await ouvrir(t, magasinGed(docsDe(b['entrees'])), 'ged-archives');
-      expect(kpi(t, 'Conservation échue'), '4');
-      expect(find.textContaining('4 document(s) ont atteint leur durée légale de conservation.'), findsOneWidget);
-      expect(find.text('Échue le 16/08/2026'), findsNWidgets(3));
-      expect(find.text('Échue le 15/08/2026'), findsOneWidget);
-      final echu = t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == 'Conservation échue'));
+      // Vague 2 : la durée est celle de la CATÉGORIE (paramètre), plus celle de chaque fiche : courrier 5 ans, contrat et ordonnance 10 ans.
+      await ouvrir(t, magasinGedDurees(docsDe(b['entrees']), durees: {'courrier': 5, 'contrat': 10, 'ordonnance': 10}), 'ged-archives');
+      expect(kpi(t, 'Conservation échue'), '2');
+      expect(find.textContaining('2 document(s) ont atteint la durée de conservation de leur catégorie.'), findsOneWidget);
+      expect(find.text('Échue le 15/08/2026'), findsOneWidget, reason: 'la veille de l’échéance du jour : échue');
+      expect(find.text('Échue le 16/08/2011'), findsOneWidget);
+      expect(find.text('Échue le 16/08/2026'), findsNothing, reason: 'une échéance au jour même n’est pas encore échue');
+      final echu = carteOuSynthese(t, 'Conservation échue');
       expect(echu.ton, TonSigh.danger);
     });
 
@@ -251,19 +267,18 @@ void main() {
       expect(find.textContaining('ont atteint leur durée légale'), findsNothing);
     });
 
-    cas('modifier écrit les champs que le tableau lit : libellé et durée de conservation (E566 corrigé)', (t) async {
-      final m = magasinGed(docsDe(c0['entrees']));
+    // Vague 2 : la durée ne se saisit plus document par document, elle se lit au paramètre de la catégorie.
+    cas('modifier écrit les champs que le tableau lit : libellé (E566 corrigé)', (t) async {
+      final m = magasinGedDurees(docsDe(c0['entrees']));
       await ouvrir(t, m, 'ged-archives');
       final mod = m_(m_(ar.firstWhere((x) => x['nom'] == 'modifier un document'))['modif']);
       final ref = '${mod['reference']}';
       await toucher(t, find.byTooltip('Modifier').first);
       expect(find.textContaining('Libellé du document'), findsWidgets);
       await saisir(t, 'libelle', 'Libellé de test');
-      await saisir(t, 'conservation', '12');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer'));
       final d = m.collection('documents').toutes.firstWhere((x) => x['reference'] == ref);
       expect(d['libelle'], 'Libellé de test');
-      expect(d['conservation'], 12);
       expect(d.containsKey('titre'), isFalse, reason: 'aucun champ mort écrit');
       expect(find.text('Modifications enregistrées.'), findsOneWidget);
     });
@@ -286,12 +301,12 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Éditer le bordereau d’archivage'));
       expect(find.text('Bordereau d’archivage documentaire'), findsWidgets);
       expect(find.textContaining('Situation au 16/08/2026'), findsWidgets);
-      expect(find.text('La Directrice Administrative'), findsWidgets, reason: 'la signataire se lit au personnel : sans titulaire, la ligne reste sans nom');
+      expect(find.text('La Direction'), findsWidgets, reason: 'la signataire se lit au personnel : sans titulaire, la ligne reste sans nom');
       expect(find.byIcon(LucideIcons.printer), findsWidgets);
     });
 
     cas('le jeu du poste : parité N1 de l’archivage', (t) async {
-      await ouvrir(t, magasinDe({'documents': jeuJson('documents')}), 'ged-archives');
+      await ouvrir(t, magasinGedDurees(jeuJson('documents')), 'ged-archives');
       await parite(t, 'ged-archives');
     });
   });

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
+import 'aide_kpis.dart';
+
 import 'm10_aide.dart';
 import 'parite/extracteur.dart';
 
@@ -27,12 +29,14 @@ Magasin posteRhc([Map<String, List<M>> remplace = const {}]) => Magasin({
     }, 'POSTE', (jsonDecode(File('test/fixtures/jeu_reference/referentiels.json').readAsStringSync()) as Map).cast<String, Object?>());
 
 /// Les libellés d'indicateurs affichés (libellé → valeur) et leurs indices.
-Map<String, String> kpisRhc(WidgetTester t) => {for (final k in t.widgetList<KpiSigh>(find.byType(KpiSigh))) k.libelle: k.valeur};
+Map<String, String> kpisRhc(WidgetTester t) => {for (final (l, v) in indicateursAffiches(t)) l: v};
 
 /// N1 : la parité de CONTENU de l'écran [id] avec la fiche extraite de la maquette — retourne les libellés manquants.
 List<String> manquantsN1(WidgetTester t, String id) {
   final f = (jsonDecode(File('../../docs/architecture/ecrans/$id.json').readAsStringSync()) as Map).cast<String, Object?>();
-  return comparerContenu(id, f, textesVisibles(t)).manquants;
+  // Cartes retirées par décision de la Direction (quatre cartes au plus, 01/12/2026) : n'étant plus à l'écran, elles ne manquent pas.
+  const retires = {'retirés (perte, départ)', 'agents sans badge', 'départs anticipés', 'heures supplémentaires', 'pointages comptés'};
+  return [for (final x in comparerContenu(id, f, textesVisibles(t)).manquants) if (!retires.contains(x)) x];
 }
 
 /// Une cellule est présente à l'écran (espaces ôtés).
@@ -63,9 +67,12 @@ int nombreFeuilles(WidgetTester t) => find.byWidgetPredicate((w) => w.key is Val
 void kpisIdentiquesRhc(WidgetTester t, Object? attendus, {int? effectif}) {
   final n = effectif ?? jeu('personnel').where((x) => x['statut'] != 'archive').length;
   for (final k in liste(attendus)) {
-    final w = t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == k['libelle']));
+    // Un indicateur passé dans la ligne de synthèse (quatre cartes au plus, 07/12/2026) garde sa valeur ; il n'a plus d'indice.
+    final w = carteOuSynthese(t, '${k['libelle']}');
     expect(sansEspaces(w.valeur), sansEspaces(k['valeur']), reason: '${k['libelle']}');
-    expect(sansEspaces(w.indice ?? ''), sansEspaces('${k['indice'] ?? ''}'.replaceAll('{effectif}', '$n')), reason: 'indice ${k['libelle']}');
+    if (estUneCarte(t, '${k['libelle']}')) {
+      expect(sansEspaces(w.indice ?? ''), sansEspaces('${k['indice'] ?? ''}'.replaceAll('{effectif}', '$n')), reason: 'indice ${k['libelle']}');
+    }
   }
 }
 

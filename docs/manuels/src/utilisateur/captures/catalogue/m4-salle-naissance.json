@@ -1,0 +1,17 @@
+{
+ "id": "m4-salle-naissance",
+ "titre": "Tableau de la salle de naissance",
+ "libelle": "Tableau de la salle de naissance",
+ "domaine": "Maternité",
+ "module": "M4",
+ "moduleLibelle": "Suivi & soins",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m4-salle-naissance"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 841
+}

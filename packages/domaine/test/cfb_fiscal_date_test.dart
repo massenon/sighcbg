@@ -75,7 +75,8 @@ void main() {
     test('la semence est la version 1, depuis l’ouverture, non validée : les champs sont ceux de C.BRAND_ORIGINE', () {
       // La semence porte en plus les champs propres à Baguidi (nom court, activité, date du RCCM, n° d'enregistrement) : le vecteur de la maquette n'en cite aucun.
       // Écart voulu (23/11/2026) : la clinique est EXONÉRÉE de TVA par défaut (la maquette laissait le régime vide) et porte un régime d'imposition à renseigner.
-      memes(versions.first, vi['semence'], 'semence', ignorer: {'id', 'creeLe', 'creePar', 'regimeTva', 'regimeImposition'}, sousEnsemble: true);
+      // Écart voulu (26/11/2026) : la forme juridique est « Établissement » (valeur donnée par la Direction), la maquette la laissait vide.
+      memes(versions.first, vi['semence'], 'semence', ignorer: {'id', 'creeLe', 'creePar', 'regimeTva', 'regimeImposition', 'forme'}, sousEnsemble: true);
       expect(cfbIdentiteSemence().keys.toList(), champsIdentiteLegale);
       expect(cfbIdentiteALaDate(versions, aujourdhui)!['version'], 1);
       expect(cfbIdentiteALaDate(const [], aujourdhui), isNull);
@@ -434,7 +435,10 @@ void main() {
       final e = cfbEtatObligations(obligations, historique);
       expect(e.etat, vv['etatObligations']);
       expect(e.validePar, 'TACHEDI Arialu');
-      expect(cfbTexteEtat(e, 'liste des obligations', (iso) => iso), 'Validé le ${r.valideLe} par TACHEDI Arialu.');
+      // ADAPTÉ (décision du 09/12, K4) : la mention unique « Validé par <nom> (<rôle>) le JJ/MM/AAAA » (le rôle gardé à la validation, ici son identifiant).
+      final le = r.valideLe!;
+      expect(r.patch['valideRole'], 'da');
+      expect(cfbTexteEtat(e, 'liste des obligations', (iso) => iso), 'Validé par TACHEDI Arialu (da) le ${le.substring(8, 10)}/${le.substring(5, 7)}/${le.substring(0, 4)}.');
       expect(cfbEtatObligations(const [], const []).etat, 'a_valider');
     });
 

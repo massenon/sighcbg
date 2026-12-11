@@ -1340,11 +1340,6 @@
     "ecran": "m5-demandes"
    },
    {
-    "libelle": "Mouvement de stock",
-    "icone": "package",
-    "ecran": "m6-mouvements"
-   },
-   {
     "libelle": "Bon d’expression de besoins",
     "icone": "clipboard-list",
     "ecran": "m7-besoins"
@@ -3024,18 +3019,6 @@
        "onglet": null
       }
      ]
-    },
-    {
-     "groupe": "Produits",
-     "resultats": [
-      {
-       "label": "PARACETAMOL 500 MG",
-       "detail": "MED002, stock 3 boîte",
-       "icone": "pill",
-       "ecran": "m6-produits",
-       "onglet": null
-      }
-     ]
     }
    ],
    "actes": [],
@@ -3068,20 +3051,7 @@
      ]
     }
    ],
-   "amox": [
-    {
-     "groupe": "Produits",
-     "resultats": [
-      {
-       "label": "AMOXICILLINE 500 MG",
-       "detail": "MED001, stock 0 boîte",
-       "icone": "pill",
-       "ecran": "m6-produits",
-       "onglet": null
-      }
-     ]
-    }
-   ],
+   "amox": [],
    "sage": [],
    "accou": [
     {

@@ -80,7 +80,8 @@ const html = inclure(readFileSync(page_html, 'utf8'));
 const page_assemblee = join(src, `.manuel-assemble-${process.pid}.html`);
 writeFileSync(page_assemblee, html);
 process.on('exit', () => rmSync(page_assemblee, { force: true }));
-const pied = (html.match(/<meta name="pied" content="([^"]*)"/) || [])[1] || 'SIGH-CBG';
+// PIED DE PAGE UNIQUE (Direction, 25/11/2026) : « SIGH-CBG — Manuel d’utilisation » sur tous les manuels (la balise `pied` des sources n'est plus lue).
+const pied = 'SIGH-CBG — Manuel d’utilisation';
 
 const piedTemplate = `<div style="width:100%;font-family:'Liberation Sans',Arial,sans-serif;font-size:16px;color:#475569;padding:0 20mm;display:flex;justify-content:space-between;">
   <span>${textePied(pied, couverture)}</span><span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;

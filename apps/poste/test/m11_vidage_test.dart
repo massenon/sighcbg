@@ -66,7 +66,8 @@ void main() {
     final lu = kpisAffiches(t);
     expect(lu['CNSS part ouvrière'], 'Non calculable');
     expect(lu['ITS retenu'], 'Non calculable');
-    expect(lu['Masse salariale brute'], 'Non calculable');
+    // La carte « Masse salariale brute » a quitté les Cotisations (huit cartes, Direction, 01/12/2026).
+    expect(lu.containsKey('Masse salariale brute'), isFalse);
   });
 
   cas('redevance ORTB : non calculable, sans agent ni montant dû', (t) async {

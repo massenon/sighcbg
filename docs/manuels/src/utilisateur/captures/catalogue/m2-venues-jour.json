@@ -1,0 +1,17 @@
+{
+ "id": "m2-venues-jour",
+ "titre": "Venues du jour",
+ "libelle": "Venues du jour",
+ "domaine": "Accueil",
+ "module": "M2",
+ "moduleLibelle": "Accueil du jour",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m2-venues-jour"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 782
+}

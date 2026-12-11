@@ -12,6 +12,7 @@ import 'dart:math';
 import 'package:sigh_domaine/sigh_domaine.dart'
     show DocErreur, anneeCreationDossier, codePatient, docSha256, majStatutEcartVersion, schemaDonneesCourant, uaCollectionsComptes, uaFicheEtrangere, cleCheminFileul, cleDelaiReponseRelais, cheminFileulDe, cheminFileulLesDeux, cheminFileulLocal, cheminFileulRelais, reglageTexteA, seuilEntierA;
 
+import 'canal_local.dart';
 import 'commun.dart';
 import 'depot.dart' show Verrou;
 import 'fichiers.dart';
@@ -176,6 +177,8 @@ class Fileul {
       if (r['etat'] == 'acceptee') {
         final res = jsonDecode(r['resultat'] as String) as Map;
         if (res['numero'] != null) (op['champs'] as Map)[res['champNumero'] ?? 'code'] = res['numero'];
+        // Les REGISTRES NUMÉROTÉS (10/12/2026) : la mère rend TOUS les numéros définitifs qu'elle a attribués (N° du registre des naissances ET son N° d'ordre, avec rang et année).
+        if (res['numeros'] is Map) (op['champs'] as Map).addAll((res['numeros'] as Map).cast<String, Object?>());
       }
       return op;
     }).toList();
@@ -240,37 +243,70 @@ class Fileul {
   }
 
   // --- réseau ---------------------------------------------------------------------------------------------
+  /// LE CANAL LOCAL CHIFFRÉ (10/12/2026, `canal_local.dart`) : la requête entière (méthode, chemin, corps, jeton, format des données) part DANS une enveloppe vers `POST /sync/local`,
+  /// et la réponse revient dans une enveloppe de même identifiant. Clé : celle du code d'appairage ([code]) pendant l'appairage, sinon celle de l'empreinte du jeton de ce poste.
+  /// Un refus que la mère rend sans pouvoir ouvrir l'enveloppe (appareil inconnu, enveloppe illisible) arrive en clair, sans rien de secret. Rend `(statut, corps)`.
+  Future<(int, Map<String, Object?>)> canalLocal(String methode, String chemin, Map<String, Object?>? corps, {String? jeton, String? code, Duration? delai, bool avecSchema = true}) async {
+    final attente = delai ?? Duration(milliseconds: cfg.delaiMereMs);
+    final id = uuid7();
+    final env = Enveloppes(code != null ? await cleCanalDuCode(code, uuid) : cleCanalDuJetonHash(empreinteJeton(jeton ?? '')));
+    final charge = <String, Object?>{
+      'm': methode,
+      'c': chemin,
+      if (corps != null) 'b': corps,
+      if (jeton != null && jeton.isNotEmpty) 'j': jeton,
+      // Le FORMAT des données que ce poste écrit : la mère le compare au sien (BG 2 et BG 5). L'appairage ne le déclarait pas : inchangé ([avecSchema]).
+      if (avecSchema) 's': '${schemaDonnees?.call() ?? schemaDonneesCourant}',
+    };
+    final enveloppe = {...await env.chiffrer(charge, id: id, appareil: uuid, dir: dirLocalVersMere, n: 0), 'mode': code != null ? 'code' : 'jeton'};
+    final req = await _client.postUrl(Uri.parse('${cfg.mere}$cheminCanalLocal')).timeout(attente);
+    req.headers.contentType = ContentType.json;
+    req.add(utf8.encode(enJson(enveloppe)));
+    final rep = await req.close().timeout(attente);
+    final texte = await utf8.decoder.bind(rep).join().timeout(attente);
+    final j = texte.trim().startsWith('{') ? (jsonDecode(texte) as Map).cast<String, Object?>() : <String, Object?>{};
+    if (rep.statusCode != 200 || j['ct'] == null) return (rep.statusCode == 200 ? 502 : rep.statusCode, j);
+    if (j['id'] != id || j['dir'] != dirLocalVersPoste || j['appareil'] != uuid) throw _ErrHttp(502, 'reponse_deplacee', {'motif': 'La réponse de la mère ne correspond pas à la requête.'});
+    final r = await env.dechiffrer(j);
+    final c = r['corps'];
+    return ((r['statut'] as num?)?.toInt() ?? 500, c is Map ? c.cast<String, Object?>() : <String, Object?>{});
+  }
+
   Future<Map<String, Object?>> http1(String methode, String chemin, [Map<String, Object?>? corps, bool essai = false]) async {
     final jeton = base.meta('jeton');
-    final req = await _client.openUrl(methode, Uri.parse('${cfg.mere}$chemin')).timeout(Duration(milliseconds: cfg.delaiMereMs));
-    req.headers.contentType = ContentType.json;
-    if (jeton != null && jeton.isNotEmpty) req.headers.set('Authorization', 'Bearer $jeton');
-    // Le FORMAT des données que ce poste écrit : la mère le compare au sien (BG 2 et BG 5).
-    req.headers.set('X-Sigh-Schema', '${schemaDonnees?.call() ?? schemaDonneesCourant}');
-    if (corps != null) req.add(utf8.encode(enJson(corps)));
-    final rep = await req.close().timeout(Duration(milliseconds: cfg.delaiMereMs));
-    final texte = await utf8.decoder.bind(rep).join().timeout(Duration(milliseconds: cfg.delaiMereMs));
-    final j = (jsonDecode(texte) as Map).cast<String, Object?>();
+    final (statut, j) = await canalLocal(methode, chemin, corps, jeton: jeton);
     final code = j['code'] as String?;
-    if (rep.statusCode == majStatutEcartVersion) {
+    if (statut == majStatutEcartVersion) {
       etat.ecartVersion = j;
-      throw _ErrHttp(rep.statusCode, code, j);
+      throw _ErrHttp(statut, code, j);
     }
-    if (rep.statusCode == 401 && code == 'jeton_expire' && !essai) {
+    if (statut == 401 && code == 'jeton_expire' && !essai) {
       await _renouveler();
       return http1(methode, chemin, corps, true);
     }
-    if (rep.statusCode == 401 && code == 'appareil_revoque') {
+    if (statut == 401 && code == 'appareil_revoque') {
       base.poserMeta('suspendu', 1);
       etat.suspendu = true;
       throw _Suspendu();
     }
-    if (rep.statusCode == 409 && code == 'epoch_inconnue') {
+    if (statut == 409 && code == 'epoch_inconnue') {
       traiterEpoque(nb(j['epoch_mere']).toInt(), epochSuppression: nb(j['epoch_suppression']).toInt());
       throw _Epoque();
     }
-    if (rep.statusCode >= 400) throw _ErrHttp(rep.statusCode, code, j);
+    if (statut >= 400) throw _ErrHttp(statut, code, j);
     return j;
+  }
+
+  /// La clé de la clinique reçue de la mère par le canal chiffré (64 caractères hexadécimaux) ; `''` tant qu'elle n'est pas reçue.
+  String get cleCliniqueRecue => base.meta('cle_clinique') ?? '';
+
+  /// Un poste appairé AVANT le canal chiffré n'a pas reçu la clé de la clinique : il la demande, une fois, dans le canal. Un échec se retente au tour suivant, sans bruit.
+  Future<void> _recevoirCleClinique() async {
+    if (cleCliniqueRecue.length == 64 || (base.meta('jeton') ?? '').isEmpty) return;
+    try {
+      final j = await http1('GET', '/sync/cle-clinique');
+      if ('${j['cle_clinique'] ?? ''}'.length == 64) base.poserMeta('cle_clinique', j['cle_clinique']);
+    } catch (_) {/* au tour suivant */}
   }
 
 
@@ -278,7 +314,8 @@ class Fileul {
   /// corrigées) le transport suit le chemin du poste (`appelFichiers` : réseau local, relais, ou les deux) ; au relais chaque bloc est en plus enveloppé par la clé d'appareil.
   /// Refus nommé `CLE_ABSENTE` si le poste n'a pas la clé de clinique.
   ClientFichiers clientFichiers({String famille = 'patient', String? cleClinique}) {
-    final cle = cleClinique ?? cfg.cleClinique;
+    // La clé de la configuration du poste, sinon celle que la mère a remise par le canal chiffré (10/12/2026).
+    final cle = cleClinique ?? (cfg.cleClinique.length == 64 ? cfg.cleClinique : cleCliniqueRecue);
     if (cle.length != 64) {
       throw const DocErreur('CLE_ABSENTE', 'Ce poste n’a pas la clé de clinique : il ne peut ni déposer ni lire de scan chez la mère.', 'Récupérer la clé de clinique (Rejoindre une clinique).');
     }
@@ -290,18 +327,19 @@ class Fileul {
         scelle: ScelleFichiers((charge, n) => env.chiffrer(charge, id: 'fichier-${charge['sha']}-${charge['index']}', appareil: uuid, dir: 'fichier', n: n), env.dechiffrer));
   }
 
+  /// LE CONTACT DE L'ÉDITEUR (11/12/2026) : la demande part à la mère par le chemin du poste (canal local chiffré, ou boîte chiffrée du relais), comme un scan ; la mère la
+  /// remet au relais. Rend (statut, corps), jamais d'exception.
+  Future<(int, Map<String, Object?>)> envoyerContactEditeur(Map<String, Object?> contact) => appelFichiers('POST', '/sync/contact-editeur', {'contact': contact});
+
   Future<void> _renouveler() async {
-    final req = await _client.postUrl(Uri.parse('${cfg.mere}/renouveler')).timeout(Duration(milliseconds: cfg.delaiMereMs));
-    req.headers.contentType = ContentType.json;
-    req.add(utf8.encode(enJson({'renouvellement': base.meta('renouvellement')})));
-    final rep = await req.close().timeout(Duration(milliseconds: cfg.delaiMereMs));
-    final j = (jsonDecode(await utf8.decoder.bind(rep).join()) as Map).cast<String, Object?>();
-    if (rep.statusCode >= 400) {
+    // Dans le canal chiffré (10/12/2026), sous la clé du jeton qui expire (la mère la garde jusqu'au renouvellement).
+    final (statutR, j) = await canalLocal('POST', '/renouveler', {'renouvellement': base.meta('renouvellement')}, jeton: base.meta('jeton'));
+    if (statutR >= 400) {
       if (j['code'] == 'appareil_revoque') {
         base.poserMeta('suspendu', 1);
         etat.suspendu = true;
       }
-      throw _ErrHttp(rep.statusCode, j['code'] as String?, j);
+      throw _ErrHttp(statutR, j['code'] as String?, j);
     }
     base.poserMeta('jeton', j['jeton']);
     base.poserMeta('renouvellement', j['renouvellement']);
@@ -496,6 +534,7 @@ class Fileul {
 
   /// Le chemin local : tirer, envoyer, tirer.
   Future<void> _tourLocal() async {
+    await _recevoirCleClinique();
     await tirer();
     await envoyer();
     await tirer();
@@ -699,13 +738,12 @@ class Fileul {
   Future<(int, Object?)> commande(String cle, Map<String, Object?> b, Map<String, String> q) async {
     switch (cle) {
       case 'POST /appairer':
-        final req = await _client.postUrl(Uri.parse('${cfg.mere}/appairage'));
-        req.headers.contentType = ContentType.json;
-        req.add(utf8.encode(enJson({'code': b['code'], 'uuid': uuid, 'plateforme': 'banc'})));
-        final rep = await req.close();
-        final j = (jsonDecode(await utf8.decoder.bind(rep).join()) as Map).cast<String, Object?>();
-        if (rep.statusCode >= 400) return (rep.statusCode, j);
+        // LE CANAL LOCAL CHIFFRÉ (10/12/2026) : l'appairage part dans une enveloppe scellée par le CODE (jamais en clair sur le réseau) ; la réponse rapporte, chiffrés, le jeton et la clé
+        // de la clinique.
+        final (statutA, j) = await canalLocal('POST', '/appairage', {'code': b['code'], 'uuid': uuid, 'plateforme': 'banc'}, code: '${b['code'] ?? ''}', delai: const Duration(seconds: 30), avecSchema: false);
+        if (statutA >= 400) return (statutA, j);
         base.poserMeta('jeton', j['jeton']);
+        if ('${j['cle_clinique'] ?? ''}'.length == 64) base.poserMeta('cle_clinique', j['cle_clinique']);
         base.poserMeta('renouvellement', j['renouvellement']);
         base.poserMeta('epoch', j['epoch']);
         base.poserMeta('suspendu', 0);
@@ -803,7 +841,7 @@ class Fileul {
         base.poserMeta('jeton', 'x.invalide');
         return (200, {});
       case 'GET /renouv':
-        return (200, {'renouvellement': base.meta('renouvellement')});
+        return (200, {'renouvellement': base.meta('renouvellement'), 'jeton': base.meta('jeton')});
       case 'GET /vue':
         return (200, vue(q['collection'] ?? '', q['id'] ?? '').json());
       case 'GET /liste':
@@ -833,12 +871,16 @@ class Fileul {
   Future<void> demarrer() async {
     _serveur = await HttpServer.bind(InternetAddress.loopbackIPv4, cfg.port);
     unawaited(boucle());
+    // ROBUSTESSE (10/12/2026) : le corps se lit DANS le `try` : un client qui coupe pendant l'envoi reçoit un refus nommé, le processus continue.
     _serveur!.listen((req) async {
-      final b = await corpsJson(req);
       int st;
       Object? out;
       try {
+        final b = await corpsJson(req);
         (st, out) = await commande('${req.method} ${req.uri.path}', b, req.uri.queryParameters);
+      } on Err catch (e) {
+        st = e.statut;
+        out = e.corps;
       } catch (e) {
         st = 500;
         out = {'code': e is _ErrHttp ? e.code : 'erreur', 'motif': '$e'};

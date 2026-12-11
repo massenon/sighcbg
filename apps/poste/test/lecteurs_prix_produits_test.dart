@@ -49,7 +49,9 @@ void main() {
     // Les écrivains du poste : le magasin (projection), la reprise et l'écran de création du référentiel produits (le prix saisi POSE la version 1, la fiche le porte déjà).
     final ecrivains = [for (final e in m.entries.where((e) => e.key.startsWith('lib/')) ) if ((e.value as Map)['ecritures'] as int > 0) e.key];
     for (final f in ecrivains) {
-      expect(['lib/modules/m6/stock_produits.dart', 'lib/modules/m7/besoins_commun.dart', 'lib/modules/cfg/cft_tarifs.dart', 'lib/modules/m6/stock_commun.dart'].contains(f) || f.contains('import') || f.contains('donnees'), isTrue, reason: '$f écrit un prix de produit');
+      // 07/12/2026 (achats v2) : `m7/besoins_receptions.dart` porte le prix d'achat SAISI sur la ligne du bon de livraison (saisie de la réception, lue par le domaine qui calcule le PAMP),
+      // pas une écriture de la fiche produit depuis un formulaire de modification.
+      expect(['lib/modules/m6/stock_produits.dart', 'lib/modules/m7/besoins_commun.dart', 'lib/modules/cfg/cft_tarifs.dart', 'lib/modules/m6/stock_commun.dart', 'lib/modules/m7/besoins_receptions.dart'].contains(f) || f.contains('import') || f.contains('donnees'), isTrue, reason: '$f écrit un prix de produit');
     }
   });
 

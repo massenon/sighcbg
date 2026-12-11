@@ -11,18 +11,18 @@
   {
    "libelle": "Courriers (départ / arrivée)",
    "rect": [
-    705.7,
+    743.5,
     141.0,
     241.4,
     38.0
    ]
   },
   {
-   "libelle": "Courriers (départ / arrivée)",
+   "libelle": "Validations en attente",
    "rect": [
-    955.1,
+    992.9,
     141.0,
-    241.4,
+    203.6,
     38.0
    ]
   },
@@ -38,7 +38,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    697.0,
+    1040.2,
     411.0,
     102.3,
     30.0
@@ -47,7 +47,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    807.3,
+    1150.4,
     411.0,
     97.1,
     30.0
@@ -56,7 +56,7 @@
   {
    "libelle": "Nouveau",
    "rect": [
-    912.4,
+    1255.5,
     412.0,
     97.2,
     28.0
@@ -65,6 +65,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -85,7 +91,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -107,55 +113,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   967.3,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1007.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.3,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1156.6,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1181.6,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1196.6,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1242.6,
    0.0,
    185.4,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1288.6,
    14.5,
    117.4,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1288.6,
    28.5,
    100.0,
    13.0
@@ -169,43 +187,43 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   331.9,
+   264.1,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   405.9,
+   319.0,
    60.0,
-   156.5,
+   128.9,
    36.0
   ],
   "domaine-Pilotage": [
-   562.4,
+   447.9,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   689.5,
+  "raccourci-Assistant": [
+   552.3,
    60.0,
-   99.1,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -247,7 +265,7 @@
   "fil-lien:2": [
    200.8,
    116.0,
-   166.5,
+   131.6,
    17.0
   ],
   "titre-page": [
@@ -351,25 +369,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    967.3,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1007.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.3,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1156.6,
     10.0,
     36.0,
     36.0
@@ -378,7 +405,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1196.6,
     10.0,
     36.0,
     36.0
@@ -387,7 +414,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1242.6,
     0.0,
     185.4,
     56.0

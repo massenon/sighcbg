@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' as d;
 
+import 'dotations_poste.dart' show refusDotationCaisse;
 import 'magasin.dart';
 import 'normalisation_mecef.dart';
 import 'reglages_clinique_poste.dart';
@@ -76,6 +77,15 @@ class ResultatCaisse {
 /// `PR.encaisser` côté poste : le cœur arithmétique est celui du domaine (vecteurs de la maquette) ; ici l'ORCHESTRATION — le laboratoire et
 /// l'imagerie ne reçoivent que les prestations RÉGLÉES, les tâches d'aval s'ouvrent au solde, le comptable est informé par une ÉCRITURE
 /// (brouillon, RG-10) posée à chaque versement.
+/// L'imputation analytique de la maternité d'une écriture de caisse ([lignesVisees] : les lignes réglées ou rouvertes) : sous-comptes lus au réglage daté, séjour de maternité lu
+/// sur l'admission de la pièce. Sans ligne de la maternité, l'écriture ressort telle quelle.
+List<Map<String, Object?>> imputerMaternite(Magasin m, Map<String, Object?> facture, List<Map<String, Object?>> ecritures, {List<String> lignesVisees = const [], required DateTime jour}) {
+  final adm = '${facture['admissionId'] ?? ''}'.isEmpty ? null : m.collection('admissions').parId(facture['admissionId']);
+  final sejour = adm != null && (adm['service'] == d.matServiceMaternite || '${adm['categorieMaternite'] ?? ''}'.isNotEmpty);
+  final comptes = d.matComptesProduits(d.matParametreTexte(d.reglageTexteA(m.collection(d.parCollectionParametres).toutes, d.cleMatComptesProduits, d.iso(jour)), d.cleMatComptesProduits));
+  return d.matImputerProduitsMaternite(ecritures, facture: facture, lignesVisees: lignesVisees, comptes: comptes, sejourMaternite: sejour, comptePrestations: d.comptePrestations);
+}
+
 ResultatCaisse encaisserFacture(
   Magasin m,
   String factureId, {
@@ -93,6 +103,10 @@ ResultatCaisse encaisserFacture(
   // LA CAISSE PAR SESSIONS (Direction, 23/11/2026) : tant qu'aucune session n'est OUVERTE à ce nom et à ce poste, l'encaissement est VERROUILLÉ (refus nommé, rien n'est écrit).
   final verrou = SessionCaissePoste.verrou(m);
   if (verrou != null) throw RefusCaisse(verrou.code, '${verrou.motif} ${verrou.geste ?? ''}'.trim());
+  // LA DOUBLE ASSURANCE (Direction, 06/12/2026) : le ticket modérateur d'une facture de rang 1 ne s'encaisse pas tant que sa facture de rang 2 est active ; une facture
+  // complémentaire bloquée par l'avoir de sa parente ne s'encaisse plus. Refus nommé, rien n'est écrit.
+  final chaine = d.refusEncaissementChaine(fac, m.collection('factures').actives);
+  if (chaine != null) throw RefusCaisse(chaine.code, '${chaine.motif} ${chaine.geste ?? ''}'.trim());
   final aujourdhui = d.iso(maintenant);
   final annulations = <VoidCallback>[];
   // LIGNE SANS PRIX (Direction de Baguidi, 16/11/2026, §7) : le réglage de clinique « encaisser le reste », lu au jour du geste. Non (défaut) : RIEN de la facture ne s'encaisse
@@ -210,6 +224,15 @@ ResultatCaisse encaisserFacture(
       if (e.refus == null && !e.deja && (e.montantRegle ?? 0) > 0) saisis = [d.VersementSaisi(montant: e.montantRegle!, type: code)];
     }
   }
+  // DOTATIONS (Direction, 08/12/2026) : un versement « Dotation / Fonds social » est un PAYEUR (jamais une remise) ; son enveloppe se contrôle AVANT toute écriture (validée, non
+  // expirée, solde, périmètre, prise en charge approuvée ou campagne ouverte). Refus nommé, rien n'est écrit.
+  if (saisis != null) {
+    final dot = refusDotationCaisse(m, facAct, saisis, aujourdhui);
+    if (dot != null) {
+      defaire();
+      throw RefusCaisse(dot.code, '${dot.motif} ${dot.geste}');
+    }
+  }
   d.ResultatVersements? rv;
   if (saisis != null) {
     rv = d.reglerParVersements(facAct, saisis,
@@ -225,6 +248,11 @@ ResultatCaisse encaisserFacture(
         modalitesFiches: modalitesFiches,
         // L'imputation du crédit du patient sur cette pièce : le solde est calculé ICI, depuis ses avoirs, ses remboursements, ses bons et ses imputations (jamais lu d'un écran).
         creditPatient: SessionCaissePoste.creditDuPatient(m, '${facAct['patientId'] ?? ''}'),
+        // LA CAUTION DÉDUITE AU RÈGLEMENT (décision de l'utilisateur du 10/12/2026) : la caution DISPONIBLE du patient, calculée ICI (versée à l'admission moins ce qui est déjà
+        // imputé), plafonne le versement « caution d'hospitalisation » ; le type est alors intégré (pas besoin de le déclarer aux paramètres de la caisse).
+        cautionDisponible: saisis.any((s) => s.type == d.cpaTypeCaution)
+            ? d.hosCautionDuPatient(facAct['patientId'], m.collection(d.colMouvementsCaisse).toutes, m.collection(d.colVersements).toutes).disponible
+            : null,
         comptes: SessionCaissePoste.comptes(m, maintenant));
     if (!rv.ok) {
       defaire();
@@ -237,6 +265,12 @@ ResultatCaisse encaisserFacture(
     // Une valorisation faite pour ce versement se défait avec lui : rien n'est écrit sur un refus (la ligne se revalorisera au geste suivant, au même prix).
     defaire();
     throw RefusCaisse(r.refusCode ?? 'VERSEMENT_REFUSE', r.refus!, lignes: r.lignesRefusees);
+  }
+  // RG-10 (Direction, 06/12/2026) : l'écriture automatique de l'encaissement passe le contrôle commun d'équilibre AVANT toute écriture ; déséquilibrée, rien n'est écrit.
+  final desequilibre = d.cpaRefusEquilibreAuto(r.ecritures, origine: 'Écriture d’encaissement');
+  if (desequilibre != null) {
+    defaire();
+    throw RefusCaisse(desequilibre.code, '${desequilibre.motif} ${desequilibre.geste}');
   }
   if (r.deja) {
     return ResultatCaisse(
@@ -369,8 +403,11 @@ ResultatCaisse encaisserFacture(
   }
 
   // Le comptable est informé par une écriture (brouillon), à CHAQUE versement.
+  // L'IMPUTATION ANALYTIQUE DE LA MATERNITÉ (décision de l'utilisateur du 10/12/2026) : le produit des lignes de la maternité va aux sous-comptes PROPOSÉS (`maternite.comptesProduits`,
+  // à valider par le comptable) et au centre de coût « Maternité » ; l'écriture reste équilibrée (RG-10).
+  final ecrituresImputees = imputerMaternite(m, f, r.ecritures, lignesVisees: r.lignesReglees, jour: maintenant);
   final ecr = <Fiche>[];
-  for (final e in r.ecritures) {
+  for (final e in ecrituresImputees) {
     final ins = m.collection('ecritures').inserer(e, prefixe: 'ECR');
     ecr.add(ins.fiche);
     annulations.add(ins.annuler);
@@ -386,12 +423,15 @@ ResultatCaisse encaisserFacture(
     if (r.lignesRefusees.isNotEmpty) 'lignesAValoriser': [for (final x in r.lignesRefusees) x['designation']],
   });
 
-  // TOUTE VENTE SOLDÉE EST NORMALISÉE (Direction, 07/11/2026) ; un règlement partiel attend le solde, et une pièce à la charge de l'assureur seul
-  // (rien encaissé) n'a rien à normaliser. Le refus de la normalisation ne défait pas l'encaissement.
+  // TOUTE VENTE SOLDÉE EST NORMALISÉE (Direction, 07/11/2026), POUR SON MONTANT ENTIER (06/12/2026 : part de l'assureur comprise) ; un règlement partiel attend le solde. Une
+  // pièce à la charge de l'assureur seul est normalisée dès l'émission (rien ne s'y encaisse) ; une facture complémentaire (rang 2) ne se normalise pas : `normaliserVente`
+  // l'ignore et lui reporte le numéro de sa facture n°1. Le refus de la normalisation ne défait pas l'encaissement.
   ResultatNormalisation? normalisation;
   final apres = m.collection('factures').parId(factureId)!;
+  // Une facture DÉJÀ normalisée (à crédit, dès l'émission : 06/12/2026) ne se renormalise jamais : son solde ne change rien au fiscal.
   if (apres['statutPaiement'] == 'soldee' &&
-      n0(apres['montantPaye']) > 0) {
+      n0(apres['montantPaye']) > 0 &&
+      !d.porteBlocFiscal(apres)) {
     normalisation = normaliserVente(m, factureId,
         maintenant: maintenant);
     annulations.add(normalisation.annuler);
@@ -491,6 +531,9 @@ ResultatContrepassationCaisse contrepasserVersement(
   final ord = ordId == null ? null : m.collection('ordonnances').parId(ordId);
   final refusDelivrance = d.refusAnnulationEncaissement(ord, fac, r.lignesRouvertes);
   if (refusDelivrance != null) throw RefusCaisse('PRESTATION_DEJA_EXECUTEE', refusDelivrance);
+  // RG-10 : la contre-passation passe le contrôle commun d'équilibre avant toute écriture.
+  final desequilibre = d.cpaRefusEquilibreAuto(r.ecritures, origine: 'Contre-passation de règlement');
+  if (desequilibre != null) throw RefusCaisse(desequilibre.code, '${desequilibre.motif} ${desequilibre.geste}');
 
   m.collection('factures').mettreAJour(factureId, {for (final e in r.facture.entries) e.key: e.value});
   for (final l in lignes) {
@@ -510,7 +553,8 @@ ResultatContrepassationCaisse contrepasserVersement(
   }
   if (ordId != null && ord != null) m.collection('ordonnances').mettreAJour(ordId, {'statutPaiement': 'impayee'});
   final contre = [for (final c in r.contrepassations) colV.inserer(SessionCaissePoste.rattacher(m, c), prefixe: 'VRS').fiche];
-  final ecr = [for (final e in r.ecritures) m.collection('ecritures').inserer(e, prefixe: 'ECR').fiche];
+  // La contre-passation suit l'imputation analytique de la maternité (mêmes sous-comptes que l'encaissement qu'elle annule).
+  final ecr = [for (final e in imputerMaternite(m, fac, r.ecritures, lignesVisees: r.lignesRouvertes, jour: maintenant)) m.collection('ecritures').inserer(e, prefixe: 'ECR').fiche];
   m.journaliser('Annulation de règlement (contre-passation)', 'M8', 'facture', '${fac['numero']}',
       {'montantPaye': fac['montantPaye'], 'statutPaiement': fac['statutPaiement']},
       {'montantPaye': apres['montantPaye'], 'statutPaiement': apres['statutPaiement'], 'versementsContrepasses': contre.length, 'motif': motif.trim()});

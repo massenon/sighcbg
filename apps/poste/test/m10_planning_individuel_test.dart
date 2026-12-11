@@ -4,7 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/planning_rh_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
-import 'package:sigh_poste/modules/m10/rhb_planning.dart' show honoraireReserve;
+import 'package:sigh_poste/modules/m10/rhb_planning.dart' show honoraireReserve, honoraireReserveCourt;
 import 'package:sigh_poste/modules/m11/pai_commun.dart' show entreesPaie;
 
 import 'aide_polices.dart';
@@ -157,7 +157,7 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Remplacer le régime'), findsNothing);
       expect(sansEspaces(_valeur(t, 'honoraire')), contains('1500'));
       // L'honoraire du mois recalculé sur le régime effectif : garde soins du 07/12 et garde hospitalisation du 09/12 (vacations du régime), pas la garde du 03/12.
-      expect(sansEspaces(kpis(t)['Honoraire de régime (décembre 2026)']), contains('3000'));
+      expect(sansEspaces(kpis(t)['Honoraire (décembre 2026)']), contains('3000'));
 
       _surcharge(m, 'da', {
         'm10-primes': {'voir': false, 'editer': false, 'annuler': false},
@@ -165,7 +165,10 @@ void main() {
       });
       await _ouvrirFiche(t, m, role: 'da');
       expect(_valeur(t, 'honoraire'), honoraireReserve);
-      expect(kpis(t)['Honoraire de régime (décembre 2026)'], honoraireReserve);
+      // Panneau latéral (Direction, 08/12/2026) : un tiret à la taille de la valeur, la raison en petit dessous ; jamais la phrase en gros.
+      expect(kpis(t)['Honoraire (décembre 2026)'], '—');
+      expect(find.text(honoraireReserveCourt), findsOneWidget);
+      expect(t.widget<Text>(find.text(honoraireReserveCourt)).style?.fontSize, lessThanOrEqualTo(12));
       expect(find.widgetWithText(BoutonSigh, 'Déroger'), findsNothing);
 
       _surcharge(m, 'da', {'m10-planning': {'voir': false, 'editer': false, 'annuler': false}});

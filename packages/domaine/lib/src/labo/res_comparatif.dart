@@ -34,6 +34,11 @@ String? codeExamenDe(FicheLabo r, Iterable<FicheLabo> examens) {
       return '${x['code']}';
     }
   }
+  // REPLI (06/12/2026, parcours du laboratoire sur un poste neuf) : les règles de la SAISIE (`codeExamenSaisie`) — le code de l'analyse du catalogue, ou une désignation
+  // qui commence par le code de l'examen. Sans lui, un résultat saisi et validé restait INCOMPARABLE : l'examen était trouvé pour la saisie, pas pour le comparatif.
+  for (final x in examens) {
+    if ((r['analyseCode'] != null && x['code'] == r['analyseCode']) || (normExamen(x['code']).isNotEmpty && cible.startsWith(normExamen(x['code'])))) return '${x['code']}';
+  }
   return null;
 }
 

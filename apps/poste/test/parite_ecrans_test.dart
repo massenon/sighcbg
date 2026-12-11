@@ -29,6 +29,9 @@ import 'aide_remuneration.dart';
 ///  1. un écran déclaré « porté » ou « recetté » dans `docs/architecture/parite-statuts.json` DOIT être à 100 % ;
 ///  2. le rapport de TOUS les écrans présents dans `ecransPortes()` est écrit (`docs/architecture/rapport-parite-flutter.json`).
 /// Un statut ne se déclare donc jamais « à l'œil » : il se MESURE.
+/// Les écrans « portés » à qui il manque un texte de la maquette, relevés tous ensemble.
+final _fautesParite = <String>[];
+
 void main() {
   // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
   setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
@@ -109,6 +112,14 @@ void main() {
   final fixtures = <String, Map<String, List<Map<String, Object?>>>>{
     'm5-banque-sang': {'poches': lignes((vecteursSang['banque'] as Map)['poches'])},
     'm5-donneurs': {'donneurs': lignes((vecteursSang['donneurs'] as Map)['donneurs'])},
+  };
+  // cfg-rappels (02/12/2026, Direction : tous les modèles de messages proposés sont validés) : le jeu livré les porte tous validés, or la commande « Valider » d'un modèle n'existe
+  // que pour un modèle « à valider » (après une modification, par exemple). On pose donc, le temps de la mesure, un modèle « à valider », sans en laisser au jeu.
+  fixtures['cfg-rappels'] = {
+    'modelesMessage': [
+      for (final e in magasin.collection('modelesMessage').toutes) {...e},
+      {'id': 'MODPARITE', 'occasion': 'rdv', 'libelle': 'Modèle en attente', 'texte': 'Bonjour {{nom}}, rendez-vous le {{rdv}}.', 'actif': true, 'aValider': true},
+    ],
   };
   // m10-propositions-planning : la maquette relève l'écran sous la session de l'administrateur, qui est un agent du personnel (« Proposer une modification » ne
   // se dessine que pour un agent). Au poste l'acteur du rôle admin est nommé par le libellé du rôle : on pose cet agent le temps de la mesure.
@@ -237,7 +248,29 @@ void main() {
   // 24/11/2026 (module RH, lot 4) : « Propositions à valider » (m10-remunerations-a-valider), « Grille salariale » (m10-grille-salariale), rangée « Affectations et carrière », et l'import du classeur de la grille (imp-grille-salariale) : écrans de la cible sans équivalent à la maquette, écart voulu, Direction (rh_remuneration_ecran_test.dart).
   // 25/11/2026 : « Importation des types de pièces certifiantes » (imp-types-piece, jeu types-piece) : le jeu livré des types est vidé, le mécanisme d'importation reste ; écran de la cible sans équivalent à la maquette, écart voulu, Direction (types_pieces_vides_variables_test.dart).
   // + 25/11/2026 : « Tableau de bord — Responsable Bloc Opératoire » (accueil du rôle créé ce jour, role_responsable_bloc_test.dart) : écran de la cible sans équivalent à la maquette.
-  const ecransDeLaCible = {'imp-types-piece', 'pil-stats-rh', 'm10-affectations', 'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'mere-synchronisation', 'mere-demandes-acces', 'cfg-synchronisation', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche', 'm8-factures-tiers', 'm8-sessions-caisse', 'm8-remboursements-caisse', 'm8-credits-patients', 'm8-parametres-caisse', 'm3-bloc-programmation', 'm3-bloc-dossier', 'm3-poste-soins', 'm10-remunerations-a-valider', 'm10-grille-salariale', 'imp-grille-salariale', 'dash-responsable-bloc'};
+  // + 06/12/2026 : « Assurance du personnel » (M10, prise en charge interne non fiscalisée) : tableau de bord, répertoire, fiche agent et famille, bons (m10_assurance_personnel_test.dart) : écrans de la cible sans équivalent à la maquette, écart voulu, Direction.
+  const ecransDeLaCible = {'m10-assurance-tableau', 'm10-assurance-repertoire', 'm10-assurance-fiche', 'm10-assurance-bons', 'm10-verifier-bon', 'm8-prises-en-charge-personnel', 'cfg-sonorisation', 'mecef-boitier', 'imp-types-piece', 'pil-stats-rh', 'm10-affectations', 'ins-premiere', 'ins-rejoindre', 'auth-secours', 'cfg-operateurs-gsm', 'm2-tarifs-consultation', 'm8-etat-caisse-modalite', 'm8-rapprochement-mm', 'm1-elements-medicaux', 'mere-synchronisation', 'mere-demandes-acces', 'cfg-synchronisation', 'm8-facture-fiche', 'm7-facture-fournisseur-fiche', 'm7-fournisseur-fiche', 'm9-compagnie-fiche', 'm6-produit-fiche', 'cfg-acte-fiche', 'm1-piece-fiche', 'm5-resultat-fiche', 'm14-soignant-fiche', 'cfg-analyse-fiche', 'm12-compte-fiche', 'm8-factures-tiers', 'm8-sessions-caisse', 'm8-remboursements-caisse', 'm8-credits-patients', 'm8-parametres-caisse', 'm3-bloc-programmation', 'm3-bloc-dossier', 'm3-poste-soins', 'm10-remunerations-a-valider', 'm10-grille-salariale', 'imp-grille-salariale', 'dash-responsable-bloc', 'm12-documents-numerises', 'cfg-parametres-poste',
+    // 07/12/2026 (administration v3, passe d'intégration) : l'import du répertoire des ambulances, écran de la cible sans équivalent à la maquette.
+    'imp-ambulances',
+    // 07/12/2026 (configuration v2) : les imports des nomenclatures normées (CIM-10, BI-RADS, tranches d'âge du ministère), écrans de la cible sans équivalent à la maquette.
+    'imp-pathologies', 'imp-birads', 'imp-tranches-age',
+    // 08/12/2026 (Assurances) : « Encaissements & ventilation des paiements assureurs » et « Rejets & contestations », écrans de la cible sans équivalent à la maquette, écart voulu, Direction.
+    'm9-encaissements', 'm9-rejets',
+    // 08/12/2026 (Dotations) : « Fonds & donateurs » et « Dons & gratuités » (ruban « Dotations »), écrans de la cible sans équivalent à la maquette (dotations_ecrans_test.dart).
+    'm8-dotations-fonds', 'm8-dons-gratuites',
+    // 08/12/2026 : « Statistiques des dotations & action sociale » (stats_dotations_ecran_test.dart) et les cinq écrans de la spécification Maternité (m4_specification_test.dart).
+    'pil-stats-dotations', 'm4-demande-imagerie', 'm4-hospitalisation', 'm4-suites-couches', 'm4-avortements', 'm4-saa',
+    // 08/12/2026 (lot 1 des écrans, lot1_ecrans_test.dart) : écrans de la cible sans équivalent à la maquette, décidés par la Direction.
+    'm2-venues-jour', 'm2-tri-arrivee', 'm3-transmissions', 'm3-evaluations-infirmieres', 'm3-bilan-hydrique', 'm3-transferts-services', 'm4-salle-naissance',
+    'm4-vaccination-nouveau-ne', 'm8-cautions', 'm8-file-encaissement', 'm8-recettes-caissiers',
+    // 08/12/2026 (suite du lot 1, lot1_suite_ecrans_test.dart) : urgences et santé publique, contrôle qualité, sous-traitance, comptes rendus d'imagerie.
+    'm2-urgences', 'm2-maladies-declaration', 'm2-vaccinations', 'm2-maladies-chroniques', 'm5-controle-qualite', 'm5-sous-traitance', 'm2-comptes-rendus-imagerie',
+    // 09/12/2026 (lot 2 des écrans du 08/12, lot3_ecrans_test.dart) : logistique, comptabilité, assurances, événements indésirables.
+    'm7-retours-fournisseurs', 'm6-demandes-services', 'm6-kits-urgence', 'm6-rappels-lots', 'mecef-rapprochement-compta', 'm12-comptes-tiers', 'm12-cloture-mensuelle',
+    'm12-export-comptable', 'm9-accords-prealables', 'm9-extrait-compte', 'pil-stats-assurances', 'm13-evenements-indesirables',
+    // 11/12/2026 (décision de l'utilisateur) : « Rapport d'activité par secteur » (activite_secteurs_ecran_test.dart), écran de la cible sans équivalent à la maquette.
+    'pil-activite-secteurs'};
+  // + 01/12/2026 : « Documents comptables numérisés » et « Paramètres de ce poste » (fileul) : écrans de la cible sans équivalent à la maquette (m12_documents_numerises_test.dart, cfg_parametres_poste_test.dart).
   // + 23/11/2026 : « Programmation du bloc », « Dossier opératoire » et « Mon service » (modules hospitaliers courants, m3_bloc_programmation_test.dart) : écrans de la cible sans équivalent à la maquette.
   final portes = ecransPortes(
           controleur: ControleurPoste(
@@ -285,6 +318,12 @@ void main() {
       (t) async {
     final rapport = <Map<String, Object?>>[];
     for (final id in portes) {
+      // ÉCRANS RETIRÉS PAR DÉCISION (Direction, 07/12/2026 : l'Espace patient est écarté) : hors de la navigation, donc non mesurables ici ; retrait réversible
+      // (`DonneesNavigation.ecransRetiresParDecision`), le statut déclaré et le widget restent. Le rapport le dit.
+      if (DonneesNavigation.ecransRetiresParDecision.contains(id)) {
+        rapport.add({'id': id, 'mesure': false, 'raison': 'retiré de la navigation par décision de la Direction (07/12/2026)'});
+        continue;
+      }
       final p = await mesurer(t, id, rolesDeMesure[id] ?? 'admin', activiteRouverte: fermes.contains(id), fixture: fixtures[id] ?? const {});
       if (p == null) {
         rapport.add({
@@ -306,11 +345,11 @@ void main() {
       if (declare == 'porté' || declare == 'recetté') {
         // Libellés de la maquette RETIRÉS par une décision de la Direction de Baguidi (jamais un oubli) : ils ne sont pas réclamés.
         final manquants = [for (final x in p.manquants) if (!(_retiresParDecision[id] ?? const <String>{}).contains(x)) x];
-        expect(manquants, isEmpty,
-            reason:
-                '$id est déclaré « $declare » mais il manque : $manquants');
+        // Toutes les fautes sont relevées d'un coup (un écran en défaut n'en masque pas un autre).
+        if (manquants.isNotEmpty) _fautesParite.add('$id est déclaré « $declare » mais il manque : $manquants');
       }
     }
+    expect(_fautesParite, isEmpty, reason: _fautesParite.join('\n'));
     File('../../docs/architecture/rapport-parite-flutter.json')
         .writeAsStringSync(const JsonEncoder.withIndent(' ').convert({
       '_doc':
@@ -325,6 +364,132 @@ void main() {
 
 /// Libellés de la maquette retirés d'un écran par DÉCISION de la Direction de Baguidi, écran par écran (le rapport les mesure toujours, il ne les réclame plus).
 const Map<String, Set<String>> _retiresParDecision = {
+  // ADAPTÉ (passe d'intégration du 09/12/2026, RD-N41) — FUSIONS EN ONGLETS (Direction, 08/12/2026 au soir, `ecransFusionnesEnOnglets`) : l'écran absorbé quitte la navigation,
+  // son lien ouvre son onglet dans l'écran qui reste ; ses libellés d'en-tête, de cartes et de colonnes ne sont plus ceux de la page mesurée.
+  'cfg-entetes': {
+    'l’unique identité légale imprimée sur tous les états de la clinique.',
+    'ifu imprimé',
+    'rccm imprimé',
+    'version en force',
+    'états alimentés',
+    'paramètres fiscaux et validation',
+    'identité légale imprimée sur chaque état',
+  },
+  'm11-avances': {
+    'octroi et suivi du remboursement des avances, avec retenue automatique sur le bulletin.',
+    'avances accordées',
+    'montant total accordé',
+    'restant dû',
+    'retenues mensuelles',
+    'toutes les avances',
+    'archivés',
+    'n°',
+    'date',
+    'mat.',
+    'motif',
+    'montant accordé',
+    'mensualités',
+    'retenue mensuelle',
+  },
+  'm2-prescriptions': {
+    'registre unique des prescriptions d’ordonnance et de soins, quelle qu’en soit l’origine.',
+    'prescriptions de soins',
+    'en attente de règlement',
+    'toutes',
+    'en cours',
+    'type',
+    'origine',
+    'destinataire',
+    'nouvelle prescription de soins',
+  },
+  // FUSION des tableaux de bord « Maternité » et « Sage-femme » (Direction, 08/12/2026 : « tableau de bord Responsable Maternité fusionné », `ecransFusionnes`).
+  'dash-maternite': {'tableau de bord — maternité'},
+  'dash-sage-femme': {'travail en cours, termes proches, grossesses à risque et activité de la maternité — sans finance.', 'ce que votre profil ne voit pas'},
+  // RUBANS PAR PARCOURS (Direction, 08/12/2026, nuit, arbitré : `planRubans`) : les rangées sont redécoupées et renommées ; la page d'accueil d'un module ne reprend plus
+  // l'ancien titre de rangée de la maquette, et « Accueil du jour » passe en tête de l'Accueil (liste « Module concerné » de « Contacter l'éditeur »).
+  'hub-cfg': {'tous les écrans du module cfg — configuration clinique.'},
+  'hub-m10': {'tous les écrans du module m10 — ressources humaines.'},
+  'hub-m12': {'tous les écrans du module m12 — comptabilité syscohada.'},
+  'hub-m13': {'tous les écrans du module m13 — administration & ambulance.'},
+  'hub-m3': {'tous les écrans du module m3 — hospitalisation.'},
+  'hub-m4': {'tous les écrans du module m4 — maternité, naissances & décès.'},
+  'hub-m8': {'tous les écrans du module m8 — facturation & caisse.'},
+  'parametres-hub': {'configuration clinique # écran(s)'},
+  'contact-editeur': {'m2 — rdv, visites & consultations'},
+  // 07/12/2026 (Configuration v2) : le tableau figé des deux notes de service (objet, moteur piloté) est remplacé par les paramètres réels, leur statut et leur historique.
+  'cfg-regles': {'objet', 'moteur piloté'},
+  // 01/12/2026 : carte d'indicateur retirée (quatre cartes au plus, Direction).
+  'm13-plan-annuel': {'budget prévu', 'budget réalisé'},
+  // 01/12/2026 : carte d'indicateur retirée (quatre cartes au plus, Direction).
+  'm10-presences': {'pointages comptés'},
+  // 01/12/2026 : le tableau des badges ne garde que quatre indicateurs (Direction) ; « Retirés (perte, départ) » quitte l'écran.
+  'm10-badges': {'retirés (perte, départ)'},
+  // 01/12/2026 (Direction : quatre cartes KPI, jamais cinq) — une carte quitte chacun de ces écrans, le calcul reste ; écarts voulus.
+  'adm-enquetes': {'modèles en attente de validation'},
+  'adm-satisfaction': {'recommanderaient la clinique', 'avec commentaire libre'},
+  // ÉCART VOULU (Direction, 06/12/2026, MECeF : « valeurs inventées retirées ») : la « TVA régularisée » des avoirs était RECALCULÉE par le poste (jamais rendue par la DGI) ;
+  // la carte devient « Avoirs certifiés » (code MECeF/DGI reçu). La TVA d'un avoir se lit dans la réponse de la DGI, au registre.
+  'mecef-avoirs': {'tva régularisée'},
+  // ÉCART VOULU (passe d'intégration, 07/12/2026 ; refonte MECeF « rien d'inventé ») : « Mode de transmission », « Délai avant nouvelle tentative » et « Archivage automatique » étaient
+  // trois champs de la maquette QU'AUCUN CODE NE LISAIT (valeurs posées dans le formulaire, sans effet) : retirés, pas recréés. Les « Contrôles automatiques à l'émission » étaient une
+  // liste FIGÉE de coches toujours vertes : l'écran montre désormais les « Contrôles à l'émission (état réel) », calculés.
+  // ÉCART VOULU (refonte du tableau de bord fiscal, Direction 06/12/2026, et AIB jamais pour un patient, 01/12/2026) : les cartes de la maquette deviennent le chiffre
+  // d'affaires normalisé du jour et du mois, les pièces en attente et en erreur ; « AIB collecté » n'a plus d'objet ; « Dernière synchronisation » (date supposée) est remplacée
+  // par l'état du dernier test réel ; « Recettes déclarées et TVA » par « Chiffre d'affaires normalisé (12 mois) ».
+  'mecef-dashboard': {
+    'factures émises aujourd’hui',
+    'factures refusées',
+    'aib collecté',
+    'dernière synchronisation',
+    'recettes déclarées et tva (# mois)',
+  },
+  // ÉCART VOULU (registre fiscal refondu, Direction 06/12/2026 : « le hors taxes et la TVA sont ceux de la réponse de la DGI, ou non transmis ») : « Montant HT » et « Montant TTC »
+  // deviennent « Hors taxes (DGI) » et « TVA (DGI) » ; la « Nature » se lit au type fiscal (FV / FA) et reste une colonne au choix (« Colonnes ») du tableau.
+  'mecef-factures': {'nature', 'montant ht', 'montant ttc'},
+  // ÉCART VOULU (journal fiscal inaltérable, Direction 06/12/2026) : le journal des transactions de la maquette (réussies, échouées, réémissions ; identifiant, client,
+  // montant, code de retour, statut) devient le JOURNAL FISCAL de l'e-MCF : action, utilisateur, poste, référence, code MECeF/DGI, NIM, résultat, détail, horodatage à la
+  // seconde ; ses compteurs sont les validations de la DGI, les rejets et les retransmissions.
+  'mecef-journal': {
+    'réussies',
+    'échouées',
+    'réémissions',
+    'horodatage',
+    'identifiant mecef',
+    'client',
+    'montant',
+    'code de retour',
+    'statut',
+    // La colonne « Opération » du journal de la maquette n'existe pas non plus au journal fiscal : jusqu'au 08/12/2026 le mot n'était trouvé que par hasard dans la pastille
+    // « Opérations de caisse » du ruban « Finances » ; le MECeF est désormais au ruban « Compta », sans elle.
+    'opération',
+  },
+  'mecef-config': {
+    'mode de transmission',
+    'délai avant nouvelle tentative (minutes)',
+    'archivage automatique des factures transmises',
+    'contrôles automatiques à l’émission',
+  },
+  // ÉCART VOULU (Direction, arbitrage de clôture du 07/12/2026) : « la Direction » remplace « la Directrice Administrative » dans les textes des bons de commande.
+  'm7-commandes': {
+    'commandes fournisseurs, validation par la directrice administrative et transmission.',
+    'toute commande d’achat de stock gros doit être validée par la directrice administrative avant transmission au fournisseur.',
+  },
+  // + (transmission e-MCF réelle) « Synchroniser maintenant » (simulation) devient « Relancer tout » ; la TVA d'une pièce est celle de la réponse de la DGI, lue au registre.
+  'mecef-transmission': {'taux de réussite', 'tva', 'synchroniser maintenant'},
+  // ÉCART VOULU (« rien d'inventé ») : l'historique des états lit le JOURNAL RÉEL des éditions ; le jeu n'en porte aucune, le tableau vide le dit (ses colonnes paraissent dès la première édition).
+  'rapports-historique': {'réf. document', 'état édité', 'généré par'},
+  'm12-seuil-rentabilite': {'charges fixes', 'marge sur coût variable'},
+  'm11-cotisations': {'masse salariale brute'},
+  'm14-securite-utilisateurs': {'sessions ouvertes', 'mots de passe à renouveler'},
+  'm2-dossiers-consultation': {'venues du jour'},
+  'm3-stats-hospitalisations': {'séjours terminés', 'séjours en cours'},
+  'm2-stats-consultations': {'rendez-vous planifiés, non encore honorés'},
+  // 01/12/2026 : le bandeau « Les actes de planification familiale … sont NON COUVERTS par les assurances » quitte les Comptes rendus de maternité.
+  'm4-comptes-rendus': {'non couverts'},
+  // 01/12/2026 : l'indicateur « Délai de verrouillage » quitte les Sessions (quatre indicateurs, pas cinq) ; écart voulu, Direction.
+  'm14-sessions': {'délai de verrouillage'},
+  // 30/11/2026 : l'écran « État de caisse journalier » est refondu : les pièces et le détail des factures du jour ne font plus qu'un seul tableau (« Pièces du … »), avec la colonne Mode ; écart voulu, Direction.
+  'm8-caisse': {'pièces de la journée — reçus et reliquats', 'détail des factures du #/#/#'},
   // 24/11/2026 : le tableau « Appairage des postes et des mobiles » est refait en CRUD complet : la colonne « Agent » devient « Utilisateur système » (le code est attribué à un compte) et « Dernier contact » devient « Dernier échange » ; écart voulu.
   // 24/11/2026 (essai piloté, image 167) : le compteur « Horloge à vérifier » quitte l'écran (la colonne Horloge et la note des appareils en dérive restent) ; écart voulu.
   'mere-appareils': {'agent', 'dernier contact', 'horloge à vérifier'},
@@ -335,9 +500,14 @@ const Map<String, Set<String>> _retiresParDecision = {
   // devient « Tester depuis cette machine » (le test part de la mère) ; écart voulu.
   'mere-reseau': {'adresse locale', 'tester depuis un poste'},
   // 24/11/2026 : la carte « Lot de migration » (système d'origine, référence du lot, date de tirage) quitte l'écran de reprise de stock : plus aucune mention du logiciel tiers ; écart voulu.
-  'm6-import-grand-stock': {'lot de migration'},
+  // 01/12/2026 (Direction : quatre cartes) : la carte « Valorisés par la clinique » quitte aussi cet écran.
+  'm6-import-grand-stock': {'lot de migration', 'valorisés par la clinique'},
   // 16/11/2026 (section 8) : la facture d'un PATIENT est normalisée MECeF sans acheteur ni AIB — le bloc « FACTURE NORMALISÉE » quitte l'écran.
-  'm8-facturation': {'ifu de l’acheteur', 'nom de l’acheteur', 'taux d’aib'},
+  // 01/12/2026 : « on ne fait pas de remise » : les champs Remise, Type de remise, Motif de remise quittent la saisie d'une ligne ; écart voulu, Direction.
+  // 06/12/2026 : l'encadré « Rappels » (trois notes) quitte l'écran de facturation ; écart voulu, Direction.
+  // 09/12/2026 (utilisateur) : « Facture pro-forma » et « Ticket de caisse » quittent le bloc « Actions » ; ils sont DANS la fenêtre du récapitulatif qu'ouvre « Enregistrer et
+  // encaisser » (avec « Régler en plusieurs modes ») ; écart voulu, la commande reste offerte.
+  'm8-facturation': {'ifu de l’acheteur', 'nom de l’acheteur', 'taux d’aib', 'remise', 'motif de remise', 'rappels', 'facture pro-forma', 'ticket de caisse'},
   // 21/11/2026 : le méga-menu « Importation de données » (26 écrans) quitte le ruban Système, remplacé par le lien « Importation de données » (suffixe « IMP » retiré le 23/11/2026) : le libellé du catalogue des actes, que la maquette
   // ne montrait que dans ce menu (le jeu « tarifs et prix » a remplacé le jeu du catalogue des actes), n'est plus à l'écran.
   'imp-accueil': {'importation du catalogue des actes', 'ouvrir'},
@@ -346,10 +516,33 @@ const Map<String, Set<String>> _retiresParDecision = {
   // 23/11/2026 : plus de validation manuelle d'un jeu d'importation (« Supporté » suffit) : le bouton « Valider » quitte l'écran du jeu des analyses.
   'imp-analyses': {'valider'},
   // 23/11/2026 : le cadre « Ce que l’ouverture engage » (3 notes RG-01, RG-09, date de naissance) quitte l’écran d’ouverture d’un dossier patient ; écart voulu.
-  'm1-patient-nouveau': {'ce que l’ouverture engage'},
+  // 08/12/2026 : la section « Couverture assurance (M9) » quitte la page d'ouverture ; la couverture s'ajoute à « Assurés et cartes » (M9). La carte devient « Identité et
+  // coordonnées », la description le dit ; écart voulu, Direction.
+  'm1-patient-nouveau': {
+    'ce que l’ouverture engage',
+    'identité, coordonnées et couverture',
+    'identité, coordonnées, âge déclaré à défaut de date de naissance et couverture d’assurance — le premier acte du parcours.',
+    'compagnie d’assurance',
+    'numéro de police',
+    'taux de prise en charge (%)',
+    'expiration de la carte',
+  },
   // 23/11/2026 : le cadre « Ce que la validation écrit » (3 notes RG-03, magasin compté, article non compté) quitte l’écran de la feuille d’inventaire ; écart voulu.
-  'm6-inventaire-feuille': {'ce que la validation écrit'},
+  // ÉCART VOULU (Direction, 06/12/2026, pharmacie & stocks S7) : la feuille d'inventaire se saisit en COMPTAGE AVEUGLE — le compteur ne voit ni le stock théorique, ni les écarts,
+  // ni leur valeur avant la clôture du comptage ; ces libellés de la maquette ne s'affichent donc pas sur la feuille (ils figurent à l'état d'inventaire validé).
+  'm6-inventaire-feuille': {'ce que la validation écrit', 'articles inventoriés', 'écarts constatés', 'valeur des écarts', 'valeur'},
   'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
+  // 08/12/2026 : les colonnes Famille, Secteur, En vigueur depuis et Version de « Tarifs et prix » sont masquées à l'ouverture (menu « Colonnes ») ; écart voulu, Direction.
+  'cfg-tarifs': {'famille', 'secteur', 'en vigueur depuis', 'version'},
+  // 08/12/2026 (Importations) : chaque modèle porte les colonnes de la fiche d'aujourd'hui ; la description du jeu les énumère, la phrase de la maquette est allongée.
+  'imp-assureurs': {'compagnies d’assurance : code, raison sociale, contacts, état de la convention.'},
+  'imp-couvertures-assurance': {'changement de couverture d’un assuré à une date d’effet : compagnie, police, motif, expiration de la carte. la couverture en cours est close la veille.'},
+  // 08/12/2026 : la carte « Rappels de facturation » est retirée de « Nouvelle ordonnance » et de la fiche de consultation (les règles demeurent) ; écart voulu, Direction.
+  'm2-consultation-fiche': {'rappels de facturation'},
+  // 08/12/2026 au soir : « Annuler » du formulaire devient « Abandonner l'ordonnance » (le « Annuler » de la fenêtre de récapitulatif revient au formulaire).
+  'm2-ordonnance-nouvelle': {'rappels de facturation', 'annuler'},
+  // 08/12/2026 (Assurances) : quatre cartes « actifs / suspendus, assurés, encours global, créances échues » à « Compagnies partenaires » ; écart voulu, Direction.
+  'm9-compagnies': {'conventions actives', 'assurés couverts', 'créances totales'},
   // 23/11/2026 : même correction pour « Certificats & attestations » : « les quatorze pièces… » devient « les pièces… ».
   'm1-pieces': {'délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.'},
   // 23/11/2026 : « Certificats médicaux » lit le registre UNIQUE de « Certificats & attestations » : les sept cartes de gabarits de la maquette cèdent la place aux types de `typesPiece` (une source, jamais deux).
@@ -364,6 +557,8 @@ const Map<String, Set<String>> _retiresParDecision = {
     'certificat prénuptialaucun délivré',
     'certificat d’aptitude physiqueaucun délivré',
   },
+  // 26/11/2026 : « Baseline financière 2025 » devient « Exercice de référence » ; l'année n'est plus écrite en dur (elle vient du classeur importé) ; écart voulu, Direction.
+  'm12-baseline-2025': {'baseline financière 2025', 'compte de résultat réel de l’exercice 2025, servant de référence de comparaison à l’exercice courant.'},
   // 25/11/2026 (images 187 et 188) : « DAF » et « DA » deviennent « Direction » sur le circuit des besoins (« Arbitrage & validation Direction », « En attente d’arbitrage Direction ») ; écart voulu.
   'm7-besoins': {'en attente d’arbitrage daf', 'arbitrage & validation daf'},
 };

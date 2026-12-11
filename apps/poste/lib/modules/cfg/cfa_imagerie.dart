@@ -4,10 +4,15 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../import/droits_import.dart' show DroitsImport;
 import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../core/service_installation.dart';
+import '../m14/commun_m14.dart' show libelleRole;
 import 'cfa_commun.dart';
+import 'cfg_groupe_taxe.dart';
+import 'cft_tarifs.dart' show ouvrirHistoriquePrix;
 
 /// `cfg-imagerie-catalogue` — « Catalogue de l'imagerie » : les examens et les variables de leurs comptes rendus vivent AU MAGASIN (la doctrine du laboratoire
 /// appliquée à l'imagerie), administrables. Une variable se FERME sans se supprimer : les comptes rendus déjà rendus la conservent. La modalité est une
@@ -32,7 +37,7 @@ class EcranImagerieCatalogue extends StatelessWidget with EcranMaquette {
     final examens = c.magasin.collection('examensImagerie');
     final variables = c.magasin.collection('variablesImagerie');
     return ListenableBuilder(
-        listenable: Listenable.merge([examens, variables, c.magasin.collection(valCollectionValidations)]),
+        listenable: Listenable.merge([examens, variables, c.magasin.collection(valCollectionValidations), c.magasin.collection(colCategoriesBirads)]),
         builder: (ctx, _) {
           final vars = variables.actives;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -46,6 +51,8 @@ class EcranImagerieCatalogue extends StatelessWidget with EcranMaquette {
             OngletsSigh(onglets: [
               OngletDef(id: 'examens', libelle: 'Examens', compte: examens.actives.length, construire: (_) => const _OngletExamens()),
               OngletDef(id: 'variables', libelle: 'Variables', compte: vars.length, construire: (_) => const _OngletVariables()),
+              // BI-RADS (Configuration v2, 07/12/2026) : les catégories proposées au compte rendu de mammographie et d'échographie mammaire.
+              OngletDef(id: 'birads', libelle: 'BI-RADS', compte: c.magasin.collection(colCategoriesBirads).actives.length, construire: (_) => const _OngletBirads()),
             ]),
           ]);
         });
@@ -69,6 +76,15 @@ class _OngletExamens extends StatelessWidget {
       taillePage: 10,
       messageVide: 'Aucun examen au catalogue.',
       nomExport: 'imagerie-examens',
+      // L'HISTORIQUE des prix de l'examen : son code tarifaire (le code de l'examen, ou le code tarifaire qu'il déclare).
+      actionsLigneSup: (ctx, x) => [
+        BoutonIcone(
+            key: Key('imagerie:historique-prix:${x['code']}'),
+            icone: LucideIcons.history,
+            libelle: 'Historique des prix',
+            onPressed: () => ouvrirHistoriquePrix(ctx, c, code: '${cfaVrai(x['tarifCode']) ? x['tarifCode'] : x['code']}', titre: 'Historique du prix : ${x['label']}')),
+        ...commandeGroupeTaxe(ctx, c, cfaVrai(x['tarifCode']) ? x['tarifCode'] : x['code'], titre: 'Groupe de taxe — ${x['label']}'),
+      ],
       colonnes: [
         ColonneTableau(cle: 'code', libelle: 'Code', texte: (x) => '${x['code'] ?? ''}', rendu: (_, x) => cfaCode(x['code'])),
         const ColonneTableau(cle: 'label', libelle: 'Intitulé'),
@@ -82,6 +98,13 @@ class _OngletExamens extends StatelessWidget {
                 ? (ValidationPoste(c).badge('imagerie', x['id']) ?? const BadgeSigh('À valider', ton: TonSigh.attention))
                 : const BadgeSigh('Documentée', ton: TonSigh.succes)),
         ColonneTableau(cle: 'voie', libelle: 'Voie d’abord', texte: (x) => cfaOuTiret(x['voie'])),
+        ColonneTableau(cle: 'region', libelle: 'Région', texte: (x) => cfaOuTiret(x['region'])),
+        // Le groupe de taxe DGI de la prestation de l'examen (Configuration v2, 07/12/2026) : lu sur sa fiche tarifée (code tarifaire, sinon code de l'examen).
+        ColonneTableau(
+            cle: 'groupeTaxe',
+            libelle: 'Groupe de taxe',
+            texte: (x) => texteGroupeTaxe(groupeTaxeDuCode(c.magasin, cfaVrai(x['tarifCode']) ? x['tarifCode'] : x['code'])),
+            rendu: (_, x) => celluleGroupeTaxe(groupeTaxeDuCode(c.magasin, cfaVrai(x['tarifCode']) ? x['tarifCode'] : x['code']))),
         ColonneTableau(
             cle: 'variables',
             libelle: 'Variables',
@@ -96,6 +119,15 @@ class _OngletExamens extends StatelessWidget {
         ChampDef(nom: 'modalite', libelle: 'Modalité', type: TypeChamp.select, requis: true, options: [for (final m in modalitesImagerie) OptionChamp(m.code, m.label)]),
         const ChampDef(nom: 'voie', libelle: 'Voie d’abord', aide: 'sus-pubienne, transpariétale…'),
         const ChampDef(nom: 'tarifCode', libelle: 'Code tarifaire (si différent)', aide: 'L’obstétricale du 1er trimestre se facture comme l’obstétricale.'),
+        // Région anatomique et préparation du patient (Configuration v2, 07/12/2026) : saisies par le praticien de la modalité, aucune consigne n'est livrée.
+        const ChampDef(nom: 'region', libelle: 'Région anatomique', aide: 'Thorax, abdomen, pelvis, sein… (sert au tri et aux statistiques).'),
+        const ChampDef(
+            nom: 'preparation',
+            libelle: 'Préparation du patient',
+            type: TypeChamp.textarea,
+            lignes: 2,
+            col: ColChamp.plein,
+            aide: 'Consigne remise au patient avant l’examen (jeûne, vessie pleine…). Vide : aucune préparation. Rédigée par le praticien, jamais proposée par le logiciel.'),
       ],
       fiche: (s, e) => {...s},
       titreDetail: (x) => '${x['label']}',
@@ -196,5 +228,128 @@ class _OngletVariables extends StatelessWidget {
               }),
       ],
     );
+  }
+}
+
+
+/// L'onglet « BI-RADS » (Configuration v2, 07/12/2026) : les catégories que le compte rendu de mammographie et d'échographie mammaire propose. Elles s'IMPORTENT du fichier du
+/// radiologue (jeu `birads`) ou se saisissent ; tant qu'une modalité n'en a aucune, le compte rendu propose la GRAINE ACR 0 à 6, « à valider par le radiologue », et l'écran le dit.
+/// « Semer la graine ACR » l'écrit dans la base (toujours « à valider ») pour qu'elle se relise et se complète.
+class _OngletBirads extends StatelessWidget {
+  const _OngletBirads();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final col = c.magasin.collection(colCategoriesBirads);
+    return ListenableBuilder(listenable: col, builder: (ctx, _) => _corps(context, c, col));
+  }
+
+  Widget _corps(BuildContext context, ContexteEcran c, CollectionMagasin col) {
+    final sansCategorie = [for (final m in biradsModalites.keys) if (!col.actives.any((x) => x['modalite'] == m)) m];
+    final peutImporter = DroitsImport(c).peutImporter(jeuBirads);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (sansCategorie.isNotEmpty) ...[
+        NoteSigh(
+            key: const Key('birads:graine'),
+            'Aucune catégorie tenue pour ${[for (final m in sansCategorie) biradsModalites[m]].join(' et ')} : le compte rendu propose la graine ACR (catégories 0 à 6, sans conduite à tenir), ${biradsMotifAValider[0].toLowerCase()}${biradsMotifAValider.substring(1)}. Importez le fichier du radiologue ou semez la graine pour la relire.',
+            ton: TonSigh.attention,
+            icone: LucideIcons.info),
+        const SizedBox(height: 12),
+      ],
+      CfaTableau(
+        collection: colCategoriesBirads,
+        validation: const ValidationCrud('imagerie'),
+        entite: 'Catégorie BI-RADS',
+        libelleNouveau: 'Nouvelle catégorie',
+        titreCreation: 'Catégorie BI-RADS',
+        prefixeId: 'BIR',
+        nomExport: 'imagerie-birads',
+        messageVide: 'Aucune catégorie BI-RADS tenue : la graine ACR s’applique, adoptée par la Direction, à contresigner par le radiologue.',
+        actions: [
+          if (peutImporter)
+            BoutonSigh(
+                key: const Key('birads:importer'),
+                libelle: 'Importer',
+                icone: LucideIcons.fileUp,
+                variante: VarianteBouton.secondaire,
+                onPressed: () => ouvrirImport(context, jeuBirads)),
+          if (c.droit.editer && sansCategorie.isNotEmpty)
+            BoutonSigh(
+                key: const Key('birads:semer'),
+                libelle: 'Semer la graine ACR (à valider)',
+                icone: LucideIcons.plus,
+                variante: VarianteBouton.secondaire,
+                onPressed: () {
+                  for (final m in sansCategorie) {
+                    for (final f in biradsFichesGraine(m)) {
+                      col.inserer({'statut': 'actif', ...f}, prefixe: 'BIR');
+                    }
+                  }
+                  ToastsSigh.afficher(context, 'Graine ACR semée, adoptée par la Direction, à contresigner par le radiologue.', type: TypeToast.succes);
+                }),
+        ],
+        colonnes: [
+          ColonneTableau(cle: 'modalite', libelle: 'Modalité', texte: (x) => biradsModalites['${x['modalite']}'] ?? '${x['modalite'] ?? ''}'),
+          ColonneTableau(cle: 'categorie', libelle: 'Catégorie', texte: (x) => 'BI-RADS ${x['categorie'] ?? ''}'),
+          const ColonneTableau(cle: 'libelle', libelle: 'Libellé'),
+          ColonneTableau(cle: 'conduite', libelle: 'Conduite à tenir', texte: (x) => cfaOuTiret(x['conduite'])),
+          ColonneTableau(
+              cle: 'aValider',
+              libelle: 'Statut',
+              valeur: (x) => cfaVrai(x['aValider']) ? biradsMotifAValider : (cfaVrai(x['valideLe']) ? mentionValidation(x) : 'Validée'),
+              rendu: (_, x) => cfaVrai(x['aValider'])
+                  ? const BadgeSigh(biradsMotifAValider, ton: TonSigh.attention)
+                  : BadgeSigh(cfaVrai(x['valideLe']) ? mentionValidation(x) : 'Validée', ton: TonSigh.succes)),
+        ],
+        // J3 (Direction, 09/12/2026) : « Contresigner » une catégorie, par le radiologue (Responsable Radiologie) OU l'administrateur ; tracé (rôle, date, motif facultatif),
+        // la mention devient « Validé par <nom> (<rôle>) le JJ/MM/AAAA » (K4, 09/12/2026) ; ABSENT sur un poste rattaché et pour tout autre rôle (`refusValidationMention`).
+        actionsLigneSup: (ctx, x) => [
+          if (cfaVrai(x['aValider']) &&
+              refusValidationMention(
+                      posteRattache: ServiceInstallation.de(c.magasin).rattache,
+                      role: c.role,
+                      libelleRole: libelleRole(c.magasin, c.role),
+                      professionnels: const ['radiologue', 'responsable radiologie']) ==
+                  null)
+            BoutonIcone(
+                key: Key('birads:contresigner:${x['id']}'),
+                icone: LucideIcons.badgeCheck,
+                libelle: 'Contresigner',
+                onPressed: () async {
+                  final motif = await confirmerAvecMotif(ctx,
+                      titre: 'Contresigner la catégorie BI-RADS ${x['categorie']} ?',
+                      message: 'La contresignature est tracée (nom, rôle et date) ; la mention devient « Validé par ${acteur(c).nom} (${libelleRole(c.magasin, c.role)}) le … ». Motif facultatif.',
+                      libelleOk: 'Contresigner',
+                      motifObligatoire: false,
+                      motifFacultatif: true);
+                  if (motif == null || !ctx.mounted) return;
+                  final annuler = col.mettreAJour(x['id'], {
+                    'aValider': false,
+                    'valideLe': c.aujourdhui.toUtc().toIso8601String(),
+                    'validePar': acteur(c).nom,
+                    'valideRole': c.role,
+                    'valideRoleLibelle': libelleRole(c.magasin, c.role),
+                    if (motif.trim().isNotEmpty) 'motifValidation': motif.trim(),
+                  });
+                  ToastsSigh.afficher(ctx, 'Catégorie contresignée.', type: TypeToast.succes, annuler: annuler);
+                }),
+        ],
+        champs: (e) => [
+          ChampDef(nom: 'modalite', libelle: 'Modalité', type: TypeChamp.select, requis: true, options: [for (final m in biradsModalites.entries) OptionChamp(m.key, m.value)]),
+          ChampDef(
+              nom: 'categorie',
+              libelle: 'Catégorie',
+              requis: true,
+              aide: 'Un chiffre de 0 à 6, suivi au plus d’une lettre (4A, 4B, 4C).',
+              valider: (v, _) => biradsCodeValide(v) ? null : 'Un chiffre de 0 à 6, suivi au plus d’une lettre A, B ou C.'),
+          const ChampDef(nom: 'libelle', libelle: 'Libellé', requis: true, col: ColChamp.plein),
+          const ChampDef(nom: 'conduite', libelle: 'Conduite à tenir', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+          const ChampDef(nom: 'aValider', libelle: 'À valider par le radiologue', type: TypeChamp.case_),
+        ],
+        fiche: (s, e) => {...s, 'categorie': '${s['categorie'] ?? ''}'.trim().toUpperCase()},
+        titreDetail: (x) => 'BI-RADS ${x['categorie']} — ${biradsModalites['${x['modalite']}'] ?? ''}',
+      ),
+    ]);
   }
 }

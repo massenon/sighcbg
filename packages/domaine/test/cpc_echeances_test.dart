@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:test/test.dart';
 import 'aide_documents_fiscaux.dart';
+import 'aide_part_personnel.dart';
 
 typedef F = Map<String, Object?>;
 
@@ -232,7 +233,7 @@ void main() {
     });
 
     test('la comparaison 2025 / 2026 se lit sur les factures du jeu', () {
-      final c = cpcComparaison(x, jeu('factures').where((e) => e['statut'] != 'archive'), annee: 2026);
+      final c = cpcComparaison(x, piecesCommeLaMaquette(jeu('factures').where((e) => e['statut'] != 'archive')), annee: 2026); // écart voulu : `aide_part_personnel.dart`
       final att = ((b['comparaison'] as Map)['lignes'] as List);
       for (var i = 0; i < 12; i++) {
         final l = cellules(att[i]);

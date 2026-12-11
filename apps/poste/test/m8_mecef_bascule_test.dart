@@ -10,6 +10,8 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/parcours_caisse.dart';
 import 'package:sigh_poste/impression/piece.dart';
 import 'package:sigh_poste/modules/m8/commun.dart';
+import 'package:sigh_poste/modules/mecef/commun.dart' show entreeTicketDeFacture;
+import 'package:sigh_poste/donnees/normalisation_mecef.dart';
 
 import 'aide_identite_origine.dart';
 
@@ -57,13 +59,13 @@ F factureNormalisee() => {
     };
 
 List<String> rubriques(PieceA4 p) => [
-      for (final b in p.blocs)
+      for (final b in p.blocsTousNiveaux)
         if (b is BlocTableau)
           for (final l in b.tableau.lignes) '${l['k'] ?? ''}'
     ];
 
 List<String> textes(PieceA4 p) =>
-    [for (final b in p.blocs) if (b is BlocTexte) b.texte];
+    [for (final b in p.blocsTousNiveaux) if (b is BlocTexte) b.texte];
 
 void main() {
   // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
@@ -96,15 +98,141 @@ void main() {
           utilisateur: 'Caissier',
           edite: auj,
           reference: 'REF-1');
-      expect(p.titre, 'Facture');
-      expect(p.sousTitre, 'FN-2026-00001',
+      // Règle du 10/12/2026 : MECeF fermé, la facture émise est une PRO-FORMA, titre compris.
+      expect(p.titre, 'Facture pro-forma');
+      expect(p.sousTitre, 'REF N° : FN-2026-00001',
           reason: 'l’identifiant fiscal ne s’imprime pas module fermé');
       final tout = [...rubriques(p), ...textes(p)].join(' ');
-      expect(tout.contains('MECeF'), isFalse);
+      expect(tout.contains('Base normalisée MECeF'), isFalse);
+      expect(tout.contains('Identifiant fiscal MECeF'), isFalse);
+      expect(tout, contains('n’est pas une facture normalisée'));
       // Décision du 20/11/2026 : la facture ne mentionne ni versements ni modes de règlement.
       expect(textes(p).join(' '), isNot(contains('Mode de règlement')));
-      expect(p.cartouche.any((x) => x.$1 == 'RCCM' && x.$2 == IdentiteClinique.rccm), isTrue,
+      expect(p.identiteImprimee.rccm, IdentiteClinique.rccm,
           reason: 'l’IFU et le RCCM relèvent de l’en-tête légal, pas du dispositif');
+    });
+  });
+
+  // « NORMALISER » UNE FACTURE PRO-FORMA (décision de l'utilisateur, 10/12/2026) : retransmission existante, même numéro, refus nommés, journal (RG-12).
+  group('« Normaliser » une facture pro-forma', () {
+    F proForma({String? numeroMecef}) => {...factureNormalisee(), 'statutMecef': 'en_attente', 'numeroMecef': numeroMecef};
+
+    test('la commande n’existe que pour une pro-forma, MECeF en service', () {
+      expect(commandeNormaliserPossible(proForma(), mecefEnService: true), isTrue);
+      expect(commandeNormaliserPossible(proForma(), mecefEnService: false), isFalse, reason: 'MECeF hors service : commande absente');
+      expect(commandeNormaliserPossible(factureNormalisee(), mecefEnService: true), isFalse, reason: 'déjà normalisée');
+      expect(commandeNormaliserPossible({...proForma(), 'proforma': true}, mecefEnService: true), isFalse, reason: 'devis');
+      expect(commandeNormaliserPossible({...proForma(), 'factureSimple': true}, mecefEnService: true), isFalse, reason: 'facture simple');
+    });
+
+    test('boîtier non configuré : refus nommé (code, motif, geste), la pièce reste pro-forma, la demande est tracée', () {
+      final m = Magasin({'factures': [proForma()]});
+      final r = normaliserFactureProForma(m, 'F1', role: 'admin', gestes: DroitsGestes(fiches: const []), maintenant: auj);
+      expect(r.ok, isFalse);
+      expect(r.code, mecefCodeNonConfigure);
+      expect(r.motif, isNotEmpty);
+      expect(r.geste, isNotEmpty);
+      final f = m.collection('factures').parId('F1')!;
+      expect(f['numero'], 'FN-2026-00001');
+      expect(factureImprimeeProForma(f, mecefEnService: true), isTrue);
+      expect(m.collection('audit').toutes.any((a) => a['action'] == 'Normaliser une facture pro-forma'), isTrue, reason: 'RG-12');
+    });
+
+    test('pièce certifiée (numéro rendu par le dispositif) : normalisée, MÊME numéro de facture, la réimpression est la facture normalisée', () {
+      final m = Magasin({'factures': [proForma(numeroMecef: 'CODE-ESSAI')]});
+      final r = normaliserFactureProForma(m, 'F1', role: 'admin', gestes: DroitsGestes(fiches: const []), maintenant: auj);
+      expect(r.ok, isTrue, reason: '${r.code} ${r.motif}');
+      final f = m.collection('factures').parId('F1')!;
+      expect(f['numero'], 'FN-2026-00001', reason: 'la série FN- ne change jamais');
+      expect(pieceFacture(f, utilisateur: 'Caissier', edite: auj, reference: 'R').titre, 'Facture normalisée');
+    });
+
+    test('profil sans le geste réservé : refus RETRANSMISSION_INTERDITE nommé ; module fermé : refus nommé', () {
+      final m = Magasin({'factures': [proForma()]});
+      final r = normaliserFactureProForma(m, 'F1', role: 'medecin', gestes: DroitsGestes(fiches: const []), maintenant: auj);
+      expect(r.code, 'RETRANSMISSION_INTERDITE');
+      final ferme = Magasin({'factures': [proForma()], 'modulesActifs': [fermetureMecef()]});
+      expect(normaliserFactureProForma(ferme, 'F1', role: 'admin', gestes: DroitsGestes(fiches: const []), maintenant: auj).ok, isFalse);
+    });
+  });
+
+  // RÈGLE DU 10/12/2026 : « Tant que le MECeF ou le boîtier n'est pas actif, toutes les factures émises sont des PRO-FORMA, et leur titre aussi. » Un essai par état.
+  group('la règle pro-forma : la facture imprimée et le ticket suivent l’état du MECeF', () {
+    F enAttente() => {
+          ...factureNormalisee(),
+          'statutMecef': 'en_attente',
+          'codeRetour': 'MECEF_NON_CONFIGURE',
+        }..remove('numeroMecef');
+
+    BlocEnteteFacture entete(PieceA4 p) => p.blocsAvantTitre.whereType<BlocEnteteFacture>().single;
+
+    test('MECeF actif, pièce certifiée : facture normalisée, bloc fiscal (code, NIM, compteurs, QR), base MECeF', () {
+      final f = {...factureNormalisee(), 'codeMecefDgi': 'ABCD-EFGH', 'nimMecef': 'NIM-ESSAI', 'compteursMecef': '1/2 FV', 'heureMecef': '06/11/2026 10:00:00', 'qrCode': 'F;QR-ESSAI'};
+      final p = pieceFacture(f, utilisateur: 'Caissier', edite: auj, reference: 'R');
+      expect(p.titre, 'Facture normalisée');
+      expect(p.filigrane, isNull);
+      final e = entete(p);
+      expect(e.mecef, isNotNull);
+      expect(e.mecef!.code, 'ABCD-EFGH');
+      expect(e.mecef!.qr, 'F;QR-ESSAI');
+      expect(e.mecef!.lignes.join(' '), allOf(contains('NIM-ESSAI'), contains('1/2 FV')));
+      expect(e.avertissement, isNull);
+      expect(rubriques(p), contains('Base normalisée MECeF'));
+      final t = entreeTicketDeFacture(f, operateur: 'Caissier');
+      expect(t.proforma, isFalse);
+      expect(lignesTicketCaisse(t).map((l) => l.brut), contains('FACTURE'));
+    });
+
+    test('MECeF ouvert mais boîtier non relié ou non activé (en attente) : PRO-FORMA, titre et mention, aucun bloc fiscal', () {
+      final p = pieceFacture(enAttente(), utilisateur: 'Caissier', edite: auj, reference: 'R');
+      expect(p.titre, 'Facture pro-forma');
+      expect(p.filigrane, 'Pro-forma');
+      expect(entete(p).mecef, isNull);
+      expect(entete(p).avertissement, contains('n’est pas une facture normalisée'));
+      expect(textes(p).join(' '), allOf(contains('FACTURE PRO-FORMA'), contains('n’est pas une facture normalisée'), contains('boîtier MECeF')));
+      expect(rubriques(p), isNot(contains('Base normalisée MECeF')));
+      expect(textes(p).join(' '), isNot(contains('Identifiant fiscal MECeF')));
+      final t = entreeTicketDeFacture(enAttente(), operateur: 'Caissier');
+      expect(t.proforma, isTrue);
+      final lignes = lignesTicketCaisse(t).map((l) => l.brut).toList();
+      expect(lignes, contains('FACTURE PRO-FORMA'));
+      expect(lignes.join('|'), contains('n’est pas une facture normalisée'));
+    });
+
+    test('MECeF fermé (P0-5) : la pièce, même certifiée autrefois, s’imprime pro-forma ; le ticket aussi', () {
+      final p = pieceFacture(factureNormalisee(), mecefActif: false, utilisateur: 'Caissier', edite: auj, reference: 'R');
+      expect(p.titre, 'Facture pro-forma');
+      expect(textes(p).join(' '), contains('le module MECeF n’est pas en service'));
+      final t = entreeTicketDeFacture(factureNormalisee(), operateur: 'Caissier', mecefEnService: false);
+      expect(t.proforma, isTrue);
+    });
+
+    test('le modèle de facture : opérateur, date, cadres ASSUREUR / ASSURÉ, colonnes, MONTANT TOTAL, parts, arrêté, signataire nommé sous la ligne', () {
+      final f = {
+        ...factureNormalisee(),
+        'assureur': 'ASS1',
+        'numeroPolice': 'POL-ESSAI',
+        'partAssurance': 4000,
+        'partPatient': 1000,
+        'lignes': [
+          {'id': 'L1', 'designation': 'Consultation', 'quantite': 1, 'prixUnitaire': 5000, 'prixNet': 5000, 'montant': 5000, 'taux': 80, 'partAssureur': 4000, 'partPatient': 1000},
+        ],
+      };
+      final p = pieceFacture(f, utilisateur: 'Agent Essai', operateur: '12 - Agent Essai', nomAssureur: 'Compagnie Essai', edite: auj, reference: 'R');
+      final e = entete(p);
+      expect(e.operateur, '12 - Agent Essai');
+      expect(e.cadres.map((c) => c.titre), ['Assureur', 'Assuré']);
+      expect(e.cadres.first.lignes, containsAll(['Compagnie Essai', 'N° de police : POL-ESSAI']));
+      final lignes = p.blocs.whereType<BlocTableau>().first.tableau;
+      expect(lignes.colonnes.map((c) => c.libelle), ['Référence', 'Désignation', 'Qté', 'P.U', 'Remise', 'P.U net', 'Taux', 'Part ass.', 'Part pat.', 'Montant']);
+      expect(lignes.libelleTotal, 'MONTANT TOTAL');
+      expect('${lignes.colonnes[6].valeur(lignes.lignes.first)}', '80 %');
+      expect(rubriques(p), containsAll(['PART ASSUREUR', 'PART ASSURÉ']));
+      expect(textes(p).join(' '), contains(IdentiteImprimee.semence.formuleArrete));
+      expect(p.signatures.single.nom, 'Agent Essai', reason: 'le nom du signataire sous la ligne');
+      expect(p.signatures.map((s) => s.role).join(' '), isNot(contains('DAF')));
+      // AIB jamais pour un patient (01/12/2026) : la facture de la caisse n'en porte aucune.
+      expect(p.textesImprimes.join(' '), isNot(contains('AIB')));
     });
   });
 

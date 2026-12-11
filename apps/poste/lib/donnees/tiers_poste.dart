@@ -223,7 +223,7 @@ class TiersPoste {
     final dec = (r.donnees!['decision'] as Map).cast<String, Object?>();
     colFactures.mettreAJour(id, {'aibDecision': dec}, journaliser: false);
     m.journaliser('Facture à un tiers : décision de l’AIB', 'M9', 'FactureTiers', '$id', {'aibDecision': f['aibDecision'] == null ? null : (f['aibDecision'] as Map)['appliquer']},
-        {'appliquer': dec['appliquer'], 'taux': dec['taux'], 'motif': dec['motif']});
+        {'appliquer': dec['appliquer'], 'taux': dec['taux'], if (dec['mode'] != null) 'mode': dec['mode'], 'motif': dec['motif']});
     return {'ok': true, 'id': id, 'decision': dec};
   }
 
@@ -299,6 +299,9 @@ class TiersPoste {
     if (!e.passee) {
       return (champs: {'ecritureStatut': 'non_passee', 'ecritureMotif': e.motif, 'ecritureRaison': e.nonPassee}, refus: null);
     }
+    // RG-10 (Direction, 06/12/2026) : contrôle commun d'équilibre avant toute écriture.
+    final desequilibre = d.cpaRefusEquilibreAuto(e.ecritures, origine: 'Écriture de la facture à un tiers');
+    if (desequilibre != null) return (champs: const {}, refus: _non(desequilibre.code, desequilibre.motif, desequilibre.geste));
     final ecr = m.collection('ecritures');
     final ids = <String>[];
     final annul = <VoidCallback>[];

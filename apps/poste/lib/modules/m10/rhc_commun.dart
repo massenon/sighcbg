@@ -24,6 +24,9 @@ Widget rhcSource(String texte) => Padding(
 /// Les agents ACTIFS du personnel, dans l'ordre de la collection (`personnel()`).
 List<Fiche> rhcPersonnel(ContexteEcran c) => rhbActives(c, 'personnel');
 
+/// Les agents en poste (filtre partagé : agents SORTIS exclus) : agents sans badge, participations engendrées, rotation.
+List<Fiche> rhcPersonnelProposable(ContexteEcran c) => rh2AgentsProposables(rhbActives(c, 'personnel'), date: rh2Jour(c.aujourdhui));
+
 /// Un montant en FCFA sans la devise (colonnes de tableau).
 String rhcMontant(Object? v) => money(v, avecDevise: false);
 

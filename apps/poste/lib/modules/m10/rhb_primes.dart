@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_circuit.dart' show rhbPlanningPoste;
 import 'rhb_commun.dart';
+import 'rhf_complements.dart' show RhfLotPrimes;
 
 /// `m10-primes` — « Primes diverses » : la grille des primes par fonction et les primes ACQUISES du mois, calculées depuis le planning validé (RG-11).
 /// La grille est DATÉE : une prime relevée le 20 août ne change pas la prime de juillet, déjà calculée et souvent payée. Chaque modification demande sa portée.
@@ -33,6 +34,8 @@ class EcranPrimes extends StatelessWidget with EcranMaquette {
   Widget _corps(BuildContext context, ContexteEcran c) => rhbEspace([
         _Grille(contexte: context),
         _Acquises(contexte: context),
+        // LOT MENSUEL (Direction, 06/12/2026) : import du planning validé, rendement et indemnités, validation verrouillée, export vers la paie (`rhfPrimesPourPaie`).
+        const RhfLotPrimes(),
       ]);
 }
 
@@ -73,7 +76,7 @@ class _Grille extends StatelessWidget {
         child: MiniTableauSigh(colonnes: [
           ColonneMini('Prime', (p) => '', rendu: (p) => Text('${p['label']}', style: rhbCorps)),
           ColonneMini('Mode', (p) => '', rendu: (p) => BadgeSigh(p['mode'] == 'fixe' ? 'Forfait mensuel' : 'Par occurrence', ton: p['mode'] == 'fixe' ? TonSigh.navy : TonSigh.info)),
-          for (final f in rhbColonnesPrimes)
+          for (final f in rhbColonnesDeGrille(grille))
             ColonneMini(rhbFonctionLabel(f).toUpperCase(), (p) => '', droite: true, rendu: (p) {
               final v = (p['montants'] as Map?)?[f];
               return v is num && v != 0
@@ -114,8 +117,10 @@ class _Grille extends StatelessWidget {
 
   void _editer(BuildContext ctx, ContexteEcran c, Fiche? prime) {
     final creation = prime == null;
+    // Toutes les fonctions actives de la clinique (et celles déjà portées par une prime) : une fonction créée après coup peut recevoir une prime (Direction, 26/11/2026).
+    final fonctionsPrime = rhbFonctionsDePrime([...rhbActives(c, 'grillePrimes'), ...rhbActives(c, 'historiquePrimes')]);
     final ctl = ControleurFormulaire([
-      const ChampDef(nom: 'label', libelle: 'Intitulé de la prime', requis: true, col: ColChamp.plein),
+      ChampDef(nom: 'label', libelle: 'Intitulé de la prime', requis: true, col: ColChamp.plein, aide: creation ? 'Une prime créée hors note de service doit être couverte par un avenant.' : null),
       const ChampDef(
           nom: 'mode',
           libelle: 'Mode de calcul',
@@ -123,7 +128,7 @@ class _Grille extends StatelessWidget {
           requis: true,
           options: [OptionChamp('fixe', 'Forfait mensuel'), OptionChamp('occurrence', 'Par occurrence')],
           aide: 'Le forfait s’applique chaque mois ; l’occurrence se multiplie par le nombre relevé au planning.'),
-      for (final f in rhbColonnesPrimes)
+      for (final f in fonctionsPrime)
         ChampDef(
             nom: 'm_$f',
             libelle: rhbFonctionLabel(f),
@@ -135,17 +140,12 @@ class _Grille extends StatelessWidget {
         : {
             'label': prime['label'],
             'mode': prime['mode'],
-            for (final f in rhbColonnesPrimes) 'm_$f': '${((prime['montants'] as Map?)?[f]) ?? ''}',
+            for (final f in fonctionsPrime) 'm_$f': '${((prime['montants'] as Map?)?[f]) ?? ''}',
           });
     afficherModale<void>(ctx,
         titre: creation ? 'Nouvelle prime' : 'Modifier « ${prime['label']} »',
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          NoteSigh(
-              'Les primes de garde et de permanence sont calculées à partir du planning validé ; ce que l’on règle ici, c’est le montant unitaire par fonction. ${creation ? 'Une prime créée hors note de service devra être couverte par un avenant.' : 'La portée de la modification vous sera demandée à l’enregistrement.'}',
-              ton: TonSigh.attention,
-              icone: LucideIcons.shieldAlert),
-          const SizedBox(height: 12),
           FormulaireSigh(controleur: ctl),
         ]),
         pied: (fermer) => [
@@ -157,7 +157,7 @@ class _Grille extends StatelessWidget {
                     final v = ctl.valider();
                     if (v == null) return;
                     final montants = <String, int>{};
-                    for (final f in rhbColonnesPrimes) {
+                    for (final f in fonctionsPrime) {
                       final n = num.tryParse('${v['m_$f'] ?? ''}'.replaceAll(',', '.')) ?? 0;
                       if (n > 0) montants[f] = n.toInt();
                     }
@@ -187,7 +187,7 @@ class _Grille extends StatelessWidget {
     final avantM = (prime['montants'] as Map?) ?? const {};
     final apresM = (valeurs['montants'] as Map).cast<String, Object?>();
     final ecarts = [
-      for (final f in rhbColonnesPrimes)
+      for (final f in rhbFonctionsDePrime([prime, {'montants': apresM}]))
         if (((apresM[f] as num?) ?? 0) - ((avantM[f] as num?) ?? 0) != 0)
           {'label': rhbFonctionLabel(f), 'avant': (avantM[f] as num?) ?? 0, 'apres': (apresM[f] as num?) ?? 0, 'delta': ((apresM[f] as num?) ?? 0) - ((avantM[f] as num?) ?? 0)}
     ];
@@ -358,8 +358,9 @@ class _Grille extends StatelessWidget {
                           libelle: 'Mettre fin à la désignation',
                           onPressed: () {
                             final annuler = col.mettreAJour(x['id'], {'fin': iso(c.aujourdhui)});
+                            // VD-17 (Direction, 08/12/2026) : le message ne nomme pas l'agent, même seul ; la liste des bénéficiaires, sous les yeux, le dit.
                             ToastsSigh.afficher(ctx, 'Désignation terminée.',
-                                type: TypeToast.succes, detail: '${x['agent']} : jusqu’au ${dateFR(c.aujourdhui)}.', annuler: annuler);
+                                type: TypeToast.succes, detail: '1 agent : jusqu’au ${dateFR(c.aujourdhui)}.', annuler: annuler);
                           });
                     }),
                   ], lignes: trierPar(liste, (x) => '${x['agent']}')),

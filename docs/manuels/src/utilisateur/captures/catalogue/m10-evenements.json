@@ -4,7 +4,7 @@
  "libelle": "Événements du personnel",
  "domaine": "RH",
  "module": "M10",
- "moduleLibelle": "Ressources humaines",
+ "moduleLibelle": "Badges & vie au travail",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 471
+ "dureeMs": 668
 }

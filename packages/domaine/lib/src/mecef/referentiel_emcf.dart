@@ -22,21 +22,38 @@ const String mecefSourceReferentiel = 'API e-MCF de la DGI, à valider';
 
 /// Une entrée d'une énumération : le CODE échangé avec la DGI, un libellé d'affichage, et pour un type de facture l'indicateur « avoir » (exige la référence de la facture d'origine).
 class EntreeEmcf {
-  const EntreeEmcf(this.code, {this.libelle = '', this.avoir = false});
+  const EntreeEmcf(this.code, {this.libelle = '', this.avoir = false, this.archive = false});
   final String code;
   final String libelle;
   final bool avoir;
 
-  Map<String, Object?> toJson() => {'code': code, if (libelle.isNotEmpty) 'libelle': libelle, if (avoir) 'avoir': true};
+  /// Une entrée ARCHIVÉE (RG-14, 10/12/2026) : elle n'est plus proposée ni acceptée, mais reste écrite dans la version (lisible, restaurable).
+  final bool archive;
+
+  Map<String, Object?> toJson() => {'code': code, if (libelle.isNotEmpty) 'libelle': libelle, if (avoir) 'avoir': true, if (archive) 'archive': true};
+
+  EntreeEmcf avec({String? libelle, bool? avoir, bool? archive}) =>
+      EntreeEmcf(code, libelle: libelle ?? this.libelle, avoir: avoir ?? this.avoir, archive: archive ?? this.archive);
 
   static EntreeEmcf? lire(Object? o) {
     if (o is String) return o.trim().isEmpty ? null : EntreeEmcf(o.trim());
     if (o is! Map) return null;
     final c = '${o['code'] ?? ''}'.trim();
     if (c.isEmpty) return null;
-    return EntreeEmcf(c, libelle: '${o['libelle'] ?? ''}', avoir: o['avoir'] == true);
+    return EntreeEmcf(c, libelle: '${o['libelle'] ?? ''}', avoir: o['avoir'] == true, archive: o['archive'] == true);
   }
 }
+
+/// Les quatre listes du référentiel, par clé de fiche, avec leur libellé d'écran.
+const Map<String, String> mecefListesReferentiel = {
+  'typesFacture': 'Types de facture',
+  'groupesTaxe': 'Groupes de taxe',
+  'groupesAib': 'Groupes d’AIB',
+  'modesPaiement': 'Modes de paiement',
+};
+
+/// Les listes qui ne peuvent pas rester sans entrée active (un référentiel sans type, sans groupe de taxe ou sans mode n'est pas lisible) ; les groupes d'AIB peuvent être vides.
+const Set<String> mecefListesReferentielObligatoires = {'typesFacture', 'groupesTaxe', 'modesPaiement'};
 
 /// Une VERSION du référentiel e-MCF.
 class ReferentielEmcf {
@@ -49,7 +66,33 @@ class ReferentielEmcf {
     this.source = mecefSourceReferentiel,
     this.aValider = true,
     this.id = '',
+    this.archivees = const {},
   });
+
+  /// Les entrées ARCHIVÉES de chaque liste (clé de [mecefListesReferentiel]) : écrites dans la fiche, jamais proposées ni acceptées.
+  final Map<String, List<EntreeEmcf>> archivees;
+
+  /// Les entrées ACTIVES d'une liste (clé de [mecefListesReferentiel]).
+  List<EntreeEmcf> liste(String cle) => switch (cle) {
+        'typesFacture' => typesFacture,
+        'groupesTaxe' => groupesTaxe,
+        'groupesAib' => groupesAib,
+        'modesPaiement' => modesPaiement,
+        _ => const [],
+      };
+
+  /// La même version, avec une liste remplacée (actives puis archivées), ou une autre date, source, validation.
+  ReferentielEmcf copie({String? cle, List<EntreeEmcf>? actives, List<EntreeEmcf>? archives, String? dateEffet, String? source, bool? aValider, String? id}) => ReferentielEmcf(
+        id: id ?? this.id,
+        dateEffet: dateEffet ?? this.dateEffet,
+        typesFacture: cle == 'typesFacture' && actives != null ? actives : typesFacture,
+        groupesTaxe: cle == 'groupesTaxe' && actives != null ? actives : groupesTaxe,
+        groupesAib: cle == 'groupesAib' && actives != null ? actives : groupesAib,
+        modesPaiement: cle == 'modesPaiement' && actives != null ? actives : modesPaiement,
+        source: source ?? this.source,
+        aValider: aValider ?? this.aValider,
+        archivees: cle != null && archives != null ? {...archivees, cle: archives} : archivees,
+      );
 
   /// Identifiant de la fiche (vide pour une version non encore écrite).
   final String id;
@@ -94,15 +137,21 @@ class ReferentielEmcf {
         'source': source,
         'aValider': aValider,
         if (origine != null) 'origine': origine,
-        'typesFacture': [for (final e in typesFacture) e.toJson()],
-        'groupesTaxe': [for (final e in groupesTaxe) e.toJson()],
-        'groupesAib': [for (final e in groupesAib) e.toJson()],
-        'modesPaiement': [for (final e in modesPaiement) e.toJson()],
+        'typesFacture': [for (final e in [...typesFacture, ...?archivees['typesFacture']]) e.toJson()],
+        'groupesTaxe': [for (final e in [...groupesTaxe, ...?archivees['groupesTaxe']]) e.toJson()],
+        'groupesAib': [for (final e in [...groupesAib, ...?archivees['groupesAib']]) e.toJson()],
+        'modesPaiement': [for (final e in [...modesPaiement, ...?archivees['modesPaiement']]) e.toJson()],
       };
 
+  /// Les entrées ACTIVES d'une liste de fiche (une entrée archivée n'est ni proposée ni acceptée).
   static List<EntreeEmcf> _liste(Object? o) => [
         for (final x in (o is List ? o : const []))
-          if (EntreeEmcf.lire(x) case final e?) e
+          if (EntreeEmcf.lire(x) case final e? when !e.archive) e
+      ];
+
+  static List<EntreeEmcf> _archivees(Object? o) => [
+        for (final x in (o is List ? o : const []))
+          if (EntreeEmcf.lire(x) case final e? when e.archive) e
       ];
 
   /// Relit une fiche ; `null` si elle est illisible (une énumération vide ou une date absente ne fait pas un référentiel).
@@ -116,6 +165,10 @@ class ReferentielEmcf {
       modesPaiement: _liste(f['modesPaiement']),
       source: '${f['source'] ?? mecefSourceReferentiel}',
       aValider: f['aValider'] != false,
+      archivees: {
+        for (final k in mecefListesReferentiel.keys)
+          if (_archivees(f[k]).isNotEmpty) k: _archivees(f[k])
+      },
     );
     if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(r.dateEffet)) return null;
     if (r.typesFacture.isEmpty || r.groupesTaxe.isEmpty || r.modesPaiement.isEmpty) return null;
@@ -209,4 +262,65 @@ class ReferentielEmcf {
     }
     return out;
   }
+}
+
+/// Ce que rend une modification du référentiel (au poste, sur une copie de travail : rien n'est écrit avant « Enregistrer la nouvelle version »).
+class ResultatReferentielEmcf {
+  const ResultatReferentielEmcf.ok(ReferentielEmcf this.referentiel) : refus = null;
+  const ResultatReferentielEmcf.refus(RefusMecef this.refus) : referentiel = null;
+  final ReferentielEmcf? referentiel;
+  final RefusMecef? refus;
+  bool get ok => referentiel != null;
+}
+
+/// MODIFIER LE RÉFÉRENTIEL e-MCF À L'ÉCRAN (décision de l'utilisateur, 10/12/2026) : ajouter, modifier le libellé, archiver (RG-14 : jamais supprimer) ou restaurer une entrée de
+/// chaque liste. Le CODE est celui que l'e-MCF échange : il ne se modifie pas (on archive l'entrée et on en ajoute une). Aucun code n'est écrit ici : tout vient de la saisie.
+ResultatReferentielEmcf referentielEmcfAjouter(ReferentielEmcf r, String cle, String code, {String libelle = '', bool avoir = false}) {
+  final c = code.trim();
+  if (!mecefListesReferentiel.containsKey(cle)) return ResultatReferentielEmcf.refus(RefusMecef('LISTE_INCONNUE', 'La liste « $cle » n’est pas une liste du référentiel e-MCF.', 'Choisir une liste du référentiel.'));
+  if (c.isEmpty) return const ResultatReferentielEmcf.refus(RefusMecef('CODE_ABSENT', 'Le code de l’entrée est obligatoire.', 'Saisir le code échangé avec l’e-MCF.'));
+  if (r.liste(cle).any((e) => e.code == c)) return ResultatReferentielEmcf.refus(RefusMecef('CODE_EN_DOUBLE', 'Le code « $c » est déjà dans la liste.', 'Modifier l’entrée existante.'));
+  if ((r.archivees[cle] ?? const []).any((e) => e.code == c)) {
+    return ResultatReferentielEmcf.refus(RefusMecef('CODE_ARCHIVE', 'Le code « $c » est archivé dans cette liste.', 'Le restaurer plutôt que de l’ajouter.'));
+  }
+  return ResultatReferentielEmcf.ok(r.copie(cle: cle, actives: [...r.liste(cle), EntreeEmcf(c, libelle: libelle.trim(), avoir: cle == 'typesFacture' && avoir)]));
+}
+
+ResultatReferentielEmcf referentielEmcfModifier(ReferentielEmcf r, String cle, String code, {required String libelle, bool? avoir}) {
+  final l = r.liste(cle);
+  if (!l.any((e) => e.code == code)) return ResultatReferentielEmcf.refus(RefusMecef('ENTREE_INCONNUE', 'L’entrée « $code » n’est pas active dans la liste.', 'Rouvrir le référentiel et choisir une entrée.'));
+  return ResultatReferentielEmcf.ok(r.copie(cle: cle, actives: [
+    for (final e in l) e.code == code ? e.avec(libelle: libelle.trim(), avoir: cle == 'typesFacture' ? (avoir ?? e.avoir) : false) : e
+  ]));
+}
+
+ResultatReferentielEmcf referentielEmcfArchiver(ReferentielEmcf r, String cle, String code) {
+  final l = r.liste(cle);
+  final e = l.where((x) => x.code == code).firstOrNull;
+  if (e == null) return ResultatReferentielEmcf.refus(RefusMecef('ENTREE_INCONNUE', 'L’entrée « $code » n’est pas active dans la liste.', 'Rouvrir le référentiel et choisir une entrée.'));
+  if (l.length == 1 && mecefListesReferentielObligatoires.contains(cle)) {
+    return ResultatReferentielEmcf.refus(RefusMecef('LISTE_VIDE', 'La liste « ${mecefListesReferentiel[cle]} » ne peut pas rester sans entrée active.', 'Ajouter une autre entrée avant d’archiver celle-ci.'));
+  }
+  return ResultatReferentielEmcf.ok(r.copie(cle: cle, actives: [for (final x in l) if (x.code != code) x], archives: [...?r.archivees[cle], e.avec(archive: true)]));
+}
+
+ResultatReferentielEmcf referentielEmcfRestaurer(ReferentielEmcf r, String cle, String code) {
+  final a = r.archivees[cle] ?? const <EntreeEmcf>[];
+  final e = a.where((x) => x.code == code).firstOrNull;
+  if (e == null) return ResultatReferentielEmcf.refus(RefusMecef('ENTREE_INCONNUE', 'L’entrée « $code » n’est pas archivée dans la liste.', 'Rouvrir le référentiel et choisir une entrée.'));
+  return ResultatReferentielEmcf.ok(r.copie(cle: cle, actives: [...r.liste(cle), e.avec(archive: false)], archives: [for (final x in a) if (x.code != code) x]));
+}
+
+/// La NOUVELLE VERSION à écrire (une version écrite ne se réécrit pas) : la date d'effet (AAAA-MM-JJ) et la source saisies ; refus nommé sinon.
+ResultatReferentielEmcf referentielEmcfNouvelleVersion(ReferentielEmcf travail, {required String dateEffet, required String source}) {
+  if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(dateEffet.trim())) {
+    return const ResultatReferentielEmcf.refus(RefusMecef('DATE_EFFET_INVALIDE', 'La date d’effet de la nouvelle version est invalide.', 'Saisir la date à partir de laquelle la version s’applique.'));
+  }
+  if (source.trim().isEmpty) return const ResultatReferentielEmcf.refus(RefusMecef('SOURCE_ABSENTE', 'La source de la version est obligatoire.', 'Dire d’où viennent ces valeurs.'));
+  for (final k in mecefListesReferentielObligatoires) {
+    if (travail.liste(k).isEmpty) {
+      return ResultatReferentielEmcf.refus(RefusMecef('LISTE_VIDE', 'La liste « ${mecefListesReferentiel[k]} » n’a aucune entrée active.', 'Y ajouter au moins une entrée.'));
+    }
+  }
+  return ResultatReferentielEmcf.ok(travail.copie(dateEffet: dateEffet.trim(), source: source.trim(), id: ''));
 }

@@ -18,8 +18,8 @@ use App\Livewire\Panneau\Parametres;
 use App\Livewire\Panneau\Sauvegarde;
 use App\Livewire\Panneau\Superadmin;
 use App\Livewire\Panneau\Synchronisation;
-use App\Livewire\Panneau\TableauClinique;
 use App\Livewire\Panneau\Tableau;
+use App\Livewire\Panneau\TableauClinique;
 use Illuminate\Support\Facades\Route;
 
 // L'accueil renvoie au panneau. La seule page publique du relais est le questionnaire de satisfaction par jeton (routes/satisfaction.php), sans lien vers le panneau.

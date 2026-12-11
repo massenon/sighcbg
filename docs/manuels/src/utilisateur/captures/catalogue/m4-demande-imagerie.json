@@ -1,0 +1,17 @@
+{
+ "id": "m4-demande-imagerie",
+ "titre": "Demande d’imagerie",
+ "libelle": "Demande d’imagerie",
+ "domaine": "Maternité",
+ "module": "M4",
+ "moduleLibelle": "Suivi & soins",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m4-demande-imagerie"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 812
+}

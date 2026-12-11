@@ -5,6 +5,8 @@
 /// (`test/vecteurs/img_demandes.json`).
 library;
 
+export 'img_parcours.dart';
+
 import '../format/recherche.dart';
 import 'img_demandes_etats.dart';
 import '../droits/gestes_reserves.dart' show DroitsGestes, gestesOrigine, gesteImagerieExecuter;

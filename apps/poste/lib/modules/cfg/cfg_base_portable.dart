@@ -9,6 +9,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/base_portable_poste.dart';
 import '../../donnees/maj_poste.dart';
+import '../../kit/dossier_documents.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
@@ -117,7 +118,7 @@ class _EtatBasePortable extends State<EcranBasePortable> {
     }
     final peutExporter = gestePeutEcran(c, gesteBaseExporter);
     final peutImporter = gestePeutEcran(c, gesteBaseImporter);
-    if (_destination.text.isEmpty) _destination.text = '${svc.dossierDonnees}${Platform.pathSeparator}exports';
+    if (_destination.text.isEmpty) _destination.text = DossierExports.parDefaut('${svc.dossierDonnees}${Platform.pathSeparator}exports');
     final sync = svc.role() == epRoleFileul ? 'la file des saisies non encore confirmées par la mère, vos plages de numéros et l’étiquette du poste' : 'le journal de synchronisation de la clinique (opérations, fiches confirmées, appareils, plages)';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       CarteSigh(
@@ -254,7 +255,8 @@ class _EtatBasePortable extends State<EcranBasePortable> {
 }
 
 /// La CARTE « Préparer la mise à jour » : posée sur `cfg-base-portable` ET sur l'écran de la mère « Mises à jour et compatibilité ». Elle montre N (réglage), l'état de la sauvegarde et de
-/// l'export, le blocage nommé, et porte les deux commandes : préparer (geste `base_exporter`) et lever le blocage (geste `maj_lever_blocage`, motif obligatoire).
+/// l'export, le blocage nommé, et porte les deux commandes : préparer (geste `base_exporter`, ou, sur un FILEUL, l'agent du poste : Direction, 08/12/2026) et lever le blocage
+/// (geste `maj_lever_blocage`, motif obligatoire). Sur un fileul, la carte seule est aussi posée sur « Paramètres de ce poste » pour l'agent qui n'a pas les gestes de l'export.
 class CartePreparerMaj extends StatefulWidget {
   const CartePreparerMaj({super.key});
   @override
@@ -300,7 +302,8 @@ class _EtatCarteMaj extends State<CartePreparerMaj> {
     if (maj == null) return const SizedBox.shrink();
     final v = maj.verdict();
     final aut = maj.autorisation();
-    final peutPreparer = gestePeutEcran(c, gesteBaseExporter);
+    // Le geste `base_exporter` OU, sur un fileul, l'agent du poste (attribué, ou poste partagé) : Direction, 08/12/2026 (`majControlerPreparation`).
+    final peutPreparer = maj.peutPreparer;
     final peutLever = gestePeutEcran(c, gesteMajLeverBlocage);
     return CarteSigh(
       titre: 'Préparer la mise à jour',

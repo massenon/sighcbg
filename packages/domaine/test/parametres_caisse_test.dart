@@ -44,10 +44,19 @@ void main() {
         expect(gesteDuReglage(k), gesteCaisseParametres, reason: k);
         expect(definitionDeParametre(k)!.geste, gesteCaisseParametres, reason: k);
       }
+      // LE PLAFOND DES REMISES (décision de la Direction du 08/12/2026, qui remplace la graine 0 % du registre VD-01) : double, 10 % OU 10 000 FCFA ; graines datées,
+      // modifiables par une version datée ; la mention « à valider » est retirée.
       final d = definitionDeParametre(cleCaisseSeuilRemisePct)!;
       expect(d.defaut, 10);
-      expect(d.libelle, contains('proposition à valider'));
-      expect(d.aide, contains('non arrêtée'));
+      expect(d.libelle, isNot(contains('à valider')));
+      // ADAPTÉ (RD-N77) : la date de la décision est une donnée de la version (`adopteLe`), lue par la mention.
+      expect(d.source, contains('Décision de la Direction'));
+      // ADAPTÉ (10/12/2026) : la définition porte la MARQUE d'adoption ; la date est celle de l'installation, écrite dans la version 0 au semis (ici, une installation d'essai).
+      expect(mentionAvecDateAdoption(d.source!, Parametres.semer(d, installeLe: '2026-12-08').adopteLe), contains('Décision de la Direction du 08/12/2026'));
+      final m = definitionDeParametre(cleCaissePlafondRemiseMontant)!;
+      expect(m.defaut, 10000);
+      expect(m.libelle, isNot(contains('à valider')));
+      expect(mentionAvecDateAdoption(m.source!, Parametres.semer(m, installeLe: '2026-12-08').adopteLe), contains('Décision de la Direction du 08/12/2026'));
     });
   });
 
@@ -91,43 +100,47 @@ void main() {
 
   group('compte du coffre', () {
     final plan = [
-      {'num': '571000', 'classe': '5', 'libelle': 'Caisse'},
+      {'num': '571100', 'classe': '5', 'libelle': 'Caisse'},
       {'num': '572000', 'classe': '5', 'libelle': 'Coffre'},
       {'num': '706000', 'classe': '7', 'libelle': 'Prestations'},
     ];
     test('vide : désactivé ; un compte de trésorerie du plan : accepté ; la caisse, un compte inconnu ou de produits : refus nommés', () {
       expect(refusCompteCoffre('', plan), isNull);
       expect(refusCompteCoffre('572000', plan), isNull);
-      expect(refusCompteCoffre('571000', plan)!.code, codeCoffreCompteCaisse);
+      expect(refusCompteCoffre('571100', plan)!.code, codeCoffreCompteCaisse);
       expect(refusCompteCoffre('999999', plan)!.code, codeCoffreCompteInconnu);
       expect(refusCompteCoffre('706000', plan)!.code, codeCoffreCompteInconnu);
     });
   });
 
   group('remise exceptionnelle', () {
-    test('sous le seuil : libre ; au-delà : refus nommé qui dit le seuil et le statut « à valider »', () {
+    test('sous le plafond : libre ; au-delà : refus nommé qui dit le plafond, la décision et le geste (la Direction)', () {
       expect(refusRemiseExceptionnelle(brut: 10000, remises: 1000, seuilPct: 10, role: 'caissier', gestes: gestes), isNull);
       final r = refusRemiseExceptionnelle(brut: 10000, remises: 1500, seuilPct: 10, role: 'caissier', gestes: gestes)!;
       expect(r.code, codeRemiseAuDela);
-      expect(r.motif, contains('à valider'));
+      // ADAPTÉ (RD-N77) : le refus dit la décision, sans date écrite en dur.
+      expect(r.motif, contains('décision de la Direction'));
       expect(r.motif, contains('15'));
       expect(r.geste, contains('Autoriser une remise exceptionnelle'));
+      expect(r.geste, contains('Direction'));
     });
 
-    test('un rôle qui détient le geste émet seul ; un autre le couvre par son autorisation ; une autorisation sans le droit ne vaut pas', () {
-      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'da', gestes: gestes), isNull);
-      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'caissier', gestes: gestes, autorisePar: 'Daf', roleAutorisateur: 'da'), isNull);
+    test('seule la Direction détient le geste d’origine ; elle couvre par son autorisation ; une autorisation sans le droit ne vaut pas (décision du 08/12/2026)', () {
+      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'direction', gestes: gestes), isNull);
+      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'da', gestes: gestes)!.code, codeRemiseAuDela);
+      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'admin', gestes: gestes)!.code, codeRemiseAuDela);
+      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'caissier', gestes: gestes, autorisePar: 'La Direction', roleAutorisateur: 'direction'), isNull);
       expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'caissier', gestes: gestes, autorisePar: 'Paul', roleAutorisateur: 'caissier')!.code, codeRemiseAutorisationInvalide);
     });
 
-    test('une fiche de rôle retire le geste à la DAF et l’accorde au comptable ; seuil hors bornes : la proposition de 10 %', () {
+    test('une fiche de rôle retire le geste à la Direction et l’accorde au comptable ; plafond hors bornes : la graine de 10 %', () {
       final g = DroitsGestes(fiches: [
-        {'id': 'R1', 'role': 'da', 'droitsGestes': {gesteCaisseAutoriserRemise: false}},
+        {'id': 'R1', 'role': 'direction', 'droitsGestes': {gesteCaisseAutoriserRemise: false}},
         {'id': 'R2', 'role': 'comptable', 'droitsGestes': {gesteCaisseAutoriserRemise: true}},
       ]);
-      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'da', gestes: g)!.code, codeRemiseAuDela);
+      expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'direction', gestes: g)!.code, codeRemiseAuDela);
       expect(refusRemiseExceptionnelle(brut: 10000, remises: 5000, seuilPct: 10, role: 'comptable', gestes: g), isNull);
-      expect(g.peut('admin', gesteCaisseAutoriserRemise), isTrue);
+      expect(g.peut('admin', gesteCaisseAutoriserRemise), isFalse);
       expect(seuilRemiseDe(null), 10);
       expect(seuilRemiseDe(150), 10);
       expect(seuilRemiseDe(5), 5);

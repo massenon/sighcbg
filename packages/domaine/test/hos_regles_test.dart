@@ -97,10 +97,13 @@ void main() {
     final o = m(d['observation']);
     final jeu = liste(o['jeu']);
     final att = {'OBS-2026-0001': 3, 'OBS-2026-0002': 20, 'OBS-2026-0003': 25, 'OBS-2026-0004': 48, 'OBS-2026-0005': 20, 'OBS-2026-0006': 30};
+    // Les heures écoulées sont une différence d'INSTANTS (entrées en « …Z ») : l'horloge figée de la maquette est l'instant 16/08/2026 10:00 UTC, pas 10 h
+    // à l'heure locale du poste (lue en UTC+1, `auj` tomberait à 09:00 UTC et chaque observation perdrait une heure).
+    final instant = DateTime.utc(2026, 8, 16, 10);
     for (final e in att.entries) {
       final f = jeu.firstWhere((x) => x['reference'] == e.key);
-      expect(hosHeuresEcoulees(f, auj), e.value, reason: e.key);
-      expect(hosDepasse(f, auj), e.value > 24);
+      expect(hosHeuresEcoulees(f, instant), e.value, reason: e.key);
+      expect(hosDepasse(f, instant), e.value > 24);
     }
     final h = m(m(o['orientation'])['hospitalisation']);
     final src = jeu.firstWhere((x) => x['reference'] == 'OBS-2026-0001');

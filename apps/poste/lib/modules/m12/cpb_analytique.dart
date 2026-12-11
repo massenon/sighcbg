@@ -8,6 +8,7 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'cpa_v2_blocs.dart';
 import 'cpb_commun.dart';
 
 /// `m12-analytique` — « Comptabilité analytique » : écran en LECTURE SEULE. La ventilation analytique est DÉDUITE du centre de coûts porté par chaque écriture
@@ -69,7 +70,10 @@ class EcranAnalytique extends StatelessWidget with EcranMaquette {
     return ListenableBuilder(
       listenable: ecouteCompta(c),
       builder: (context, _) {
-        final rows = cpbAnalytique(ecrituresExercice(c));
+        // 06/12/2026 : les centres viennent du RÉFÉRENTIEL (collection `centresCouts`, administrable : laboratoire et bloc peuvent y être séparés), plus de la liste
+        // écrite dans le code ; celle-ci ne sert que si le référentiel est vide.
+        final referentiel = [for (final x in c.magasin.collection('centresCouts').actives) ('${x['code']}', '${x['libelle']}', '${x['type'] ?? ''}')];
+        final rows = referentiel.isEmpty ? cpbAnalytique(ecrituresExercice(c)) : cpbAnalytique(ecrituresExercice(c), centres: referentiel);
         final tot = rows.fold<double>(0, (a, r) => a + r.resultat);
         final tri = trierPar([...rows], (r) => r.resultat, descendant: true);
         final avec = rows.where((r) => r.produits > 0).toList();
@@ -150,6 +154,7 @@ class EcranAnalytique extends StatelessWidget with EcranMaquette {
                 titre: 'Poids des secteurs dans les produits',
                 child: GraphiqueAnneau(etiquettes: [for (final r in avec) r.centre], valeurs: [for (final r in avec) r.produits])),
           ]),
+          const MargeParService(),
         ]);
       },
     );

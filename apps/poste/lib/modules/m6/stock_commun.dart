@@ -274,6 +274,8 @@ Future<void> imprimerFicheArticle(BuildContext ctx, Fiche p) {
           ]));
 }
 
+String _ouNonRenseigne(Object? v) => '${v ?? ''}'.trim().isEmpty ? 'Non renseigné' : '$v'.trim();
+
 /// Détail d'un produit (`detailProduit`) : deux KPI, puis trois onglets — fiche, lots (FEFO), mouvements.
 Widget detailProduit(BuildContext ctx, Fiche p) {
   final c = ContexteEcran.of(ctx);
@@ -342,12 +344,52 @@ Widget detailProduit(BuildContext ctx, Fiche p) {
                 ),
                 ('Emplacement', '${p['emplacement'] ?? ''}'),
                 ('Fournisseur habituel', '${p['fournisseur'] ?? ''}'),
+                // GÉNÉRAL & FISCALITÉ (06/12/2026) : ce que la fiche dit de l'article au-delà du stock. Une information absente se dit, elle ne se suppose pas.
+                ('Code-barres', _ouNonRenseigne(p['codeBarres'])),
+                ('DCI', _ouNonRenseigne(p['dci'])),
+                ('Forme', _ouNonRenseigne(p['forme'])),
+                ('Groupe de taxe DGI', _ouNonRenseigne(p['groupeTaxe'])),
+                (
+                  'Assurance',
+                  switch (stkStatutAssurance(p)) {
+                    'remboursable' => 'Remboursable (indicatif : la part de l’assureur est décidée par le contrat, à la caisse)',
+                    'exclu' => 'Exclu de l’assurance (indicatif : la part de l’assureur est décidée par le contrat, à la caisse)',
+                    _ => 'Non renseigné',
+                  }
+                ),
+              ])),
+      OngletDef(
+          id: 'tarification',
+          libelle: 'Tarification',
+          construire: (_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                DescListeSigh([
+                  ('Prix d’achat', stkPrixAchat(p) == null ? 'À valoriser : l’article ne se facture pas' : money(p['prixAchat'] ?? p['cump'])),
+                  ('Coût moyen pondéré (PAMP)', money(p['cump'])),
+                  ('Prix de cession', stkPrixAchat(p) == null ? 'À valoriser' : '${money(p['prixVente'] ?? p['prixAchat'])} — égal au prix d’achat'),
+                  ('Valeur du stock au coût moyen', money(qte(p['stock']) * qte(p['cump']))),
+                ]),
+                const SizedBox(height: 12),
+                const NoteSigh(
+                    'Un médicament se cède au prix d’achat : aucune marge, aucun prix de vente public distinct, aucune « valeur de vente potentielle » différente de la valeur du stock. '
+                    'Le prix d’achat se change par « Changer le prix d’achat » (versionné par date).',
+                    ton: TonSigh.info),
               ])),
       OngletDef(
           id: 'lots',
           libelle: 'Lots (FEFO)',
           compte: lots.length,
-          construire: (_) => lots.isEmpty
+          construire: (_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                // STOCKS PAR DÉPÔT (06/12/2026) : le magasin, la pharmacie, ce qui est en route entre les deux, et les seuils.
+                DescListeSigh([
+                  ('Magasin (stock gros)', '${nombre(p['stockGros'])} ${p['unite'] ?? ''}'),
+                  ('Pharmacie (stock détail)', '${nombre(p['stockDetail'])} ${p['unite'] ?? ''}'),
+                  ('En transit (expédié, non réceptionné)', '${nombre(stkEnTransit(p['id'], c.magasin.collection('transferts').actives))} ${p['unite'] ?? ''}'),
+                  ('Seuil minimum', seuilFixe(p['seuilAlerte']) ? nombre(p['seuilAlerte']) : 'Non fixé'),
+                  ('Seuil maximum', seuilFixe(p['seuilMax']) ? nombre(p['seuilMax']) : 'Non fixé'),
+                  ('Unités par boîte', seuilFixe(p['unitesParBoite']) ? nombre(p['unitesParBoite']) : 'Non renseigné : le déconditionnement est refusé'),
+                ]),
+                const SizedBox(height: 12),
+                lots.isEmpty
               ? const VideSigh('Aucun lot enregistré pour ce produit.',
                   icone: LucideIcons.boxes)
               : MiniTableauSigh(colonnes: [
@@ -375,7 +417,9 @@ Widget detailProduit(BuildContext ctx, Fiche p) {
                   }),
                   ColonneMini(
                       'Emplacement', (l) => '${l['emplacement'] ?? ''}'),
-                ], lignes: lots)),
+                  ColonneMini('Quarantaine', (l) => stkLotBloque(l) ? 'Bloqué' : ''),
+                ], lignes: lots),
+              ])),
       OngletDef(
           id: 'mouvements',
           libelle: 'Mouvements',

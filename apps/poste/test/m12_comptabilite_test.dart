@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/documents/panneau_scan.dart';
+import 'package:sigh_poste/documents/service_fichiers.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
@@ -282,6 +286,25 @@ void main() {
     List<Fiche> piece(Magasin m, String libelle) =>
         [for (final e in m.collection('ecritures').toutes) if (e['libelle'] == libelle) e];
 
+    casM14('une écriture VALIDÉE ne propose pas « Archiver » (commande absente) ; un brouillon, si', (t) async {
+      final m = magasinComplet();
+      final col = m.collection('ecritures');
+      for (final e in col.actives.toList()) {
+        col.mettreAJour(e['id'], {'statut': 'validee'});
+      }
+      await ouvrir(t, m, 'm12-ecritures');
+      expect(find.byTooltip('Archiver'), findsNothing);
+      expect(find.byTooltip('Consulter'), findsWidgets);
+      // Mise en place de l'essai : une écriture validée est intangible au moteur (référentiel SYSCOHADA, 07/12/2026), le jeu se retouche gardes levées.
+      col.sansGardes(() {
+        for (final e in col.actives.toList()) {
+          col.mettreAJour(e['id'], {'statut': 'brouillon'});
+        }
+      });
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byTooltip('Archiver'), findsWidgets);
+    });
+
     casM14('quatre indicateurs lus sur les écritures actives ; le tableau porte ses dix colonnes', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-ecritures');
@@ -299,7 +322,7 @@ void main() {
       final suivant = cpaNumeroPiece('OD', 2026, m.collection('ecritures').toutes);
       await entete(t, libelle: 'Achat de petit matériel');
       await ligne(t, '605600 — Achats de petit matériel et outillages', debit: '7500');
-      await ligne(t, '571000 — Caisse', credit: '7500');
+      await ligne(t, '571100 — Caisse siège social', credit: '7500');
       expect(find.textContaining('L’écriture est équilibrée'), findsOneWidget);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Valider l’écriture'));
       final p = piece(m, 'Achat de petit matériel');
@@ -320,7 +343,7 @@ void main() {
       final n0 = m.collection('ecritures').toutes.length;
       await entete(t, libelle: 'Écriture déséquilibrée');
       await ligne(t, '601100 — Achats de marchandises', debit: '5000');
-      await ligne(t, '571000 — Caisse', credit: '4000');
+      await ligne(t, '571100 — Caisse siège social', credit: '4000');
       expect(find.textContaining('La validation est impossible tant que débit ≠ crédit.'), findsOneWidget);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Valider l’écriture'));
       expect(find.text('Écriture déséquilibrée : validation impossible.'), findsOneWidget);
@@ -334,13 +357,13 @@ void main() {
       await ouvrir(t, m, 'm12-ecritures');
       await entete(t, libelle: 'Brouillon déséquilibré');
       await ligne(t, '601100 — Achats de marchandises', debit: '5000');
-      await ligne(t, '571000 — Caisse', credit: '4000');
+      await ligne(t, '571100 — Caisse siège social', credit: '4000');
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer en brouillon'));
       final p = piece(m, 'Brouillon déséquilibré');
       expect(p.length, 2);
       expect(p.every((e) => e['statut'] == 'brouillon'), isTrue);
       await t.pump(const Duration(seconds: 6));
-      await t.enterText(find.byType(TextField).first, 'Brouillon déséquilibré');
+      await t.enterText(find.descendant(of: find.byType(TableauSigh), matching: find.byType(TextField)).first, 'Brouillon déséquilibré');
       await t.pump(const Duration(milliseconds: 600));
       await toucherM14(t, find.byTooltip('Valider').first);
       expect(find.text('Écriture déséquilibrée : validation impossible.'), findsOneWidget);
@@ -353,10 +376,10 @@ void main() {
       await ouvrir(t, m, 'm12-ecritures');
       await entete(t, libelle: 'Frais de tenue de compte', journal: 'BQ — Journal de banque');
       await ligne(t, '631810 — Frais bancaire BOA', debit: '2500');
-      await ligne(t, '521000 — Banque', credit: '2500');
+      await ligne(t, '521100 — Banques locales', credit: '2500');
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer en brouillon'));
       await t.pump(const Duration(seconds: 6));
-      await t.enterText(find.byType(TextField).first, 'Frais de tenue de compte');
+      await t.enterText(find.descendant(of: find.byType(TableauSigh), matching: find.byType(TextField)).first, 'Frais de tenue de compte');
       await t.pump(const Duration(milliseconds: 600));
       await toucherM14(t, find.byTooltip('Valider').first);
       final p = piece(m, 'Frais de tenue de compte');
@@ -370,16 +393,92 @@ void main() {
       await ouvrir(t, m, 'm12-ecritures');
       await entete(t, libelle: 'Pièce à archiver');
       await ligne(t, '601100 — Achats de marchandises', debit: '100');
-      await ligne(t, '571000 — Caisse', credit: '100');
-      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Valider l’écriture'));
+      await ligne(t, '571100 — Caisse siège social', credit: '100');
+      // Seul un BROUILLON s'archive : une écriture validée est intangible (la commande est absente, elle se contre-passe).
+      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer en brouillon'));
       await t.pump(const Duration(seconds: 6));
-      await t.enterText(find.byType(TextField).first, 'Pièce à archiver');
+      await t.enterText(find.descendant(of: find.byType(TableauSigh), matching: find.byType(TextField)).first, 'Pièce à archiver');
       await t.pump(const Duration(milliseconds: 600));
       await toucherM14(t, find.byTooltip('Archiver').first);
       final p = piece(m, 'Pièce à archiver');
       expect(p.length, 2, reason: 'rien n\'est supprimé');
       expect(p.every((e) => e['statut'] == 'archive'), isTrue);
       expect(find.text('Écriture archivée.'), findsOneWidget);
+    });
+
+    /// Saisit puis VALIDE une pièce de deux lignes ; la liste est filtrée sur son libellé.
+    Future<void> pieceValidee(WidgetTester t, String libelle) async {
+      await entete(t, libelle: libelle);
+      await ligne(t, '601100 — Achats de marchandises', debit: '700');
+      await ligne(t, '571100 — Caisse siège social', credit: '700');
+      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Valider l’écriture'));
+      await t.pump(const Duration(seconds: 6));
+      // 06/12/2026 : l’écran porte un bandeau de filtres avancés au-dessus du tableau ; la recherche visée est celle du tableau.
+      await t.enterText(find.descendant(of: find.byType(TableauSigh), matching: find.byType(TextField)).first, libelle);
+      await t.pump(const Duration(milliseconds: 600));
+    }
+
+    casM14('CONTRE-PASSER une écriture validée : pièce inverse en brouillon, liens dans les deux sens, toast, commande absente ensuite', (t) async {
+      final m = magasinComplet();
+      await ouvrir(t, m, 'm12-ecritures');
+      await pieceValidee(t, 'Achat saisi à tort');
+      final origine = piece(m, 'Achat saisi à tort');
+      expect(origine.length, 2);
+      expect(find.byTooltip('Archiver'), findsNothing);
+      await toucherM14(t, find.byTooltip('Contre-passer').first);
+      expect(find.text('Contre-passer l’écriture ${origine.first['numero']}'), findsOneWidget);
+      // Le motif est obligatoire : sans lui, rien n'est écrit.
+      final n0 = m.collection('ecritures').toutes.length;
+      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Contre-passer'));
+      expect(m.collection('ecritures').toutes.length, n0);
+      await saisir(t, 'motif', 'Mauvais compte');
+      await toucherM14(t, find.widgetWithText(BoutonSigh, 'Contre-passer'));
+      final inverse = [for (final e in m.collection('ecritures').toutes) if (e['contrePasseDe'] == origine.first['numero']) e];
+      expect(inverse.length, 2);
+      expect(inverse.every((e) => e['statut'] == 'brouillon'), isTrue);
+      expect(inverse.map((e) => [e['compte'], e['debit'], e['credit']]).toSet(), {
+        ['601100', 0, 700],
+        ['571100', 700, 0],
+      });
+      expect(inverse.first['libelle'], 'Contre-passation de ${origine.first['numero']} — Mauvais compte');
+      expect(origine.every((e) => e['contrePasseePar'] == inverse.first['numero'] && e['statut'] == 'validee'), isTrue);
+      expect(find.text('Écriture ${origine.first['numero']} contre-passée par ${inverse.first['numero']}.'), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+      await t.enterText(find.descendant(of: find.byType(TableauSigh), matching: find.byType(TextField)).first, 'Achat saisi à tort');
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.textContaining('Contre-passée par ${inverse.first['numero']}'), findsNWidgets(2), reason: 'un badge par ligne de la pièce');
+      await t.enterText(find.descendant(of: find.byType(TableauSigh), matching: find.byType(TextField)).first, 'Mauvais compte');
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.textContaining('Contre-passation de ${origine.first['numero']}'), findsNWidgets(4), reason: 'par ligne de la pièce inverse : le libellé et le badge');
+      expect(find.byTooltip('Contre-passer'), findsNothing, reason: 'l’originale est contre-passée, l’inverse est un brouillon');
+    });
+
+    casM14('« Contre-passer » est ABSENT d’un brouillon, présent sur une écriture validée', (t) async {
+      final m = magasinComplet();
+      final col = m.collection('ecritures');
+      // Mise en place de l'essai : une écriture validée est intangible au moteur (référentiel SYSCOHADA, 07/12/2026), le jeu se retouche gardes levées.
+      col.sansGardes(() {
+        for (final e in col.actives.toList()) {
+          col.mettreAJour(e['id'], {'statut': 'brouillon'});
+        }
+      });
+      await ouvrir(t, m, 'm12-ecritures');
+      expect(find.byTooltip('Contre-passer'), findsNothing);
+      for (final e in col.actives.toList()) {
+        col.mettreAJour(e['id'], {'statut': 'validee'});
+      }
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byTooltip('Contre-passer'), findsWidgets);
+    });
+
+    casM14('en lecture seule, « Contre-passer » est absent', (t) async {
+      final m = magasinComplet();
+      final col = m.collection('ecritures');
+      for (final e in col.actives.toList()) {
+        col.mettreAJour(e['id'], {'statut': 'validee'});
+      }
+      await ouvrirM14(t, m, 'm12-ecritures', role: 'comptable', donnees: donneesLectureSeule('comptable', 'm12-ecritures'));
+      expect(find.byTooltip('Contre-passer'), findsNothing);
     });
 
     casM14('aucune ligne : « Ajouter au moins une ligne. » ; ni débit ni crédit, ou les deux sens : refus nommés', (t) async {
@@ -402,7 +501,7 @@ void main() {
       final n0 = m.collection('ecritures').toutes.length;
       await entete(t, libelle: 'Écriture sur exercice clos');
       await ligne(t, '601100 — Achats de marchandises', debit: '1000');
-      await ligne(t, '571000 — Caisse', credit: '1000');
+      await ligne(t, '571100 — Caisse siège social', credit: '1000');
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Valider l’écriture'));
       expect(find.text('Écriture refusée.'), findsOneWidget);
       expect(find.textContaining('Exercice 2025 clos le 30/04/2026 — lecture seule.'), findsOneWidget);
@@ -466,12 +565,12 @@ void main() {
     casM14('changer de compte recompose les mouvements ; le solde progressif suit chaque ligne', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-grand-livre');
-      await choisirM14(t, 'compte', '571000 — Caisse');
+      await choisirM14(t, 'compte', '571100 — Caisse siège social');
       final e = cpaEcrituresExercice(m.collection('ecritures').actives, 2026);
-      final s = cpaSoldeCompte(e, '571000');
-      expect(find.text('571000 — Caisse'), findsWidgets);
+      final s = cpaSoldeCompte(e, '571100');
+      expect(find.text('571100 — Caisse siège social'), findsWidgets);
       expect(find.text(money(s.solde)), findsWidgets);
-      final gl = cpaGrandLivre(e, '571000');
+      final gl = cpaGrandLivre(e, '571100');
       expect(find.text(cpaMontant(gl.first['soldeProgressif'])), findsWidgets, reason: 'premier solde progressif');
     });
 
@@ -643,7 +742,7 @@ void main() {
       expect(e.fold<num>(0, (a, x) => a + (x['debit'] as num)), 24500);
       expect(e.fold<num>(0, (a, x) => a + (x['credit'] as num)), 24500, reason: 'RG-10');
       expect((d['ecritureIds'] as List).length, 4, reason: 'on retient TOUS les identifiants');
-      expect(e.where((x) => n0(x['credit']) > 0).single['compte'], '571000');
+      expect(e.where((x) => n0(x['credit']) > 0).single['compte'], '571100');
       expect(find.textContaining('${money(24500)} en 3 ligne(s)'), findsOneWidget);
       expect(find.textContaining('sans justificatif'), findsWidgets);
     });
@@ -775,6 +874,114 @@ void main() {
       await ouvrirM14(t, m, 'm12-depenses', role: 'caissier');
       expect(find.text('Nouvelle dépense'), findsNothing);
       expect(find.text('Dépensé aujourd’hui'), findsNothing);
+    });
+
+    // DEMANDE DU 10/12/2026 : la catégorie et l'objet de la pièce sur une même rangée ; la FACTURE se joint en fichier (PDF ou image), facultative.
+    group('facture jointe et disposition (10/12/2026)', () {
+      final png = Uint8List.fromList(base64.decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
+      late Directory tmp;
+      late StockFichiers stock;
+      setUp(() {
+        tmp = Directory.systemTemp.createTempSync('sigh-dep-');
+        stock = StockFichiers('${tmp.path}/scans');
+        SelecteursScan.reinitialiser();
+      });
+      tearDown(() {
+        SelecteursScan.reinitialiser();
+        tmp.deleteSync(recursive: true);
+      });
+
+      Magasin branche() {
+        final m = magasinComplet();
+        ServiceFichiers.de(m).stockagePour = (_) => stock;
+        return m;
+      }
+
+      casM14('« Catégorie de dépenses » et « Objet de la pièce (facultatif) » sur UNE rangée, aides gardées ; la facture est facultative', (t) async {
+        final m = branche();
+        await ouvrir(t, m, 'm12-depenses');
+        await nouvelle(t);
+        final cat = find.byKey(const Key('kit:champ:categorie')), obj = find.byKey(const Key('kit:champ:libelle'));
+        expect(t.getTopLeft(cat).dy, t.getTopLeft(obj).dy, reason: 'même rangée');
+        expect(t.getTopLeft(cat).dx, lessThan(t.getTopLeft(obj).dx), reason: 'deux colonnes');
+        expect(find.textContaining('La lecture de gestion, distincte du compte'), findsOneWidget);
+        expect(find.textContaining('La pièce porte SES LIGNES ci-dessous'), findsOneWidget);
+        expect(find.text('Facture de la dépense (PDF ou image, facultatif)'), findsOneWidget);
+        await ajouter(t, 'Gants d’examen', '601100 — Achats de marchandises', '12000');
+        await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer'));
+        final d = m.collection('depenses').actives.first;
+        expect(d['documentId'], isNull, reason: 'sans fichier, aucune fiche de document');
+        expect(d['justificatif'], isNull);
+      });
+
+      casM14('facture jointe à la saisie : document comptable rattaché, fichier chez la mère, justificatif compté, journal ; rouverte depuis la fiche ; retirée, elle est conservée (RG-14)', (t) async {
+        final m = branche();
+        await ouvrir(t, m, 'm12-depenses');
+        await nouvelle(t);
+        await ajouter(t, 'Gants d’examen', '601100 — Achats de marchandises', '12000');
+        SelecteursScan.choisir = (_) async => ScanChoisi('facture-fournisseur.png', png);
+        await toucherM14(t, find.byKey(const Key('depense:joindre-facture')));
+        expect(find.byKey(const Key('depense:facture-choisie')), findsOneWidget);
+        await t.runAsync(() async {
+          await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        });
+        await t.pump(const Duration(milliseconds: 300));
+        final d = m.collection('depenses').actives.first;
+        expect(d['documentId'], isNotNull);
+        final doc = m.collection('documentsComptables').parId(d['documentId'])!;
+        expect(doc['numeroPiece'], d['reference']);
+        expect(doc['origine'], 'M12');
+        expect(docScan(doc), isNotNull);
+        expect('${docScan(doc)!['nomNormalise']}', contains('COMPTA'));
+        expect(stock.nombre, 1, reason: 'le fichier part chez la mère');
+        expect((d['justificatif'] as Map)['fichier'], isTrue, reason: 'la facture jointe vaut justificatif');
+        expect(m.collection('audit').toutes.any((a) => '${a['action']}'.contains('Dépôt d’un scan')), isTrue, reason: 'RG-12');
+        // Rouvrir depuis la fiche : le panneau du scan (aperçu, téléchargement, retrait).
+        await t.pump(const Duration(seconds: 6));
+        await t.enterText(find.byType(TextField).first, '${d['reference']}');
+        await t.pump(const Duration(milliseconds: 600));
+        await t.runAsync(() async {
+          await t.tap(find.byTooltip('Consulter').first);
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        });
+        for (var i = 0; i < 5; i++) {
+          await t.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.byKey(const Key('panneau-scan')), findsOneWidget);
+        expect(find.widgetWithText(BoutonSigh, 'Télécharger'), findsOneWidget);
+        await t.ensureVisible(find.widgetWithText(BoutonSigh, 'Retirer le scan'));
+        await t.pump(const Duration(milliseconds: 300));
+        await toucherM14(t, find.widgetWithText(BoutonSigh, 'Retirer le scan'));
+        await t.enterText(find.byType(TextField).last, 'Facture d’un autre fournisseur (essai).');
+        await toucherM14(t, find.widgetWithText(BoutonSigh, 'Retirer le scan').last);
+        final apres = m.collection('documentsComptables').parId(d['documentId'])!;
+        expect(docScan(apres), isNull);
+        expect(docScansAnterieurs(apres), isNotEmpty, reason: 'RG-14 : la pièce passe aux versions antérieures');
+        expect(stock.nombre, 1, reason: 'le fichier reste chez la mère');
+        expect(m.collection('depenses').parId(d['id'])!['justificatif'], isNull, reason: 'le justificatif posé par le fichier tombe avec lui');
+      });
+
+      casM14('archiver la dépense archive aussi la fiche de sa facture (jamais supprimée)', (t) async {
+        final m = branche();
+        await ouvrir(t, m, 'm12-depenses');
+        await nouvelle(t);
+        await ajouter(t, 'Gants d’examen', '601100 — Achats de marchandises', '12000');
+        SelecteursScan.choisir = (_) async => ScanChoisi('facture.png', png);
+        await toucherM14(t, find.byKey(const Key('depense:joindre-facture')));
+        await t.runAsync(() async {
+          await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        });
+        await t.pump(const Duration(seconds: 6));
+        final d = m.collection('depenses').actives.first;
+        await t.enterText(find.byType(TextField).first, '${d['reference']}');
+        await t.pump(const Duration(milliseconds: 600));
+        await toucherM14(t, find.byTooltip('Archiver').first);
+        await toucherM14(t, find.widgetWithText(BoutonSigh, 'Archiver').last);
+        expect(m.collection('depenses').parId(d['id'])!['statut'], 'archive');
+        expect(m.collection('documentsComptables').parId(d['documentId'])!['statut'], 'archive');
+      });
     });
   });
 }

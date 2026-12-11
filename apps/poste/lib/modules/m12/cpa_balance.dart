@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
 import 'cpa_commun.dart';
+import 'cpa_v2_blocs.dart';
 
 /// `m12-balance` — « Balance générale & âgée » : écran en LECTURE SEULE. La balance est calculée depuis les écritures de l'exercice (une ligne par
 /// numéro de compte, E725) ; elle ne se saisit pas — on corrige l'écriture concernée.
@@ -258,6 +259,11 @@ class _EtatBalance extends State<EcranBalance> {
                       ),
                     ])),
           ]),
+          const SizedBox(height: 24),
+          // Compléments du 06/12/2026 : balance âgée des fournisseurs (avec « Non échu »), balances à six et huit colonnes.
+          BalanceAgeeFournisseurs(borne1: bornes.borne1, borne2: bornes.borne2),
+          const SizedBox(height: 24),
+          const BalanceColonnes(),
         ]);
       },
     );

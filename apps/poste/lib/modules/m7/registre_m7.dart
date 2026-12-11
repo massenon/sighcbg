@@ -9,6 +9,7 @@ import 'besoins_ecarts.dart';
 import 'besoins_expression.dart';
 import 'besoins_livraisons.dart';
 import 'besoins_receptions.dart';
+import 'retours_fournisseurs.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
 
@@ -24,4 +25,6 @@ final Map<String, ConstruireEcran> ecransM7 = {
   'm7-livraisons': (c, cfg) => const EcranLivraisons(),
   'm7-receptions': (c, cfg) => const EcranReceptions(),
   'm7-ecarts': (c, cfg) => const EcranEcarts(),
+  // Lot 2 des écrans (Direction, 08/12/2026) : les retours aux fournisseurs.
+  'm7-retours-fournisseurs': (c, cfg) => const EcranRetoursFournisseurs(),
 };

@@ -9,6 +9,9 @@ const importCategoriesProduit = <List<String>>[
   ['entretien', 'Produits d’entretien'],
   ['petit_materiel', 'Petit matériel médical'],
   ['immobilisation', 'Immobilisations'],
+  // Ajout de la Direction du 08/12/2026 (hors maquette) : « Autre ». Les jeux d'import ne lisent plus cette liste : ils lisent la graine paramétrée
+  // `libelles.m6.categoriesProduit` (`enumCategoriesProduit`), la même que la fiche article ; elle reste ici alignée sur elle.
+  ['autre', 'Autre'],
 ];
 
 /// Fonctions du personnel (`D.CAPACITES`).

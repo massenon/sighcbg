@@ -11,18 +11,18 @@
   {
    "libelle": "Importer",
    "rect": [
-    827.7,
+    887.1,
     141.0,
     113.3,
     38.0
    ]
   },
   {
-   "libelle": "Pharmacie interne — urgences",
+   "libelle": "Tableau de bord stock",
    "rect": [
-    949.0,
+    1008.4,
     141.0,
-    267.1,
+    207.7,
     38.0
    ]
   },
@@ -38,7 +38,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    826.1,
+    1034.1,
     459.0,
     102.3,
     30.0
@@ -47,7 +47,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    936.4,
+    1144.4,
     459.0,
     97.1,
     30.0
@@ -56,8 +56,8 @@
   {
    "libelle": "Imprimer le registre détaillé",
    "rect": [
-    1041.5,
-    459.0,
+    41.0,
+    501.0,
     209.9,
     30.0
    ]
@@ -65,90 +65,28 @@
   {
    "libelle": "Nouveau transfert",
    "rect": [
-    41.0,
-    501.0,
+    258.9,
+    502.0,
     152.2,
     28.0
    ]
   },
   {
-   "libelle": "Voir les articles du bon",
-   "icone": true,
+   "libelle": "Déconditionner",
    "rect": [
-    1369.7,
-    589.0,
-    36.0,
-    36.0
+    419.1,
+    501.0,
+    137.5,
+    30.0
    ]
   },
   {
-   "libelle": "Imprimer le bon",
-   "icone": true,
+   "libelle": "Réapprovisionner la pharmacie",
    "rect": [
-    1369.7,
-    629.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Modifier le bon",
-   "icone": true,
-   "rect": [
-    1369.7,
-    669.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1369.7,
-    709.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Voir les articles du bon",
-   "icone": true,
-   "rect": [
-    1369.7,
-    766.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer le bon",
-   "icone": true,
-   "rect": [
-    1369.7,
-    806.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Modifier le bon",
-   "icone": true,
-   "rect": [
-    1369.7,
-    846.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1369.7,
-    886.0,
-    36.0,
-    36.0
+    564.7,
+    501.0,
+    230.8,
+    30.0
    ]
   },
   {
@@ -156,7 +94,7 @@
    "case": true,
    "rect": [
     37.0,
-    659.0,
+    661.0,
     16.0,
     16.0
    ]
@@ -166,7 +104,7 @@
    "case": true,
    "rect": [
     37.0,
-    836.0,
+    838.0,
     16.0,
     16.0
    ]
@@ -174,6 +112,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -194,7 +138,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -216,61 +160,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   792.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   832.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   876.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1036.0,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1141.4,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1166.4,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1181.4,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1201.4,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1227.4,
    0.0,
    200.6,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1273.4,
    14.5,
    132.6,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1273.4,
    28.5,
    114.4,
    13.0
@@ -284,43 +246,49 @@
   "domaine-Logistique": [
    8.0,
    60.0,
-   127.2,
+   102.7,
    36.0
   ],
-  "domaine-Finances": [
-   135.2,
+  "domaine-Caisse": [
+   110.7,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   189.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   274.8,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   251.7,
+   377.8,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   325.7,
+   432.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   480.3,
+   560.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Pharmacie": [
-   607.5,
+  "raccourci-Assistant": [
+   664.4,
    60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   725.4,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -372,7 +340,7 @@
    28.0
   ],
   "importer-transferts": [
-   827.7,
+   887.1,
    141.0,
    113.3,
    38.0
@@ -429,13 +397,13 @@
    24.0,
    442.0,
    1392.0,
-   2317.0
+   2319.0
   ],
   "kit:tableau-barre": [
    25.0,
    443.0,
    1390.0,
-   99.0
+   101.0
   ],
   "kit:tableau-recherche": [
    178.1,
@@ -445,21 +413,15 @@
   ],
   "kit:tableau-table": [
    25.0,
-   542.0,
+   544.0,
    1390.0,
    2161.0
   ],
   "kit:tableau-entete": [
    65.0,
-   542.0,
+   544.0,
    83.6,
    37.0
-  ],
-  "kit:tableau-ligne": [
-   1335.0,
-   579.0,
-   82.7,
-   177.0
   ],
   "pied-legal": [
    0.0,
@@ -478,25 +440,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    792.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    832.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    876.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1036.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1141.4,
     10.0,
     36.0,
     36.0
@@ -505,7 +485,7 @@
   {
    "message": "5 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1181.4,
     10.0,
     36.0,
     36.0
@@ -514,7 +494,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1227.4,
     0.0,
     200.6,
     56.0
@@ -539,75 +519,12 @@
    ]
   },
   {
-   "message": "Voir les articles du bon",
+   "message": "Statut",
    "rect": [
-    1369.7,
-    589.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer le bon",
-   "rect": [
-    1369.7,
-    629.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Modifier le bon",
-   "rect": [
-    1369.7,
-    669.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Archiver",
-   "rect": [
-    1369.7,
-    709.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Voir les articles du bon",
-   "rect": [
-    1369.7,
-    766.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer le bon",
-   "rect": [
-    1369.7,
-    806.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Modifier le bon",
-   "rect": [
-    1369.7,
-    846.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Archiver",
-   "rect": [
-    1369.7,
-    886.0,
-    36.0,
-    36.0
+    826.1,
+    455.0,
+    200.0,
+    38.0
    ]
   }
  ],

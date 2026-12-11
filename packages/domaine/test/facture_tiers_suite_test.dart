@@ -124,12 +124,12 @@ void main() {
       expect(p.montants!.net, 25200);
       expect([p.demande!.ifuAcheteur, p.demande!.nomAcheteur, p.demande!.aibTaux], ['1201555000123', 'GIZ Bénin SARL', 5]);
     });
-    test('refus nommés : déjà normalisée, contre-passée, archivée, pas une facture à une entreprise, IFU absent', () {
+    test('refus nommés : déjà normalisée, contre-passée, archivée, pas une facture à une entreprise, IFU invalide (l\'IFU absent est permis, 01/12/2026)', () {
       expect(preparerCertificationFactureTiers({...piece(statutMecef: 'valide'), 'numeroMecef': 'MECEF1'}).refus!.code, 'DEJA_NORMALISEE');
       expect(preparerCertificationFactureTiers(piece(avoirs: 24000)).refus!.code, 'PIECE_CONTRE_PASSEE');
       expect(preparerCertificationFactureTiers(piece(statut: 'archive')).refus!.code, 'PIECE_ARCHIVEE');
       expect(preparerCertificationFactureTiers({...piece(), 'type': 'Facture'}).refus!.code, 'PAS_UNE_FACTURE_TIERS');
-      expect(preparerCertificationFactureTiers({...piece(), 'acheteurIfu': ''}).refus!.code, 'IFU_ACHETEUR_REQUIS');
+      expect(preparerCertificationFactureTiers({...piece(), 'acheteurIfu': ''}).ok, isTrue);
       expect(preparerCertificationFactureTiers({...piece(), 'acheteurIfu': '123'}).refus!.code, 'IFU_INVALIDE');
     });
     test('aucun appareil configuré : la pièce reste EN ATTENTE avec le refus nommé du mode, aucun numéro', () async {
@@ -174,7 +174,7 @@ void main() {
       expect((refusRetransmissionFactureTiers(piece(statutMecef: 'valide')..['numeroMecef'] = 'N', 'comptable'))!.code, 'DEJA_NORMALISEE');
     });
     test('libellés d\'état : en attente, certifiée, rejetée', () {
-      expect(libelleTransmissionTiers(piece()), 'En attente de certification');
+      expect(libelleTransmissionTiers(piece()), 'Pro-forma');
       expect(libelleTransmissionTiers(piece(statutMecef: 'valide')), 'Certifiée');
       expect(libelleTransmissionTiers(piece(statutMecef: 'rejete')), 'Rejetée');
     });
@@ -193,14 +193,16 @@ void main() {
       expect(f['cible'], 'NSIA|mois|GIZ Bénin');
       expect((f['charge'] as Map)['ifu'], '1201555000123');
     });
-    test('refus nommés dès le poste : geste, relevé, IFU, nom, situation d\'AIB jamais présumée', () {
+    test('refus nommés dès le poste : geste, relevé, IFU invalide, nom, taux d\'AIB illisible ou sans « qui la porte » (01/12/2026)', () {
       expect(deposer(factureTiersActionEmettre, emission, role: 'medecin').refus!.code, 'TIERS_PAYEUR_RESERVE');
       expect(deposer(factureTiersActionEmettre, emission, role: 'caissier').refus!.code, 'AIB_DECISION_RESERVEE', reason: 'le caissier ne décide jamais de l’AIB');
       expect(deposer(factureTiersActionEmettre, {...emission, 'souscripteur': ''}).refus!.code, 'RELEVE_VIDE');
-      expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': ''}).refus!.code, 'IFU_ACHETEUR_REQUIS');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': ''}).ok, isTrue, reason: 'l’IFU d’un tiers payeur n’est plus exigé');
       expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': '12'}).refus!.code, 'IFU_INVALIDE');
       expect(deposer(factureTiersActionEmettre, {...emission, 'nom': ' '}).refus!.code, 'NOM_ACHETEUR_ABSENT');
-      expect(deposer(factureTiersActionEmettre, {...emission, 'situation': ''}).refus!.code, 'AIB_SITUATION_A_CHOISIR');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'aibTaux': 'abc'}).refus!.code, 'AIB_TAUX_INVALIDE');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'aibTaux': '5'}).refus!.code, 'AIB_MODE_ABSENT');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'aibTaux': '2,5', 'aibMode': 'aib_soustrait'}).ok, isTrue);
       expect(deposer('inconnue', emission).refus!.code, 'ACTION_INCONNUE');
     });
     test('rejouable : une demande identique en attente n\'est pas doublée ; une demande refusée peut être redéposée', () {

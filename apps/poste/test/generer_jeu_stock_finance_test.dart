@@ -467,7 +467,8 @@ void main() {
       }
       // L'encaissement : une pièce 571 / 706 équilibrée.
       final ecr = ecritures.where((e) => e['pieceId'] == f['id']).toList();
-      expect(ecr.map((e) => e['compte']).toSet(), {'571000', '706000'});
+      // Caisse siège social 571100 : compte validé par le comptable (07/12/2026).
+      expect(ecr.map((e) => e['compte']).toSet(), {d.compteCaisse, '706000'});
     }
     expect(ventes.map((f) => f['numeroMecef']).toSet().length, 40);
     expect(factures.map((f) => f['numeroMecef']).whereType<String>().toSet().length, factures.where((f) => f['numeroMecef'] != null).length, reason: 'aucun numéro MECeF en double');
@@ -578,7 +579,8 @@ void main() {
       expect(debits.fold<num>(0, (s, e) => s + n(e['debit'])), somme);
       final credit = ecr.where((e) => n(e['credit']) > 0).single;
       expect(n(credit['credit']), somme);
-      expect(credit['compte'], '571000');
+      // Le compte de la TRÉSORERIE choisie par la dépense (fiche du jeu), non la graine de la caisse.
+      expect(credit['compte'], '571100');
       expect(x['ecritureIds'], [for (final e in ecr) e['id']]);
       expect(x['categorie'], isIn([for (final cat in d.cpaCategoriesDepense) cat.$1]));
     }
@@ -611,7 +613,7 @@ void main() {
       totalRegle += regle;
       for (final r in d.assReglementsDe(m)) {
         final ecr = ecritures.where((e) => (r['ecritureIds'] as List).contains(e['id'])).toList();
-        expect(ecr.map((e) => e['compte']).toSet(), {'521000', '411110'});
+        expect(ecr.map((e) => e['compte']).toSet(), {d.cpaCompteBanqueRemiseGraine, d.cpaCompteCreanceCompagnieGraine}, reason: 'référentiel SYSCOHADA (07/12/2026) : créance de la compagnie');
         expect(ecr.fold<num>(0, (s, e) => s + n(e['debit'])), n(r['montant']));
         expect(ecr.fold<num>(0, (s, e) => s + n(e['credit'])), n(r['montant']));
       }

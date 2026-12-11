@@ -3,21 +3,36 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_parametres.dart' show dateAdoptionConfiguration;
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m5/dem_commun.dart' show libellePraticien, praticiensImagerie, praticiensPrescripteurs;
 import 'cr_commun.dart';
+import 'img_commun.dart' show AvisCatalogueImagerieVide;
+import 'img_parcours.dart' show controleContreIndicationsIrm;
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // L'en-tête : une MODALE (quinze secondes, debout) ; le compte rendu : une PAGE (dix minutes, toute la largeur)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
+/// Les examens du catalogue qui sont de la modalité [mod] : ce que la liste « Examen » propose.
+List<Fiche> examensDeModalite(Magasin m, ModaliteImagerie mod) => [
+      for (final x in examensImagerie(m))
+        if (modaliteDeExamen(x) == mod.code) x
+    ];
+
+/// Ce que dit la liste « Réalisé par » quand elle est vide : un refus nommé, avec le geste (jamais une liste muette).
+const aideAucunRealisateur =
+    'Aucun praticien à proposer : enregistrez un médecin (ou un agent d’échographie, de radiologie) dans Ressources humaines > Personnel, ou habilitez-le dans Sécurité > Soignants.';
+
 /// `champsEnteteCR(mod, opts)`. Le prescripteur peut être EXTÉRIEUR à la clinique (c'est ce qui permet de lui renvoyer le compte rendu) ; la DDR
-/// est une donnée d'échographie ; la provenance s'ouvre selon la modalité.
+/// est une donnée d'échographie ; la provenance s'ouvre selon la modalité. Prescripteurs et réalisateurs viennent des soignants habilités ET du personnel
+/// saisi en RH (Direction, 06/12/2026 : `praticiensPrescripteurs`, `praticiensImagerie`) ; le prescripteur extérieur reste proposé EN DERNIER.
 List<ChampDef> champsEnteteCR(Magasin m, ModaliteImagerie mod,
     {String indicationHint = ''}) {
   final patients = trierPar(m.collection('patients').actives, (p) => p['code']);
-  final soignants = m.collection('soignants').actives;
+  final realisateurs = praticiensImagerie(m);
   return [
     ChampDef(
         nom: 'examenCode',
@@ -25,9 +40,8 @@ List<ChampDef> champsEnteteCR(Magasin m, ModaliteImagerie mod,
         type: TypeChamp.select,
         requis: true,
         options: [
-          for (final x in examensImagerie(m))
-            if (modaliteDeExamen(x) == mod.code)
-              OptionChamp('${x['code']}', '${x['label']}')
+          for (final x in examensDeModalite(m, mod))
+            OptionChamp('${x['code']}', '${x['label']}')
         ]),
     ChampDef(
         nom: 'patientCode',
@@ -52,9 +66,8 @@ List<ChampDef> champsEnteteCR(Magasin m, ModaliteImagerie mod,
         type: TypeChamp.select,
         requis: true,
         options: [
-          for (final s in soignants)
-            if (s['prescrit'] == true)
-              OptionChamp('${s['id']}', '${s['nomComplet']} — ${s['poste']}'),
+          for (final p in praticiensPrescripteurs(m))
+            OptionChamp(p.id, libellePraticien(p)),
           const OptionChamp(
               prescripteurExterne, '— Prescripteur extérieur à la clinique —'),
         ]),
@@ -62,18 +75,15 @@ List<ChampDef> champsEnteteCR(Magasin m, ModaliteImagerie mod,
         nom: 'prescripteurIdExterne',
         libelle: 'Prescripteur extérieur — nom, qualification et structure',
         col: ColChamp.plein,
-        condition: (controle: 'prescripteurId', quand: [prescripteurExterne]),
-        aide:
-            'Ex. : Dr SAZO Asounouta, médecin généraliste, Centre de santé de Perma. C’est ce qui permet de lui renvoyer le compte rendu.'),
+        condition: (controle: 'prescripteurId', quand: [prescripteurExterne])),
     ChampDef(
         nom: 'realisateurId',
         libelle: 'Réalisé par',
         type: TypeChamp.select,
         requis: true,
+        aide: realisateurs.isEmpty ? aideAucunRealisateur : null,
         options: [
-          for (final s in soignants)
-            if (s['realiseImagerie'] == true || s['qualite'] == 'medecin')
-              OptionChamp('${s['id']}', '${s['nomComplet']} — ${s['poste']}'),
+          for (final p in realisateurs) OptionChamp(p.id, libellePraticien(p)),
         ]),
     if (mod.code == 'echographie')
       const ChampDef(
@@ -99,6 +109,23 @@ List<ChampDef> champsEnteteCR(Magasin m, ModaliteImagerie mod,
 Future<void> modaleEnteteCR(BuildContext ecran, ModaliteImagerie mod,
     {String? retour, String indicationHint = ''}) {
   final c = ContexteEcran.of(ecran);
+  // Catalogue sans examen de cette modalité (poste neuf, catalogue archivé) : l'écran le DIT et montre où le créer, au lieu d'une liste « Examen » muette (Direction, 06/12/2026).
+  if (examensDeModalite(c.magasin, mod).isEmpty) {
+    return afficherModale<void>(ecran,
+        titre: 'Nouveau compte rendu — ${mod.label}',
+        taille: TailleModale.lg,
+        corps: Builder(
+            builder: (ctx) => AvisCatalogueImagerieVide(
+                contexte: c,
+                modalite: mod.label,
+                avantOuverture: () => Navigator.of(ctx, rootNavigator: true).pop())),
+        pied: (fermer) => [
+              BoutonSigh(
+                  libelle: 'Fermer',
+                  variante: VarianteBouton.secondaire,
+                  onPressed: fermer),
+            ]);
+  }
   final ctl = ControleurFormulaire(
       champsEnteteCR(c.magasin, mod, indicationHint: indicationHint),
       {'ddr': 'inconnue', 'condition': 'Bonne'});
@@ -124,13 +151,32 @@ Future<void> modaleEnteteCR(BuildContext ecran, ModaliteImagerie mod,
                         type: TypeToast.erreur);
                     return;
                   }
-                  AdresseCompteRendu.enAttente = AdresseCompteRendu(
-                      nouveau: true,
-                      modalite: mod.code,
-                      retour: retour ?? mod.ecran,
-                      entete: v);
+                  void ouvrir(Map<String, Object?> entete) {
+                    AdresseCompteRendu.enAttente = AdresseCompteRendu(
+                        nouveau: true,
+                        modalite: mod.code,
+                        retour: retour ?? mod.ecran,
+                        entete: entete);
+                    c.aller('m2-imagerie-cr');
+                  }
                   fermer();
-                  c.aller('m2-imagerie-cr');
+                  // IRM : les contre-indications se vérifient AVANT l'examen (Direction, 06/12/2026) ; le contrôle est porté par le compte rendu.
+                  if (mod.code == 'irm') {
+                    controleContreIndicationsIrm(ecran, c,
+                        sousTitre: 'Nouveau compte rendu — patient ${v['patientCode']}',
+                        reference: '${v['patientCode']}',
+                        siAutorise: (_, cochees, levee) => ouvrir({
+                              ...v,
+                              'controleIrm': {
+                                'le': c.aujourdhui.toUtc().toIso8601String(),
+                                'par': acteur(c).nom,
+                                'contreIndications': cochees,
+                                if (levee != null) 'levee': levee,
+                              }
+                            }));
+                    return;
+                  }
+                  ouvrir(v);
                 }),
           ]);
 }
@@ -187,10 +233,53 @@ class CorpsCRState extends State<CorpsCR> {
   late List<RubriqueLibre> _libres;
   late List<_BlocForm> _blocs;
   late List<ControleurFormulaire> _libresCtl;
+
+  /// Les CHAMPS TECHNIQUES de la modalité (constantes de radiographie, lot du produit de contraste du scanner — Direction, 06/12/2026), relevés sous `tech_<code>`.
+  ControleurFormulaire? _techCtl;
+  String _techTitre = '';
+
+  /// LA CATÉGORIE BI-RADS (Configuration v2, 07/12/2026) : proposée au compte rendu de mammographie et d'échographie mammaire, relevée sous `birads`. Les catégories
+  /// viennent de « Configuration > Catalogue de l'imagerie > BI-RADS » ; sans catégorie tenue, la graine ACR 0 à 6 s'affiche « à valider par le radiologue ».
+  ControleurFormulaire? _biradsCtl;
+  List<CategorieBirads> _birads = const [];
   bool _pret = false;
 
   void _preparer(Magasin m) {
     _pret = true;
+    final modalite = modaliteDe(m, widget.examenCode);
+    final tech = imgChampsTechniques(modalite);
+    _techTitre = imgTitreTechnique(modalite);
+    _techCtl = tech.isEmpty
+        ? null
+        : ControleurFormulaire([
+            for (final t in tech)
+              ChampDef(
+                  nom: 'tech_${t.code}',
+                  libelle: t.libelle,
+                  type: t.nombre ? TypeChamp.nombre : (t.date ? TypeChamp.date : TypeChamp.texte),
+                  col: ColChamp.tiers,
+                  aide: t.aide.isEmpty ? null : t.aide),
+          ], {
+            for (final t in tech)
+              if (widget.valeursInitiales['tech_${t.code}'] != null) 'tech_${t.code}': '${widget.valeursInitiales['tech_${t.code}']}'
+          });
+    final examen = examensImagerie(m).where((x) => '${x['code']}' == widget.examenCode).firstOrNull;
+    final modBirads = biradsModaliteDe(modalite, examen);
+    _birads = modBirads == null ? const [] : biradsCategories(m.collection(colCategoriesBirads).toutes, modBirads);
+    _biradsCtl = modBirads == null
+        ? null
+        : ControleurFormulaire([
+            ChampDef(
+                nom: 'birads',
+                libelle: 'Catégorie BI-RADS',
+                type: TypeChamp.select,
+                options: [for (final b in _birads) OptionChamp(b.code, b.affichage)],
+                aide: _birads.any((b) => b.aValider)
+                    ? mentionAvecDateAdoption('Catégories $biradsSourceGraine.', dateAdoptionConfiguration(m))
+                    : 'Catégories de la clinique (Configuration > Catalogue de l’imagerie > BI-RADS).'),
+          ], {
+            if (widget.valeursInitiales['birads'] != null) 'birads': '${widget.valeursInitiales['birads']}'
+          });
     final vars = variablesDe(m, widget.examenCode);
     _libres = libresDe(m, widget.examenCode);
     final texte = saisieTexteDe(examensImagerie(m), widget.examenCode);
@@ -234,6 +323,8 @@ class CorpsCRState extends State<CorpsCR> {
   Iterable<ControleurFormulaire> get _tous => [
         for (final b in _blocs) ...[b.principal, ...b.exemplaires.values],
         ..._libresCtl,
+        if (_techCtl != null) _techCtl!,
+        if (_biradsCtl != null) _biradsCtl!,
       ];
 
   @override
@@ -277,7 +368,7 @@ class CorpsCRState extends State<CorpsCR> {
         }
       }
     }
-    for (final k in _libresCtl) {
+    for (final k in [..._libresCtl, if (_techCtl != null) _techCtl!, if (_biradsCtl != null) _biradsCtl!]) {
       final x = k.valider();
       if (x == null) {
         erreur = true;
@@ -292,6 +383,10 @@ class CorpsCRState extends State<CorpsCR> {
   Widget build(BuildContext context) {
     if (!_pret) _preparer(ContexteEcran.of(context).magasin);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_techCtl != null) ...[
+        CarteSigh(key: const Key('cr:technique'), titre: _techTitre, child: FormulaireSigh(controleur: _techCtl!)),
+        const SizedBox(height: 16),
+      ],
       for (final b in _blocs) ...[
         CarteSigh(
             titre: b.rubrique,
@@ -308,6 +403,20 @@ class CorpsCRState extends State<CorpsCR> {
                           child: FormulaireSigh(controleur: e.value)),
                     ],
                 ])),
+        const SizedBox(height: 16),
+      ],
+      if (_biradsCtl != null) ...[
+        CarteSigh(
+            key: const Key('cr:birads'),
+            titre: 'Classification BI-RADS',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              FormulaireSigh(controleur: _biradsCtl!),
+              for (final b in _birads)
+                if (b.code == '${_biradsCtl!['birads'] ?? ''}' && b.conduite.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  NoteSigh('Conduite à tenir : ${b.conduite}', icone: LucideIcons.info),
+                ],
+            ])),
         const SizedBox(height: 16),
       ],
       for (final (i, l) in _libres.indexed) ...[
@@ -428,6 +537,13 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
     if (!mounted || _enregistre) return;
     final c = ContexteEcran.of(context);
     if (!c.droit.editer) return;
+    // VALIDER = VERROUILLER (Direction, 06/12/2026) : un compte rendu rendu au prescripteur ne se réécrit pas, même par une page restée ouverte.
+    // Un compte rendu SIGNÉ (08/12/2026) est verrouillé de même : seul un addendum s'y ajoute (« Comptes rendus d'imagerie »).
+    final verrou = _rec == null ? null : messageVerrouCR(colCR(c.magasin).parId(_rec!['id']) ?? const {});
+    if (verrou != null) {
+      ToastsSigh.afficher(context, verrou, type: TypeToast.erreur);
+      return;
+    }
     final m = c.magasin;
     final col = colCR(m);
     final rec = _rec;
@@ -450,32 +566,50 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
     final examenCode =
         rec != null ? '${rec['examenCode']}' : '${entete!['examenCode']}';
     final libres = libresDe(m, examenCode);
+    // Les champs TECHNIQUES de la modalité vont sous `technique`, jamais parmi les variables mesurées ; un scanner injecté exige le lot du contraste (refus nommé, rien n'est écrit).
+    final technique = <String, Object?>{
+      for (final k in [for (final k in releve.keys) if (k.startsWith('tech_')) k])
+        k.substring(5): releve.remove(k),
+    }..removeWhere((_, v) => v == null || '$v'.trim().isEmpty);
+    final refusTech = imgRefusTechnique(modaliteDe(m, examenCode), releve, technique);
+    if (refusTech != null) {
+      ToastsSigh.afficher(context, '${refusTech.code} : ${refusTech.motif}', type: TypeToast.erreur, detail: refusTech.geste);
+      return;
+    }
     Fiche fiche;
     if (rec != null) {
       fiche = rec;
     } else {
       final e = entete!;
+      // Le patient se lit par son code ; un compte rendu ouvert depuis une DEMANDE porte aussi l'identifiant du dossier (patient adressé de l'extérieur).
       final pt = m
-          .collection('patients')
-          .actives
-          .where((x) => x['code'] == e['patientCode'])
-          .firstOrNull;
+              .collection('patients')
+              .actives
+              .where((x) => x['code'] == e['patientCode'])
+              .firstOrNull ??
+          (e['patientId'] != null ? m.collection('patients').parId(e['patientId']) : null);
+      final deDemande = e['demandeImagerieId'] != null && e['demandeImagerieId'] != '';
       final ex =
           examensImagerie(m).where((x) => x['code'] == examenCode).firstOrNull;
       fiche = col
-          .inserer(
-              ficheDepuisEntete(e,
-                  reference: numeroSuivant('imagerie.comptes-rendus', date: maintenant, existants: col.toutes),
-                  dateIso: maintenant,
-                  examenLibelle: ex != null ? '${ex['label']}' : examenCode,
-                  patient: pt,
-                  age: ageDePatient(pt, c.aujourdhui),
-                  prescripteur:
-                      nomPrescripteurCR(e, (id) => nomSoignant(m, id)),
-                  prescripteurId: idPrescripteurCR(e),
-                  realisateur: nomSoignant(m, e['realisateurId'])),
-              prefixe: 'IMG')
-          .fiche;
+          .inserer({
+        ...ficheDepuisEntete(e,
+            reference: numeroSuivant('imagerie.comptes-rendus', date: maintenant, existants: col.toutes),
+            dateIso: maintenant,
+            examenLibelle: ex != null ? '${ex['label']}' : examenCode,
+            patient: pt,
+            age: ageDePatient(pt, c.aujourdhui),
+            prescripteur: _prescripteurDe(m, e),
+            // Une demande porte le NOM de son prescripteur, pas son identifiant.
+            prescripteurId: deDemande ? null : idPrescripteurCR(e),
+            realisateur: nomSoignant(m, e['realisateurId'])),
+        // Le lien à la demande : c'est lui qui la fait passer « exécutée » à l'enregistrement, puis « validée » au rendu.
+        if (deDemande) 'demandeImagerieId': e['demandeImagerieId'],
+        // Le contrôle des contre-indications d'une IRM, fait AVANT l'examen (sur la demande, ou à l'en-tête d'un compte rendu sans demande).
+        if (e['controleIrm'] != null) 'controleIrm': e['controleIrm'],
+        if (e['controleIrm'] == null && deDemande && colDemandesImagerie(m).parId(e['demandeImagerieId'])?['controleIrm'] != null)
+          'controleIrm': colDemandesImagerie(m).parId(e['demandeImagerieId'])!['controleIrm'],
+      }, prefixe: 'IMG').fiche;
     }
     final demande = fiche['demandeImagerieId'] != null
         ? colDemandesImagerie(m).parId(fiche['demandeImagerieId'])
@@ -489,7 +623,7 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
     };
     final p = patchEnregistrerCR(releve, libres,
         demande: demande, maintenantIso: maintenant);
-    col.mettreAJour(fiche['id'], {...p.patch, ...riches});
+    col.mettreAJour(fiche['id'], {...p.patch, ...riches, if (technique.isNotEmpty || fiche['technique'] != null) 'technique': technique});
     if (demande != null && p.patchDemande != null) {
       colDemandesImagerie(m).mettreAJour(demande['id'], p.patchDemande!);
     }
@@ -533,6 +667,13 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
         _retourBouton(c, mod),
       ]);
     }
+    if (rec != null && crVerrouille(rec)) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        NoteSigh(messageVerrouCR(rec) ?? refusCRVerrouille, ton: TonSigh.attention, icone: LucideIcons.lock),
+        const SizedBox(height: 12),
+        _retourBouton(c, mod),
+      ]);
+    }
     if (!c.droit.editer) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const NoteSigh(
@@ -567,6 +708,7 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
           // Les valeurs mesurées, et la mise en forme des zones rédigées rangée à côté (`<nom>Riche`) pour qu'une réouverture la retrouve.
           valeursInitiales: {
             ...((rec['valeurs'] as Map?) ?? const {}).cast<String, Object?>(),
+            for (final e in ((rec['technique'] as Map?) ?? const {}).entries) 'tech_${e.key}': e.value,
             for (final e in rec.entries)
               if (e.key.endsWith('Riche')) e.key: e.value,
           },
@@ -584,10 +726,7 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
               ('Examen', ex != null ? ex['label'] : entete['examenCode']),
               ('Patient', _ou(entete['patientCode'])),
               ('Indication', _ou(entete['indication'])),
-              (
-                'Prescripteur',
-                _ou(nomPrescripteurCR(entete, (id) => nomSoignant(m, id)))
-              ),
+              ('Prescripteur', _ou(_prescripteurDe(m, entete))),
               ('Réalisé par', _ou(nomSoignant(m, entete['realisateurId']))),
               ('Provenance', _ou(entete['provenance'])),
               ('Condition', _ou(entete['condition'])),
@@ -714,6 +853,12 @@ class _EtatCompteRendu extends State<EcranCompteRenduImagerie> {
   }
 
   String _ou(Object? v) => (v == null || v == '') ? '—' : '$v';
+
+  /// Le nom du prescripteur d'un en-tête : celui que la DEMANDE porte déjà (`prescripteurNom`), sinon celui du choix de la modale (praticien de la maison ou extérieur).
+  String _prescripteurDe(Magasin m, Map<String, Object?> e) {
+    final nom = '${e['prescripteurNom'] ?? ''}'.trim();
+    return nom.isNotEmpty ? nom : nomPrescripteurCR(e, (id) => nomSoignant(m, id));
+  }
 
   Widget _etape(String titre, String detail, String date, Color couleur,
           {bool dernier = false}) =>

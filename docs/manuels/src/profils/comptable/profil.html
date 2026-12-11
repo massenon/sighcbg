@@ -26,7 +26,7 @@
 <h1 id="scenario-caisse">Scénario 3 : valider la caisse et qualifier les écarts</h1>
 <p class="but">Un caissier clôture seul ; vous validez ensuite sa session, vous relisez le fond reporté, le théorique, le compté et l’écart, et vous qualifiez l’écart en manquant (charge) ou en excédent (produit), avec un motif.</p>
 <div class="tache">
-<p class="prerequis">pour valider, le geste réservé <strong>Valider la clôture d’une session de caisse</strong> (par défaut : le comptable, la Directrice de l’Administration et des Finances et l’administrateur ; réglable dans <strong>Rôles et permissions</strong>) ; pour qualifier un écart, le geste réservé voisin.</p>
+<p class="prerequis">pour valider, le geste réservé <strong>Valider la clôture d’une session de caisse</strong> (par défaut : le comptable, la Direction et l’administrateur ; réglable dans <strong>Rôles et permissions</strong>) ; pour qualifier un écart, le geste réservé voisin.</p>
 <p class="chemin">Finances ➔ Facturation &amp; Caisse ➔ Sessions de caisse</p>
 <ol class="etapes">
   <li>Ouvrez <strong>Sessions de caisse</strong>. Les indicateurs du haut comptent les sessions, celles <strong>en attente de validation</strong> et les <strong>écarts à qualifier</strong>.</li>
@@ -50,16 +50,54 @@
 <!-- SECTION cloture -->
 <!-- SECTION etats-financiers -->
 <!-- SECTION inventaire-cloture -->
+<!-- SECTION documents-comptables? -->
 
 <h1 id="scenario-fiscalite">Scénario 5 : fiscalité et taux</h1>
-<p class="but">La liasse fiscale et le classeur de référence s’importent et se vérifient avant d’être appliqués ; les taux et le barème de l’AIB se confirment à une date.</p>
+<p class="but">La liasse fiscale et le classeur de référence s’importent et se vérifient avant d’être appliqués ; les taux fiscaux se confirment à une date ; les taux de l’AIB se saisissent.</p>
 <!-- SECTION liasse-import? -->
+<h2 id="comptable-liasse-xlsx">Importer la liasse ou le classeur de référence en .xlsx, et le premier exercice</h2>
+<ol class="etapes">
+<li>Ouvrir <span class="ch">Financier ➔ Comptabilité SYSCOHADA ➔ Import de la liasse fiscale</span>. Cliquer sur <b>Télécharger le modèle .xlsx (liasse)</b> ou <b>(classeur de baseline)</b> et remplir le classeur : une feuille par partie du document, la feuille <b>Instructions</b> dit quoi mettre où. Ne pas modifier les en-têtes.</li>
+<li>Cliquer sur <b>Parcourir</b> et choisir le classeur (.xlsx) ou le document JSON, puis <b>Vérifier le fichier (sans rien écrire)</b>. Un refus dit la feuille, la ligne et la colonne fautives ; corriger le classeur et recommencer.</li>
+<li>Contrôler l’aperçu, la date de dépôt et la source, puis cliquer sur <b>Importer ce document</b>.</li>
+</ol>
+<ul>
+<li><b>Sans liasse importée</b>, le compte de résultat, le tableau des flux et les états financiers affichent les états <b>calculés depuis le journal, non déposé</b>. Le tableau des flux vérifie que la variation de trésorerie calculée égale la trésorerie de clôture moins celle d’ouverture ; un écart est nommé.</li>
+<li><b>Premier exercice de la clinique</b> (entreprise nouvelle) : l’administrateur ou la Direction règle le paramètre « Premier exercice de la clinique » (oui, avec sa date de début). L’exercice de référence dit alors « Premier exercice : aucune référence ». Le bilan d’ouverture (capital, apports, emprunts, immobilisations de départ) se saisit une seule fois dans le modèle des soldes d’ouverture (bouton <b>Importer</b> de « Bilan d’ouverture &amp; à-nouveaux ») : la pièce d’à-nouveaux doit s’équilibrer, sinon elle est refusée.</li>
+</ul>
 <!-- SECTION taux? -->
 <!-- SECTION paie? -->
+
+<h1 id="scenario-mensuel">Scénario 6 : le mois comptable, du rapprochement à la clôture</h1>
+<p class="but">Vous rapprochez le MECeF et la comptabilité, vous lettrez les comptes de tiers, vous clôturez le mois et vous exportez les écritures.</p>
+<!-- SECTION depense-piece-jointe? -->
+<!-- SECTION rapprochement-mecef-compta -->
+<!-- SECTION comptes-tiers -->
+<!-- SECTION cloture-mensuelle -->
+<!-- SECTION export-comptable -->
+
+<h1 id="scenario-caisse-assurances">Scénario 7 : cautions, recettes par caissier et assurances</h1>
+<p class="but">Vous suivez les cautions et les recettes de chaque caissier, vous décidez des accords préalables et vous lisez les statistiques des assurances.</p>
+<!-- SECTION cautions? -->
+<!-- SECTION recettes-caissiers? -->
+<!-- SECTION accords-prealables? -->
+<!-- SECTION extrait-compte-assureur? -->
+<!-- SECTION stats-assurances? -->
 
 <!-- COMMUN recherche -->
 <!-- COMMUN synchronisation -->
 <!-- COMMUN refus -->
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-validation-mentions~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
 <!-- COMMUN jamais -->
 
 <h1 id="memo">Aide-mémoire du comptable</h1>

@@ -1,6 +1,8 @@
 # ---- dépendances et sorties de build ----
 node_modules/
 vendor/
+# archive locale du relais (25/11/2026), jamais committée
+apps/web/web.zip
 .phpunit.cache/
 .dart_tool/
 apps/poste/build/
@@ -70,3 +72,9 @@ livraison/
 # ---- graine des coordonnées de l'éditeur : écrite par build_windows.bat depuis un fichier PRIVÉ hors dépôt, jamais committée ----
 apps/poste/installer/donnees-editeur.json
 donnees-editeur.json
+apps/poste/installer/donnees-agents.json
+donnees-agents.json
+comptes-agents.json
+
+# ---- manuel de configuration : assemblage prive (donnees du serveur de la clinique), jamais committe ----
+docs/manuels/src/.configuration-prive/

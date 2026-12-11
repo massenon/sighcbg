@@ -106,7 +106,7 @@ class EtatModeMecef {
 List<EtatModeMecef> mecefEtatsDesModes({String? modeleBoitier}) {
   const communs = [
     'Point d’extension de l’adaptateur (interface AdaptateurMecef) : l’adaptateur réel s’y branchera.',
-    'Vente encaissée puis tenue « en attente de certification » (refus nommé MECEF_NON_CONFIGURE), sans aucun numéro simulé.',
+    'Vente encaissée puis tenue « pro-forma » (refus nommé MECEF_NON_CONFIGURE), sans aucun numéro simulé.',
     'Retransmission d’une vente en attente, sans consommer l’unique essai du caissier.',
   ];
   return [

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/jetons_shell.dart';
 import 'bouton.dart';
+import 'formulaire.dart' show ControleurFormulaire;
 import 'ton.dart';
 
 enum TypeToast { succes, erreur, attention, info }
@@ -23,12 +24,23 @@ class ToastsSigh {
       String? detail,
       VoidCallback? annuler,
       String messageAnnulation = 'Action annulée.',
+      VoidCallback? voir,
       Duration? duree}) {
+    // LE CHAMP À CORRIGER (05/12/2026) : un refus générique de formulaire nomme le premier champ fautif et l'écran défile jusqu'à lui.
+    if (type == TypeToast.erreur && detail == null && message.startsWith('Le formulaire comporte des erreurs')) {
+      final ctl = ControleurFormulaire.refusRecent;
+      final e = ctl?.premiereErreur;
+      if (ctl != null && e != null) {
+        final autres = ctl.erreurs.length - 1;
+        detail = 'À corriger : « ${e.champ.libelle} » — ${e.motif}${autres > 0 ? ' (et $autres autre${autres > 1 ? 's' : ''})' : ''}';
+        WidgetsBinding.instance.addPostFrameCallback((_) => ctl.montrerPremiereErreur());
+      }
+    }
     // Le contexte d'un message fermé est défunt : l'annonce « Action annulée. » réutilise l'overlay déjà obtenu.
     final overlay =
         context.mounted ? Overlay.of(context, rootOverlay: true) : _overlay!;
     _overlay = overlay;
-    final e = _Entree(message, type, detail, annuler, messageAnnulation);
+    final e = _Entree(message, type, detail, annuler, messageAnnulation, voir);
     _pile.insert(0, e);
     // `OverlayEntry.mounted` ne devient vrai qu'à l'image suivante : deux messages posés dans le même geste (une surveillance enregistrée ET son alerte
     // d'incident) insérait deux fois la même entrée. On retient donc l'overlay où l'hôte a été posé.
@@ -40,7 +52,7 @@ class ToastsSigh {
     _pile.isNotEmpty ? _versions.value++ : null;
     e.minuterie = Timer(
         duree ??
-            (annuler != null
+            (annuler != null || voir != null
                 ? const Duration(seconds: 8)
                 : const Duration(seconds: 4)),
         () => _fermer(e));
@@ -71,11 +83,14 @@ class ToastsSigh {
 
 class _Entree {
   _Entree(this.message, this.type, this.detail, this.annuler,
-      this.messageAnnulation);
+      this.messageAnnulation, this.voir);
   final String message;
   final TypeToast type;
   final String? detail;
   final VoidCallback? annuler;
+
+  /// « Voir » (Direction, 08/12/2026) : un message qui COMPTE des agents ne les nomme jamais ; ce bouton ouvre l'écran filtré sur eux (qui et quoi).
+  final VoidCallback? voir;
   final String messageAnnulation;
   Timer? minuterie;
 }
@@ -156,6 +171,18 @@ class _Carte extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 12),
+          if (e.voir != null) ...[
+            BoutonSigh(
+                key: const Key('toast:voir'),
+                libelle: 'Voir',
+                taille: TailleBouton.sm,
+                variante: VarianteBouton.secondaire,
+                onPressed: () {
+                  ToastsSigh._fermer(e);
+                  e.voir!();
+                }),
+            const SizedBox(width: 4),
+          ],
           if (e.annuler != null)
             BoutonSigh(
                 libelle: 'Annuler',

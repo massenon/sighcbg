@@ -1,0 +1,76 @@
+{
+  "_source": "Demande de la Direction du 06/12/2026 (recouvrement des créances d'assurance : lettrage ligne par ligne, rejets partiels, trois issues). Vecteurs écrits à la main depuis l'exemple chiffré de la demande : la maquette n'est pas dans ce dépôt. Comptes mis à jour au référentiel SYSCOHADA de la Direction du 07/12/2026 (à valider par le comptable) : report = transfert créance compagnie (411120) → créance patient (411110), jamais une vente ; perte courante 651100 contre la créance de la compagnie.",
+  "bordereau": {
+    "id": "FMR1",
+    "numero": "FM-2026-0007",
+    "compagnieCode": "ASSUR",
+    "compagnie": "COMPAGNIE D'ESSAI",
+    "dateEmission": "2026-11-02",
+    "montantReclame": 56000,
+    "etat": "transmise",
+    "statut": "actif",
+    "passages": [
+      {"cle": "FN-2026-00101", "factureNumero": "FN-2026-00101", "date": "2026-10-06", "patientId": "PAT1", "patientNom": "PATIENT Un", "patientCode": "P/1", "numeroPolice": "POL-1", "bonPriseEnCharge": "BON-11", "service": "Consultation", "encaissePar": "CAISSIER A", "montantTotal": 36250, "partPatient": 7250, "net": 29000},
+      {"cle": "FN-2026-00102", "factureNumero": "FN-2026-00102", "date": "2026-10-14", "patientId": "PAT2", "patientNom": "PATIENT Deux", "patientCode": "P/2", "numeroPolice": "POL-2", "service": "Hospitalisation", "encaissePar": "CAISSIER A", "montantTotal": 18750, "partPatient": 3750, "net": 15000},
+      {"cle": "FN-2026-00103", "factureNumero": "FN-2026-00103", "date": "2026-10-21", "patientId": "PAT3", "patientNom": "PATIENT Trois", "patientCode": "P/3", "numeroPolice": "POL-3", "service": "Laboratoire", "encaissePar": "CAISSIER B", "montantTotal": 15000, "partPatient": 3000, "net": 12000}
+    ]
+  },
+  "exemple": {
+    "depot": {"date": "2026-11-04"},
+    "reglement": {"date": "2026-11-24", "montant": 29000, "mode": "virement", "reference": "VIR-778"},
+    "contestations": [
+      {"cle": "FN-2026-00102", "accorde": 0, "rejete": 15000, "motifCode": "plafond_annuel"},
+      {"cle": "FN-2026-00103", "accorde": 0, "rejete": 12000, "motifCode": "bon_absent"}
+    ],
+    "issues": [
+      {"cle": "FN-2026-00102", "issue": "patient"},
+      {"cle": "FN-2026-00103", "issue": "recours", "pieceJointe": "Bon de prise en charge retrouvé (copie)"}
+    ],
+    "attendu": {
+      "apresReglement": {"montantRegle": 29000, "reliquat": 27000, "etat": "transmise", "statut": "partielle"},
+      "apresLettrage": {"totalAccorde": 29000, "totalRejete": 27000, "resteARecouvrer": 0, "reliquat": 27000, "etat": "transmise", "statut": "litige"},
+      "report": {
+        "montant": 15000,
+        "patientId": "PAT2",
+        "ecritures": [
+          {"compte": "411110", "debit": 15000, "credit": 0},
+          {"compte": "411120", "debit": 0, "credit": 15000}
+        ]
+      },
+      "file": [{"origineCle": "FN-2026-00103", "montant": 12000, "motifCode": "bon_absent"}],
+      "final": {"reliquat": 0, "etat": "reglee", "statut": "litige"},
+      "encours": {"attente": 0, "litige": 12000, "irrecouvrable": 0, "reportePatients": 15000},
+      "tauxRejetCompagnie": {"base": 56000, "rejete": 27000},
+      "tauxRejetParCaissier": {"CAISSIER A": {"base": 44000, "rejete": 15000}, "CAISSIER B": {"base": 12000, "rejete": 12000}},
+      "tauxRejetParService": {"Consultation": {"base": 29000, "rejete": 0}, "Hospitalisation": {"base": 15000, "rejete": 15000}, "Laboratoire": {"base": 12000, "rejete": 12000}},
+      "delaiMoyenJours": 20,
+      "apresReprise": {"montantReclameSuivant": 12000, "statutOrigine": "soldee", "litige": 0, "attente": 12000}
+    }
+  },
+  "lettrages": [
+    {"nom": "aucune contestation : tout est accordé à 100 %", "contestations": [], "attendu": {"totalAccorde": 56000, "totalRejete": 0}},
+    {"nom": "rejet partiel d'une ligne", "contestations": [{"cle": "FN-2026-00102", "accorde": 9000, "motifCode": "erreur_taux"}], "attendu": {"totalAccorde": 50000, "totalRejete": 6000}},
+    {"nom": "une ligne accordée à 100 % n'est pas une contestation", "contestations": [{"cle": "FN-2026-00101", "accorde": 29000}], "attendu": {"totalAccorde": 56000, "totalRejete": 0}},
+    {"nom": "motif obligatoire", "contestations": [{"cle": "FN-2026-00102", "accorde": 0}], "refus": "LETTRAGE_MOTIF_OBLIGATOIRE"},
+    {"nom": "motif hors de la liste normalisée", "contestations": [{"cle": "FN-2026-00102", "accorde": 0, "motifCode": "motif_hors_liste"}], "refus": "LETTRAGE_MOTIF_INCONNU"},
+    {"nom": "accordé supérieur au net de la ligne", "contestations": [{"cle": "FN-2026-00102", "accorde": 15001, "motifCode": "erreur_taux"}], "refus": "LETTRAGE_MONTANT_INVALIDE"},
+    {"nom": "accordé négatif", "contestations": [{"cle": "FN-2026-00102", "accorde": -1, "motifCode": "erreur_taux"}], "refus": "LETTRAGE_MONTANT_INVALIDE"},
+    {"nom": "accordé + rejeté ne font pas le net de la ligne", "contestations": [{"cle": "FN-2026-00102", "accorde": 5000, "rejete": 5000, "motifCode": "erreur_taux"}], "refus": "LETTRAGE_LIGNE_NE_TOMBE_PAS"},
+    {"nom": "ligne inconnue", "contestations": [{"cle": "FN-2026-09999", "accorde": 0, "motifCode": "erreur_taux"}], "refus": "LETTRAGE_LIGNE_INCONNUE"},
+    {"nom": "ligne contestée deux fois", "contestations": [{"cle": "FN-2026-00102", "accorde": 0, "motifCode": "erreur_taux"}, {"cle": "FN-2026-00102", "accorde": 1000, "motifCode": "erreur_taux"}], "refus": "LETTRAGE_LIGNE_EN_DOUBLE"},
+    {"nom": "bordereau dont les lignes ne font pas le montant : total accordé + total rejeté ≠ bordereau", "montantReclame": 60000, "contestations": [{"cle": "FN-2026-00102", "accorde": 0, "motifCode": "plafond_annuel"}], "refus": "LETTRAGE_NE_TOMBE_PAS"},
+    {"nom": "accordé inférieur à ce qui est déjà encaissé", "dejaRegle": 45000, "contestations": [{"cle": "FN-2026-00102", "accorde": 0, "motifCode": "plafond_annuel"}], "refus": "LETTRAGE_SOUS_LE_REGLE"}
+  ],
+  "perte": {
+    "contestations": [{"cle": "FN-2026-00103", "accorde": 4000, "motifCode": "acte_non_couvert"}],
+    "attendu": {
+      "montant": 8000,
+      "ecritures": [
+        {"compte": "651100", "debit": 8000, "credit": 0},
+        {"compte": "411120", "debit": 0, "credit": 8000}
+      ],
+      "resteARecouvrer": 48000,
+      "irrecouvrable": 8000
+    }
+  }
+}

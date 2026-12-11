@@ -135,7 +135,7 @@ const _composantes = [
       'Séjours et forfaits',
       'Forfaits d’hospitalisation et journées d’hébergement (la journée par type de chambre). Aucun groupe de séjours n’est tenu par le logiciel.',
       ['HOSPITALISATION'],
-      'Aucun séjour, aucune journée d’hébergement et aucun forfait n’est tarifé à ce jour : rien n’est affiché plutôt que de supposer un tarif. Le premier se tarife à « Tarifs et prix » (famille Hospitalisation).'),
+      'Aucun séjour, aucune journée d’hébergement et aucun forfait n’est tarifé à ce jour : rien n’est affiché plutôt que de supposer un tarif. Le prix de la journée se fixe à « Chambres & lits » (par catégorie de chambre) ou à « Tarifs et prix » (famille Hospitalisation).'),
   _Composante(
       'examens',
       'Examens médico-techniques',
@@ -229,8 +229,9 @@ class _OngletComposante extends StatelessWidget {
     return cfaPile([
       NoteSigh(composante.note, icone: LucideIcons.info),
       if (lignes.isEmpty)
-        // L'état vide est dit, en toutes lettres : aucune valeur inventée pour une composante que la clinique n'a pas tarifée.
-        NoteSigh(composante.vide, ton: TonSigh.attention, icone: LucideIcons.circleSlash)
+        // L'état vide est dit, en toutes lettres : aucune valeur inventée pour une composante que la clinique n'a pas tarifée. Il REMPLIT le corps de l'onglet (carte blanche, icône bleue,
+        // phrase, geste « Ajouter ») au lieu d'un petit bandeau au-dessus d'un grand vide (Direction, 02/12/2026).
+        _EtatVideComposante(c: c, composante: composante)
       else
         TableauSigh(
           lignes: trierPar(lignes, (r) => r['code']),
@@ -259,6 +260,13 @@ class _OngletComposante extends StatelessWidget {
             ColonneTableau(cle: 'pa', libelle: 'Tarif assuré', droite: true, texte: texteAssurePrix, rendu: (_, r) => celluleAssurePrix(r)),
             const ColonneTableau(cle: 'mode', libelle: 'Facturation'),
             const ColonneTableau(cle: 'couverture', libelle: 'Prise en charge'),
+            // Direction, 06/12/2026 : le service d'imputation (le secteur de la ligne du moteur des prix) et « remboursable assurance », LUS de la ligne, jamais saisis ici.
+            ColonneTableau(cle: 'secteur', libelle: 'Service d’imputation', texte: (r) => '${r['secteur'] ?? ''}'.isEmpty ? '—' : '${r['secteur']}'),
+            ColonneTableau(
+                cle: 'remboursable',
+                libelle: 'Remboursable assurance',
+                valeur: (r) => r['couverture'] == 'Non couvert' ? 'Non' : 'Oui',
+                texte: (r) => r['couverture'] == 'Non couvert' ? 'Non' : (r['couverture'] == 'SOS seule' ? 'Oui (SOS seule)' : 'Oui')),
             ColonneTableau(cle: 'etat', libelle: 'État du prix', texte: (r) => '${r['etat']}', rendu: (_, r) => badgeEtatPrix(r)),
           ],
           actionsLigne: (ctx, r) => [
@@ -271,6 +279,58 @@ class _OngletComposante extends StatelessWidget {
           ],
         ),
     ], espace: 12);
+  }
+}
+
+/// L'état vide d'une composante : une carte qui occupe la hauteur de la page, l'icône de la composante en bleu santé, la phrase qui dit pourquoi, et le geste « Ajouter » (absent sans le droit
+/// de voir l'écran où l'on ajoute : une commande interdite est absente, pas grisée).
+class _EtatVideComposante extends StatelessWidget {
+  const _EtatVideComposante({required this.c, required this.composante});
+  final ContexteEcran c;
+  final _Composante composante;
+
+  /// L'écran où l'on AJOUTE une ligne de cette composante : la chambre et son prix pour les séjours, le référentiel des produits pour la pharmacie, « Tarifs et prix » pour le reste.
+  String get _ecranAjout => switch (composante.id) {
+        'sejours' => 'm3-chambres',
+        'pharmacie' => 'm6-produits',
+        _ => 'cfg-tarifs',
+      };
+
+  static IconData _icone(String id) => switch (id) {
+        'sejours' => LucideIcons.bedDouble,
+        'examens' => LucideIcons.flaskConical,
+        'pharmacie' => LucideIcons.pill,
+        _ => LucideIcons.stethoscope,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final haut = MediaQuery.sizeOf(context).height;
+    final peut = c.donnees?.matrice.peutVoir(c.role, _ecranAjout) ?? true;
+    return Container(
+        key: Key('cat:vide:${composante.id}'),
+        constraints: BoxConstraints(minHeight: (haut - 430).clamp(280.0, 640.0)),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: JetonsShell.slate200)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(color: JetonsShell.navy50, shape: BoxShape.circle),
+              child: Icon(_icone(composante.id), size: 34, color: JetonsShell.navy700)),
+          const SizedBox(height: 16),
+          Text('Aucune ligne dans « ${composante.libelle} »',
+              textAlign: TextAlign.center, style: const TextStyle(color: JetonsShell.navy900, fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Text(composante.vide, textAlign: TextAlign.center, style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14))),
+          if (peut) ...[
+            const SizedBox(height: 20),
+            BoutonSigh(key: Key('cat:ajouter:${composante.id}'), libelle: 'Ajouter', icone: LucideIcons.plus, onPressed: () => c.aller(_ecranAjout)),
+          ],
+        ]));
   }
 }
 

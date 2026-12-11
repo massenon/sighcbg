@@ -23,6 +23,7 @@ import 'cfa_regles.dart' show CfaFiche;
 import 'cfb_donnees.dart';
 import 'cfb_regles.dart' show cfbDateReelle, cfbJourOuvrable;
 import '../numerotation/numerotation.dart';
+import 'cfg_regles_versionnees.dart' show refusValidationMention, mentionValideePar;
 
 export '../referentiels/versions_datees.dart' show isoJour, veilleIso, versionEnVigueur;
 
@@ -55,7 +56,9 @@ CfbRefus? cfbControleFileul(bool fileul) => fileul
 CfbRefus? cfbControleValidation({required String? role, bool fileul = false, String Function(String?)? libelleRole, DroitsGestes? gestes}) {
   final f = cfbControleFileul(fileul);
   if (f != null) return f;
-  if (role == null || !(gestes ?? gestesOrigine()).peut(role, gesteFiscalValiderConfiguration)) {
+  // J3 (Direction, 09/12/2026) : l'administrateur valide toujours (même règle que les mentions, `refusValidationMention`), même si la fiche de rôle lui retirait le geste.
+  final admin = role != null && refusValidationMention(posteRattache: false, role: role, libelleRole: '', professionnels: const []) == null;
+  if (role == null || (!admin && !(gestes ?? gestesOrigine()).peut(role, gesteFiscalValiderConfiguration))) {
     final lib = libelleRole != null ? libelleRole(role) : (role ?? 'aucun');
     return CfbRefus('VALIDATION_RESERVEE',
         'La validation de la configuration fiscale est réservée à la Direction et à l’administrateur système. Profil : $lib.',
@@ -302,17 +305,20 @@ CfbEcritureIdentite cfbNouvelleVersionIdentite(Iterable<CfaFiche> versions, Map<
 
 /// Ce qu'une validation rend : un refus, ou le patch `{valideLe, validePar}` à poser d'un coup sur [ids] (UNE ligne de journal, pas vingt).
 class CfbValidation {
-  const CfbValidation._({this.refus, this.valideLe, this.validePar, this.ids = const [], this.versions = const []});
+  const CfbValidation._({this.refus, this.valideLe, this.validePar, this.valideRole, this.ids = const [], this.versions = const []});
   const CfbValidation.refusee(CfbRefus refus) : this._(refus: refus);
   final CfbRefus? refus;
   bool get ok => refus == null;
   final String? valideLe, validePar;
+
+  /// K4 (Direction, 09/12/2026) : le RÔLE du valideur (son libellé), pour la mention « Validé par <nom> (<rôle>) le JJ/MM/AAAA ».
+  final String? valideRole;
   final List<String> ids;
 
   /// Identité : les numéros de version validés.
   final List<int> versions;
   int get nombre => ids.length;
-  CfaFiche get patch => {'valideLe': valideLe, 'validePar': validePar};
+  CfaFiche get patch => {'valideLe': valideLe, 'validePar': validePar, if (valideRole != null) 'valideRole': valideRole};
 }
 
 /// `PR.validerIdentite()` : la version en force ET les versions à venir reçoivent `valideLe` / `validePar`. Valider ne modifie aucun autre champ.
@@ -328,6 +334,7 @@ CfbValidation cfbValiderIdentite(Iterable<CfaFiche> versions,
   return CfbValidation._(
       valideLe: _horodatage(maintenant),
       validePar: acteur,
+      valideRole: _libelleValideur(role, libelleRole),
       ids: [for (final v in cibles) '${v['id']}'],
       versions: [for (final v in cibles) nombreOuZero(v['version']).toInt()]);
 }
@@ -341,7 +348,14 @@ CfbValidation cfbValiderObligations(Iterable<CfaFiche> obligations,
   if (cibles.isEmpty) {
     return const CfbValidation.refusee(CfbRefus('OBLIGATIONS_ABSENTES', 'Aucune obligation à valider.', 'Réinitialiser le jeu de démonstration (Paramètres système).'));
   }
-  return CfbValidation._(valideLe: _horodatage(maintenant), validePar: acteur, ids: [for (final v in cibles) '${v['id']}']);
+  return CfbValidation._(valideLe: _horodatage(maintenant), validePar: acteur, valideRole: _libelleValideur(role, libelleRole), ids: [for (final v in cibles) '${v['id']}']);
+}
+
+/// Le libellé du rôle du valideur (K4) : celui que rend [libelleRole], sinon l'identifiant du rôle ; `null` sans rôle.
+String? _libelleValideur(String? role, String Function(String?)? libelleRole) {
+  if (role == null || role.isEmpty) return null;
+  final l = libelleRole?.call(role).trim() ?? '';
+  return l.isEmpty ? role : l;
 }
 
 /// L'état affiché par les bandeaux (`PR.etatConfigurationFiscale`) : `a_valider` (rien de validé, jamais), `valide` (toutes les fiches actives
@@ -349,10 +363,13 @@ CfbValidation cfbValiderObligations(Iterable<CfaFiche> obligations,
 /// « Modifiée le D par P depuis la validation du D0 par P0 », RG-12).
 class CfbEtatConfiguration {
   const CfbEtatConfiguration(
-      {required this.etat, required this.nombre, required this.nonValidees, this.valideLe, this.validePar, this.modifieLe, this.modifiePar, this.validationAnterieure});
+      {required this.etat, required this.nombre, required this.nonValidees, this.valideLe, this.validePar, this.valideRole, this.modifieLe, this.modifiePar, this.validationAnterieure});
   final String etat;
   final int nombre, nonValidees;
   final String? valideLe, validePar, modifieLe, modifiePar;
+
+  /// K4 : le rôle du valideur, quand la validation l'a gardé (une validation d'avant le 09/12/2026 n'en porte pas).
+  final String? valideRole;
 
   /// `{valideLe, validePar}` de la dernière validation, quand l'état est `modifie_depuis`.
   final CfaFiche? validationAnterieure;
@@ -401,6 +418,7 @@ CfbEtatConfiguration cfbEtatConfiguration(Iterable<CfaFiche> fiches, Iterable<Cf
       nonValidees: nonValidees.length,
       valideLe: etat == 'valide' ? '${validees.first['valideLe']}' : null,
       validePar: etat == 'valide' ? '${validees.first['validePar']}' : null,
+      valideRole: etat == 'valide' && !_vide(validees.first['valideRole']) ? '${validees.first['valideRole']}' : null,
       modifieLe: derniere,
       modifiePar: derniereModif == null ? null : _auteurModif(derniereModif),
       validationAnterieure: anterieure == null ? null : {'valideLe': anterieure['valideLe'], 'validePar': anterieure['validePar']});
@@ -418,7 +436,8 @@ CfbEtatConfiguration cfbEtatObligations(Iterable<CfaFiche> obligations, Iterable
 String cfbTexteEtat(CfbEtatConfiguration e, String objet, String Function(String iso) dateHeureFr) {
   switch (e.etat) {
     case 'valide':
-      return 'Validé le ${dateHeureFr(e.valideLe!)} par ${e.validePar}.';
+      // K4 (Direction, 09/12/2026) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA. » (la forme unique de toute mention de validation).
+      return mentionValideePar(nom: e.validePar, role: e.valideRole, le: e.valideLe);
     case 'modifie_depuis':
       final a = e.validationAnterieure!;
       return 'Modifié le ${e.modifieLe == null ? '?' : dateHeureFr(e.modifieLe!)} par ${e.modifiePar ?? '?'} depuis la validation du ${dateHeureFr('${a['valideLe']}')} par ${a['validePar']}.';

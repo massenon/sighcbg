@@ -36,17 +36,49 @@ List<Widget> actionsImporter(BuildContext context, String jeuId) {
   return [BoutonImporter(jeu)];
 }
 
+/// Le jeu d'import que l'écran courant déclare dans son en-tête (`actionsImporter`) : posé par la coque au-dessus de l'écran, lu par un tableau VIDE pour proposer
+/// l'importation sans quitter l'écran (la fenêtre d'import s'ouvre par-dessus). Absent : l'écran n'importe rien, ou le profil n'en a pas le droit.
+class JeuImportEcran extends InheritedWidget {
+  const JeuImportEcran({super.key, required this.jeu, required super.child});
+  final JeuImport? jeu;
+
+  static JeuImport? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<JeuImportEcran>()?.jeu;
+
+  @override
+  bool updateShouldNotify(JeuImportEcran o) => o.jeu?.id != jeu?.id;
+}
+
+/// Le bouton d'import d'un tableau vide : « Importer » (même fenêtre, mêmes droits) quand l'écran déclare un jeu ; `null` sinon.
+Widget? actionImporterTableauVide(BuildContext context) {
+  final jeu = JeuImportEcran.maybeOf(context);
+  final c = ContexteEcran.maybeOf(context);
+  if (jeu == null || c == null) return null;
+  // Seulement quand les données que le jeu alimente sont ABSENTES : un tableau secondaire vide d'un écran qui a déjà ses données ne propose pas d'importer.
+  final dejaDesDonnees = jeu.cibles.any((nom) {
+    try {
+      return c.magasin.collection(nom).actives.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  });
+  if (dejaDesDonnees) return null;
+  return BoutonImporter(jeu, cle: Key('vide-importer-${jeu.id}'));
+}
+
 /// Le bouton « Importer » d'un jeu ; rien du tout (et non un bouton grisé) quand le profil n'a pas le droit.
 class BoutonImporter extends StatelessWidget {
-  const BoutonImporter(this.jeu, {super.key});
+  const BoutonImporter(this.jeu, {super.key, this.cle});
   final JeuImport jeu;
+
+  /// Clé du bouton posé (l'en-tête : `importer-<jeu>` ; le tableau vide en donne une autre pour qu'un écran n'en ait pas deux de même clé).
+  final Key? cle;
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.maybeOf(context);
     if (c == null || !DroitsImport(c).peutImporter(jeu)) return const SizedBox.shrink();
     return BoutonSigh(
-        key: Key('importer-${jeu.id}'),
+        key: cle ?? Key('importer-${jeu.id}'),
         libelle: 'Importer',
         icone: LucideIcons.fileUp,
         variante: VarianteBouton.secondaire,

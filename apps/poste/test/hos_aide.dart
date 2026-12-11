@@ -9,11 +9,13 @@ import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'fuseau_aide.dart';
+
 /// Outillage commun des tests de l'hospitalisation (M3) : le même jeu d'essai que la maquette (`packages/domaine/test/vecteurs/hospitalisation.json`,
 /// engendré par `prototype_html/build/vecteurs-hospitalisation.js`) est monté dans Flutter.
 final donnees = DonneesNavigation.depuisDossier();
 final vecteurs = (jsonDecode(File('../../packages/domaine/test/vecteurs/hospitalisation.json').readAsStringSync()) as Map).cast<String, Object?>();
-final horlogeEssai = DateTime(2026, 8, 16, 10);
+final horlogeEssai = instantMaquette(2026, 8, 16, 10);
 
 List<Fiche> liste(Object? v) => [for (final x in (v as List)) (x as Map).cast<String, Object?>()];
 Map<String, Object?> carte(Object? v) => (v as Map).cast<String, Object?>();

@@ -11,6 +11,7 @@ import '../../shell/gestes_ecran.dart';
 import '../cfg/cfb_configuration_fiscale.dart';
 import '../m2/cr_commun.dart' show dateHeureDe;
 import 'qual_arbitrages.dart';
+import 'qual_decisions_direction.dart';
 import 'qual_commun.dart';
 
 /// `adm-validations` — « Validations en attente » : le centre qui répond à « qu'est-ce qui attend une validation, et de QUI ? ». Il ORIENTE, il ne valide
@@ -32,7 +33,7 @@ class EcranValidations extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Cet écran oriente, il ne valide jamais en masse : la validation est un geste humain, porté à son poste, le biologiste au laboratoire, le comptable au journal, la Direction sur le bon, la Direction à l’écran du référentiel. Les comptes de la liste des référentiels sont relus dans le magasin à chaque affichage ; chaque profil n’y voit que les familles de son ressort, et la Direction ne signe jamais à la place d’un professionnel nommé.';
+      'Cet écran oriente, il ne valide jamais en masse : la validation est un geste humain, porté à son poste, le biologiste au laboratoire, le comptable au journal, la Direction sur le bon, la Direction à l’écran du référentiel. Les comptes de la liste des référentiels sont relus dans le magasin à chaque affichage ; chaque profil n’y voit que les familles de son ressort, et la Direction ne signe jamais à la place d’un professionnel nommé. Seule exception : la corbeille des décisions de la Direction (congés, ordres de mission, notes de service), où la Direction approuve ou rejette avec motif par le geste même du module.';
 
   // Les profils qui ouvraient déjà le centre gardent tout ce qu'ils y voyaient (geste réservé `validations_centre_elargi`, origine : les sept profils d'avant) ; le
   // biologiste, l'échographiste et les praticiens du bloc n'y voient QUE les familles de référentiels de leur rôle.
@@ -114,6 +115,9 @@ class EcranValidations extends StatelessWidget with EcranMaquette {
                   ton: TonSigh.neutre),
             ]),
             if (!restreint) ...[
+              // Vague 2 (Direction, 06/12/2026) : la corbeille UNIQUE des décisions de la Direction, qui appelle les gestes des modules.
+              const SizedBox(height: 16),
+              const CorbeilleDecisionsDirection(),
               const SizedBox(height: 16),
               CarteSigh(
                   titre: 'À valider À SON POSTE, l’écran oriente, le poste valide',

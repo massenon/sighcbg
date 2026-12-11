@@ -74,7 +74,8 @@ void main() {
         expect(find.descendant(of: lignes, matching: find.textContaining('Valide : ')), findsOneWidget);
         final ecriture = [
           for (final b in t.widgetList<BoutonSigh>(find.descendant(of: find.byType(EcranValidations), matching: find.byType(BoutonSigh))))
-            if (b.libelle != 'Y aller' && b.libelle != 'Ouvrir') b.libelle
+            // « Colonnes » et « Exporter » (barre du tableau du kit) lisent, n'écrivent rien.
+            if (b.libelle != 'Y aller' && b.libelle != 'Ouvrir' && b.libelle != 'Colonnes' && b.libelle != 'Exporter') b.libelle
         ];
         expect(ecriture, isEmpty, reason: 'le centre oriente, il ne valide jamais en masse : aucune commande d’écriture');
       });
@@ -127,7 +128,11 @@ void main() {
         }
 
         // Un rôle HORS famille qui ouvre pourtant l'écran : aucun bouton Valider, ni grisé.
-        final autre = roles.where((r) => !famille.roles.contains(r) && donneesNav.matrice.droit(r, e.ecran).voir && !donneesNav.matrice.estArchive(r)).firstOrNull;
+        // ADAPTÉ (décision de la Direction du 09/12/2026, J3) : l'ADMINISTRATEUR valide toute famille, en plus des rôles de la famille ; le rôle « hors famille » essayé
+        // n'est donc jamais lui.
+        final autre = roles
+            .where((r) => !famille.roles.contains(r) && r != posteAdministrateur && donneesNav.matrice.droit(r, e.ecran).voir && !donneesNav.matrice.estArchive(r))
+            .firstOrNull;
         // Un écran que nul profil hors famille n'ouvre ne peut porter de bouton chez un tiers : absence de fait, dite par le test.
         if (autre != null) {
           await ouvrirM14(t, m, e.ecran, role: autre);
@@ -169,7 +174,10 @@ void main() {
         final famille = valFamille(c.famille)!;
         final m = magasinM14();
         m.collection(valCollectionValidations).remplacerContenu(const []);
-        final autre = roles.where((r) => !famille.roles.contains(r) && donneesNav.matrice.droit(r, c.ecran).voir && !donneesNav.matrice.estArchive(r)).firstOrNull;
+        // ADAPTÉ (décision de la Direction du 09/12/2026, J3) : l'administrateur valide toute famille ; il n'est jamais le rôle « hors famille » essayé.
+        final autre = roles
+            .where((r) => !famille.roles.contains(r) && r != posteAdministrateur && donneesNav.matrice.droit(r, c.ecran).voir && !donneesNav.matrice.estArchive(r))
+            .firstOrNull;
         if (autre != null) {
           await ouvrirM14(t, m, c.ecran, role: autre);
           expect(boutons(c.famille), findsNothing, reason: '${c.famille} : rôle « $autre » hors famille');

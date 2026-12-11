@@ -52,7 +52,7 @@ void main() {
           client: client,
           ecranInitial: id,
           horloge: () => DateTime(2026, 10, 30, 10),
-          magasin: Magasin.depuisDossier(Magasin.collectionsDuJeu)));
+          magasin: _magasinDeMesure(id)));
       for (var i = 0; i < 4; i++) {
         await t.pump(const Duration(milliseconds: 100));
       }
@@ -61,6 +61,8 @@ void main() {
       print('N1 $id : ${p.presents}/${p.attendus} = ${(p.taux * 100).toStringAsFixed(1)} %');
       // Libellés de la maquette retirés par décision de la Direction (jamais un oubli) : « les quatorze certificats… » devient « les certificats… » (le nombre se calculait mal : 15 types).
       const retires = {
+        // 08/12/2026 : les colonnes Famille, Secteur, En vigueur depuis et Version sont masquées à l'ouverture (le menu « Colonnes » les remet) ; écart voulu, Direction.
+        'cfg-tarifs': {'famille', 'secteur', 'en vigueur depuis', 'version'},
         'cfg-types-piece': {'les quatorze certificats et attestations que la clinique délivre.'},
         // 23/11/2026 : les sept cartes de gabarits de la maquette cèdent la place aux types du registre UNIQUE « Certificats & attestations » (une source, jamais deux).
         'cfg-certificats': {
@@ -80,4 +82,14 @@ void main() {
       await t.pump(const Duration(seconds: 10));
     });
   }
+}
+
+/// Le jeu livré porte tous les modèles de messages VALIDÉS (03/12/2026) : la commande « Valider » n'existe alors plus. Pour mesurer cfg-rappels contre la maquette, un modèle « à valider » est posé
+/// le temps de la mesure (même méthode que `parite_ecrans_test.dart`), sans en laisser au jeu.
+Magasin _magasinDeMesure(String id) {
+  final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
+  if (id == 'cfg-rappels') {
+    m.collection('modelesMessage').ajouterSansJournal({'id': 'MODPARITE', 'occasion': 'rdv', 'libelle': 'Modèle en attente', 'texte': 'Bonjour {{nom}}, rendez-vous le {{rdv}}.', 'actif': true, 'aValider': true});
+  }
+  return m;
 }

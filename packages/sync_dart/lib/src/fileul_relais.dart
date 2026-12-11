@@ -137,14 +137,9 @@ extension CanalRelaisFileul on Fileul {
   /// local (repli) ; il réessaiera plus tard.
   Future<void> lierRelais() async {
     // La mère déclare le code au relais avant de répondre : le délai est celui du relais (un hébergement mutualisé répond lentement au premier appel), pas celui du réseau local.
-    final rm = await _client.postUrl(Uri.parse('${cfg.mere}/sync/relais')).timeout(_delaiRelais);
-    rm.headers.contentType = ContentType.json;
-    rm.headers.set('Authorization', 'Bearer ${base.meta('jeton')}');
-    rm.add(utf8.encode('{}'));
-    final repM = await rm.close().timeout(_delaiRelais * 2);
-    final texteM = await utf8.decoder.bind(repM).join().timeout(_delaiRelais * 2);
-    final j = texteM.trim().startsWith('{') ? (jsonDecode(texteM) as Map).cast<String, Object?>() : <String, Object?>{};
-    if (repM.statusCode >= 400) throw _ErrHttp(repM.statusCode, '${j['code'] ?? 'http_${repM.statusCode}'}', j);
+    // Dans le canal local chiffré (10/12/2026) : les lettres de créance du relais (code et clé d'appareil) ne passent plus en clair sur le réseau.
+    final (statutM, j) = await canalLocal('POST', '/sync/relais', <String, Object?>{}, jeton: base.meta('jeton'), delai: _delaiRelais * 2);
+    if (statutM >= 400) throw _ErrHttp(statutM, '${j['code'] ?? 'http_$statutM'}', j);
     final adresse = '${j['adresse'] ?? ''}'.replaceAll(RegExp(r'/+$'), '');
     final req = await _client.postUrl(Uri.parse('$adresse/appairage')).timeout(_delaiRelais);
     req.headers.contentType = ContentType.json;

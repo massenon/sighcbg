@@ -34,6 +34,12 @@
    1440.0,
    900.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -145,49 +151,49 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   162.4,
    60.0,
-   158.6,
+   130.8,
    36.0
   ],
   "domaine-Logistique": [
-   364.3,
+   293.2,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   490.5,
+   394.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   564.5,
+   449.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   719.1,
+   577.1,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   847.1,
+  "raccourci-Assistant": [
+   682.2,
    60.0,
-   99.1,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -214,40 +220,40 @@
    1440.0,
    73.0
   ],
-  "pastille-m3-bloc-programmation": [
+  "pastille-m3-cpa": [
    248.0,
    104.0,
-   206.4,
+   236.3,
    32.0
   ],
-  "pastille-m3-cpa": [
-   456.4,
+  "pastille-m3-bloc-programmation": [
+   486.3,
    104.0,
-   258.2,
-   32.0
-  ],
-  "pastille-m3-bloc-cro": [
-   716.6,
-   104.0,
-   241.6,
-   32.0
-  ],
-  "pastille-m3-cr-anesthesie": [
-   960.3,
-   104.0,
-   249.9,
+   189.9,
    32.0
   ],
   "pastille-m3-bloc-checklist": [
-   1212.1,
+   678.3,
    104.0,
-   187.4,
+   172.9,
+   32.0
+  ],
+  "pastille-m3-cr-anesthesie": [
+   853.2,
+   104.0,
+   228.9,
+   32.0
+  ],
+  "pastille-m3-bloc-cro": [
+   1084.0,
+   104.0,
+   221.5,
    32.0
   ],
   "pastille-m3-bloc-dossier": [
    248.0,
    136.0,
-   173.2,
+   160.2,
    32.0
   ],
   "dash-responsable-bloc|fileul": [

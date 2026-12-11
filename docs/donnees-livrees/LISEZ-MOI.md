@@ -49,7 +49,7 @@ Total : 29 classeurs, 1559 lignes.
 
 ## Ce que le build sans jeu VIDE (`cfbCollectionsLivreesVides`)
 
-`actes`, `analyses`, `tarifs`, `versionsTarif`, `catalogueTarifs`, `examensLabo`, `variablesLabo`, `plagesReactif`, `examensImagerie`, `variablesImagerie`, `assureurs`, `garanties`, `ambulances`, `materiel`, `emplacements`, `typesPiece` ; et, dans `referentiels.json`, `analyses`, `garanties`.
+`actes`, `analyses`, `tarifs`, `versionsTarif`, `catalogueTarifs`, `assureurs`, `garanties`, `ambulances`, `materiel`, `emplacements`, `typesPiece` ; et, dans `referentiels.json`, `analyses`, `garanties`.
 
 ## Ce qu'il GARDE (configuration structurelle sans valeur chiffrée de clinique)
 

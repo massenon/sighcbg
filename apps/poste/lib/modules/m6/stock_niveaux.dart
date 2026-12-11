@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'stock_commun.dart';
+import 'v2_commun.dart' show optionsDistinctes;
 
 /// `m6-stock-gros` et `m6-stock-detail` : la SITUATION d'un stock (magasin central, pharmacie d'urgence) — KPI, tableau des articles présents,
 /// fiche en tiroir, état imprimable — et, en dessous, les MOUVEMENTS d'une période. L'état se lit À UNE DATE, le flux SUR UNE PÉRIODE : les deux
@@ -138,7 +139,7 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
             ],
             signatures: const [
               Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock),
-              Signature('La Directrice Administrative',
+              Signature('La Direction',
                   qualite: PaiQualite.daf),
             ],
             reference:
@@ -178,10 +179,10 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
                     icone: LucideIcons.wallet,
                     ton: TonSigh.succes),
                 KpiSigh(
-                    libelle: 'Sous le seuil',
-                    valeur: nombre(rows
-                        .where((p) => sousSeuil(p[champ], p['seuilAlerte']))
-                        .length),
+                    libelle: widget.type == 'gros'
+                        ? 'Sous le seuil (stock gros, rupture comprise)'
+                        : 'Sous le seuil (stock détail, rupture comprise)',
+                    valeur: nombre(nombreSousSeuil(rows, champ: champ)),
                     icone: LucideIcons.trendingDown,
                     ton: TonSigh.danger),
               ]),
@@ -199,7 +200,18 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
                   FiltreTableau(
                       nom: 'categorie',
                       libelle: 'Catégorie',
-                      options: optionsCategories())
+                      options: optionsCategories()),
+                  // Filtres avancés (spécification du 08/12/2026) : niveau de stock de CE dépôt (seuils de la fiche) et emplacement, « sans emplacement » compris.
+                  FiltreTableau(
+                      nom: '_niveau',
+                      libelle: 'Niveau de stock',
+                      options: [for (final x in stkNiveauxStock) OptionChamp(x.$1, x.$2)],
+                      correspond: (p, v) => stkNiveauStock(p, champ) == v),
+                  FiltreTableau(
+                      nom: '_emplacement',
+                      libelle: 'Emplacement',
+                      options: [const OptionChamp('-', 'Sans emplacement'), ...optionsDistinctes(rows, 'emplacement')],
+                      correspond: (p, v) => v == '-' ? '${p['emplacement'] ?? ''}'.trim().isEmpty : '${p['emplacement'] ?? ''}' == v),
                 ],
                 colonnes: [
                   colCode(),

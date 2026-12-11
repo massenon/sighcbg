@@ -9,6 +9,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
+import 'rhf_complements.dart' show RhfCampagnesEvaluation, rhfOptionsCampagnes;
 
 /// `m10-evaluations` — « Évaluations mensuelles » : l'évaluation du rendement selon les QUATRE critères de la note de service, avec le prélèvement
 /// calculé sur le salaire BRUT. Le barème est administrable, mais DERRIÈRE une porte : fermée par défaut, elle s'ouvre depuis « Paramètres système » ; fermée,
@@ -32,6 +33,8 @@ class EcranEvaluations extends StatelessWidget with EcranMaquette {
     final evs = col.actives;
     return rhbEspace([
       BlocBareme(contexte: context),
+      // CAMPAGNES D'ÉVALUATION (Direction, 06/12/2026) : période, population, date limite, avancement.
+      const RhfCampagnesEvaluation(),
       KpiGrilleSigh(kpis: [
         KpiSigh(libelle: 'Évaluations enregistrées', valeur: nombre(evs.length), icone: LucideIcons.clipboardCheck, ton: TonSigh.navy),
         KpiSigh(libelle: 'Agents à évaluer', valeur: rhaKpiAgentsAEvaluer(rhbActives(c, 'personnel'), evs, c.aujourdhui).valeur, icone: LucideIcons.usersRound, ton: TonSigh.info),
@@ -144,9 +147,11 @@ void ouvrirEvaluation(BuildContext ctx, ContexteEcran c, {Fiche? existante}) {
   final critsB = rhbCriteresDe(c, dateB);
   final champs = <ChampDef>[
     ChampDef(nom: 'employeId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
-      for (final e in rhbPersonnelTrie(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
+      for (final e in rhbPersonnelProposable(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
     ]),
     ChampDef(nom: 'periode', libelle: 'Période évaluée', type: TypeChamp.select, requis: true, options: [for (final p in rhbPeriodesEvaluation(c.aujourdhui.year)) OptionChamp(p)]),
+    // CAMPAGNE (Direction, 06/12/2026) : l'évaluation se rattache à une campagne ouverte, ou reste hors campagne.
+    ChampDef(nom: 'campagneId', libelle: 'Campagne', type: TypeChamp.select, options: rhfOptionsCampagnes(c)),
     const ChampDef.section('Éléments d’évaluation'),
     for (final k in critsB)
       ChampDef(
@@ -216,6 +221,7 @@ void ouvrirEvaluation(BuildContext ctx, ContexteEcran c, {Fiche? existante}) {
                     'fonction': emp?['fonction'] ?? '',
                     'categorie': emp?['categorie'] ?? '',
                     'periode': v['periode'],
+                    'campagneId': '${v['campagneId'] ?? ''}'.isEmpty ? null : v['campagneId'],
                     'criteres': criteres,
                     'prelevementPct': pct,
                     'prelevementMontant': emp != null ? rhbMontantPrelevement(emp['salaireBase'], pct) : 0,

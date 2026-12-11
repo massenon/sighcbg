@@ -30,8 +30,13 @@ enum TypeChamp {
 
 /// Largeur d'un champ dans la grille à SIX colonnes : `demi` (3), `tiers` (2), `plein` (6). Six se divise par deux ET par trois.
 enum ColChamp {
+  /// Un sixième de la largeur : deux champs étroits (quantité, prix) à côté de deux champs d'un tiers, sur une seule rangée.
+  sixieme(1),
   demi(3),
   tiers(2),
+
+  /// Deux tiers de la largeur : le champ large d'une rangée dont l'autre champ occupe un tiers (« Code » étroit, « Raison sociale » large, 10/12/2026).
+  deuxTiers(4),
   plein(6);
 
   const ColChamp(this.colonnes);
@@ -43,6 +48,17 @@ class OptionChamp {
       : libelle = libelle ?? valeur;
   final String valeur;
   final String libelle;
+}
+
+/// CRÉATION À LA VOLÉE depuis une liste (Direction, 08/12/2026 : « Créer son dossier » quand la patiente n'est pas dans la liste). Une ligne de plus au bas du panneau
+/// de la liste ; [creer] ouvre la création (sa propre modale, ses propres règles) et rend l'option créée, qui est AJOUTÉE à la liste et SÉLECTIONNÉE sans rien perdre de la
+/// saisie en cours ; `null` (abandon ou refus) ne change rien. [visible] décide si la ligne existe pour l'agent (une commande interdite est absente, jamais grisée) ; il reçoit
+/// le contexte du CHAMP (sous l'écran ou la modale), pas celui du panneau.
+class CreationVolee {
+  const CreationVolee({required this.libelle, required this.creer, this.visible});
+  final String libelle;
+  final Future<OptionChamp?> Function(BuildContext champ) creer;
+  final bool Function(BuildContext champ)? visible;
 }
 
 class ChampDef {
@@ -69,6 +85,7 @@ class ChampDef {
     this.proposition,
     this.propositionDepend,
     this.stockageTexte = false,
+    this.creation,
   });
 
   /// Séparateur de section : `col-span-6 border-t pt-3`, libellé 12/16 en 600, majuscules, interlettrage large.
@@ -93,7 +110,8 @@ class ChampDef {
         lectureSeule = false,
         proposition = null,
         propositionDepend = null,
-        stockageTexte = false;
+        stockageTexte = false,
+        creation = null;
 
   final String nom;
   final String libelle;
@@ -143,6 +161,9 @@ class ChampDef {
   /// inchangés) ; le document Delta est rangé à côté, sous [nomRiche]. À l'ouverture, le Delta est relu s'il existe, sinon l'ancien texte brut est converti sans perte.
   final bool stockageTexte;
 
+  /// Liste simple : la ligne de création à la volée (« Créer son dossier »), `null` sans elle.
+  final CreationVolee? creation;
+
   /// Le champ qui porte le document Delta d'un champ à [stockageTexte] : `<nom>Riche`.
   String get nomRiche => '${nom}Riche';
 }
@@ -159,6 +180,15 @@ String valeurRicheDeFiche(Map<String, Object?> fiche, String nom) {
   final riche = '${fiche['${nom}Riche'] ?? ''}';
   return riche.trim().isNotEmpty && !texteRicheVide(riche) ? riche : deltaDeValeur(fiche[nom]);
 }
+
+/// Les documents `<nom>Riche` d'une saisie validée (champs à [ChampDef.stockageTexte]), à ranger avec la fiche à côté du texte brut ([noms] : les noms des champs). Un champ vidé
+/// range un document vide : l'ancienne mise en forme ne revient pas à l'ouverture suivante (RD-N76, 09/12/2026).
+Map<String, Object?> richesDe(Map<String, Object?> v, List<String> noms) => {for (final n in noms) '${n}Riche': '${v['${n}Riche'] ?? ''}'};
+
+/// Les valeurs INITIALES d'un formulaire pour des champs riches à [ChampDef.stockageTexte] lus d'une fiche : le texte brut et le document (`<nom>Riche`).
+Map<String, Object?> initialRiches(Map<String, Object?> fiche, List<String> noms) => {
+      for (final n in noms) ...{n: '${fiche[n] ?? ''}', '${n}Riche': '${fiche['${n}Riche'] ?? ''}'},
+    };
 
 /// État d'un formulaire. Les valeurs sont des chaînes (texte, date ISO, nombre saisi), des `bool` (case) ou des `List<String>`.
 class ControleurFormulaire extends ChangeNotifier {
@@ -194,7 +224,61 @@ class ControleurFormulaire extends ChangeNotifier {
   final Map<String, Object?> _valeurs = {};
   final Map<String, String> erreurs = {};
 
+  /// LE CHAMP À CORRIGER (pilotage du 05/12/2026 : « Le formulaire comporte des erreurs » ne disait pas lequel, et sur un long formulaire il fallait le chercher en faisant
+  /// défiler). Le dernier contrôleur refusé est retenu quelques secondes : le message d'erreur le nomme et l'écran défile jusqu'à lui.
+  static ControleurFormulaire? dernierRefus;
+  static DateTime? _dernierRefusLe;
+
+  /// Le contrôleur refusé à l'instant (dans les deux dernières secondes), sinon `null`.
+  static ControleurFormulaire? get refusRecent {
+    final t = _dernierRefusLe;
+    if (t == null || DateTime.now().difference(t) > const Duration(seconds: 2)) return null;
+    return dernierRefus;
+  }
+
+  final Map<String, GlobalKey> _cles = {};
+
+  /// La clé qui situe le champ à l'écran (pour y faire défiler).
+  GlobalKey cleDe(String nom) => _cles.putIfAbsent(nom, () => GlobalKey(debugLabel: 'champ:$nom'));
+
+  /// Le premier champ VISIBLE en erreur, dans l'ordre du formulaire, avec son motif ; `null` sans erreur.
+  ({ChampDef champ, String motif})? get premiereErreur {
+    for (final c in champs) {
+      if (c.type == TypeChamp.section || !visible(c)) continue;
+      final m = erreurs[c.nom];
+      if (m != null) return (champ: c, motif: m);
+    }
+    return null;
+  }
+
+  void _retenirRefus() {
+    if (erreurs.isEmpty) return;
+    dernierRefus = this;
+    _dernierRefusLe = DateTime.now();
+  }
+
+  /// Fait défiler jusqu'au premier champ en erreur (sans effet s'il n'est pas monté).
+  void montrerPremiereErreur() {
+    final e = premiereErreur;
+    if (e == null) return;
+    final ctx = _cles[e.champ.nom]?.currentContext;
+    if (ctx != null && ctx.mounted) Scrollable.ensureVisible(ctx, alignment: 0.2);
+  }
+
   Object? operator [](String nom) => _valeurs[nom];
+
+  /// Les options AJOUTÉES en cours de saisie par une création à la volée ([CreationVolee]) : la déclaration du champ est figée, la liste s'enrichit ici.
+  final Map<String, List<OptionChamp>> _optionsAjoutees = {};
+
+  /// Les options d'une liste : celles de la déclaration, puis celles créées à la volée.
+  List<OptionChamp> optionsDe(ChampDef c) => [...c.options, ...?_optionsAjoutees[c.nom]];
+
+  /// Ajoute l'option créée à la volée et la SÉLECTIONNE ; le reste de la saisie est intact.
+  void ajouterEtChoisir(String nom, OptionChamp o) {
+    final l = _optionsAjoutees.putIfAbsent(nom, () => []);
+    if (!l.any((x) => x.valeur == o.valeur)) l.add(o);
+    poser(nom, o.valeur);
+  }
 
   /// Le champ est-il obligatoire MAINTENANT (`requis`, ou `requisSi` selon les valeurs saisies) ?
   bool exige(ChampDef c) => c.requis || (c.requisSi?.call(_valeurs) ?? false);
@@ -202,6 +286,7 @@ class ControleurFormulaire extends ChangeNotifier {
   /// Pose un refus sur un champ (contrôle fait hors du contrôleur, par une règle du domaine) et redessine.
   void refuser(String nom, String motif) {
     erreurs[nom] = motif;
+    _retenirRefus();
     notifyListeners();
   }
 
@@ -249,6 +334,7 @@ class ControleurFormulaire extends ChangeNotifier {
       }
       sortie[c.nom] = v;
     }
+    _retenirRefus();
     notifyListeners();
     return erreurs.isEmpty ? sortie : null;
   }
@@ -258,21 +344,26 @@ InputDecoration decorationChamp(
     {String? indicatif,
     bool erreur = false,
     Widget? prefixe,
-    Widget? suffixe}) {
+    Widget? suffixe,
+    bool verrouille = false}) {
   OutlineInputBorder b(Color c, [double w = 1]) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
       borderSide: BorderSide(color: c, width: w));
   return InputDecoration(
     isDense: true,
     filled: true,
-    fillColor: Colors.white,
+    // Un champ VERROUILLÉ (lecture seule) ne ressemble pas à un champ ouvert : fond gris et cadenas (pilotage du 05/12/2026).
+    fillColor: verrouille ? JetonsShell.slate100 : Colors.white,
     hintText: indicatif,
     hintStyle: const TextStyle(
         color: JetonsShell.slate400, fontSize: 14, height: 20 / 14),
     // `.input` : px 12 py 8 + bordure de 1 px AUTOUR (h 38) — la bordure Flutter est intérieure, d'où 9.
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     prefixIcon: prefixe,
-    suffixIcon: suffixe,
+    suffixIcon: suffixe ??
+        (verrouille
+            ? const Padding(padding: EdgeInsets.only(right: 10), child: Icon(LucideIcons.lock, size: 14, color: JetonsShell.slate400))
+            : null),
     prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
     suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
     border: b(erreur ? JetonsShell.danger400 : JetonsShell.slate300),
@@ -301,7 +392,8 @@ class LibelleChamp extends StatelessWidget {
               fontWeight: FontWeight.w500)));
 }
 
-/// `U.form(champs, valeurs)` : grille à six colonnes, espace 16. Sous 640 px, une colonne.
+/// `U.form(champs, valeurs)` : grille à six colonnes, espace 16. Sous 600 px, une colonne (seuil abaissé de 640 à 600 le 01/12/2026, Direction : les fenêtres
+/// moyennes, 632 px de formulaire, affichent deux champs par rangée).
 class FormulaireSigh extends StatelessWidget {
   const FormulaireSigh({super.key, required this.controleur});
   final ControleurFormulaire controleur;
@@ -310,7 +402,7 @@ class FormulaireSigh extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: controleur,
         builder: (context, _) => LayoutBuilder(builder: (context, c) {
-          final large = c.maxWidth >= 640;
+          final large = c.maxWidth >= 600;
           final unite = (c.maxWidth - 5 * 16) / 6;
           double largeur(ChampDef f) => !large || f.col == ColChamp.plein
               ? c.maxWidth
@@ -323,6 +415,7 @@ class FormulaireSigh extends StatelessWidget {
               for (final (i, f)
                   in controleur.champs.where(controleur.visible).indexed)
                 SizedBox(
+                    key: f.type == TypeChamp.section || f.nom.isEmpty ? null : controleur.cleDe(f.nom),
                     width: largeur(f),
                     child: _Champ(controleur, f, premier: i == 0)),
             ],
@@ -461,6 +554,7 @@ class _TexteState extends State<_Texte> {
       label: d.libelle,
       child: TextField(
         controller: _t,
+        readOnly: d.lectureSeule,
         minLines: widget.lignes,
         maxLines: widget.lignes ?? 1,
         keyboardType: switch (d.type) {
@@ -472,12 +566,12 @@ class _TexteState extends State<_Texte> {
               ? TextInputType.multiline
               : TextInputType.text,
         },
-        style: styleSaisie,
+        style: d.lectureSeule ? styleSaisie.copyWith(color: JetonsShell.slate500) : styleSaisie,
         obscureText: d.type == TypeChamp.motDePasse,
         enableSuggestions: d.type != TypeChamp.motDePasse,
         autocorrect: d.type != TypeChamp.motDePasse,
         decoration:
-            decorationChamp(indicatif: d.indicatif, erreur: widget.erreur),
+            decorationChamp(indicatif: d.indicatif, erreur: widget.erreur, verrouille: d.lectureSeule),
         onChanged: (v) => widget.ctl.poser(d.nom, v),
       ),
     );
@@ -684,7 +778,7 @@ class _Liste extends StatelessWidget {
               .libelle)
           .join(', ');
     }
-    return def.options
+    return ctl.optionsDe(def)
             .where((o) => o.valeur == v)
             .map((o) => o.libelle)
             .firstOrNull ??
@@ -740,18 +834,22 @@ class _Liste extends StatelessWidget {
             top: pos.dy + box.size.height + 4,
             width: box.size.width,
             child: _PanneauListe(
-                ctl, def, _multi, def.recherche ?? def.options.length >= 9)),
+                ctl, def, _multi, def.recherche ?? ctl.optionsDe(def).length >= 9,
+                origine: ctx)),
       ]),
     );
   }
 }
 
 class _PanneauListe extends StatefulWidget {
-  const _PanneauListe(this.ctl, this.def, this.multi, this.recherche);
+  const _PanneauListe(this.ctl, this.def, this.multi, this.recherche, {this.origine});
   final ControleurFormulaire ctl;
   final ChampDef def;
   final bool multi;
   final bool recherche;
+
+  /// Le contexte du CHAMP (sous l'écran ou la modale) : la création à la volée y lit le contexte de l'écran ; le panneau, lui, vit dans le calque racine.
+  final BuildContext? origine;
   @override
   State<_PanneauListe> createState() => _PanneauListeState();
 }
@@ -788,7 +886,14 @@ class _PanneauListeState extends State<_PanneauListe> {
     final horsListe = widget.multi && d.saisieLibre
         ? [for (final x in (valeur as List).cast<String>()) if (!d.options.any((o) => o.valeur == x)) OptionChamp(x)]
         : const <OptionChamp>[];
-    final options = [...d.options, ...horsListe].where((o) => correspond(o.libelle, _q)).toList();
+    final options = [...widget.ctl.optionsDe(d), ...horsListe].where((o) => correspond(o.libelle, _q)).toList();
+    final origine = widget.origine;
+    final creation = d.creation;
+    final avecCreation = !widget.multi &&
+        creation != null &&
+        origine != null &&
+        origine.mounted &&
+        (creation.visible?.call(origine) ?? true);
     return Material(
       color: Colors.white,
       elevation: 0,
@@ -867,6 +972,34 @@ class _PanneauListeState extends State<_PanneauListe> {
                                       fontSize: 14))),
                       ]),
                 ),
+                // La création à la volée : TOUJOURS au bas du panneau, hors de la recherche (la personne cherchée n'y est justement pas).
+                if (avecCreation)
+                  DecoratedBox(
+                    decoration: const BoxDecoration(border: Border(top: BorderSide(color: JetonsShell.slate200))),
+                    child: InkWell(
+                      key: Key('kit:creation:${d.nom}'),
+                      onTap: () async {
+                        Navigator.of(context).pop();
+                        final o = await creation.creer(origine);
+                        if (o != null) widget.ctl.ajouterEtChoisir(d.nom, o);
+                      },
+                      child: Semantics(
+                        button: true,
+                        label: creation.libelle,
+                        excludeSemantics: true,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          child: Row(children: [
+                            const Icon(LucideIcons.userPlus, size: 16, color: JetonsShell.navy700),
+                            const SizedBox(width: 8),
+                            Expanded(
+                                child: Text(creation.libelle,
+                                    style: const TextStyle(color: JetonsShell.navy700, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600))),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (widget.multi && d.saisieLibre)
                   Padding(
                       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
@@ -1007,12 +1140,33 @@ class _SelecteurSighState extends State<SelecteurSigh> {
     _creer();
   }
 
+  /// Les mêmes options (valeur et libellé, dans le même ordre) : la liste de l'appelant est une nouvelle instance à chaque construction, son CONTENU seul compte.
+  static bool _memesOptions(List<OptionChamp> a, List<OptionChamp> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].valeur != b[i].valeur || a[i].libelle != b[i].libelle) return false;
+    }
+    return true;
+  }
+
+  // BOGUE DU 10/12/2026 (« Rôles & permissions » : le rôle choisi revenait sur « Administrateur système ») : le contrôleur était JETÉ et recréé à CHAQUE reconstruction du parent. Or
+  // ouvrir la liste (une route posée au-dessus) reconstruit le parent : le panneau ouvert gardait l'ANCIEN contrôleur, déjà jeté et sans écouteur, et le choix s'y perdait. Le contrôleur
+  // est désormais GARDÉ tant que le champ ne change pas (libellé, options) ; une valeur imposée par l'appelant y est seulement reposée.
   @override
   void didUpdateWidget(SelecteurSigh ancien) {
     super.didUpdateWidget(ancien);
-    _ctl.removeListener(_surChoix);
-    _ctl.dispose();
-    _creer();
+    final memeChamp = ancien.libelle == widget.libelle && ancien.indicatif == widget.indicatif && ancien.recherche == widget.recherche && _memesOptions(ancien.options, widget.options);
+    if (!memeChamp) {
+      _ctl.removeListener(_surChoix);
+      _ctl.dispose();
+      _creer();
+      return;
+    }
+    if ('${_ctl['v'] ?? ''}' != widget.valeur) {
+      _ctl.removeListener(_surChoix);
+      _ctl.poser('v', widget.valeur);
+      _ctl.addListener(_surChoix);
+    }
   }
 
   @override

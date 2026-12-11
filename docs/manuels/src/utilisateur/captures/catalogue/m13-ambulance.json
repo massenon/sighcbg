@@ -4,7 +4,7 @@
  "libelle": "Interventions ambulance",
  "domaine": "Administration",
  "module": "M13",
- "moduleLibelle": "Administration & Ambulance",
+ "moduleLibelle": "Ambulance & parc technique",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 501
+ "dureeMs": 856
 }

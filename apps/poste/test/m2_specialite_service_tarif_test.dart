@@ -90,7 +90,7 @@ void main() {
       await ouvrir(t, m, 'm2-tarifs-consultation', role: 'admin');
       await t.enterText(find.byType(TextField).first, 'Santé publique');
       await t.pump(const Duration(milliseconds: 400));
-      await toucher(t, find.byTooltip('Proposer / Modifier le prix').first);
+      await toucher(t, find.byTooltip('Éditer').first);
       final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
       expect(ctl.champs.any((c) => c.nom == 'specialite'), isTrue);
       expect('${ctl['specialite']}', 'sante-publique', reason: 'la spécialité est préremplie : aucune double saisie');

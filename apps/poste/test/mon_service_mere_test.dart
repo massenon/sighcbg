@@ -70,6 +70,8 @@ void main() {
       expect(refus.code, 'CONSENTEMENT_REQUIS');
       // Consentement signé (texte validé) : l'intervention démarre.
       expect(BlocProgrammationPoste.signer(m, i, role: 'chirurgien', signataire: 'Awa TIAMOU', qualite: d.blocQualitePatient).refus, isNull);
+      // Spécification Hospitalisation & Bloc (08/12/2026) : il faut aussi une CPA apte et valable.
+      m.collection('cpa').inserer({'statut': 'actif', 'interventionId': i['id'], 'patientId': i['patientId'], 'date': i['date'], 'conclusion': d.blocConclusionsCpa[0]});
       expect(BlocProgrammationPoste.changerEtat(m, m.collection(d.colInterventionsBloc).parId(i['id'])!, d.blocEtatEnCours, role: 'admin'), isNull);
       // Urgence : passe, sans consentement.
       final m2 = magasin();

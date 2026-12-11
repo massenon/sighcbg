@@ -1,6 +1,7 @@
-// LE CRUD DE L'APPAIRAGE À LA MÈRE (Direction, 24/11/2026) : code attribué à un utilisateur système, modifié, annulé, expiré ; appareil appairé, modifié (profil daté,
+// LE CRUD DE L'APPAIRAGE À LA MÈRE (Direction, 24/11/2026) : code attribué à un utilisateur système, modifié, annulé (jamais expiré : pas d'expiration, 03/12/2026) ; appareil appairé, modifié (profil daté,
 // utilisateur), révoqué (motif obligatoire, jamais supprimé) ; échec nommé ; journal d'appairage sans le code ; le FILEUL télécharge sa configuration et son attribution
 // par la synchronisation (HTTP vers la mère, réseau local). Une vraie mère, un vrai fileul ; un relais minimal (le relais n'est pas sur le chemin d'un fileul).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -36,8 +37,8 @@ void main() {
   Future<Map<String, Object?>> etat() => chez('GET', '/admin/etat');
   Fileul fileul() => Fileul(ConfigFileul(port: 0, mere: base, dbChemin: ':memory:'));
 
-  Future<void> demarrer({int? codeTtl}) async {
-    mere = await Mere.creer(ConfigMere(port: 0, dbChemin: ':memory:', admin: 'adm', dossierSauvegardes: '${tmp.path}/s', codeTtl: codeTtl, relais: 'http://127.0.0.1:${relais.port}'));
+  Future<void> demarrer() async {
+    mere = await Mere.creer(ConfigMere(port: 0, dbChemin: ':memory:', admin: 'adm', dossierSauvegardes: '${tmp.path}/s', relais: 'http://127.0.0.1:${relais.port}'));
     await mere.demarrer();
     base = 'http://127.0.0.1:${mere.portEcoute}';
   }
@@ -45,27 +46,37 @@ void main() {
   setUp(() async {
     tmp = Directory.systemTemp.createTempSync('sigh-appairage-crud-');
     relais = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    // ARRÊT PROPRE (10/12/2026) : une requête de la mère peut être en vol quand le relais d'essai s'arrête ; sa lecture ou sa réponse échoue alors. L'échec est gardé ICI (il ne remonte
+    // plus dans la zone du test, où il faisait échouer un test pourtant juste).
     relais.listen((req) async {
-      await utf8.decoder.bind(req).join();
-      req.response.headers.contentType = ContentType.json;
-      req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
-      await req.response.close();
-    });
+      try {
+        await utf8.decoder.bind(req).join();
+        req.response.headers.contentType = ContentType.json;
+        req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
+        await req.response.close();
+      } catch (_) {/* relais d'essai arrêté pendant la requête */}
+    }, onError: (Object _) {});
   });
   tearDown(() async {
+    // La mère s'arrête D'ABORD (plus aucune requête nouvelle vers le relais) ; le relais se ferme ensuite en laissant finir ce qui est en vol, de force seulement après 5 s.
     await mere.arreter();
-    await relais.close(force: true);
+    try {
+      await relais.close().timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      await relais.close(force: true);
+    }
     try {
       tmp.deleteSync(recursive: true);
     } catch (_) {}
   });
 
-  test('CRÉER : le code est ATTRIBUÉ à un utilisateur système ; un seul appairage actif par utilisateur ; durée choisie bornée ; le journal ne contient jamais le code', () async {
+  test('CRÉER : le code est ATTRIBUÉ à un utilisateur système ; un seul appairage actif par utilisateur ; aucune durée ni échéance ; le journal ne contient jamais le code', () async {
     await demarrer();
-    final c = await chez('POST', '/admin/code', {'etiquette': 'Caisse 2', 'role': 'fileul', 'profil': 'caissier', 'utilisateur': 'USR002', 'utilisateur_libelle': 'Awa Caisse (Caissier)', 'validite_min': 30, 'par': 'admin'});
+    final c = await chez('POST', '/admin/code', {'etiquette': 'Caisse 2', 'role': 'fileul', 'profil': 'caissier', 'utilisateur': 'USR002', 'utilisateur_libelle': 'Awa Caisse (Caissier)', 'par': 'admin'});
     expect(c['statut'], 200, reason: '$c');
     expect(c['ref'], isA<String>());
-    expect(c['validite_s'], 30 * 60);
+    expect(c.containsKey('validite_s'), isFalse, reason: 'un code n’a pas de durée de validité');
+    expect(c.containsKey('expire'), isFalse, reason: 'ni d’échéance');
     final codes = (await etat())['codes'] as List;
     expect(codes, hasLength(1));
     expect((codes.single as Map)['utilisateur'], 'USR002');
@@ -74,8 +85,6 @@ void main() {
     final deux = await chez('POST', '/admin/code', {'etiquette': 'Autre', 'role': 'fileul', 'utilisateur': 'USR002'});
     expect(deux['statut'], 409);
     expect(deux['code'], 'utilisateur_deja_appaire');
-    final borne = await chez('POST', '/admin/code', {'etiquette': 'X', 'role': 'fileul', 'validite_min': 100000});
-    expect(borne['code'], 'validite_invalide');
     final j = await journal();
     expect(j.map((e) => e['type']), [appEvtCodeEmis]);
     expect(jsonEncode(j), isNot(contains('${c['code']}')), reason: 'le code ne figure jamais au journal');
@@ -153,8 +162,8 @@ void main() {
     expect((await chez('POST', '/admin/code', {'etiquette': 'Compta 2', 'role': 'fileul', 'utilisateur': 'USR012'}))['statut'], 200);
   });
 
-  test('ANNULER un code (motif), ÉCHEC nommé à l’usage ; code inconnu journalisé ; code EXPIRÉ journalisé une fois', () async {
-    await demarrer(codeTtl: 300);
+  test('ANNULER un code (motif), ÉCHEC nommé à l’usage ; code inconnu journalisé ; un code non utilisé et non annulé ne s’éteint JAMAIS', () async {
+    await demarrer();
     final c = await chez('POST', '/admin/code', {'etiquette': 'P', 'role': 'fileul', 'utilisateur': 'USR020'});
     expect((await chez('POST', '/admin/code/annuler', {'ref': c['ref']}))['code'], 'motif_requis');
     expect((await chez('POST', '/admin/code/annuler', {'ref': c['ref'], 'motif': 'Erreur de nom'}))['statut'], 200);
@@ -167,13 +176,17 @@ void main() {
     await f.commande('POST /appairer', {'code': 'ZZZZZZZZ'}, const {});
     final d = await chez('POST', '/admin/code', {'etiquette': 'Q', 'role': 'fileul'});
     expect(d['statut'], 200);
+    // Une ligne de la base d'avant le 03/12/2026 peut porter une échéance dépassée : elle est IGNORÉE, le code sert encore (lecture tolérante).
+    await mere.base.exec('UPDATE codes SET expire=1 WHERE ref=?', [d['ref']]);
     await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(((await etat())['codes'] as List).any((x) => (x as Map)['ref'] == d['ref']), isTrue, reason: 'un code émis reste en attente, quelle que soit l’ancienne échéance');
     final j = await journal();
-    expect(j.map((e) => e['type']), [appEvtCodeEmis, appEvtCodeAnnule, appEvtEchec, appEvtEchec, appEvtCodeEmis, appEvtCodeExpire]);
+    expect(j.map((e) => e['type']), [appEvtCodeEmis, appEvtCodeAnnule, appEvtEchec, appEvtEchec, appEvtCodeEmis]);
     expect(j[2]['motif_code'], 'code_annule');
     expect(j[3]['motif_code'], 'code_invalide');
-    expect((await journal()).where((e) => e['type'] == appEvtCodeExpire), hasLength(1), reason: 'un code expiré ne se journalise qu’une fois');
     expect(jsonEncode(j), isNot(contains('ZZZZZZZZ')), reason: 'le code saisi n’est jamais journalisé');
+    final (ok, _) = await fileul().commande('POST /appairer', {'code': d['code']}, const {});
+    expect(ok, 200, reason: 'le code non utilisé et non annulé sert, sans limite de durée');
   });
 
   test('le DÉLAI D’ATTENTE du relais est un RÉGLAGE daté (relais.delaiReponseMs) : valeur d’attente de la définition, version en vigueur relue, hors bornes ignorée ; le mobile reçoit la valeur injectée', () async {
@@ -192,5 +205,27 @@ void main() {
     await mere.relireDelaiRelais();
     expect(mere.delaiRelaisMs, seuilSeme(cleDelaiReponseRelais), reason: 'hors bornes : la valeur d’attente, jamais zéro');
     expect(delaiReponseRelaisDefautMs(), d.defaut);
+  });
+
+  test('plusieurs codes clos (annulés) du même utilisateur : un seul est listé (plus de doublons à chaque « Régénérer », 26/11/2026)', () async {
+    await demarrer();
+    for (var k = 0; k < 3; k++) {
+      final c = await chez('POST', '/admin/code', {'etiquette': 'P', 'role': 'fileul', 'utilisateur': 'USR030'});
+      await chez('POST', '/admin/code/annuler', {'ref': c['ref'], 'motif': 'Régénéré'});
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    final clos = (await etat())['codes_clos'] as List;
+    expect(clos.where((c) => (c as Map)['utilisateur'] == 'USR030'), hasLength(1));
+  });
+
+  test('RETIRER DE LA LISTE un code clos (annulé, motif obligatoire) : jamais un code encore valable, la ligne quitte le tableau mais reste au journal (26/11/2026)', () async {
+    await demarrer();
+    final c = await chez('POST', '/admin/code', {'etiquette': 'P', 'role': 'fileul', 'utilisateur': 'USR040'});
+    expect((await chez('POST', '/admin/code/retirer', {'ref': c['ref'], 'motif': 'Nettoyage'}))['code'], 'code_ouvert');
+    await chez('POST', '/admin/code/annuler', {'ref': c['ref'], 'motif': 'Erreur'});
+    expect((await chez('POST', '/admin/code/retirer', {'ref': c['ref']}))['code'], 'motif_requis');
+    expect((await chez('POST', '/admin/code/retirer', {'ref': c['ref'], 'motif': 'Nettoyage'}))['statut'], 200);
+    expect(((await etat())['codes_clos'] as List).where((x) => (x as Map)['ref'] == c['ref']), isEmpty);
+    expect((await journal()).any((e) => e['type'] == appEvtCodeRetire && e['motif'] == 'Nettoyage'), isTrue);
   });
 }

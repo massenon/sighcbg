@@ -445,7 +445,7 @@ VerdictImportFiscal preparerImportFiscal({
   VerdictImportFiscal refus(String code, String motif, String geste, [String chemin = '']) => VerdictImportFiscal.refus(_r(code, motif, geste, chemin));
   if (!peutImporter) {
     return refus('GESTE_RESERVE', 'Importer une liasse ou un classeur est le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » : votre rôle ne le détient pas.',
-        'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
+        'Demander au comptable ou à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
   if (estFileul) {
     return refus('REGLE_SUR_LA_MERE', 'La liasse et le classeur sont écrits par la mère (référentiel diffusé aux postes) : un poste rattaché ne les écrit pas lui-même, il dépose une demande d’import.', 'Déposer la demande d’import depuis l’écran « Import de la liasse fiscale » : la mère la rejoue et la version revient par la synchronisation.');
@@ -492,7 +492,7 @@ String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toStr
   bool estFileul = false,
 }) {
   ({Map<String, Object?>? patch, RefusImportFiscal? refus}) non(String code, String motif, String geste) => (patch: null, refus: _r(code, motif, geste));
-  if (!peutImporter) return non('GESTE_RESERVE', 'Archiver une version est le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » : votre rôle ne le détient pas.', 'Demander au comptable ou à la DAF.');
+  if (!peutImporter) return non('GESTE_RESERVE', 'Archiver une version est le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » : votre rôle ne le détient pas.', 'Demander au comptable ou à la Direction.');
   if (estFileul) return non('REGLE_SUR_LA_MERE', 'Les versions sont tenues par la mère : un poste rattaché ne les archive pas.', 'Archiver la version sur le poste mère.');
   if (fiche == null) return non('VERSION_INCONNUE', 'Cette version n’existe pas.', 'Choisir une version de la liste.');
   if (fiche['statut'] == 'archive') return non('DEJA_ARCHIVEE', 'Cette version est déjà archivée.', 'Aucun.');

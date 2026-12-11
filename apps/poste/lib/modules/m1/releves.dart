@@ -220,10 +220,19 @@ class EcranConstantes extends StatelessWidget with EcranMaquette {
         ChampDef(nom: 'pouls', libelle: 'Pouls (bpm)', type: TypeChamp.nombre, valider: _borne(30, 220)),
         ChampDef(nom: 'fr', libelle: 'Fréquence respiratoire (/min)', type: TypeChamp.nombre, valider: _borne(5, 70)),
         ChampDef(nom: 'spo2', libelle: 'SpO₂ (%)', type: TypeChamp.nombre, valider: _borne(50, 100)),
+        // Direction, 06/12/2026 : glycémie, douleur (EVA, échelle de 0 à 10), périmètres crânien et brachial. Leurs bornes d'ALERTE se lisent du réglage
+        // `constantes.bornesVitales` (valeurs proposées semées le 08/12/2026, à valider par le médecin chef) ; l'échelle de l'EVA (0 à 10) n'est pas une borne d'alerte.
+        const ChampDef(nom: 'glycemie', libelle: 'Glycémie (g/L)', type: TypeChamp.nombre),
+        // 08/12/2026 : le contexte de la glycémie choisit le seuil (à jeun ou mesure aléatoire) ; non précisé, le seuil aléatoire s'applique et l'alerte le dit.
+        const ChampDef(nom: 'glycemieAJeun', libelle: 'Glycémie à jeun ?', type: TypeChamp.select, options: [OptionChamp('', 'Non précisé'), OptionChamp('oui', 'Oui, à jeun'), OptionChamp('non', 'Non (mesure aléatoire)')]),
+        ChampDef(nom: 'eva', libelle: 'Douleur — EVA (0 à 10)', type: TypeChamp.nombre, valider: _borne(0, 10)),
         champDiurese(),
         const ChampDef.section('Mensurations'),
         ChampDef(nom: 'poids', libelle: 'Poids (kg)', type: TypeChamp.nombre, valider: _borne(0, 250)),
         ChampDef(nom: 'taille', libelle: 'Taille (cm)', type: TypeChamp.nombre, valider: _borne(20, 230)),
+        const ChampDef(nom: 'perimetreCranien', libelle: 'Périmètre crânien (cm)', type: TypeChamp.nombre),
+        const ChampDef(nom: 'perimetreBrachial', libelle: 'Périmètre brachial (cm)', type: TypeChamp.nombre),
+        const ChampDef(nom: 'tourTaille', libelle: 'Tour de taille (cm)', type: TypeChamp.nombre),
         const ChampDef(nom: 'releveePar', libelle: 'Relevé par', requis: true),
       ];
 
@@ -256,6 +265,11 @@ class EcranConstantes extends StatelessWidget with EcranMaquette {
           final rows = col.actives;
           final k = patKpisConstantes(rows, c.aujourdhui);
           final tri = trierPar(rows, (r) => r['dateHeure']).reversed.toList();
+          // Les bornes COMPLÉMENTAIRES (tension, glycémie, EVA, périmètres) du réglage daté ; valeurs proposées (graine du 08/12/2026) tant que le médecin chef ne les a pas réglées.
+          final bornes = reglageTexteA(c.magasin.collection(parCollectionParametres).toutes, cleBornesVitales, iso(c.aujourdhui));
+          // Deux niveaux (alerte, critique), selon le sexe et l'âge du patient (Direction, 08/12/2026).
+          final patients = {for (final p in c.magasin.collection('patients').actives) '${p['id']}': p};
+          List<String> anomalies(Fiche r) => patAnomaliesReleve(r, bornes, patient: patients['${r['patientId']}']);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             bandeauLectureSeule(c),
             KpiGrilleSigh(kpis: [
@@ -272,16 +286,37 @@ class EcranConstantes extends StatelessWidget with EcranMaquette {
             const NoteSigh(
                 'Ces relevés alimentent la feuille de température (graphique à cinq échelles) et la fiche de surveillance (le même relevé en tableau). Une seule collection, deux présentations : les tenir séparées produirait deux vérités divergentes sur les constantes d’un même patient.',
                 icone: LucideIcons.activity),
+            // Direction, 08/12/2026 : plus de bandeau. Les bornes proposées (graine datée) le disent EN PETIT tant qu'elles n'ont pas été réglées autrement ; un réglage vidé le dit aussi.
+            if (patBornesVitalesNonReglees(bornes) || '${bornes ?? ''}'.trim() == patBornesVitalesProposees) ...[
+              const SizedBox(height: 8),
+              Text(
+                  patBornesVitalesNonReglees(bornes)
+                      ? 'Bornes d’alerte de la tension, de la glycémie, de la douleur et des périmètres : réglage vide, aucune alerte sur ces constantes (réglage « constantes.bornesVitales »).'
+                      : '$patBornesVitalesMention Réglage « constantes.bornesVitales », Paramètres.',
+                  key: const Key('m1:bornes-mention'),
+                  style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+            ],
+            const SizedBox(height: 16),
+            _CourbeConstantes(lignes: tri),
             const SizedBox(height: 16),
             RegistreM1(
               collection: col,
               entite: 'Relevé',
+              filtres: [
+                FiltreTableau(
+                    nom: 'anomalie',
+                    libelle: 'Contrôle',
+                    options: const [OptionChamp('hors', 'Hors bornes'), OptionChamp('normal', 'Normales')],
+                    correspond: (r, v) => v == 'hors' ? anomalies(r).isNotEmpty : anomalies(r).isEmpty),
+              ],
               lignes: (_, __) => tri,
               libelleNouveau: 'Nouveau relevé',
               titreNouveau: 'Relever les constantes',
               messageVide: 'Aucun relevé de constantes enregistré.',
               champs: champs,
               valeursInitiales: (cc) => {
+                // « Relevé par » : l'agent connecté, modifiable (anomalie de pilotage du 05/12/2026).
+                'releveePar': acteur(cc).nom,
                 'dateReleve': iso(cc.aujourdhui),
                 'heureReleve': '${cc.aujourdhui.hour.toString().padLeft(2, '0')}:${cc.aujourdhui.minute.toString().padLeft(2, '0')}',
               },
@@ -304,25 +339,27 @@ class EcranConstantes extends StatelessWidget with EcranMaquette {
                 ColonneTableau(cle: 'tension', libelle: 'TA', droite: true, texte: (r) => _t(r['tension'])),
                 ColonneTableau(cle: 'pouls', libelle: 'Pouls', droite: true, texte: (r) => r['pouls'] == null ? '—' : '${r['pouls']} bpm'),
                 ColonneTableau(cle: 'spo2', libelle: 'SpO₂', droite: true, texte: (r) => r['spo2'] == null ? '—' : '${r['spo2']} %'),
+                ColonneTableau(cle: 'glycemie', libelle: 'Glycémie', droite: true, texte: (r) => r['glycemie'] == null ? '—' : '${r['glycemie']} g/L'),
+                ColonneTableau(cle: 'eva', libelle: 'EVA', droite: true, texte: (r) => r['eva'] == null ? '—' : '${r['eva']}/10'),
                 ColonneTableau(cle: 'imc', libelle: 'IMC', droite: true, texte: (r) => r['imc'] == null ? '—' : '${r['imc']}'),
                 ColonneTableau(
                     cle: 'alerte',
                     libelle: 'Contrôle',
                     triable: false,
                     texte: (r) {
-                      final m = patAnormale(r);
+                      final m = anomalies(r);
                       return m.isEmpty ? 'normales' : 'hors bornes : ${m.join(', ')}';
                     },
                     rendu: (_, r) {
-                      final m = patAnormale(r);
+                      final m = anomalies(r);
                       return m.isEmpty
                           ? const BadgeSigh('normales', ton: TonSigh.succes)
-                          : BadgeSigh('hors bornes : ${m.join(', ')}', ton: TonSigh.attention);
+                          : BadgeSigh('hors bornes : ${m.join(', ')}', ton: patAnomalieCritique(m) ? TonSigh.danger : TonSigh.attention);
                     }),
               ],
               titreDetail: (r) => '${r['patient']} — ${dateHeureM1(r['dateHeure'])}',
               detail: (ctx, r) {
-                final m = patAnormale(r);
+                final m = anomalies(r);
                 String u(String k, String unite) => r[k] == null ? '—' : '${r[k]} $unite';
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   DescListeSigh([
@@ -334,9 +371,14 @@ class EcranConstantes extends StatelessWidget with EcranMaquette {
                     ('Pouls', u('pouls', 'bpm')),
                     ('Fréquence respiratoire', u('fr', '/min')),
                     ('SpO₂', u('spo2', '%')),
+                    ('Glycémie', '${u('glycemie', 'g/L')}${r['glycemie'] == null ? '' : switch (patGlycemieAJeun(r)) { true => ' (à jeun)', false => ' (mesure aléatoire)', null => ' (à jeun non précisé)' }}'),
+                    ('Douleur (EVA)', r['eva'] == null ? '—' : '${r['eva']}/10'),
                     ('Diurèse', u('diurese', hosUniteDiurese)),
                     ('Poids', u('poids', 'kg')),
                     ('Taille', u('taille', 'cm')),
+                    ('Périmètre crânien', u('perimetreCranien', 'cm')),
+                    ('Périmètre brachial', u('perimetreBrachial', 'cm')),
+                    ('Tour de taille', u('tourTaille', 'cm')),
                     ('IMC', r['imc'] == null ? '—' : '${r['imc']} (calculé)'),
                     ('Relevé par', _t(r['releveePar'])),
                   ]),
@@ -344,8 +386,36 @@ class EcranConstantes extends StatelessWidget with EcranMaquette {
                     const SizedBox(height: 12),
                     NoteSigh(
                         'Constantes hors bornes : ${m.join(', ')}. Le logiciel signale, il ne diagnostique pas — l’appréciation revient au soignant.',
-                        ton: TonSigh.attention,
+                        ton: patAnomalieCritique(m) ? TonSigh.danger : TonSigh.attention,
                         icone: LucideIcons.triangleAlert),
+                    const SizedBox(height: 8),
+                    // L'ALERTE AU MÉDECIN (Direction, 06/12/2026) : une notification au poste du médecin, écrite par le centre de notifications existant.
+                    if (c.droit.editer)
+                      Align(
+                          alignment: Alignment.centerLeft,
+                          child: BoutonSigh(
+                              key: const Key('m1:alerter-medecin'),
+                              libelle: 'Alerter le médecin',
+                              icone: LucideIcons.bellRing,
+                              taille: TailleBouton.sm,
+                              onPressed: () {
+                                // Destinataires : les rôles qui détiennent le geste « alertes du prescripteur » (matrice), jamais un nom de rôle écrit ici.
+                                c.magasin.collection('notifications').inserer({
+                                  'type': 'alerte_constantes',
+                                  'poste': 'geste:$gesteAlertesPrescripteur',
+                                  'destinataire': null,
+                                  // F5 (Direction, 09/12/2026) : le NOMBRE seul, jamais le nom du patient ni de l'agent ; « Voir » ouvre les relevés.
+                                  'libelle': notifCompte(1, 'relevé de constantes hors bornes', 'relevés de constantes hors bornes'),
+                                  'detail': 'Relevé ${r['reference'] ?? ''} du ${dateHeureM1(r['dateHeure'])} : ${m.join(', ')}. « Voir » ouvre les relevés de constantes.',
+                                  'priorite': 'haute',
+                                  'reference': '${r['reference'] ?? r['id']}',
+                                  'ecran': 'm1-constantes',
+                                  'lue': false,
+                                  'creeLe': c.aujourdhui.toIso8601String(),
+                                  'statut': 'actif',
+                                }, prefixe: 'NOT');
+                                ToastsSigh.afficher(ctx, 'Alerte envoyée au médecin.', type: TypeToast.succes);
+                              })),
                   ],
                 ]);
               },
@@ -428,45 +498,274 @@ class EcranReference extends StatelessWidget with EcranMaquette {
         const ChampDef(nom: 'ambulancier', libelle: 'Nom de l’ambulancier'),
       ];
 
+  /// LA FICHE DE RÉFÉRENCE ET DE CONTRE-RÉFÉRENCE IMPRIMÉES AU FORMAT DU FORMULAIRE (Direction, 27/11/2026) : la grille du formulaire papier, cases à cocher comprises ;
+  /// ce que la fiche porte s'y écrit, le reste reste à remplir à la main (pointillés). La contre-référence reçue, si elle existe, remplit la seconde fiche.
   static void _imprimer(BuildContext ctx, Fiche r) {
-    String constantes() => [
-          if (patVrai(r['pouls'])) 'Pouls ${r['pouls']}',
-          if (patVrai(r['temperature'])) 'T° ${r['temperature']}',
-          if (patVrai(r['tension'])) 'TA ${r['tension']}',
-        ].join('   ');
-    final motifs = ((r['motifs'] as List?) ?? const []).join(' · ');
+    final c = ContexteEcran.of(ctx);
+    final cr = patContreReferenceDe(r, c.magasin.collection('contreReferences').toutes);
     imprimerM1(ctx,
         titre: 'FICHE DE RÉFÉRENCE',
-        sousTitre: 'N° ${r['numero']}${patVrai(r['urgent']) ? '   —   URGENT' : ''}',
-        cartouche: [
-          ('Formation sanitaire', '${r['formationSanitaire']}'),
-          ('Centre d’accueil alerté', patVrai(r['centreAlerte']) ? 'Oui' : 'Non'),
-          ('Patient', '${r['patient']}'),
-          ('Dossier', '${r['patientCode']}'),
-          ('Âge', r['age'] != null ? '${r['age']} ans' : '—'),
-          ('Sexe', _t(r['sexe'])),
-          ('Adresse', _t(r['adresse'])),
-          ('Personne à contacter', '${_t(r['contactNom'])}${patVrai(r['contactAdresse']) ? ' — ${r['contactAdresse']}' : ''}'),
-          ('Constantes vitales', constantes().isEmpty ? '—' : constantes()),
-          ('Abord veineux', patVrai(r['abordVeineux']) ? 'Oui' : 'Non'),
-          ('Centre destinataire', '${r['centreDestination']}'),
-          ('Date et heure de référence', '${dateFrM1(r['dateReference'])}${patVrai(r['heureReference']) ? ' à ${r['heureReference']}' : ''}'),
-          ('Moyen utilisé', _t(r['moyen'])),
-        ],
+        sousTitre: patVrai(r['numero']) ? 'N° ${r['numero']}' : null,
         blocs: [
-          const BlocTexte('Symptômes dominants / diagnostic', gras: true),
-          blocTexteOuRiche(r, 'symptomes', vide: _t(null)),
-          const BlocTexte('Traitements donnés', gras: true),
-          blocTexteOuRiche(r, 'traitements', vide: _t(null)),
-          const BlocTexte('Motif de la référence', gras: true),
-          BlocTexte('$motifs${patVrai(r['motifAutre']) ? ' — ${r['motifAutre']}' : ''}'),
-          const BlocTexte('Transport', gras: true),
-          BlocTexte('Départ : ${patVrai(r['departLe']) ? r['departLe'] : '……………'}     Arrivée au centre d’accueil : ${patVrai(r['arriveeLe']) ? r['arriveeLe'] : '……………'}'),
-        ],
-        signatures: [
-          Signature('L’agent qui réfère', nom: '${r['agentReferent']}', mention: 'Signature et téléphone'),
-          Signature('L’ambulancier', nom: '${r['ambulancier'] ?? ''}', mention: 'Signature et nom'),
+          const BlocTexte('À REMPLIR AU CENTRE QUI FAIT LA RÉFÉRENCE', gras: true),
+          BlocFormulaire(rangeesReference(r)),
+          const SautDePage(),
+          const BlocTexte('FICHE DE CONTRE RÉFÉRENCE', gras: true),
+          BlocFormulaire(rangeesContreReference(r, cr)),
         ]);
+  }
+
+  static String _v(Object? v) => patVrai(v) ? '$v' : '';
+  static PartForm _x(String t, {bool gras = false}) => TxtForm(t, gras: gras);
+  static PartForm _p(Object? v, [double mm = 40]) => PointsForm(_v(v), largeurMm: mm);
+  static PartForm _k(String lib, bool coche, {bool apres = false}) => CaseForm(lib, cochee: coche, apres: apres);
+  static bool _est(Object? v, String debut) => '${v ?? ''}'.toLowerCase().startsWith(debut.toLowerCase());
+
+  static List<LigneFormulaire> rangeesReference(Fiche r) {
+    final motifs = {for (final m in (r['motifs'] as List? ?? const [])) '$m'};
+    bool motif(String m) => motifs.contains(m);
+    final moyen = '${r['moyen'] ?? ''}';
+    bool moy(String m) => _est(moyen, m.split(' ').first);
+    final constantes = [
+      if (patVrai(r['pouls'])) 'Pouls ${r['pouls']}',
+      if (patVrai(r['temperature'])) 'T° ${r['temperature']}',
+      if (patVrai(r['tension'])) 'TA ${r['tension']}',
+    ].join('   ');
+    final urgent = patVrai(r['urgent']);
+    final oui = patVrai(r['centreAlerte']);
+    final veineux = patVrai(r['abordVeineux']);
+    return [
+      RangeeForm([
+        CelluleForm([
+          [_x('URGENT', gras: true)]
+        ], flex: 6),
+        CelluleForm([
+          [_x('Oui '), _k('', urgent)]
+        ], flex: 2, centre: true),
+        CelluleForm([
+          [_x('Non '), _k('', !urgent)]
+        ], flex: 2, centre: true),
+      ]),
+      GroupeForm([
+        RangeeForm([
+          CelluleForm([
+            [_x('Nom de la formation sanitaire :')],
+            [_p(r['formationSanitaire'], 55)],
+            [_x('Centre d’accueil alerté : '), _k('Oui', oui && r['centreAlerte'] != null), _k('Non', !oui)],
+          ], flex: 5),
+          CelluleForm([
+            [_x('Date d’admission :')],
+            [_p(patVrai(r['dateAdmission']) ? dateFrM1(r['dateAdmission']) : '', 28)],
+          ], flex: 3),
+          CelluleForm([
+            [_x('Heure d’admission :')],
+            [_p(r['heureAdmission'], 22)],
+          ], flex: 2),
+        ]),
+        RangeeForm([
+          CelluleForm([
+            [_x('Constantes vitales : pouls, température, TA'), if (constantes.isNotEmpty) _x('  —  $constantes', gras: true)],
+          ]),
+        ]),
+        RangeeForm([
+          CelluleForm([
+            [_x('Nom et prénoms du (de la) patient(e) :')],
+            [_p(r['patient'], 60)],
+          ], flex: 5),
+          CelluleForm([
+            [_x('Âge : '), _p(r['age'] != null ? '${r['age']} ans' : '', 22)],
+            [_x('(préciser le mois aussi)')],
+            [_x('Sexe : '), _k('M', _est(r['sexe'], 'm')), _k('F', _est(r['sexe'], 'f'))],
+          ], flex: 3),
+        ]),
+        RangeeForm([
+          CelluleForm([
+            [_x('Adresse : (quartier/village domicile ou maison n° du carré ; téléphone)')],
+            [_p(r['adresse'], 70)],
+          ], flex: 5),
+          CelluleForm([
+            [_x('Personne à contacter :')],
+            [_x('Nom et prénom : '), _p(r['contactNom'], 35)],
+            [_x('Adresse : (quartier/village ; téléphone) '), _p(r['contactAdresse'], 30)],
+          ], flex: 4),
+        ]),
+        RangeeForm([
+          CelluleForm([
+            [_x('Abord veineux oui ou non : ', gras: true), _x(r['abordVeineux'] == null ? '' : (veineux ? 'OUI' : 'NON'), gras: true)],
+          ]),
+        ]),
+        RangeeForm([
+          CelluleForm([
+            [_x('Symptômes dominants / diagnostics :', gras: true)],
+            [_x(_v(r['symptomesTexte'] ?? r['symptomes']))],
+            [_p('', 150)],
+          ], hauteurMm: 16),
+        ]),
+        RangeeForm([
+          CelluleForm([
+            [_x('Traitements donnés :', gras: true)],
+            [_x(_v(r['traitementsTexte'] ?? r['traitements']))],
+            [_p('', 150)],
+          ], hauteurMm: 20),
+        ]),
+      ], CelluleForm([
+        [_x('Observations (décrire une situation pertinente dans le traitement ou la référence)')],
+        [_x(_v(r['observationsTexte'] ?? r['observations']))],
+      ]), flexGauche: 9, flexDroite: 4),
+      RangeeForm([
+        CelluleForm([
+          [_x('Motif de référence', gras: true)]
+        ]),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_k('Absence de médicaments', motif('Absence de médicaments'), apres: true)],
+          [_k('Absence de moyens de diagnostic', motif('Absence de moyens de diagnostic'), apres: true)],
+          [_k('Absence de personnel qualifié', motif('Absence de personnel qualifié'), apres: true)],
+        ], flex: 5),
+        CelluleForm([
+          [_k('Pas de réponse au traitement', motif('Pas de réponse au traitement'), apres: true)],
+          [_x('Autres (à préciser) : '), _p(motif('Autre (à préciser)') ? r['motifAutre'] : '', 40)],
+        ], flex: 5),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Nom du centre / service où est référé le patient :')],
+          [_p(r['centreDestination'], 55)],
+        ], flex: 4),
+        CelluleForm([
+          [_x('Date de référence', gras: true)],
+          [_p(patVrai(r['dateReference']) ? dateFrM1(r['dateReference']) : '', 28)],
+        ], flex: 2, centre: true),
+        CelluleForm([
+          [_x('Heure de référence', gras: true)],
+          [_p(r['heureReference'], 22)],
+        ], flex: 2, centre: true),
+        CelluleForm([
+          [_x('Moyen utilisé : '), _k('Ambulance', moy('Ambulance'), apres: true)],
+          [_k('Véhicules administratifs', moy('Véhicules'), apres: true)],
+          [_k('Taxi', moy('Taxi'), apres: true), _x('  '), _k('Barque motorisée', moy('Barque'), apres: true)],
+          [_k('Moto', moy('Moto'), apres: true), _x('  '), _k('Moyen personnel', moy('Moyen'), apres: true)],
+          [_k('Autre', moy('Autre'), apres: true)],
+        ], flex: 4),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Nom et prénoms ; qualification, signature et téléphone de l’agent qui réfère : '), _p(r['agentReferent'], 60)],
+        ], hauteurMm: 12),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Date et heure de départ (à remplir par l’ambulancier) : '), _p(r['departLe'], 40)],
+          [_x('Signature et nom de l’ambulancier ', gras: true), _p(r['ambulancier'], 40)],
+        ], hauteurMm: 10),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Date et heure d’arrivée au centre d’accueil (à remplir par l’ambulancier) : '), _p(r['arriveeLe'], 40)],
+        ]),
+      ]),
+    ];
+  }
+
+  static List<LigneFormulaire> rangeesContreReference(Fiche r, Fiche? cr) {
+    Object? g(String k) => cr?[k];
+    final evolution = '${g('evolution') ?? ''}';
+    bool ev(String d) => _est(evolution, d);
+    final concord = cr != null && g('concordance') != null;
+    return [
+      RangeeForm([
+        CelluleForm([
+          [_x('N° de la fiche de référence : ', gras: true), _p(r['numero'], 40)],
+        ]),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Nom du centre d’accueil du (de la) référé(e) : '), _p(g('centreAccueil'), 50)],
+          [_x('Service : '), _p(g('service'), 50)],
+        ], flex: 5),
+        CelluleForm([
+          [_x('Date d’arrivée', gras: true)],
+          [_p(cr != null && patVrai(g('dateArrivee')) ? dateFrM1(g('dateArrivee')) : '', 28)],
+        ], flex: 3, centre: true),
+        CelluleForm([
+          [_x('Heure d’arrivée', gras: true)],
+          [_p(g('heureArrivee'), 22)],
+        ], flex: 2, centre: true),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Nom de l’agent qui a référé : '), _p(patVrai(g('agentReferent')) ? g('agentReferent') : r['agentReferent'], 80)],
+        ]),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Nom du patient : '), _p(r['patient'], 55)],
+        ], flex: 5),
+        CelluleForm([
+          [_x('Structure de provenance : '), _p(patVrai(g('structureProvenance')) ? g('structureProvenance') : r['formationSanitaire'], 45)],
+        ], flex: 5),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Le patient a-t-il été hospitalisé ?')],
+          [_k('Oui', patVrai(g('hospitalise'))), _x('   '), _k('Non', cr != null && g('hospitalise') != null && !patVrai(g('hospitalise')))],
+        ], flex: 5),
+        CelluleForm([
+          [_x('N° du dossier : '), _p(g('numeroDossier'), 45)],
+        ], flex: 5),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Diagnostic d’entrée : '), _p(g('diagnosticEntree'), 120)],
+        ], hauteurMm: 9),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Diagnostic de sortie : '), _p(g('diagnosticSortie'), 120)],
+        ], hauteurMm: 9),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Concordance entre les diagnostics de référence et de sortie   '), _k('Oui', concord && patVrai(g('concordance'))), _x('   '), _k('Non', concord && !patVrai(g('concordance')))],
+        ]),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Référence justifiée ou non : ', gras: true), _x(cr == null || g('justifiee') == null ? '' : (patVrai(g('justifiee')) ? 'justifiée' : 'non justifiée — ${_v(g('motifNonJustifiee'))}'))],
+        ]),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Évolution de la maladie :')],
+          [
+            _k('Guéri(e)', ev('Guéri')),
+            _x('  '),
+            _k('Évadé(e)', ev('Évadé')),
+            _x('  '),
+            _k('Décédé(e)', ev('Décédé')),
+            _x('  '),
+            _k('Sortie contre avis médical', ev('Sortie')),
+            _x('  '),
+            _k('Référé vers un autre centre', ev('Référé')),
+          ],
+        ], hauteurMm: 12),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Observations et conseils à l’attention du centre de référence : '), _x(_v(g('observationsTexte') ?? g('observations')))],
+          [_p('', 160)],
+        ], hauteurMm: 14),
+      ]),
+      RangeeForm([
+        CelluleForm([
+          [_x('Date et signature : '), _p('', 35)],
+        ], flex: 4, hauteurMm: 14),
+        CelluleForm([
+          [_x('Nom et prénom du chef de service ou son représentant : '), _p(g('chefService'), 45)],
+        ], flex: 6),
+      ]),
+    ];
   }
 
   static Widget _detail(BuildContext ctx, Fiche r) {
@@ -789,5 +1088,48 @@ class EcranContreReference extends StatelessWidget with EcranMaquette {
             ),
           ]);
         });
+  }
+}
+
+
+/// LA COURBE DES CONSTANTES D'UN PATIENT (Direction, 06/12/2026) : température, pouls et SpO₂ des derniers relevés du patient choisi, dans l'ordre chronologique.
+class _CourbeConstantes extends StatefulWidget {
+  const _CourbeConstantes({required this.lignes});
+  final List<Fiche> lignes;
+
+  @override
+  State<_CourbeConstantes> createState() => _CourbeConstantesState();
+}
+
+class _CourbeConstantesState extends State<_CourbeConstantes> {
+  String? _patient;
+
+  @override
+  Widget build(BuildContext context) {
+    final patients = <String, String>{for (final r in widget.lignes) if (patVrai(r['patientCode'])) '${r['patientCode']}': '${r['patient']}'};
+    if (patients.isEmpty) return const SizedBox.shrink();
+    final code = _patient != null && patients.containsKey(_patient) ? _patient! : patients.keys.first;
+    final serie = [for (final r in widget.lignes.reversed) if ('${r['patientCode']}' == code) r].reversed.take(20).toList().reversed.toList();
+    List<num> v(String k) => [for (final r in serie) (r[k] is num ? r[k] as num : 0)];
+    return CarteSigh(
+        titre: 'Courbe des constantes',
+        actions: [
+          // Le sélecteur du kit (jamais un menu natif) : le patient dont la courbe s'affiche.
+          SizedBox(
+              width: 300,
+              child: SelecteurSigh(
+                  key: const Key('m1:courbe-patient'),
+                  libelle: 'Patient de la courbe',
+                  valeur: code,
+                  options: [for (final e in patients.entries) OptionChamp(e.key, '${e.value} — ${e.key}')],
+                  surChange: (x) => setState(() => _patient = x))),
+        ],
+        child: serie.length < 2
+            ? const VideSigh('Moins de deux relevés pour ce patient : pas de courbe.', icone: LucideIcons.chartLine)
+            : GraphiqueLigne(etiquettes: [for (final r in serie) dateHeureM1(r['dateHeure'])], hauteur: 220, series: [
+                SerieGraphique('Température (°C)', v('temperature'), aire: false),
+                SerieGraphique('Pouls (bpm)', v('pouls'), aire: false),
+                SerieGraphique('SpO₂ (%)', v('spo2'), aire: false),
+              ]));
   }
 }

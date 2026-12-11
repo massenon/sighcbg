@@ -24,13 +24,16 @@ const roles = ['responsable_radiologie', 'sage_femme', 'responsable_assurance'];
 
 Magasin poste() => Magasin.depuisDossier(['rbac', 'modulesActifs', 'audit', 'rolesBase', 'specialites', 'postes', 'naissances', 'patients', 'factures', 'assureurs', 'couverturesAssurance', 'relances', 'demandesImagerie', 'resultatsImagerie']);
 
-Set<String> visibles(Magasin m, String role) => donnees.aChaud(m).matrice.ecransVisibles(role);
+/// « Paramètres de ce poste » (01/12/2026) est ouvert à TOUT profil, comme « Mon espace » : il n'entre pas dans l'inventaire du périmètre d'un rôle.
+// Les anciens identifiants d'écrans FUSIONNÉS (08/12/2026) sont des alias hors du manifeste : l'écran qui les remplace porte leurs droits (union).
+Set<String> visibles(Magasin m, String role) =>
+    donnees.aChaud(m).matrice.ecransVisibles(role).difference({'cfg-parametres-poste', ...DonneesNavigation.ecransFusionnes.keys});
 
 Set<String> modules(Magasin m, Set<String> ecrans) => {for (final e in ecrans) donnees.manifeste.ecran(e)?.module ?? '?'};
 
 Set<String> editables(Magasin m, String role) {
   final mat = donnees.aChaud(m).matrice;
-  return {for (final e in mat.ecransVisibles(role)) if (mat.peutEditer(role, e)) e};
+  return {for (final e in visibles(m, role)) if (mat.peutEditer(role, e)) e};
 }
 
 Fiche ficheRole(Magasin m, String role) => m.collection('rbac').toutes.firstWhere((x) => x['role'] == role);
@@ -86,14 +89,16 @@ void main() {
       const r = 'responsable_radiologie';
       final v = visibles(m, r);
       // M10 n'entre que par les écrans UNIVERSELS (« Mon espace », « Propositions de planning ») : le module RH lui-même reste fermé à ce rôle.
-      expect({for (final e in v) if (e.startsWith('m10-')) e}, {'m10-mes', 'm10-propositions-planning'}, reason: '$r : seulement les écrans universels du module RH');
+      // + « Vérifier un bon M10 » (Direction, 06/12/2026) : l'imagerie exécute les bons de prise en charge du personnel, écran ouvert par le geste `rh_assurance_verifier_bon`.
+      expect({for (final e in v) if (e.startsWith('m10-')) e}, {'m10-mes', 'm10-propositions-planning', 'm10-verifier-bon'}, reason: '$r : seulement les écrans universels du module RH et la vérification d’un bon M10');
       expect(modules(m, v).difference({'AUTH', 'SUP', 'M10'}), {'M1', 'M2', 'M5', 'M7', 'M13', 'RAP', 'CFG', 'PIL', 'DASH'});
       expect(v, containsAll([
         'dash-responsable-radiologie', 'm2-dashboard-imagerie', 'm2-imagerie-demandes', 'm2-imagerie', 'm2-imagerie-radiographie', 'm2-imagerie-mammographie',
         'm2-imagerie-scanner', 'm2-imagerie-irm', 'm2-echographie-galerie', 'm2-stats-echographie', 'cfg-imagerie-catalogue', 'm1-patients', 'm1-patient-profil'
       ]));
       expect(editables(m, r).where((e) => !e.startsWith('m7-besoins') && e != 'm10-mes' && e != 'm10-propositions-planning' && e != 'dash-responsable-radiologie' && !e.startsWith('auth') && e != 'index' && !e.startsWith('error') && e != 'plan-du-site' && !{'aide-apropos', 'parametres-hub', 'contact-editeur', 'sup-assistant'}.contains(e)).toSet(),
-          {'m2-dashboard-imagerie', 'm2-imagerie-demandes', 'm2-imagerie', 'm2-imagerie-radiographie', 'm2-imagerie-mammographie', 'm2-imagerie-scanner', 'm2-imagerie-irm', 'm2-echographie-galerie', 'm2-imagerie-cr'},
+          // 08/12/2026 (suite du lot 1) : « Comptes rendus d'imagerie », droits de `m2-imagerie`.
+          {'m2-dashboard-imagerie', 'm2-imagerie-demandes', 'm2-imagerie', 'm2-imagerie-radiographie', 'm2-imagerie-mammographie', 'm2-imagerie-scanner', 'm2-imagerie-irm', 'm2-echographie-galerie', 'm2-imagerie-cr', 'm2-comptes-rendus-imagerie'},
           reason: 'il écrit l’imagerie, et rien d’autre');
       final mat = donnees.aChaud(m).matrice;
       for (final e in ['m2-ordonnances', 'm2-salle-soins', 'm2-pathologies', 'm2-dossiers-consultation', 'm2-consultation-fiche']) {
@@ -101,7 +106,7 @@ void main() {
       }
       expect(mat.peutVoir(r, 'cfg-imagerie-catalogue') && !mat.peutEditer(r, 'cfg-imagerie-catalogue'), isTrue, reason: 'le catalogue se lit');
       for (final e in v) {
-        if (e == 'm10-mes' || e == 'm10-propositions-planning') continue; // écrans universels de M10, ouverts à tout poste
+        if (e == 'm10-mes' || e == 'm10-propositions-planning' || e == 'm10-verifier-bon') continue; // écrans universels de M10, ouverts à tout poste ; « Vérifier un bon M10 » : un contrôle posé aux postes qui exécutent un bon (06/12/2026), pas un accès RH
         final mod = donnees.manifeste.ecran(e)!.module;
         expect(['M3', 'M4', 'M6', 'M8', 'M9', 'MECEF', 'M10', 'M11', 'M12', 'GED', 'M14'].contains(mod), isFalse, reason: 'aucun accès financier, RH ni logistique : $e');
       }
@@ -129,7 +134,9 @@ void main() {
       for (final e in v.where((e) => donnees.manifeste.ecran(e)!.module == 'M4')) {
         expect(mat.peutEditer(r, e), isTrue, reason: 'M4 est son module : $e');
       }
-      expect(v.where((e) => donnees.manifeste.ecran(e)!.module == 'M4'), hasLength(15), reason: 'les quinze écrans de la maternité, pages de saisie comprises');
+      // 08/12/2026 : + 5 écrans de la spécification Maternité (demande d'imagerie, hospitalisation maternité, suites de couches, avortements, SAA).
+      // 08/12/2026 (lot 1) : + tableau de la salle de naissance, vaccination du nouveau-né.
+      expect(v.where((e) => donnees.manifeste.ecran(e)!.module == 'M4'), hasLength(22), reason: 'les vingt-deux écrans de la maternité, pages de saisie comprises');
       for (final e in ['m1-patients', 'm1-patient-profil', 'm1-antecedents', 'm2-consultations', 'm2-agenda']) {
         expect(mat.peutVoir(r, e) && !mat.peutEditer(r, e), isTrue, reason: 'lecture seule : $e');
       }
@@ -139,7 +146,7 @@ void main() {
         expect(v.contains(e), isFalse, reason: 'fermé : $e');
       }
       for (final e in v) {
-        if (e == 'm10-mes' || e == 'm10-propositions-planning') continue; // écrans universels de M10, ouverts à tout poste
+        if (e == 'm10-mes' || e == 'm10-propositions-planning' || e == 'm10-verifier-bon') continue; // écrans universels de M10, ouverts à tout poste ; « Vérifier un bon M10 » : un contrôle posé aux postes qui exécutent un bon (06/12/2026), pas un accès RH
         final mod = donnees.manifeste.ecran(e)!.module;
         expect(['M3', 'M6', 'M8', 'M9', 'MECEF', 'M10', 'M11', 'M12', 'M13', 'GED', 'M14', 'CFG'].contains(mod), isFalse, reason: 'pas de finance, ni administration : $e');
       }
@@ -151,12 +158,16 @@ void main() {
       final v = visibles(m, r);
       // M10 n'entre que par les écrans UNIVERSELS (« Mon espace », « Propositions de planning ») : le module RH lui-même reste fermé à ce rôle.
       expect({for (final e in v) if (e.startsWith('m10-')) e}, {'m10-mes', 'm10-propositions-planning'}, reason: '$r : seulement les écrans universels du module RH');
-      expect(modules(m, v).difference({'AUTH', 'SUP', 'M10'}), {'M1', 'M7', 'M8', 'M9', 'RAP', 'DASH'});
+      // M12 n'entre que par « Documents comptables numérisés » (Direction, 01/12/2026) : il y enregistre les bordereaux et les chèques des assureurs.
+      expect(modules(m, v).difference({'AUTH', 'SUP', 'M10'}), {'M1', 'M7', 'M8', 'M9', 'RAP', 'DASH', 'M12'});
+      expect({for (final e in v) if (e.startsWith('m12-')) e}, {'m12-documents-numerises'}, reason: 'seulement les documents numérisés en comptabilité');
       final mat = donnees.aChaud(m).matrice;
       for (final e in v.where((e) => donnees.manifeste.ecran(e)!.module == 'M9')) {
         expect(mat.peutEditer(r, e), isTrue, reason: 'M9 est son module : $e');
       }
-      expect(v.where((e) => donnees.manifeste.ecran(e)!.module == 'M9'), hasLength(11));
+      // 08/12/2026 : + « Encaissements & ventilation » et « Rejets & contestations » (aux droits de « Créances »).
+      // 09/12/2026 (lot 2 des écrans) : + « Accords préalables », « Extrait de compte assureur » et « Statistiques des assurances » (module M9, droits de l'écran voisin).
+      expect(v.where((e) => donnees.manifeste.ecran(e)!.module == 'M9'), hasLength(16));
       for (final e in v.where((e) => donnees.manifeste.ecran(e)!.module == 'M8')) {
         expect(mat.peutEditer(r, e), isFalse, reason: 'la facturation se lit seulement : $e');
       }
@@ -200,7 +211,8 @@ void main() {
       final mat = donnees.aChaud(m).matrice;
       for (final e in dash.entries) {
         for (final autre in donnees.matrice.rolesBruts.map((x) => '${x['id']}')) {
-          final attendu = autre == e.key || {'admin', 'da', 'direction'}.contains(autre);
+          // 08/12/2026 : « Maternité » est fondu dans « Responsable Maternité » ; ceux qui lisaient l'ancien tableau (`dash-maternite`) gardent l'accès (union des droits).
+          final attendu = autre == e.key || {'admin', 'da', 'direction'}.contains(autre) || (e.value == 'dash-sage-femme' && donnees.matrice.peutVoir(autre, 'dash-maternite'));
           expect(mat.peutVoir(autre, e.value), attendu, reason: '${e.value} sous $autre');
         }
       }
@@ -269,7 +281,8 @@ void main() {
   group('refus nommé ailleurs : un écran fermé au rôle n’est pas servi, l’accueil du rôle s’ouvre à la place', () {
     for (final (r, accueil, ferme) in [
       ('responsable_radiologie', 'Tableau de bord — Responsable Radiologie', 'm12-ecritures'),
-      ('responsable_radiologie', 'Tableau de bord — Responsable Radiologie', 'm2-ordonnances'),
+      // 08/12/2026 au soir : « Ordonnances & prescriptions » s'ouvre au rôle par l'union (il lit les prescriptions), sur l'onglet « Prescriptions » seul ; un autre écran fermé.
+      ('responsable_radiologie', 'Tableau de bord — Responsable Radiologie', 'm8-caisse'),
       ('sage_femme', 'Tableau de bord — Responsable Maternité', 'm8-caisse'),
       ('sage_femme', 'Tableau de bord — Responsable Maternité', 'm2-imagerie-demandes'),
       ('responsable_assurance', 'Tableau de bord — Responsable Assurance', 'm12-ecritures'),

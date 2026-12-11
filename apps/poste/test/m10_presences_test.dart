@@ -27,15 +27,15 @@ void main() {
 
     Map<String, String> k(WidgetTester t) => kpis(t);
 
-    casM14('ouverture : trente jours, les cinq compteurs de la maquette, les filtres, le registre et ses quatre graphiques', (t) async {
+    casM14('ouverture : trente jours, les quatre compteurs de la maquette (« Pointages comptés » retiré, Direction 01/12/2026), les filtres, le registre et ses quatre graphiques', (t) async {
       await ouvrirM14(t, magasinRhb(), 'm10-presences', horloge: auj16);
       final c = liste(maquette('presences')['cas']).first;
-      final v = {for (final x in liste(c['kpis'])) x['label'] as String: norm(x['valeur'])};
-      expect(v.length, 5);
+      final v = {for (final x in liste(c['kpis'])) if (x['label'] != 'Pointages comptés') x['label'] as String: norm(x['valeur'])};
+      expect(v.length, 4);
       for (final e in v.entries) {
         expect(norm(k(t)[e.key]), e.value, reason: e.key);
       }
-      for (final x in liste(c['kpis'])) {
+      for (final x in liste(c['kpis']).where((x) => x['label'] != 'Pointages comptés')) {
         final w = t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == x['label']));
         expect(w.indice, x['indice'], reason: 'indice ${x['label']}');
       }
@@ -56,10 +56,10 @@ void main() {
       final cas = liste(maquette('presences')['cas']);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Mois en cours'));
       expect(find.text('Registre des présences — 01/08/2026 au 16/08/2026'), findsOneWidget);
-      expect(norm(k(t)['Pointages comptés']), norm(liste(cas[1]['kpis']).first['valeur']));
+      expect(norm(k(t)['Présences']), norm(liste(cas[1]['kpis']).firstWhere((x) => x['label'] == 'Présences')['valeur']));
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Sept derniers jours'));
       expect(find.text('Registre des présences — 10/08/2026 au 16/08/2026'), findsOneWidget);
-      expect(norm(k(t)['Pointages comptés']), norm(liste(cas[2]['kpis']).first['valeur']));
+      expect(norm(k(t)['Présences']), norm(liste(cas[2]['kpis']).firstWhere((x) => x['label'] == 'Présences')['valeur']));
     });
 
     casM14('les dates s\'appliquent d\'elles-mêmes (plus de bouton « Appliquer »)', (t) async {
@@ -68,7 +68,7 @@ void main() {
       await regler(t, 'pr_f_du', '2026-08-01');
       await regler(t, 'pr_f_au', '2026-08-10');
       final c = liste(maquette('presences')['cas']).firstWhere((x) => x['du'] == '2026-08-01' && x['au'] == '2026-08-10');
-      expect([for (final x in liste(c['kpis'])) norm(x['valeur'])], [for (final l in ['Pointages comptés', 'Présences', 'Retards', 'Absences', 'À valider']) norm(k(t)[l])]);
+      expect([for (final x in liste(c['kpis'])) if (x['label'] != 'Pointages comptés') norm(x['valeur'])], [for (final l in ['Présences', 'Retards', 'Absences', 'À valider']) norm(k(t)[l])]);
     });
 
     casM14('une plage sans pointage : « Aucun pointage validé sur la plage et les filtres retenus. », aucun graphique', (t) async {
@@ -91,7 +91,7 @@ void main() {
         }
         final vue = dico(cas['vue']);
         final nom = '${cas['nom']}';
-        for (final x in liste(vue['kpis'])) {
+        for (final x in liste(vue['kpis']).where((x) => x['label'] != 'Pointages comptés')) {
           expect(norm(k(t)[x['label']]), norm(x['valeur']), reason: '$nom : ${x['label']}');
         }
         expect(find.text('Registre des présences — ${DateTime.parse('${vue['du']}').day.toString().padLeft(2, '0')}/08/2026 au 31/08/2026${nom == 'plage du jeu' ? '' : ' (filtré)'}'), findsOneWidget, reason: '$nom : titre');
@@ -173,7 +173,7 @@ void main() {
       await regler(t, 'pr_f_du', '2026-08-16');
       await regler(t, 'pr_f_au', '2026-08-16');
       await regler(t, 'pr_f_validation', 'a_valider');
-      for (final x in liste(dico(c['avant'])['kpis'])) {
+      for (final x in liste(dico(c['avant'])['kpis']).where((x) => x['label'] != 'Pointages comptés')) {
         expect(norm(k(t)[x['label']]), norm(x['valeur']), reason: 'avant : ${x['label']}');
       }
       // Les commandes de la ligne : valider et refuser (étape du surveillant), modifier, archiver.
@@ -273,7 +273,7 @@ void main() {
 
     casM14('lecture seule : ni « Ajouter un pointage » ni « Modifier » ni « Archiver », ni commande de validation hors circuit', (t) async {
       await ouvrirM14(t, magasinRhb(), 'm10-presences', horloge: auj16, role: 'da', donnees: donneesLectureSeule('da', 'm10-presences'));
-      expect(find.text('Pointages comptés'), findsOneWidget);
+      expect(find.text('Présences'), findsWidgets);
       expect(find.text('Ajouter un pointage'), findsNothing);
       expect(find.byTooltip('Modifier'), findsNothing);
       expect(find.byTooltip('Archiver'), findsNothing);

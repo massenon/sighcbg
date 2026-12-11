@@ -605,12 +605,12 @@
     ]
    ],
    "attendu": {
-    "accepte": true,
+    "accepte": false,
     "nbLignes": 1,
     "compte": {
      "valides": 0,
-     "avertissements": 1,
-     "refus": 0
+     "avertissements": 0,
+     "refus": 1
     },
     "coherentCsv": true,
     "problemes": [
@@ -618,14 +618,14 @@
       "n": 2,
       "colonne": "Date de péremption",
       "code": "PEREMPTION_PASSEE",
-      "niveau": "avertissement",
+      "niveau": "refus",
       "valeur": "2020-01-01"
      }
     ],
     "etats": [
      [
       2,
-      "avertissement"
+      "refus"
      ]
     ]
    }

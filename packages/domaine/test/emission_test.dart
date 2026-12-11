@@ -15,6 +15,12 @@ const apresNormalisation = {
   'modeMecef', 'motifRefusMecef', 'normalisePar', 'statutMecef', 'numeroMecef',
 };
 
+/// LA CASCADE ET LA LIGNE FIGÉE (Direction, 06/12/2026) : ces champs sont postérieurs à la maquette qui a engendré les vecteurs ; ils ne s'y comparent pas (montants, parts, taux et
+/// motifs restent comparés un à un). Leur contenu est éprouvé par `cascade_prise_en_charge_test.dart`.
+const apresCascade = {
+  'secteur', 'regime', 'regle', 'regleNiveau', 'regleLibelle', 'plafond', 'unitePlafond', 'garantieId', 'couvertureId', 'bonPriseEnCharge', 'souscripteurId', 'rangAssurance', 'ticketModerateur', 'partComplementaire', 'factureComplementaireNumero',
+};
+
 /// Le magasin ne garde pas les champs nuls (`sansNuls`) : absent et nul se valent.
 void memes(Object? obtenu, Object? attendu, String chemin) {
   if (attendu is Map) {
@@ -24,6 +30,10 @@ void memes(Object? obtenu, Object? attendu, String chemin) {
       // E2299 : la maquette relit la pièce APRÈS sa normalisation par le faux boîtier ; l'émission du domaine s'arrête avant (la pièce attend sa
       // normalisation). Ces champs sont ceux que la normalisation écrit : ils ne se rejouent pas ici (voir mecef_normalisation_test.dart).
       if (apresNormalisation.contains(k)) continue;
+      if (apresCascade.contains(k)) continue;
+      // ÉCART VOULU (Direction, 06/12/2026, raccordé le 07/12/2026) : la facture à crédit patient est normalisée DÈS L'ÉMISSION ; la maquette ne marquait « à normaliser » que
+      // la pièce soldée. Le drapeau est vérifié à part ci-dessous.
+      if (k == 'mecef' && chemin.startsWith('pieces[')) continue;
       if (chemin.contains('.lignes[') && const {'statutPaiement', 'montantRegle', 'payeLe', 'payePar'}.contains(k)) continue;
       memes(o[k], attendu[k], '$chemin.$k');
     }
@@ -117,6 +127,8 @@ void main() {
       for (final p in obtenues) {
         expect(p['numeroMecef'], isNull);
         expect(p['statutMecef'], 'en_attente');
+        // Toute pièce de vente au montant positif est à normaliser dès l'émission (facture à crédit patient comprise, 06/12/2026) ; jamais une pro-forma.
+        if (p.containsKey('mecef') && p['rangAssurance'] != 2) expect(p['mecef'], p['proforma'] != true && (p['montantTTC'] as num? ?? 0) > 0, reason: '${p['numero']}');
       }
 
       // 3. les sorties de stock.

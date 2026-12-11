@@ -1,21 +1,31 @@
 import 'dart:io';
 import 'dart:async';
+// La garde d'erreurs de la zone du poste (10/12/2026) : `PlatformDispatcher.instance.onError`.
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert' show base64;
-import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul, daEtatEnAttente;
+import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, IdentiteClinique, ListesReference, ElementsReference, colElementsReference, colDocumentsFiscaux, parCollectionParametres, cfbEssentielles, droitsDepuisMatrice, tarCollectionsReferentiel, valCollectionValidations, ErreurSchemaDonnees, parametreDateIso, cleEmpreinte, cleLireTexte, cleMajSauvegardeMaxHeures, cleMajValiditeAutorisationHeures, seuilEntierDe, seuilEntierA, schemaDonneesCourant, cleMajRetourArriereMinutes, cleMajArretMaxMinutes, cleMajAgeMaxCopieHeures, epRoleMere, epRoleFileul, daEtatEnAttente, patSemerBornesVitalesProposees;
+import 'core/affichage_poste.dart';
 import 'core/profil_poste.dart';
 import 'core/secret_admin.dart';
 import 'core/service_parametres.dart';
 import 'core/graine_editeur_poste.dart';
+import 'core/graine_agents_poste.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 import 'package:window_manager/window_manager.dart';
 
 
 import 'documents/branchement.dart';
 import 'documents/ocr_poste.dart';
+import 'documents/rendeur_pages_pdf.dart';
+import 'sync/alerte_cartes_a_verifier.dart';
 import 'kit/champ_sensible.dart' show AccesSensible;
 import 'documents/service_fichiers.dart';
+import 'donnees/prix_chambre_poste.dart';
+import 'donnees/certificats_poste.dart';
+import 'donnees/chambres_poste.dart';
 import 'donnees/exercices_poste.dart';
 import 'donnees/installation_poste.dart';
 import 'modules/cfg/cfb_configuration_fiscale.dart' show ConfigurationFiscalePoste;
@@ -26,9 +36,10 @@ import 'donnees/maj_parcours_poste.dart';
 import 'modules/cfg/cfg_parcours_maj.dart' show EcranMigrationDemarrage;
 import 'donnees/cle_clinique_poste.dart';
 import 'donnees/fiches_aide_redigees_poste.dart';
+import 'donnees/fiches_poste_poste.dart';
 import 'donnees/magasin.dart';
 import 'donnees/tarifs_poste.dart';
-import 'modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites;
+import 'modules/m2/cs_tarifs_consultation.dart' show assurerConsultationsSpecialites, proposerPrixConsultations;
 import 'modules/m2/sp_natures_travail.dart' show assurerActesNaturesTravail;
 import 'modules/m1/pieces.dart' show reprendreTramesTypesPiece;
 import 'sync/pieces_mises_de_cote.dart';
@@ -40,17 +51,20 @@ import 'sync/service_validations_deposees.dart';
 import 'sync/alerte_decisions_mere.dart';
 import 'donnees/service_droits.dart';
 import 'donnees/migration_cnss_vers.dart';
+import 'donnees/migration_droits_accueil.dart';
 import 'donnees/persistance.dart';
 import 'modules/cfg/cfb_livraison.dart' show LivraisonJeu;
 import 'modules/cfg/cfb_systeme.dart' show CfbPersistance, cfbPurgerSurSuppressionDeLaMere;
 import 'core/config_poste.dart';
 import 'core/dossier_donnees.dart';
 import 'core/identite_poste.dart';
+import 'impression/papier_poste.dart';
 import 'core/controleur_poste.dart';
 import 'core/donnees_navigation.dart';
 import 'core/matrice_vive.dart';
 import 'core/identifiants.dart';
 import 'core/service_assistant.dart';
+import 'core/etat_installation.dart' show PhaseInstallation;
 import 'core/service_installation.dart';
 import 'core/demande_acces_poste.dart';
 import 'core/parametres_poste.dart';
@@ -62,6 +76,9 @@ import 'mere/suivi_demandes_acces.dart';
 import 'core/config_clinique.dart';
 import 'core/lancement_poste.dart';
 import 'core/port_mere.dart';
+import 'donnees/migration_droits_defaut.dart';
+import 'donnees/secrets_clinique.dart';
+import 'donnees/registres_poste.dart';
 import 'modules/auth/acc_session.dart';
 import 'modules/registre.dart';
 import 'shell/coque.dart';
@@ -76,6 +93,8 @@ import 'sync/pont_activite.dart';
 import 'sync/service_demandes_import.dart';
 import 'sync/config_pair.dart';
 import 'sync/config_smtp.dart';
+import 'sync/contact_editeur.dart';
+import 'donnees/config_emecef_poste.dart';
 import 'sync/etat_pair.dart';
 import 'sync/moteur_pair.dart';
 import 'sync/modale_trancher.dart';
@@ -143,6 +162,9 @@ SessionPoste? sessionDemarrage({String connexion = connexionExigee, DateTime Fun
 
 Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // LA GARDE D'ERREURS DE LA ZONE (10/12/2026) : la mère embarquée sert les fileuls dans ce processus ; une erreur asynchrone non rattrapée (client coupé pendant une requête) est dite et
+  // gardée, elle ne tue ni l'écran ni le service (`garderErreurNonRattrapee`).
+  PlatformDispatcher.instance.onError = garderErreurNonRattrapee;
   // `--reduit` (tâche planifiée « SIGH-CBG, poste mère », à l'ouverture de session) : la fenêtre démarre réduite ; ni les droits ni la session ne changent.
   LancementPoste.reduit = demarrageReduit(arguments);
   try {
@@ -264,6 +286,22 @@ Future<void> main(List<String> arguments) async {
   if (LivraisonJeu.sansJeu) LivraisonJeu.epurerMagasin(magasin);
   // La mère a SUPPRIMÉ PHYSIQUEMENT son jeu de test (Direction, 21/11/2026) : ce poste rattaché purge à son tour l'activité de son magasin.
   moteur.surSuppressionPhysique = (epoque) => cfbPurgerSurSuppressionDeLaMere(magasin, epoque);
+  // LES SECRETS DE LA CLINIQUE (10/12/2026) : rangés chiffrés par la clé de la clinique ; la mère la tient de son service, un fileul de sa configuration « Rejoindre une clinique ».
+  SecretsClinique.cleClinique = () {
+    try {
+      final s = activation.service;
+      final m = s is ServiceMereLocal ? s.mere : null;
+      if (m != null) return base64.decode(m.pont.cleBase64);
+    } catch (_) {/* service pas encore démarré */}
+    // Un fileul appairé par le réseau local la reçoit de la mère, chiffrée, à son appairage (enveloppe du canal local) ; à défaut, celle de « Rejoindre une clinique ».
+    final recue = moteur.cleCliniqueRecue;
+    if (recue.length == 64) return [for (var i = 0; i < 64; i += 2) int.parse(recue.substring(i, i + 2), radix: 16)];
+    try {
+      return cleLireTexte('${ConfigPairPoste.lireBrut(dossierDonnees)['cle'] ?? ''}');
+    } catch (_) {
+      return null;
+    }
+  };
   // L'écran « Synchronisation » d'un FILEUL lit les compteurs de son moteur (décision U 12) ; un poste autonome ou la mère n'ont pas ce moteur de liaison.
   lireSynchroFileul = params.rejoint && params.mode != ModePoste.mere ? moteur.synchro : null;
   // Le magasin se range sur disque : comptes, mots de passe (hachés), saisies et journal survivent à la fermeture du poste. Sans cela, tout repartait du
@@ -334,15 +372,24 @@ Future<void> main(List<String> arguments) async {
     TarifsPoste.projeterProduits(magasin, DateTime.now());
     // Une analyse créée au catalogue sans identité de prix l'obtient (« sans prix, à valider ») et la DAF en est prévenue.
     TarifsPoste.assurerAnalyses(magasin);
+    // Chaque type de chambre obtient sa prestation « journée d'hospitalisation », « sans prix, à valider » s'il n'en a pas (onglet « Séjours et forfaits » du catalogue ; Direction, 02/12/2026).
+    PrixChambrePoste.assurerJournees(magasin);
     // Une spécialité sans prestation de consultation obtient la sienne, « sans prix, à valider » (écran « Tarifs de consultation »).
     assurerConsultationsSpecialites(magasin);
+    // Chaque type de consultation encore sans prix reçoit un prix PROPOSÉ et modifiable (Direction, 01/12/2026) ; ceux qui ont déjà une version ne sont pas touchés.
+    proposerPrixConsultations(magasin);
     // Une nature de visite de médecine du travail ajoutée sur un poste rattaché obtient son acte, « sans prix, à valider » (Direction, 23/11/2026).
     assurerActesNaturesTravail(magasin);
     // AJ (note de la Direction du 16/11/2026) : CERT-APT-2 (5 000, SOS seule), amorcé une fois, sans rien écraser. AUCUN type de pièce n'est plus amorcé (Direction, 25/11/2026 : le jeu des
     // types est vidé, ils se rechargent par l'import du classeur) ; un poste déjà chargé porte en base la trame qu'une table du code lui donnait (reprise non destructive).
     TarifsPoste.amorcerDecisionsDirection(magasin);
+    // Les treize certificats et attestations de la Direction (01/12/2026), avec un prix proposé et modifiable : semés une fois, seulement sur une liste de types vide.
+    CertificatsPoste.amorcer(magasin);
+    CertificatsPoste.validerPropositionsProvisoires(magasin);
     reprendreTramesTypesPiece(magasin);
   }
+  // Les chambres et les lits sont des données : plan d'origine semé au premier démarrage, plan en vigueur posé au domaine et tenu à jour (tous les modes).
+  ChambresPoste.assurer(magasin);
   // LA MATRICE EN FORCE, lue à chaque évaluation : la graine engendrée plus les décisions de droits du magasin. Ni l'échange entre pairs ni le jugement des décisions
   // par la mère ne capturent une matrice au démarrage (une capture serait figée au jour du lancement).
   final navigation = await DonneesNavigation.chargerAssets();
@@ -363,11 +410,23 @@ Future<void> main(List<String> arguments) async {
     ConfigurationFiscalePoste.amorcer(magasin);
     enregistrerInstallationPoste(magasin, DateTime.now());
     amorcerEcheancesPoste(magasin, DateTime.now());
+    // UNE FICHE DE POSTE PAR POSTE DE L'ORGANIGRAMME (Direction, 29/11/2026) : au démarrage, puis à chaque poste ajouté à l'organigramme (la fiche suit le poste).
+    if (amorcerFichesPoste(magasin) > 0) await magasin.ecrireMaintenant();
+    magasin.collection('postes').addListener(() => amorcerFichesPoste(magasin));
+    // « ASSURÉS ET CARTES » À L'ACCUEIL (Direction, 08/12/2026) : un poste déjà installé reçoit la surcharge d'écran une seule fois, par une décision de droits (la mère la diffuse).
+    if (migrerDroitsAccueilAssures(magasin) == 'posee') await magasin.ecrireMaintenant();
+    // LES DROITS PAR DÉFAUT AJOUTÉS DEPUIS L'INSTALLATION (10/12/2026) : liste versionnée du domaine (`migrationsDroits`), appliquée UNE fois, tracée, jamais sur une fiche réglée par
+    // l'administrateur ; la fiche migrée part ensuite vers les fileuls par la configuration diffusée.
+    if (migrerDroitsParDefaut(magasin).any((r) => r.issue == 'posee')) await magasin.ecrireMaintenant();
+    // LES SECRETS EN CLAIR D'AVANT LE 10/12/2026 (jeton e-MECeF, clé des badges) : rechiffrés UNE fois par la clé de la clinique, sans journal de la valeur ; la fiche réécrite part chiffrée.
+    if (SecretsClinique.migrerSecretsEnClair(magasin) > 0) await magasin.ecrireMaintenant();
   }
   // LES PLAGES DE DOSSIERS D'AVANT LES SÉRIES ANNUELLES (reliquat de numérotation) : rattachées à l'année de leurs codes déjà attribués, jamais devinée, aucun code réécrit (RG-01).
   PlagesCodes.de(magasin).rattacherAnciennes();
   // L'IDENTITÉ ENREGISTRÉE (cfg-branding) s'applique avant le premier affichage, puis à chaque écriture de la collection : toutes les pièces la reprennent.
   brancherIdentite(magasin);
+  // LE PAPIER À EN-TÊTE PAR FORMAT (Configuration v2, 07/12/2026) : marges, en-tête, pied et filigrane lus par l'impression au paramètre daté.
+  brancherPapier(magasin);
   // LE RÉFÉRENTIEL DE NUMÉROTATION (lot 2) : les versions de séries du magasin s'appliquent à toutes les pièces, puis suivent chaque écriture de la collection.
   brancherNumerotation(magasin);
   // LES LISTES DE RÉFÉRENCE (lot « listes ») : les listes de libellés métier se lisent au registre des paramètres (versions datées, famille R), jamais d'une constante ;
@@ -390,13 +449,44 @@ Future<void> main(List<String> arguments) async {
     // MÈRE : ses configurations et ses comptes partent vers le relais et les fileuls par le journal. FILEUL RATTACHÉ : il les reprend.
     PublicateurConfiguration? publicateur;
     NotificationsAppairage? notificationsAppairage;
+    // LES AGENTS DE L'INSTALLATION (03/12/2026) : semés par la mère ACTIVÉE (demarrerPublication) ET par le poste INSTALLÉ COMME MÈRE (port du service écrit par l'installateur) qui n'est pas encore
+    // activé ni rattaché : jusqu'ici la graine n'attendait que l'activation par le relais, un poste neuf, activation reportée, restait sans agents ni comptes. Un fileul rattaché ne sème jamais.
+    void semerAgentsInstallation({bool mere = false}) {
+      final n = GraineAgentsPoste.auDemarrage(magasin,
+          dossierExecutable: File(Platform.resolvedExecutable).parent.path,
+          mere: mere || params.mode == ModePoste.mere,
+          rattache: params.rejoint && params.mode != ModePoste.mere,
+          installeCommeMere: ConfigCliniquePoste.valeur.value.installeCommeMere);
+      if (n > 0) unawaited(magasin.ecrireMaintenant());
+    }
+    // L'ASSISTANT D'ABORD (05/12/2026) : un poste neuf qui n'a pas encore fait sa « Première installation » ne reçoit PAS les agents, sans quoi ses comptes l'empêcheraient de proposer
+    // « Première installation » et « Rejoindre une clinique ». La graine est posée dès que le premier compte existe (l'assistant est alors en cours), une seule fois.
+    if (params.mode != ModePoste.mere) {
+      var agentsSemes = false;
+      void semerApresPremiereInstallation() {
+        if (agentsSemes || installation.etat.phase == PhaseInstallation.nonInstalle) return;
+        agentsSemes = true;
+        semerAgentsInstallation();
+      }
+
+      semerApresPremiereInstallation();
+      installation.addListener(semerApresPremiereInstallation);
+    }
     void demarrerPublication() {
       // Lot L0 : la MÈRE sème le défaut (version 0) de chaque paramètre déclaré, une seule fois ; les fileuls reçoivent ces fiches par le journal. Le semis part
       // ensuite avec le reste de la configuration, chiffré vers le relais.
-      serviceParametres(magasin, auteur: () => 'Poste mère').semerDefauts();
+      final parametresMere = serviceParametres(magasin, auteur: () => 'Poste mère')..semerDefauts();
+      // GRAINE DATÉE DES BORNES VITALES (Direction, 08/12/2026) : une base semée VIDE reçoit les valeurs proposées (version du 08/12/2026, à valider par le médecin chef) ;
+      // une valeur déjà réglée par la clinique n'est jamais réécrite.
+      patSemerBornesVitalesProposees(parametresMere);
+      // LES CERTIFICATS ADOPTÉS D'OFFICE (décision du 10/12/2026) : au premier démarrage de la mère, puis à chaque démarrage tant qu'un type de pièce n'a pas de texte, les modèles
+      // proposés sont adoptés pour les types sans texte (« à valider par le Directeur Médical ») ; les fileuls les reçoivent par la synchronisation, sans doublon.
+      CertificatsPoste.adopterModelesProposes(magasin);
       // GRAINE DE L'INSTALLATION (25/11/2026, image 184) : les coordonnées de l'éditeur posées par l'installateur (`donnees-editeur.json`, à côté de l'exécutable) deviennent des
       // réglages datés, modifiables ; une clé déjà réglée n'est jamais réécrite. Sans le fichier, rien : l'écran dit « À saisir ».
       GraineEditeurPoste.appliquer(magasin, dossierExecutable: File(Platform.resolvedExecutable).parent.path);
+      // LES AGENTS posés par l'installateur (`donnees-agents.json`, fichier privé hors dépôt) : écrits une seule fois, comme des agents et des comptes créés à l'écran.
+      semerAgentsInstallation(mere: true);
       // Les décisions de droits que les fileuls habilités ont envoyées : la mère les juge sur SA matrice en force, les applique, les journalise, et la fiche `rbac` repart
       // vers tous les postes avec le reste de la configuration.
       ServiceDroits.de(magasin).demarrerMere(peutEditerEnForce: matriceVive.peutEditer);
@@ -420,6 +510,8 @@ Future<void> main(List<String> arguments) async {
         ..demarrerMere();
       // CIRCUITS D'ACHAT (16/11/2026) : les tâches du comptable et du gestionnaire de stock, et le verdict à l'auteur, naissent de l'ÉTAT du bon que ce poste détient.
       ServiceCircuitAchats.de(magasin).demarrer();
+      // LES CARTES À VÉRIFIER PAR L'ASSURANCE (10/12/2026) : la marque voyage avec la couverture ; ce poste écrit sa propre notification (sans nom), une seule, rejouable.
+      AlerteCartesAVerifier.de(magasin).demarrer();
       // « MON SERVICE » SUR LES TÉLÉPHONES DES SOIGNANTS (23/11/2026) : la vue de chaque service est établie ici et remise au service de la mère, qui la livre au seul téléphone de ce service (RG-13), sous le
       // geste réservé, en suivant l'interrupteur de publication.
       ServiceMonServiceMere(magasin: magasin, envoyer: envoyerVersMereLocale(port: PortMerePoste.port, admin: secretAdminMere)).demarrer();
@@ -480,6 +572,10 @@ Future<void> main(List<String> arguments) async {
     void demarrerPontFileul() {
       PlagesCodes.de(magasin).obtenir = (taille, minimum, annee) => moteur.demanderPlage(taille: taille, minimum: minimum, annee: annee);
       PlagesNumeros.de(magasin).obtenir = (nom, taille, minimum, {annee}) => moteur.demanderPlage(taille: taille, minimum: minimum, nom: nom, annee: annee);
+      // LES REGISTRES HORS LIGNE (10/12/2026) : le moteur dit si la mère est jointe ; les plages de secours des registres se rechargent tant qu'elle l'est.
+      RegistresPoste.enLigne = () => !moteur.horsLigneMaintenant;
+      unawaited(RegistresPoste.rechargerSecours(magasin, DateTime.now()));
+      Timer.periodic(const Duration(minutes: 1), (_) => unawaited(RegistresPoste.rechargerSecours(magasin, DateTime.now())));
       // Lot IMP-C : le verdict de la mère sur une demande d'import revient ici ; l'écriture locale du fileul est alors réglée (archivée si retenue, marquée « non retenue » sinon).
       ServiceDemandesImport.de(magasin)
         ..etiquette = moteur.uuid.replaceAll('-', '').substring(0, 6)
@@ -494,6 +590,8 @@ Future<void> main(List<String> arguments) async {
         ..matrice = (() => matriceVive.matrice)
         ..demarrerFileul();
       ServiceCircuitAchats.de(magasin).demarrer();
+      // LES CARTES À VÉRIFIER PAR L'ASSURANCE (10/12/2026) : chaque fileul écrit sa notification à partir des couvertures synchronisées.
+      AlerteCartesAVerifier.de(magasin).demarrer();
       ReservationStock.de(magasin)
         ..actif = true
         ..installer(magasin);
@@ -515,7 +613,9 @@ Future<void> main(List<String> arguments) async {
     };
     // La détection de l'étape « appairages » : combien d'appareils la mère connaît (sa console, sur le port local de son service).
     final consoleMere = ClientMere(base: Uri.parse(PortMerePoste.adresseLocale), secretAdmin: secretAdminMere);
-    installation.compterAppareils = () async => (await consoleMere.etat()).appareils.length;
+    // Seuls les appareils réellement appairés (code saisi, non révoqués) comptent ; un code émis et pas encore saisi n'est pas un appareil : il se compte à part.
+    installation.compterAppareils = () async => (await consoleMere.etat()).appareils.where((a) => !a.revoque).length;
+    installation.compterCodesEnAttente = () async => (await consoleMere.etat()).codes.where((c) => !c.annule).length;
     installation.rattacherMoteur = ({required adresse, required code}) => moteur.rattacher(adresse, code);
 
     // Lot F (ADR-0010) : un poste hors du bâtiment rejoint la clinique par le relais seul (adresse du relais, code et clé d'appairage).
@@ -681,7 +781,8 @@ Future<void> main(List<String> arguments) async {
     .installer();
   // LA LECTURE OCR DES SCANS (lots OCR-prep et OCR-C) : AUCUN moteur n'est branché ici (aucun n'est choisi : décision de la Direction après un essai sur trois vrais scans). Le service dit
   // « aucun moteur d'OCR installé sur ce poste » ; le réglage se décide à la mère et descend aux fileuls ; la file reste locale. Un moteur s'enregistre par `ocr.enregistrer(...)`.
-  final ocr = OcrPoste(magasin, estMere: () => controleur.config.estMere)
+  // Le RENDU DES PAGES D'UN PDF SCANNÉ (10/12/2026) : PDFium, embarqué (paquet `printing`), hors ligne ; sans lui, un PDF scanné était refusé (`RENDU_PAGES_ABSENT`).
+  final ocr = OcrPoste(magasin, estMere: () => controleur.config.estMere, rendeur: RendeurPagesPdfium())
     ..accesCourant = () {
       final role = magasin.acteur?.role ?? '';
       return role.isEmpty ? null : AccesSensible.depuis(role: role, magasin: magasin, donnees: matriceVive.matrice).peut;
@@ -720,7 +821,23 @@ Future<void> main(List<String> arguments) async {
   MoteurPair? moteurPair;
   EtatPairPoste.dossier = dossierDonnees;
   EtatSmtpPoste.dossier = dossierDonnees;
+  EtatEmecefPoste.dossier = dossierDonnees;
   EtatSmtpPoste.file?.demarrer(); // file d'envoi des courriels : reprise des messages interrompus, puis un essai toutes les 30 s
+  // CONTACT DE L'ÉDITEUR PAR LE RELAIS (11/12/2026) : la mère reçoit la demande (le poste de la mère par son secret d'administration, un fileul par son moteur) et la remet au relais.
+  EtatContactEditeur.dossier = dossierDonnees;
+  EtatContactEditeur.transport = (contact) async {
+    if (controleur.config.estMere) {
+      try {
+        return (200, await consoleScans.brut('POST', '/admin/contact-editeur', {'contact': contact}));
+      } on ErreurMere catch (e) {
+        return (e.statut, <String, Object?>{'code': e.code, 'motif': e.motif, 'geste': e.geste});
+      } catch (e) {
+        return (503, <String, Object?>{'code': 'mere_injoignable', 'motif': 'Le service de la mère ne répond pas : $e.'});
+      }
+    }
+    return moteur.envoyerContactEditeur(contact);
+  };
+  EtatContactEditeur.file?.demarrer(); // file des demandes à l'éditeur : reprise, puis un essai toutes les 30 s (hors ligne, elles attendent)
   try {
     final cp = ConfigPairPoste.lire(dossierDonnees);
     if (cp != null) {
@@ -839,6 +956,12 @@ class SighPoste extends StatelessWidget {
       title: IdentiteClinique.logiciel,
       debugShowCheckedModeBanner: false,
       theme: ThemeSigh.clair(),
+      // Français : sélecteurs de date et d'heure (« Choisir une date », saisie jj/mm/aaaa). Aucun format de nombre de l'application n'en dépend (pas d'intl dans lib/).
+      locale: const Locale('fr', 'FR'),
+      supportedLocales: const [Locale('fr', 'FR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // L'AFFICHAGE DE CE POSTE (zoom, contraste renforcé ; Direction, 01/12/2026) : appliqué à toute l'application, modales comprises.
+      builder: (context, child) => AffichageApplique(affichage: AffichagePoste.de(magasin), child: child ?? const SizedBox.shrink()),
       home: ecoute == null
           ? _coque(
               config ??

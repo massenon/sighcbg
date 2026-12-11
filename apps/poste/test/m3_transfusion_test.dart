@@ -25,6 +25,20 @@ Magasin magasin() => Magasin({
 
 const temps = ['t0', 't15', 't30', 't60', 't90', 'fin', 'h1', 'h2'];
 
+/// Produit, groupes et contrôle ultime (Spécification Hospitalisation & Bloc, 08/12/2026).
+Future<void> groupes(WidgetTester t, {String aboPoche = 'A', bool controle = true}) async {
+  await choisir(t, 'produit', 'Concentré de globules rouges (CGR)');
+  await choisir(t, 'aboPatient', 'Groupe A');
+  await t.pump(const Duration(seconds: 1));
+  await choisir(t, 'rhPatient', 'Rh positif');
+  await t.pump(const Duration(seconds: 1));
+  await choisir(t, 'aboPoche', 'Groupe $aboPoche');
+  await t.pump(const Duration(seconds: 1));
+  await choisir(t, 'rhPoche', 'Rh positif');
+  await t.pump(const Duration(seconds: 1));
+  if (controle) await toucher(t, find.text('Contrôle ultime au lit validé (concordance patient, poche, groupes)'));
+}
+
 void main() {
   setUpAll(chargerPolices);
   setUp(() => ImpressionPoste.enregistrer = (pdf, nom) async => '/faux/$nom.pdf');
@@ -87,6 +101,7 @@ void main() {
     await choisir(t, 'patientCode', 'CBG/2/26 — BIALI Buke');
     await ecrire(t, 'service', 'Médecine');
     await ecrire(t, 'pochePSL', 'PSL-900');
+    await groupes(t);
     await ecrire(t, 'debut', '08h30');
     await ecrire(t, 't0_temperature', '37.0');
     await ecrire(t, 't0_ta', '12/8');
@@ -114,6 +129,7 @@ void main() {
     await choisir(t, 'patientCode', 'CBG/3/26 — N’ACHOU Yacha');
     await ecrire(t, 'service', 'Urgences');
     await ecrire(t, 'pochePSL', 'PSL-901');
+    await groupes(t);
     await ecrire(t, 'debut', '09h00');
     for (final tt in temps) {
       await ecrire(t, '${tt}_temperature', '37');
@@ -128,6 +144,21 @@ void main() {
     expect(f['natureIncident'], 'Frissons');
     expect(find.text('Surveillance complète enregistrée.'), findsOneWidget);
     expect(find.text('Incident transfusionnel signalé — poche PSL-901'), findsOneWidget);
+  });
+
+  cas('transfusion : poche B pour un patient A (CGR) → refus nommé ABO_INCOMPATIBLE, rien n’est écrit', (t) async {
+    final m = magasin();
+    await ouvrir(t, m, 'm3-transfusion');
+    await toucher(t, find.text('Nouvelle surveillance'));
+    await choisir(t, 'patientCode', 'CBG/3/26 — N’ACHOU Yacha');
+    await ecrire(t, 'service', 'Urgences');
+    await ecrire(t, 'pochePSL', 'PSL-902');
+    await groupes(t, aboPoche: 'B');
+    await ecrire(t, 'debut', '09h00');
+    await ecrire(t, 'conclusion', 'Non posée');
+    await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer'));
+    expect(find.textContaining('ABO_INCOMPATIBLE'), findsWidgets);
+    expect(m.collection('surveillancesTransfusion').actives.length, 2);
   });
 
   cas('transfusion : parité N1 = 100 % contre la fiche de la maquette (jeu complet)', (t) async {

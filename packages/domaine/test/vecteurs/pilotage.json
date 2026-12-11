@@ -9680,7 +9680,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 331,
      "etat": "alerte",
      "ecart": -271
@@ -9802,7 +9802,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 331,
      "etat": "alerte",
      "ecart": -271
@@ -9924,7 +9924,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 331,
      "etat": "alerte",
      "ecart": -271
@@ -10046,7 +10046,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 256,
      "etat": "alerte",
      "ecart": -196
@@ -10168,7 +10168,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 453,
      "etat": "alerte",
      "ecart": -393
@@ -10290,7 +10290,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": -702,
      "etat": "atteint",
      "ecart": 762
@@ -10417,7 +10417,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 331,
      "etat": "alerte",
      "ecart": -271
@@ -10539,7 +10539,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 331,
      "etat": "alerte",
      "ecart": -271
@@ -10661,7 +10661,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 331,
      "etat": "alerte",
      "ecart": -271
@@ -10783,7 +10783,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": null,
      "etat": "indisponible",
      "ecart": null
@@ -10905,7 +10905,7 @@
      "sens": "bas",
      "aValider": true,
      "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-     "aide": "Au-delà, la compagnie est relancée et le DAF alerté.",
+     "aide": "Au-delà, la compagnie est relancée et la Direction alertée.",
      "reel": 331,
      "etat": "alerte",
      "ecart": -271
@@ -11027,7 +11027,7 @@
     "sens": "bas",
     "aValider": true,
     "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-    "aide": "Au-delà, la compagnie est relancée et le DAF alerté."
+    "aide": "Au-delà, la compagnie est relancée et la Direction alertée."
    },
    {
     "id": "bfr_jours",
@@ -11267,7 +11267,7 @@
        "Seuil d’alerte franchi"
       ],
       [
-       "Ancienneté maximale d’une créance assureur Au-delà, la compagnie est relancée et le DAF alerté.",
+       "Ancienneté maximale d’une créance assureur Au-delà, la compagnie est relancée et la Direction alertée.",
        "60 joursÀ VALIDER",
        "331 j",
        "-271.0",
@@ -11665,7 +11665,7 @@
        "Non calculable"
       ],
       [
-       "Ancienneté maximale d’une créance assureur Au-delà, la compagnie est relancée et le DAF alerté.",
+       "Ancienneté maximale d’une créance assureur Au-delà, la compagnie est relancée et la Direction alertée.",
        "60 joursÀ VALIDER",
        "—",
        "—",

@@ -73,9 +73,15 @@ void main() {
 
   group('navigation et droits', () {
     test('« Crédits patients » et « Paramètres de caisse » suivent « Bons de retour » dans la rangée de la caisse', () {
+      // ADAPTÉ (décisions de la Direction : « rubans par parcours » du 08/12/2026, nuit, et fusion des remboursements de la nuit du 08 au 09/12/2026) : « Bons de retour »
+      // est un ONGLET de « Remboursements & annulations » ; au méga-menu « Encaissements & caisse », « Crédits patients » précède les remboursements et « Paramètres de
+      // caisse » ferme la rangée (`planRubans`). Les deux écrans restent dans la rangée de la caisse.
       final rangee = donnees.manifeste.rangeeDe('m8-caisse')!;
-      final i = rangee.ecrans.indexOf(DonneesNavigation.ecranRemboursementsCaisse);
-      expect(rangee.ecrans.sublist(i + 1, i + 3), [DonneesNavigation.ecranCreditsPatients, DonneesNavigation.ecranParametresCaisse]);
+      final i = rangee.ecrans.indexOf('m8-remboursements');
+      expect(i, greaterThan(0));
+      expect(rangee.ecrans[i - 1], DonneesNavigation.ecranCreditsPatients);
+      expect(rangee.ecrans.last, DonneesNavigation.ecranParametresCaisse);
+      expect(rangee.ecrans, isNot(contains(DonneesNavigation.ecranRemboursementsCaisse)), reason: 'onglet de « Remboursements & annulations »');
       expect(donnees.manifeste.ecran(DonneesNavigation.ecranCreditsPatients)!.label, contains('Crédits patients'));
       // Les deux sens du mot « reliquat » sont nommés : le reste dû d'une facture, le crédit d'un patient.
       expect(donnees.manifeste.ecran(DonneesNavigation.ecranCreditsPatients)!.label, isNot(contains('Reliquats')));
@@ -132,7 +138,8 @@ void main() {
   });
 
   group('paramètres de caisse : le seuil de remise est une PROPOSITION', () {
-    test('sans version : 10 % (la proposition) ; une version datée le remplace ; une remise au-delà exige le geste « Autoriser une remise »', () {
+    // LE PLAFOND DES REMISES (décision de la Direction du 08/12/2026) : 10 % OU 10 000 FCFA ; au-delà, la Direction seule.
+    test('sans version : 10 % (graine du 08/12/2026) ; une version datée le remplace ; une remise au-delà exige le geste de la Direction', () {
       final m = jeu();
       expect(SessionCaissePoste.seuilRemise(m, auj), 10);
       // Sans le geste réservé « paramètres de caisse », le réglage est refusé en le nommant.
@@ -141,38 +148,45 @@ void main() {
       final ok = ServiceValidationsDeposees.de(m).reglerSousGeste(cleCaisseSeuilRemisePct, 20, '2026-11-23', role: 'admin', acteur: 'A', estMere: true);
       expect(ok.refus, isNull, reason: '${ok.refus}');
       expect(SessionCaissePoste.seuilRemise(m, auj), 20);
-      // 15 % passe sous le nouveau seuil ; 25 % non, pour un caissier ; l'administrateur et la DAF autorisent d'eux-mêmes.
+      // 15 % passe sous le nouveau seuil ; 25 % non, pour un caissier, ni pour la DAF ; la Direction accorde d'elle-même (décision du 08/12/2026).
       expect(SessionCaissePoste.controlerRemise(m, role: 'caissier', brut: 10000, remises: 1500, date: auj), isNull);
       expect(SessionCaissePoste.controlerRemise(m, role: 'caissier', brut: 10000, remises: 2500, date: auj)!.code, codeRemiseAuDela);
-      expect(SessionCaissePoste.controlerRemise(m, role: 'da', brut: 10000, remises: 2500, date: auj), isNull);
+      expect(SessionCaissePoste.controlerRemise(m, role: 'da', brut: 10000, remises: 2500, date: auj)!.code, codeRemiseAuDela);
+      expect(SessionCaissePoste.controlerRemise(m, role: 'direction', brut: 10000, remises: 2500, date: auj), isNull);
     });
 
     test('un poste rattaché DÉPOSE le réglage (la mère l’applique) ; les autorisateurs sont les utilisateurs dont le rôle détient le geste', () {
-      final m = jeu();
+      // La Direction seule détient « Autoriser une remise exceptionnelle » d'origine (décision du 08/12/2026) : l'essai porte un utilisateur de la Direction.
+      final m = jeu(plus: {
+        'utilisateurs': [
+          {'id': 'U-DAF', 'nomComplet': 'La DAF', 'role': 'da', 'actif': true, 'statut': 'actif'},
+          {'id': 'U-DIR', 'nomComplet': 'La Direction', 'role': 'direction', 'actif': true, 'statut': 'actif'},
+          {'id': 'U-CAI', 'nomComplet': 'Le caissier', 'role': 'caissier', 'actif': true, 'statut': 'actif'},
+        ],
+      });
       final r = ServiceValidationsDeposees.de(m).reglerSousGeste(cleCaisseFondFixe, 50000, '2026-11-23', role: 'da', acteur: 'DAF', estMere: false);
       expect(r.refus, isNull, reason: '${r.refus}');
       expect(r.depot, isNotNull, reason: 'déposé, pas écrit : la valeur en vigueur reste 0 jusqu’à la mère');
       expect(SessionCaissePoste.fondFixe(m, auj), 0);
-      expect(SessionCaissePoste.autorisateursRemise(m).map((a) => a.nom), ['La DAF']);
-      expect(SessionCaissePoste.controlerRemise(m, role: 'caissier', brut: 10000, remises: 3000, date: auj, autorisePar: 'La DAF'), isNull);
+      expect(SessionCaissePoste.autorisateursRemise(m).map((a) => a.nom), ['La Direction']);
+      expect(SessionCaissePoste.controlerRemise(m, role: 'caissier', brut: 10000, remises: 3000, date: auj, autorisePar: 'La Direction'), isNull);
+      expect(SessionCaissePoste.controlerRemise(m, role: 'caissier', brut: 10000, remises: 3000, date: auj, autorisePar: 'La DAF')!.code, codeRemiseAutorisationInvalide);
       expect(SessionCaissePoste.controlerRemise(m, role: 'caissier', brut: 10000, remises: 3000, date: auj, autorisePar: 'Le caissier')!.code, codeRemiseAutorisationInvalide);
     });
 
-    testWidgets('l’écran : l’administrateur voit la proposition à valider, règle le seuil à partir d’une date ; la DAF aussi ; une coupure se crée, se modifie, s’archive', (t) async {
+    testWidgets('l’écran : le plafond de remise (08/12/2026), les types de règlement et les opérateurs s’y tiennent ; une coupure se crée, se modifie, s’archive', (t) async {
       final m = jeu();
       await ouvrirEcran(t, m, DonneesNavigation.ecranParametresCaisse, 'admin');
       expect(find.byKey(const Key('parametres-caisse:note')), findsOneWidget);
-      expect(find.textContaining('Proposition à valider'), findsWidgets);
-      expect(find.text('10 % de la pièce'), findsOneWidget);
-      await t.ensureVisible(find.byKey(Key('parametres-caisse:regler:$cleCaisseSeuilRemisePct')));
-      await t.tap(find.byKey(Key('parametres-caisse:regler:$cleCaisseSeuilRemisePct')));
-      await t.pump(const Duration(milliseconds: 300));
-      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:valeur')), matching: find.byType(TextField)), '15');
-      await t.pump();
-      await t.tap(find.byKey(const Key('parametres-caisse:enregistrer')));
-      await t.pump(const Duration(milliseconds: 300));
-      expect(SessionCaissePoste.seuilRemise(m, auj), 15);
-      await t.pump(const Duration(seconds: 10));
+      // REMISES AUTORISÉES (Direction, 08/12/2026, remplace « on ne fait pas de remise » du 01/12/2026) : le plafond en % et en montant se règle ici.
+      expect(find.byKey(Key('parametres-caisse:carte:$cleCaisseSeuilRemisePct')), findsOneWidget);
+      expect(find.byKey(Key('parametres-caisse:carte:$cleCaissePlafondRemiseMontant')), findsOneWidget);
+      // Les types (Espèces, TPE, Mobile Money) et les opérateurs (MTN, Moov, Celtiis), validés, se tiennent ici.
+      expect(find.byKey(const Key('parametres-caisse:types')), findsOneWidget);
+      expect(find.byKey(const Key('parametres-caisse:operateurs')), findsOneWidget);
+      for (final k in const ['parametres-caisse:types', 'parametres-caisse:operateurs']) {
+        expect(find.descendant(of: find.byKey(Key(k)), matching: find.textContaining('À confirmer')), findsNothing, reason: 'validés le 01/12/2026');
+      }
       // Une coupure créée par la clinique : le référentiel d'attente est d'abord enregistré, puis la coupure s'ajoute.
       await t.ensureVisible(find.byKey(const Key('coupures:nouvelle')));
       await t.tap(find.byKey(const Key('coupures:nouvelle')));
@@ -301,7 +315,11 @@ void main() {
       final m = jeu();
       SessionCaissePoste.ouvrir(m, role: 'caissier', billetage: {coupures.firstWhere((c) => c.valeur == 500 && c.nature == 'billet').id: 1}, maintenant: auj);
       final b = SessionCaissePoste.proposerBon(m, 'AV1', montant: 1500, motifCode: 'erreur_facturation', maintenant: auj);
-      SessionCaissePoste.validerBon(m, b.fiche!, role: 'comptable', maintenant: auj);
+      // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, VD-18) : celui qui propose un bon ne le valide jamais lui-même ; une AUTRE personne valide.
+      final auteur = m.utilisateur;
+      m.utilisateur = 'Comptable d’essai';
+      expect(SessionCaissePoste.validerBon(m, b.fiche!, role: 'comptable', maintenant: auj).ok, isTrue);
+      m.utilisateur = auteur;
       // Alerte : 500 en caisse pour 1 500 de remboursements en attente ; le coffre n'est pas réglé : refus nommé qui dit où le régler.
       expect(SessionCaissePoste.liquidite(m, auj).alerte!.code, codeAlerteLiquiditeDeTest);
       final sans = SessionCaissePoste.alimenter(m, role: 'comptable', montant: 5000, maintenant: auj);

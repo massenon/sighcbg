@@ -129,7 +129,7 @@ VerdictAvoirTiers emettreAvoirFactureTiers({
   }
   if (role.isEmpty || !(gestes ?? gestesOrigine()).peut(role, gesteCorrigerFactureTiers)) {
     return non('TIERS_PAYEUR_RESERVE', 'Corriger une facture à une entreprise est le geste réservé qui l’émet (« Émettre une facture à une entreprise ») : votre rôle ne le détient pas.',
-        'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
+        'Demander au comptable ou à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
   if (facture == null || facture['type'] != typeFactureTiersPayeur) {
     return non('FACTURE_TIERS_INTROUVABLE', 'Cette pièce n’est pas une facture à une entreprise du registre.', 'Choisir la facture dans l’onglet « Factures à une entreprise ».');
@@ -222,9 +222,6 @@ PreparationCertificationTiers preparerCertificationFactureTiers(Map<String, Obje
   }
   final ach = validerAcheteurMecef(ifu: f['acheteurIfu'], nom: f['acheteurNom'], aibTaux: f['aibTaux'], aibSituation: f['aibSituation']);
   if (ach.refus != null) return PreparationCertificationTiers.refus(ach.refus!);
-  if ('${f['acheteurIfu'] ?? ''}'.trim().isEmpty) {
-    return non('IFU_ACHETEUR_REQUIS', 'La facture $num_ n’a pas d’IFU d’acheteur : une facture à un tiers payeur identifie son acheteur.', 'Archiver la pièce et la réémettre avec l’IFU de l’entreprise.');
-  }
   final m = mecefMontants(lignes: lignesFactureTiers(f), totalAttendu: _n(f['montantTTC']), aibTaux: ach.acheteur!.aibTaux, tauxTvaCourant: tauxTvaCourant);
   if (!m.ok) return PreparationCertificationTiers.refus(m.refus!);
   final mt = m.montants!;
@@ -324,7 +321,7 @@ String libelleTransmissionTiers(Map<String, Object?> f) {
   if (e == null) return 'Sans objet (module MECeF fermé à l’émission)';
   return switch (e.id) {
     'normalisee' => 'Certifiée',
-    'en_attente' => 'En attente de certification',
+    'en_attente' => 'Pro-forma',
     'refusee' => 'Rejetée',
     _ => e.libelle,
   };

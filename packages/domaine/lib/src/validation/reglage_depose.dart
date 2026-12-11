@@ -30,6 +30,8 @@ const Map<String, String> reglagesSousGeste = {
   cleCaisseReserveLiquidite: gesteCaisseParametres,
   cleCaisseCompteCoffre: gesteCaisseParametres,
   cleCaisseSeuilRemisePct: gesteCaisseParametres,
+  cleCaisseDiffereJoursMax: gesteCaisseParametres,
+  cleCaisseDifferePlafond: gesteCaisseParametres,
   // Les décisions BK (23/11/2026) : les comptes du crédit patient, de l'écart et de l'avoir, et les sessions par guichet.
   cleCaisseCompteCreditPatient: gesteCaisseParametres,
   cleCaisseCompteAttenteEcart: gesteCaisseParametres,

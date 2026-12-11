@@ -7,13 +7,16 @@ import '../../donnees/magasin.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m2/cs_modale.dart' show modaleFormulaire;
 import '../m7/besoins_commun.dart' show ChronologieSigh;
 import 'mat_commun.dart';
 import 'mat_crud.dart';
+import 'mat_dossier_imprime.dart';
+import 'mat_specification_ecrans.dart' show matImagerieDuDossier;
 
 /// Le DOSSIER OBSTÉTRICAL (M4) : le cahier de la parturiente — UN seul cahier, de la première CPN à la surveillance du deuxième jour. L'écran est une
 /// LECTURE qui rassemble ce que les autres écrans de M4 tiennent chacun de leur côté ; il ne duplique aucun geste. Le numéro suit le registre papier
-/// (NNNNN/AA, série annuelle) ; la date probable se DÉDUIT de la DDR (280 jours) ; le risque se déduit du CUMUL des douze facteurs cochés.
+/// (NNNNN/AA, série annuelle) ; la date probable se DÉDUIT de la DDR et de la durée de référence RÉGLÉE (`dpaJours`, 08/12/2026) ; le risque se déduit du CUMUL des douze facteurs cochés.
 
 List<ChampDef> matChampsDossier(Magasin m) {
   final femmes = matOptionsFemmes(m);
@@ -21,7 +24,7 @@ List<ChampDef> matChampsDossier(Magasin m) {
     const ChampDef.section('Dossier'),
     const ChampDef(nom: 'numeroDossier', libelle: 'N° de dossier (registre papier)', requis: true, aide: 'Série annuelle NNNNN/AA — reprise du cahier de la maternité.'),
     const ChampDef(nom: 'dateEntree', libelle: 'Date d’entrée', type: TypeChamp.date, requis: true),
-    ChampDef(nom: 'patientCode', libelle: 'Parturiente (dossier patient)', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: femmes),
+    ChampDef(nom: 'patientCode', libelle: 'Parturiente (dossier patient)', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: femmes, creation: matCreationPatiente),
     const ChampDef(nom: 'profession', libelle: 'Profession'),
     const ChampDef(nom: 'nationalite', libelle: 'Nationalité'),
     const ChampDef(nom: 'quartier', libelle: 'Village / quartier de ville'),
@@ -45,28 +48,51 @@ List<ChampDef> matChampsDossier(Magasin m) {
     const ChampDef(nom: 'enfantsVivants', libelle: 'Nombre d’enfants vivants', type: TypeChamp.nombre),
     const ChampDef(nom: 'enfantsDecedes', libelle: 'Nombre d’enfants décédés', type: TypeChamp.nombre),
     const ChampDef(nom: 'transfusions', libelle: 'Transfusions antérieures', type: TypeChamp.nombre),
-    const ChampDef(nom: 'ddr', libelle: 'Date des dernières règles (DDR)', type: TypeChamp.date, requis: true, aide: 'La date probable de l’accouchement en est déduite (280 jours).'),
+    // Compléments du 10/12/2026 (ANALYSE-MATERNITE § 5, écran 1) : césariennes antérieures (utérus cicatriciel signalé), groupe / Rhésus de la patiente (alerte d'incompatibilité
+    // avec le procréateur), sérologies STRUCTURÉES (résultat choisi, plus de texte libre).
+    const ChampDef(nom: 'cesariennesAnterieures', libelle: 'Césariennes antérieures', type: TypeChamp.nombre, aide: 'Une ou plus : utérus cicatriciel, signalé sur le dossier.'),
+    // DPA : DDR + la durée de référence RÉGLÉE (`dpaJours` de la fiche de spécialité, décision du 08/12/2026) ; non réglée, la date est « non calculée » (280 ou 287 j : médecin chef).
+    const ChampDef(nom: 'ddr', libelle: 'Date des dernières règles (DDR)', type: TypeChamp.date, requis: true, aide: 'La date probable de l’accouchement en est déduite par la durée de référence réglée (à valider par le médecin chef).'),
     const ChampDef(nom: 'taille', libelle: 'Taille (m)', type: TypeChamp.nombre),
+    const ChampDef.section('Groupe sanguin, Rhésus et sérologies'),
+    ChampDef(
+        nom: 'groupeSanguin',
+        libelle: 'Groupe sanguin / Rhésus de la patiente',
+        type: TypeChamp.select,
+        sansPreselection: true,
+        options: [for (final g in matGroupesSanguins) OptionChamp(g)],
+        aide: 'Rhésus négatif et procréateur Rhésus positif ou inconnu : l’alerte d’incompatibilité s’affiche sur le dossier.'),
+    for (final x in matExamensDossier)
+      if (x['groupe'] == 'Sérologie')
+        ChampDef(nom: 'serologie_${x['code']}', libelle: '${x['libelle']}', type: TypeChamp.select, sansPreselection: true, options: [for (final r in ListesReference.valeurs('listes.m4.resultatsSerologie')) OptionChamp(r)]),
     const ChampDef.section('Facteurs de surveillance — leur cumul classe la grossesse à risque'),
     for (final f in matFacteursSurveillance) ChampDef(nom: 'facteur_${f['code']}', libelle: '${f['libelle']}', type: TypeChamp.case_),
     const ChampDef.section('Suivi'),
+    // La sage-femme référente : lecture unique des praticiens (sans agent sorti), Direction 07/12/2026.
     ChampDef(nom: 'sageFemme', libelle: 'Sage-femme référente', type: TypeChamp.select, options: [
-      for (final e in m.collection('personnel').actives)
-        if (e['fonction'] == 'sage_femme') OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
+      for (final p in matPraticiens(m))
+        if (matEstSageFemme(p)) OptionChamp('${p['nomComplet']}', '${p['nomComplet']}')
     ]),
-    const ChampDef(
-        nom: 'statutDossier',
-        libelle: 'État du dossier',
-        type: TypeChamp.select,
-        requis: true,
-        options: [OptionChamp('suivi', 'Suivi en cours'), OptionChamp('accouchee', 'Accouchée'), OptionChamp('clos', 'Clos')]),
+    // États de la spécification du 08/12/2026 : En cours, Accouchée, Interrompue / Avortement, Clôturée (codes d'avant inchangés).
+    ChampDef(nom: 'statutDossier', libelle: 'État du dossier', type: TypeChamp.select, requis: true, options: [for (final e in matEtatsDossier) OptionChamp(e.code, e.libelle)]),
   ];
+}
+
+/// UN SEUL dossier obstétrical ACTIF par patiente (spécification du 08/12/2026) : le refus nommé (texte), ou `null`.
+String? matRefusDossierObstetrical(Magasin m, Map<String, Object?> v, [Fiche? existante]) {
+  final p = matPatientDe(m, v['patientCode']);
+  final etat = '${v['statutDossier'] ?? 'suivi'}';
+  if (p == null || !matDossierActif({'statutDossier': etat})) return null;
+  final r = matRefusDossierActif(p['id'], m.collection('dossiersObstetricaux').actives, exceptId: existante?['id']);
+  return r == null ? null : '${r.motif} ${r.geste} (${r.code})';
 }
 
 /// Valeurs d'un dossier ouvert à l'édition : les facteurs se déplient en cases `facteur_<code>`.
 Map<String, Object?> _valeursEdition(Fiche d) => {
       for (final e in d.entries) e.key: e.value is num ? '${e.value}' : e.value,
       for (final f in matFacteursSurveillance) 'facteur_${f['code']}': ((d['facteurs'] as Map?)?['${f['code']}']) == true,
+      for (final x in matExamensDossier)
+        if (x['groupe'] == 'Sérologie' && ((d['examens'] as Map?)?[x['code']]) != null) 'serologie_${x['code']}': '${(d['examens'] as Map)[x['code']]}',
     };
 
 /// `transform` : patient rattaché, âge relevé, DPA déduite de la DDR, facteurs rangés dans UNE carte.
@@ -79,11 +105,46 @@ Fiche matFicheDossier(Magasin m, Fiche v, DateTime auj, [Fiche? existante]) {
     v['patient'] = '${p['nom']} ${p['prenom']}';
     v['age'] = matAge(p['dateNaissance'], auj);
   }
-  for (final k in const ['gestite', 'parite', 'avortements', 'enfantsVivants', 'enfantsDecedes', 'transfusions', 'taille']) {
+  for (final k in const ['gestite', 'parite', 'avortements', 'enfantsVivants', 'enfantsDecedes', 'transfusions', 'taille', 'cesariennesAnterieures']) {
     v[k] = matNombreSaisi(v[k]);
   }
-  return matSansNuls(matRanger(v));
+  // Les sérologies STRUCTURÉES (10/12/2026) se rangent dans les examens du dossier (une seule carte « Examens complémentaires ») ; le groupe de la patiente aussi.
+  final examens = <String, Object?>{...((existante?['examens'] as Map?)?.cast<String, Object?>() ?? const {})};
+  for (final k in [...v.keys]) {
+    if (!k.startsWith('serologie_')) continue;
+    final x = '${v.remove(k) ?? ''}';
+    final code = k.substring('serologie_'.length);
+    if (x.isEmpty) {
+      examens.remove(code);
+    } else {
+      examens[code] = x;
+    }
+  }
+  final gs = '${v['groupeSanguin'] ?? ''}'.trim();
+  if (gs.isNotEmpty) {
+    examens['gs'] = gs.replaceAll(RegExp(r'[+-]'), '');
+    examens['rh'] = gs.endsWith('-') ? 'Négatif' : 'Positif';
+  }
+  if (examens.isNotEmpty) v['examens'] = examens;
+  final f = matRanger(v);
+  // La DPA suit la durée de référence RÉGLÉE (une seule source : `dpaJours`, décision du 08/12/2026), jamais une durée écrite ici ; non réglée : « non calculée ».
+  // Décision du 09/12/2026 : à défaut d'une fiche qui la règle, le paramètre `maternite.dpaJours` (280 jours par défaut, à valider par le médecin chef).
+  final t = matTerme(f['ddr'],
+      jour: iso(auj),
+      dureeReference: matDureeReferenceGrossesse(m.collection('specialites').actives,
+          reglage: reglageTexteA(m.collection(parCollectionParametres).toutes, cleMatDpaJours, iso(auj))));
+  f.remove('dpa');
+  f.remove('dpaNonCalculee');
+  if (t.dpa != null) {
+    f['dpa'] = t.dpa;
+  } else if (matVrai(f['ddr'])) {
+    f['dpaNonCalculee'] = true;
+  }
+  return matSansNuls(f);
 }
+
+/// Le terme en SA du dossier [d] au jour [auj] (DDR), ou `null`.
+int? matSaDuDossier(Fiche d, DateTime auj) => matTerme(d['ddr'], jour: iso(auj)).semaines;
 
 Map<String, Object?> matInitialesDossier(Magasin m, DateTime auj) => {
       'dateEntree': iso(auj),
@@ -92,6 +153,48 @@ Map<String, Object?> matInitialesDossier(Magasin m, DateTime auj) => {
       'parite': '0',
       'numeroDossier': matNumeroDossier(m.collection('dossiersObstetricaux').toutes, auj),
     };
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Les gestes du dossier (10/12/2026) : « Recalculer la DPA », « Marquer GHR », « Référer » — testables sans l'écran
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// « RECALCULER LA DPA » : la date prévue se recalcule de la DDR et de la durée de référence EN VIGUEUR (fiche de spécialité, sinon `maternite.dpaJours`) ; non réglée, « non
+/// calculée ». Écrit, journalisé (RG-12), annulable.
+({String message, VoidCallback? annuler}) matRecalculerDpa(ContexteEcran c, Fiche d) {
+  final m = c.magasin;
+  final t = matTerme(d['ddr'],
+      jour: iso(c.aujourdhui),
+      dureeReference: matDureeReferenceGrossesse(m.collection('specialites').actives, reglage: reglageTexteA(m.collection(parCollectionParametres).toutes, cleMatDpaJours, iso(c.aujourdhui))));
+  final avant = {'dpa': d['dpa'], 'dpaNonCalculee': d['dpaNonCalculee']};
+  final apres = t.dpa != null ? {'dpa': t.dpa, 'dpaNonCalculee': null} : {'dpa': null, 'dpaNonCalculee': matVrai(d['ddr']) ? true : null};
+  final annuler = m.collection('dossiersObstetricaux').mettreAJour(d['id'], apres);
+  m.journaliser('DPA recalculée', 'M4', 'Dossier obstétrical', '${d['numeroDossier'] ?? d['id']}', avant, apres);
+  return (message: t.dpa != null ? 'DPA recalculée : ${matDateFR(t.dpa)}.' : 'DPA non calculée : DDR absente ou durée de référence non réglée.', annuler: annuler);
+}
+
+/// « MARQUER GHR » (grossesse à haut risque, posé par le praticien) ou le retrait du classement : motif obligatoire (`matRefusMarquerGhr`), qui et quand tracés.
+({String? refus, String? message, VoidCallback? annuler}) matMarquerGhr(ContexteEcran c, Fiche d, {required String motif, bool retirer = false}) {
+  final r = matRefusMarquerGhr(motif);
+  if (r != null) return (refus: '${r.code} : ${r.motif} ${r.geste}', message: null, annuler: null);
+  final par = acteur(c).nom.isEmpty ? c.utilisateur : acteur(c).nom;
+  final apres = retirer
+      ? <String, Object?>{'ghr': false, 'ghrRetireMotif': motif.trim(), 'ghrRetirePar': par, 'ghrRetireLe': iso(c.aujourdhui)}
+      : <String, Object?>{'ghr': true, 'ghrMotif': motif.trim(), 'ghrPar': par, 'ghrLe': iso(c.aujourdhui)};
+  final annuler = c.magasin.collection('dossiersObstetricaux').mettreAJour(d['id'], apres);
+  c.magasin.journaliser(retirer ? 'Classement GHR retiré' : 'Grossesse marquée à haut risque (GHR)', 'M4', 'Dossier obstétrical', '${d['numeroDossier'] ?? d['id']}', {'ghr': d['ghr']}, apres);
+  return (refus: null, message: retirer ? 'Classement GHR retiré.' : 'Grossesse marquée à haut risque (GHR).', annuler: annuler);
+}
+
+/// « RÉFÉRER » : la structure de destination et le motif (`matRefusReference`) ; la référence s'écrit sur le dossier (`referenceSortante`), tracée, annulable. L'état du dossier
+/// ne change pas (la clôture reste un geste à part).
+({String? refus, String? message, VoidCallback? annuler}) matRefererDossier(ContexteEcran c, Fiche d, {required String structure, required String motif, required String date}) {
+  final r = matRefusReference(structure: structure, motif: motif);
+  if (r != null) return (refus: '${r.code} : ${r.motif} ${r.geste}', message: null, annuler: null);
+  final ref = {'structure': structure.trim(), 'motif': motif.trim(), 'date': date.isEmpty ? iso(c.aujourdhui) : date, 'par': acteur(c).nom.isEmpty ? c.utilisateur : acteur(c).nom};
+  final annuler = c.magasin.collection('dossiersObstetricaux').mettreAJour(d['id'], {'referenceSortante': ref, 'referencesSortantes': [...((d['referencesSortantes'] as List?) ?? const []), ref]});
+  c.magasin.journaliser('Patiente référée', 'M4', 'Dossier obstétrical', '${d['numeroDossier'] ?? d['id']}', null, {'structure': ref['structure'], 'date': ref['date']});
+  return (refus: null, message: 'Patiente référée vers ${ref['structure']}.', annuler: annuler);
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Le registre
@@ -112,7 +215,12 @@ class EcranDossierObstetrical extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final auj = c.aujourdhui;
-    const etats = {'suivi': ('Suivi en cours', TonSigh.info), 'accouchee': ('Accouchée', TonSigh.succes), 'clos': ('Clos', TonSigh.neutre)};
+    const etats = {
+      'suivi': ('En cours', TonSigh.info),
+      'accouchee': ('Accouchée', TonSigh.succes),
+      'interrompue': ('Interrompue / Avortement', TonSigh.attention),
+      'clos': ('Clôturée', TonSigh.neutre),
+    };
     String etat(Fiche d) => (etats['${d['statutDossier']}'] ?? etats['suivi']!).$1;
     return CrudMat(
       collection: c.magasin.collection('dossiersObstetricaux'),
@@ -150,12 +258,12 @@ class EcranDossierObstetrical extends StatelessWidget with EcranMaquette {
             libelle: 'Terme prévu',
             sansCoupure: true,
             texte: (d) {
-              if (!matVrai(d['dpa'])) return '';
+              if (!matVrai(d['dpa'])) return d['dpaNonCalculee'] == true ? 'non calculée' : '';
               final reste = matJoursEntre(auj, DateTime.parse('${d['dpa']}'));
               return '${matDateFR(d['dpa'])} ${reste >= 0 ? 'dans $reste j' : 'dépassé de ${-reste} j'}';
             },
             rendu: (_, d) {
-              if (!matVrai(d['dpa'])) return const Text('—');
+              if (!matVrai(d['dpa'])) return d['dpaNonCalculee'] == true ? matMuet('non calculée (durée de référence à régler)') : const Text('—');
               final reste = matJoursEntre(auj, DateTime.parse('${d['dpa']}'));
               return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(matDateFR(d['dpa']), style: const TextStyle(color: JetonsShell.slate700, fontSize: 14)),
@@ -172,6 +280,8 @@ class EcranDossierObstetrical extends StatelessWidget with EcranMaquette {
             },
             rendu: (_, d) {
               final f = matFacteursCoches(d);
+              // « Marquer GHR » (10/12/2026) : le classement posé à la main par le praticien, dit à côté du cumul des facteurs.
+              if (matVrai(d['ghr'])) return const BadgeSigh('GHR — haut risque', ton: TonSigh.danger);
               if (f.isEmpty) return const BadgeSigh('Sans facteur', ton: TonSigh.succes);
               return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 BadgeSigh('GAR — ${f.length} facteur(s)', ton: TonSigh.danger),
@@ -189,12 +299,16 @@ class EcranDossierObstetrical extends StatelessWidget with EcranMaquette {
       valeursEdition: _valeursEdition,
       transformer: (ctx, v) => matFicheDossier(c.magasin, v, auj),
       transformerExistante: (ctx, v, e) => matFicheDossier(c.magasin, v, auj, e),
+      refuserFiche: (v, e) => matRefusDossierObstetrical(c.magasin, v, e),
       referenceToast: (f) => null,
       filtres: [
-        const FiltreTableau(
-            nom: 'statutDossier',
-            libelle: 'État',
-            options: [OptionChamp('suivi', 'Suivi en cours'), OptionChamp('accouchee', 'Accouchée'), OptionChamp('clos', 'Clos')]),
+        FiltreTableau(nom: 'statutDossier', libelle: 'État', options: [for (final e in matEtatsDossier) OptionChamp(e.code, e.libelle)]),
+        FiltreTableau(
+            nom: 'trimestre',
+            libelle: 'Trimestre',
+            options: const [OptionChamp('1', '1er trimestre'), OptionChamp('2', '2e trimestre'), OptionChamp('3', '3e trimestre')],
+            correspond: (d, v) => '${matTrimestre(matSaDuDossier(d, auj)) ?? ''}' == v),
+        FiltreTableau(nom: 'sageFemme', libelle: 'Sage-femme référente', options: [for (final p in matPraticiens(c.magasin)) if (matEstSageFemme(p)) OptionChamp('${p['nomComplet']}')]),
         FiltreTableau(
             nom: 'gar',
             libelle: 'Surveillance',
@@ -220,69 +334,69 @@ class EcranDossierObstetrical extends StatelessWidget with EcranMaquette {
           KpiSigh(libelle: 'Référées', valeur: nombre(rows.where((d) => matVrai(d['referee'])).length), icone: LucideIcons.share2, ton: TonSigh.attention),
         ];
       },
-      detail: (ctx, d) => _Fiche(d, c.magasin),
+      detail: (ctx, d) => _Fiche(d, c.magasin, acces: AccesSensible.de(c)),
+      // Les gestes du dossier (10/12/2026) : « Recalculer la DPA », « Marquer GHR » / « Retirer le classement GHR », « Référer ». ABSENTS sans le droit d'écrire.
+      actionsSup: (ctx, d) => [
+        if (c.droit.editer) ...[
+          BoutonIcone(
+              key: Key('dossier:dpa:${d['id']}'),
+              icone: LucideIcons.calculator,
+              libelle: 'Recalculer la DPA',
+              onPressed: () {
+                final r = matRecalculerDpa(c, d);
+                ToastsSigh.afficher(ctx, r.message, type: TypeToast.succes, annuler: r.annuler);
+              }),
+          BoutonIcone(key: Key('dossier:ghr:${d['id']}'), icone: LucideIcons.flag, libelle: matVrai(d['ghr']) ? 'Retirer le classement GHR' : 'Marquer GHR (grossesse à haut risque)', onPressed: () => _ghr(ctx, c, d)),
+          BoutonIcone(key: Key('dossier:referer:${d['id']}'), icone: LucideIcons.share2, libelle: 'Référer', onPressed: () => _referer(ctx, c, d)),
+        ],
+      ],
       etat: _etat,
     );
   }
 
+  /// « Marquer GHR » / « Retirer le classement GHR » : motif obligatoire (refus nommé du domaine), tracé et annulable.
+  static void _ghr(BuildContext ctx, ContexteEcran c, Fiche d) {
+    final retirer = matVrai(d['ghr']);
+    modaleFormulaire(ctx,
+        titre: retirer ? 'Retirer le classement GHR' : 'Marquer la grossesse à haut risque (GHR)',
+        sousTitre: '${d['patient'] ?? ''} — dossier ${d['numeroDossier'] ?? ''}',
+        champs: const [ChampDef(nom: 'motif', libelle: 'Motif', requis: true, col: ColChamp.plein)],
+        libelleOk: retirer ? 'Retirer' : 'Marquer GHR',
+        valider: (v) {
+          final r = matMarquerGhr(c, d, motif: '${v['motif'] ?? ''}', retirer: retirer);
+          if (r.refus != null) return r.refus;
+          ToastsSigh.afficher(ctx, r.message!, type: TypeToast.succes, annuler: r.annuler);
+          return null;
+        });
+  }
+
+  /// « Référer » : structure de destination et motif obligatoires (refus nommés du domaine) ; la référence s'écrit sur le dossier, tracée et annulable.
+  static void _referer(BuildContext ctx, ContexteEcran c, Fiche d) {
+    modaleFormulaire(ctx,
+        titre: 'Référer la patiente',
+        sousTitre: '${d['patient'] ?? ''} — dossier ${d['numeroDossier'] ?? ''}',
+        champs: const [
+          ChampDef(nom: 'structure', libelle: 'Structure de destination', requis: true, col: ColChamp.plein),
+          ChampDef(nom: 'motif', libelle: 'Motif de la référence', requis: true, col: ColChamp.plein),
+          ChampDef(nom: 'date', libelle: 'Date', type: TypeChamp.date, requis: true),
+        ],
+        initial: {'date': iso(c.aujourdhui)},
+        libelleOk: 'Référer',
+        valider: (v) {
+          final r = matRefererDossier(c, d, structure: '${v['structure'] ?? ''}', motif: '${v['motif'] ?? ''}', date: '${v['date'] ?? ''}');
+          if (r.refus != null) return r.refus;
+          ToastsSigh.afficher(ctx, r.message!, type: TypeToast.succes, annuler: r.annuler);
+          return null;
+        });
+  }
+
+  /// LE DOSSIER COMPLET AU FORMAT DU DOSSIER PAPIER (Direction, 27/11/2026) : cinq pages (dossier obstétrical, soins préventifs et consultation prénatale, nouveau-né et délivrance,
+  /// surveillance intégrée, partographie), chacune à l'image du formulaire national (`mat_dossier_imprime.dart`).
   static void _etat(BuildContext ctx, Fiche d) {
-    final f = matFacteursCoches(d);
-    BlocPiece titre(String t) => BlocTexte(t.toUpperCase(), gras: true);
-    String ou(Object? v, String repli) => v == null || v == '' ? repli : '$v';
     matImprimer(ctx,
         titre: 'Dossier obstétrical',
         sousTitre: 'N° ${d['numeroDossier']} — ${d['patient']}',
-        cartouche: [
-          ('N° de dossier', '${d['numeroDossier']}'),
-          ('Parturiente', '${d['patient']}'),
-          ('Dossier patient', '${d['patientCode']}'),
-          ('Âge', d['age'] != null ? '${d['age']} ans' : '—'),
-          ('Date d’entrée', matDateFR(d['dateEntree'])),
-          ('Gestité / Parité', 'G${matTexteNombre(d['gestite'])} P${matTexteNombre(d['parite'])}'),
-          ('DDR', matVrai(d['ddr']) ? matDateFR(d['ddr']) : '—'),
-          ('Date probable de l’accouchement', matVrai(d['dpa']) ? matDateFR(d['dpa']) : '—'),
-          ('Sage-femme référente', ou(d['sageFemme'], '—')),
-          ('Venue', matVrai(d['referee']) ? 'Référée' : 'D’elle-même'),
-        ],
-        blocs: [
-          titre('Antécédents'),
-          matBlocRubriques([
-            ('Maladies et opérations', ou(d['maladies'], 'Néant')),
-            ('Traitements en cours', ou(d['traitements'], 'Néant')),
-            ('Allergies', ou(d['allergies'], 'Non connues')),
-            ('Avortements', matTexteNombre(d['avortements']).isEmpty ? '0' : matTexteNombre(d['avortements'])),
-            ('Enfants vivants', matTexteNombre(d['enfantsVivants']).isEmpty ? '0' : matTexteNombre(d['enfantsVivants'])),
-            ('Enfants décédés', matTexteNombre(d['enfantsDecedes']).isEmpty ? '0' : matTexteNombre(d['enfantsDecedes'])),
-            ('Transfusions antérieures', matTexteNombre(d['transfusions']).isEmpty ? '0' : matTexteNombre(d['transfusions'])),
-          ]),
-          titre('Facteurs de surveillance'),
-          if (f.isEmpty)
-            const BlocTexte('Aucun facteur de surveillance coché.', italique: true)
-          else
-            BlocTableau(TableauEtat(colonnes: [ColonneEtat(libelle: 'Facteur relevé', valeur: (l) => l['l'])], lignes: [
-              for (final x in f) {'l': x['libelle']}
-            ])),
-          titre('Examens complémentaires'),
-          BlocTableau(TableauEtat(colonnes: [
-            ColonneEtat(libelle: 'Examen', valeur: (l) => l['l']),
-            ColonneEtat(libelle: 'Groupe', valeur: (l) => l['g']),
-            ColonneEtat(libelle: 'Résultat', valeur: (l) => l['v']),
-          ], lignes: [
-            for (final x in matExamensDossier)
-              {
-                'l': x['libelle'],
-                'g': x['groupe'],
-                'v': () {
-                  final v = ((d['examens'] as Map?) ?? const {})[x['code']];
-                  return v == null || v == '' ? 'Non renseigné' : '$v';
-                }()
-              }
-          ])),
-          const BlocTexte(
-              'Formulaire national « DOSSIER OBSTÉTRICAL » — Ministère de la Santé, République du Bénin. Le numéro de dossier suit le registre papier de la maternité.',
-              italique: true),
-        ],
-        signatures: [Signature('La Sage-femme', nom: ou(d['sageFemme'], '')), const Signature('Le Médecin', mention: 'Visa')]);
+        blocs: blocsDossierMaternite(ContexteEcran.of(ctx).magasin, d));
   }
 }
 
@@ -291,8 +405,11 @@ class EcranDossierObstetrical extends StatelessWidget with EcranMaquette {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 class _Fiche extends StatelessWidget {
-  const _Fiche(this.d, this.m);
+  const _Fiche(this.d, this.m, {this.acces});
   final Fiche d;
+
+  /// Les catégories sensibles du profil (venues de l'écran : un tiroir vit au-dessus de la coque). `null` : tout est lisible (essai nu).
+  final AccesSensible? acces;
 
   /// Le magasin vient de l'écran : un tiroir vit AU-DESSUS de la coque, `ContexteEcran.of` y échoue.
   final Magasin m;
@@ -312,7 +429,18 @@ class _Fiche extends StatelessWidget {
 
     Widget carte(String t, Widget w) => Padding(padding: const EdgeInsets.only(bottom: 12), child: CarteSigh(titre: t, child: w));
 
+    // Les ALERTES du dossier (10/12/2026) : Rhésus, utérus cicatriciel, GHR marquée, référence — dites au ton du kit, jamais en bandeau.
+    final alertes = <Widget>[
+      if (acces == null || acces!.peut('groupe_serologies'))
+        if (matAlerteRhesus(groupeMere: d['groupeSanguin'], groupeProcreateur: d['procreateurGs']) case final a?) matNote(a, ton: TonSigh.danger, icone: LucideIcons.droplets),
+      if (matAlerteUterusCicatriciel(d['cesariennesAnterieures']) case final a?) matNote(a, ton: TonSigh.attention, icone: LucideIcons.scissors),
+      if (matVrai(d['ghr'])) matNote('Grossesse à haut risque (GHR) — ${d['ghrMotif'] ?? ''} (${d['ghrPar'] ?? ''}, ${matDateFR(d['ghrLe'])}).', ton: TonSigh.danger, icone: LucideIcons.flag),
+      if (d['referenceSortante'] is Map)
+        matNote('Référée vers ${(d['referenceSortante'] as Map)['structure']} le ${matDateFR((d['referenceSortante'] as Map)['date'])} — ${(d['referenceSortante'] as Map)['motif']} (${(d['referenceSortante'] as Map)['par'] ?? ''}).',
+            ton: TonSigh.info, icone: LucideIcons.share2),
+    ];
     final identite = Column(children: [
+      for (final a in alertes) Padding(padding: const EdgeInsets.only(bottom: 8), child: a),
       carte(
           'Parturiente',
           DescListeSigh([
@@ -350,8 +478,10 @@ class _Fiche extends StatelessWidget {
             ('Enfants vivants', n0(d['enfantsVivants'])),
             ('Enfants décédés', n0(d['enfantsDecedes'])),
             ('Transfusions antérieures', n0(d['transfusions'])),
+            ('Césariennes antérieures', n0(d['cesariennesAnterieures'])),
+            ('Groupe sanguin / Rhésus', acces == null || acces!.peut('groupe_serologies') ? ou(d['groupeSanguin'], '—') : acces!.mention('groupe_serologies')),
             ('DDR', matVrai(d['ddr']) ? matDateFR(d['ddr']) : '—'),
-            ('Date probable de l’accouchement', matVrai(d['dpa']) ? matDateFR(d['dpa']) : '—'),
+            ('Date probable de l’accouchement', matVrai(d['dpa']) ? matDateFR(d['dpa']) : (d['dpaNonCalculee'] == true ? 'non calculée (durée de référence à régler par le médecin chef)' : '—')),
           ])),
       carte(
           'Facteurs de surveillance',
@@ -369,6 +499,9 @@ class _Fiche extends StatelessWidget {
             ColonneMini('Examen', (x) => '${x['libelle']}'),
             ColonneMini('Groupe', (x) => '${x['groupe']}'),
             ColonneMini('Résultat', (x) {
+              // Données sensibles (10/12/2026) : les sérologies VIH suivent la catégorie PTME, les autres sérologies et le groupe la catégorie « groupe et sérologies ».
+              final cat = '${x['code']}'.startsWith('hiv') ? 'ptme_vih' : (x['groupe'] == 'Sérologie' || x['groupe'] == 'Immuno-hématologie' ? 'groupe_serologies' : null);
+              if (cat != null && acces != null && !acces!.peut(cat)) return acces!.mention(cat);
               final v = ((d['examens'] as Map?) ?? const {})[x['code']];
               return v == null || v == '' ? 'Non renseigné' : '$v';
             }),
@@ -410,9 +543,9 @@ class _Fiche extends StatelessWidget {
     ]);
 
     Widget prenatales() {
-      if (cpn.isEmpty) return const VideSigh('Aucune consultation prénatale rattachée.', icone: LucideIcons.clipboardList);
+      if (cpn.isEmpty) return const CorpsVideSigh('Aucune consultation prénatale rattachée.', icone: LucideIcons.clipboardList);
       final visites = [for (final g in cpn) for (final v in ((g['visites'] as List?) ?? const [])) (v as Map).cast<String, Object?>()];
-      if (visites.isEmpty) return const VideSigh('Aucune visite enregistrée.', icone: LucideIcons.clipboardList);
+      if (visites.isEmpty) return const CorpsVideSigh('Aucune visite enregistrée.', icone: LucideIcons.clipboardList);
       final groupes = <String, List<Fiche>>{};
       for (final x in matGrilleCpn) {
         groupes.putIfAbsent('${x['groupe']}', () => []).add(x);
@@ -440,7 +573,7 @@ class _Fiche extends StatelessWidget {
     }
 
     Widget accouchement() {
-      if (acc.isEmpty) return const VideSigh('La parturiente n’a pas encore accouché.', icone: LucideIcons.baby);
+      if (acc.isEmpty) return const CorpsVideSigh('La parturiente n’a pas encore accouché.', icone: LucideIcons.baby);
       return Column(children: [
         for (final a in acc)
           carte(
@@ -511,6 +644,18 @@ class _Fiche extends StatelessWidget {
                   ColonneMini('HPP', (x) => matVrai(x['hpp']) ? 'OUI' : 'Non'),
                   ColonneMini('Examen', (x) => ou(x['examen'], '—')),
                 ], lignes: cpo)),
+      // Le compte rendu d'imagerie VALIDÉ revient au dossier (spécification du 08/12/2026, « Demande d'imagerie »).
+      carte(
+          'Imagerie demandée par la maternité',
+          Builder(builder: (_) {
+            final im = matImagerieDuDossier(m, d['patientId']);
+            if (im.isEmpty) return const VideSigh('Aucune demande d’imagerie.', icone: LucideIcons.scanLine);
+            return MiniTableauSigh(colonnes: [
+              ColonneMini('Examen', (x) => '${x['examen']}'),
+              ColonneMini('Date', (x) => '${x['date']}'),
+              ColonneMini('Compte rendu', (x) => '${x['conclusion']}'),
+            ], lignes: [for (final x in im) {'examen': x.examen, 'date': x.date, 'conclusion': x.conclusion}]);
+          })),
       matNote('Le dossier rassemble ce que les écrans de M4 tiennent chacun de leur côté : la CPN, le partogramme, l’accouchement, le nouveau-né et les CPoN. Il ne les duplique pas — c’est une LECTURE, et chaque geste se fait à son écran.',
           icone: LucideIcons.link),
     ]);
@@ -553,7 +698,7 @@ class EcranDossierObstetricalNouveau extends StatefulWidget with EcranMaquette {
       'Identité, antécédents gynéco-obstétricaux, facteurs de surveillance et plan d’accouchement — le cahier de la parturiente s’ouvre ici.';
   @override
   String get regle =>
-      'Le numéro de dossier suit le registre papier (NNNNN/AA, série annuelle). La date probable de l’accouchement se déduit de la DDR (280 jours) — la saisir à part ouvrirait deux dates qui ne se recoupent pas. Le risque n’est pas un champ : il se déduit du cumul des facteurs cochés.';
+      'Le numéro de dossier suit le registre papier (NNNNN/AA, série annuelle). La date probable de l’accouchement se déduit de la DDR et de la durée de référence réglée (non réglée : « non calculée ») — la saisir à part ouvrirait deux dates qui ne se recoupent pas. Le risque n’est pas un champ : il se déduit du cumul des facteurs cochés.';
   @override
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
@@ -582,6 +727,11 @@ class _EtatNouveau extends State<EcranDossierObstetricalNouveau> {
     final v = _ctl!.valider();
     if (v == null) {
       ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
+      return;
+    }
+    final refus = matRefusDossierObstetrical(c.magasin, v);
+    if (refus != null) {
+      ToastsSigh.afficher(ctx, refus, type: TypeToast.erreur, duree: const Duration(seconds: 10));
       return;
     }
     final fiche = matFicheDossier(c.magasin, v, c.aujourdhui);

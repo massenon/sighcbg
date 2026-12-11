@@ -32,7 +32,7 @@ String messageSansDroitConfirmer(ContexteEcran c) {
   final cause = decision == false
       ? 'Ce droit a été RETIRÉ à votre profil par une décision de la clinique (fiche de rôle)'
       : 'Ce droit n’est pas accordé à votre profil d’origine';
-  return 'Votre profil lit cette valeur sans pouvoir la confirmer : confirmer un taux fiscal ou arrêter un barème de l’AIB est le geste réservé « Confirmer un taux fiscal et arrêter un barème de l’AIB » (code fiscal_confirmer). '
+  return 'Votre profil lit cette valeur sans pouvoir la confirmer : confirmer un taux fiscal ou saisir le taux de l’AIB est le geste réservé « Confirmer un taux fiscal et saisir le taux de l’AIB » (code fiscal_confirmer). '
       '$cause. Pour l’obtenir : un administrateur le donne à ce profil, avec un motif, depuis Administration › Rôles et permissions › Gestes réservés.';
 }
 
@@ -276,35 +276,6 @@ List<Fiche> _versionsObjet(ContexteEcran c, String objet) {
   final l = [for (final f in _parametres(c)) if (f['statut'] != 'archive' && cles.contains(f['cle']) && f['dateEffet'] != null) f];
   l.sort((a, b) => '${b['dateEffet']}'.compareTo('${a['dateEffet']}'));
   return l;
-}
-
-/// « Confirmer » une version du barème de l'AIB : la confirmation s'ajoute ; une version NON ARRÊTÉE est arrêtée à la date d'effet choisie (par l'auteur, aujourd'hui).
-Future<void> confirmerVersionAib(BuildContext context, ContexteEcran c, Fiche version) async {
-  final arretee = cpdEstArretee(version);
-  final effet = DateTime.tryParse('${version['dateEffet'] ?? ''}');
-  final r = await demanderConfirmation(context,
-      titre: 'Confirmer une version du barème de l’AIB',
-      ce: '${version['situation']} — ${version['taux']} %${arretee ? ' (version arrêtée)' : ' (non arrêtée : la confirmation l’arrête)'}',
-      effetPropose: arretee && effet != null ? effet : c.aujourdhui,
-      effetFige: arretee && effet != null);
-  if (r == null || !context.mounted) return;
-  final bareme = c.magasin.collection('baremeAib');
-  final res = fcoConfirmerVersionAib(
-      version: version,
-      versions: bareme.actives,
-      situations: c.magasin.collection('situationsAib').actives,
-      dateEffet: r.dateEffet,
-      motif: r.motif,
-      role: c.role,
-      auteur: acteur(c).nom,
-      maintenant: c.magasin.horloge(),
-      existantes: c.magasin.collection(fcoCollection).actives,
-      gestes: gestesEcran(c),
-      fileul: _fileul(c));
-  if (res.refus != null) return _refuser(context, res.refus!);
-  if (res.arret != null) bareme.mettreAJour(version['id'], res.arret!);
-  _ecrire(c, res.fiche!);
-  ToastsSigh.afficher(context, res.arret != null ? 'Version confirmée et arrêtée.' : 'Version confirmée.', type: TypeToast.succes, detail: libelleConfirmation(res.fiche));
 }
 
 /// La carte de la CNSS : ce qui existe (taux, plafond), l'état de la confirmation, l'historique, et « Confirmer » / « Nouvelle version » pour qui détient le geste.

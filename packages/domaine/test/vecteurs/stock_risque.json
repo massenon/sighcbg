@@ -1,0 +1,66 @@
+{
+  "_doc": "Produits à risque du point de stock valorisé (décision de l'utilisateur du 10/12/2026) : valeur au CUMP des lots qui périment dans chaque horizon (cumulé, du jour au dernier jour inclus), valeur des articles sous le seuil. Données fictives. null : non calculable ou aucune donnée, jamais zéro.",
+  "cas": [
+    {
+      "nom": "trois horizons, un lot non valorisé (article sans CUMP), un lot périmé écarté, un lot épuisé écarté",
+      "auj": "2026-12-10",
+      "horizons": [30, 60, 90],
+      "produits": [
+        {"id": "P1", "stock": 50, "seuilAlerte": 10, "cump": 100},
+        {"id": "P2", "stock": 5, "seuilAlerte": 10, "cump": 200},
+        {"id": "P3", "stock": 0, "seuilAlerte": 4},
+        {"id": "P4", "stock": 8, "seuilAlerte": "", "cump": 50}
+      ],
+      "lots": [
+        {"produitId": "P1", "quantiteRestante": 10, "datePeremption": "2026-12-20"},
+        {"produitId": "P1", "quantiteRestante": 20, "datePeremption": "2027-01-25"},
+        {"produitId": "P2", "quantiteRestante": 5, "datePeremption": "2027-03-01"},
+        {"produitId": "P3", "quantiteRestante": 3, "datePeremption": "2026-12-31"},
+        {"produitId": "P1", "quantiteRestante": 4, "datePeremption": "2026-12-01"},
+        {"produitId": "P2", "quantiteRestante": 0, "datePeremption": "2026-12-15"}
+      ],
+      "attendu": {
+        "horizons": [
+          {"jours": 30, "lots": 2, "lotsNonValorises": 1, "valeur": 1000.0},
+          {"jours": 60, "lots": 3, "lotsNonValorises": 1, "valeur": 3000.0},
+          {"jours": 90, "lots": 4, "lotsNonValorises": 1, "valeur": 4000.0}
+        ],
+        "articlesSousSeuil": 2,
+        "valeurSousSeuil": 1000.0,
+        "sansCump": 1
+      }
+    },
+    {
+      "nom": "aucun lot, aucun article sous le seuil : aucune donnée (null), jamais zéro",
+      "auj": "2026-12-10",
+      "horizons": [30],
+      "produits": [{"id": "P1", "stock": 50, "seuilAlerte": 10, "cump": 100}],
+      "lots": [],
+      "attendu": {
+        "horizons": [{"jours": 30, "lots": 0, "lotsNonValorises": 0, "valeur": null}],
+        "articlesSousSeuil": 0,
+        "valeurSousSeuil": null,
+        "sansCump": 0
+      }
+    },
+    {
+      "nom": "seuls des lots d'articles sans CUMP : non calculable (null), les lots restent comptés",
+      "auj": "2026-12-10",
+      "horizons": [30],
+      "produits": [{"id": "P9", "stock": 2, "seuilAlerte": 5}],
+      "lots": [{"produitId": "P9", "quantiteRestante": 2, "datePeremption": "2026-12-11"}],
+      "attendu": {
+        "horizons": [{"jours": 30, "lots": 1, "lotsNonValorises": 1, "valeur": null}],
+        "articlesSousSeuil": 1,
+        "valeurSousSeuil": null,
+        "sansCump": 1
+      }
+    }
+  ],
+  "horizons": [
+    {"valeur": "30 ; 60 ; 90", "attendu": [30, 60, 90]},
+    {"valeur": "90;30;30", "attendu": [30, 90]},
+    {"valeur": "0 ; 1000 ; abc", "attendu": []},
+    {"valeur": null, "attendu": []}
+  ]
+}

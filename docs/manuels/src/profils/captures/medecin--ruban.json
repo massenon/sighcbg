@@ -9,20 +9,11 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Maternité",
+   "libelle": "Responsable Maternité",
    "rect": [
-    879.4,
-    465.0,
-    120.2,
-    38.0
-   ]
-  },
-  {
-   "libelle": "Espace patient",
-   "rect": [
-    1007.6,
-    465.0,
-    156.7,
+    951.3,
+    422.0,
+    213.0,
     38.0
    ]
   },
@@ -30,14 +21,29 @@
    "libelle": "Tableaux de bord par poste",
    "rect": [
     1172.3,
-    465.0,
+    422.0,
     243.7,
     38.0
+   ]
+  },
+  {
+   "libelle": "Lire les résultats",
+   "rect": [
+    525.0,
+    857.5,
+    142.4,
+    28.0
    ]
   }
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -58,7 +64,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -80,55 +86,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   1032.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1072.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1116.7,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1222.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1247.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1262.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1308.0,
    0.0,
    120.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1354.0,
    14.5,
    52.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1354.0,
    28.5,
    44.7,
    13.0
@@ -142,61 +160,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.8,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.9,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.2,
+   255.9,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.2,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.1,
+   481.5,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   489.3,
+   583.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.3,
+   638.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.9,
+   765.4,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   845.9,
+  "raccourci-Assistant": [
+   870.5,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   947.0,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1086.3,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -221,305 +239,305 @@
    0.0,
    100.0,
    1440.0,
-   324.0
+   281.0
   ],
   "pastille-m1-patients": [
    248.0,
    104.0,
-   206.2,
+   189.7,
    32.0
   ],
   "pastille-m1-patient-profil": [
-   456.2,
+   439.7,
    104.0,
-   135.8,
+   126.7,
    32.0
   ],
   "pastille-m1-externe": [
-   594.0,
+   568.4,
    104.0,
-   150.8,
-   32.0
-  ],
-  "pastille-m1-antecedents": [
-   746.8,
-   104.0,
-   208.5,
-   32.0
-  ],
-  "pastille-m1-elements-medicaux": [
-   957.3,
-   104.0,
-   180.0,
-   32.0
-  ],
-  "pastille-m1-pieces": [
-   1139.3,
-   104.0,
-   215.3,
-   32.0
-  ],
-  "pastille-m1-piece-fiche": [
-   248.0,
-   136.0,
-   235.5,
+   140.1,
    32.0
   ],
   "pastille-m1-constantes": [
-   485.5,
-   136.0,
-   196.6,
+   710.5,
+   104.0,
+   181.2,
+   32.0
+  ],
+  "pastille-m1-antecedents": [
+   893.6,
+   104.0,
+   191.9,
+   32.0
+  ],
+  "pastille-m1-elements-medicaux": [
+   1087.5,
+   104.0,
+   166.2,
    32.0
   ],
   "pastille-m1-reference": [
-   684.1,
-   136.0,
-   183.6,
+   1255.7,
+   104.0,
+   169.5,
    32.0
   ],
   "pastille-m1-contre-reference": [
-   869.7,
+   248.0,
    136.0,
-   234.2,
+   214.9,
+   32.0
+  ],
+  "pastille-m1-pieces": [
+   464.9,
+   136.0,
+   197.9,
+   32.0
+  ],
+  "pastille-m1-piece-fiche": [
+   664.8,
+   136.0,
+   216.1,
    32.0
   ],
   "pastille-m1-documents": [
-   1105.9,
+   882.9,
    136.0,
-   199.8,
+   183.9,
    32.0
   ],
   "pastille-m1-numerisation": [
-   248.0,
-   168.0,
-   190.8,
+   1068.8,
+   136.0,
+   175.9,
    32.0
   ],
   "pastille-m2-dossiers-consultation": [
    248.0,
-   209.0,
-   216.2,
+   177.0,
+   198.7,
    32.0
   ],
   "pastille-m2-consultation-fiche": [
-   466.2,
-   209.0,
-   194.0,
-   32.0
-  ],
-  "pastille-m2-pathologies": [
-   662.2,
-   209.0,
-   209.7,
+   448.7,
+   177.0,
+   178.8,
    32.0
   ],
   "pastille-m2-ordonnances": [
-   873.9,
-   209.0,
-   138.7,
-   32.0
-  ],
-  "pastille-m2-prescriptions": [
-   1014.6,
-   209.0,
-   137.3,
+   629.5,
+   177.0,
+   225.6,
    32.0
   ],
   "pastille-m2-salle-soins": [
-   1153.8,
-   209.0,
-   141.7,
+   857.1,
+   177.0,
+   132.0,
    32.0
   ],
-  "pastille-m2-dashboard-imagerie": [
+  "pastille-m2-pathologies": [
+   991.1,
+   177.0,
+   192.9,
+   32.0
+  ],
+  "pastille-m2-urgences": [
    248.0,
-   250.0,
-   227.8,
+   230.0,
+   106.2,
    32.0
   ],
-  "pastille-m2-imagerie-demandes": [
-   477.8,
-   250.0,
-   262.1,
+  "pastille-m2-maladies-declaration": [
+   356.2,
+   230.0,
+   254.0,
    32.0
   ],
-  "pastille-m2-imagerie": [
-   742.0,
-   250.0,
-   191.2,
+  "pastille-m2-vaccinations": [
+   612.2,
+   230.0,
+   198.5,
    32.0
   ],
-  "pastille-m2-imagerie-radiographie": [
-   935.1,
-   250.0,
-   195.5,
+  "pastille-m2-maladies-chroniques": [
+   812.7,
+   230.0,
+   233.3,
    32.0
   ],
-  "pastille-m2-imagerie-mammographie": [
-   1132.6,
-   250.0,
-   211.8,
-   32.0
-  ],
-  "pastille-m2-imagerie-scanner": [
+  "pastille-m2-specialites": [
    248.0,
-   282.0,
-   161.9,
+   271.0,
+   113.8,
    32.0
   ],
-  "pastille-m2-imagerie-irm": [
-   411.9,
-   282.0,
-   131.4,
+  "pastille-spec-medecine-travail": [
+   363.8,
+   271.0,
+   167.9,
    32.0
   ],
-  "pastille-m2-echographie-galerie": [
-   545.3,
-   282.0,
-   177.3,
+  "pastille-spec-sante-publique": [
+   533.7,
+   271.0,
+   138.8,
    32.0
   ],
-  "pastille-m5-demandes": [
+  "pastille-spec-gynecologie": [
+   674.4,
+   271.0,
+   123.9,
+   32.0
+  ],
+  "pastille-spec-chirurgie": [
+   800.4,
+   271.0,
+   103.4,
+   32.0
+  ],
+  "pastille-spec-urologie": [
+   905.7,
+   271.0,
+   98.8,
+   32.0
+  ],
+  "pastille-spec-rhumatologie": [
+   1006.5,
+   271.0,
+   130.8,
+   32.0
+  ],
+  "pastille-spec-ophtalmologie": [
+   1139.3,
+   271.0,
+   136.0,
+   32.0
+  ],
+  "pastille-spec-orthophonie": [
+   1277.3,
+   271.0,
+   123.4,
+   32.0
+  ],
+  "pastille-spec-endocrinologie": [
    248.0,
-   323.0,
-   196.2,
+   303.0,
+   139.0,
    32.0
   ],
-  "pastille-m5-demandes-maternite": [
-   446.2,
-   323.0,
-   207.1,
+  "pastille-spec-pediatrie": [
+   389.0,
+   303.0,
+   101.5,
    32.0
   ],
-  "pastille-m5-demandes-hospitalisation": [
-   655.3,
-   323.0,
-   241.4,
+  "pastille-spec-neurologie": [
+   492.5,
+   303.0,
+   114.1,
    32.0
   ],
-  "pastille-m5-resultats": [
-   898.7,
-   323.0,
-   180.0,
+  "pastille-spec-cardiologie": [
+   608.6,
+   303.0,
+   117.1,
    32.0
   ],
-  "pastille-m5-resultat-fiche": [
-   1080.7,
-   323.0,
-   239.2,
+  "pastille-spec-kinesitherapie": [
+   727.6,
+   303.0,
+   134.9,
    32.0
   ],
-  "pastille-m5-resultats-comparatif": [
+  "pastille-spec-imagerie": [
+   864.5,
+   303.0,
+   100.5,
+   32.0
+  ],
+  "pastille-m2-mdt-conventions": [
    248.0,
-   355.0,
-   215.5,
+   344.0,
+   185.9,
    32.0
   ],
-  "pastille-m5-impression-resultats": [
-   465.5,
-   355.0,
-   214.4,
+  "pastille-m2-mdt-entreprises": [
+   435.9,
+   344.0,
+   235.0,
    32.0
   ],
-  "pastille-m5-catalogue": [
-   682.0,
-   355.0,
-   210.2,
-   32.0
-  ],
-  "pastille-m5-valeurs-reference": [
-   894.2,
-   355.0,
-   189.7,
-   32.0
-  ],
-  "pastille-m5-stats": [
-   1085.8,
-   355.0,
-   226.5,
-   32.0
-  ],
-  "pastille-m5-reactifs-stats": [
-   248.0,
-   387.0,
-   211.9,
-   32.0
-  ],
-  "pastille-m5-banque-sang": [
-   461.9,
-   387.0,
-   157.5,
-   32.0
-  ],
-  "pastille-m5-donneurs": [
-   621.4,
-   387.0,
-   215.5,
+  "pastille-m2-mdt-visites": [
+   672.8,
+   344.0,
+   231.4,
    32.0
   ],
   "dash-medecin|fileul": [
    0.0,
-   424.0,
+   381.0,
    1440.0,
-   447.0
+   490.0
   ],
   "fil-ariane": [
    24.0,
-   440.0,
+   397.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   440.0,
+   397.0,
    43.6,
    17.0
   ],
   "fil-lien:2": [
    163.4,
-   440.0,
+   397.0,
    162.3,
    17.0
   ],
   "titre-page": [
    24.0,
-   465.0,
+   422.0,
    292.8,
    28.0
   ],
   "kit:carte-entete": [
    25.0,
-   558.0,
+   515.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   572.0,
+   529.0,
    1350.0,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   607.0,
+   564.0,
    1390.0,
    232.0
   ],
   "kit:vide": [
    45.0,
-   627.0,
+   584.0,
    1350.0,
    192.0
   ],
   "kit:vide-icone": [
    696.0,
-   683.0,
+   640.0,
    48.0,
    48.0
   ],
   "tba:premier-regard": [
    24.0,
-   860.0,
+   817.0,
    1392.0,
    109.0
   ],
@@ -540,25 +558,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    1032.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1072.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1116.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1222.0,
     10.0,
     36.0,
     36.0
@@ -567,7 +594,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1262.0,
     10.0,
     36.0,
     36.0
@@ -576,7 +603,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1308.0,
     0.0,
     120.0,
     56.0

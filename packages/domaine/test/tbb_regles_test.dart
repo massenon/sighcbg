@@ -124,7 +124,18 @@ void main() {
         List<List<String>> cel(M t) => [
               for (final r in liste(t['lignes'])) [for (final x in (r['cellules'] as List)) '$x']
             ];
-        expect([for (final p in tbbTravauxEnCours(c['partogrammes']!)) tbbCellulesTravail(p)], cel(tables[0]));
+        // La colonne « début » d'un travail est un INSTANT (`debut` en « …Z ») rendu à l'heure du mur. La maquette tournait en UTC ; le poste le rend à SON
+        // heure locale (Parakou : UTC+1). L'attendu est traduit à l'heure locale du banc, même instant : identique quand le banc est en UTC.
+        String murLocal(String x) {
+          final m = RegExp(r'^(\d{2})/(\d{2})/(\d{4}) à (\d{2})h(\d{2})$').firstMatch(x);
+          if (m == null) return x;
+          final t = DateTime.utc(int.parse(m[3]!), int.parse(m[2]!), int.parse(m[1]!), int.parse(m[4]!), int.parse(m[5]!)).toLocal();
+          return '${dateFR(t)} à ${heure(t)}';
+        }
+
+        expect([for (final p in tbbTravauxEnCours(c['partogrammes']!)) tbbCellulesTravail(p)], [
+          for (final r in cel(tables[0])) [for (final x in r) murLocal(x)]
+        ]);
         final termes = tbbTermesProches(c['dossiersObstetricaux']!, 15, auj).take(12).toList();
         expect([for (final d in termes) tbbCellulesTerme(d, auj)], cel(tables[1]));
         expect([for (final d in tbbGrossessesARisque(c['dossiersObstetricaux']!).take(10)) tbbCellulesRisque(d)], cel(tables[2]));

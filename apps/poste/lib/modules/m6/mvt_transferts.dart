@@ -10,6 +10,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'mvt_commun.dart';
+import 'v2_transferts.dart';
 
 
 /// `m6-transferts` — « Transferts gros → détail ». Un bon porte PLUSIEURS lignes (un réapprovisionnement de pharmacie porte sur quinze à vingt
@@ -18,6 +19,9 @@ import 'mvt_commun.dart';
 /// Les règles — RG-03 contrôlé ligne par ligne en NOMMANT l'article, disponible net de ce qui est déjà posé sur le bon, deux mouvements symétriques
 /// par ligne, numéro `TR-NNNNN` lu sur le registre, annulation qui restitue TOUTES les lignes — vivent dans `packages/domaine`
 /// (`mouvements_stock.dart`), rejouées sur des vecteurs tirés de l'écran réel de la maquette.
+///
+/// DOUBLE VALIDATION SEULE (Direction, 06/12/2026) : un bon naît brouillon ; le magasin l'EXPÉDIE (le gros baisse), une autre personne le RÉCEPTIONNE (le détail monte).
+/// Le transfert direct en un geste (« Valider le transfert ») est fermé : la commande est absente.
 ///
 /// « Modifier » REFUSE en expliquant : le bon a déjà déplacé le stock ; le corriger laisserait les deux magasins faux sans qu'aucun mouvement ne le dise.
 class EcranTransferts extends StatefulWidget with EcranMaquette {
@@ -92,6 +96,8 @@ class _EtatTransferts extends State<EcranTransferts> {
         }).length;
         final destinations = ({for (final t in bons) if (t['demandeur'] != null && '${t['demandeur']}'.isNotEmpty) '${t['demandeur']}'}.toList()..sort());
         final filtreDestination = FiltreTableau(nom: 'demandeur', libelle: 'Destination', options: [for (final d in destinations) OptionChamp(d)]);
+        // DOUBLE VALIDATION (06/12/2026) : un bon s'expédie (magasin) puis se réceptionne (pharmacie). Les bons émis en un geste restent « réceptionnés ».
+        final enTransit = bons.where((t) => stkStatutTransfert(t) == 'en_transit').length;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           KpiGrilleSigh(kpis: [
             KpiSigh(libelle: 'Bons de transfert', valeur: nombre(bons.length), icone: LucideIcons.arrowLeftRight),
@@ -100,6 +106,11 @@ class _EtatTransferts extends State<EcranTransferts> {
             KpiSigh(libelle: 'Valeur transférée', valeur: money(lg.fold<num>(0, (a, r) => a + n(r['valeur']))), icone: LucideIcons.wallet, ton: TonSigh.succes),
             KpiSigh(libelle: 'Bons du mois', valeur: nombre(duMois), icone: LucideIcons.calendar, ton: TonSigh.neutre),
           ]),
+          if (enTransit > 0) ...[
+            const SizedBox(height: 12),
+            NoteSigh('${nombre(enTransit)} bon(s) en transit : la marchandise a quitté le magasin et attend sa réception par la pharmacie. Elle n’est dans aucun des deux stocks.',
+                ton: TonSigh.attention, icone: LucideIcons.truck),
+          ],
           const SizedBox(height: 16),
           OngletsSigh(onglets: [
             OngletDef(id: 'bons', libelle: 'Bons de transfert', construire: (ctx) => _tableBons(ctx, c, bons, filtreDestination)),
@@ -113,6 +124,7 @@ class _EtatTransferts extends State<EcranTransferts> {
   Widget _tableBons(BuildContext ctx, ContexteEcran c, List<Fiche> bons, FiltreTableau filtreDestination) {
     final col = c.magasin.collection('transferts');
     return TableauSigh(
+      archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'bon de transfert'),
       key: _cleBons,
       titre: 'Bons de transfert',
       lignes: bons,
@@ -122,7 +134,7 @@ class _EtatTransferts extends State<EcranTransferts> {
       nomExport: 'transferts',
       messageVide: 'Aucun transfert enregistré.',
       indiceVide: 'Un transfert déplace une quantité du magasin central vers la pharmacie de détail.',
-      filtres: [filtreDestination],
+      filtres: [filtreDestination, filtreStatutTransfert],
       alClicLigne: (t) => _detail(ctx, t),
       // Le bon de transfert existe déjà comme document : « Imprimer la sélection » propose un état par bon.
       documentLigne: (c2, t) => _pieceBon(c2, t),
@@ -136,6 +148,10 @@ class _EtatTransferts extends State<EcranTransferts> {
         // Le bouton OBÉIT AUX DROITS : le Caissier-Dispensateur voit les transferts (il reçoit la marchandise) mais ne les émet pas.
         if (c.droit.editer)
           BoutonSigh(libelle: 'Nouveau transfert', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _ouvrir(ctx, c)),
+        if (c.droit.editer)
+          BoutonSigh(libelle: 'Déconditionner', icone: LucideIcons.packageOpen, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => ouvrirDeconditionnement(ctx, c)),
+        if (c.droit.editer)
+          BoutonSigh(libelle: 'Réapprovisionner la pharmacie', icone: LucideIcons.listChecks, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => ouvrirDemandeReappro(ctx, c)),
       ],
       colonnes: [
         ColonneTableau(
@@ -164,12 +180,16 @@ class _EtatTransferts extends State<EcranTransferts> {
         ColonneTableau(cle: 'valeur', libelle: 'Valeur', droite: true, valeur: (t) => totalValeur(lignesDeBon(t)), texte: (t) => m(totalValeur(lignesDeBon(t)))),
         ColonneTableau(cle: 'receptionnaire', libelle: 'Réceptionnaire', texte: (t) => '${t['receptionnaire'] ?? '—'}'),
         const ColonneTableau(cle: 'operateur', libelle: 'Opérateur'),
+        colonneStatutTransfert,
       ],
       actionsLigne: (ctx2, t) => [
+        // Les deux validations et l'annulation d'un bon en cours : ABSENTES sans le droit (jamais grisées).
+        ...actionsDoubleValidation(ctx, c, t),
         BoutonIcone(icone: LucideIcons.eye, libelle: 'Voir les articles du bon', onPressed: () => _detail(ctx, t)),
         BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer le bon', onPressed: () => _imprimer(ctx, _pieceBon(ctx, t))),
-        if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier le bon', onPressed: () => _refusModification(ctx, c, t)),
-        if (c.droit.annuler)
+        if (c.droit.editer && stkStatutTransfert(t) == 'receptionne') BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier le bon', onPressed: () => _refusModification(ctx, c, t)),
+        // Un bon EN TRANSIT ne s'archive pas : il s'annule (le magasin est restitué) ou se réceptionne.
+        if (c.droit.annuler && stkStatutTransfert(t) != 'en_transit')
           BoutonIcone(
               icone: LucideIcons.archive,
               libelle: 'Archiver',
@@ -432,7 +452,7 @@ class _EtatTransferts extends State<EcranTransferts> {
           ColonneEtat(libelle: 'Valeur', valeur: (t) => m(totalValeur(lignesDeBon(t))), droite: true, somme: (t) => totalValeur(lignesDeBon(t))),
         ], lignes: tries)),
       ],
-      signatures: const [Signature('Le Gestionnaire de Stock', mention: 'Sorties magasin', qualite: PaiQualite.gestionnaireStock), Signature('La Directrice Administrative', mention: 'Visa', qualite: PaiQualite.daf)],
+      signatures: const [Signature('Le Gestionnaire de Stock', mention: 'Sorties magasin', qualite: PaiQualite.gestionnaireStock), Signature('La Direction', mention: 'Visa', qualite: PaiQualite.daf)],
     );
   }
 
@@ -473,7 +493,9 @@ class _EtatTransferts extends State<EcranTransferts> {
         corps: _CorpsTransfert(bon: bon),
         pied: (fermer) => [
               BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
-              BoutonSigh(libelle: 'Valider le transfert', icone: LucideIcons.arrowLeftRight, onPressed: () => bon.valider(fermer)),
+              // DOUBLE VALIDATION : le bon reste un brouillon ; le magasin l'expédie, la pharmacie le réceptionne (une AUTRE personne).
+              // Le transfert direct en un geste est FERMÉ (Direction, 06/12/2026) : double validation seule. La commande est absente, pas grisée.
+              BoutonSigh(libelle: 'Enregistrer le brouillon', icone: LucideIcons.save, onPressed: () => bon.brouillon(fermer)),
             ]);
   }
 }
@@ -484,7 +506,7 @@ class _BonEnCours extends ChangeNotifier {
   _BonEnCours(this.c, this.ecran, this.dispo)
       : entete = ControleurFormulaire([
           const ChampDef(nom: 'date', libelle: 'Date du transfert', type: TypeChamp.date, requis: true),
-          ChampDef(nom: 'demandeur', libelle: 'Service demandeur', type: TypeChamp.select, requis: true, options: optionsServices()),
+          ChampDef(nom: 'demandeur', libelle: 'Service demandeur', type: TypeChamp.select, requis: optionsServices().isNotEmpty, options: optionsServices()),
           const ChampDef(nom: 'motif', libelle: 'Motif du transfert', col: ColChamp.plein),
         ], {
           'date': iso(c.aujourdhui)
@@ -581,54 +603,21 @@ class _BonEnCours extends ChangeNotifier {
     });
   }
 
-  void valider(VoidCallback fermer) {
+  /// Le BROUILLON d'un transfert à double validation : le bon est écrit, RIEN ne bouge au stock. Il s'expédie puis se réceptionne depuis le registre.
+  void brouillon(VoidCallback fermer) {
     final v = entete.valider();
     if (v == null) {
       ToastsSigh.afficher(ecran, 'L’en-tête du bon comporte des erreurs.', type: TypeToast.erreur);
       return;
     }
-    // Dernier contrôle RG-03 avant écriture : le stock a pu bouger pendant la saisie. Le refus nomme la ligne fautive.
-    try {
-      controlerBonAvantEcriture(lignes, _produits);
-    } on RefusStock catch (e) {
-      _refus(e);
+    if (lignes.isEmpty) {
+      ToastsSigh.afficher(ecran, 'TRANSFERT_VIDE : un bon porte au moins un article.', type: TypeToast.erreur, detail: 'Choisir un article et une quantité, puis « Ajouter ».');
       return;
     }
     final col = c.magasin.collection('transferts');
-    final emis = emettreTransfert(
-        date: '${v['date']}',
-        demandeur: '${v['demandeur']}',
-        motif: '${v['motif'] ?? ''}',
-        lignes: lignes,
-        produits: _produits,
-        bons: col.toutes,
-        utilisateur: acteur(c).nom);
-    final produits = c.magasin.collection('produits');
-    final mouvements = c.magasin.collection('mouvements');
-    final annulations = <VoidCallback>[];
-    // Pour chaque ligne : le produit, puis les DEUX mouvements symétriques.
-    for (final p in emis.produits) {
-      produits.mettreAJour(p.id, p.patch);
-    }
-    for (final mv in emis.mouvements) {
-      annulations.add(mouvements.inserer(mv, prefixe: 'MVT').annuler);
-    }
-    final ins = col.inserer(emis.bon, prefixe: 'TRF');
-    annulations.add(ins.annuler);
-    final nb = lignes.length;
+    final ins = col.inserer(bonBrouillon(date: '${v['date']}', demandeur: '${v['demandeur'] ?? ''}', motif: '${v['motif'] ?? ''}', lignes: lignes, bons: col.toutes, auteur: acteur(c).nom), prefixe: 'TRF');
     fermer();
-    annonce(ecran, 'Transfert de ${nombre(nb)} article(s) enregistré.',
-        detail: '${emis.reference} — ${v['demandeur']}',
-        // L'annulation restitue TOUTES les lignes : un transfert partiellement annulé laisserait le stock faux.
-        messageAnnulation: 'Transfert annulé — les ${nombre(nb)} lignes sont restituées.',
-        annuler: () {
-          for (final a in emis.avant) {
-            produits.mettreAJour(a.id, a.patch);
-          }
-          for (final u in annulations) {
-            u();
-          }
-        });
+    annonce(ecran, 'Brouillon de transfert enregistré.', detail: '${ins.fiche['reference']} — à expédier par le magasin, puis à réceptionner par la pharmacie.', annuler: ins.annuler, messageAnnulation: 'Brouillon retiré (archivé).');
   }
 }
 

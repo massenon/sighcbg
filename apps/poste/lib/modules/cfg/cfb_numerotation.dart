@@ -61,6 +61,8 @@ class CarteNumerotation extends StatelessWidget {
                       : 'Depuis le ${_jourFr(v.dateEffet)}${fiche == null ? '' : ', par ${fiche['creePar'] ?? '—'} : ${fiche['motif'] ?? ''}'}',
                   'avenir': avenir.isEmpty ? '' : avenir.map((x) => '${x.formatLisible} au ${_jourFr(x.dateEffet)}').join(' ; '),
                   'depot': service.depotSerieEnAttente(s.code) != null,
+                  // La NATURE FISCALE de la série (Configuration v2, 07/12/2026) : normalisée MECeF (type e-MCF), ou « Non fiscalisé » ; vide hors pièces de vente.
+                  'fiscal': _fiscalDe(s.code),
                 };
               }()
           ];
@@ -74,7 +76,7 @@ class CarteNumerotation extends StatelessWidget {
                 ],
                 if (!peut) ...[
                   const SizedBox(height: 8),
-                  cfbNote('La modification d’une série est le geste réservé « Modifier une série de numérotation des pièces » (origine proposée : l’administrateur et la Directrice Administrative) : ce profil consulte.'),
+                  cfbNote('La modification d’une série est le geste réservé « Modifier une série de numérotation des pièces » (origine proposée : l’administrateur et la Direction) : ce profil consulte.'),
                 ],
                 if (peut && lignes.any((l) => l['etat'] == 'À valider' && l['depot'] != true)) ...[
                   const SizedBox(height: 12),
@@ -96,6 +98,7 @@ class CarteNumerotation extends StatelessWidget {
                   filtres: [
                     FiltreTableau(nom: 'module', libelle: 'Module', options: [for (final m in modules) OptionChamp(m)]),
                     const FiltreTableau(nom: 'etat', libelle: 'État', options: [OptionChamp('À valider'), OptionChamp('Arrêtée')]),
+                    FiltreTableau(nom: 'fiscal', libelle: 'Nature fiscale', options: [for (final f in {for (final n in naturesFiscales) _fiscalDe(n.serie)}) OptionChamp(f)]),
                   ],
                   colonnes: [
                     ColonneTableau(cle: 'libelle', libelle: 'Type de document'),
@@ -111,6 +114,13 @@ class CarteNumerotation extends StatelessWidget {
                             ])),
                     ColonneTableau(cle: 'exemple', libelle: 'Premier numéro de l’année', sansCoupure: true, rendu: (_, l) => _mono('${l['exemple']}')),
                     ColonneTableau(cle: 'remise', libelle: 'Séquence'),
+                    ColonneTableau(
+                        cle: 'fiscal',
+                        libelle: 'Nature fiscale',
+                        texte: (l) => '${l['fiscal']}',
+                        rendu: (_, l) => '${l['fiscal']}'.isEmpty
+                            ? const SizedBox.shrink()
+                            : BadgeSigh('${l['fiscal']}', ton: '${l['fiscal']}' == mentionNonFiscalise ? TonSigh.neutre : ('${l['fiscal']}'.startsWith('MECeF') ? TonSigh.navy : TonSigh.attention))),
                     ColonneTableau(
                         cle: 'etat',
                         libelle: 'État',
@@ -249,7 +259,16 @@ class CarteNumerotation extends StatelessWidget {
   }
 }
 
-const _fiscales = ['caisse.factures', 'caisse.proformas', 'caisse.avoirs'];
+/// Les séries des pièces de vente en tête (Configuration v2, 07/12/2026 : celles du tableau des natures fiscales, avec MECeF puis sans).
+final _fiscales = [for (final n in naturesFiscales) n.serie];
+
+/// La nature fiscale d'une série : « MECeF (FV) », « Pro-forma (non normalisée) », « Non fiscalisé », ou vide hors pièces de vente.
+String _fiscalDe(String serie) {
+  final n = naturesFiscales.where((x) => x.serie == serie).firstOrNull;
+  if (n == null) return '';
+  if (n.normalisee) return 'MECeF (${n.typeDgi})';
+  return n.mention ?? 'Pro-forma (non normalisée)';
+}
 
 const _separateurs = [OptionChamp('-', 'Tiret ( - )'), OptionChamp('/', 'Barre oblique ( / )'), OptionChamp('_', 'Soulignement ( _ )'), OptionChamp('.', 'Point ( . )'), OptionChamp('', 'Aucun')];
 

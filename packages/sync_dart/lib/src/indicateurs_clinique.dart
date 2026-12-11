@@ -99,8 +99,11 @@ class PublicationIndicateurs {
         ];
       }
       postes = [
-        for (final r in await mere.base.select("SELECT uuid, dernier_contact FROM appareils WHERE etat <> 'revoque' ORDER BY uuid"))
-          IkAppareil(identifiant: '${r['uuid']}', dernierContactMs: r['dernier_contact'] is num ? (r['dernier_contact'] as num).toInt() : 0)
+        // Le dernier signe de vie : contact direct ou dépôt relevé au relais (un téléphone n'a que le second), le plus récent des deux.
+        for (final r in await mere.base.select("SELECT uuid, dernier_contact, dernier_releve FROM appareils WHERE etat <> 'revoque' ORDER BY uuid"))
+          IkAppareil(
+              identifiant: '${r['uuid']}',
+              dernierContactMs: [r['dernier_contact'], r['dernier_releve']].whereType<num>().fold<int>(0, (a, b) => b.toInt() > a ? b.toInt() : a))
       ];
     });
     return IkEntree(

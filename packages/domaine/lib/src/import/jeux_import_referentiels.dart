@@ -200,6 +200,9 @@ final JeuImport jeuCatalogueImagerie = JeuImport(
         liste: (_) => [for (final m in modalitesImagerie) ValeurListe(m.code, m.label)], exemple: 'Radiographie', aide: 'Elle range l’examen dans SON tableau.'),
     _col('voie', 'Voie d’abord', 'texte', longueurMax: 60, exemple: 'sus-pubienne'),
     _col('tarifCode', 'Code tarifaire (si différent)', 'texte', longueurMax: 30, exemple: '', aide: 'Quand l’examen se facture comme un autre.'),
+    // Les champs de la fiche de l'examen (08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux. La préparation est rédigée par le praticien.
+    _col('region', 'Région anatomique', 'texte', longueurMax: 60, exemple: 'Thorax'),
+    _col('preparation', 'Préparation du patient', 'texte', longueurMax: 500, aide: 'Vide : aucune préparation. Rédigée par le praticien, jamais proposée par le logiciel.'),
   ],
   contexte: (port) => {'examens': _actifsParCode(port, 'examensImagerie', 'code')},
   cle: (v) => [_n(v['code'])],
@@ -224,6 +227,7 @@ final JeuImport jeuCatalogueImagerie = JeuImport(
         'modalite': v['modalite'],
         'tarifCode': v['tarifCode'],
         'aValider': true,
+        for (final k in const ['region', 'preparation']) if (v[k] != null) k: v[k],
       });
     }
   },

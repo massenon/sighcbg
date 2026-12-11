@@ -15,6 +15,7 @@ import 'package:sigh_poste/donnees/parametres_aib.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_recap_encaissement.dart';
 
 /// La NORMALISATION de la vente soldée (E2299) : toute vente est normalisée, le numéro ne naît jamais à l'émission, un refus nomme son défaut et n'écrit
 /// rien. Aucun boîtier n'est branché : aucun numéro n'est fabriqué.
@@ -49,6 +50,7 @@ Future<void> toucher(WidgetTester t, Finder f) async {
   await t.pump();
   await t.tap(f);
   await t.pump(const Duration(milliseconds: 300));
+  await confirmerRecapSiOuvert(t, f);
 }
 
 Future<void> choisir(WidgetTester t, String courant, String cible) async {

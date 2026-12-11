@@ -2,7 +2,7 @@
  "id": "m9-assures",
  "titre": "Assurés & cartes",
  "libelle": "Assurés & cartes",
- "domaine": "Finances",
+ "domaine": "Assurance",
  "module": "M9",
  "moduleLibelle": "Assurances & Créances",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 1346
+ "dureeMs": 814
 }

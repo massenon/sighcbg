@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Demandes d’analyses",
+   "libelle": "Vérifier un bon",
    "rect": [
-    846.3,
+    905.3,
     141.0,
-    205.1,
+    156.6,
     38.0
    ]
   },
   {
-   "libelle": "Demandes — maternité",
+   "libelle": "Demandes d’analyses",
    "rect": [
-    1059.3,
+    1069.9,
     141.0,
-    215.6,
+    205.1,
     38.0
    ]
   },
@@ -38,8 +38,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    676.8,
-    561.0,
+    193.0,
+    607.0,
     102.3,
     30.0
    ]
@@ -47,8 +47,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    787.0,
-    561.0,
+    303.3,
+    607.0,
     97.1,
     30.0
    ]
@@ -58,7 +58,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    657.0,
+    703.0,
     36.0,
     36.0
    ]
@@ -68,7 +68,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    657.0,
+    703.0,
     36.0,
     36.0
    ]
@@ -78,7 +78,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    716.0,
+    762.0,
     36.0,
     36.0
    ]
@@ -88,7 +88,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    716.0,
+    762.0,
     36.0,
     36.0
    ]
@@ -98,7 +98,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    775.0,
+    821.0,
     36.0,
     36.0
    ]
@@ -108,7 +108,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    775.0,
+    821.0,
     36.0,
     36.0
    ]
@@ -118,7 +118,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    834.0,
+    880.0,
     36.0,
     36.0
    ]
@@ -128,27 +128,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    834.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer le bon d’analyse",
-   "icone": true,
-   "rect": [
-    1327.0,
-    891.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Règlement requis avant prélèvement",
-   "icone": true,
-   "rect": [
-    1367.0,
-    891.0,
+    880.0,
     36.0,
     36.0
    ]
@@ -158,7 +138,7 @@
    "case": true,
    "rect": [
     37.0,
-    667.0,
+    713.0,
     16.0,
     16.0
    ]
@@ -168,7 +148,7 @@
    "case": true,
    "rect": [
     37.0,
-    726.0,
+    772.0,
     16.0,
     16.0
    ]
@@ -178,7 +158,7 @@
    "case": true,
    "rect": [
     37.0,
-    785.0,
+    831.0,
     16.0,
     16.0
    ]
@@ -188,7 +168,7 @@
    "case": true,
    "rect": [
     37.0,
-    844.0,
+    890.0,
     16.0,
     16.0
    ]
@@ -196,6 +176,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -216,7 +202,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -238,61 +224,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   944.3,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   984.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1028.3,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1133.6,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1158.6,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1173.6,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1193.6,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1219.6,
    0.0,
    208.4,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1265.6,
    14.5,
    140.4,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1265.6,
    28.5,
    120.8,
    13.0
@@ -306,55 +304,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.7,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.2,
+   256.1,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.1,
+   481.7,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   489.3,
+   583.5,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.3,
+   638.4,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.9,
+   765.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   845.1,
+  "raccourci-Assistant": [
+   870.0,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   946.2,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -394,7 +398,7 @@
    17.0
   ],
   "fil-lien:2": [
-   148.1,
+   168.8,
    116.0,
    67.3,
    17.0
@@ -404,6 +408,12 @@
    141.0,
    222.7,
    28.0
+  ],
+  "labo:verifier-bon": [
+   905.3,
+   141.0,
+   156.6,
+   38.0
   ],
   "kit:note": [
    24.0,
@@ -469,13 +479,13 @@
    24.0,
    544.0,
    1392.0,
-   782.0
+   828.0
   ],
   "kit:tableau-barre": [
    25.0,
    545.0,
    1390.0,
-   63.0
+   109.0
   ],
   "kit:tableau-recherche": [
    348.8,
@@ -485,20 +495,20 @@
   ],
   "kit:tableau-table": [
    25.0,
-   608.0,
+   654.0,
    1390.0,
    676.0
   ],
   "kit:tableau-entete": [
    65.0,
-   608.0,
-   193.8,
+   654.0,
+   183.7,
    37.0
   ],
   "kit:tableau-ligne": [
-   1311.0,
-   647.0,
-   104.0,
+   1271.0,
+   693.0,
+   144.0,
    57.0
   ],
   "pied-legal": [
@@ -518,25 +528,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    944.3,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    984.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1028.3,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1133.6,
     10.0,
     36.0,
     36.0
@@ -545,7 +564,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1173.6,
     10.0,
     36.0,
     36.0
@@ -554,7 +573,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1219.6,
     0.0,
     208.4,
     56.0
@@ -570,10 +589,37 @@
    ]
   },
   {
+   "message": "Statut de la file",
+   "rect": [
+    676.8,
+    557.0,
+    284.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Type de prélèvement",
+   "rect": [
+    968.8,
+    557.0,
+    312.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Urgence",
+   "rect": [
+    41.0,
+    603.0,
+    144.0,
+    38.0
+   ]
+  },
+  {
    "message": "Imprimer le bon d’analyse",
    "rect": [
     1327.0,
-    657.0,
+    703.0,
     36.0,
     36.0
    ]
@@ -582,7 +628,7 @@
    "message": "Règlement requis avant prélèvement",
    "rect": [
     1367.0,
-    657.0,
+    703.0,
     36.0,
     36.0
    ]
@@ -591,7 +637,7 @@
    "message": "Imprimer le bon d’analyse",
    "rect": [
     1327.0,
-    716.0,
+    762.0,
     36.0,
     36.0
    ]
@@ -600,7 +646,7 @@
    "message": "Règlement requis avant prélèvement",
    "rect": [
     1367.0,
-    716.0,
+    762.0,
     36.0,
     36.0
    ]
@@ -609,7 +655,7 @@
    "message": "Imprimer le bon d’analyse",
    "rect": [
     1327.0,
-    775.0,
+    821.0,
     36.0,
     36.0
    ]
@@ -618,7 +664,7 @@
    "message": "Règlement requis avant prélèvement",
    "rect": [
     1367.0,
-    775.0,
+    821.0,
     36.0,
     36.0
    ]
@@ -627,7 +673,7 @@
    "message": "Imprimer le bon d’analyse",
    "rect": [
     1327.0,
-    834.0,
+    880.0,
     36.0,
     36.0
    ]
@@ -636,25 +682,7 @@
    "message": "Règlement requis avant prélèvement",
    "rect": [
     1367.0,
-    834.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer le bon d’analyse",
-   "rect": [
-    1327.0,
-    891.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Règlement requis avant prélèvement",
-   "rect": [
-    1367.0,
-    891.0,
+    880.0,
     36.0,
     36.0
    ]

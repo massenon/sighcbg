@@ -173,7 +173,7 @@ class DemandesAccesMere {
     return _paire!;
   }
 
-  Future<int> _validiteMs() async => await seuilMere(mere.base, daCleValiditeHeures, DateTime.fromMillisecondsSinceEpoch(maintenantMs())) * 3600 * 1000;
+  Future<int> _validiteMs() async => daValiditeEffectiveHeures(await seuilMere(mere.base, daCleValiditeHeures, DateTime.fromMillisecondsSinceEpoch(maintenantMs()))) * 3600 * 1000;
   Future<int> _delaiRelanceMs() async => await seuilMere(mere.base, daCleRelanceDelaiMinutes, DateTime.fromMillisecondsSinceEpoch(maintenantMs())) * 60000;
 
   List<Map<String, Object?>>? _rolesFichier;
@@ -476,8 +476,8 @@ class DemandesAccesMere {
       final libelle = '${d['nom']} ($libRole)';
       final etiquette = '${d['poste_nom'] ?? ''}'.trim().isEmpty ? 'Poste de ${d['nom']}' : '${d['poste_nom']}';
       await mere.base.exec(
-          'INSERT INTO codes(code,etiquette,role,expire,profil,ref,utilisateur,utilisateur_libelle,cree_le,par,pour_appareil) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-          [code, etiquette, 'fileul', maintenantMs() + v, roleAccorde, ref, uid, libelle, maintenantMs(), par.isEmpty ? null : par, d['poste']]);
+          'INSERT INTO codes(code,etiquette,role,profil,ref,utilisateur,utilisateur_libelle,cree_le,par,pour_appareil) VALUES(?,?,?,?,?,?,?,?,?,?)',
+          [code, etiquette, 'fileul', roleAccorde, ref, uid, libelle, maintenantMs(), par.isEmpty ? null : par, d['poste']]);
       final motif = '${b['motif'] ?? ''}'.trim();
       await mere.base.exec('UPDATE demandes_acces SET etat=?, role_accorde=?, agent=?, motif=?, decide_par=?, decide_le=?, utilisateur=?, code=?, code_ref=? WHERE id=?', [
         daEtatApprouvee, roleAccorde, (b['agent'] as String?)?.trim(), motif.isEmpty ? null : motif, par, maintenantMs(), uid, code, ref, d['id']
@@ -525,7 +525,7 @@ class DemandesAccesMere {
           'cle': p.publiqueB64,
           'empreinte': accesEmpreinteLisible(p.kid),
           'reglages': {
-            'validite_heures': await seuilMere(mere.base, daCleValiditeHeures, jour),
+            'validite_heures': daValiditeEffectiveHeures(await seuilMere(mere.base, daCleValiditeHeures, jour)),
             'max_en_attente': await seuilMere(mere.base, daCleMaxEnAttente, jour),
             'par_minute': await seuilMere(mere.base, daCleCadenceParMinute, jour),
             'taille_max_chiffre': accesTailleMaxChiffre,
@@ -604,7 +604,7 @@ class DemandesAccesMere {
       if (l['etat'] == daEtatApprouvee) {
         final ref = '${l['code_ref']}';
         final code = await mere.verrou.executer(() async {
-          final c = await mere.base.select('SELECT code, utilise, expire FROM codes WHERE ref=?', [ref]);
+          final c = await mere.base.select('SELECT code, utilise FROM codes WHERE ref=?', [ref]);
           if (c.isEmpty || (c.first['utilise'] as int) != 0) return null;
           if ((await mere.base.meta('cle_code:$ref') ?? '').isEmpty) {
             await mere.base.poserMeta('cle_code:$ref', base64.encode(List<int>.generate(32, (_) => Random.secure().nextInt(256))));
@@ -612,7 +612,7 @@ class DemandesAccesMere {
           return c.first;
         });
         if (code != null && await mere.verrou.executer(() => mere.base.meta('acces_code_declare:$ref')) != '1') {
-          await pont.declarerCode(sha256hex('${code['code']}'), profil: 'poste', expireLe: code['expire'] as int);
+          await pont.declarerCode(sha256hex('${code['code']}'), profil: 'poste');
           await mere.verrou.executer(() => mere.base.poserMeta('acces_code_declare:$ref', '1'));
         }
       }

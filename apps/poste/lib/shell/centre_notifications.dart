@@ -5,6 +5,7 @@ import '../core/service_parametres.dart';
 import '../core/donnees_navigation.dart';
 import '../donnees/installation_poste.dart';
 import '../donnees/magasin.dart';
+import '../kit/tableau.dart' show FiltreDeLien;
 import 'recherche_globale.dart' show ecranOuvertAuRole;
 
 /// Le MOTEUR DE NOTIFICATIONS du poste (`SIGH.notifications` de la maquette, `notifications.js`). Il AFFICHE, il ne DÉCIDE pas : chaque source lit ce que
@@ -31,6 +32,7 @@ class AlerteNotif {
     this.groupe = false,
     this.membres = const [],
     this.nombre = 1,
+    this.filtreLien,
   });
   final String cle, source, categorie, domaine, priorite, titre, detail;
   final String? lien;
@@ -39,6 +41,9 @@ class AlerteNotif {
   final bool groupe;
   final List<String> membres;
   final int nombre;
+
+  /// Le filtre (nom, valeur) que « Voir » pose sur le tableau de l'écran [lien] (Direction, 08/12/2026) : la notification dit un COMPTE, la liste filtrée dit qui et quoi.
+  final (String, String)? filtreLien;
   bool get acquittee => acquitteeLe != null;
 
   AlerteNotif avecAcquittement(String? quand) => AlerteNotif(
@@ -54,14 +59,32 @@ class AlerteNotif {
       acquitteeLe: quand,
       groupe: groupe,
       membres: membres,
-      nombre: nombre);
+      nombre: nombre,
+      filtreLien: filtreLien);
 }
+
+/// « Voir » : pose le filtre de la notification sur l'écran visé (s'il en porte un), puis l'écran s'ouvre par `aller`. Appelé par le centre et par la file d'alertes.
+void preparerVoir(AlerteNotif n) {
+  final f = n.filtreLien;
+  if (f != null && n.lien != null) FiltreDeLien.poser(n.lien!, f.$1, f.$2);
+}
+
+/// Le filtre « agents à compléter » de la liste du personnel (`m10-personnel`) : celui qu'ouvre « Voir » de « Les choses à renseigner ».
+const filtrePersonnelARenseigner = ('aRenseigner', 'a_completer');
 
 /// Rang d'une priorité : le plus grave d'abord, c'est l'ordre dans lequel on veut les lire.
 int rangPriorite(String p) => switch (p) { 'critique' => 0, 'important' => 1, _ => 2 };
 
 /// Libellé d'une priorité (`PRIORITES[x].label`).
 String libellePriorite(String p) => switch (p) { 'critique' => 'Critique', 'important' => 'Important', _ => 'Information' };
+
+/// Le NIVEAU réglé au paramétrage des notifications (Configuration, finitions du 07/12/2026) pour l'événement de cette source, à la date ; `null` : la source décide (défaut).
+String? _prioriteReglee(Magasin m, String source, DateTime auj) {
+  final evt = evenementNotificationDeSource[source];
+  if (evt == null) return null;
+  final f = m.collection('reglages').actives.where((x) => x['id'] == idReglageClassementNotifications).firstOrNull;
+  return prioriteDuNiveau(classementNotification(f?['valeur'], evt, iso(auj))['niveau']);
+}
 
 /// Au-delà de ce nombre d'alertes de même nature et de même priorité (trois en attente, paramètre `notifications.seuilRegroupement`), c'est le NOMBRE qui informe : en dessous,
 /// nommer l'article rend service.
@@ -88,6 +111,7 @@ const _liensNotif = <String, String>{
   'prescription_soins': 'm2-salle-soins',
   'resultat_disponible': 'm5-resultats',
   'resultat_rectifie': 'm5-resultats',
+  'valeur_critique': 'm5-resultats',
   'cloture': 'm12-cloture',
 };
 
@@ -131,10 +155,13 @@ String _empreinte(String t) {
 }
 
 class _Ligne {
-  const _Ligne(this.cle, this.priorite, this.titre, this.detail, this.lien, this.postes, {this.geste, this.ecranEdite});
+  const _Ligne(this.cle, this.priorite, this.titre, this.detail, this.lien, this.postes, {this.geste, this.ecranEdite, this.filtreLien});
   final String cle, priorite, titre, detail;
   final String? lien;
   final List<String>? postes;
+
+  /// Le filtre que « Voir » pose sur l'écran [lien] (voir [AlerteNotif.filtreLien]).
+  final (String, String)? filtreLien;
 
   /// Le GESTE RÉSERVÉ qui route la ligne (en plus des postes et de l'écran) : seuls les rôles qui le détiennent, dans la matrice en force, la reçoivent.
   final String? geste;
@@ -201,7 +228,9 @@ final List<_Source> _sources = [
   _Source('echeance_declaration', 'metier', 'Comptabilité', (m, auj) => _rappels(m, auj, 'declaration')),
   _Source('creance_agee', 'metier', 'Recouvrement', (m, auj) {
     // La source ROUTE, elle ne décide pas du seuil : il vit dans `objectifsPilotage`, où la Direction le règle.
-    final alertes = cpcAlertesRecouvrement(factures: m.collection('factures').actives, objectifs: m.collection('objectifsPilotage').actives, auj: auj);
+    // Relevé du 07/12/2026 : le reste dû RÉEL des compagnies (règlements et rejets clôturés déduits), pas la part assureur brute.
+    final alertes = cpcAlertesRecouvrement(
+        factures: m.collection('factures').actives, objectifs: m.collection('objectifsPilotage').actives, auj: auj, meres: m.collection('facturesMere').actives);
     return [
       for (final a in alertes)
         _Ligne(
@@ -215,33 +244,35 @@ final List<_Source> _sources = [
     ];
   }),
   // LES CHOSES À RENSEIGNER (Direction, 23/11/2026) : un agent sans catégorie, sans numéro CNSS (ou sans date d'embauche, sans salaire) reste « à renseigner » ET une notification
-  // LISTE ce qui manque, tant que ça manque ; elle se met à jour à chaque saisie et disparaît quand tout est renseigné. Elle va aux rôles qui peuvent MODIFIER la fiche du
-  // personnel (droit d'édition de l'écran, jamais une liste de rôles).
+  // le signale tant que ça manque ; elle se met à jour à chaque saisie et disparaît quand tout est renseigné. Elle va aux rôles qui peuvent MODIFIER la fiche du
+  // personnel (droit d'édition de l'écran, jamais une liste de rôles). Direction, 08/12/2026 : JAMAIS de liste nominative dans une notification — le texte ne porte que
+  // le COMPTE ; « Voir » ouvre la liste du personnel filtrée sur les agents à compléter (qui et quoi). Recalculée à chaque collecte : rien n'est stocké, l'ancien texte ne survit pas.
   _Source('personnel_a_renseigner', 'metier', 'Personnel', (m, auj) {
     final manques = rhaChosesARenseigner(m.collection('personnel').actives);
     if (manques.isEmpty) return const [];
-    String nom(Map<String, Object?> a) => _ou(a['nomComplet'], _ou(a['nom'], a['id']));
+    final n = manques.length;
     return [
       _Ligne(
           'rh:a_renseigner:${_empreinte([for (final x in manques) '${x.agent['id']}=${x.manques.join(',')}'].join('|'))}',
           'information',
           'Les choses à renseigner',
-          '${manques.length} agent(s) à compléter : ${[for (final x in manques) '${nom(x.agent)} (${x.manques.join(', ')})'].join(' ; ')}.',
+          '${nombre(n)} agent${n > 1 ? 's' : ''} à compléter',
           'm10-personnel',
           null,
-          ecranEdite: 'm10-personnel'),
+          ecranEdite: 'm10-personnel',
+          filtreLien: filtrePersonnelARenseigner),
     ];
   }),
   _Source('labo_a_traiter', 'metier', 'Laboratoire', (m, auj) => [
         for (final d in m.collection('demandesAnalyses').actives)
-          if (d['etatAnalyse'] == 'attente_prelevement')
+          if (laboAPrelever(d))
             _Ligne('labo-prel:${d['id']}', 'important', 'Analyse réglée, prélèvement à faire',
                 '${_ou(d['analyse'], 'Analyse')} : le patient a payé, il peut être appelé.', 'm5-prelevement', null,
                 geste: gesteAlertesLaboratoire),
       ]),
   _Source('labo_a_saisir', 'metier', 'Laboratoire', (m, auj) => [
         for (final d in m.collection('demandesAnalyses').actives)
-          if (_v(d['recuLaboLe']) && d['etatAnalyse'] == 'en_cours')
+          if (laboASaisir(d))
             _Ligne('labo-saisie:${d['id']}', 'information', 'Échantillon reçu, résultat à saisir',
                 '${_ou(d['analyse'], 'Analyse')} : reçu le ${_dateFr(d['recuLaboLe'])}.', 'm5-resultats', null,
                 geste: gesteAlertesLaboratoire),
@@ -275,7 +306,7 @@ final List<_Source> _sources = [
   // E2143 (arbitrage du 04/11/2026) : un doublon détecté par la synchronisation n'est JAMAIS corrigé en silence (RG-01, pièce émise intouchable) ; il est
   // signalé à ceux qui tranchent, avec le nom de l'objet et l'écran où il se traite.
   _Source('sync_a_arbitrer', 'metier', 'Synchronisation', (m, auj) {
-    // Routé par le geste réservé `alertes_doublons_sync` (origine : la Direction, la DAF, le Comptable, l'administrateur), jamais par une liste de rôles.
+    // Routé par le geste réservé `alertes_doublons_sync` (origine : la Direction, le Comptable, l'administrateur), jamais par une liste de rôles.
     List<_Ligne> par(String col, String marqueur, String prefixe, String titre, String detail, String lien, String Function(Map<String, Object?>) nom, [String priorite = 'important']) => [
           for (final f in m.collection(col).actives)
             // Un marqueur vaut vrai OU porte la liste de ce qui est en double (rangs de lignes, identifiants de lignes payables) : une liste vide n'alerte pas.
@@ -353,7 +384,11 @@ final List<_Source> _sources = [
               _v(n['ecran']) ? '${n['ecran']}' : _liensNotif['${n['type']}'],
               _rolesDuPoste(n['poste'], routage),
               geste: gesteDuPosteRoute(n['poste'], routage),
-              ecranEdite: ecranDuPosteEditeurs(n['poste'])),
+              ecranEdite: ecranDuPosteEditeurs(n['poste']),
+              // Le filtre que « Voir » pose sur l'écran (VD-17, 08/12/2026) : une notification qui ne nomme personne mène à la liste filtrée.
+              filtreLien: n['filtreLien'] is Map && _v((n['filtreLien'] as Map)['nom']) && _v((n['filtreLien'] as Map)['valeur'])
+                  ? ('${(n['filtreLien'] as Map)['nom']}', '${(n['filtreLien'] as Map)['valeur']}')
+                  : null),
     ];
   }),
 ];
@@ -496,12 +531,13 @@ class CentreNotifications extends ChangeNotifier {
             source: src.code,
             categorie: src.categorie,
             domaine: src.domaine,
-            priorite: n.priorite,
+            priorite: _prioriteReglee(magasin, src.code, auj) ?? n.priorite,
             titre: n.titre,
             detail: n.detail,
             lien: n.lien,
             postes: n.postes,
-            acquitteeLe: acq[n.cle]));
+            acquitteeLe: acq[n.cle],
+            filtreLien: n.filtreLien));
       }
     }
     // Le canal sonore : une notification SYSTÈME, distincte du métier.

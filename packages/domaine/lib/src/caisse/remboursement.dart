@@ -3,19 +3,23 @@
 /// Trois natures, trois effets, tous motivés et journalisés (RG-12) :
 ///   · « Remboursement »  : rend un trop-perçu, la facture n'est pas touchée ;
 ///   · « Facture avoir »  : APPELLE le moteur unique `emettreAvoir` (collection `avoirs`), plafond cumulé, ligne nommée, contre-passation en brouillon ;
-///   · « Annulation »     : la facture repasse impayée, MECeF « rejeté », marquée annulée (elle n'est jamais supprimée, RG-14).
+///   · « Annulation »     : la facture repasse impayée, marquée annulée (elle n'est jamais supprimée, RG-14). Une facture NORMALISÉE ne s'annule que par un AVOIR MECeF
+///                          (Direction, 06/12/2026) : le moteur unique `emettreAvoir` l'émet pour tout ce qui reste de la pièce, son statut fiscal n'est jamais basculé.
 ///
 /// Décision de la Direction du 31/10/2026 (B10), corrigée dans la maquette PUIS portée : UN SEUL canal d'avoir (E12). La nature « Facture avoir »
 /// n'écrit plus une pièce NÉGATIVE dans `factures` ; l'opération garde le lien (`avoirId`, `avoirNumero`). Un montant est strictement supérieur
 /// à 0 FCFA (E10). Rejoué sur les vecteurs de `test/vecteurs/remboursements.json`, engendrés en pilotant la modale réelle.
 ///
 /// Corrigé dans la maquette PUIS porté (E8) : la référence `RB-NNNNN` est lue sur les opérations existantes, plus un compteur de page.
-/// Porté fidèlement et signalé : E11 (la règle affichée dit que l'annulation d'une facture normalisée « déclenche l'émission d'un avoir MECeF » ;
-/// le code passe seulement le statut MECeF à « rejeté »).
+/// E11 CORRIGÉ le 06/12/2026 (décision « Normalisation MECeF ») : l'annulation d'une facture normalisée ÉMET l'avoir MECeF (pièce `avoirs`, `statutMecef: en_attente`,
+/// transmise comme facture d'avoir par le poste, qui reçoit son propre code) ; la facture reste « normalisée » (immuable). Seule une pièce JAMAIS normalisée passe encore
+/// son statut MECeF à « rejeté » (comportement de la maquette, vecteurs inchangés).
 library;
 
 import '../format/js.dart';
 import 'avoir.dart';
+import 'prise_en_charge_personnel.dart' show montantImputeDeLaPiece;
+import '../mecef/etats.dart' show porteBlocFiscal;
 import '../numerotation/numerotation.dart';
 
 class RefusOperation implements Exception {
@@ -32,7 +36,7 @@ class OperationEnregistree {
   /// La fiche `remboursements` à insérer (porte `avoirId` et `avoirNumero` pour la nature « Facture avoir »).
   final Map<String, Object?> remboursement;
 
-  /// L'avoir émis par le moteur unique (nature « Facture avoir » seulement) : fiche `avoirs`, contre-passation, nouveau cumul de la facture.
+  /// L'avoir émis par le moteur unique (nature « Facture avoir », et « Annulation » d'une facture NORMALISÉE) : fiche `avoirs`, contre-passation, nouveau cumul de la facture.
   final AvoirEmis? avoir;
 
   /// Ce qu'il faut écrire sur la facture d'origine (nature « Annulation » seulement).
@@ -40,6 +44,9 @@ class OperationEnregistree {
 }
 
 const naturesOperation = ['Facture avoir', 'Remboursement', 'Annulation'];
+
+/// Le refus nommé de l'annulation d'une facture normalisée dont les avoirs couvrent déjà tout le montant.
+const String codeAnnulationDejaContrepassee = 'ANNULATION_DEJA_CONTREPASSEE';
 
 /// Le motif du moteur d'avoir pour chaque « cas de figure » du formulaire (les motifs de `m8-facture-avoir`).
 const motifsMoteurAvoir = {
@@ -126,8 +133,9 @@ OperationEnregistree enregistrerOperation({
         ],
         motif: motifMoteur,
         observations: motif,
+        // Un client libre n'a pas de crédit patient (RL-CL-09) : son avoir est toujours un remboursement direct en caisse.
         remboursement:
-            '${saisie['motifAvoir']}' == 'remboursement' ? 'especes' : 'creance',
+            '${saisie['motifAvoir']}' == 'remboursement' || facture['clientLibre'] == true ? 'especes' : 'creance',
         date: '${saisie['date']}',
         origine: 'caisse',
         horodatage: horodatage,
@@ -144,12 +152,52 @@ OperationEnregistree enregistrerOperation({
     v['avoirId'] = idAvoir;
     v['avoirNumero'] = avoir.avoir['reference'];
   } else if (nature == 'Annulation' && facture != null) {
-    patch = {
-      'statutPaiement': 'impayee',
-      // MECeF fermé, le statut fiscal n'est pas touché : aucune notification de rejet ne doit naître (PRD Baguidi, P0-5).
-      if (mecefActif) 'statutMecef': 'rejete',
-      'annulee': true
-    };
+    // UNE FACTURE NORMALISÉE NE S'ANNULE QUE PAR UN AVOIR MECeF (Direction, 06/12/2026 ; E11 corrigé) : jamais une simple bascule de statut. L'avoir porte TOUT ce qui reste
+    // de la pièce (son montant imputé moins les avoirs déjà émis) ; il naît « en attente » et le poste le transmet comme facture d'avoir (référence : le code MECeF de la
+    // facture). La facture garde son état « normalisée » : une pièce certifiée est immuable.
+    if (mecefActif && porteBlocFiscal(facture)) {
+      final deja = avoirs.where((a) => a['statut'] != 'archive' && a['factureId'] == facture['id']).fold(0.0, (s, a) => s + nombreOuZero(a['montant']));
+      final reste = montantImputeDeLaPiece(facture) - deja;
+      if (!(reste > 0)) {
+        throw RefusOperation(
+            '$codeAnnulationDejaContrepassee : la facture ${facture['numero']} est déjà entièrement contre-passée par ses avoirs ; il ne reste rien à annuler. Geste : consulter ses avoirs (« Factures d’avoir »).');
+      }
+      final motif = '${saisie['motif'] ?? ''}';
+      try {
+        avoir = emettreAvoir(
+          facture: facture,
+          idAvoir: idAvoir,
+          lignes: [
+            {'designation': 'Annulation de la facture ${facture['numero']}${motif.isEmpty ? '' : ' : $motif'}', 'montant': reste}
+          ],
+          motif: motifsMoteurAvoir['annulation']!,
+          observations: motif,
+          remboursement: facture['clientLibre'] == true ? 'especes' : 'creance',
+          date: '${saisie['date']}',
+          origine: 'caisse',
+          horodatage: horodatage,
+          jour: jour.isEmpty ? '${saisie['date']}' : jour,
+          utilisateur: utilisateur,
+          mecefActif: mecefActif,
+          facturesMere: facturesMere,
+          avoirs: avoirs,
+          compteCreance: compteCreance,
+        );
+      } on RefusAvoir catch (r) {
+        throw RefusOperation(r.motif);
+      }
+      v['avoirId'] = idAvoir;
+      v['avoirNumero'] = avoir.avoir['reference'];
+      patch = {'statutPaiement': 'impayee', 'annulee': true, 'annuleeParAvoir': avoir.avoir['reference']};
+    } else {
+      patch = {
+        'statutPaiement': 'impayee',
+        // MECeF fermé, le statut fiscal n'est pas touché : aucune notification de rejet ne doit naître (PRD Baguidi, P0-5).
+        // Décision de la Direction du 06/12/2026 : une pièce JAMAIS normalisée puis annulée est « Sans objet » au registre fiscal (et non « rejetée » : la DGI n'a rien refusé).
+        if (mecefActif) 'statutMecef': 'sans_objet',
+        'annulee': true
+      };
+    }
   }
   return OperationEnregistree(
       remboursement: v, avoir: avoir, patchFacture: patch);

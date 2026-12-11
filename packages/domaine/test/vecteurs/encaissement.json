@@ -1,5 +1,5 @@
 {
- "_doc": "ENGENDRÉ par prototype_html/build/vecteurs-encaissement.js — séquences de PR.encaisser (maquette). Ne pas éditer.",
+ "_doc": "ENGENDRÉ par prototype_html/build/vecteurs-encaissement.js — séquences de PR.encaisser (maquette). Ne pas éditer. RECALCULÉ le 06/12/2026 (décision de la Direction « Normalisation MECeF » : la base est la FACTURE ENTIÈRE, part de l'assureur comprise, hors part du personnel) : la maquette n'est pas dans ce dépôt, seuls les champs de la base ont été recalculés.",
  "cas": [
   {
    "nom": "une ligne nommée (la 2e) : partiel",
@@ -310,7 +310,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 3000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 3000,
        "mode": "especes",
@@ -1052,7 +1052,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 2000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 2000,
        "mode": "especes",
@@ -1124,7 +1124,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 7000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 5000,
        "mode": "especes",
@@ -1611,7 +1611,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 5000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 5000,
        "mode": "especes",
@@ -2041,7 +2041,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 8000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 8000,
        "mode": "especes",
@@ -2486,7 +2486,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 7000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 7000,
        "mode": "especes",
@@ -2944,7 +2944,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 3000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 3000,
        "mode": "especes",
@@ -3905,7 +3905,7 @@
       "modePaiement": "mobile_money",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 5000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 5000,
        "mode": "mobile_money",
@@ -4404,7 +4404,7 @@
       "modePaiement": "especes",
       "statutPaiement": "impayee",
       "statutMecef": "en_attente",
-      "baseMecef": 0,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 0,
        "mode": "especes",
@@ -4878,7 +4878,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 5000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 5000,
        "mode": "especes",
@@ -4951,7 +4951,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 8000,
+      "baseMecef": 10000,
       "dernierReglement": {
        "montant": 3000,
        "mode": "especes",
@@ -6062,7 +6062,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 2000,
+      "baseMecef": 17000,
       "dernierReglement": {
        "montant": 2000,
        "mode": "especes",
@@ -6141,7 +6141,7 @@
       "modePaiement": "especes",
       "statutPaiement": "soldee",
       "statutMecef": "valide",
-      "baseMecef": 3000,
+      "baseMecef": 17000,
       "dernierReglement": {
        "montant": 1000,
        "mode": "especes",
@@ -6704,7 +6704,7 @@
       "modePaiement": "especes",
       "statutPaiement": "soldee",
       "statutMecef": "valide",
-      "baseMecef": 1500,
+      "baseMecef": 6500,
       "dernierReglement": {
        "montant": 1500,
        "mode": "especes",
@@ -7268,7 +7268,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 3000,
+      "baseMecef": 8000,
       "dernierReglement": {
        "montant": 3000,
        "mode": "especes",
@@ -7895,7 +7895,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 3000,
+      "baseMecef": 8000,
       "dernierReglement": {
        "montant": 3000,
        "mode": "especes",
@@ -7945,7 +7945,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 3000,
+      "baseMecef": 8000,
       "dernierReglement": {
        "montant": 3000,
        "mode": "especes",
@@ -8574,7 +8574,7 @@
       "reliquat": 8000,
       "statutPaiement": "impayee",
       "statutMecef": "en_attente",
-      "baseMecef": null,
+      "baseMecef": 8000,
       "dernierReglement": null
      },
      "ecritures": []
@@ -9150,7 +9150,7 @@
       "modePaiement": "especes",
       "statutPaiement": "partielle",
       "statutMecef": "en_attente",
-      "baseMecef": 3000,
+      "baseMecef": 8000,
       "dernierReglement": {
        "montant": 3000,
        "mode": "especes",

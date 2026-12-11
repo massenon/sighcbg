@@ -20,7 +20,9 @@ void main() {
     expect([for (final o in blocAsa) [o.id, o.label]], (r['asa'] as List).map((x) => (x as List).cast<String>()).toList());
     expect([for (final o in blocMallampati) [o.id, o.label]], (r['mallampati'] as List).map((x) => (x as List).cast<String>()).toList());
     expect(blocTechniques, [for (final x in r['techniques'] as List) (x as List)[0]]);
-    expect(blocConclusionsCpa, [for (final x in r['conclusions'] as List) (x as List)[0]]);
+    // Les trois conclusions de la maquette, puis « Contre-indiqué » (Spécification Hospitalisation & Bloc, Direction, 08/12/2026).
+    expect(blocConclusionsCpa.take(3).toList(), [for (final x in r['conclusions'] as List) (x as List)[0]]);
+    expect(blocConclusionsCpa.last, 'Contre-indiqué');
     expect(blocDecisionsReveil, [for (final x in r['decisions'] as List) (x as List)[0]]);
     final c = m(r['checklist']);
     expect(blocChecklistEntree, (c['entree'] as List).cast<String>());

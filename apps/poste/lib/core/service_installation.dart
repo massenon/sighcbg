@@ -6,6 +6,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../donnees/magasin.dart';
 import '../donnees/service_droits.dart';
 import '../mere/activation.dart' show ActivationRefusee;
+import 'config_poste.dart';
 import 'etat_installation.dart';
 import 'identifiants.dart';
 import 'parametres_poste.dart';
@@ -294,7 +295,7 @@ class ServiceInstallation extends ChangeNotifier {
     if (n < administrateursRequis) {
       return 'Un second administrateur est obligatoire : $n administrateur actif pour l’instant. Créez-le à « Utilisateurs », puis définissez-lui un mot de passe.';
     }
-    if (!_etat.toutesFaites) return 'Il reste des étapes à faire (${_etat.nombreFaites} sur ${etapesInstallation.length}).';
+    if (!toutesFaites) return 'Il reste des étapes à faire ($nombreFaites sur ${etapesInstallation.length}).';
     return null;
   }
 
@@ -303,7 +304,7 @@ class ServiceInstallation extends ChangeNotifier {
     final refus = motifRefusCloture();
     if (refus != null) return refus;
     _magasin.journaliser('Assistant d’installation clos', 'M14', 'Poste', par, null, {'administrateurs': administrateursActifs()});
-    await poser(_etat.cloturer(maintenant: maintenant, par: par));
+    await _poserSur((e) => e.cloturer(maintenant: maintenant, par: par));
     return null;
   }
 
@@ -319,22 +320,29 @@ class ServiceInstallation extends ChangeNotifier {
     }
     _magasin.journaliser(remplacer ? 'Mère remplacée (reprise après réinstallation)' : 'Mère activée', 'M14', 'Poste', _parametres?.uuidPoste ?? '', null, {'relais': relais, if (remplacer) 'ancienne': confirmation});
     await relire();
-    await poser(_etat.marquer('mere', EtapeEtat.faite));
+    await _poserSur((e) => e.marquer('mere', EtapeEtat.faite));
     return null;
   }
 
   /// Reporte l'étape A : le poste travaille en autonome, rien n'est diffusé tant que la mère n'est pas activée.
   Future<void> reporterMere() async {
     _magasin.journaliser('Activation de la mère reportée', 'M14', 'Poste', _parametres?.uuidPoste ?? '', null, null);
-    await poser(_etat.marquer('mere', EtapeEtat.reportee));
+    await _poserSur((e) => e.marquer('mere', EtapeEtat.reportee));
   }
 
 
-  /// Combien d'appareils (postes fileuls, mobiles) sont appairés à la mère : posé par `main` (la console de la mère le sait). `null` : non disponible.
+  /// Combien d'appareils (postes fileuls, mobiles) sont APPAIRÉS à la mère (un code utilisé, un appareil non révoqué) : posé par `main` (la console de la mère le sait). `null` : non disponible.
+  /// Un code émis et pas encore saisi n'est PAS un appareil appairé ([compterCodesEnAttente]).
   Future<int> Function()? compterAppareils;
+
+  /// Combien de codes d'appairage sont émis et pas encore utilisés (ni annulés) : posé par `main`. Affiché à côté du nombre d'appareils appairés, jamais compté avec eux.
+  Future<int> Function()? compterCodesEnAttente;
 
   /// Le dernier nombre d'appareils appairés relevé par la détection (`null` : jamais relevé).
   int? appareilsAppaires;
+
+  /// Le dernier nombre de codes en attente d'utilisation relevé par la détection (`null` : jamais relevé).
+  int? codesEnAttente;
 
   /// Les collections que chaque écran de configuration écrit : l'`entite` de ses entrées de journal. Une configuration est « faite » quand une écriture
   /// la concerne depuis l'installation, ou quand l'administrateur l'a vérifiée sans rien y changer. EXCEPTION ([configurationsAValider]) : l'identité
@@ -389,39 +397,82 @@ class ServiceInstallation extends ChangeNotifier {
     };
   }
 
+  /// L'ÉTAT D'UNE ÉTAPE tel que l'assistant l'affiche : ce que la détection a rangé, OU ce que la règle dit vrai MAINTENANT. Une étape dont toutes les conditions sont réunies est « Faite »
+  /// sans attendre un tour de détection (03/12/2026 : l'étape « Configurer la clinique » restait « À faire » alors que toutes ses lignes étaient vertes) ; la détection ne fait que
+  /// RANGER ce constat.
+  EtapeEtat etatEtape(String etape) {
+    final range = _etat.etat(etape);
+    if (range == EtapeEtat.faite || _etat.phase != PhaseInstallation.enCours || !_etat.mereReglee) return range;
+    return _etapeVraieMaintenant(etape) ? EtapeEtat.faite : range;
+  }
+
+  /// La règle de chaque étape (hors activation de la mère, qui se fait par son geste) :
+  ///  - `configurations` : TOUTES les lignes de configuration sont dans un état terminé (configurée, validée, vérifiée, saisie) ;
+  ///  - `comptes` : deux administrateurs actifs qui peuvent se connecter ;
+  ///  - `appairages` : au moins un appareil réellement APPAIRÉ (un code émis et pas encore saisi n'en est pas un). Aucun geste « aucun appareil à appairer » n'existe : l'étape n'est donc faite que par un appairage.
+  bool _etapeVraieMaintenant(String etape) => switch (etape) {
+        'configurations' => lignesConfiguration().values.every((l) => l.ecrit || l.verifie),
+        'comptes' => administrateursActifs() >= administrateursRequis,
+        'appairages' => (appareilsAppaires ?? 0) > 0,
+        _ => false,
+      };
+
+  /// Toutes les étapes sont-elles faites ? (La clôture exige en plus deux administrateurs.)
+  bool get toutesFaites => etapesInstallation.every((e) => etatEtape(e) == EtapeEtat.faite);
+
+  /// Combien d'étapes sont faites, sur quatre (la progression affichée).
+  int get nombreFaites => etapesInstallation.where((e) => etatEtape(e) == EtapeEtat.faite).length;
+
   /// DÉTECTE les étapes faites, sans que l'administrateur les coche : configurations (toutes écrites ou vérifiées), comptes (deux administrateurs ou plus),
   /// appairages (au moins un appareil appairé à la mère). Une détection ne fait que MARQUER « faite » : une étape rouverte à la main reste rouverte jusqu'à
   /// ce que la détection la revoie vraie. Rien n'est détecté tant que la mère n'est pas réglée (les autres étapes sont verrouillées).
-  Future<void> detecter() async {
+  ///
+  /// Chaque marque s'applique à l'état COURANT (jamais à une copie périmée : le minuteur de la modale et les écritures du magasin appelaient la détection en parallèle, un tour lent
+  /// pouvait écraser l'état rangé par un tour plus récent). Le constat des configurations et des comptes est rangé AVANT la question au réseau (la mère peut tarder à répondre).
+  Future<void> detecter() => _unTourDetection();
+
+  Future<void> _unTourDetection() async {
     if (!enCours || !_etat.mereReglee) return;
-    var e = _etat;
+    final avant = _etat.etapes.toString();
+    var change = false;
     final lignes = lignesConfiguration();
-    if (lignes.values.every((l) => l.ecrit || l.verifie)) e = e.marquer('configurations', EtapeEtat.faite);
-    if (administrateursActifs() >= administrateursRequis) e = e.marquer('comptes', EtapeEtat.faite);
+    final configOk = lignes.values.every((l) => l.ecrit || l.verifie);
+    final comptesOk = administrateursActifs() >= administrateursRequis;
+    if (configOk || comptesOk) {
+      await _poserSur((e) => e.marquer('configurations', configOk ? EtapeEtat.faite : e.etat('configurations')).marquer('comptes', comptesOk ? EtapeEtat.faite : e.etat('comptes')));
+      change = true;
+    }
     final compter = compterAppareils;
     if (compter != null) {
       try {
         appareilsAppaires = await compter();
-        if (appareilsAppaires! > 0) e = e.marquer('appairages', EtapeEtat.faite);
+        if (appareilsAppaires! > 0) {
+          await _poserSur((e) => e.marquer('appairages', EtapeEtat.faite));
+          change = true;
+        }
       } catch (_) {
         // La console de la mère ne répond pas : l'étape reste ce qu'elle était.
       }
     }
-    if (e.etapes.toString() != _etat.etapes.toString()) {
-      await poser(e);
-    } else {
-      notifyListeners();
+    final enAttente = compterCodesEnAttente;
+    if (enAttente != null) {
+      try {
+        codesEnAttente = await enAttente();
+      } catch (_) {
+        // Même réserve : le nombre de codes en attente reste le dernier connu.
+      }
     }
+    if (!change || _etat.etapes.toString() == avant) notifyListeners();
   }
 
   /// L'administrateur a ouvert un écran de configuration et n'a rien à y changer.
   Future<void> verifierConfiguration(String ecran) async {
-    await poser(_etat.verifierLigne(ecran));
+    await _poserSur((e) => e.verifierLigne(ecran));
     await detecter();
   }
 
   /// Marque une étape comme faite (ou la rouvre).
-  Future<void> marquer(String etape, EtapeEtat valeur) => poser(_etat.marquer(etape, valeur));
+  Future<void> marquer(String etape, EtapeEtat valeur) => _poserSur((e) => e.marquer(etape, valeur));
 
   /// Nombre de comptes qui PEUVENT se connecter : ceux dont un mot de passe est défini. Les fiches `utilisateurs` du jeu de démonstration, sans mot de passe,
   /// ne comptent pas : elles ne permettent aucune connexion.
@@ -441,14 +492,29 @@ class ServiceInstallation extends ChangeNotifier {
   /// La modale « Configurations à faire » doit-elle s'offrir ? Oui tant que l'assistant est en cours.
   bool get enCours => actif && _etat.phase == PhaseInstallation.enCours;
 
+  /// Mémorise sur CE poste le choix replié / déplié du bloc « Validations » (préférence locale, jamais synchronisée ; décision du 10/12/2026). Sans stockage attaché
+  /// (essai nu), le choix vit en mémoire le temps de la session.
+  Future<void> poserValidationsDepliees(bool depliees) async {
+    if (_stockage == null) {
+      _etat = _etat.avecValidationsDepliees(depliees);
+      notifyListeners();
+      return;
+    }
+    await _poserSur((e) => e.avecValidationsDepliees(depliees));
+  }
+
   /// Range le nouvel état dans les paramètres du poste. Relit d'abord le fichier : l'activation de la mère y écrit aussi (mode, relais), on ne l'écrase pas.
-  Future<void> poser(EtatInstallation e) async {
+  Future<void> poser(EtatInstallation e) => _poserSur((_) => e);
+
+  /// Applique [f] à l'état COURANT et le range : l'état est calculé et posé sans attente entre les deux, aucun geste ne part d'un état périmé.
+  Future<void> _poserSur(EtatInstallation Function(EtatInstallation) f) async {
     final st = _stockage;
     if (st == null) throw StateError('L’assistant d’installation n’est pas attaché à un stockage.');
     final courant = (await st.lire()) ?? _parametres!;
+    final e = f(_etat);
+    _etat = e;
     _parametres = courant.avec(installation: e);
     await st.ecrire(_parametres!);
-    _etat = e;
     notifyListeners();
   }
 
@@ -470,6 +536,48 @@ class ServiceInstallation extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Ce poste est-il la MÈRE ? Posé par la coque (mode de la configuration en cours) ; le fichier des paramètres le dit aussi. Sur la mère, aucune surcharge de poste ne s'applique.
+  bool posteMere = false;
+  bool get estMere => posteMere || _parametres?.mode == ModePoste.mere;
+
+  /// Les réglages LOCAUX sans stockage attaché (tests, `SIGH_ASSISTANT=non`) : ils vivent en mémoire le temps de la session du poste, comme la désignation de secours.
+  ParametresPoste _locauxMemoire = const ParametresPoste(uuidPoste: '');
+  ParametresPoste get _locaux => _parametres ?? _locauxMemoire;
+
+  /// Les SURCHARGES PROPRES À CE POSTE telles que rangées (sans filtre du mode : lire par `SurchargesPoste`, qui les ignore sur la mère).
+  Map<String, Object?> get surchargesPoste => _locaux.surcharges;
+
+  /// L'affichage de ce poste : facteur d'échelle et thème.
+  double get zoomAffichage => _locaux.zoom;
+  String get themeAffichage => _locaux.theme;
+
+  /// Modifie les réglages LOCAUX de ce poste. Relit d'abord le fichier : l'activation de la mère y écrit aussi, on ne l'écrase pas.
+  Future<void> _modifierLocaux(ParametresPoste Function(ParametresPoste) f) async {
+    final st = _stockage;
+    if (st == null || _parametres == null) {
+      _locauxMemoire = f(_locauxMemoire);
+    } else {
+      final courant = (await st.lire()) ?? _parametres!;
+      _parametres = f(courant);
+      await st.ecrire(_parametres!);
+    }
+    notifyListeners();
+  }
+
+  /// Pose (ou retire, [valeur] `null`) la surcharge de [cle] POUR CE POSTE. Aucun contrôle ici : `SurchargesPoste` contrôle, refuse en nommant et journalise.
+  Future<void> poserSurchargePoste(String cle, Object? valeur) => _modifierLocaux((p) {
+        final s = {...p.surcharges};
+        if (valeur == null) {
+          s.remove(cle);
+        } else {
+          s[cle] = valeur;
+        }
+        return p.avec(surcharges: s);
+      });
+
+  /// Range l'affichage de ce poste (facteur d'échelle, thème).
+  Future<void> poserAffichage({double? zoom, String? theme}) => _modifierLocaux((p) => p.avec(zoom: zoom, theme: theme));
 
   /// Relit les paramètres (après une activation de la mère qui a écrit le fichier) pour que le service voie le mode et le relais réels.
   Future<void> relire() async {

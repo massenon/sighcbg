@@ -26,6 +26,11 @@ class MereSansReponse implements Exception {
   String toString() => '$code — $motif ($geste)';
 }
 
+DateTime? _dernierSigne(Object? direct, Object? releve) {
+  final ms = [direct, releve].whereType<num>().map((n) => n.toInt());
+  return ms.isEmpty ? null : DateTime.fromMillisecondsSinceEpoch(ms.reduce((a, b) => a > b ? a : b));
+}
+
 class Appareil {
   Appareil(
       {required this.uuid,
@@ -84,10 +89,8 @@ class Appareil {
         etiquette: (j['etiquette'] ?? '') as String,
         role: (j['role'] ?? '') as String,
         etat: (j['etat'] ?? '') as String,
-        dernierContact: j['dernier_contact'] == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(
-                (j['dernier_contact']! as num).toInt()),
+        // Le dernier signe de vie : contact direct (`dernier_contact`) ou dépôt relevé au relais (`dernier_releve`, seul chemin d'un téléphone), le plus récent.
+        dernierContact: _dernierSigne(j['dernier_contact'], j['dernier_releve']),
         derniereSeq: ((j['dernier_seq'] ?? 0) as num).toInt(),
         deriveMs: ((j['derive_ms'] ?? 0) as num).toInt(),
         profil: j['profil'] as String?,
@@ -110,7 +113,6 @@ class CodeEnAttente {
   CodeEnAttente(
       {required this.etiquette,
       required this.role,
-      required this.expire,
       this.profil,
       this.fonction,
       this.service,
@@ -122,7 +124,6 @@ class CodeEnAttente {
       this.motif});
   final String etiquette;
   final String role;
-  final DateTime expire;
   final String? profil;
   final String? fonction;
   final String? service;
@@ -138,7 +139,6 @@ class CodeEnAttente {
   factory CodeEnAttente.depuis(Map<String, Object?> j) => CodeEnAttente(
         etiquette: '${j['etiquette'] ?? ''}',
         role: '${j['role'] ?? ''}',
-        expire: DateTime.fromMillisecondsSinceEpoch(((j['expire'] ?? 0) as num).toInt()),
         profil: j['profil'] as String?,
         fonction: j['fonction'] as String?,
         service: j['service'] as String?,
@@ -233,10 +233,10 @@ class EtatMere {
   final String? marqueResync;
   final List<String> acksResync;
 
-  /// Les codes d'appairage émis, pas encore saisis et pas expirés.
+  /// Les codes d'appairage émis, pas encore saisis et pas annulés.
   final List<CodeEnAttente> codes;
 
-  /// Les codes jamais utilisés, EXPIRÉS ou ANNULÉS (ils restent au registre, RG-14).
+  /// Les codes jamais utilisés et ANNULÉS (ils restent au registre, RG-14).
   final List<CodeEnAttente> codesClos;
 
   /// ADR-0010 : les appareils marqués « À réappairer » après un changement de relais, et l'adresse du relais en vigueur (vide : aucun relais).
@@ -320,49 +320,41 @@ class EvenementJournal {
       );
 }
 
-/// Un code de reprise tel que la mère l'émet : le code (à usage unique), l'instant où il expire et sa durée de validité, que la mère annonce (jamais supposée par la console).
+/// Un code de reprise tel que la mère l'émet : le code (à usage unique, sans durée de validité).
 /// Le code ne figure dans AUCUNE représentation texte : un journal ou un message d'erreur qui afficherait cet objet ne le divulguerait pas.
 class CodeReprise {
-  const CodeReprise({required this.code, this.expireMs, this.validiteSecondes, this.ref});
+  const CodeReprise({required this.code, this.ref});
   final String code;
 
   /// La référence du code (jamais le code) : elle sert à l'annuler s'il n'a pas été lu à son affichage (25/11/2026).
   final String? ref;
-  final int? expireMs;
-  final int? validiteSecondes;
   @override
-  String toString() => 'CodeReprise(valide jusqu’à $expireMs)';
+  String toString() => 'CodeReprise()';
 }
 
-/// Un code d'appairage (poste ordinaire) tel que la mère l'émet : le code, l'instant où il expire et la durée de validité QU'ELLE annonce. Un écran n'écrit jamais cette durée : si la mère
-/// n'annonce rien (`null`), il le dit. Le code ne figure dans aucune représentation texte.
+/// Un code d'appairage (poste ordinaire) tel que la mère l'émet : à usage unique, sans durée de validité. Le code ne figure dans aucune représentation texte.
 class CodeEmis {
-  const CodeEmis({required this.code, this.expireMs, this.validiteSecondes, this.ref});
+  const CodeEmis({required this.code, this.ref});
   final String code;
 
   /// La référence du code (jamais le code) : elle sert à demander la clé d'appairage d'un poste hors du bâtiment (lot F).
   final String? ref;
-  final int? expireMs;
-  final int? validiteSecondes;
   @override
-  String toString() => 'CodeEmis(valide jusqu’à $expireMs)';
+  String toString() => 'CodeEmis()';
 }
 
-/// Un code d'appairage de MOBILE tel que la mère l'émet : le code, la clé de la clinique (réservée au QR et à la saisie sur le téléphone) et la durée de validité annoncée par la mère.
+/// Un code d'appairage de MOBILE tel que la mère l'émet : le code et la clé de la clinique (réservée au QR et à la saisie sur le téléphone).
 class CodeMobileEmis {
-  const CodeMobileEmis({required this.code, required this.cle, this.expireMs, this.validiteSecondes, this.ref});
+  const CodeMobileEmis({required this.code, required this.cle, this.ref});
   final String code;
 
   /// La référence du code (jamais le code) : elle sert à l'annuler s'il n'a pas été lu à son affichage (25/11/2026).
   final String? ref;
   final String cle;
-  final int? expireMs;
-  final int? validiteSecondes;
   @override
-  String toString() => 'CodeMobileEmis(valide jusqu’à $expireMs)';
+  String toString() => 'CodeMobileEmis()';
 }
 
-int? _entierOuNul(Object? v) => v is num ? v.toInt() : null;
 DateTime? _dateOuNulle(Object? v) => v is num ? DateTime.fromMillisecondsSinceEpoch(v.toInt()) : null;
 
 /// Client du service local de la mère (API d'administration). La console ne contient AUCUNE règle : elle appelle ce que
@@ -443,23 +435,19 @@ class ClientMere {
   Future<void> trancher(int id, String decision) =>
       _appel('POST', '/admin/trancher', {'id': id, 'decision': decision});
 
-  /// Le code d'un poste ordinaire AVEC la durée de validité que la mère annonce (réglage de la mère, daté et borné).
+  /// Le code d'un poste ordinaire (à usage unique, sans durée de validité).
   Future<CodeEmis> emettreCodeAppareil(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) async {
     final r = await _appel('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', if (profil != null && profil.isNotEmpty) 'profil': profil, ...attribution});
-    return CodeEmis(code: '${r['code']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']), ref: r['ref'] == null ? null : '${r['ref']}');
+    return CodeEmis(code: '${r['code']}', ref: r['ref'] == null ? null : '${r['ref']}');
   }
 
   Future<String> codeAppareil(String etiquette) async => (await emettreCodeAppareil(etiquette)).code;
 
   /// Code de REPRISE d'un poste fileul : appairer un poste NEUF qui remplace [uuid] (la mère lui passe les plages et les baux, révoque l'ancien : E4608). Le refus de la mère
-  /// (`appareil_inconnu`, `deja_repris`…) remonte tel quel en [ErreurMere]. La durée de validité est celle que la mère annonce.
+  /// (`appareil_inconnu`, `deja_repris`…) remonte tel quel en [ErreurMere].
   Future<CodeReprise> codeReprise(String uuid, String etiquette) async {
     final r = await _appel('POST', '/admin/code', {'etiquette': etiquette, 'role': 'fileul', 'reprise': uuid});
-    return CodeReprise(
-        code: '${r['code']}',
-        expireMs: r['expire'] is num ? (r['expire'] as num).toInt() : null,
-        validiteSecondes: r['validite_s'] is num ? (r['validite_s'] as num).toInt() : null,
-        ref: r['ref'] == null ? null : '${r['ref']}');
+    return CodeReprise(code: '${r['code']}', ref: r['ref'] == null ? null : '${r['ref']}');
   }
 
   /// Code d'appairage d'un MOBILE : rend aussi la clé de clinique (QR à scanner sur le téléphone).
@@ -472,7 +460,7 @@ class ClientMere {
     return (code: r.code, cle: r.cle);
   }
 
-  /// Le code d'un mobile AVEC la durée de validité que la mère annonce.
+  /// Le code d'un mobile (à usage unique, sans durée de validité).
   Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) async {
     final r = await _appel('POST', '/admin/code-mobile', {
       ...attribution,
@@ -483,7 +471,7 @@ class ClientMere {
       if (service != null && service.isNotEmpty) 'service': service
     });
     return CodeMobileEmis(
-        code: '${r['code']}', cle: '${r['cle']}', expireMs: _entierOuNul(r['expire']), validiteSecondes: _entierOuNul(r['validite_s']), ref: r['ref'] == null ? null : '${r['ref']}');
+        code: '${r['code']}', cle: '${r['cle']}', ref: r['ref'] == null ? null : '${r['ref']}');
   }
 
   Future<void> revoquer(String uuid) =>

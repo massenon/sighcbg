@@ -194,7 +194,7 @@ Map<String, Object?> ventCalculer(IkEntree e) {
     final par = <String, _Cellule>{};
     final ref = DateTime.utc(e.maintenant.year, e.maintenant.month, e.maintenant.day);
     for (final f in factures) {
-      final reste = f['reliquat'] is num ? _montant(f['reliquat']) : (_montant(f['montantTTC']) - _montant(f['montantPaye']) - _montant(f['partAssurance'])).clamp(0, 1 << 52).toInt();
+      final reste = f['reliquat'] is num ? _montant(f['reliquat']) : (_montant(f['montantTTC']) - _montant(f['montantPaye']) - _montant(f['partAssurance']) - _montant(f['partPersonnel'])).clamp(0, 1 << 52).toInt();
       final d = _dateDe(f['date']);
       if (reste <= 0 || d == null) continue;
       final p = d.split('-').map(int.parse).toList();

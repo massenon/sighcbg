@@ -19,6 +19,9 @@
 // Seules les BORNES DE PLAUSIBILITÉ DE SAISIE du téléphone sont envoyées au téléphone (`mobile: true`, liste blanche explicite de `src/mobile/mob_bornes.dart`, 37 réglages, 18/11/2026) : rien
 // de médical, rien de sensible, aucune famille réservée (RG-13). Toute autre définition reste `mobile: false` ; un test rapproche la liste blanche de ce que ce registre déclare.
 
+import '../mecef/emecef_config.dart' show mecefCleEmecefIfu, mecefCleEmecefAdresseApi, mecefCleEmecefGroupeTaxe, mecefCleEmecefGroupesTaxeParCategorie;
+import '../mecef/emecef_protocole.dart'
+    show mecefCleEmecefDelaiConfirmation, mecefCleEmecefDelaiReponse, mecefDelaiConfirmationDefautSecondes, mecefDelaiReponseDefautSecondes;
 import '../mecef/imprimante_caisse.dart' show cleImprimanteModele, cleImprimanteLargeurPapier, cleImprimanteInterface, cleImprimanteIntegree, imprimanteLargeurDefautMm;
 import '../acces/acc_support.dart' show accEditeurAuteurSemence, accEditeurFonctionSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence, accEditeurVersionSemence, accEditeurAdditionnelSemence, accMaitriseOeuvreNomSemence, accMaitriseOeuvreDescriptionSemence, accMaitriseOeuvreProjetSemence;
 import '../mecef/mode.dart' show mecefModeleBoitierDefaut;
@@ -28,6 +31,10 @@ import '../qualite/qual_points_collecte.dart' show qualClePointsCollecte, qualPo
 import '../qualite/qual_rapports.dart' show qualCleThemesCommentaires, qualThemesSemence, qualCleCategoriesPersonnel, qualCategoriesPersonnelSemence, qualCleEffectifMinimal, qualEffectifMinimalPlancher, qualCleQuestionsPersonnel, qualQuestionsPersonnelSemence;
 import '../rh/pointage_vacation.dart' show clePointageToleranceRetard, clePointageToleranceDepart, clePointageSeuilHeuresSup, clePointageMajoration;
 import '../caisse/comptes_caisse.dart';
+import '../comptabilite/aib_taux.dart' show aibCleTauxSalaires, aibCleTauxPrestations, aibCleTauxAssurances;
+import '../comptabilite/cpc_etats_journal.dart' show cpcClePremierExercice, cpcClePremierExerciceDebut;
+import '../comptabilite/cpa_v2.dart' show cpaCleComptesTresorerieParMode, cpaComptesTresorerieParModeDefaut;
+import '../comptabilite/cpa_syscohada.dart' show cpaRolesSyscohada, cpaSourceReferentielSyscohada, cpaSourceComptesValides, cpaRolesValides, cpaRolesAdoptes, cpaSourceAdopteDirection, cpaAdopteLe,cpaCleCorrespondanceJournaux, cpaCorrespondanceJournauxDefaut, cpaCleGabaritSage, cpaGabaritSageDefaut;
 import '../droits/gestes_reserves.dart' show gesteReglerParametresClinique, gesteReglageEditeur, gesteReglageImprimanteCaisse, gesteReglageSms, gesteReglerLimiteExport, gestePtaRegler, gesteFiscalConfirmer, gesteFactureTiersEmettre, gesteCaisseParametres;
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../comptabilite/tiers_payeurs.dart' show cleTiersModeMontantDu, tiersModes, tiersModeBasePlusAib, tiersModeAibSoustrait, cleTiersBalanceBorne1, cleTiersBalanceBorne2;
@@ -38,23 +45,60 @@ import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleS
 import '../notifications/routage_notifications.dart';
 import '../paie/pai_baremes.dart';
 import '../configuration/cfb_donnees.dart' show cfbCcibTotal;
-import '../rh/rhc_regles.dart' show rhcCleMontantStandard, rhcMontantStandardSemence;
+import '../rh/rhc_regles.dart' show rhcCleMontantStandard;
 import '../pilotage/pil_stats_rh.dart' show statRhCleSeuil, statRhCleBornesAge, statRhCleBornesAnciennete, statRhBornesAgeSemence, statRhBornesAncienneteSemence;
 import '../mere/ventilations_clinique.dart' show ventSeuilPetitEffectif;
-import '../administration/adm_regles.dart' show admCleForfaitAmbulance, admClePrixKmAmbulance, admForfaitAmbulanceSemence, admPrixKmAmbulanceSemence;
+import '../administration/adm_regles.dart' show gedCleConservation, admCleForfaitAmbulance, admClePrixKmAmbulance, admForfaitAmbulanceSemence, admPrixKmAmbulanceSemence;
 import '../mobile/mob_bornes.dart' show mobDefinitionsBornes;
+import '../rh/assurance_personnel.dart' show apDefinitionsParametres;
+import '../imagerie/img_parcours.dart' show imgDefinitionsParametres;
+import '../maternite/mat_passerelles.dart' show matDefinitionsParametres;
+import '../hospitalisation/hos_securite.dart' show hosSecuriteDefinitionsParametres;
+import '../maternite/mat_specification.dart' show matSpecificationParametres;
+import '../maternite/mat_salle_naissance.dart' show cleMatSalleControleRetardMinutes, cleMatVaccinsNouveauNe;
+import '../consultation/acc_jour.dart' show cleAccTriSignesVitaux, cleAccTriSignesUrgents, cleAccTriReevaluationMinutes;
+import '../hospitalisation/hos_soins_infirmiers.dart';
+import '../consultation/urg_sante_publique.dart' show cleUrgBox, cleMdoMaladies, cleVacVaccins, cleVacDoses, cleChrMaladies, cleChrPerduDeVueJours;
+import '../labo/labo_cq_soustraitance.dart' show cleCqAutomates, cleCqNiveaux, cleCqReglesRejet, cleCqReglesAlerte, cleStPartenaires, cleStDelaiJours;
+import '../configuration/cfg_rappels.dart' show rappelsDefinitionsParametres;
+import '../configuration/cfg_regles_versionnees.dart' show reglesVersionneesDefinitionsParametres;
+import '../impression/papier_formats.dart' show papierDefinitionsParametres;
+import '../dotations/dot_regles.dart' show dotDefinitionsParametres;
+import '../labo/labo_securite.dart' show laboSecuriteDefinitionsParametres;
+import '../labo/labo_st_suites.dart' show stComptesDefinitionsParametres;
 import 'parametres.dart';
 import 'reglages_roles.dart';
 import '../comptabilite/documents_fiscaux_synchro.dart' show cleTailleMaxDepotFiscalKo;
-import '../mere/reprise_poste_regles.dart' show cleValiditeCodeAppairage, cleDelaiReponseRelais, cleCheminFileul, cleFenetreRelaisFileul, cleTrancheRelaisFileul, cheminsFileul, cheminFileulRelais, cheminFileulLocal, cheminFileulLesDeux;
+import '../mere/reprise_poste_regles.dart' show cleDelaiReponseRelais, cleCheminFileul, cleFenetreRelaisFileul, cleTrancheRelaisFileul, cheminsFileul, cheminFileulRelais, cheminFileulLocal, cheminFileulLesDeux;
 import '../validation/decisions_en_attente.dart' show cleDelaiAlerteMere;
+import '../validation/visa_service.dart' show visaCleActif;
 import '../mere/demande_acces.dart' show daCleValiditeHeures, daCleMaxEnAttente, daCleCadenceParMinute, daCleRelanceDelaiMinutes, daCleRappelIntervalleMinutes, daCleRappelReportMinutes;
 import '../mere/sms.dart' show cleSmsRappelRdvActif, cleSmsVoeuxAnniversaireActif, cleSmsHeureExecution, cleSmsDelaiRappelHeures;
+import '../patients/pat_bornes_vitales.dart' show patBornesVitalesProposees;
+import 'definitions_lot3.dart' show lot3DefinitionsParametres;
+import '../stock/kits_composition.dart' show kitsCompositionDefinitionsParametres;
+import '../securite/libelles_roles.dart' show libellesRolesDefinitionsParametres;
+import '../pilotage/pil_activite_secteurs.dart' show actDefinitionsParametres;
 
 const String _reprise = 'Valeur de la graine du code (calendrier du comptable, réunion du 19/08/2026) : à confirmer par la Direction de Baguidi';
 const String _sourceEditeur = 'Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine';
 const String _attente = 'Valeur d\'attente reprise du code (littéral d\'avant le lot « seuils » de l\'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi';
 const String _decisions = 'Valeur d\'attente reprise de la réplique d\'origine : à confirmer par la Direction de Baguidi';
+
+/// La source des réglages des soins infirmiers du lot 1 (08/12/2026).
+// H (Direction, 09/12/2026) : les valeurs des évaluations infirmières et du bilan hydrique sont ADOPTÉES telles quelles ; le nom de la constante est gardé (identifiant).
+const String _lot1AValider = 'Adopté par la Direction, à contresigner par le médecin chef (aucun document de la clinique ne fixe cette valeur)';
+
+/// Les sources des réglages de la suite du lot 1 (urgences et santé publique, laboratoire). L1 (Direction, 09/12/2026) : valeurs ADOPTÉES telles quelles, à contresigner par
+/// le professionnel nommé (ou par l'administrateur, décision I du 09/12/2026, `cfg_regles_versionnees.dart`) ; la mention reste écrite en petit, sans bandeau.
+const String _suiteLot1MedecinChef = 'Adopté par la Direction, à contresigner par le médecin chef (aucun document de la clinique ne fixe cette valeur)';
+const String _suiteLot1Biologiste = 'Adopté par la Direction, à contresigner par le biologiste (aucun document de la clinique ne fixe cette valeur)';
+
+/// RD-N77 (Direction, 09/12/2026) : les DATES D'ADOPTION des défauts semés sont des données de la version ([DefinitionParametre.adopteLe], recopiée dans la version 0
+/// semée) ; la mention « adopté par la Direction le JJ/MM/AAAA, à contresigner par … » les lit ([mentionAvecDateAdoption]). Aucun texte n'écrit la date.
+/// Décision de l'utilisateur du 10/12/2026 : la date affichée est celle de l'INSTALLATION (écrite dans la version 0 au semis) ; la définition ne porte que la marque.
+const String _adopteLe0812 = adopteALInstallation;
+const String _adopteLe0912 = adopteALInstallation;
 
 final List<DefinitionParametre> definitionsParametres = [
   DefinitionParametre(
@@ -65,7 +109,7 @@ final List<DefinitionParametre> definitionsParametres = [
     libellesChoix: {'boitier': 'Boîtier physique', 'emecef': 'e-MECeF'},
     defaut: 'boitier',
     libelle: 'Mode de certification des factures',
-    aide: 'Boîtier physique ou e-MECeF. Aucun numéro n\'est simulé au poste : sans adaptateur configuré, la vente reste en attente de certification. Le mode e-MECeF reste « non configuré : dossier d\'interface DGI requis ».',
+    aide: 'Boîtier physique ou e-MECeF. Aucun numéro n\'est simulé au poste : sans adaptateur configuré, la vente reste une pro-forma. Le mode e-MECeF reste « non configuré : dossier d\'interface DGI requis ».',
     source: _decisions,
     branche: true,
     appliquePar: 'Lot L3 (MECeF)',
@@ -83,6 +127,109 @@ final List<DefinitionParametre> definitionsParametres = [
     source: 'Le boîtier MECeF de Baguidi est un ELTRADE CC300',
     branche: true,
     appliquePar: 'Configuration MECeF, pièce et journal MECeF',
+  ),
+  // LE COMPTE e-MECeF (02/12/2026) : IFU, adresse de l'API et groupe de taxe sont des réglages de CLINIQUE, sans défaut (aucune valeur n'est supposée : ni l'adresse de test ni celle de
+  // production ne figurent dans un document remis). Le JETON (JWT du compte) n'est PAS un paramètre : il est saisi, chiffré et gardé par le poste, jamais synchronisé ni journalisé.
+  DefinitionParametre(
+    cle: mecefCleEmecefIfu,
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'e-MECeF — IFU de la clinique',
+    aide: 'Les 13 chiffres de l’IFU du contribuable, envoyés à l’API e-MECeF de la DGI avec chaque facture. Vide : la normalisation e-MECeF reste en attente.',
+    source: 'IFU de la clinique : à saisir (13 chiffres), aucune valeur supposée',
+    branche: true,
+    appliquePar: 'Configuration MECeF (mode e-MECeF) et transmission des factures',
+  ),
+  DefinitionParametre(
+    cle: mecefCleEmecefAdresseApi,
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'e-MECeF — adresse de l’API',
+    aide: 'L’adresse https de l’API e-MECeF de la DGI (essai ou production), sans chemin de requête. Vide : rien n’est transmis. Le jeton du compte se saisit à part, il n’est jamais synchronisé.',
+    source: 'Adresse de l’API e-MECeF : à saisir (essai ou production), aucune adresse supposée',
+    branche: true,
+    appliquePar: 'Configuration MECeF (Tester la configuration) et transmission des factures',
+  ),
+  // LES DEUX ADRESSES GARDÉES de l'API e-MECeF (Direction, 06/12/2026) : l'environnement d'essai et la production. L'adresse EN SERVICE reste celle ci-dessus : l'onglet « API » de
+  // la configuration fiscale y recopie l'une des deux (« Activer l'essai », « Activer la production »). GRAINE (10/12/2026) : les adresses de la « Spécification de l'API pour
+  // l'e-MCF » v1.0 de la DGI (p. 6), sans le suffixe `/api/invoice` ou `/api/info` que le poste ajoute ; « à valider ». L'adresse EN SERVICE reste vide : rien n'est transmis
+  // tant que la clinique n'a pas activé un environnement.
+  DefinitionParametre(
+    cle: 'mecef.emecef.adresseApiEssai',
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: 'https://developper.impots.bj/sygmef-emcf',
+    libelle: 'e-MECeF — adresse de l’environnement d’essai',
+    aide: 'L’adresse https de l’environnement d’essai de l’API e-MECeF (sans « /api/invoice »), gardée pour y revenir. Elle ne sert que lorsqu’elle est activée (recopiée dans l’adresse de l’API en service).',
+    source: 'Spécification de l’API pour l’e-MCF v1.0 (DGI, 15/01/2021), p. 6 : serveur TEST — à valider',
+    branche: true,
+    appliquePar: 'Configuration fiscale › API (Activer l’essai)',
+  ),
+  DefinitionParametre(
+    cle: 'mecef.emecef.adresseApiProduction',
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: 'https://sygmef.impots.bj/emcf',
+    libelle: 'e-MECeF — adresse de la production',
+    aide: 'L’adresse https de la production de l’API e-MECeF (sans « /api/invoice »), gardée pour y basculer. Elle ne sert que lorsqu’elle est activée (recopiée dans l’adresse de l’API en service).',
+    source: 'Spécification de l’API pour l’e-MCF v1.0 (DGI, 15/01/2021), p. 6 : serveur PRODUCTION — à valider',
+    branche: true,
+    appliquePar: 'Configuration fiscale › API (Activer la production)',
+  ),
+  // LES DÉLAIS DE L'API e-MECeF (10/12/2026). L'expiration d'une demande non finalisée vient de la spécification de l'API v1.0 (p. 5 : 2 minutes) ; le délai de réponse n'est
+  // documenté nulle part (valeur d'attente). Les deux sont « à valider ».
+  DefinitionParametre(
+    cle: mecefCleEmecefDelaiConfirmation,
+    famille: 'mecef',
+    type: TypeParametre.entier,
+    defaut: mecefDelaiConfirmationDefautSecondes,
+    min: 10,
+    max: 3600,
+    libelle: 'e-MECeF — expiration d’une demande non confirmée (secondes)',
+    aide: 'Au-delà, l’e-MCF marque la demande de facture comme expirée : la retransmission en ouvre une nouvelle au lieu de confirmer l’ancienne.',
+    source: 'Spécification de l’API pour l’e-MCF v1.0 (DGI, 15/01/2021), p. 5 : « expirée après 2 minutes » — à valider',
+    branche: true,
+    appliquePar: 'Transmission e-MECeF (reprise d’une demande ouverte)',
+  ),
+  DefinitionParametre(
+    cle: mecefCleEmecefDelaiReponse,
+    famille: 'mecef',
+    type: TypeParametre.entier,
+    defaut: mecefDelaiReponseDefautSecondes,
+    min: 1,
+    max: 300,
+    libelle: 'e-MECeF — délai de réponse de l’API (secondes)',
+    aide: 'Au-delà, la requête est abandonnée : la vente reste une pro-forma et se retransmet.',
+    source: 'Valeur d’attente du poste, aucun délai documenté par la DGI — à valider',
+    branche: true,
+    appliquePar: 'Transmission e-MECeF et Tester la connexion',
+  ),
+  DefinitionParametre(
+    cle: mecefCleEmecefGroupeTaxe,
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    // GRAINE « A » : décision de l'utilisateur du 10/12/2026 (groupe de taxe par défaut des lignes). Les libellés du référentiel livré (« Groupe A »…) ne changent pas.
+    defaut: 'A',
+    libelle: 'e-MECeF — groupe de taxe des lignes',
+    aide: 'Le groupe de taxe de l’API e-MECeF (référentiel e-MCF) appliqué aux lignes d’une facture de patient qui n’en portent pas d’autre (prestation, catégorie). Graine : A. Vide, la transmission est refusée en le disant.',
+    source: 'Décision de l’utilisateur du 10/12/2026 : groupe A par défaut',
+    branche: true,
+    appliquePar: 'Transmission des factures e-MECeF',
+  ),
+  // LE GROUPE DE TAXE PAR LIGNE (Direction, 06/12/2026) : la correspondance catégorie de prestation → groupe de taxe, datée. Graine VIDE : toute ligne prend le groupe global
+  // ci-dessus ; aucune correspondance n'est supposée (à valider avec la DGI et l'expert-comptable). Elle se fige sur chaque ligne à l'émission (`groupeTaxe`).
+  DefinitionParametre(
+    cle: mecefCleEmecefGroupesTaxeParCategorie,
+    famille: 'mecef',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'e-MECeF — groupe de taxe par catégorie de prestation',
+    aide: 'Une entrée « catégorie=GROUPE » par catégorie de ligne (acte, analyse, medicament, consommable, hospitalisation, imagerie…), séparées par « ; ». Une catégorie absente prend le groupe de taxe des lignes ci-dessus. Le groupe est figé sur chaque ligne à l’émission, envoyé par ligne à la DGI et imprimé sur le ticket.',
+    source: 'Correspondance catégorie de prestation / groupe de taxe non publiée : à valider (graine vide = groupe global)',
+    branche: true,
+    appliquePar: 'Émission des factures (groupe figé par ligne), transmission e-MECeF, ticket de caisse',
   ),
   // LA LIAISON USB DU BOÎTIER (décision de la Direction du 24/11/2026 : le CC300 se branche en USB, l'adresse ou le port se règlent à l'installation, jamais en dur).
   // Cinq réglages de CLINIQUE (famille `mecef`, geste `reglage_mecef`). Aucune spécification officielle du CC300 n'est publique : l'adresse et la route sont celles
@@ -142,7 +289,7 @@ final List<DefinitionParametre> definitionsParametres = [
     max: 120,
     bornesStrictes: true,
     libelle: 'Boîtier MECeF — délai de réponse (secondes)',
-    aide: 'Au-delà, le test dit « pas de réponse » et la vente reste en attente de certification.',
+    aide: 'Au-delà, le test dit « pas de réponse » et la vente reste une pro-forma.',
     source: 'Valeur d\'attente, à valider sur le boîtier réel',
     branche: true,
     appliquePar: 'Tester le boîtier',
@@ -155,12 +302,13 @@ final List<DefinitionParametre> definitionsParametres = [
     cle: cleImprimanteIntegree,
     famille: 'mecef',
     type: TypeParametre.booleen,
-    defaut: true,
+    // Direction, 04/12/2026 : le CC300 n'a pas d'imprimante ; le ticket s'imprime sur une imprimante thermique distincte, détectée sur le poste (papier de 80 mm). Décoché par défaut.
+    defaut: false,
     libelle: 'Imprimante de caisse — intégrée au boîtier MECeF',
     // Aide retirée (Direction, 24/11/2026, image 144) : « Oui : le boîtier MECeF est AUSSI l'imprimante de caisse (ticket 80 mm)… ». Oui : modèle et interface sont ceux du boîtier ; Non : imprimante distincte.
     aide: '',
     // Source d'origine retirée de l'affichage le 24/11/2026 (image 144) : Décision de la Direction de Baguidi du 17/11/2026 (docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md, §11) : le boîtier ELTRADE CC300 est à la fois le MECeF et l\imprimante de caisse (ticket 80 mm) ; largeur du papier à valider.
-    source: 'Largeur du papier à valider par la clinique',
+    source: 'Imprimante de tickets distincte du boîtier, papier de 80 mm',
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché) et ticket de caisse',
@@ -184,7 +332,7 @@ final List<DefinitionParametre> definitionsParametres = [
     defaut: imprimanteLargeurDefautMm,
     libelle: 'Imprimante de caisse — largeur du papier (mm)',
     aide: 'La largeur du rouleau, de 40 à 120 mm : l\'aperçu et le PDF du ticket de caisse la prennent. Hors de ces bornes, le ticket garde 80 mm et l\'écran le dit.',
-    source: 'Gabarit du ticket de caisse de la maquette (rouleau 80 mm, P.ticket) ; valeur d\'attente, à valider par la clinique',
+    source: 'Rouleau de 80 mm, validé par la Direction ; modifiable',
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Ticket de caisse 80 mm (aperçu et PDF)',
@@ -200,6 +348,147 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     geste: gesteReglageImprimanteCaisse,
     appliquePar: 'Configuration fiscale (affiché)',
+  ),
+  // LE TAUX DE L'AIB SE SAISIT (décision du 01/12/2026) : deux taux GÉNÉRAUX, décimaux, sans semence (0 tant qu'ils ne sont pas réglés), sans validation ; chacun s\'applique
+  // d'office à son flux et se modifie à l'opération. Les patients ne paient jamais d'AIB.
+  DefinitionParametre(
+    cle: aibCleTauxSalaires,
+    famille: 'bareme_aib',
+    type: TypeParametre.nombre,
+    defaut: 0,
+    min: 0,
+    max: 100,
+    libelle: 'Taux de l’AIB sur les salaires (%)',
+    aide: 'Retenu sur le salaire brut (après sanction) de CHAQUE bulletin, pour tous les agents ; il réduit le net à payer. Décimal permis (exemple : 2,5). Modifiable sur le bulletin d’un agent tant qu’il est à valider. 0 : aucune AIB.',
+    source: 'Saisi par la clinique (décision du 01/12/2026) : aucun taux n’est proposé d’avance',
+    branche: true,
+    appliquePar: 'Moteur de paie (bulletin)',
+  ),
+  DefinitionParametre(
+    cle: aibCleTauxPrestations,
+    famille: 'bareme_aib',
+    type: TypeParametre.nombre,
+    defaut: 0,
+    min: 0,
+    max: 100,
+    libelle: 'Taux de l’AIB sur les prestations de service externes (%)',
+    aide: 'Proposé d’office à chaque retenue d’AIB sur une facture de fournisseur ou de prestataire ; l’agent peut le modifier sur l’opération. Décimal permis (exemple : 2,5). 0 : aucune AIB.',
+    source: 'Saisi par la clinique (décision du 01/12/2026) : aucun taux n’est proposé d’avance',
+    branche: true,
+    appliquePar: 'Factures fournisseurs : retenue de l’AIB',
+  ),
+  DefinitionParametre(
+    cle: aibCleTauxAssurances,
+    famille: 'bareme_aib',
+    type: TypeParametre.nombre,
+    defaut: 0,
+    min: 0,
+    max: 100,
+    libelle: 'Taux de l’AIB sur les parts assurées (%)',
+    aide: 'Proposé d’office à chaque facture à une compagnie d’assurance (ou à une entreprise) ; l’agent peut le modifier sur la facture, et dit si la clinique l’ajoute ou si l’assureur la retient. Décimal permis. 0 : aucune AIB proposée.',
+    source: 'Saisi par la clinique (décision du 01/12/2026) : aucun taux n’est proposé d’avance',
+    branche: true,
+    appliquePar: 'Factures à un tiers payeur : décision de l’AIB',
+  ),
+  // LE COMPTE DE TRÉSORERIE PAR MODE DE RÈGLEMENT (Direction, 06/12/2026) : correspondance modifiable, lue par `cpaCompteTresorerieDuMode`. Défaut du référentiel SYSCOHADA de la
+  // Direction (07/12/2026), à valider par le comptable : un poste déjà installé garde la version semée avant (tous les modes au compte d'attente).
+  DefinitionParametre(
+    cle: cpaCleComptesTresorerieParMode,
+    famille: 'comptabilite',
+    type: TypeParametre.texte,
+    defaut: cpaComptesTresorerieParModeDefaut,
+    libelle: 'Compte de trésorerie par mode de règlement',
+    aide: 'Une ligne par mode, écrite « mode=compte » et séparée par « ; ». Un opérateur Mobile Money (mtn, moov, celtiis) ou une banque peut avoir sa ligne : elle prime sur celle du mode. « * » vaut pour tous les modes sans ligne propre. Défaut : espèces 571, chèque 513 (puis 521 à la remise), TPE 515 (puis 521 à la télécollecte), Mobile Money 552 par opérateur, virement 521. Le compte porté par la fiche d’un type de versement (Paramètres de caisse) prime. Comptes validés par le comptable (07/12/2026) : caisse 571100, chèques 513000, cartes 515000, monnaie électronique 552100 / 552200 / 552300, banques locales 521100.',
+    source: cpaSourceComptesValides,
+    branche: true,
+    appliquePar: 'Écritures d’encaissement, d’avoir et de règlement (caisse, assureurs, tiers payeurs, échéances)',
+  ),
+  // LE RÉFÉRENTIEL COMPTABLE SYSCOHADA (Direction, 07/12/2026, non signé par le comptable) : un compte par RÔLE, lu par `CpaComptesSyscohada` (cpa_syscohada.dart). Défauts à
+  // valider par le comptable ; une version de plus ne réécrit aucune écriture passée.
+  for (final r in cpaRolesSyscohada)
+    DefinitionParametre(
+      cle: r.cle,
+      famille: 'comptabilite',
+      type: TypeParametre.texte,
+      defaut: r.graine,
+      libelle: 'Compte — ${r.role}',
+      aide: cpaRolesValides.contains(r.cle)
+          ? 'Numéro de compte à six chiffres du plan comptable. Compte validé par le comptable (07/12/2026). Les écritures déjà passées gardent leur compte.'
+          : cpaRolesAdoptes.contains(r.cle)
+              ? 'Numéro de compte à six chiffres du plan comptable. Compte adopté par la Direction, à contresigner par le comptable. Les écritures déjà passées gardent leur compte.'
+              : 'Numéro de compte à six chiffres du plan comptable. Défaut du référentiel SYSCOHADA de la Direction. Les écritures déjà passées gardent leur compte. À valider par le comptable.',
+      source: cpaRolesValides.contains(r.cle)
+          ? cpaSourceComptesValides
+          : (cpaRolesAdoptes.contains(r.cle) ? cpaSourceAdopteDirection : cpaSourceReferentielSyscohada),
+      adopteLe: !cpaRolesValides.contains(r.cle) && cpaRolesAdoptes.contains(r.cle) ? cpaAdopteLe : null,
+      branche: true,
+      appliquePar: 'Écritures automatiques (caisse, recouvrement des assurances, stock, banque)',
+    ),
+  // LA REMISE ACCORDÉE (Direction, 08/12/2026) : au compte des rabais, remises et ristournes accordés (rôle `comptabilite.compteRemisesAccordees`, graine 709000) ou en
+  // déduction directe du 706. À valider par le comptable.
+  DefinitionParametre(
+    cle: 'comptabilite.remisesTraitement',
+    famille: 'comptabilite',
+    type: TypeParametre.choix,
+    choix: ['compte_remises', 'deduction_706'],
+    libellesChoix: {
+      'compte_remises': 'Au compte des rabais, remises et ristournes accordés (le 706 porte le brut)',
+      'deduction_706': 'En déduction directe du 706 (le 706 porte le net)',
+    },
+    defaut: 'compte_remises',
+    libelle: 'Remises accordées : traitement comptable',
+    aide: 'Au premier encaissement d’une facture remisée : débit du compte des remises accordées, crédit du 706, pour le montant de la remise (écriture équilibrée). En déduction : rien de plus, le 706 porte le net. Adopté par la Direction, à contresigner par le comptable.',
+    source: cpaSourceAdopteDirection,
+    adopteLe: cpaAdopteLe,
+    branche: true,
+    appliquePar: 'Écritures d’encaissement (caisse)',
+  ),
+  // LE PREMIER EXERCICE DE LA CLINIQUE (demande de l'utilisateur du 11/12/2026) : une entreprise nouvelle n'a pas de liasse de l'année passée. Réglage daté (oui/non + date de
+  // début) qui dit au logiciel qu'il n'y a PAS de référence : l'écran « Exercice de référence » le dit, aucune liasse vide n'est engendrée, les états se calculent du journal.
+  DefinitionParametre(
+    cle: cpcClePremierExercice,
+    famille: 'comptabilite',
+    type: TypeParametre.booleen,
+    defaut: false,
+    libelle: 'Premier exercice de la clinique',
+    aide: 'Oui : la clinique commence son activité, il n’existe aucune liasse de l’année passée ; l’exercice de référence affiche « Premier exercice : aucune référence ». Le bilan d’ouverture (capital, apports, emprunts, immobilisations de départ) se saisit ou s’importe une fois, en écriture d’à-nouveaux équilibrée.',
+    source: 'Demande de l’utilisateur (11/12/2026) : une entreprise nouvelle n’a pas de liasse de l’année passée, donc pas de référence',
+    branche: true,
+    appliquePar: 'Exercice de référence et bilan d’ouverture (m12)',
+  ),
+  DefinitionParametre(
+    cle: cpcClePremierExerciceDebut,
+    famille: 'comptabilite',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Premier exercice : date de début (AAAA-MM-JJ)',
+    aide: 'La date du début d’activité de la clinique (premier jour du premier exercice). Lue avec le réglage « Premier exercice de la clinique ».',
+    source: 'Demande de l’utilisateur (11/12/2026) : la date de début du premier exercice, saisie par la clinique',
+    branche: true,
+    appliquePar: 'Exercice de référence et bilan d’ouverture (m12)',
+  ),
+  DefinitionParametre(
+    cle: cpaCleCorrespondanceJournaux,
+    famille: 'comptabilite',
+    type: TypeParametre.texte,
+    defaut: cpaCorrespondanceJournauxDefaut,
+    libelle: 'Codes de journal documentés (correspondance)',
+    aide: 'Une ligne par journal technique, écrite « CODE=CODE » et séparée par « ; » : le code que portent les pièces (ACH, VTE, CAI, BQ, BQE, SAL, IMM, OD, AN, CL, gardés tels quels) et le code documenté de la comptabilité (VE, AC, CA, BQ, OD, AN par défaut), repris par l’export Sage Saari. Adopté par la Direction, à contresigner par le comptable.',
+    source: cpaSourceAdopteDirection,
+    adopteLe: cpaAdopteLe,
+    branche: true,
+    appliquePar: 'Journaux et export Sage Saari (m12)',
+  ),
+  DefinitionParametre(
+    cle: cpaCleGabaritSage,
+    famille: 'comptabilite',
+    type: TypeParametre.texte,
+    defaut: cpaGabaritSageDefaut,
+    libelle: 'Gabarit de l’export Sage Saari',
+    aide: 'Champs séparés par « ; » : colonnes=… (journal, date, piece, compte, tiers, libelle, debit, credit, dans l’ordre voulu) ; separateur=tabulation, point-virgule, virgule ou barre ; date=JJMMAA, JJMMAAAA, JJ/MM/AAAA ou AAAA-MM-JJ ; decimale=virgule ou point ; entete=oui ou non. À valider par le comptable sur le modèle d’import de son Sage Saari.',
+    source: cpaSourceReferentielSyscohada,
+    branche: true,
+    appliquePar: 'Export Sage Saari des écritures (m12)',
   ),
   DefinitionParametre(
     cle: 'bareme_aib.chargePrelevement',
@@ -279,6 +568,56 @@ final List<DefinitionParametre> definitionsParametres = [
     source: _decisions,
     branche: true,
     appliquePar: 'Lot L7 (espace « Mes »)',
+  ),
+  // PAIE V2 (Direction, 06/12/2026, S18) : le numéro d'employeur à la CNSS imprimé en tête du bulletin, et les trois tranches de majoration des heures supplémentaires.
+  // AUCUNE valeur semée : vides tant que la Direction (ou le comptable) ne les a pas fixées — l'écran le dit (« à valider »), aucun taux n'est supposé.
+  DefinitionParametre(
+    cle: 'paie.numeroEmployeurCnss',
+    famille: 'paie',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Numéro d’employeur à la CNSS',
+    aide: 'Imprimé en tête de chaque bulletin de paie et des états de cotisations. Vide : « à renseigner » est imprimé.',
+    source: 'À renseigner par la Direction (immatriculation de la clinique à la CNSS) : aucun numéro supposé',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Bulletins de paie et états CNSS (M11)',
+  ),
+  DefinitionParametre(
+    cle: 'paie.majorationHsJour',
+    famille: 'paie',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Heures supplémentaires : majoration de jour ouvrable (%)',
+    aide: 'Pourcentage, décimal permis. Vide : non réglé, la majoration se saisit à chaque déclaration. À valider par la Direction.',
+    source: 'À valider par la Direction (question ouverte) : aucun taux supposé',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Heures supplémentaires (M11)',
+  ),
+  DefinitionParametre(
+    cle: 'paie.majorationHsNuit',
+    famille: 'paie',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Heures supplémentaires : majoration de nuit (%)',
+    aide: 'Pourcentage, décimal permis. Vide : non réglé, la majoration se saisit à chaque déclaration. À valider par la Direction.',
+    source: 'À valider par la Direction (question ouverte) : aucun taux supposé',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Heures supplémentaires (M11)',
+  ),
+  DefinitionParametre(
+    cle: 'paie.majorationHsDimancheFerie',
+    famille: 'paie',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Heures supplémentaires : majoration de dimanche ou jour férié (%)',
+    aide: 'Pourcentage, décimal permis. Vide : non réglé, la majoration se saisit à chaque déclaration. À valider par la Direction.',
+    source: 'À valider par la Direction (question ouverte) : aucun taux supposé',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Heures supplémentaires (M11)',
   ),
 
   // LES TAUX ET LE BARÈME DE LA PAIE (lot 1 de l'inventaire des valeurs en dur, 16/11/2026) : la CNSS, le VPS et le barème de l'ITS quittent les constantes du moteur de
@@ -371,17 +710,18 @@ final List<DefinitionParametre> definitionsParametres = [
     appliquePar: 'Facturation normalisée (MECeF) au régime normal',
     geste: gesteFiscalConfirmer,
   ),
-  // LA PARTICIPATION STANDARD AUX ÉVÉNEMENTS DU PERSONNEL (lot 1) : le montant proposé par agent quand l'événement n'en porte pas. Elle transite (ni recette ni charge).
+  // LA COTISATION DES ÉVÉNEMENTS DU PERSONNEL (participation standard par agent) : le montant proposé par agent quand l'événement n'en porte pas. Elle transite (ni recette ni
+  // charge). FUSION (Direction, arbitrage de clôture du 07/12/2026) : UN SEUL paramètre (l'ancienne clé `rh.cotisationEvenements` est lue en repli) ; défaut VIDE, à valider.
   DefinitionParametre(
     cle: rhcCleMontantStandard,
     famille: 'rh',
-    type: TypeParametre.entier,
-    defaut: rhcMontantStandardSemence,
-    libelle: 'Participation standard par agent aux événements du personnel (FCFA)',
-    aide: 'Proposée à la création d\'un événement (mariage, naissance, décès…) et reprise quand le montant saisi est vide ou nul. Un événement déjà créé garde le montant qu\'il porte.',
-    source: 'Usage de la clinique repris de la maquette (vague 21) : 1 000 F, à confirmer par la Direction de Baguidi',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Cotisation des événements du personnel (FCFA par agent)',
+    aide: 'Proposée à la création d\'un événement (mariage, naissance, décès…). VIDE : « Montant non fixé », aucun montant n\'est supposé et chaque événement exige un montant saisi. Un événement déjà créé garde le montant qu\'il porte. Entier de francs.',
+    source: 'À valider par la Direction : aucun montant supposé (le 1 000 F de la maquette ne sert plus de défaut, arbitrage du 07/12/2026)',
     branche: true,
-    appliquePar: 'Événements du personnel (m10-evenements)',
+    appliquePar: 'Événements du personnel (m10-evenements), cotisations',
   ),
   DefinitionParametre(
     cle: 'planning.badgeSertDePointage',
@@ -681,6 +1021,21 @@ final List<DefinitionParametre> definitionsParametres = [
     bornesStrictes: true,
     appliquePar: 'Lot AST-2 (péremption, assistant)',
   ),
+  // Les PRODUITS À RISQUE du point de stock valorisé (décision de l'utilisateur du 10/12/2026) : les horizons de péremption du graphique, un réglage daté, jamais une constante du
+  // code ; le préavis unique ci-dessus ne dit pas les paliers. Graine 30, 60, 90 jours VALIDÉE le 10/12/2026 (toujours réglable).
+  DefinitionParametre(
+    cle: 'stock.horizonsRisquePeremptionJours',
+    famille: 'stock',
+    type: TypeParametre.texte,
+    defaut: '30 ; 60 ; 90',
+    libelle: 'Horizons des produits à risque de péremption (jours)',
+    aide: 'Les paliers, en jours, du graphique « Produits à risque » du point de stock valorisé : la valeur des lots qui périment dans chacun (de 1 à 730, séparés par « ; »). Une valeur illisible : le graphique dit « non calculable ». Se règle par une NOUVELLE VERSION datée.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'points_stock.dart (Point de stock valorisé), stock_risque.dart',
+  ),
   // Relecture des 100 questions d'agents (Direction, 16/11/2026) : la durée sans sortie qui fait d'un article un « article immobile » était un littéral de l'assistant (30 jours).
   DefinitionParametre(
     cle: 'stock.joursArticlesImmobiles',
@@ -696,6 +1051,73 @@ final List<DefinitionParametre> definitionsParametres = [
     geste: gesteReglerParametresClinique,
     bornesStrictes: true,
     appliquePar: 'Lot assistant (articles immobiles)',
+  ),
+  // F9 (VD-29, Direction, 09/12/2026) : au-delà de ce montant, une perte de stock exige une SECONDE validation, par la Direction.
+  DefinitionParametre(
+    cle: 'stock.pertes.seuilSecondeValidation',
+    famille: 'stock',
+    type: TypeParametre.entier,
+    defaut: 50000,
+    min: 0,
+    max: 1000000000,
+    libelle: 'Perte de stock : montant au-delà duquel la Direction valide en second (FCFA)',
+    aide: 'Une perte de stock est toujours validée par une autre personne que celle qui la déclare. Au-delà de ce montant (valeur de la perte au coût moyen pondéré), cette première validation la fait passer « À valider par la Direction » : la Direction la valide ou la refuse en second. Montant entier en FCFA ; versionné par date.',
+    adopteLe: _adopteLe0912,
+    source: 'Décidé par la Direction (VD-29) : 50 000 FCFA, au-delà la Direction',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
+    appliquePar: 'Pertes, casses & rebuts (M6) : validation d’une perte',
+  ),
+  // F7 (VD-11, Direction, 09/12/2026) : les relances des assureurs à 30, 60 et 90 jours après le dépôt du bordereau (relance 1, relance 2, mise en demeure). Adopté par la Direction, à
+  // contresigner par le comptable. Lus ensemble (`assBornesRelanceA`) : une suite incohérente retombe sur 30 / 60 / 90 ensemble.
+  DefinitionParametre(
+    cle: 'recouvrement.relance1Jours',
+    famille: 'assurances',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 1,
+    max: 365,
+    libelle: 'Relance des assureurs : 1re relance (jours après le dépôt)',
+    aide: 'Nombre de jours après le dépôt du bordereau (à défaut, son émission) au-delà duquel la 1re relance est due. Strictement inférieur à la 2e relance. Adopté par la Direction, à contresigner par le comptable.',
+    adopteLe: _adopteLe0912,
+    source: 'Décidé par la Direction (VD-11) : 30 jours ; à contresigner par le comptable',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
+    appliquePar: 'Relances des assureurs (M9) : file des relances',
+  ),
+  DefinitionParametre(
+    cle: 'recouvrement.relance2Jours',
+    famille: 'assurances',
+    type: TypeParametre.entier,
+    defaut: 60,
+    min: 2,
+    max: 730,
+    libelle: 'Relance des assureurs : 2e relance (jours après le dépôt)',
+    aide: 'Voir la 1re relance. Strictement entre la 1re relance et la mise en demeure. Adopté par la Direction, à contresigner par le comptable.',
+    adopteLe: _adopteLe0912,
+    source: 'Décidé par la Direction (VD-11) : 60 jours ; à contresigner par le comptable',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
+    appliquePar: 'Relances des assureurs (M9) : file des relances',
+  ),
+  DefinitionParametre(
+    cle: 'recouvrement.relance3Jours',
+    famille: 'assurances',
+    type: TypeParametre.entier,
+    defaut: 90,
+    min: 3,
+    max: 1095,
+    libelle: 'Relance des assureurs : mise en demeure (jours après le dépôt)',
+    aide: 'Voir la 1re relance. Strictement supérieur à la 2e relance. Adopté par la Direction, à contresigner par le comptable.',
+    adopteLe: _adopteLe0912,
+    source: 'Décidé par la Direction (VD-11) : 90 jours ; à contresigner par le comptable',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    bornesStrictes: true,
+    appliquePar: 'Relances des assureurs (M9) : file des relances',
   ),
   // Q14 : les bornes de la balance âgée des patients (30 et 90 jours) sont un réglage de clinique, plus un littéral d'écran ni d'assistant.
   DefinitionParametre(
@@ -1185,11 +1607,11 @@ final List<DefinitionParametre> definitionsParametres = [
     cle: 'securite.dureeVerrouCompteMinutes',
     famille: 'securite',
     type: TypeParametre.entier,
-    defaut: 15,
-    min: 1,
+    defaut: 0,
+    min: 0,
     max: 1440,
     libelle: 'Verrou d\'un compte après échecs de connexion (minutes)',
-    aide: 'Après le nombre d\'échecs toléré, le compte est verrouillé pour cette durée, puis le compteur repart de zéro. Valeur d\'attente de 15 minutes, à valider par la Direction. Entier de 1 à 1440 ; hors bornes, la valeur d\'attente de 15 s\'applique. Se règle par une nouvelle version datée.',
+    aide: 'Après le nombre d\'échecs toléré, le compte est verrouillé pour cette durée, puis le compteur repart de zéro. 0 : aucun verrou, un identifiant ou un code mal saisi se ressaisit aussitôt, sans attente (valeur retenue). Entier de 0 à 1440 ; hors bornes, la valeur d\'attente s\'applique. Se règle par une nouvelle version datée.',
     source: _attente,
     branche: true,
     appliquePar: 'Identifiants (acces)',
@@ -1198,11 +1620,12 @@ final List<DefinitionParametre> definitionsParametres = [
     cle: 'securite.echecsDeverrouillageAvantDeconnexion',
     famille: 'securite',
     type: TypeParametre.entier,
-    defaut: 10,
-    min: 1,
+    // Plus aucune restriction par tentatives (Direction, 01/12/2026) : 0 = jamais de déconnexion, valeur retenue ; une clinique qui la veut pose un nombre de 1 à 100.
+    defaut: 0,
+    min: 0,
     max: 100,
     libelle: 'Mots de passe erronés au verrou avant déconnexion complète',
-    aide: 'Sur l\'écran de session verrouillée, après ce nombre de mots de passe erronés, l\'utilisateur est déconnecté complètement : il doit se reconnecter avec son identifiant (10 d\'attente). Entier de 1 à 100.',
+    aide: 'Sur l\'écran de session verrouillée, après ce nombre de mots de passe erronés, l\'utilisateur est déconnecté complètement et doit se reconnecter. 0 : jamais (valeur retenue le 01/12/2026, plus de restriction par tentatives). Entier de 0 à 100.',
     source: _attente,
     branche: true,
     appliquePar: 'Écran de session verrouillée (acces)',
@@ -1391,9 +1814,9 @@ final List<DefinitionParametre> definitionsParametres = [
     cle: cleCaissePlusieursSessionsParGuichet,
     famille: 'caisse',
     type: TypeParametre.booleen,
-    defaut: false,
+    defaut: true,
     libelle: 'Plusieurs sessions de caisse par guichet',
-    aide: 'Non (par défaut) : une session ouverte par agent et par guichet. Oui : un guichet peut porter plusieurs sessions, SEULEMENT si chacune porte son propre identifiant de tiroir (un tiroir = une session) pour garder la traçabilité des espèces.',
+    aide: 'Oui (par défaut) : un guichet peut porter plusieurs sessions, avec ou sans identifiant de tiroir. Non : le réglage est conservé pour une clinique qui voudrait y revenir.',
     source: '.',
     branche: true,
     appliquePar: 'Ouverture de caisse (m8)',
@@ -1431,14 +1854,116 @@ final List<DefinitionParametre> definitionsParametres = [
     cle: 'caisse.seuilRemisePct',
     famille: 'caisse',
     type: TypeParametre.nombre,
+    // LE PLAFOND DES REMISES (décision de la Direction du 08/12/2026, qui remplace la graine 0 % validée plus tôt le même jour, registre VD-01) : DOUBLE, 10 % du montant
+    // remisé OU 10 000 FCFA par facture ; dès que l'un des deux est dépassé, seule la Direction accorde la remise (geste « Autoriser une remise exceptionnelle »). Graine datée
+    // du 08/12/2026, modifiable par une nouvelle version datée.
     defaut: 10,
     min: 0,
     max: 100,
-    libelle: 'Seuil de remise exceptionnelle (% de la pièce) — proposition à valider',
-    aide: 'Au-delà de ce pourcentage du brut de la pièce, une remise exige l’autorisation d’un rôle qui détient le geste « Autoriser une remise exceptionnelle ». PROPOSITION de 10 %, non arrêtée : la Direction la valide ou la remplace par une nouvelle version datée. 0 : toute remise exige une autorisation.',
-    source: 'Proposition : le seuil n’est pas arrêté, il est « à valider ».',
+    libelle: 'Plafond de remise sans la Direction (% du montant remisé)',
+    aide: 'Au-delà de ce pourcentage du brut de la pièce (10 % exactement passe, au-dessus non), seule la Direction accorde la remise (geste « Autoriser une remise exceptionnelle ») ; en dessous, un profil qui détient « Accorder une remise » l’accorde, motif obligatoire. Le plafond en montant joue aussi : le premier dépassé suffit. Décision de la Direction ; se règle par une nouvelle version datée.',
+    adopteLe: _adopteLe0812,
+    source: 'Décision de la Direction :plafond de 10 % du montant remisé.',
     branche: true,
     appliquePar: 'Facturation (m8)',
+    geste: gesteCaisseParametres,
+  ),
+  // LES REMISES ACCORDÉES (Direction, 08/12/2026, remplace « aucune remise » du 05/12/2026) : plafond en montant, ordre avec la cascade de couverture, assiette de la
+  // remise globale. Règles et valeurs DÉCIDÉES par la Direction le 08/12/2026 ; toutes restent réglables par une version datée.
+  DefinitionParametre(
+    cle: 'caisse.plafondRemiseMontant',
+    famille: 'caisse',
+    type: TypeParametre.entier,
+    defaut: 10000,
+    min: 0,
+    max: 100000000,
+    libelle: 'Plafond de remise sans la Direction (FCFA par facture)',
+    aide: 'Au-delà de ce montant de remise sur une facture (10 000 F exactement passe, au-dessus non), même sous le pourcentage, seule la Direction accorde la remise (geste « Autoriser une remise exceptionnelle »). 0 : aucun plafond en montant. Décision de la Direction ; se règle par une nouvelle version datée.',
+    adopteLe: _adopteLe0812,
+    source: 'Décision de la Direction :plafond de 10 000 FCFA de remise par facture.',
+    branche: true,
+    appliquePar: 'Facturation (m8)',
+    geste: gesteCaisseParametres,
+  ),
+  DefinitionParametre(
+    cle: 'caisse.remiseLigneOrdre',
+    famille: 'caisse',
+    type: TypeParametre.choix,
+    choix: ['avant_cascade', 'apres_cascade'],
+    libellesChoix: {
+      'avant_cascade': 'Sur le montant brut de la ligne, avant la prise en charge (parts calculées sur le net remisé)',
+      'apres_cascade': 'Sur la seule part assuré de la ligne, après la prise en charge',
+    },
+    defaut: 'avant_cascade',
+    libelle: 'Remise sur une prestation : ordre avec la prise en charge',
+    aide: 'Avant la cascade (règle validée par la Direction) : la part de l’assureur et la part de l’assuré se calculent sur le montant net remisé. Après : la remise ne réduit que la part de l’assuré.',
+    adopteLe: _adopteLe0812,
+    source: 'Décision de la Direction :remise de ligne avant la cascade de couverture.',
+    branche: true,
+    appliquePar: 'Facturation (m8)',
+    geste: gesteCaisseParametres,
+  ),
+  DefinitionParametre(
+    cle: 'caisse.remiseGlobaleAssiette',
+    famille: 'caisse',
+    type: TypeParametre.choix,
+    choix: ['part_assure', 'total'],
+    libellesChoix: {
+      'part_assure': 'Sur la part assuré (patient) seulement, jamais sur la part de l’assureur',
+      'total': 'Sur le total de la facture, avant la prise en charge',
+    },
+    defaut: 'part_assure',
+    libelle: 'Remise sur la facture : assiette',
+    aide: 'Part assuré (règle validée par la Direction) : la remise globale se répartit au prorata des parts assuré des lignes, en francs entiers, le total exact ; la part due par l’assureur ne bouge pas.',
+    adopteLe: _adopteLe0812,
+    source: 'Décision de la Direction :remise globale sur la part assuré seulement.',
+    branche: true,
+    appliquePar: 'Facturation (m8)',
+    geste: gesteCaisseParametres,
+  ),
+  // LE RÈGLEMENT DIFFÉRÉ (Direction, 01/12/2026) : la durée maximale et le plafond du reste dû accordé à l'émission, valeurs d'attente à valider.
+  DefinitionParametre(
+    cle: 'caisse.differeJoursMax',
+    famille: 'caisse',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 1,
+    max: 365,
+    libelle: 'Règlement différé : durée maximale (jours)',
+    aide: 'Le reste dû d\'une facture ne peut être différé au-delà de ce nombre de jours après la date de la facture ; au-delà, l\'émission est refusée (DIFFERE_TROP_LONG). Valeur d\'attente, à valider par la Direction. Entier de 1 à 365 ; hors bornes, la valeur d\'attente de 30 s\'applique. Se règle par une nouvelle version datée.',
+    source: _attente,
+    branche: true,
+    appliquePar: 'Facturation (m8)',
+    geste: gesteCaisseParametres,
+  ),
+  DefinitionParametre(
+    cle: 'caisse.differePlafondMontant',
+    famille: 'caisse',
+    type: TypeParametre.entier,
+    defaut: 0,
+    min: 0,
+    max: 100000000,
+    libelle: 'Règlement différé : plafond du reste dû par facture (FCFA)',
+    aide: 'Le plus grand reste dû qu\'une facture peut laisser à régler plus tard ; au-delà, l\'émission est refusée (DIFFERE_AU_DESSUS_DU_PLAFOND). 0 : aucun plafond (illimité), valeur d\'attente à valider par la Direction. Se règle par une nouvelle version datée.',
+    source: 'Aucun plafond n\'est arrêté.',
+    branche: true,
+    appliquePar: 'Facturation (m8)',
+    geste: gesteCaisseParametres,
+  ),
+  // LE PRIX PROPOSÉ AU DÉPART (Direction, 01/12/2026 : « mets un prix modifiable ») : le montant unique proposé aux treize certificats et aux types de consultation encore sans prix. Une proposition
+  // PROVISOIRE, jamais un tarif de clinique : la clinique change chaque prix à « Tarifs et prix » (une version datée de plus) ou règle ici le montant de départ des propositions futures.
+  DefinitionParametre(
+    cle: 'caisse.prixProposeDepart',
+    famille: 'caisse',
+    type: TypeParametre.entier,
+    defaut: 5000,
+    min: 1,
+    max: 100000000,
+    libelle: 'Prix proposé au départ aux certificats et consultations sans prix (FCFA)',
+    aide: 'Montant provisoire proposé à une prestation de certificat ou de consultation qui n\'a encore aucun prix ; chaque prix se change ensuite à « Tarifs et prix ». Valeur d\'attente, à valider par la Direction : aucune grille de la clinique n\'a été remise.',
+    source: _attente,
+    branche: true,
+    appliquePar: 'Tarifs (CFG)',
     geste: gesteCaisseParametres,
   ),
   DefinitionParametre(
@@ -1493,6 +2018,17 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     appliquePar: 'Circuit des achats',
   ),
+  // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : activable, désactivé par défaut ; voir `validation/visa_service.dart`.
+  DefinitionParametre(
+    cle: visaCleActif,
+    famille: 'validations',
+    type: TypeParametre.booleen,
+    defaut: false,
+    libelle: 'Visa du chef de service avant la validation finale',
+    aide: 'Activé : les expressions de besoins (achats), les propositions de planning, les heures supplémentaires et les congés (RH) reçoivent le visa du chef de leur service (geste réservé « Viser au titre du service », chef désigné à l’organigramme) avant la validation finale de la Direction ou des RH. Désactivé (défaut) : le circuit d’avant. Se règle par une nouvelle version datée.',
+    source: 'Décision de la Direction : visa activable, désactivé par défaut',
+    appliquePar: 'Domaine (`visaRefusViser`, `visaRefusValidationFinale`), lus par `visa_service_poste.dart` : « Viser » aux écrans des besoins, des propositions de planning, des heures supplémentaires et des congés ; validation finale refusée sans visa ; PV des réactifs : visa du biologiste exigé à la validation',
+  ),
   DefinitionParametre(
     cle: 'validations.delaiPieceAbsenteMinutes',
     famille: 'validations',
@@ -1518,6 +2054,32 @@ final List<DefinitionParametre> definitionsParametres = [
     source: _attente,
     branche: true,
     appliquePar: 'Événements (m13)',
+  ),
+  // VAGUE 2 ADMINISTRATION (Direction, 06/12/2026, S19) : la conservation des documents par catégorie et l'alerte des échéances du répertoire des ambulances.
+  // Aucune durée légale n'est inventée : la conservation naît VIDE (« durée à valider » à l'écran) ; l'alerte est une valeur d'attente à valider.
+  DefinitionParametre(
+    cle: gedCleConservation,
+    famille: 'ged',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Durées de conservation des documents par catégorie (années)',
+    aide: 'Format « categorie=années; categorie=années » (identifiants des catégories de la bibliothèque). Vide : chaque catégorie s\'affiche « durée à valider ». Aucune durée légale n\'est semée. Se règle par une nouvelle version datée.',
+    source: 'Proposition à valider : aucune durée de conservation n\'est fixée par un document de la clinique',
+    branche: true,
+    appliquePar: 'Archivage & conservation (GED)',
+  ),
+  DefinitionParametre(
+    cle: 'administration.joursAlerteEcheanceAmbulance',
+    famille: 'administration',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 1,
+    max: 365,
+    libelle: 'Répertoire des ambulances : alerte avant l\'échéance de l\'assurance ou de la visite (jours)',
+    aide: 'Une assurance ou une visite technique qui échoit dans ce nombre de jours (ou moins) est signalée. Valeur d\'attente, à valider par la Direction. Entier de 1 à 365.',
+    source: 'Proposition à valider : aucun document ne fixe ce délai',
+    branche: true,
+    appliquePar: 'Répertoire des ambulances (m13)',
   ),
   DefinitionParametre(
     cle: 'administration.joursVerificationRepertoireJours',
@@ -1583,6 +2145,33 @@ final List<DefinitionParametre> definitionsParametres = [
     source: _attente,
     branche: true,
     appliquePar: 'Badges (m10)',
+  ),
+  // CONTRATS À ÉCHÉANCE (Direction, 06/12/2026 : « contrats à échéance 30/60 j ») : les deux horizons du tableau de bord RH et du statut « à échéance », réglables.
+  DefinitionParametre(
+    cle: 'rh.contratEcheanceProcheJours',
+    famille: 'rh',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 1,
+    max: 365,
+    libelle: 'Contrats : échéance proche (jours)',
+    aide: 'Premier horizon du suivi des contrats à échéance au tableau de bord RH. Entier de 1 à 365 ; hors bornes, la valeur de départ est reprise. Se règle par une nouvelle version datée.',
+    source: 'Demande de la Direction (contrats à échéance à 30 et 60 jours)',
+    branche: true,
+    appliquePar: 'Tableau de bord RH, Contrats (m10)',
+  ),
+  DefinitionParametre(
+    cle: 'rh.contratEcheanceJours',
+    famille: 'rh',
+    type: TypeParametre.entier,
+    defaut: 60,
+    min: 1,
+    max: 365,
+    libelle: 'Contrats : échéance à surveiller (jours)',
+    aide: 'Second horizon du suivi : un contrat dont la fin tombe dans ce délai prend le statut « à échéance » ; les événements de carrière y sont alertés. Entier de 1 à 365 ; hors bornes, la valeur de départ est reprise. Se règle par une nouvelle version datée.',
+    source: 'Demande de la Direction (contrats à échéance à 30 et 60 jours)',
+    branche: true,
+    appliquePar: 'Tableau de bord RH, Contrats, Événements de carrière (m10)',
   ),
   // MODULE RH, ancienneté et affectations (réponses de la Direction du 24/11/2026) : tout est paramétrable, rien n'est inventé. Le taux et le seuil de la prime d'ancienneté
   // sont déjà les deux paramètres datés `taux_fiscaux.primeAncienneteTaux` et `taux_fiscaux.primeAncienneteSeuilAns` (2 % par année dès 2 ans, valeur de la maquette « à valider »).
@@ -1747,21 +2336,7 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     appliquePar: 'Console du poste mère (intégrité)',
   ),
-  // Consigne de la Direction (18/11/2026) : « plus de valeur en dur ». La durée de validité d'un code d'appairage n'est plus écrite dans les écrans : la mère la lit ici à chaque émission et la
-  // renvoie avec le code.
-  DefinitionParametre(
-    cle: cleValiditeCodeAppairage,
-    famille: 'mere',
-    type: TypeParametre.entier,
-    defaut: 15,
-    min: 1,
-    max: 120,
-    libelle: 'Appairage : durée de validité d\'un code (minutes)',
-    aide: 'Un code d\'appairage (poste, mobile, reprise d\'un poste) est à usage unique et expire après cette durée ; la mère la renvoie avec chaque code émis et les écrans la lisent, ils ne l\'écrivent jamais. Valeur d\'attente, à valider par la Direction. Entier de 1 à 120 ; hors bornes, la valeur d\'attente de 15 s\'applique. Se règle par une nouvelle version datée ; un code déjà émis garde l\'échéance qu\'il a reçue.',
-    source: _attente,
-    branche: true,
-    appliquePar: 'Mère (émission des codes d\'appairage) et écrans d\'appairage',
-  ),
+  // Décision du 03/12/2026 : un code d'appairage n'a PAS de durée de validité ; l'ancien réglage `mere.validiteCodeAppairageMinutes` est retiré (une fiche déjà écrite reste lisible, ignorée).
   // Consigne de la Direction (24/11/2026) : « rien ne reste en dur ». Le délai d'attente d'une réponse du relais (mère et téléphone) est un réglage daté, plus une constante du moteur.
   DefinitionParametre(
     cle: cleDelaiReponseRelais,
@@ -1835,12 +2410,12 @@ final List<DefinitionParametre> definitionsParametres = [
     cle: daCleValiditeHeures,
     famille: 'mere',
     type: TypeParametre.entier,
-    defaut: 72,
-    min: 1,
+    defaut: 0,
+    min: 0,
     max: 720,
-    libelle: 'Demande d\'accès d\'un poste fileul : durée de validité (heures)',
-    aide: 'Une demande d\'accès déposée par un poste fileul (nom, rôle souhaité, identifiant, empreinte du mot de passe) attend l\'approbation à la mère au plus cette durée ; au-delà, elle est expirée et le poste le dit (DEMANDE_EXPIREE). Valeur proposée, à valider par la Direction. Entier de 1 à 720 ; hors bornes, la valeur d\'attente de 72 s\'applique. Se règle par une nouvelle version datée ; une demande déjà déposée suit la durée en vigueur à sa lecture.',
-    source: 'Demande d\'accès d\'un fileul (décision du 24/11/2026) ; durée proposée, à valider',
+    libelle: 'Demande d\'accès d\'un poste fileul : durée de validité (heures ; 0 = sans expiration)',
+    aide: 'Une demande d\'accès déposée par un poste fileul (nom, rôle souhaité, identifiant, empreinte du mot de passe) attend l\'approbation à la mère au plus cette durée ; au-delà, elle est expirée et le poste le dit (DEMANDE_EXPIREE). Par défaut 0 : SANS EXPIRATION, la demande attend la décision de la Direction aussi longtemps qu\'il faut. Entier de 0 à 720 ; hors bornes, la valeur d\'attente 0 s\'applique. Se règle par une nouvelle version datée ; une demande déjà déposée suit la durée en vigueur à sa lecture.',
+    source: 'Demande d\'accès d\'un fileul (décision du 24/11/2026) ; sans expiration par défaut (décision du 29/11/2026, comme le code d\'appairage)',
     branche: true,
     appliquePar: 'Mère (demandes d\'accès des postes fileuls)',
   ),
@@ -2138,6 +2713,30 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     appliquePar: 'fournisseurs_m7.dart',
   ),
+  // ACHATS & FOURNISSEURS (Direction, 06/12/2026) : les types d'écart de livraison et les modes de règlement d'un fournisseur, entrées « code=Libellé ». Le code « manquant »
+  // est lu par la logique (ce qui n'est ni accepté ni refusé à la réception) ; les autres se choisissent au pointage.
+  DefinitionParametre(
+    cle: 'listes.m7.typesEcartLivraison',
+    famille: 'listes_m7',
+    type: TypeParametre.texte,
+    defaut: 'manquant=Manquant; endommage=Endommagé; peremption_courte=Péremption trop courte; erreur_reference=Erreur de référence',
+    libelle: 'Types d\'écart de livraison',
+    aide: 'La liste des types d\'écart proposés à la réception et au registre des écarts, entrées « code=Libellé » séparées par un point-virgule (« ; »). Se règle par une nouvelle version datée (jamais écrasée) : les écarts déjà ouverts gardent leur libellé. Une liste vide ou illisible retombe sur la liste d\'attente. Le code « manquant » est posé par le logiciel sur ce qui n\'est ni accepté ni refusé : son libellé se règle, son code ne se retire pas.',
+    source: 'Spécification de la Direction (manquant, endommagé, péremption trop courte, erreur de référence) : liste à valider par la Direction',
+    branche: true,
+    appliquePar: 'achats_v2.dart',
+  ),
+  DefinitionParametre(
+    cle: 'listes.m7.modesReglementFournisseur',
+    famille: 'listes_m7',
+    type: TypeParametre.texte,
+    defaut: 'virement=Virement; cheque=Chèque; especes=Espèces; mobile_money=Mobile Money',
+    libelle: 'Modes de règlement d\'un fournisseur',
+    aide: 'La liste des modes proposés au règlement d\'une facture fournisseur, entrées « code=Libellé » séparées par un point-virgule (« ; »). Se règle par une nouvelle version datée (jamais écrasée) : les règlements déjà saisis gardent leur libellé. Une liste vide ou illisible retombe sur la liste d\'attente. Le chèque et le virement, interdits au guichet des patients, sont permis pour les fournisseurs.',
+    source: 'Spécification de la Direction (virement, chèque, espèces, Mobile Money) : liste à valider par la Direction',
+    branche: true,
+    appliquePar: 'achats_v2.dart',
+  ),
   DefinitionParametre(
     cle: 'listes.m8.motifsAvoir',
     famille: 'listes_m8',
@@ -2181,6 +2780,55 @@ final List<DefinitionParametre> definitionsParametres = [
     source: _attente,
     branche: true,
     appliquePar: 'ass_regles.dart',
+  ),
+  DefinitionParametre(
+    cle: 'listes.m9.liensParenteAyantDroit',
+    famille: 'listes_m9',
+    type: TypeParametre.texte,
+    defaut: 'enfant=Enfant; conjoint=Conjoint(e); parent=Parent à charge',
+    libelle: 'Liens de parenté d\'un ayant droit avec l\'adhérent principal',
+    aide: 'La liste proposée quand la couverture d\'un patient est rattachée à la police d\'un parent (ayant droit externe), entrées « code=Libellé » séparées par un point-virgule (« ; »). Se règle par une nouvelle version datée (jamais écrasée) : les couvertures déjà rattachées gardent leur lien.',
+    source: 'Décision de la Direction (enfant, conjoint, parent à charge) : liste à valider par la Direction',
+    branche: true,
+    appliquePar: 'ass_suivi.dart',
+  ),
+  DefinitionParametre(
+    cle: 'listes.m9.motifsRejet',
+    famille: 'listes_m9',
+    type: TypeParametre.texte,
+    defaut: 'plafond_annuel=Plafond annuel atteint; acte_non_couvert=Acte non couvert / hors nomenclature; erreur_taux=Erreur de taux appliqué par la caisse; bon_absent=Bon de prise en charge absent ou illisible; carte_expiree=Carte expirée à la date des soins; signature_absente=Absence de signature; autre=Autre motif (précision obligatoire)',
+    libelle: 'Motifs de rejet d\'une ligne par la compagnie',
+    aide: 'La liste NORMALISÉE des motifs de rejet proposée au lettrage d\'une facture à la compagnie, entrées « code=Libellé » séparées par un point-virgule (« ; ») ; le code sert aux statistiques de rejet, le libellé à l\'affichage. Se règle par une nouvelle version datée (jamais écrasée) : les lettrages déjà saisis gardent leur libellé. Une liste vide ou illisible retombe sur la liste d\'attente. Liste : les cinq motifs cités par la Direction, plus « Absence de signature » et « Autre motif » (08/12/2026), validée par la Direction.',
+    adopteLe: _adopteLe0812,
+    source: 'Demande de la Direction (cinq motifs cités, deux ajoutés ensuite) : liste validée par la Direction',
+    branche: true,
+    appliquePar: 'ass_recouvrement.dart',
+  ),
+  DefinitionParametre(
+    cle: 'listes.m9.modesReglementAssureur',
+    famille: 'listes_m9',
+    type: TypeParametre.texte,
+    // Décision de la Direction du 08/12/2026 : modes admis des ASSUREURS ET TIERS = virement, chèque, Mobile Money (par opérateur : comptes validés 5521, 5522, 5523, soit 552100,
+    // 552200, 552300 à la correspondance mode → compte). Un code d'une liste d'avant (« especes », « mobile_money ») reste lisible sur les règlements déjà saisis.
+    defaut: 'virement=Virement bancaire; cheque=Chèque de l’assureur; mtn=Mobile Money MTN; moov=Mobile Money Moov; celtiis=Mobile Money Celtiis',
+    libelle: 'Modes de règlement admis des assureurs et des tiers',
+    aide: 'Les modes admis au règlement reçu d\'une compagnie ou d\'un tiers payeur (fiche compagnie, encaissements et ventilation), entrées « code=Libellé » séparées par un point-virgule (« ; ») ; le compte de trésorerie de chaque mode se lit à la correspondance mode → compte (Comptabilité). Se règle par une nouvelle version datée (jamais écrasée) : les règlements déjà saisis gardent leur libellé. Une liste vide ou illisible retombe sur la liste d\'attente. Graine : virement, chèque, Mobile Money par opérateur (décision de la Direction).',
+    adopteLe: _adopteLe0812,
+    source: 'Décision de la Direction (virement, chèque, Mobile Money)',
+    branche: true,
+    appliquePar: 'ass_recouvrement.dart',
+  ),
+  DefinitionParametre(
+    cle: 'listes.reglement.modesGuichetPatient',
+    famille: 'listes_m9',
+    type: TypeParametre.texte,
+    defaut: 'especes=Espèces; mobile_money=Mobile Money (MTN, Moov, Celtiis); tpe=TPE / carte; credit_patient=Crédit patient',
+    libelle: 'Modes de règlement admis au guichet des patients',
+    aide: 'Les modes admis quand le PATIENT règle au guichet, entrées « code=Libellé » séparées par un point-virgule (« ; ») ; la liste des assureurs et des tiers est réglée à part (« Modes de règlement admis des assureurs et des tiers »). Se règle par une nouvelle version datée (jamais écrasée). Graine : décision de la Direction, confirmée depuis.',
+    adopteLe: _adopteLe0812,
+    source: 'Décisions de la Direction',
+    branche: true,
+    appliquePar: 'modes_payeur.dart',
   ),
   DefinitionParametre(
     cle: 'listes.m10.naturesContrat',
@@ -2600,6 +3248,19 @@ final List<DefinitionParametre> definitionsParametres = [
     branche: true,
     appliquePar: 'mat_suivis.dart',
   ),
+  // Les SÉROLOGIES STRUCTURÉES du dossier obstétrical (décision de l'utilisateur du 10/12/2026) : un résultat choisi, plus un texte libre.
+  DefinitionParametre(
+    cle: 'listes.m4.resultatsSerologie',
+    famille: 'listes_m4',
+    type: TypeParametre.texte,
+    defaut: 'Négatif; Positif; Indéterminé; Non fait',
+    libelle: 'Résultats proposés pour les sérologies du dossier obstétrical',
+    aide: 'La liste proposée au formulaire du dossier obstétrical (TPHA, VDRL, VIH, toxoplasmose, rubéole, hépatite B), valeurs séparées par un point-virgule (« ; ») ; l’ordre est celui de l’affichage. Se règle par une nouvelle version datée (jamais écrasée) : les dossiers déjà saisis gardent leur résultat. Liste adoptée tout de suite (validation du 10/12/2026), à contresigner par le Directeur Médical ; rien ne bloque la saisie.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le Directeur Médical',
+    branche: true,
+    appliquePar: 'mat_dossier.dart',
+  ),
   DefinitionParametre(
     cle: 'listes.m6.typesInventaire',
     famille: 'listes_m6',
@@ -2758,7 +3419,9 @@ final List<DefinitionParametre> definitionsParametres = [
     cle: 'libelles.m6.categoriesProduit',
     famille: 'listes_m6',
     type: TypeParametre.texte,
-    defaut: 'medicament=Médicaments; reactif=Réactifs de laboratoire; conso_labo=Consommables de laboratoire; conso_medical=Consommables médicaux; fourniture=Fournitures administratives; entretien=Produits d’entretien; petit_materiel=Petit matériel médical; immobilisation=Immobilisations',
+    // « autre » (Direction, 08/12/2026) : un article hors médicament (RG-02 ne le touche pas : prix de vente libre, « Vide : égal au prix d'achat »), sans famille d'inventaire,
+    // donc valorisation « à valider » ; le compte de stock est le compte unique `comptabilite.compteStock`, comme toute catégorie.
+    defaut: 'medicament=Médicaments; reactif=Réactifs de laboratoire; conso_labo=Consommables de laboratoire; conso_medical=Consommables médicaux; fourniture=Fournitures administratives; entretien=Produits d’entretien; petit_materiel=Petit matériel médical; immobilisation=Immobilisations; autre=Autre',
     libelle: 'Catégories de produit',
     aide: 'Les LIBELLÉS affichés pour des codes que la logique lit (« code=Libellé ; code=Libellé »). Seul le libellé se règle : le code est un invariant du logiciel, jamais un réglage, donc changer un libellé ne change aucune décision. Un code inconnu du logiciel est ignoré ; un code oublié garde son libellé d\'attente ; un texte vide ou illisible retombe sur les libellés d\'attente. Se règle par une nouvelle version datée (jamais écrasée). Libellés d\'attente repris du code (categoriesProduit), à valider par la Direction.',
     source: _attente,
@@ -3419,6 +4082,98 @@ final List<DefinitionParametre> definitionsParametres = [
     bornesStrictes: true,
     appliquePar: 'Balance âgée des assureurs (M9) et assistant',
   ),
+  // --- LE RECOUVREMENT DES CRÉANCES D'ASSURANCE (Direction, 06/12/2026) : trois questions que la Direction n'a pas tranchées. Elles sont RÉGLABLES, semées sur le comportement d'avant
+  // (aucun plafond, dépôt non bloquant, régularisation traitée comme une facture) : rien n'est décidé dans le code. Lues par `apps/poste/lib/donnees/facture_compagnie_poste.dart`.
+  DefinitionParametre(
+    cle: 'recouvrement.seuilAutorisationPerte',
+    famille: 'assurances',
+    type: TypeParametre.texte,
+    // VD-10 (Direction, nuit du 08 au 09/12/2026) : 50 000 FCFA ; au-delà la Direction, en dessous le comptable.
+    defaut: '50000',
+    libelle: 'Perte sur créance d’assurance : montant au-delà duquel la Direction décide (FCFA)',
+    aide: 'Décision de la Direction : le comptable solde directement une perte courante (651100) SOUS ce seuil ; au-delà, ou pour une perte HAO (831), la Direction valide (geste réservé de validation de la Direction). Vide : aucun seuil fixé, TOUTE perte passe par la Direction. Montant entier en FCFA, à valider par la Direction.',
+    adopteLe: _adopteLe0912,
+    source: 'Décidé par la Direction (VD-10) :50 000 FCFA, au-delà la Direction, en dessous le comptable',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Recouvrement des créances d’assurance (M9) : issue « perte sur créance »',
+  ),
+  DefinitionParametre(
+    cle: 'recouvrement.depotObligatoireAvantReglement',
+    famille: 'assurances',
+    type: TypeParametre.booleen,
+    defaut: false,
+    libelle: 'Règlement d’une compagnie : dépôt du bordereau obligatoire avant tout règlement',
+    aide: 'Non : un règlement s’enregistre même si le bordereau n’est pas marqué déposé (comportement d’origine). Oui : le règlement est refusé tant que le bordereau ne porte pas la date de son dépôt et la référence de l’accusé de réception. À valider par la Direction.',
+    source: 'À valider par la Direction (question ouverte)',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Recouvrement des créances d’assurance (M9) : règlement d’un relevé, règlement global',
+  ),
+  DefinitionParametre(
+    cle: 'recouvrement.normaliserFactureRegularisation',
+    famille: 'assurances',
+    type: TypeParametre.booleen,
+    defaut: true,
+    libelle: 'Report d’un rejet sur le patient : la pièce de régularisation est une facture à normaliser',
+    aide: 'Oui : la pièce créée au nom du patient est une facture, qui attend sa normalisation comme toute facture (comportement d’origine). Non : elle est étiquetée « Avis de régularisation » et n’attend pas de normalisation (sa base est déjà dans la facture d’origine). La normalisation elle-même relève du moteur fiscal. À valider par la Direction et le comptable.',
+    source: 'À valider par la Direction et le comptable (question ouverte)',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Recouvrement des créances d’assurance (M9) : issue « report sur le patient »',
+  ),
+  // --- ENCAISSEMENTS DES ASSUREURS ET COMPAGNIES PARTENAIRES (Direction, 08/12/2026, `docs/prd/ANALYSE-ASSURANCES-2026-12-08.md`) : deux comptes PROPOSÉS, à valider par le
+  // comptable (aucun n'est au tableau des comptes validés du 07/12/2026), et deux listes à valider par la Direction. Lus par `ass_ventilation.dart` et `ass_partenaires.dart`.
+  DefinitionParametre(
+    cle: 'assurances.compteFraisBancaires',
+    famille: 'assurances',
+    type: TypeParametre.texte,
+    defaut: '631800',
+    libelle: 'Compte des frais bancaires retenus sur un règlement d’assureur',
+    aide: 'Débité des frais que la banque retient sur un virement ou un chèque d’une compagnie (crédit : la banque). Compte SYSCOHADA 6318 (autres frais bancaires), adopté par la Direction, à contresigner par le comptable.',
+    adopteLe: _adopteLe0812,
+    source: 'Adopté par la Direction, à contresigner par le comptable',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Encaissements & ventilation des paiements assureurs (M9)',
+  ),
+  DefinitionParametre(
+    cle: 'assurances.compteAttenteReglement',
+    famille: 'assurances',
+    type: TypeParametre.texte,
+    defaut: '471000',
+    libelle: 'Compte d’attente d’un règlement d’assureur non ventilé (reste à ventiler)',
+    aide: 'Crédité de la part d’un règlement reçu qui n’est encore affectée à aucune facture de la compagnie (débit : la banque) ; débité quand ce reste est ventilé sur une facture (crédit : la créance de la compagnie). Compte SYSCOHADA 471 (compte d’attente), adopté par la Direction, à contresigner par le comptable.',
+    adopteLe: _adopteLe0812,
+    source: 'Adopté par la Direction, à contresigner par le comptable',
+    branche: true,
+    geste: gesteReglerParametresClinique,
+    appliquePar: 'Encaissements & ventilation des paiements assureurs (M9)',
+  ),
+  DefinitionParametre(
+    cle: 'listes.m9.categoriesCompagnie',
+    famille: 'listes_m9',
+    type: TypeParametre.texte,
+    defaut: 'assurance=Assurance commerciale; mutuelle=Mutuelle; entreprise=Entreprise conventionnée; tpa=Gestionnaire pour compte de tiers (TPA); programme=Programme public / ONG',
+    libelle: 'Catégories de compagnie partenaire',
+    aide: 'La liste proposée à la fiche d’une compagnie et au filtre « Catégorie » de « Compagnies partenaires », entrées « code=Libellé » séparées par un point-virgule (« ; »). Se règle par une nouvelle version datée (jamais écrasée). Liste : les catégories de la spécification du 08/12/2026, validée par la Direction.',
+    adopteLe: _adopteLe0812,
+    source: 'Spécification « Compagnies partenaires » : liste validée par la Direction',
+    branche: true,
+    appliquePar: 'ass_partenaires.dart',
+  ),
+  DefinitionParametre(
+    cle: 'listes.m9.piecesExigibles',
+    famille: 'listes_m9',
+    type: TypeParametre.texte,
+    defaut: 'carte=Carte d’assuré; identite=Pièce d’identité; feuille_soins=Feuille de soins signée; ordonnance=Ordonnance; bon_pec=Bon de prise en charge',
+    libelle: 'Pièces exigibles d’un dossier par une compagnie',
+    aide: 'Les pièces qu’une compagnie peut exiger de chaque dossier (fiche de la compagnie, onglet « Règles de facturation & pièces exigées »), entrées « code=Libellé » séparées par un point-virgule (« ; ») ; le code « bon_pec » est le bon de prise en charge (fourni quand la facture porte un numéro de bon). Un dossier sans pièce exigée est « Pièce manquante » et n’entre pas dans la facture à la compagnie. Liste : les pièces de la spécification du 08/12/2026, validée par la Direction.',
+    adopteLe: _adopteLe0812,
+    source: 'Spécification « Fiche compagnie » : liste validée par la Direction',
+    branche: true,
+    appliquePar: 'ass_partenaires.dart',
+  ),
   DefinitionParametre(
     cle: 'consultation.termeMaxCertificatSemaines',
     famille: 'consultation',
@@ -3432,6 +4187,42 @@ final List<DefinitionParametre> definitionsParametres = [
     // 23/11/2026 : rebranché (décision de la Direction) sur la délivrance de l'attestation de grossesse du registre UNIQUE de « Certificats & attestations » : le terme se saisit, borné de 1 à ce maximum.
     branche: true,
     appliquePar: 'Délivrance d’une attestation de grossesse (Certificats & attestations, M1)',
+  ),
+  // LE PARCOURS PATIENT, VAGUE 2 (Direction, 06/12/2026) : trois réglages de la consultation, chacun lu par son écran, aucune valeur inventée.
+  DefinitionParametre(
+    cle: 'accueil.appelNominatif',
+    famille: 'consultation',
+    type: TypeParametre.booleen,
+    defaut: false,
+    libelle: 'Écran d’appel : afficher le nom du patient à côté du numéro de ticket',
+    aide: 'Non (par défaut) : l’écran d’appel ne montre que le numéro du ticket, jamais un nom ni un motif. Oui : le nom du patient s’affiche à côté du numéro, à l’écran et sur le ticket. À décider par la Direction (confidentialité de la salle d’attente). Se règle par une nouvelle version datée.',
+    source: 'Proposition à valider : anonyme tant que la Direction ne décide pas autrement',
+    branche: true,
+    appliquePar: 'Écran d’appel et ticket de la file (Accueil, M2)',
+  ),
+  DefinitionParametre(
+    cle: 'consultation.tranchesAgeMorbidite',
+    famille: 'consultation',
+    type: TypeParametre.texte,
+    defaut: '1; 5; 15; 50',
+    libelle: 'Morbidité : âges de début des tranches (ans)',
+    aide: 'Les âges où COMMENCE chaque tranche après la première, séparés par « ; », croissants : « 1; 5; 15; 50 » donne moins de 1 an, 1-4 ans, 5-14 ans, 15-49 ans, 50 ans et plus. Entiers de 1 à 150, strictement croissants ; sinon la valeur d’attente s’applique. Valeur demandée par la Direction, à valider (format du rapport sanitaire attendu). Se règle par une nouvelle version datée.',
+    source: 'Tranches demandées par la Direction : à valider',
+    branche: true,
+    appliquePar: 'Pathologies & morbidité (M2) : ventilation par âge et sexe, rapport mensuel',
+  ),
+  DefinitionParametre(
+    cle: 'constantes.bornesVitales',
+    famille: 'consultation',
+    type: TypeParametre.texte,
+    // Graine PROPOSÉE (Direction, 08/12/2026), deux niveaux, sexe et tranche d'âge : `patBornesVitalesProposees`, à valider par le médecin chef.
+    defaut: patBornesVitalesProposees,
+    libelle: 'Constantes : bornes d’alerte et critiques (tension, glycémie, douleur, tour de taille, périmètres)',
+    aide: 'Valeurs adoptées par la Direction, à contresigner par le médecin chef. Tension de l’adulte (mmHg, OMS/ESH 2023) : systolique basse sous 90, alerte dès 140, critique dès 180 ; diastolique basse sous 60, alerte dès 90, critique dès 110. Glycémie capillaire (g/L, ADA/OMS) : basse sous 0,70, critique sous 0,54 ; haute dès 1,26 à jeun, dès 2,00 en mesure aléatoire (sans « à jeun » saisi, le seuil aléatoire s’applique et l’alerte le dit) ; critique dès 3,00. Douleur (EVA 0 à 10) : alerte dès 4, critique dès 7. Tour de taille de l’adulte (cm, IDF/OMS) : homme dès 94, critique dès 102 ; femme dès 80, critique dès 88. Périmètre brachial de 6 à 59 mois (cm, OMS/UNICEF) : malnutrition modérée sous 12,5, sévère (critique) sous 11,5. Périmètre crânien : sans borne (courbes OMS). FORMAT : « clé[.qualificatifs]=min-max » séparés par « ; », valeurs avec un point, alerte hors de l’intervalle (bornes comprises), un côté vide ne s’applique pas. Qualificatifs : critique ; H ou F ; tranche d’âge « 6-59m » (mois) ou « 18-a » (ans) ; ajeun ou aleatoire (glycémie). Clés : tas, tad, glycemie, eva, tt (tour de taille), pc, pb. Un ancien réglage sans qualificatif (« tas=90-139 ») se lit comme une borne d’alerte pour tous. Vide : aucune alerte sur ces constantes. Se règle par une nouvelle version datée.',
+    adopteLe: _adopteLe0812,
+    source: 'Références OMS/ESH 2023, ADA/OMS, EVA, IDF/OMS, OMS/UNICEF : adopté par la Direction, à contresigner par le médecin chef',
+    branche: true,
+    appliquePar: 'Constantes (M1), file du médecin (M2)',
   ),
   DefinitionParametre(
     cle: 'imagerie.delaiAberrationJours',
@@ -3461,6 +4252,400 @@ final List<DefinitionParametre> definitionsParametres = [
     appliquePar: 'Tableau de bord du Responsable Radiologie (alertes)',
   ),
   ...mobDefinitionsBornes(),
+  // L'assurance du personnel (M10, Direction, 06/12/2026) : quotas, âge limite, justificatif, plafond ; aucune limite semée.
+  ...apDefinitionsParametres(),
+  // Le poste d'imagerie (Direction, 06/12/2026) : contre-indications de l'IRM vérifiées avant l'examen (graine à valider par le radiologue).
+  ...imgDefinitionsParametres(),
+  // La maternité et la salle de réveil (Direction, 07/12/2026) : perdue de vue, dystocie, sortie de SSPI ; propositions à valider.
+  ...matDefinitionsParametres(),
+  // Spécification Hospitalisation & Bloc (08/12/2026) : observation, Glasgow, CPA, check-liste de sortie, compatibilité transfusionnelle ; propositions à valider.
+  ...hosSecuriteDefinitionsParametres(),
+  // Spécification Maternité (08/12/2026) : seuil de viabilité (non semé), durées de séjour en suites de couches ; propositions à valider.
+  ...matSpecificationParametres(),
+  // LOT 1 DES ÉCRANS (Direction, 08/12/2026) : salle de naissance, vaccins du nouveau-né, grille de tri, soins infirmiers. AUCUNE valeur ne vient d'un document de la clinique :
+  // chacune est une proposition À VALIDER (dite à l'écran, en petit), écrite ici et nulle part ailleurs.
+  DefinitionParametre(
+    cle: cleMatSalleControleRetardMinutes,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 60,
+    min: 15,
+    max: 240,
+    libelle: 'Salle de naissance : contrôle du partogramme en retard après (minutes)',
+    aide: 'Une femme en travail dont le dernier contrôle du partogramme remonte à ce nombre de minutes (ou plus) est signalée « contrôle en retard » au tableau de la salle de naissance. Adopté par la Direction, à contresigner par la sage-femme responsable.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par la sage-femme responsable (aucun document de la clinique ne fixe ce délai)',
+    branche: true,
+    appliquePar: 'Tableau de la salle de naissance (M4)',
+  ),
+  DefinitionParametre(
+    cle: cleMatVaccinsNouveauNe,
+    famille: 'listes_m4',
+    type: TypeParametre.texte,
+    // H5 (Direction, 09/12/2026) : liste adoptée, avec la prophylaxie oculaire ; code `collyre` = la case « Collyre » déjà présente au registre des naissances.
+    defaut: 'vitK1=Vitamine K1; vpo0=Polio 0 (VPO0); bcg=BCG; hepB0=Hépatite B (J0); collyre=Collyre antibiotique (prophylaxie oculaire)',
+    libelle: 'Vaccins et soins du nouveau-né suivis',
+    aide: 'Une entrée par vaccin ou soin, « code=libellé », séparées par un point-virgule. Un code repris du registre des naissances (vitK1, vpo0, bcg, hepB0, collyre) relit la case cochée à la naissance. Adopté par la Direction, à contresigner par le médecin chef et la sage-femme (calendrier vaccinal national non fourni).',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef et la sage-femme (calendrier vaccinal national non fourni, registre VD-07)',
+    branche: true,
+    appliquePar: 'Vaccination du nouveau-né (M4)',
+  ),
+  DefinitionParametre(
+    cle: cleAccTriSignesVitaux,
+    famille: 'listes_m2',
+    type: TypeParametre.texte,
+    defaut: 'Arrêt respiratoire ou cardiaque; Détresse respiratoire grave; Hémorragie abondante; Inconscience; Convulsions en cours; État de choc',
+    libelle: 'Tri à l’arrivée : signes d’urgence vitale',
+    aide: 'Un seul de ces signes coché classe l’arrivée en « urgence vitale ». Valeurs séparées par un point-virgule. Grille adoptée par la Direction, à contresigner par le médecin chef.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef (aucune grille de tri fournie par la clinique)',
+    branche: true,
+    appliquePar: 'Tri à l’arrivée (Accueil du jour)',
+  ),
+  DefinitionParametre(
+    cle: cleAccTriSignesUrgents,
+    famille: 'listes_m2',
+    type: TypeParametre.texte,
+    defaut: 'Douleur intense; Forte fièvre; Traumatisme récent; Grossesse avec saignement ou contractions; Gêne respiratoire; Vomissements répétés',
+    libelle: 'Tri à l’arrivée : signes d’urgence',
+    aide: 'Sans signe d’urgence vitale, un seul de ces signes classe l’arrivée en « urgent ». Valeurs séparées par un point-virgule. Grille adoptée par la Direction, à contresigner par le médecin chef.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef (aucune grille de tri fournie par la clinique)',
+    branche: true,
+    appliquePar: 'Tri à l’arrivée (Accueil du jour)',
+  ),
+  DefinitionParametre(
+    cle: cleAccTriReevaluationMinutes,
+    famille: 'consultation',
+    type: TypeParametre.entier,
+    defaut: 30,
+    min: 5,
+    max: 240,
+    libelle: 'Tri à l’arrivée : réévaluation due après (minutes)',
+    aide: 'Une arrivée triée et non encore orientée dont le dernier tri remonte à ce nombre de minutes est signalée « réévaluation due ». Adopté par la Direction, à contresigner par le médecin chef.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef (aucune grille de tri fournie par la clinique)',
+    branche: true,
+    appliquePar: 'Tri à l’arrivée (Accueil du jour)',
+  ),
+  DefinitionParametre(
+    cle: cleHosGardes,
+    famille: 'listes_m3',
+    type: TypeParametre.texte,
+    defaut: 'Matin; Après-midi; Nuit',
+    libelle: 'Gardes infirmières (transmissions)',
+    aide: 'La liste proposée aux formulaires et aux filtres, valeurs séparées par un point-virgule. Liste adoptée par la Direction, à contresigner par le médecin chef et le surveillant de service.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef et le surveillant de service (aucun document de la clinique ne fixe cette liste)',
+    branche: true,
+    appliquePar: 'Transmissions infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosCiblesTransmission,
+    famille: 'listes_m3',
+    type: TypeParametre.texte,
+    defaut: 'Douleur; Respiration; Alimentation; Élimination; Mobilité; Peau et pansements; Sommeil; Comportement; Traitement; Autre',
+    libelle: 'Cibles des transmissions infirmières',
+    aide: 'La liste proposée aux formulaires et aux filtres, valeurs séparées par un point-virgule. Liste adoptée par la Direction, à contresigner par le médecin chef et le surveillant de service.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef et le surveillant de service (aucun document de la clinique ne fixe cette liste)',
+    branche: true,
+    appliquePar: 'Transmissions infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosGrillesEvaluation,
+    famille: 'listes_m3',
+    type: TypeParametre.texte,
+    defaut: 'eva|EVA — douleur (0 à 10)|0|10; braden|Braden — escarres (6 à 23)|6|23; chute|Risque de chute (0 à 125)|0|125',
+    libelle: 'Grilles des évaluations infirmières (code|libellé|score minimal|score maximal)',
+    aide: 'Une grille par entrée, séparées par un point-virgule. Les codes eva, braden et chute sont lus par le niveau de risque. Adopté par la Direction, à contresigner par le médecin chef.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef (bornes des échelles publiées, aucune grille fournie par la clinique)',
+    branche: true,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosEvaSeuilModere,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 4,
+    min: 1,
+    max: 10,
+    libelle: 'EVA (douleur) : risque modéré à partir de',
+    aide: 'Score EVA à partir duquel la douleur est dite modérée. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosEvaSeuilEleve,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 7,
+    min: 1,
+    max: 10,
+    libelle: 'EVA (douleur) : risque élevé à partir de',
+    aide: 'Score EVA à partir duquel la douleur est dite intense (risque élevé). Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosBradenSeuilModere,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 14,
+    min: 6,
+    max: 23,
+    libelle: 'Braden (escarres) : risque modéré jusqu’à',
+    aide: 'Score de Braden jusqu’auquel (inclus) le risque d’escarre est modéré. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosBradenSeuilEleve,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 12,
+    min: 6,
+    max: 23,
+    libelle: 'Braden (escarres) : risque élevé jusqu’à',
+    aide: 'Score de Braden jusqu’auquel (inclus) le risque d’escarre est élevé. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosChuteSeuilModere,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 25,
+    min: 0,
+    max: 125,
+    libelle: 'Risque de chute : risque modéré à partir de',
+    aide: 'Score de chute à partir duquel le risque est modéré. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosChuteSeuilEleve,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 45,
+    min: 0,
+    max: 125,
+    libelle: 'Risque de chute : risque élevé à partir de',
+    aide: 'Score de chute à partir duquel le risque est élevé. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosReevaluationHeures,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 24,
+    min: 1,
+    max: 168,
+    libelle: 'Évaluations infirmières : réévaluation due après (heures)',
+    aide: 'Une évaluation non renouvelée après ce délai est « en retard ». Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Évaluations infirmières (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosBilanDureeHeures,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 24,
+    min: 1,
+    max: 72,
+    libelle: 'Bilan hydrique : durée d’une période de bilan (heures)',
+    aide: 'La période qu’un bilan hydrique couvre avant sa clôture. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Bilan hydrique & drains (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosBilanSoldeMin,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: -500,
+    max: 0,
+    libelle: 'Bilan hydrique : solde de la période signalé en dessous de (ml)',
+    aide: 'Un solde (entrées − sorties) inférieur est signalé « hors bornes ». Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Bilan hydrique & drains (M3)',
+  ),
+  DefinitionParametre(
+    cle: cleHosBilanSoldeMax,
+    famille: 'hospitalisation',
+    type: TypeParametre.entier,
+    defaut: 1000,
+    min: 0,
+    max: 10000,
+    libelle: 'Bilan hydrique : solde de la période signalé au-dessus de (ml)',
+    aide: 'Un solde (entrées − sorties) supérieur est signalé « hors bornes ». Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _lot1AValider, adopteLe: _adopteLe0912,
+    appliquePar: 'Bilan hydrique & drains (M3)',
+  ),
+  // --- SUITE DU LOT 1 DES ÉCRANS (Direction, 08/12/2026) : « Urgences & santé publique » et Laboratoire. Des PROPOSITIONS datées, écrites en petit à l'écran ;
+  // validables par le professionnel nommé ou par l'administrateur (décision I du 09/12/2026). Aucune n'est présentée comme officielle.
+  DefinitionParametre(
+    cle: cleUrgBox,
+    famille: 'listes_m2',
+    type: TypeParametre.texte,
+    defaut: 'Box 1; Box 2; Box 3; Salle de déchocage',
+    libelle: 'Urgences : box et salles d’accueil',
+    aide: 'Les box proposés à l’attribution d’un passage aux urgences, valeurs séparées par un point-virgule. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _suiteLot1MedecinChef, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Urgences (Urgences & santé publique)',
+  ),
+  DefinitionParametre(
+    cle: cleMdoMaladies,
+    famille: 'listes_m2',
+    type: TypeParametre.texte,
+    defaut: 'Choléra; Méningite; Rougeole; Fièvre jaune; Paralysie flasque aiguë; Tétanos néonatal; Fièvre hémorragique virale; Peste; Rage humaine; Diphtérie; Coqueluche; Mpox',
+    libelle: 'Maladies à déclaration obligatoire (liste d’attente)',
+    aide: 'S’ajoute aux pathologies du référentiel cochées « déclaration obligatoire » (fichier fourni par la clinique). Valeurs séparées par un point-virgule. La liste nationale n’a pas été fournie : adopté par la Direction, à contresigner par le médecin chef.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef (liste nationale des maladies à déclaration obligatoire non fournie)',
+    branche: true,
+    appliquePar: 'Maladies à déclaration obligatoire (Urgences & santé publique)',
+  ),
+  DefinitionParametre(
+    cle: cleVacVaccins,
+    famille: 'listes_m2',
+    type: TypeParametre.texte,
+    defaut:
+        'BCG; Polio oral (VPO); Polio injectable (VPI); Pentavalent (DTC-HépB-Hib); Pneumocoque (PCV); Rotavirus; Rougeole-rubéole (RR); Fièvre jaune (VAA); Méningite A; Tétanos-diphtérie (Td); Hépatite B; Papillomavirus (HPV); Rage; Fièvre typhoïde; Grippe',
+    libelle: 'Vaccinations : vaccins proposés (tous âges)',
+    aide: 'La liste proposée à l’enregistrement d’une vaccination, valeurs séparées par un point-virgule. Aucun calendrier n’est déduit : la date du rappel se saisit. Le calendrier vaccinal national n’a pas été fourni : adopté par la Direction, à contresigner par le médecin chef.',
+    adopteLe: _adopteLe0912,
+    source: 'Adopté par la Direction, à contresigner par le médecin chef (calendrier vaccinal national non fourni)',
+    branche: true,
+    appliquePar: 'Vaccinations (Urgences & santé publique)',
+  ),
+  DefinitionParametre(
+    cle: cleVacDoses,
+    famille: 'listes_m2',
+    type: TypeParametre.texte,
+    defaut: '1re dose; 2e dose; 3e dose; Rappel; Dose unique',
+    libelle: 'Vaccinations : doses proposées',
+    aide: 'La liste des doses proposées à l’enregistrement d’une vaccination, valeurs séparées par un point-virgule. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _suiteLot1MedecinChef, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Vaccinations (Urgences & santé publique)',
+  ),
+  DefinitionParametre(
+    cle: cleChrMaladies,
+    famille: 'listes_m2',
+    type: TypeParametre.texte,
+    defaut:
+        'Hypertension artérielle; Diabète; Drépanocytose; Asthme; Insuffisance cardiaque; Insuffisance rénale chronique; Épilepsie; Infection à VIH; Hépatite B chronique; Tuberculose sous traitement',
+    libelle: 'Suivi des maladies chroniques : maladies suivies',
+    aide: 'La liste proposée à l’inscription d’un patient (une maladie déclarée au dossier du patient reste aussi proposée). Valeurs séparées par un point-virgule. Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _suiteLot1MedecinChef, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Suivi des maladies chroniques (Urgences & santé publique)',
+  ),
+  DefinitionParametre(
+    cle: cleChrPerduDeVueJours,
+    famille: 'consultation',
+    type: TypeParametre.entier,
+    defaut: 90,
+    min: 7,
+    max: 365,
+    libelle: 'Maladies chroniques : perdu de vue après (jours de retard)',
+    aide: 'Un patient suivi dont la prochaine visite (à défaut la dernière consultation) est dépassée de plus de ce nombre de jours est dit « perdu de vue ». Adopté par la Direction, à contresigner par le médecin chef.',
+    source: _suiteLot1MedecinChef, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Suivi des maladies chroniques (Urgences & santé publique)',
+  ),
+  DefinitionParametre(
+    cle: cleCqAutomates,
+    famille: 'listes_m5',
+    type: TypeParametre.texte,
+    defaut: 'Automate d’hématologie; Automate de biochimie; Automate d’immunologie',
+    libelle: 'Contrôle qualité : automates',
+    aide: 'Les automates proposés à la saisie d’un contrôle, valeurs séparées par un point-virgule (à remplacer par les appareils réels de la clinique). Adopté par la Direction, à contresigner par le biologiste.',
+    source: _suiteLot1Biologiste, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Contrôle qualité (Laboratoire)',
+  ),
+  DefinitionParametre(
+    cle: cleCqNiveaux,
+    famille: 'listes_m5',
+    type: TypeParametre.texte,
+    defaut: 'Bas; Normal; Haut',
+    libelle: 'Contrôle qualité : niveaux des contrôles',
+    aide: 'Les niveaux de contrôle proposés à la saisie, valeurs séparées par un point-virgule. Adopté par la Direction, à contresigner par le biologiste.',
+    source: _suiteLot1Biologiste, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Contrôle qualité (Laboratoire)',
+  ),
+  DefinitionParametre(
+    cle: cleCqReglesRejet,
+    famille: 'laboratoire',
+    type: TypeParametre.texte,
+    defaut: '1-3s; 2-2s; R-4s',
+    libelle: 'Contrôle qualité : règles qui proposent le REJET',
+    aide: 'Codes de règle séparés par un point-virgule, parmi 1-2s, 1-3s, 2-2s, R-4s, 4-1s, 10x (un code inconnu est ignoré). Le rejet n’est qu’une proposition : le biologiste accepte ou rejette. Adopté par la Direction, à contresigner par le biologiste.',
+    source: _suiteLot1Biologiste, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Contrôle qualité (Laboratoire)',
+  ),
+  DefinitionParametre(
+    cle: cleCqReglesAlerte,
+    famille: 'laboratoire',
+    type: TypeParametre.texte,
+    defaut: '1-2s; 4-1s; 10x',
+    libelle: 'Contrôle qualité : règles qui mettent en ALERTE',
+    aide: 'Codes de règle séparés par un point-virgule, parmi 1-2s, 1-3s, 2-2s, R-4s, 4-1s, 10x (un code inconnu est ignoré). Adopté par la Direction, à contresigner par le biologiste.',
+    source: _suiteLot1Biologiste, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Contrôle qualité (Laboratoire)',
+  ),
+  DefinitionParametre(
+    cle: cleStPartenaires,
+    famille: 'laboratoire',
+    type: TypeParametre.texte,
+    defaut: '',
+    libelle: 'Analyses sous-traitées : laboratoires partenaires',
+    aide: 'Les laboratoires partenaires proposés au bordereau, valeurs séparées par un point-virgule. Graine VIDE : la clinique nomme ses partenaires (un nom saisi au bordereau reste proposé ensuite). Graine vide adoptée par la Direction, à contresigner par le biologiste.',
+    adopteLe: _adopteLe0912,
+    source: 'Graine vide adoptée par la Direction, à contresigner par le biologiste (aucun partenaire n’est nommé par le logiciel)',
+    branche: true,
+    appliquePar: 'Analyses sous-traitées (Laboratoire)',
+  ),
+  DefinitionParametre(
+    cle: cleStDelaiJours,
+    famille: 'laboratoire',
+    type: TypeParametre.entier,
+    defaut: 7,
+    min: 1,
+    max: 60,
+    libelle: 'Analyses sous-traitées : en retard après (jours)',
+    aide: 'Un bordereau envoyé dont le résultat n’est pas reçu après ce nombre de jours est « en retard ». Adopté par la Direction, à contresigner par le biologiste.',
+    source: _suiteLot1Biologiste, adopteLe: _adopteLe0912,
+    branche: true,
+    appliquePar: 'Analyses sous-traitées (Laboratoire)',
+  ),
+  // Configuration v2 (07/12/2026) : les déclencheurs de rappel (J-n, CPN, relance assurance, canaux) et les règles versionnées (plafond des avances, cotisation des événements).
+  ...rappelsDefinitionsParametres(),
+  ...reglesVersionneesDefinitionsParametres(),
+  // Configuration v2 (07/12/2026) : le papier à en-tête par format (A4 portrait, A4 paysage, A5, ticket 80 mm).
+  ...papierDefinitionsParametres(),
+  // Dotations & action sociale (Direction, 08/12/2026) : comptes proposés (à valider par le comptable), seuil de validation de la Direction, valorisation des dons en nature, MECeF.
+  ...dotDefinitionsParametres(),
+  // Spécification Laboratoire & Banque de sang (08/12/2026) : péremption proche d'une poche (filtre de la banque de sang).
+  ...laboSecuriteDefinitionsParametres(),
+  // Analyses sous-traitées (écart relevé par les manuels, 09/12/2026) : les comptes de l'écriture du rapprochement, graine VIDE à renseigner par la clinique (VD-37).
+  ...stComptesDefinitionsParametres(),
+  // Lot 2 des écrans (Direction, 08/12/2026) : logistique, comptes de tiers, accords préalables, événements indésirables (propositions datées à valider).
+  ...lot3DefinitionsParametres(),
+  // M (Direction, 09/12/2026, VM-25) : la composition de référence des kits d'urgence (urgences, maternité, bloc), adoptée, à contresigner par le pharmacien et le médecin chef.
+  ...kitsCompositionDefinitionsParametres(),
+  // Libellés affichés des rôles (point E, 09/12/2026) : défaut de l'installation.
+  ...libellesRolesDefinitionsParametres(),
+  // Rapport d'activité par secteur (décision de l'utilisateur du 11/12/2026) : les secteurs et le rattachement des actes du catalogue, graine de l'installation à valider.
+  ...actDefinitionsParametres(),
 ];
 
 /// La clé du réglage « encaisser le reste d'une facture qui a une ligne sans prix » (Non par défaut).
@@ -3471,6 +4656,9 @@ const String cleCaisseFondFixe = 'caisse.fondDeCaisseFixe';
 const String cleCaisseReserveLiquidite = 'caisse.reserveLiquidite';
 const String cleCaisseCompteCoffre = 'caisse.compteCoffre';
 const String cleCaisseSeuilRemisePct = 'caisse.seuilRemisePct';
+const String cleCaisseDiffereJoursMax = 'caisse.differeJoursMax';
+const String cleCaisseDifferePlafond = 'caisse.differePlafondMontant';
+const String cleCaissePrixProposeDepart = 'caisse.prixProposeDepart';
 
 /// La valeur lue du réglage : seul un `true` explicite rouvre l'encaissement ligne par ligne ; toute autre valeur (absente, illisible) garde le défaut, rien ne s'encaisse.
 bool encaisserResteSansPrixDe(Object? valeur) => valeur == true;
@@ -3499,8 +4687,10 @@ const Map<String, String> libellesFamillesParametres = {
   'rh': 'Ressources humaines',
   'ambulance': 'Ambulance',
   'administration': 'Administration et qualité',
+  'ged': 'Gestion documentaire',
   'hospitalisation': 'Hospitalisation',
   'assurances': 'Assurances et créances',
+  'dotations': 'Dotations et action sociale',
   'qualite': 'Qualité et enquêtes',
   'notifications': 'Notifications et alertes',
   'sms': 'SMS automatiques',

@@ -106,7 +106,9 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
     expect(m.collection('personnel').toutes.length, n0, reason: 'refus : salaire et date manquent');
     ctl.poser('fonction', 'infirmier');
-    ctl.poser('service', ctl['service']);
+    // Le service n'est plus présélectionné (05/12/2026) : on choisit le premier proposé.
+    final svc = ctl.champs.firstWhere((c) => c.nom == 'service').options;
+    if (svc.isNotEmpty) ctl.poser('service', svc.first.valeur);
     await saisir(t, 'salaireBase', '95000');
     ctl.poser('dateEmbauche', '2026-11-02');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));

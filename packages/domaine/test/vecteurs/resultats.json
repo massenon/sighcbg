@@ -2615,21 +2615,21 @@
   },
   "infirmier": {
    "label": "Infirmier(ère)",
-   "voirResultats": "aucun",
+   "voirResultats": "tous",
    "voirEchographie": "aucun",
    "prescrire": [],
    "executerSoins": true,
    "remettreResultats": false,
-   "note": "Exécute les soins prescrits ; ne consulte pas les résultats d’analyses."
+   "note": "Exécute les soins prescrits et consulte l’état et les résultats des analyses de ses patients."
   },
   "aide_soignant": {
    "label": "Aide-soignant(e)",
-   "voirResultats": "aucun",
+   "voirResultats": "tous",
    "voirEchographie": "aucun",
    "prescrire": [],
    "executerSoins": false,
    "remettreResultats": false,
-   "note": "N’exécute pas les soins prescrits et ne consulte aucun résultat."
+   "note": "N’exécute pas les soins prescrits ; consulte l’état et les résultats des analyses."
   },
   "tsl": {
    "label": "Technicien de laboratoire",
@@ -2659,12 +2659,12 @@
   },
   "accueil": {
    "label": "Accueil / Secrétaire médical",
-   "voirResultats": "aucun",
+   "voirResultats": "tous",
    "voirEchographie": "aucun",
    "prescrire": [],
    "executerSoins": false,
    "remettreResultats": false,
-   "note": "Aucun accès aux résultats ni aux prescriptions."
+   "note": "Renseigne les patients, internes comme externes, sur l’état de leur analyse."
   },
   "caissiere": {
    "label": "Caissière",
@@ -2839,7 +2839,7 @@
    "fonction": "infirmier",
    "fonctionInconnue": null,
    "label": "Infirmier(ère)",
-   "voirResultats": "aucun",
+   "voirResultats": "tous",
    "validerTechnique": false,
    "validerBiologique": null,
    "continuitePrelevement": false,
@@ -2855,7 +2855,7 @@
    "fonction": "aide_soignant",
    "fonctionInconnue": null,
    "label": "Aide-soignant(e)",
-   "voirResultats": "aucun",
+   "voirResultats": "tous",
    "validerTechnique": false,
    "validerBiologique": null,
    "continuitePrelevement": false,
@@ -2903,7 +2903,7 @@
    "fonction": "accueil",
    "fonctionInconnue": null,
    "label": "Accueil / Secrétaire médical",
-   "voirResultats": "aucun",
+   "voirResultats": "tous",
    "validerTechnique": false,
    "validerBiologique": null,
    "continuitePrelevement": false,
@@ -2979,7 +2979,7 @@
    "fonction": "accueil",
    "fonctionInconnue": null,
    "label": "Accueil / Secrétaire médical",
-   "voirResultats": "aucun",
+   "voirResultats": "tous",
    "validerTechnique": false,
    "validerBiologique": null,
    "continuitePrelevement": false,
@@ -3401,8 +3401,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Infirmier(ère) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Infirmier(ère) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3416,8 +3416,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "CHIRURGIE"
    },
-   "autorise": false,
-   "motif": "Infirmier(ère) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Infirmier(ère) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3430,8 +3430,8 @@
    "demandeFiche": {
     "etatAnalyse": "valide"
    },
-   "autorise": false,
-   "motif": "Infirmier(ère) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Infirmier(ère) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3445,8 +3445,8 @@
     "etatAnalyse": "rectifie",
     "secteurDemandeur": "HOSPI"
    },
-   "autorise": false,
-   "motif": "Infirmier(ère) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Infirmier(ère) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3502,8 +3502,8 @@
    "demandeFiche": {
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Infirmier(ère) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Infirmier(ère) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3517,8 +3517,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "maternité"
    },
-   "autorise": false,
-   "motif": "Infirmier(ère) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Infirmier(ère) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3532,8 +3532,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Aide-soignant(e) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Aide-soignant(e) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3547,8 +3547,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "CHIRURGIE"
    },
-   "autorise": false,
-   "motif": "Aide-soignant(e) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Aide-soignant(e) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3561,8 +3561,8 @@
    "demandeFiche": {
     "etatAnalyse": "valide"
    },
-   "autorise": false,
-   "motif": "Aide-soignant(e) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Aide-soignant(e) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3576,8 +3576,8 @@
     "etatAnalyse": "rectifie",
     "secteurDemandeur": "HOSPI"
    },
-   "autorise": false,
-   "motif": "Aide-soignant(e) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Aide-soignant(e) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3633,8 +3633,8 @@
    "demandeFiche": {
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Aide-soignant(e) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Aide-soignant(e) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3648,8 +3648,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "maternité"
    },
-   "autorise": false,
-   "motif": "Aide-soignant(e) — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Aide-soignant(e) — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3925,8 +3925,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3940,8 +3940,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "CHIRURGIE"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3954,8 +3954,8 @@
    "demandeFiche": {
     "etatAnalyse": "valide"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -3969,8 +3969,8 @@
     "etatAnalyse": "rectifie",
     "secteurDemandeur": "HOSPI"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4026,8 +4026,8 @@
    "demandeFiche": {
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4041,8 +4041,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "maternité"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4568,8 +4568,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4580,8 +4580,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "CHIRURGIE"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4591,8 +4591,8 @@
    "demandeFiche": {
     "etatAnalyse": "valide"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4603,8 +4603,8 @@
     "etatAnalyse": "rectifie",
     "secteurDemandeur": "HOSPI"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4648,8 +4648,8 @@
    "demandeFiche": {
     "secteurDemandeur": "MATERNITÉ"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   },
   {
@@ -4660,8 +4660,8 @@
     "etatAnalyse": "valide",
     "secteurDemandeur": "maternité"
    },
-   "autorise": false,
-   "motif": "Accueil / Secrétaire médical — les résultats d’analyses ne lui sont pas accessibles",
+   "autorise": true,
+   "motif": "Accueil / Secrétaire médical — accès à tous les résultats",
    "enAttenteValidation": false
   }
  ],
@@ -5014,8 +5014,9 @@
      "type": "resultat_disponible",
      "poste": "prescripteur",
      "destinataire": "Dr TEST Prescripteur",
-     "libelle": "Résultat disponible — NFS COMPLETE (HEMOGRAMME)",
-     "detail": "TEST Alpha (CBG/901/26)",
+     "_adapte": "ADAPTÉ (décision du 09/12, J4) : la notification dit le nombre seul, jamais le patient.",
+     "libelle": "1 résultat disponible",
+     "detail": "NFS COMPLETE (HEMOGRAMME)",
      "priorite": "normale",
      "demandeId": "DEMxmvvdunvw341s9",
      "factureId": null,
@@ -5089,8 +5090,9 @@
      "type": "resultat_disponible",
      "poste": "prescripteur",
      "destinataire": "Dr TEST Prescripteur",
-     "libelle": "Résultat disponible — NFS COMPLETE (HEMOGRAMME)",
-     "detail": "TEST Alpha (CBG/901/26)",
+     "_adapte": "ADAPTÉ (décision du 09/12, J4) : la notification dit le nombre seul, jamais le patient.",
+     "libelle": "1 résultat disponible",
+     "detail": "NFS COMPLETE (HEMOGRAMME)",
      "priorite": "normale",
      "demandeId": "DEMxmvvdunvzd9ftc",
      "factureId": null,
@@ -5337,8 +5339,9 @@
      "type": "resultat_disponible",
      "poste": "prescripteur",
      "destinataire": null,
-     "libelle": "Résultat disponible — NFS COMPLETE (HEMOGRAMME)",
-     "detail": "TEST Alpha (CBG/901/26)",
+     "_adapte": "ADAPTÉ (décision du 09/12, J4) : la notification dit le nombre seul, jamais le patient.",
+     "libelle": "1 résultat disponible",
+     "detail": "NFS COMPLETE (HEMOGRAMME)",
      "priorite": "normale",
      "demandeId": "DEMxmvvdunw0k8umi",
      "factureId": null,
@@ -5430,8 +5433,9 @@
      "type": "resultat_rectifie",
      "poste": "prescripteur",
      "destinataire": "Dr TEST Prescripteur",
-     "libelle": "RÉSULTAT RECTIFIÉ — NFS COMPLETE (HEMOGRAMME)",
-     "detail": "TEST Alpha (CBG/901/26) — version 2. Motif : Erreur de transcription du GB. Le résultat que vous avez consulté a changé.",
+     "_adapte": "ADAPTÉ (décision du 09/12, J4) : la notification dit le nombre seul, jamais le patient.",
+     "libelle": "1 résultat rectifié",
+     "detail": "NFS COMPLETE (HEMOGRAMME) — version 2. Motif : Erreur de transcription du GB. Le résultat que vous avez consulté a changé.",
      "priorite": "haute",
      "demandeId": "DEMxmvvdunw0v7cb6",
      "factureId": null,
@@ -5541,8 +5545,9 @@
      "type": "resultat_rectifie",
      "poste": "prescripteur",
      "destinataire": "Dr TEST Prescripteur",
-     "libelle": "RÉSULTAT RECTIFIÉ — NFS COMPLETE (HEMOGRAMME)",
-     "detail": "TEST Alpha (CBG/901/26) — version 3. Motif : Second contrôle. Le résultat que vous avez consulté a changé.",
+     "_adapte": "ADAPTÉ (décision du 09/12, J4) : la notification dit le nombre seul, jamais le patient.",
+     "libelle": "1 résultat rectifié",
+     "detail": "NFS COMPLETE (HEMOGRAMME) — version 3. Motif : Second contrôle. Le résultat que vous avez consulté a changé.",
      "priorite": "haute",
      "demandeId": "DEMxmvvdunw1gdn5s",
      "factureId": null,
@@ -5629,8 +5634,9 @@
      "type": "resultat_rectifie",
      "poste": "prescripteur",
      "destinataire": "Dr TEST Prescripteur",
-     "libelle": "RÉSULTAT RECTIFIÉ — NFS COMPLETE (HEMOGRAMME)",
-     "detail": "TEST Alpha (CBG/901/26) — version 2. Motif : Contre-expertise. Le résultat que vous avez consulté a changé.",
+     "_adapte": "ADAPTÉ (décision du 09/12, J4) : la notification dit le nombre seul, jamais le patient.",
+     "libelle": "1 résultat rectifié",
+     "detail": "NFS COMPLETE (HEMOGRAMME) — version 2. Motif : Contre-expertise. Le résultat que vous avez consulté a changé.",
      "priorite": "haute",
      "demandeId": "DEMxmvvdunw1sqt3e",
      "factureId": null,
@@ -8905,22 +8911,21 @@
     },
     {
      "libelle": "Rendus au prescripteur",
-     "valeur": "0",
+     "valeur": "3",
      "indice": ""
     },
     {
      "libelle": "Rectifiés",
-     "valeur": "0",
+     "valeur": "1",
      "indice": "Version rectificative émise"
     }
    ],
    "onglets": [
     "À saisir0",
     "À valider biologiquement0",
-    "Rendus au prescripteur0"
+    "Rendus au prescripteur3"
    ],
    "notes": [
-    "Infirmier(ère) — aucun résultat d’analyse ne vous est accessible. Exécute les soins prescrits ; ne consulte pas les résultats d’analyses. Les 10 résultats du laboratoire existent : ils sont réservés aux prescripteurs. Pour en obtenir un, en faire la demande au médecin.",
     "Deux verrous. La validation technique atteste la saisie ; le prescripteur ne voit encore rien. La validation biologique rend le résultat opposable — c’est elle qui le porte au dossier du médecin. Entre les deux, le laboratoire relit. Après elle, une correction devient une rectification versionnée, et le prescripteur est averti que ce qu’il a lu a changé."
    ],
    "tableaux": [
@@ -8932,15 +8937,105 @@
      "onglet": 1,
      "lignes": [],
      "notes": [
-      "Infirmier(ère) — aucun résultat d’analyse ne vous est accessible. Exécute les soins prescrits ; ne consulte pas les résultats d’analyses. Les 10 résultats du laboratoire existent : ils sont réservés aux prescripteurs. Pour en obtenir un, en faire la demande au médecin.",
       "Deux verrous. La validation technique atteste la saisie ; le prescripteur ne voit encore rien. La validation biologique rend le résultat opposable — c’est elle qui le porte au dossier du médecin. Entre les deux, le laboratoire relit. Après elle, une correction devient une rectification versionnée, et le prescripteur est averti que ce qu’il a lu a changé.",
-      "Infirmier(ère) — vous n’êtes pas habilité à porter la validation biologique. Ces résultats attendent le biologiste médical. Ils sont saisis et techniquement validés, mais le prescripteur ne les voit pas encore."
+      "Médecin — vous n’êtes pas habilité à porter la validation biologique. Ces résultats attendent le biologiste médical. Ils sont saisis et techniquement validés, mais le prescripteur ne les voit pas encore."
      ],
      "selection": false
     },
     {
      "onglet": 2,
-     "lignes": [],
+     "lignes": [
+      {
+       "cellules": [
+        "LAB-9002400024-2026Ordonnance",
+        "Prépayée",
+        "19/08/2026",
+        "TEST AlphaCNT/901/26",
+        "GB 7",
+        "Normal",
+        "KELE Gedur",
+        "v2 — rectifié",
+        ""
+       ],
+       "boutons": [
+        {
+         "t": "Compte rendu complet du patient",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Imprimer ce seul résultat",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Corriger",
+         "lib": "",
+         "verrou": false
+        }
+       ]
+      },
+      {
+       "cellules": [
+        "LAB-9002300023-2026Ordonnance",
+        "Prépayée",
+        "18/08/2026",
+        "TEST BravoCNT/902/26",
+        "GB 9",
+        "À recontrôler",
+        "IMEFULU Cochesiapar intérim",
+        "v1",
+        ""
+       ],
+       "boutons": [
+        {
+         "t": "Compte rendu complet du patient",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Imprimer ce seul résultat",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Corriger",
+         "lib": "",
+         "verrou": false
+        }
+       ]
+      },
+      {
+       "cellules": [
+        "LAB-9002200022-2026Ordonnance",
+        "Prépayée",
+        "17/08/2026",
+        "TEST AlphaCNT/901/26",
+        "GB 6",
+        "Normal",
+        "KELE Gedur",
+        "v1",
+        ""
+       ],
+       "boutons": [
+        {
+         "t": "Compte rendu complet du patient",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Imprimer ce seul résultat",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Corriger",
+         "lib": "",
+         "verrou": false
+        }
+       ]
+      }
+     ],
      "selection": false
     }
    ]
@@ -8971,7 +9066,7 @@
     },
     {
      "libelle": "Rendus au prescripteur",
-     "valeur": "0",
+     "valeur": "1",
      "indice": ""
     },
     {
@@ -8983,10 +9078,9 @@
    "onglets": [
     "À saisir0",
     "À valider biologiquement0",
-    "Rendus au prescripteur0"
+    "Rendus au prescripteur1"
    ],
    "notes": [
-    "Infirmier(ère) — aucun résultat d’analyse ne vous est accessible. Exécute les soins prescrits ; ne consulte pas les résultats d’analyses. Les 10 résultats du laboratoire existent : ils sont réservés aux prescripteurs. Pour en obtenir un, en faire la demande au médecin.",
     "Deux verrous. La validation technique atteste la saisie ; le prescripteur ne voit encore rien. La validation biologique rend le résultat opposable — c’est elle qui le porte au dossier du médecin. Entre les deux, le laboratoire relit. Après elle, une correction devient une rectification versionnée, et le prescripteur est averti que ce qu’il a lu a changé."
    ],
    "tableaux": [
@@ -8998,15 +9092,45 @@
      "onglet": 1,
      "lignes": [],
      "notes": [
-      "Infirmier(ère) — aucun résultat d’analyse ne vous est accessible. Exécute les soins prescrits ; ne consulte pas les résultats d’analyses. Les 10 résultats du laboratoire existent : ils sont réservés aux prescripteurs. Pour en obtenir un, en faire la demande au médecin.",
       "Deux verrous. La validation technique atteste la saisie ; le prescripteur ne voit encore rien. La validation biologique rend le résultat opposable — c’est elle qui le porte au dossier du médecin. Entre les deux, le laboratoire relit. Après elle, une correction devient une rectification versionnée, et le prescripteur est averti que ce qu’il a lu a changé.",
-      "Infirmier(ère) — vous n’êtes pas habilité à porter la validation biologique. Ces résultats attendent le biologiste médical. Ils sont saisis et techniquement validés, mais le prescripteur ne les voit pas encore."
+      "Médecin — vous n’êtes pas habilité à porter la validation biologique. Ces résultats attendent le biologiste médical. Ils sont saisis et techniquement validés, mais le prescripteur ne les voit pas encore."
      ],
      "selection": false
     },
     {
      "onglet": 2,
-     "lignes": [],
+     "lignes": [
+      {
+       "cellules": [
+        "LAB-9002200022-2026Ordonnance",
+        "Prépayée",
+        "17/08/2026",
+        "TEST AlphaCNT/901/26",
+        "GB 6",
+        "Normal",
+        "KELE Gedur",
+        "v1",
+        ""
+       ],
+       "boutons": [
+        {
+         "t": "Compte rendu complet du patient",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Imprimer ce seul résultat",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Corriger",
+         "lib": "",
+         "verrou": false
+        }
+       ]
+      }
+     ],
      "selection": false
     }
    ]
@@ -9037,22 +9161,21 @@
     },
     {
      "libelle": "Rendus au prescripteur",
-     "valeur": "0",
+     "valeur": "2",
      "indice": ""
     },
     {
      "libelle": "Rectifiés",
-     "valeur": "0",
+     "valeur": "1",
      "indice": "Version rectificative émise"
     }
    ],
    "onglets": [
     "À saisir0",
     "À valider biologiquement0",
-    "Rendus au prescripteur0"
+    "Rendus au prescripteur2"
    ],
    "notes": [
-    "Infirmier(ère) — aucun résultat d’analyse ne vous est accessible. Exécute les soins prescrits ; ne consulte pas les résultats d’analyses. Les 10 résultats du laboratoire existent : ils sont réservés aux prescripteurs. Pour en obtenir un, en faire la demande au médecin.",
     "Deux verrous. La validation technique atteste la saisie ; le prescripteur ne voit encore rien. La validation biologique rend le résultat opposable — c’est elle qui le porte au dossier du médecin. Entre les deux, le laboratoire relit. Après elle, une correction devient une rectification versionnée, et le prescripteur est averti que ce qu’il a lu a changé."
    ],
    "tableaux": [
@@ -9064,15 +9187,75 @@
      "onglet": 1,
      "lignes": [],
      "notes": [
-      "Infirmier(ère) — aucun résultat d’analyse ne vous est accessible. Exécute les soins prescrits ; ne consulte pas les résultats d’analyses. Les 10 résultats du laboratoire existent : ils sont réservés aux prescripteurs. Pour en obtenir un, en faire la demande au médecin.",
       "Deux verrous. La validation technique atteste la saisie ; le prescripteur ne voit encore rien. La validation biologique rend le résultat opposable — c’est elle qui le porte au dossier du médecin. Entre les deux, le laboratoire relit. Après elle, une correction devient une rectification versionnée, et le prescripteur est averti que ce qu’il a lu a changé.",
-      "Infirmier(ère) — vous n’êtes pas habilité à porter la validation biologique. Ces résultats attendent le biologiste médical. Ils sont saisis et techniquement validés, mais le prescripteur ne les voit pas encore."
+      "Médecin — vous n’êtes pas habilité à porter la validation biologique. Ces résultats attendent le biologiste médical. Ils sont saisis et techniquement validés, mais le prescripteur ne les voit pas encore."
      ],
      "selection": false
     },
     {
      "onglet": 2,
-     "lignes": [],
+     "lignes": [
+      {
+       "cellules": [
+        "LAB-9002400024-2026Ordonnance",
+        "Prépayée",
+        "19/08/2026",
+        "TEST AlphaCNT/901/26",
+        "GB 7",
+        "Normal",
+        "KELE Gedur",
+        "v2 — rectifié",
+        ""
+       ],
+       "boutons": [
+        {
+         "t": "Compte rendu complet du patient",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Imprimer ce seul résultat",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Corriger",
+         "lib": "",
+         "verrou": false
+        }
+       ]
+      },
+      {
+       "cellules": [
+        "LAB-9002300023-2026Ordonnance",
+        "Prépayée",
+        "18/08/2026",
+        "TEST BravoCNT/902/26",
+        "GB 9",
+        "À recontrôler",
+        "IMEFULU Cochesiapar intérim",
+        "v1",
+        ""
+       ],
+       "boutons": [
+        {
+         "t": "Compte rendu complet du patient",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Imprimer ce seul résultat",
+         "lib": "",
+         "verrou": false
+        },
+        {
+         "t": "Corriger",
+         "lib": "",
+         "verrou": false
+        }
+       ]
+      }
+     ],
      "selection": false
     }
    ]
@@ -11535,26 +11718,153 @@
     "kpis": [
      {
       "libelle": "Résultats rendus",
-      "valeur": "0",
+      "valeur": "7",
       "indice": ""
      },
      {
       "libelle": "Imprimables (réglés)",
-      "valeur": "0",
+      "valeur": "2",
       "indice": ""
      },
      {
       "libelle": "Verrouillés — règlement dû",
-      "valeur": "0",
+      "valeur": "4",
       "indice": "La balle est à la caisse"
      },
      {
       "libelle": "Sans pièce de caisse liée",
-      "valeur": "0",
+      "valeur": "1",
       "indice": "Antérieurs aux lignes payables"
      }
     ],
-    "lignes": [],
+    "lignes": [
+     {
+      "cellules": [
+       "LAB-9003900039-2026Ordonnance",
+       "Prépayée",
+       "10/08/2026",
+       "TEST AlphaCNT/901/26",
+       "NFS COMPLETE (HEMOGRAMME)Hématologie",
+       "RégléeFP-2026-P1",
+       "Imprimer"
+      ],
+      "boutons": [
+       {
+        "t": "Imprimer",
+        "lib": "Imprimer",
+        "verrou": false
+       }
+      ]
+     },
+     {
+      "cellules": [
+       "LAB-9003800038-2026Ordonnance",
+       "Prépayée",
+       "10/08/2026",
+       "TEST AlphaCNT/901/26",
+       "NFS COMPLETE (HEMOGRAMME)Hématologie",
+       "Sans pièce liée",
+       "Imprimer"
+      ],
+      "boutons": [
+       {
+        "t": "Imprimer",
+        "lib": "Imprimer",
+        "verrou": false
+       }
+      ]
+     },
+     {
+      "cellules": [
+       "LAB-9003700037-2026Ordonnance",
+       "Attente caisse",
+       "10/08/2026",
+       "TEST AlphaCNT/901/26",
+       "NFS COMPLETE (HEMOGRAMME)Hématologie",
+       "Règlement dû",
+       "Imprimer"
+      ],
+      "boutons": [
+       {
+        "t": "Examen non réglé — le patient doit passer à la caisse (pièce à émettre).",
+        "lib": "Imprimer",
+        "verrou": true
+       }
+      ]
+     },
+     {
+      "cellules": [
+       "LAB-9003600036-2026Ordonnance",
+       "Attente caisse",
+       "10/08/2026",
+       "TEST AlphaCNT/901/26",
+       "NFS COMPLETE (HEMOGRAMME)Hématologie",
+       "Règlement dûFP-BLOQ-1",
+       "Imprimer"
+      ],
+      "boutons": [
+       {
+        "t": "Examen non réglé — le patient doit passer à la caisse (FP-BLOQ-1).",
+        "lib": "Imprimer",
+        "verrou": true
+       }
+      ]
+     },
+     {
+      "cellules": [
+       "LAB-9003500035-2026Ordonnance",
+       "Prépayée",
+       "10/08/2026",
+       "TEST AlphaCNT/901/26",
+       "NFS COMPLETE (HEMOGRAMME)Hématologie",
+       "Règlement dûFP-2026-D2",
+       "Imprimer"
+      ],
+      "boutons": [
+       {
+        "t": "Examen non réglé — le patient doit passer à la caisse (FP-2026-D2).",
+        "lib": "Imprimer",
+        "verrou": true
+       }
+      ]
+     },
+     {
+      "cellules": [
+       "LAB-9003400034-2026Ordonnance",
+       "Prépayée",
+       "10/08/2026",
+       "TEST AlphaCNT/901/26",
+       "NFS COMPLETE (HEMOGRAMME)Hématologie",
+       "Règlement dûFP-2026-D1",
+       "Imprimer"
+      ],
+      "boutons": [
+       {
+        "t": "Examen non réglé — le patient doit passer à la caisse (FP-2026-D1).",
+        "lib": "Imprimer",
+        "verrou": true
+       }
+      ]
+     },
+     {
+      "cellules": [
+       "LAB-9003300033-2026Ordonnance",
+       "Prépayée",
+       "10/08/2026",
+       "TEST AlphaCNT/901/26",
+       "NFS COMPLETE (HEMOGRAMME)Hématologie",
+       "RégléeFP-2026-P1",
+       "Imprimer"
+      ],
+      "boutons": [
+       {
+        "t": "Imprimer",
+        "lib": "Imprimer",
+        "verrou": false
+       }
+      ]
+     }
+    ],
     "notes": [],
     "selection": false,
     "titreTableau": ""
@@ -12510,11 +12820,24 @@
    "patient": null,
    "examen": null,
    "notes": [
-    "8 résultat(s) rendus sont hors de votre périmètre et n’apparaissent pas ici — restriction du RBAC métier, pas donnée manquante."
+    "1 résultat(s) rendus sont hors de votre périmètre et n’apparaissent pas ici — restriction du RBAC métier, pas donnée manquante."
    ],
    "vide": "Choisir un patient pour ouvrir la comparaison.",
    "options": {
-    "patients": [],
+    "patients": [
+     {
+      "value": "PX2",
+      "libelle": "TEST Bravo (CBG/902/26) — 3 résultat(s)"
+     },
+     {
+      "value": "PX3",
+      "libelle": "TEST Charlie (CBG/903/26) — 1 résultat(s)"
+     },
+     {
+      "value": "PX1",
+      "libelle": "TEST Alpha (CBG/901/26) — 3 résultat(s)"
+     }
+    ],
     "examens": []
    }
   },

@@ -8,6 +8,7 @@ import '../../core/jetons_shell.dart';
 import '../../core/service_parametres.dart';
 import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/parametres_aib.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
@@ -216,7 +217,45 @@ class _EtatEcheances extends State<EcranEcheances> {
                     final v = f.valider();
                     if (v == null) return;
                     final montant = double.parse('${v['montant']}');
-                    final annuler = c.magasin.collection('echeancesFiscales').mettreAJour(
+                    // Échéance AIB payée → écriture (06/12/2026) : débit du compte de l'AIB retenu, crédit du compte de trésorerie du MODE de règlement (paramètre
+                    // `comptabilite.comptesTresorerieParMode`), pièce équilibrée en brouillon. Un refus de l'écriture se dit et n'empêche pas de constater le paiement.
+                    final poses = <({Fiche fiche, VoidCallback annuler})>[];
+                    String? refusEcriture;
+                    if ('${e['famille']}' == 'AIB') {
+                      try {
+                        final ech = DateTime.tryParse('${e['echeanceTheorique'] ?? e['echeance'] ?? ''}');
+                        final mois = ech == null ? '${e['periode'] ?? ''}' : isoJour(DateTime(ech.year, ech.month - 1, 1)).substring(0, 7);
+                        final jour = DateTime.tryParse('${v['datePaiement']}') ?? c.aujourdhui;
+                        final reglage = serviceParametres(c.magasin, auteur: () => 'lecture').valeur(cpaCleComptesTresorerieParMode, parametreDateIso(jour));
+                        final ecr = c.magasin.collection('ecritures');
+                        final lignes = cpaEcrituresReversementAib(
+                            mois: mois,
+                            montant: montant,
+                            date: '${v['datePaiement']}',
+                            compteRetenu: comptesAib(c.magasin, jour).retenu,
+                            // Un décaissement : un chèque émis sort de la banque, jamais des « chèques à encaisser » (référentiel SYSCOHADA, 07/12/2026).
+                            compteTresorerie: cpaCompteTresorerieDecaissement(reglage, v['moyen']),
+                            toutes: ecr.toutes,
+                            exercices: c.magasin.collection('exercices').toutes,
+                            comptes: c.magasin.collection('comptes').actives,
+                            reference: '${v['reference']}',
+                            echeanceId: '${e['id']}');
+                        for (final l in lignes) {
+                          poses.add(ecr.inserer(l, prefixe: 'ECR'));
+                        }
+                      } on CpaRefus catch (r) {
+                        refusEcriture = r.toString();
+                      } on EcritureRefusee catch (r) {
+                        refusEcriture = r.motif;
+                      }
+                      if (refusEcriture != null) {
+                        for (final p in poses.reversed) {
+                          p.annuler();
+                        }
+                        poses.clear();
+                      }
+                    }
+                    final annulerPaiement = c.magasin.collection('echeancesFiscales').mettreAJour(
                         e['id'],
                         cpcPatchPaiement(
                             datePaiement: '${v['datePaiement']}',
@@ -225,11 +264,23 @@ class _EtatEcheances extends State<EcranEcheances> {
                             reference: '${v['reference']}',
                             valideePar: '${v['valideePar']}',
                             observation: '${v['observation'] ?? ''}'));
+                    void annuler() {
+                      annulerPaiement();
+                      for (final p in poses.reversed) {
+                        p.annuler();
+                      }
+                    }
+
+                    if (refusEcriture != null) {
+                      ToastsSigh.afficher(ctx, 'Écriture du paiement de l’AIB non passée.', type: TypeToast.attention, detail: refusEcriture);
+                    }
                     c.magasin.journaliser('Paiement fiscal validé', 'M12', '${e['libelle']}', '${e['code']}', {'etat': 'non réglée'},
                         {'montant': montant, 'reference': '${v['reference']}'});
                     fermer();
                     ToastsSigh.afficher(ctx, '${e['code']} — paiement de ${money(montant)} validé.',
-                        type: TypeToast.succes, detail: 'Quittance ${v['reference']}', annuler: annuler);
+                        type: TypeToast.succes,
+                        detail: 'Quittance ${v['reference']}${poses.isEmpty ? '' : ' · pièce ${poses.first.fiche['numero']} écrite en brouillon'}',
+                        annuler: annuler);
                   }),
             ]);
   }

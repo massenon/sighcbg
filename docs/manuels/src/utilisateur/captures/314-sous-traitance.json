@@ -1,0 +1,954 @@
+{
+ "nom": "314-sous-traitance",
+ "ecran": "m5-sous-traitance",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Nouveau bordereau",
+   "rect": [
+    872.9,
+    141.0,
+    189.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Demandes d’analyses",
+   "rect": [
+    1069.9,
+    141.0,
+    205.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Laboratoire",
+   "rect": [
+    1283.0,
+    141.0,
+    133.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    440.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    440.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    440.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    664.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    664.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1247.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Recevoir le résultat",
+   "icone": true,
+   "rect": [
+    1287.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le bordereau",
+   "icone": true,
+   "rect": [
+    1327.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1247.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Recevoir le résultat",
+   "icone": true,
+   "rect": [
+    1287.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le bordereau",
+   "icone": true,
+   "rect": [
+    1327.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1207.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Joindre le compte rendu du partenaire (PDF)",
+   "icone": true,
+   "rect": [
+    1247.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Rapprocher la facture",
+   "icone": true,
+   "rect": [
+    1287.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le bordereau",
+   "icone": true,
+   "rect": [
+    1327.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    770.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    831.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    892.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.7,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   256.1,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.7,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   583.5,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   850.6,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   905.6,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.8,
+   60.0,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1256.6,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1361.0,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m5-sous-traitance|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   168.8,
+   116.0,
+   67.3,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   234.3,
+   28.0
+  ],
+  "st:nouveau": [
+   872.9,
+   141.0,
+   189.0,
+   36.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   50.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   318.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:partenaire": [
+   1066.5,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:etat": [
+   45.0,
+   410.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:retard": [
+   385.5,
+   410.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   440.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:sous-traitance": [
+   912.0,
+   440.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:sous-traitance": [
+   1021.1,
+   440.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   507.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   524.0,
+   127.4,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   544.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   524.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   615.0,
+   1392.0,
+   16.0
+  ],
+  "liste:sous-traitance": [
+   24.0,
+   647.0,
+   1392.0,
+   326.0
+  ],
+  "kit:tableau": [
+   24.0,
+   647.0,
+   1392.0,
+   326.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   648.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   660.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   711.0,
+   1390.0,
+   220.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   711.0,
+   146.9,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1191.0,
+   750.0,
+   224.0,
+   57.0
+  ],
+  "st:voir:BST-DEMO-2": [
+   1247.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "st:recevoir:BST-DEMO-2": [
+   1287.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "st:imprimer:BST-DEMO-2": [
+   1327.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "st:archiver:BST-DEMO-2": [
+   1367.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "st:voir:BST-DEMO-1": [
+   1247.0,
+   821.0,
+   36.0,
+   36.0
+  ],
+  "st:recevoir:BST-DEMO-1": [
+   1287.0,
+   821.0,
+   36.0,
+   36.0
+  ],
+  "st:imprimer:BST-DEMO-1": [
+   1327.0,
+   821.0,
+   36.0,
+   36.0
+  ],
+  "st:archiver:BST-DEMO-1": [
+   1367.0,
+   821.0,
+   36.0,
+   36.0
+  ],
+  "st:voir:BST-DEMO-3": [
+   1207.0,
+   882.0,
+   36.0,
+   36.0
+  ],
+  "st:joindre:BST-DEMO-3": [
+   1247.0,
+   882.0,
+   36.0,
+   36.0
+  ],
+  "st:facture:BST-DEMO-3": [
+   1287.0,
+   882.0,
+   36.0,
+   36.0
+  ],
+  "st:imprimer:BST-DEMO-3": [
+   1327.0,
+   882.0,
+   36.0,
+   36.0
+  ],
+  "st:archiver:BST-DEMO-3": [
+   1367.0,
+   882.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   931.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1247.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Recevoir le résultat",
+   "rect": [
+    1287.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer le bordereau",
+   "rect": [
+    1327.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1247.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Recevoir le résultat",
+   "rect": [
+    1287.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer le bordereau",
+   "rect": [
+    1327.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1207.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Joindre le compte rendu du partenaire (PDF)",
+   "rect": [
+    1247.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Rapprocher la facture",
+   "rect": [
+    1287.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer le bordereau",
+   "rect": [
+    1327.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

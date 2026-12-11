@@ -8,6 +8,7 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m5/dem_commun.dart' show nomPraticien;
 
 /// Ce que partagent les cinq tableaux d'imagerie et la page de compte rendu : lecture du magasin, tiroir « Consulter », pièce imprimée,
 /// « Rendre au prescripteur ». Les règles (lignes lisibles, rubriques, indicateurs) sont dans `packages/domaine/lib/src/imagerie/`.
@@ -30,12 +31,8 @@ List<RubriqueLibre> libresDe(Magasin m, Object? codeExamen) =>
 String modaliteDe(Magasin m, Object? codeExamen) =>
     modaliteDeCodeExamen(examensImagerie(m), codeExamen);
 
-/// `nomSoignant2(id)`.
-String nomSoignant(Magasin m, Object? id) {
-  final s =
-      m.collection('soignants').actives.where((x) => x['id'] == id).firstOrNull;
-  return s == null ? '—' : '${s['nomComplet']}';
-}
+/// `nomSoignant2(id)`. Depuis le 06/12/2026, l'identifiant est celui d'un soignant habilité OU d'un agent du personnel saisi en RH (voir `praticiensPrescripteurs`).
+String nomSoignant(Magasin m, Object? id) => nomPraticien(m, id);
 
 /// `C.dateHeure(r.date)` : l'heure LOCALE du poste.
 String dateHeureDe(Object? v) {
@@ -100,6 +97,29 @@ void saisirCR(ContexteEcran c, Fiche r, {String? retour}) {
 // Le tiroir « Consulter »
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
+/// Les lignes TECHNIQUES d'un compte rendu (Direction, 06/12/2026) : constantes de radiographie, lot du produit de contraste, contrôle des contre-indications d'une IRM.
+List<(String, String)> lignesTechniquesCR(Magasin m, Fiche r) {
+  final tech = (r['technique'] as Map?) ?? const {};
+  final champs = imgChampsTechniques(modaliteDe(m, r['examenCode']));
+  final ctl = r['controleIrm'];
+  return [
+    for (final t in champs)
+      if ('${tech[t.code] ?? ''}'.isNotEmpty) (t.libelle, t.date ? dateCourteImg(tech[t.code]) : '${tech[t.code]}'),
+    if (ctl is Map) ...[
+      (
+        'Contre-indications à l’IRM',
+        (ctl['contreIndications'] as List? ?? const []).isEmpty ? 'Vérifiées — aucune constatée' : 'Constatées : ${(ctl['contreIndications'] as List).join(', ')}'
+      ),
+      if (ctl['levee'] is Map) ('Levée par', '${(ctl['levee'] as Map)['par']} — motif : ${(ctl['levee'] as Map)['motif']}'),
+    ],
+  ];
+}
+
+String dateCourteImg(Object? v) {
+  final d = DateTime.tryParse('${v ?? ''}');
+  return d == null ? '${v ?? ''}' : dateFR(d);
+}
+
 Widget detailCR(Magasin m, Fiche r) {
   final vars = variablesDe(m, r['examenCode']);
   final libres = libresDe(m, r['examenCode']);
@@ -121,8 +141,13 @@ Widget detailCR(Magasin m, Fiche r) {
               fontSize: 14,
               height: 20 / 14,
               fontWeight: fort ? FontWeight.w500 : FontWeight.w400)));
+  final techniques = lignesTechniquesCR(m, r);
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     DescListeSigh([for (final p in pairesDetailCR(r)) (p.$1, p.$2)]),
+    if (techniques.isNotEmpty) ...[
+      const SizedBox(height: 16),
+      SectionSigh(titre: 'Technique et sécurité', child: Padding(padding: const EdgeInsets.all(12), child: DescListeSigh([for (final t in techniques) (t.$1, t.$2)]))),
+    ],
     const SizedBox(height: 16),
     SectionSigh(
         titre: 'Résultats',
@@ -182,8 +207,19 @@ PieceA4 pieceCR(Magasin m, Fiche r,
     blocs: [
       for (final l in contenuImpressionCR(r, vars, libres))
         BlocTexte(l.texte, gras: l.gras),
+      for (final t in lignesTechniquesCR(m, r)) BlocTexte('${t.$1} : ${t.$2}'),
+      // Les ADDENDA d'un compte rendu signé (08/12/2026) : datés et nommés, à la suite, jamais fondus dans le texte signé.
+      for (final a in (r['addenda'] as List? ?? const []))
+        if (a is Map && !texteRicheVide('${a['texteRiche'] ?? ''}'))
+          ...[BlocTexte('Addendum du ${dateHeureDe(a['le'])} (${a['par'] ?? ''}) :'), BlocRiche(texteRicheLignes('${a['texteRiche']}'))]
+        else if (a is Map)
+          BlocTexte('Addendum du ${dateHeureDe(a['le'])} (${a['par'] ?? ''}) : ${a['texte'] ?? ''}'),
     ],
-    signatures: [Signature('Réalisé par', nom: '${r['realisateur'] ?? ''}')],
+    signatures: [
+      Signature('Réalisé par', nom: '${r['realisateur'] ?? ''}'),
+      // Le nom du radiologue SIGNATAIRE sous sa signature (08/12/2026), figé : celui qui a signé, jamais le titulaire actuel du poste.
+      if (crEstSigne(r)) Signature('Signé par le radiologue', nom: '${r['signePar'] ?? ''}', nomFige: true, mention: 'Signé le ${dateHeureDe(r['signeLe'])}'),
+    ],
   );
 }
 
@@ -198,6 +234,27 @@ Future<void> imprimerCR(BuildContext ctx, Fiche r) {
               c.aujourdhui, ImpressionPoste.prochainNumero())));
 }
 
+/// TÉLÉCHARGER le compte rendu en PDF (Direction, 06/12/2026) : la fenêtre « Enregistrer sous » s'ouvre sur « Téléchargements », l'agent choisit le dossier et le nom
+/// (`telechargerPdf` → `ImpressionPoste.telecharger` → `choisirFichierTelechargement`). Annulation et écriture impossible se disent à l'écran.
+Future<String?> telechargerCR(BuildContext ctx, Fiche r) {
+  final c = ContexteEcran.of(ctx);
+  return telechargerPdf(
+      ctx,
+      pieceCR(c.magasin, r,
+          utilisateur: acteur(c).nom, edite: c.aujourdhui, reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero())));
+}
+
+/// Un compte rendu RENDU au prescripteur est VERROUILLÉ : valider, c'est verrouiller (Direction, 06/12/2026). Le refus nommé de toute modification ultérieure.
+const refusCRVerrouille = 'Ce compte rendu est validé et rendu au prescripteur : il est verrouillé et ne se modifie plus.';
+
+/// Le message du VERROU d'un compte rendu (Direction, 08/12/2026 : un compte rendu SIGNÉ par le radiologue ne se réécrit plus, seul un addendum s'y ajoute), ou `null`
+/// s'il est modifiable. Lu du domaine (`crVerrouille`, `crRefusModifier`).
+String? messageVerrouCR(Fiche r) {
+  if (!crVerrouille(r)) return null;
+  final s = crRefusModifier(r);
+  return s == null ? refusCRVerrouille : '${s.motif} ${s.geste}';
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // « Rendre au prescripteur »
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -208,6 +265,12 @@ Future<void> rendreCR(BuildContext ctx, Fiche r) async {
   final refus = refusRendreCR(r);
   if (refus != null) {
     ToastsSigh.afficher(ctx, refus, type: TypeToast.erreur);
+    return;
+  }
+  // K2 (Direction, 09/12/2026) : comme « Remettre », le rendu au prescripteur exige la SIGNATURE du radiologue (refus nommé `CR_RENDU_NON_SIGNE`).
+  final refusSignature = crRefusRendre(r);
+  if (refusSignature != null) {
+    ToastsSigh.afficher(ctx, refusSignature.motif, type: TypeToast.erreur, detail: refusSignature.geste);
     return;
   }
   final ok = await confirmerSigh(ctx,

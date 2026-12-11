@@ -11,6 +11,8 @@ import '../m4/mat_commun.dart';
 import '../m4/mat_crud.dart';
 import 'rha_commun.dart';
 import 'rhb_circuit.dart';
+import 'rhe_complements.dart' show RheCompteursConges, rheTitreConge;
+import '../../impression/apercu.dart';
 
 /// `m10-conges` — demandes, validation et suivi des congés. Un congé qui finit AUJOURD'HUI n'est plus « en cours » (la fin est lue à minuit) ; refus
 /// nommé si la fin précède le début ; la lecture graphique vient APRÈS le tableau. La référence suit la série du registre (E620).
@@ -46,7 +48,10 @@ class EcranConges extends StatelessWidget with EcranMaquette {
               triInitial: 'dateDebut',
               sensInitial: 'desc',
               taillePage: 15,
-              apresTableau: (ctx) => Padding(padding: const EdgeInsets.only(top: 16), child: _graphiques(col.actives)),
+              // COMPTEURS acquis / pris / restants (Direction, 06/12/2026) : sous les graphiques ; la règle d'acquisition est paramétrée (graine vide = « à renseigner »).
+              apresTableau: (ctx) => Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_graphiques(col.actives), const SizedBox(height: 16), const RheCompteursConges()])),
               colonnes: [
                 ColonneTableau(cle: 'reference', libelle: 'N°', sansCoupure: true, rendu: (_, r) => matRef(r['reference'])),
                 const ColonneTableau(cle: 'employe', libelle: 'Agent'),
@@ -84,7 +89,11 @@ class EcranConges extends StatelessWidget with EcranMaquette {
               ],
               valeursInitiales: () => {'nature': 'Congé annuel', 'dateDebut': iso(c.aujourdhui)},
               intro: (ctx) => const RhbCarteReglages(),
-              actionsSup: (ctx, r) => rhbCommandesValidation(ctx, c, 'conges', r),
+              actionsSup: (ctx, r) => [
+                ...rhbCommandesValidation(ctx, c, 'conges', r),
+                // LE TITRE DE CONGÉ (Direction, 06/12/2026) : seulement pour un congé ACCORDÉ.
+                if (r['statutConge'] == 'valide') BoutonIcone(icone: LucideIcons.fileBadge, libelle: 'Titre de congé', onPressed: () => afficherApercu(ctx, rheTitreConge(c, r))),
+              ],
               refuser: (v) => rhaRefuserConge(v['dateDebut'], v['dateFin']),
               transformer: (ctx, v) => fiche(ctx, v, null),
               transformerExistante: fiche,

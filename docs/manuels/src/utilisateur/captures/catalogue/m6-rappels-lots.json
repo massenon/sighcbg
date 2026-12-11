@@ -1,0 +1,17 @@
+{
+ "id": "m6-rappels-lots",
+ "titre": "Rappels de lots",
+ "libelle": "Rappels de lots",
+ "domaine": "Logistique",
+ "module": "M6",
+ "moduleLibelle": "Pharmacie & Stocks",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m6-rappels-lots"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 650
+}

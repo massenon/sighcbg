@@ -73,6 +73,8 @@ void main() {
   for (final cr in liste(dossier['creations'])) {
     cas('ouverture — ${cr['nom']}', (t) async {
       final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
+      // La DPA suit la durée de référence RÉGLÉE (décision du 08/12/2026, `dpaJours`) : les vecteurs de la maquette la calculaient à 280 jours, réglés ici.
+      m.collection('specialites').inserer({'statut': 'actif', 'code': 'ESSAI-DPA', 'dpaJours': 280}, prefixe: 'SPE');
       final col = m.collection('dossiersObstetricaux');
       final n0 = col.toutes.length;
       await ouvrir(t, m, 'm4-dossier-obstetrical-nouveau');
@@ -103,6 +105,7 @@ void main() {
 
   cas('modification en modale : le cumul des facteurs et la DPA suivent', (t) async {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
+    m.collection('specialites').inserer({'statut': 'actif', 'code': 'ESSAI-DPA', 'dpaJours': 280}, prefixe: 'SPE');
     final col = m.collection('dossiersObstetricaux');
     final md = obj(dossier['modification']);
     await ouvrir(t, m, 'm4-dossier-obstetrical');

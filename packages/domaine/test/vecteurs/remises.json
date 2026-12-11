@@ -1,0 +1,118 @@
+{
+  "_doc": "Les remises accordées (Direction, 08/12/2026, règles validées : remise de ligne AVANT la cascade de couverture, remise globale sur la PART ASSURÉ seulement ; les deux autres choix restent réglables). Vecteurs écrits à la main sur la décision (aucune maquette ne porte les remises) ; patient ESSAI assuré à 50 % des analyses (compagnie BBB) à la date du 10/07/2026. Montants en francs entiers.",
+  "prorata": [
+    {"nom": "deux lignes, reste d’arrondi sur la plus grande", "montant": 1000, "poids": [5000, 1500], "attendu": [770, 230]},
+    {"nom": "trois lignes égales, total exact", "montant": 100, "poids": [3000, 3000, 3000], "attendu": [34, 33, 33]},
+    {"nom": "une part ne dépasse jamais son poids", "montant": 3, "poids": [1, 1, 1, 0], "attendu": [1, 1, 1, 0]},
+    {"nom": "au-delà de la somme des poids : bornée", "montant": 500, "poids": [100, 200], "attendu": [100, 200]},
+    {"nom": "rien à répartir", "montant": 0, "poids": [100, 200], "attendu": [0, 0]}
+  ],
+  "emission": [
+    {
+      "nom": "remise de ligne AVANT la cascade (règle validée) : 10 % sur 10 000, parts calculées sur le net 9 000",
+      "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 10, "typeRemise": "pct", "motif": "Geste commercial"}],
+      "attendu": {"total": 9000, "partAssureur": 4500, "partPatient": 4500, "remises": 1000, "remiseGlobale": 0,
+        "lignes": [{"montant": 9000, "partAssureur": 4500, "partPatient": 4500}]}
+    },
+    {
+      "nom": "remise de ligne APRÈS la cascade (réglage) : 1 000 F sur la seule part assuré",
+      "ordre": "apres_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 1000, "typeRemise": "montant", "motif": "Geste commercial"}],
+      "attendu": {"total": 9000, "partAssureur": 5000, "partPatient": 4000, "remises": 1000, "remiseGlobale": 0,
+        "lignes": [{"montant": 9000, "partAssureur": 5000, "partPatient": 4000}]}
+    },
+    {
+      "nom": "remise GLOBALE sur la part assuré (règle validée) : 1 000 F au prorata des parts assuré, la part de l’assureur ne bouge pas",
+      "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 1000,
+      "lignes": [
+        {"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null},
+        {"designation": "Glycémie", "prix": 3000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}
+      ],
+      "attendu": {"total": 12000, "partAssureur": 6500, "partPatient": 5500, "remises": 1000, "remiseGlobale": 1000,
+        "lignes": [{"montant": 9230, "partAssureur": 5000, "partPatient": 4230}, {"montant": 2770, "partAssureur": 1500, "partPatient": 1270}]}
+    },
+    {
+      "nom": "remise GLOBALE sur le total avant la cascade (réglage) : l’assureur et l’assuré se partagent le net",
+      "ordre": "avant_cascade", "assiette": "total", "remiseGlobale": 1000,
+      "lignes": [
+        {"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null},
+        {"designation": "Glycémie", "prix": 3000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}
+      ],
+      "attendu": {"total": 12000, "partAssureur": 6000, "partPatient": 6000, "remises": 1000, "remiseGlobale": 1000,
+        "lignes": [{"montant": 9230, "partAssureur": 4615, "partPatient": 4615}, {"montant": 2770, "partAssureur": 1385, "partPatient": 1385}]}
+    },
+    {
+      "nom": "remise de ligne et remise globale ensemble : la globale porte sur la part assuré restante",
+      "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 500,
+      "lignes": [
+        {"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 2000, "typeRemise": "montant", "motif": "Indigent"},
+        {"designation": "Glycémie", "prix": 3000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}
+      ],
+      "attendu": {"total": 10500, "partAssureur": 5500, "partPatient": 5000, "remises": 2500, "remiseGlobale": 500,
+        "lignes": [{"montant": 7636, "partAssureur": 4000, "partPatient": 3636}, {"montant": 2864, "partAssureur": 1500, "partPatient": 1364}]}
+    }
+  ],
+  "refus": [
+    {"nom": "aucune remise : rien à contrôler", "role": "caissier", "remiseGlobale": 0, "motif": "", "auteur": "Agent", "seuilPct": 0, "plafondMontant": 0, "lignes": [], "attendu": null},
+    {"nom": "sans le geste « Accorder une remise » : refus nommé", "role": "caissier", "remiseGlobale": 500, "motif": "Geste", "auteur": "Agent", "seuilPct": 100, "plafondMontant": 0, "lignes": [], "attendu": "REMISE_RESERVEE"},
+    {"nom": "la Direction détient le geste d’origine ; motif absent : refus nommé", "role": "direction", "remiseGlobale": 500, "motif": " ", "auteur": "Direction", "seuilPct": 100, "plafondMontant": 0, "lignes": [], "attendu": "REMISE_SANS_MOTIF"},
+    {"nom": "ligne remisée sans motif : refus nommé", "role": "admin", "remiseGlobale": 0, "motif": "", "auteur": "Admin", "seuilPct": 100, "plafondMontant": 0,
+      "lignes": [{"designation": "NFS", "quantite": 1, "remiseUnitaire": 500, "motifRemise": null}], "attendu": "REMISE_SANS_MOTIF"},
+    {"nom": "sans auteur : refus nommé (RG-12)", "role": "admin", "remiseGlobale": 500, "motif": "Geste", "auteur": "", "seuilPct": 100, "plafondMontant": 0, "lignes": [], "attendu": "REMISE_ANONYME"},
+    {"nom": "bon interne du personnel : jamais de remise", "role": "admin", "remiseGlobale": 500, "motif": "Geste", "auteur": "Admin", "seuilPct": 100, "plafondMontant": 0, "lignes": [], "bonPersonnel": true, "attendu": "REMISE_BON_PERSONNEL"},
+    {"nom": "remise globale au-delà de la part assuré : refus nommé", "role": "admin", "remiseGlobale": 6000, "motif": "Geste", "auteur": "Admin", "seuilPct": 100, "plafondMontant": 0, "lignes": [], "attendu": "REMISE_AU_DELA_PART_ASSURE"},
+    {"nom": "plafond à 0 % (réglage) : un caissier à qui la fiche accorde la remise doit la faire accorder par la Direction", "role": "caissier", "accorderAuRole": true, "remiseGlobale": 500, "motif": "Geste", "auteur": "Agent", "seuilPct": 0, "plafondMontant": 0, "lignes": [], "attendu": "REMISE_AU_DELA_DU_SEUIL"},
+    {"nom": "borne en % (décision du 08/12/2026) : 10 % EXACTEMENT, l’administrateur accorde", "role": "admin", "brut": 10000, "disponible": 10000, "remiseGlobale": 1000, "motif": "Geste", "auteur": "Admin", "seuilPct": 10, "plafondMontant": 10000, "lignes": [], "attendu": null},
+    {"nom": "borne en % : juste au-dessus de 10 % (1 001 F sur 10 000 F), seule la Direction accorde", "role": "admin", "brut": 10000, "disponible": 10000, "remiseGlobale": 1001, "motif": "Geste", "auteur": "Admin", "seuilPct": 10, "plafondMontant": 10000, "lignes": [], "attendu": "REMISE_AU_DELA_DU_SEUIL"},
+    {"nom": "borne en montant : 10 000 F EXACTEMENT (5 % de 200 000 F), l’administrateur accorde", "role": "admin", "brut": 200000, "disponible": 200000, "remiseGlobale": 10000, "motif": "Geste", "auteur": "Admin", "seuilPct": 10, "plafondMontant": 10000, "lignes": [], "attendu": null},
+    {"nom": "borne en montant : juste au-dessus (10 001 F, sous les 10 %), seule la Direction accorde", "role": "admin", "brut": 200000, "disponible": 200000, "remiseGlobale": 10001, "motif": "Geste", "auteur": "Admin", "seuilPct": 10, "plafondMontant": 10000, "lignes": [], "attendu": "REMISE_AU_DELA_DU_SEUIL"},
+    {"nom": "au-delà des deux plafonds, la Direction accorde elle-même", "role": "direction", "brut": 200000, "disponible": 200000, "remiseGlobale": 50000, "motif": "Geste", "auteur": "Direction", "seuilPct": 10, "plafondMontant": 10000, "lignes": [], "attendu": null},
+    {"nom": "remise de ligne juste au-dessus de 10 % : seule la Direction accorde", "role": "admin", "brut": 10000, "remiseGlobale": 0, "motif": "", "auteur": "Admin", "seuilPct": 10, "plafondMontant": 10000,
+      "lignes": [{"designation": "NFS", "quantite": 1, "remiseUnitaire": 1001, "motifRemise": "Indigent"}], "attendu": "REMISE_AU_DELA_DU_SEUIL"},
+    {"nom": "plafond dépassé, validée par la Direction : admise", "role": "caissier", "accorderAuRole": true, "remiseGlobale": 500, "motif": "Geste", "auteur": "Agent", "seuilPct": 0, "plafondMontant": 0, "lignes": [], "autorisePar": "La Direction", "roleAutorisateur": "direction", "attendu": null},
+    {"nom": "plafond en montant dépassé (sous le %) : validation exigée", "role": "caissier", "accorderAuRole": true, "remiseGlobale": 600, "motif": "Geste", "auteur": "Agent", "seuilPct": 50, "plafondMontant": 500, "lignes": [], "attendu": "REMISE_AU_DELA_DU_SEUIL"},
+    {"nom": "sous les deux plafonds : admise sans validation", "role": "caissier", "accorderAuRole": true, "remiseGlobale": 400, "motif": "Geste", "auteur": "Agent", "seuilPct": 50, "plafondMontant": 500, "lignes": [], "attendu": null}
+  ],
+  "_convention": "VD-03 (Direction, 08/12/2026) : le taux de remise conventionnelle de la fiche compagnie (`tauxRemiseConvention`) s’applique d’office sur la PART ASSUREUR des lignes que la compagnie principale couvre, ligne par ligne, arrondi au franc (demi-franc vers le haut) ; la part assuré ne bouge pas ; hors plafond des remises manuelles (`remises` ne la compte pas). Compagnie BBB, analyses à 50 %.",
+  "convention": [
+    {"nom": "taux 10 % : 500 F sur la part assureur de 5 000, la part assuré ne bouge pas", "taux": 10, "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}],
+      "attendu": {"total": 9500, "partAssureur": 4500, "partPatient": 5000, "remises": 0, "remiseConventionnelle": 500,
+        "lignes": [{"montant": 9500, "partAssureur": 4500, "partPatient": 5000, "remiseConventionnelle": 500}]}},
+    {"nom": "avec une remise de ligne de 10 % (avant la cascade) : la convention porte sur la part assureur du net (4 500), soit 450", "taux": 10, "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 10, "typeRemise": "pct", "motif": "Geste commercial"}],
+      "attendu": {"total": 8550, "partAssureur": 4050, "partPatient": 4500, "remises": 1000, "remiseConventionnelle": 450,
+        "lignes": [{"montant": 8550, "partAssureur": 4050, "partPatient": 4500, "remiseConventionnelle": 450}]}},
+    {"nom": "avec une remise globale de 1 000 sur la part assuré : chacune garde son assiette (convention sur l’assureur, remise globale sur l’assuré)", "taux": 10, "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 1000,
+      "lignes": [
+        {"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null},
+        {"designation": "Glycémie", "prix": 3000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}
+      ],
+      "attendu": {"total": 11350, "partAssureur": 5850, "partPatient": 5500, "remises": 1000, "remiseConventionnelle": 650,
+        "lignes": [{"montant": 8730, "partAssureur": 4500, "partPatient": 4230, "remiseConventionnelle": 500}, {"montant": 2620, "partAssureur": 1350, "partPatient": 1270, "remiseConventionnelle": 150}]}},
+    {"nom": "taux décimal saisi « 2,5 » : 2,5 % de 1 500 = 37,5, arrondi au franc : 38", "taux": "2,5", "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 3000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}],
+      "attendu": {"total": 2962, "partAssureur": 1462, "partPatient": 1500, "remises": 0, "remiseConventionnelle": 38,
+        "lignes": [{"montant": 2962, "partAssureur": 1462, "partPatient": 1500, "remiseConventionnelle": 38}]}},
+    {"nom": "une ligne que la compagnie ne couvre pas n’a pas de remise conventionnelle", "taux": 10, "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [
+        {"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null},
+        {"nature": "libre", "designation": "Divers", "prix": 500, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}
+      ],
+      "attendu": {"total": 10000, "partAssureur": 4500, "partPatient": 5500, "remises": 0, "remiseConventionnelle": 500,
+        "lignes": [{"montant": 9500, "partAssureur": 4500, "partPatient": 5000, "remiseConventionnelle": 500}, {"montant": 500, "partAssureur": 0, "partPatient": 500, "remiseConventionnelle": 0}]}},
+    {"nom": "compagnie archivée : aucune remise conventionnelle", "taux": 10, "statutCompagnie": "archive", "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}],
+      "attendu": {"total": 10000, "partAssureur": 5000, "partPatient": 5000, "remises": 0, "remiseConventionnelle": 0,
+        "lignes": [{"montant": 10000, "partAssureur": 5000, "partPatient": 5000, "remiseConventionnelle": 0}]}},
+    {"nom": "taux illisible : jamais lu comme un taux, aucune remise", "taux": "dix", "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}],
+      "attendu": {"total": 10000, "partAssureur": 5000, "partPatient": 5000, "remises": 0, "remiseConventionnelle": 0,
+        "lignes": [{"montant": 10000, "partAssureur": 5000, "partPatient": 5000, "remiseConventionnelle": 0}]}},
+    {"nom": "aucun taux sur la fiche : rien ne change", "taux": null, "ordre": "avant_cascade", "assiette": "part_assure", "remiseGlobale": 0,
+      "lignes": [{"designation": "NFS", "prix": 10000, "quantite": 1, "remise": 0, "typeRemise": "pct", "motif": null}],
+      "attendu": {"total": 10000, "partAssureur": 5000, "partPatient": 5000, "remises": 0, "remiseConventionnelle": 0,
+        "lignes": [{"montant": 10000, "partAssureur": 5000, "partPatient": 5000, "remiseConventionnelle": 0}]}}
+  ]
+}

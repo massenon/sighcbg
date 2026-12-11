@@ -2,7 +2,7 @@
  "id": "hub-m12",
  "titre": "Comptabilité SYSCOHADA",
  "libelle": "Comptabilité SYSCOHADA",
- "domaine": "Finances",
+ "domaine": "Compta",
  "module": "M12",
  "moduleLibelle": "Comptabilité SYSCOHADA",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 696
+ "dureeMs": 855
 }

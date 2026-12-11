@@ -20,7 +20,7 @@ class IdentiteClinique {
     'nom': 'CLINIQUE BAGUIDI « L’AS DU CŒUR »',
     'nomCourt': 'CLINIQUE BAGUIDI',
     'activite': 'CENTRE DE MÉDECINE DU TRAVAIL, MÉDECINE GÉNÉRALE',
-    'forme': '',
+    'forme': 'Établissement',
     'slogan': 'Votre bien-être est notre raison d’être.',
     'adresse': 'Quartier Zongo II, Parakou',
     'bp': '02 BP : 105 PARAKOU (Rép. du Bénin)',
@@ -42,6 +42,10 @@ class IdentiteClinique {
     'regimeTva': 'exonere',
     'regimeImposition': '',
   };
+
+  /// LES LIBELLÉS AFFICHÉS DES RÔLES DE CETTE INSTALLATION (décision du 09/12/2026, point E) : le DÉFAUT du réglage `roles.libellesAffiches` (`securite/libelles_roles.dart`), entrées
+  /// « identifiant=Libellé ». Les identifiants ne changent jamais ; la Direction règle les libellés par une nouvelle version datée.
+  static const String libellesRolesDefaut = 'da=Direction ; agentadmin=Agent Administratif';
 
   /// Les champs qu'une surcharge peut porter (les autres clés d'une fiche enregistrée, options d'impression comprises, sont ignorées ici).
   static const champs = [
@@ -150,6 +154,10 @@ class IdentiteClinique {
   /// N° d'enregistrement / d'inscription (0416/ONMB/ATL/2002, Ordre national des médecins du Bénin, 06/11/2026) : imprimé à l'en-tête.
   static String get enregistrement => _texte('enregistrement');
 
+  /// Le n° d'AUTORISATION D'OUVERTURE tel que les écrans le montrent (Direction, 26/11/2026) : la saisie quand il y en a une, sinon le n° d'enregistrement de la clinique
+  /// (c'est le même numéro pour la Direction). L'en-tête, lui, n'imprime que ce qui est saisi ([ligneAutorisation]) et ne répète jamais deux fois le même numéro.
+  static String get autorisationOuverture => autorisation.isNotEmpty ? autorisation : enregistrement;
+
   /// N° d'autorisation d'ouverture : vide tant que la Direction ne l'a pas renseigné.
   static String get autorisation => _texte('autorisation');
   static String get formuleArrete => _texte('formuleArrete');
@@ -184,7 +192,7 @@ class IdentiteClinique {
   static String get ligneEnregistrement => enregistrement.isEmpty ? '' : 'N° D’ENREGISTREMENT $enregistrement';
 
   /// En-tête, ligne de l'autorisation d'ouverture. Vide si le numéro n'est pas renseigné (aucun libellé orphelin).
-  static String get ligneAutorisation => autorisation.isEmpty ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
+  static String get ligneAutorisation => autorisation.isEmpty || autorisation == enregistrement ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
 
   /// En-tête, ligne fiscale : « IFU : …   RCCM : … ». Chaque mention n'apparaît qu'avec sa valeur.
   static String get ligneFiscale => [if (ifu.isNotEmpty) 'IFU : $ifu', if (rccm.isNotEmpty) 'RCCM : $rccm'].join('   ');
@@ -379,7 +387,10 @@ class IdentiteImprimee {
 
   String get ligneCoordonnees => [if (bp.isNotEmpty) bp, if (telephones.isNotEmpty) 'TÉL. : ${telephones.join('  /  ')}'].join('   ');
   String get ligneEnregistrement => enregistrement.isEmpty ? '' : 'N° D’ENREGISTREMENT $enregistrement';
-  String get ligneAutorisation => autorisation.isEmpty ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
+  String get ligneAutorisation => autorisation.isEmpty || autorisation == enregistrement ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
+
+  /// Le n° d'autorisation d'ouverture montré aux écrans : la saisie, sinon le n° d'enregistrement ([IdentiteClinique.autorisationOuverture]).
+  String get autorisationOuverture => autorisation.isNotEmpty ? autorisation : enregistrement;
   String get ligneFiscale => [if (ifu.isNotEmpty) 'IFU : $ifu', if (rccm.isNotEmpty) 'RCCM : $rccm'].join('   ');
   String get ligneEmail => email.isEmpty ? '' : 'E-mail : $email';
 

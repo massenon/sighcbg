@@ -332,9 +332,8 @@ void main() {
       await reglage(cleSmsVoeuxAnniversaireActif, true);
       await m.pont.sms.regler({'actif': true});
       await fiche('patients', 'P-OUI', {'id': 'P-OUI', 'telephone': '0100000001', 'consentementSms': true, 'dateNaissance': '1985-11-18'});
-      for (final x in cfaModelesProposes) {
-        await fiche('modelesMessage', 'M-${x.$1}', {'id': 'M-${x.$1}', 'occasion': x.$1, 'texte': x.$3, 'actif': true});
-      }
+      // l'ancien texte de la maquette (« excellente santé ») : jamais proposable, jamais envoyé
+      await fiche('modelesMessage', 'M-anniversaire', {'id': 'M-anniversaire', 'occasion': 'anniversaire', 'texte': 'Bonjour {{nom}}, joyeux anniversaire et une excellente santé.', 'actif': true});
       final b = await auto.executerAutomatiques();
       expect(b['refus'], {smsAutoModeleAbsent: 1});
       expect(depots(), isEmpty);

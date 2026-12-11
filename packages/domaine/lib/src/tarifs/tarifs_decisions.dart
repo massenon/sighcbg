@@ -73,9 +73,10 @@ const List<TarPrestationDecidee> tarPrestationsDecidees = [
     dateEffet: '2026-11-16',
     origine: 'note-direction',
     source: 'Note de la Direction (section AJ)',
-    motif: 'Prix fixé par la Direction (second certificat d’aptitude, couverture SOS seule) : à confirmer par un document, aucune grille Baguidi remise.',
+    motif: 'Prix fixé et validé par la Direction (second certificat d’aptitude, couverture SOS seule) ; modifiable ensuite par une nouvelle version datée.',
     distinctDe: 'CERT-APT',
     typePieceId: 'TPC16',
+    aConfirmer: false,
   ),
 ];
 

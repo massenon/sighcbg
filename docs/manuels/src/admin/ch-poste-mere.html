@@ -1,7 +1,7 @@
 <h1 id="ch-poste-mere" class="chap"><span class="no">3.</span> Poste mère et installation</h1>
 <p class="chapo">Ce chapitre explique, écran par écran et pas à pas, comment installer la clinique, activer le poste principal (la « mère »), rattacher les autres postes, et surveiller et entretenir la mère. Il n’est pas nécessaire d’être informaticien pour le suivre.</p>
 <h2 id="mere-pour-qui">3.1 À qui s’adresse ce chapitre</h2>
-<p>Ce chapitre s’adresse à la personne qui <b>installe et administre</b> le logiciel de la clinique : l’administrateur système, ou la Directrice de l’Administration et des Finances (DAF). Il suppose seulement que vous savez utiliser une souris, un clavier et un navigateur. Chaque écran est décrit avec ses zones, ses boutons un par un, ce qui se passe après un clic, ce qu’il ne faut pas faire et ce qu’il faut faire quand un message d’erreur apparaît.</p>
+<p>Ce chapitre s’adresse à la personne qui <b>installe et administre</b> le logiciel de la clinique : l’administrateur système, ou la Direction. Il suppose seulement que vous savez utiliser une souris, un clavier et un navigateur. Chaque écran est décrit avec ses zones, ses boutons un par un, ce qui se passe après un clic, ce qu’il ne faut pas faire et ce qu’il faut faire quand un message d’erreur apparaît.</p>
 <h3>Les mots à connaître</h3>
 <table class="tableau">
 <thead><tr><th style="width:24%">Mot</th><th>Ce que cela veut dire</th></tr></thead>
@@ -16,7 +16,7 @@
 </table>
 <h3>Comment lire les images</h3>
 <p>Sur chaque image, un <b>cadre rouge</b> entoure l’endroit à regarder ou sur lequel cliquer, relié par une <b>flèche</b> à une pastille rouge numérotée. Le numéro de la pastille est repris dans la liste qui suit l’image.</p>
-<div class="encadre info"><span class="titre">Un bouton absent n’est pas une panne</span><p>Un bouton que votre rôle n’a pas le droit d’utiliser est <b>absent</b> de l’écran (il n’est pas grisé). Les écrans du poste mère sont réservés à l’administrateur système et à la DAF.</p></div>
+<div class="encadre info"><span class="titre">Un bouton absent n’est pas une panne</span><p>Un bouton que votre rôle n’a pas le droit d’utiliser est <b>absent</b> de l’écran (il n’est pas grisé). Les écrans du poste mère sont réservés à l’administrateur système et à la Direction.</p></div>
 <h2 id="mere-installation">3.2 Première installation de la clinique</h2>
 <p>Au premier lancement, un poste neuf n’a aucun compte : il ne propose donc pas l’écran de connexion mais l’écran <b>Installation du poste</b>. Une seule personne fait cette étape, une seule fois, sur le poste qui deviendra la mère.</p>
 <div class="encadre info"><span class="titre">Avant de commencer</span><ul>
@@ -106,9 +106,9 @@
   <li><span class="num-rouge">3</span><b>Se connecter</b></li>
 </ul>
 <figure class="capture" data-capture="captures/mere-48-connexion-refus" data-recadrage="790,20,650,700" data-cibles='[]'>
-  <figcaption>Un mot de passe faux : le refus est nommé. Après plusieurs essais ratés, le compte se verrouille un temps (15 minutes par défaut) et la tentative est écrite au journal d’audit.</figcaption>
+  <figcaption>Un mot de passe faux : le refus est nommé. Aucun verrou n’est posé après des essais ratés : le mot de passe se ressaisit aussitôt, et chaque tentative est écrite au journal d’audit.</figcaption>
 </figure>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Refus à la connexion ➔ vérifier la casse et le verrouillage des majuscules, utiliser le petit œil pour relire.</li><li>Compte verrouillé après des essais ratés ➔ patienter le délai (15 minutes par défaut), ou demander à un autre administrateur de rouvrir le compte.</li><li>Mot de passe administrateur oublié ➔ voir l’écran suivant.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Refus à la connexion ➔ vérifier la casse et le verrouillage des majuscules, utiliser le petit œil pour relire.</li><li>Mot de passe refusé plusieurs fois ➔ le compte n’est jamais verrouillé : ressaisir le mot de passe, ou demander à un autre administrateur d’en définir un nouveau.</li><li>Mot de passe administrateur oublié ➔ voir l’écran suivant.</li></ul></div>
 <h3 id="ecran-secours">Écran « Mot de passe administrateur perdu »</h3>
 <p>Cet écran sert uniquement à l’administrateur qui a perdu son mot de passe et qui garde son <b>code de secours</b> (25 caractères, groupes de cinq séparés par des tirets).</p>
 <ol class="etapes">
@@ -274,7 +274,7 @@
 <tr><td><b>Tarifs et prix</b></td><td>Les prix des actes, analyses, produits, certificats.</td><td>Un prix provisoire se valide avec un motif et un secteur ; rien n’est inventé : un prix sans source officielle reste « à valider ».</td></tr>
 <tr><td><b>Natures de facture</b></td><td>Les natures de facture, les types et modalités de versement.</td><td>Voir le chapitre sur la configuration clinique.</td></tr>
 <tr><td><b>Paramètres comptables &amp; obligations</b></td><td>Comptes, taux et calendrier des obligations fiscales.</td><td>Comme l’identité légale, les obligations fiscales se <b>valident</b> ; sans validation la ligne reste « À valider ».</td></tr>
-<tr><td><b>Configuration fiscale (MECeF)</b></td><td>Le mode de certification des factures (boîtier physique ou e-MECeF) et le modèle de boîtier.</td><td>Le changement de mode exige le geste réservé « reglage_mecef » (administrateur et DAF). L’adaptateur du boîtier est à fournir par son éditeur : tant qu’il manque, une vente est encaissée puis reste « en attente de certification ».</td></tr>
+<tr><td><b>Configuration fiscale (MECeF)</b></td><td>Le mode de certification des factures (boîtier physique ou e-MECeF) et le modèle de boîtier.</td><td>Le changement de mode exige le geste réservé « reglage_mecef » (administrateur et Direction). L’adaptateur du boîtier est à fournir par son éditeur : tant qu’il manque, une vente est encaissée puis reste « pro-forma ».</td></tr>
 <tr><td><b>Rôles &amp; permissions</b></td><td>Qui voit quoi : la matrice des droits par rôle.</td><td>Une relecture suffit à la première installation : cliquer sur « Rien à changer » si la matrice vous convient.</td></tr>
 </tbody>
 </table>
@@ -387,7 +387,7 @@
 </ul>
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>« Il reste des étapes à faire (n sur 4) » ➔ regarder quelle ligne n’est pas « Faite » et la terminer.</li><li>« Un second administrateur est obligatoire » ➔ voir l’étape 3.</li><li>L’étape 4 reste « À faire » ➔ aucun appareil n’est encore appairé, ou la mère ne répond pas : ouvrir <b>Appareils et appairage</b> et suivre « Rattacher un poste fileul ».</li></ul></div>
 <h2 id="mere-fileul">3.9 Rattacher un poste fileul</h2>
-<p>Un poste fileul se rattache à la mère avec un <b>code d’appairage</b> : 8 caractères, utilisables <b>une seule fois</b>, et qui expirent après la durée que la mère annonce en les affichant (15 minutes par défaut). La procédure se fait en deux temps : d’abord sur la mère (générer le code), ensuite sur le poste neuf (saisir le code).</p>
+<p>Un poste fileul se rattache à la mère avec un <b>code d’appairage</b> : 8 caractères, utilisables <b>une seule fois</b>, et qui <b>n’expirent pas</b> (par défaut, la mère les garde valables jusqu’à leur emploi ou leur annulation). La procédure se fait en deux temps : d’abord sur la mère (générer le code), ensuite sur le poste neuf (saisir le code).</p>
 <div class="encadre info"><span class="titre">Ce qu’il faut avoir sous la main</span><ul>
   <li>La <b>mère allumée</b>, avec le logiciel ouvert et le service en marche (écran « Service et démarrage »).</li>
   <li>L’<b>adresse de la mère</b> sur le réseau de la clinique, de la forme <code>http://192.168.1.10:9000</code> : l’adresse de la machine mère (écran « Réseau local ») suivie du port de la mère (<code>9000</code> par défaut).</li>
@@ -444,7 +444,7 @@
   <li>Saisir le <b>Nom du poste</b> : l’étiquette qui le désignera partout (exemples : « Caisse principale », « Réception », « Salle de soins »). Choisir au besoin le <b>Profil du poste partagé</b>, l’<b>Utilisateur système</b> à qui le code est attribué et la <b>Durée de validité du code (minutes)</b>.</li>
   <li>Cliquer sur <b>Générer le code</b>.</li>
   <li>La fenêtre <b>Code d’appairage</b> s’ouvre et reste à l’écran jusqu’à ce que vous la fermiez : elle affiche le code de 8 caractères, sa validité, l’utilisateur attribué et le profil du poste. Le noter, ou cliquer sur <b>Copier</b> (le code part dans le presse-papiers) ou sur <b>Imprimer</b> (une fiche A4 avec le code, l’appareil et la validité), puis le communiquer <b>à la personne qui installe le poste neuf</b>, de vive voix ou sur papier.</li>
-  <li>Cliquer sur <b>Fermer</b>. Le code ne se réaffiche pas : la mère n’en garde que l’empreinte. La ligne du tableau passe à « Code émis (expire …) » et le compteur <b>Codes en attente</b> augmente.</li>
+  <li>Cliquer sur <b>Fermer</b>. Le code ne se réaffiche pas : la mère n’en garde que l’empreinte. La ligne du tableau passe à « Code émis » et le compteur <b>Codes en attente</b> augmente.</li>
 </ol>
 <p>Si la fenêtre du code se ferme sans que vous ayez cliqué sur <b>Copier</b>, <b>Imprimer</b> ou <b>Fermer</b>, une fenêtre <b>Le code n’a pas été lu</b> propose <b>Réémettre un code</b> : l’ancien code est annulé (il reste au registre, état « Code annulé ») et un nouveau s’affiche, avec la même attribution. <b>Plus tard</b> laisse l’ancien code en attente. Si la fenêtre ne peut pas s’ouvrir du tout, le refus est nommé (<code>code_non_affiche</code>) avec le même bouton <b>Réémettre un code</b>.</p>
 <figure class="capture" data-capture="captures/mere-58-appairer-poste-vide" data-recadrage="386,0,668,480" data-cibles='[{"cle": "kit:champ:etiquette", "de": "gauche", "long": 60, "num": 1}, {"cle": "kit:champ:utilisateur", "de": "gauche", "long": 60, "num": 2}, {"bouton": "Générer le code", "de": "haut", "long": 50, "num": 3}]'>
@@ -463,7 +463,7 @@
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>Le <b>code d’appairage</b> (8 caractères). Celui de l’image est un exemple.</li>
-  <li><span class="num-rouge">2</span>La <b>validité</b> annoncée par la mère : « À usage unique, valable 15 minutes. »</li>
+  <li><span class="num-rouge">2</span>La <b>validité</b> rappelée par la mère : à usage unique, le code reste valable jusqu’à son utilisation ou son annulation (aucune limite de durée).</li>
   <li><span class="num-rouge">3</span><b>Copier</b> : le code part dans le presse-papiers.</li>
   <li><span class="num-rouge">4</span><b>Imprimer</b> : une fiche A4 avec le code, l’appareil et la validité.</li>
   <li><span class="num-rouge">5</span><b>Fermer</b> : le code ne se réaffiche plus.</li>
@@ -514,7 +514,7 @@
 <ol class="etapes">
   <li>Une demande arrive : la cloche des gestionnaires de l’appairage l’annonce (« Demande d’accès reçue »), et un <b>bouton avec une pastille du nombre</b> de demandes en attente apparaît dans la barre supérieure (absent sans le geste « Gérer l’appairage » et quand aucune demande n’attend). À l’ouverture de session, puis à intervalle réglé (60 minutes proposées), une alerte « N demandes d’accès attendent votre décision » propose <b>Voir les demandes</b> ou <b>Plus tard</b> (qui la repousse de 120 minutes proposées) ; elle ne bloque jamais. Un poste peut aussi <b>relancer</b> sa demande : la relance arrive à la cloche (« Demande d’accès relancée »). Le lien mène à <b>Poste mère ▸ Exploitation de la synchronisation ▸ Demandes d’accès</b>. La commande n’existe que pour les rôles qui détiennent le geste « Gérer l’appairage des postes et des mobiles ».</li>
   <li>L’<b>Empreinte de la clinique</b> affichée en tête de l’écran (bouton <b>Copier l’empreinte</b>) est celle que les postes vérifient d’eux-mêmes.</li>
-  <li><b>Approuver</b> : le rôle souhaité est présélectionné, on peut en accorder un autre ; rattacher la personne à un <b>agent du personnel</b> ; motif facultatif. Un rôle à <b>privilèges élevés</b> (ceux qui détiennent la gestion de l’appairage ou l’approbation des accès élevés : d’origine l’administrateur, la Direction, la DAF) n’est proposé qu’à qui détient le geste « Approuver une demande d’accès à un rôle à privilèges élevés », et exige de <b>ressaisir l’identifiant du demandeur</b> (confirmation renforcée).</li>
+  <li><b>Approuver</b> : le rôle souhaité est présélectionné, on peut en accorder un autre ; rattacher la personne à un <b>agent du personnel</b> ; motif facultatif. Un rôle à <b>privilèges élevés</b> (ceux qui détiennent la gestion de l’appairage ou l’approbation des accès élevés : d’origine l’administrateur et la Direction) n’est proposé qu’à qui détient le geste « Approuver une demande d’accès à un rôle à privilèges élevés », et exige de <b>ressaisir l’identifiant du demandeur</b> (confirmation renforcée).</li>
   <li>À l’approbation, le compte est créé avec le mot de passe choisi par l’agent, le poste est appairé et attribué à ce compte, sans saisie de code ; il reçoit sa configuration (filtrée pour lui) à son prochain échange.</li>
   <li><b>Refuser</b> exige un motif, rendu au poste ; <b>Bloquer l’expéditeur</b> refuse la demande et toutes les suivantes de ce poste.</li>
 </ol>
@@ -536,7 +536,7 @@
   <li><span class="num-rouge">3</span><b>Approuver</b>.</li>
 </ul>
 <p><b>Un poste qui ne joint jamais la mère en réseau local</b> (annexe, domicile) choisit le chemin <b>Par le relais (Internet)</b> et saisit l’adresse du relais : la demande est déposée au relais, chiffrée pour la mère ; la mère la relève toute seule (aucun geste) et la colonne <b>Provenance</b> de l’écran « Demandes d’accès » indique « Relais (Internet) » (ou « Réseau local »). Vous décidez de la même façon. À l’approbation, la mère émet le code et une clé d’appairage, les publie chiffrés pour ce seul poste, et le poste se rattache <b>par le relais seul</b>, sans saisie. Le relais ne voit jamais le nom, l’identifiant, le rôle ni le mot de passe : il borne seulement la taille, la cadence par adresse et le nombre de demandes en attente, selon les réglages ci-dessous que la mère lui publie. Une demande annulée avant que la mère ne l’ait relevée ne lui parvient jamais.</p>
-<p>Réglages datés de la clinique (famille « mere », valeurs proposées, à valider) : durée de validité d’une demande (72 h), nombre maximal de demandes en attente (20), enveloppes reçues d’une même adresse par minute (30), délai entre deux relances d’un poste (30 minutes), intervalle de l’alerte de rappel (60 minutes) et son report « Plus tard » (120 minutes). Le <b>premier administrateur</b> de la clinique se crée toujours à l’installation de la mère, jamais par une demande. Chaque demande, approbation, refus, blocage et annulation est écrit au journal d’appairage et à l’audit, sans aucun secret.</p>
+<p>Réglages datés de la clinique (famille « mere », valeurs proposées, à valider) : durée de validité d’une demande (0 = sans expiration, valeur par défaut : la demande attend la décision de la Direction aussi longtemps qu’il faut), nombre maximal de demandes en attente (20), enveloppes reçues d’une même adresse par minute (30), délai entre deux relances d’un poste (30 minutes), intervalle de l’alerte de rappel (60 minutes) et son report « Plus tard » (120 minutes). Le <b>premier administrateur</b> de la clinique se crée toujours à l’installation de la mère, jamais par une demande. Chaque demande, approbation, refus, blocage et annulation est écrit au journal d’appairage et à l’audit, sans aucun secret.</p>
 <figure class="capture" data-capture="captures/mere-46-rejoindre-attente-ordinaire" data-recadrage="790,20,650,700" data-cibles='[]'>
   <figcaption>Le rattachement a réussi : le poste attend la configuration de la mère.</figcaption>
 </figure>
@@ -586,7 +586,7 @@
 <figure class="capture" data-capture="captures/mere-38-rejoindre-refus-mere-eteinte" data-recadrage="790,20,650,700" data-cibles='[]'>
   <figcaption>Exemple : la mère ne répond pas.</figcaption>
 </figure>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste reste sur « Réception de la configuration » ➔ la mère est éteinte, ou sa configuration n’est pas faite (étape 2 de l’assistant). Rien à refaire sur le fileul : il attend et reprend tout seul.</li><li>Après « Poste rattaché », la connexion refuse mon compte ➔ le compte n’existe pas encore sur la mère : le créer sur la mère (étape 3), il arrivera au fileul à la prochaine synchronisation.</li><li>Un code a expiré avant d’être saisi ➔ générer le code seulement quand le poste neuf est devant vous.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste reste sur « Réception de la configuration » ➔ la mère est éteinte, ou sa configuration n’est pas faite (étape 2 de l’assistant). Rien à refaire sur le fileul : il attend et reprend tout seul.</li><li>Après « Poste rattaché », la connexion refuse mon compte ➔ le compte n’existe pas encore sur la mère : le créer sur la mère (étape 3), il arrivera au fileul à la prochaine synchronisation.</li><li>Un code émis n’a pas servi ➔ il reste valable sans limite de durée ; s’il ne doit plus servir, l’annuler, puis en émettre un nouveau quand le poste neuf est devant vous.</li></ul></div>
 <h3 id="proc-revoquer">Suivre, révoquer, renvoyer : le tableau des appareils</h3>
 <p>Le tableau de l’écran <b>Appareils et appairage</b> (décrit plus bas) liste chaque appareil. <b>Révoquer</b> coupe la synchronisation d’un appareil. Les données déjà enregistrées sur un poste sont conservées (rien n’est supprimé) ; celles d’un téléphone sont effacées à son prochain contact avec la mère.</p>
 <ol class="etapes">
@@ -610,7 +610,7 @@
 </figure>
 <h3 id="proc-reappairer-mobile">Réapparier un téléphone</h3>
 <p><b>Quand.</b> Un téléphone appairé <b>avant que le service existe</b> (« sans service ») affiche à l’ouverture : « Cet appareil doit être réapparié : demandez un nouveau code qui nomme votre service. » Son écran « Mon service » est absent ; ses autres fonctions marchent. Il se réappaire sans perdre ses données.</p>
-<p><b>Qui peut le faire :</b> le détenteur du droit d’appairage de la mère (administrateur système, Directrice de l’Administration et des Finances par défaut ; réglable dans <b>Rôles et permissions</b>).</p>
+<p><b>Qui peut le faire :</b> le détenteur du droit d’appairage de la mère (administrateur système, Direction par défaut ; réglable dans <b>Rôles et permissions</b>).</p>
 <ol class="etapes">
 <li>Sur la mère, ouvrir <b>Appareils et appairage</b> (3.11) et <b>émettre un nouveau code</b> pour un téléphone : choisir le champ <b>Service du soignant (aile) pour « Mon service »</b> : il est obligatoire pour une fonction qui a « Mon service » (refus <code>SERVICE_REQUIS</code> sinon) ; « Aucun service » ne reste possible que pour une fonction sans « Mon service » (médecin). Le code nomme ce service.</li>
 <li>Sur le téléphone, appuyer sur le bouton de saisie du nouveau code : la fenêtre <b>Réapparier ce téléphone</b> propose le nom d’appairage de l’agent (il sert à retrouver l’exécutant à la mère). Saisir le <b>code</b> et la <b>clé de clinique</b>, puis valider.</li>
@@ -630,7 +630,7 @@
 <li>À son prochain échange, le poste ne reconnaît plus l’ancien utilisateur : son compte quitte le poste et sa session se ferme avec un message clair.</li>
 <li>Le nouvel utilisateur se connecte avec le code, puis définit son mot de passe. La colonne <b>Première connexion</b> se date et <b>Mot de passe défini</b> passe à « Oui ».</li>
 </ol>
-<p>Le journal d’appairage et la cloche disent la modification et l’émission du code (« réattribution du poste »), jamais le code lui-même. Le code expire selon la durée de validité réglée à la mère ; s’il n’a pas servi, refaire <b>Modifier</b> pour en émettre un nouveau.</p>
+<p>Le journal d’appairage et la cloche disent la modification et l’émission du code (« réattribution du poste »), jamais le code lui-même. Le code n’a pas de limite de durée : il reste valable tant qu’il n’a pas servi ou n’a pas été annulé ; pour le remplacer, refaire <b>Modifier</b> pour en émettre un nouveau.</p>
 <div class="encadre attention" data-titre="Téléphones « À réappairer (code PIN) »">
 <p>Un téléphone appairé <b>avant</b> que son utilisateur lui soit attribué n’a pas reçu de code attribué : il garde le <b>code PIN</b>. Le tableau des appareils le dit « À réappairer (code PIN) ». Pour la première connexion par mot de passe, émettre un code <b>attribué à l’utilisateur</b> et réappairer le téléphone (voir « Réapparier un téléphone »).</p>
 </div>
@@ -687,12 +687,12 @@
 <tr><td>Poste à reprendre inconnu (<code>appareil_inconnu</code>)</td><td>La mère ne connaît pas ce poste, ou ce n’est pas un fileul (un téléphone ou la mère ne se reprennent pas).</td><td>Choisir un poste de la liste de l’écran « Reprise d’un poste ».</td></tr>
 <tr><td>Poste déjà repris (<code>deja_repris</code>)</td><td>Un poste ne se reprend qu’une fois.</td><td>Reprendre le poste qui l’a remplacé.</td></tr>
 <tr><td>Code expiré, déjà servi, inconnu</td><td>Les mêmes que pour un code d’appairage.</td><td>Générer un nouveau code de reprise.</td></tr>
-<tr><td>Accès refusé (<code>acces_refuse</code>)</td><td>Votre rôle n’a pas le droit d’émettre un code de reprise : la commande est alors absente et l’écran le dit.</td><td>Demander à l’administrateur système ou à la DAF.</td></tr>
+<tr><td>Accès refusé (<code>acces_refuse</code>)</td><td>Votre rôle n’a pas le droit d’émettre un code de reprise : la commande est alors absente et l’écran le dit.</td><td>Demander à l’administrateur système ou à la Direction.</td></tr>
 </tbody>
 </table>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste neuf refuse le code de reprise ➔ voir le tableau ci-dessus ; un code ne sert qu’une fois et expire après la durée annoncée (15 minutes par défaut, réglable de 1 à 120).</li><li>Après la reprise, des saisies sont refusées en nommant une plage (<code>numero_hors_plage</code>) ➔ la reprise n’a pas été faite : le poste neuf s’est appairé avec un code d’appairage ordinaire. Générer un code de reprise et recommencer.</li><li>Je n’ai plus l’ancien poste ni son export ➔ la reprise fonctionne quand même (plages et baux repris) ; seules les saisies jamais envoyées par l’ancien poste sont perdues.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le poste neuf refuse le code de reprise ➔ voir le tableau ci-dessus ; un code ne sert qu’une fois et n’expire pas ; un code resté sans emploi ou clos se retire de la liste (« Retirer de la liste »), sans effacer la trace.</li><li>Après la reprise, des saisies sont refusées en nommant une plage (<code>numero_hors_plage</code>) ➔ la reprise n’a pas été faite : le poste neuf s’est appairé avec un code d’appairage ordinaire. Générer un code de reprise et recommencer.</li><li>Je n’ai plus l’ancien poste ni son export ➔ la reprise fonctionne quand même (plages et baux repris) ; seules les saisies jamais envoyées par l’ancien poste sont perdues.</li></ul></div>
 <h2 id="mere-ecrans">3.10 Les écrans du domaine « Poste mère »</h2>
-<p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il est propre au poste mère et réservé à l’administrateur système et à la DAF. Ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas. Quand le service de la mère refuse une lecture ou ne répond pas, une bannière rouge le nomme (par exemple « admin_requis », « mere_sans_reponse ») avec le geste à faire ; « Actualiser » le redit au lieu d’annoncer « actualisé ».</p>
+<p>Le domaine <b>Poste mère</b> du ruban regroupe 27 écrans, rangés en cinq rangées. Il est propre au poste mère et réservé à l’administrateur système et à la Direction. Ces écrans n’affichent que ce que le moteur de synchronisation annonce : ce qu’il ne fournit pas est écrit « non disponible », jamais remplacé par une valeur supposée. « non disponible » n’est donc pas un zéro : la mère ne le dit pas. Quand le service de la mère refuse une lecture ou ne répond pas, une bannière rouge le nomme (par exemple « admin_requis », « mere_sans_reponse ») avec le geste à faire ; « Actualiser » le redit au lieu d’annoncer « actualisé ».</p>
 <h3 id="ecran-ruban">Le ruban « Poste mère »</h3>
 <p><b>À quoi sert cet écran.</b> En cliquant sur <b>Poste mère</b> dans la barre des domaines, un méga-menu s’ouvre et montre toutes les rangées. Cliquer sur un écran l’ouvre. Un autre clic sur <b>Poste mère</b> (ou sur la flèche à droite de la barre) referme le menu.</p>
 <figure class="capture" data-capture="captures/mere-54-ruban-poste-mere" data-cibles='[{"cle": "domaine-Poste mère", "de": "bas", "long": 60, "num": 1}]'>
@@ -763,7 +763,7 @@
   <li>Quatre indicateurs, à la même hauteur : <b>Appareils actifs</b>, <b>Postes fileuls</b>, <b>Mobiles</b> et <b>Codes en attente</b>. Un appareil dont l’horloge dérive de plus de 2 minutes est nommé dans une note au-dessus du tableau et dans la colonne <b>Horloge</b>, qui donne l’écart en minutes.</li>
   <li>Le tableau <b>Appairage des postes et des mobiles</b> montre par défaut <b>sept colonnes</b> : <b>Appareil</b> (le nom choisi à l’appairage), <b>Type</b> (Poste fileul ou Mobile), <b>Utilisateur système</b> (« Aucun (partagé) » pour un poste partagé), <b>Profil et fonction</b>, <b>État</b> (Code émis, Appairé, Révoqué, Bloqué, Silencieux, À réappairer, Code annulé avec son motif sous l’état), <b>Dernier échange</b> (« il y a 4 min ») et <b>Retard</b> (le nombre d’opérations de la mère que l’appareil n’a pas encore reçues).</li>
   <li>Le bouton <b>Colonnes</b> du tableau ajoute au choix les autres colonnes : <b>Code émis le</b>, <b>Appairé le</b>, <b>Première connexion</b>, <b>Mot de passe défini</b>, <b>Échéance ou motif</b>, <b>Chemin</b> (Réseau local ou Relais), <b>Horloge</b> et <b>Version</b>. <b>Exporter</b> enregistre le tableau.</li>
-  <li>Un code émis et pas encore saisi a sa ligne dès l’émission (« Code émis (expire …) ») ; le code lui-même n’y figure jamais.</li>
+  <li>Un code émis et pas encore saisi a sa ligne dès l’émission (« Code émis ») ; le code lui-même n’y figure jamais.</li>
 </ul>
 <p><b>Les boutons, un par un.</b></p>
 <ul>
@@ -781,7 +781,7 @@
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Un appareil dont la colonne « Horloge » signale un écart ➔ corriger la date et l’heure de Windows sur ce poste.</li><li>Une colonne utile n’apparaît pas ➔ l’ajouter par le bouton <b>Colonnes</b> du tableau.</li><li>Un appareil au « Retard » qui grandit ➔ il n’est plus joint ; vérifier qu’il est allumé et sur le réseau.</li><li>Le bouton <b>Révoquer</b> est absent ➔ l’appareil est déjà révoqué, ou votre rôle n’a pas le droit.</li></ul></div>
 <h3 id="ecran-synchronisation">Synchronisation</h3>
 <p><b>But.</b> Répondre en un coup d’œil à : les fileuls, les téléphones et la mère sont-ils à jour, et sinon pourquoi ? Chaque état est jugé par des seuils <b>réglés en base</b>, jamais par des constantes du programme.</p>
-<p><b>Qui y a accès par défaut :</b> les rôles de la rangée « Supervision » (administrateur système et Directrice de l’Administration et des Finances) ; réglable dans <b>Rôles et permissions</b> (annexe B).</p>
+<p><b>Qui y a accès par défaut :</b> les rôles de la rangée « Supervision » (administrateur système et Direction) ; réglable dans <b>Rôles et permissions</b> (annexe B).</p>
 <p class="ch">Poste mère ➔ Exploitation de la synchronisation ➔ Synchronisation</p>
 <figure class="capture" data-capture="captures/mere-120-synchronisation" data-recadrage="0,120,1440,1100">
 <figcaption>L’écran <b>Synchronisation</b> de la mère, ici sans service : ce qui n’est pas mesuré est dit « non disponible ».</figcaption>
@@ -829,7 +829,7 @@
 <div class="encadre attention"><span class="titre">Ce qu’il ne faut pas faire</span><ul>
   <li>Ne pas générer de code de reprise « pour essayer » : un poste ne se reprend qu’une seule fois.</li>
 </ul></div>
-<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>La commande est absente ➔ votre rôle n’a pas le geste « émettre un code de reprise » (administrateur système et DAF par défaut) ; l’écran le dit.</li></ul></div>
+<div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>La commande est absente ➔ votre rôle n’a pas le geste « émettre un code de reprise » (administrateur système et Direction par défaut) ; l’écran le dit.</li></ul></div>
 <h3 id="ecran-conflits">Conflits et doublons</h3>
 <p class="chemin">Menu : Poste mère ➔ Exploitation de la synchronisation ➔ Conflits et doublons</p>
 <p><b>À quoi sert cet écran.</b> Trancher ce que la mère ne peut pas décider seule : un même champ d’une fiche modifié sur deux postes à la fois, ou un dossier patient créé hors ligne qui ressemble à un autre (doublon possible).</p>
@@ -1570,7 +1570,7 @@
   <li>Cliquer sur <b>Vérifier la dernière</b> : un test à blanc relit la sauvegarde. La colonne « Vérification » passe à « Vérifiée ».</li>
 </ol>
 <ul>
-  <li><b>Copie hors site</b> : elle part, chiffrée, vers le relais ou vers un dossier distant monté ; le relais ne reçoit que des blocs opaques. Elle se règle sur la mère à <b>Système ➔ Sécurité &amp; Utilisateurs ➔ Sauvegardes &amp; restauration</b>, bouton <b>Régler la copie hors site</b> : activer <b>Copie hors site active</b>, choisir les destinations, saisir le motif. <b>Copier le magasin maintenant</b> et <b>Copier les fichiers maintenant</b> lancent une copie immédiate. Seuls l’administrateur et la DAF la règlent et la restaurent.</li>
+  <li><b>Copie hors site</b> : elle part, chiffrée, vers le relais ou vers un dossier distant monté ; le relais ne reçoit que des blocs opaques. Elle se règle sur la mère à <b>Système ➔ Sécurité &amp; Utilisateurs ➔ Sauvegardes &amp; restauration</b>, bouton <b>Régler la copie hors site</b> : activer <b>Copie hors site active</b>, choisir les destinations, saisir le motif. <b>Copier le magasin maintenant</b> et <b>Copier les fichiers maintenant</b> lancent une copie immédiate. Seuls l’administrateur et la Direction la règlent et la restaurent.</li>
   <li><b>Réglages utiles</b> : copies du magasin gardées 7 (de 2 à 60), copies des fichiers gardées 14, taille d’un bloc 1 Mio, fréquence de la copie des fichiers 60 minutes, heure du contrôle nocturne 2 h. Une copie de nuit du magasin est signalée en retard au-delà de 30 h ; la sauvegarde quotidienne au-delà de 20 h.</li>
   <li><b>Export portable</b> : un seul fichier <code>.sghx</code>, chiffré par la clé de la clinique, à ranger <b>hors de la machine</b> (clé USB, autre poste). Il se fait à <b>Système ➔ Configuration Clinique ➔ Export, import et mise à jour</b>, bouton <b>Exporter la base complète</b>. Les mots de passe et la clé de la clinique n’y voyagent jamais : les mots de passe se redéfinissent sur le poste d’arrivée.</li>
 </ul>
@@ -1625,7 +1625,7 @@
 </table>
 <p>N est le réglage <code>maj.ageMaxCopieHeures</code> : <b>24 heures par défaut</b>, de 1 à 168 ; c’est une valeur d’attente que la Direction doit confirmer. « Préparer » exige le geste réservé <code>base_exporter</code>.</p>
 <p>Depuis le 23 novembre 2026, un <b>parcours guidé</b> (carte « Mise à jour du logiciel ») complète « Préparer » : migration explicite et reprenable, contrôle, retour arrière mesuré, arrêt maximal toléré et écart de version entre la mère et les fileuls. Il est décrit en F.7 ; la mère se met à jour <b>la première</b>.</p>
-<div class="encadre attention"><span class="titre">Cas de force majeure : lever le blocage</span><p>Dans la carte <b>Préparer la mise à jour</b>, saisir le <b>Motif de la levée (force majeure, au journal)</b> (10 caractères au moins), puis cliquer sur <b>Lever le blocage (force majeure)</b>. L’auteur, la date et le motif sont écrits au journal d’audit. Ce geste est réservé (<code>maj_lever_blocage</code> : administrateur système et DAF).</p></div>
+<div class="encadre attention"><span class="titre">Cas de force majeure : lever le blocage</span><p>Dans la carte <b>Préparer la mise à jour</b>, saisir le <b>Motif de la levée (force majeure, au journal)</b> (10 caractères au moins), puis cliquer sur <b>Lever le blocage (force majeure)</b>. L’auteur, la date et le motif sont écrits au journal d’audit. Ce geste est réservé (<code>maj_lever_blocage</code> : administrateur système et Direction).</p></div>
 <div class="encadre info"><span class="titre">Revenir en arrière</span><ul>
   <li>Si la migration a eu lieu et que l’on veut l’ancienne version : fermer le poste, ne pas lancer l’ancienne version sur le magasin migré (elle le refuse, c’est voulu), réinstaller l’ancienne version, puis rétablir les données d’avant par l’export fait avant la mise à jour (<b>Importer dans un magasin neuf</b>, puis <b>Programmer la mise en service</b>).</li>
   <li>Si l’installation elle-même a échoué : les données ne sont jamais dans le dossier du programme, elles vivent dans <code>%LOCALAPPDATA%\SIGHCBG\donnees</code> ; réinstaller l’ancienne version les retrouve telles quelles.</li>

@@ -11,6 +11,7 @@ import 'tba_pharmacien.dart';
 import 'tba_reception.dart';
 import 'tba_rh.dart';
 import 'tba_stock.dart';
+import 'tbb_assistant_comptable.dart';
 import 'tbb_assurance.dart';
 import 'tbb_bloc.dart';
 import 'tbb_maternite.dart';
@@ -18,6 +19,8 @@ import 'tbb_patient.dart';
 import 'tbb_postes.dart';
 import 'tbb_responsable_bloc.dart';
 import 'tbb_radiologie.dart';
+// `EcranDashSageFemme` n'est plus enregistré depuis la fusion du 08/12/2026 ; le fichier reste (fermeture réversible : rétablir l'entrée du registre le remet).
+// ignore: unused_import
 import 'tbb_responsables.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
@@ -45,7 +48,9 @@ final Map<String, ConstruireEcran> ecransDASH = {
   'dash-anesthesiste': (c, cfg) => const EcranDashAnesthesiste(),
   'dash-aide-comptable': (c, cfg) => const EcranDashAideComptable(),
   'dash-responsable-radiologie': (c, cfg) => const EcranDashResponsableRadiologie(),
-  'dash-sage-femme': (c, cfg) => const EcranDashSageFemme(),
+  // 08/12/2026 : « Maternité » et « Responsable Maternité » FUSIONNÉS en un seul tableau de bord (`EcranDashMaternite`) ; `dash-maternite` en est l'alias
+  // (`DonneesNavigation.ecransFusionnes`). L'ancien `EcranDashSageFemme` reste dans le code.
+  'dash-sage-femme': (c, cfg) => const EcranDashMaternite(),
   'dash-responsable-assurance': (c, cfg) => const EcranDashResponsableAssurance(),
   'dash-responsable-bloc': (c, cfg) => const EcranDashResponsableBloc(),
   'dash-maternite': (c, cfg) => const EcranDashMaternite(),

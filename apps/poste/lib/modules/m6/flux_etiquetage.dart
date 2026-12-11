@@ -10,6 +10,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'flux_commun.dart';
+import 'v4_filtres.dart';
 
 /// `m6-etiquetage` — « Étiquetage & emplacements ». Un casier est un RÉFÉRENTIEL (collection `emplacements`) ; l'emplacement d'un produit est le CODE du casier, porté par la
 /// fiche produit. Le rangement suit le principe FEFO : à l'intérieur de chaque casier, les lots sont classés par date de péremption croissante.
@@ -44,6 +45,10 @@ class EcranEtiquetage extends StatelessWidget with EcranMaquette {
           for (final t in temperaturesConservation) OptionChamp(t)
         ]),
         const ChampDef(nom: 'capacite', libelle: 'Capacité (références)', type: TypeChamp.nombre),
+        // L'ADRESSE du casier (Direction, 06/12/2026) : allée, étagère, bac. Une partie laissée vide n'est pas écrite.
+        const ChampDef(nom: 'allee', libelle: 'Allée'),
+        const ChampDef(nom: 'etagere', libelle: 'Étagère'),
+        const ChampDef(nom: 'bac', libelle: 'Bac'),
         const ChampDef(
             nom: 'observation',
             libelle: 'Observation',
@@ -77,6 +82,7 @@ class EcranEtiquetage extends StatelessWidget with EcranMaquette {
         final ref = ReferentielReprise.instance;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TableauSigh(
+            archivage: ArchivageLot(collection: mag.collection('emplacements'), droit: c.droit.annuler, entite: 'emplacement', archiver: effetArchivageAvecMotif(mag.collection('emplacements'))),
             titre: 'Référentiel des emplacements',
             lignes: [
               for (final e in emplacements) {...e, 'articles': articlesRanges(e['code'], produits)}
@@ -89,7 +95,9 @@ class EcranEtiquetage extends StatelessWidget with EcranMaquette {
               FiltreTableau(
                   nom: 'zone',
                   libelle: 'Zone',
-                  options: [for (final z in zonesEmplacement) OptionChamp(z)])
+                  options: [for (final z in zonesEmplacement) OptionChamp(z)]),
+              // 08/12/2026 : zone thermique (chaîne du froid / ambiant), lue à la zone et à la température du casier.
+              filtreZoneThermiqueV4(),
             ],
             actions: [
               if (c.droit.editer)
@@ -112,6 +120,7 @@ class EcranEtiquetage extends StatelessWidget with EcranMaquette {
                           fontWeight: FontWeight.w600,
                           color: JetonsShell.navy800))),
               const ColonneTableau(cle: 'libelle', libelle: 'Intitulé'),
+              ColonneTableau(cle: 'adresse', libelle: 'Allée · étagère · bac', valeur: (e) => stkAdresseEmplacement(e), texte: (e) => stkAdresseEmplacement(e).isEmpty ? '—' : stkAdresseEmplacement(e)),
               ColonneTableau(
                   cle: 'zone',
                   libelle: 'Zone',
@@ -190,18 +199,34 @@ class EcranEtiquetage extends StatelessWidget with EcranMaquette {
             nomExport: 'emplacements',
             taillePage: 15,
             triInitial: 'emplacement',
+            // 08/12/2026 : sans emplacement, conservation, article à conserver au froid rangé hors d'un emplacement froid (recette de la spécification).
+            filtres: filtresArticlesEtiquetageV4(emplacements),
             actions: [
               BoutonSigh(
                   libelle: 'Éditer toutes les étiquettes',
                   icone: LucideIcons.printer,
                   taille: TailleBouton.sm,
                   onPressed: () => _etiquettes(context, produits, lots, 'Tous les emplacements')),
+              BoutonSigh(
+                  libelle: 'Planche de codes-barres',
+                  icone: LucideIcons.qrCode,
+                  taille: TailleBouton.sm,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => _planche(context, produits)),
             ],
             colonnes: [
               ColonneTableau(
                   cle: 'emplacement',
                   libelle: 'Emplacement',
                   texte: (p) => '${p['emplacement'] ?? '—'}'),
+              // LE SIGNAL DE LA CHAÎNE DU FROID (08/12/2026) : icône + libellé, jamais la couleur seule.
+              ColonneTableau(
+                  cle: '_conservation',
+                  libelle: 'Conservation',
+                  texte: (p) => stkHorsChaineDuFroid(p, emplacements) ? 'Hors emplacement froid' : stkLibelleConservation(p['conservation']),
+                  rendu: (_, p) => stkHorsChaineDuFroid(p, emplacements)
+                      ? const BadgeSigh('Hors emplacement froid', ton: TonSigh.danger, icone: LucideIcons.snowflake)
+                      : Text(stkLibelleConservation(p['conservation']), style: const TextStyle(fontSize: 12, color: JetonsShell.slate700))),
               ColonneTableau(
                   cle: 'code',
                   libelle: 'Code',
@@ -339,6 +364,30 @@ class EcranEtiquetage extends StatelessWidget with EcranMaquette {
             utilisateur: acteur(c).nom,
             edite: c.aujourdhui,
             reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero())));
+  }
+
+  /// LA PLANCHE D'ÉTIQUETTES À CODE (Direction, 06/12/2026) : une étiquette par article, le code lisible par une douchette (code-barres de la fiche, à défaut le code article)
+  /// dessiné en code 2D (QR, le seul symbole que le gabarit d'impression dessine), avec la désignation et l'emplacement. Un article sans code n'a PAS d'étiquette : il est
+  /// nommé en tête de planche, jamais imprimé avec un code inventé.
+  PieceA4 piecePlanche(List<Fiche> items, {required String utilisateur, required DateTime edite, required String reference}) {
+    final p = stkPlancheCodesBarres(items);
+    return PieceA4(
+      titre: 'Planche d’étiquettes à code',
+      sousTitre: '${p.etiquettes.length} étiquette(s)',
+      reference: reference,
+      utilisateur: utilisateur,
+      edite: edite,
+      lieuDate: false,
+      blocs: [
+        if (p.sansCode.isNotEmpty) BlocTexte('Sans code (aucune étiquette) : ${p.sansCode.map((x) => x['designation']).join(', ')}'),
+        for (final e in p.etiquettes) BlocQr(e.code, legende: '${e.code} — ${e.designation}${e.emplacement.isEmpty ? '' : ' — ${e.emplacement}'}', coteMm: 24),
+      ],
+    );
+  }
+
+  Future<void> _planche(BuildContext ctx, List<Fiche> items) {
+    final c = ContexteEcran.of(ctx);
+    return afficherApercu(ctx, piecePlanche(items, utilisateur: acteur(c).nom, edite: c.aujourdhui, reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero())));
   }
 
   void _creer(BuildContext ctx, ContexteEcran c) {

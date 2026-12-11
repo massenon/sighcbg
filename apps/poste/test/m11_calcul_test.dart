@@ -154,18 +154,23 @@ void main() {
           expect(b[cle], attendu, reason: '${b['employe']} · $cle');
         }
       }
-      // une seconde génération CONTINUE la série (BUL-00045…), jamais un doublon
+      // PAIE V2 (06/12/2026) : UN bulletin par agent et par période — une seconde génération n'écrit rien et le dit.
+      await toucher(t, find.text('Générer les bulletins'));
+      await t.pumpAndSettle();
+      expect(find.text('Aucun bulletin à générer.'), findsOneWidget);
+      expect(col.actives.length, 44);
+      // « Annuler » du message de génération : les 44 sont ARCHIVÉS, jamais supprimés
+      await toucher(t, find.text('Annuler').last);
+      expect(col.actives.length, 0);
+      expect(col.archivees.length, 44);
+      // une génération après archivage CONTINUE la série (BUL-00045…), jamais un doublon de référence
       await toucher(t, find.text('Générer les bulletins'));
       await t.pumpAndSettle();
       await toucher(t, find.text('Générer').last);
       await t.pumpAndSettle();
-      expect(col.actives.length, 88);
-      expect({for (final b in col.actives) b['reference']}.length, 88, reason: 'aucune référence en double');
-      expect(col.actives.first['reference'], 'BUL-00088');
-      // « Annuler » du message : les 44 derniers sont ARCHIVÉS, jamais supprimés
-      await toucher(t, find.text('Annuler').last);
       expect(col.actives.length, 44);
-      expect(col.archivees.length, 44);
+      expect({for (final b in col.toutes) b['reference']}.length, 88, reason: 'aucune référence en double');
+      expect(col.actives.first['reference'], 'BUL-00088');
       expect(col.toutes.length, 88);
     });
 
@@ -177,6 +182,50 @@ void main() {
       await toucher(t, find.text('Annuler').last);
       await t.pumpAndSettle();
       expect(m.collection('bulletins').toutes, isEmpty);
+    });
+
+    // Direction, 08/12/2026 : un message de paie ne NOMME aucun agent. Il dit le NOMBRE ; « Voir » réduit le tableau du calcul aux agents concernés.
+    cas('anomalies à la génération : le message dit le NOMBRE, aucun nom ; « Voir » filtre le tableau sur ces agents', (t) async {
+      final m = magasin();
+      final avecSalaire = [for (final p in m.collection('personnel').actives) if ((num.tryParse('${p['salaireBase']}') ?? 0) > 0) p];
+      final cibles = avecSalaire.take(2).toList();
+      // Une avance dont la mensualité dépasse le brut : net négatif, donc anomalie (données du jeu fictif).
+      for (final p in cibles) {
+        m.collection('avances').inserer({'statut': 'actif', 'employeId': p['id'], 'statutAvance': 'en_cours', 'mensualite': 100000000, 'montant': 100000000, 'reste': 100000000});
+      }
+      // Le compte attendu : le moteur du domaine, au mois de l'horloge (le jeu peut déjà porter un agent en anomalie).
+      final enAnomalie = [
+        for (final x in paiCalculerTous(m.collection('personnel').actives, 2026, 9, entreesPaie(m), aujourdhui))
+          if (paiMotifAnomalie(x) != null) x
+      ];
+      final n = enAnomalie.length;
+      expect(n >= 2, true);
+      expect([for (final p in cibles) enAnomalie.any((x) => x.employe['id'] == p['id'])], [true, true]);
+      final noms = [for (final x in enAnomalie) x.nomComplet];
+      await ouvrir(t, m, 'm11-calcul');
+      await toucher(t, find.text('Générer les bulletins'));
+      await t.pumpAndSettle();
+      await toucher(t, find.text('Générer').last);
+      await t.pumpAndSettle();
+      expect(find.text('$n bulletin(s) en anomalie, à corriger avant validation.'), findsOneWidget,
+          reason: 'le compte est juste ; lu : ${textes(t).where((x) => x.contains('anomalie')).toList()}');
+      expect(find.text('$n agent(s) concerné(s) : « Voir » les liste avec leur motif.'), findsOneWidget);
+      final carte = find.ancestor(of: find.byKey(const Key('toast:voir')), matching: find.byType(Container)).first;
+      final dansLeMessage = [for (final w in t.widgetList<Text>(find.descendant(of: carte, matching: find.byType(Text)))) w.data ?? ''];
+      expect(dansLeMessage, isNotEmpty);
+      for (final nom in noms) {
+        expect(dansLeMessage.any((x) => x.contains(nom)), false, reason: 'aucun nom d’agent dans le message de paie');
+      }
+      expect(dansLeMessage.any((x) => x.contains('Net négatif')), false, reason: 'le motif se lit au tableau, pas dans le message');
+      await toucher(t, find.byKey(const Key('toast:voir')));
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(textes(t).any((x) => x.contains('sur $n enregistrements')), true, reason: 'le tableau ne garde que les agents en anomalie : ${textes(t).where((x) => x.contains('enregistrement')).toList()}');
+      for (final nom in noms) {
+        expect(find.textContaining(nom), findsWidgets, reason: 'l’agent en anomalie est listé au tableau');
+      }
+      expect(find.text('En anomalie'), findsWidgets, reason: 'le filtre posé se lit dans la barre');
     });
 
     cas('droits : « Générer les bulletins » est ABSENT sans le droit d’écrire — et « Éditer le journal de paie » reste offert', (t) async {
@@ -211,10 +260,11 @@ void main() {
   });
 
   group('m11-cotisations', () {
-    cas('octobre : neuf KPI, détail et barème ITS = écran réel', (t) async {
+    cas('octobre : huit KPI, détail et barème ITS = écran réel', (t) async {
       await ouvrir(t, magasin(), 'm11-cotisations');
       final c = mm(mois(9)['cotisations']);
-      expect(kpisAffiches(t), k(c['kpis']));
+      // Direction, 01/12/2026 : quatre cartes par rangée, pas neuf : « Masse salariale brute » quitte cet écran (elle reste aux bulletins et au calcul).
+      expect(kpisAffiches(t), k(c['kpis'])..remove('Masse salariale brute'));
       expect(find.text('Détail des cotisations — octobre 2026'), findsOneWidget);
       final bareme = mm(c['bareme']);
       for (final l in lm([for (final x in bareme['lignes'] as List) {'c': x}])) {
@@ -229,7 +279,7 @@ void main() {
       await ouvrir(t, magasin(), 'm11-cotisations');
       await choisir(t, 'mois', 'Juin 2026');
       final lu = kpisAffiches(t);
-      expect(lu, k(mm(mois(5)['cotisations'])['kpis']));
+      expect(lu, k(mm(mois(5)['cotisations'])['kpis'])..remove('Masse salariale brute')); // Direction, 01/12/2026 : carte retirée
       expect(lu['ORTB Radio'], '0 FCFA');
       expect(lu['ORTB Télé'], '114 000 FCFA');
       await choisir(t, 'mois', 'Mars 2026');

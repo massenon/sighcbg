@@ -8,6 +8,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/m10/rhc_badge_pdf.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 import 'm10_aide.dart';
 import 'm10_rhc_aide.dart';
 import 'm14_aide.dart' show donneesLectureSeule, ouvrirM14;
@@ -135,7 +136,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       final n = col.toutes.first;
       final attendue = obj(obj(b['emission'])['reussie'])['fiche'] as M;
-      fichesEgales(n, attendue, ignores: {'personnelId', 'matricule', 'agent', 'poste', 'service', 'photo', ...champsAuteur});
+      // Le JETON de vérification (QR signé, Direction, 06/12/2026) est postérieur à la maquette : il est écrit à l'émission, la maquette ne le porte pas.
+      fichesEgales(n, attendue, ignores: {'personnelId', 'matricule', 'agent', 'poste', 'service', 'photo', 'jeton', ...champsAuteur});
+      expect('${n['jeton']}'.length, 16, reason: 'badge émis = badge signé');
       expect(n['numero'], 'BDG-00011-2026');
       expect([n['personnelId'], n['agent'], n['emisPar']], ['EMP30', 'BUKE Fiapeken', utilisateurTest]);
       expect(find.text('Badge BDG-00011-2026 émis.'), findsOneWidget);
@@ -249,7 +252,8 @@ void main() {
         await t.enterText(find.byKey(const Key('rhc:saisie')), '${c['saisie']}');
         await t.tap(find.widgetWithText(BoutonSigh, 'Vérifier'));
         await t.pump(const Duration(milliseconds: 300));
-        final attendu = sansEspaces('${obj(c['reponse'])['texte']}'.replaceFirst('par $auteurMaquette.', 'par $utilisateurTest.'));
+        // « Vérification journalisée le … à HHhMM » : l'instant de l'horloge, dit à l'heure locale du poste (fuseau_aide.dart)
+        final attendu = sansEspaces(murLocal('${obj(c['reponse'])['texte']}'.replaceFirst('par $auteurMaquette.', 'par $utilisateurTest.')));
         final obtenu = texteDe(find.byKey(const Key('rhc:verdict')));
         expect(obtenu, attendu);
         final a = m.collection('audit').toutes.first;

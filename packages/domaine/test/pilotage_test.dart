@@ -7,6 +7,8 @@ import 'dart:io';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:test/test.dart';
 
+import 'aide_part_personnel.dart';
+
 typedef F = Map<String, Object?>;
 
 List<F> liste(Object? v) => ((v ?? const []) as List).map((x) => (x as Map).cast<String, Object?>()).toList();
@@ -27,7 +29,8 @@ void main() {
   final aout = DateTime(2026, 8, 1); // E20 : K.parMois est ancré en dur au 1er août 2026
   final inj = carte(v['injections']);
   final tout = <String, List<F>>{};
-  List<F> col(String n) => actives(tout[n] ??= jeu(n));
+  // Les factures : part du personnel retirée, comme la maquette les comptait (écart voulu, `aide_part_personnel.dart`).
+  List<F> col(String n) => actives(tout[n] ??= (n == 'factures' ? piecesCommeLaMaquette(jeu(n)) : jeu(n)));
   List<F> colInj(String n) => actives(liste(inj[n]));
 
   // ---------------------------------------------------------------------------------------------------------------------------------------
@@ -562,8 +565,12 @@ void main() {
         actes: col('actes'),
         administrations: col('administrations'),
         planning: col('planning'));
+    // ÉCART VOULU (relevé du 07/12/2026) : les sources « séjours » et « paie », les axes caissier/encaisseur et mode de paiement, la mesure « part assuré » sont
+    // AJOUTÉS après ceux de la maquette ; les vecteurs vérifient ceux de la maquette, dans leur ordre, et les ajouts sont vérifiés plus bas.
+    final srcsMaquette = carte(cr['sources']);
+    final sourcesMaquette = [for (final s in pilSourcesCroise) if (srcsMaquette.containsKey(s.code)) s];
     test('les dix sources, dans l’ordre', () {
-      expect([for (final s in pilSourcesCroise) [s.code, s.libelle]], [for (final o in (cr['sourcesOptions'] as List)) (o as List).cast<String>()]);
+      expect([for (final s in sourcesMaquette) [s.code, s.libelle]], [for (final o in (cr['sourcesOptions'] as List)) (o as List).cast<String>()]);
     });
     void verifie(PilSource s, String l, String? c, String mesure, String periode, F a, String ou) {
       final r = pilCroiser(source: s, donnees: d, lignes: l, colonnes: c, mesure: mesure, periode: periode);
@@ -596,12 +603,13 @@ void main() {
       expect([for (final x in top) x.$2], ((g.first['series'] as List).first as Map)['data'], reason: '$ou : valeurs du top 12');
     }
 
-    final srcs = carte(cr['sources']);
-    for (final s in pilSourcesCroise) {
+    final srcs = srcsMaquette;
+    for (final s in sourcesMaquette) {
       final e = carte(srcs[s.code]);
       test('${s.code} : axes, mesures et périodes proposés', () {
-        expect([for (final a in s.axes.entries) [a.key, a.value.libelle]], [for (final o in (e['axes'] as List)) (o as List).cast<String>()]);
-        expect([for (final m in s.mesures.entries) [m.key, m.value.libelle]], [for (final o in (e['mesures'] as List)) (o as List).cast<String>()]);
+        final ax = e['axes'] as List, me = e['mesures'] as List;
+        expect([for (final a in s.axes.entries.take(ax.length)) [a.key, a.value.libelle]], [for (final o in ax) (o as List).cast<String>()]);
+        expect([for (final m in s.mesures.entries.take(me.length)) [m.key, m.value.libelle]], [for (final o in me) (o as List).cast<String>()]);
         expect([for (final p in pilPeriodesCroise) [p.$1, p.$2]], [for (final o in (e['periodes'] as List)) (o as List).cast<String>()]);
       });
       final axes = s.axes.keys.toList(), mes = s.mesures.keys.toList();
@@ -627,6 +635,60 @@ void main() {
         }
       });
     }
+  });
+
+  // Relevé du 07/12/2026 : chiffres justes (part du personnel déduite, stock au PAMP, reste dû réel des compagnies) et ajouts du croisement.
+  group('pilotage v2 (07/12/2026) : chiffres justes', () {
+    final ligneMixte = {'categorie': 'acte', 'montant': 10000, 'partPersonnel': 4000};
+    test('une ligne prise en charge du personnel ne compte que sa part imputée', () {
+      expect(pilMontantImputeLigne(ligneMixte), 6000);
+      expect(pilMontantImputeLigne({'montant': 500}), 500);
+      final m = pilMesuresDa(factures: [
+        {'date': '2026-12-01', 'montantTTC': 10000, 'lignes': [ligneMixte]}
+      ], demandesAnalyses: const [], consultations: const [], filtre: (_) => true);
+      expect(m.actesMontant, 6000);
+      expect(m.caFacture, 6000);
+    });
+    test('le croisement : actes imputés, encaisseur, mode, part assuré, séjours et paie', () {
+      final d = PilDonneesCroise(auj: DateTime(2026, 12, 7), factures: [
+        {'date': '2026-12-01', 'montantTTC': 10000, 'partPatient': 3000, 'modePaiement': 'especes', 'dernierReglement': {'encaissePar': 'Caisse 1'}, 'lignes': [ligneMixte]}
+      ], admissions: [
+        {'dateEntree': '2026-12-01', 'dateSortie': '2026-12-04', 'statut': 'sorti'}
+      ], bulletins: [
+        {'periode': '2026-11', 'service': 'Soins', 'brut': 100000, 'net': 80000, 'coutEmployeur': 120000}
+      ]);
+      PilSource src(String c) => pilSourcesCroise.firstWhere((s) => s.code == c);
+      expect(pilCroiser(source: src('actes'), donnees: d, lignes: 'acte', mesure: 'montant', periode: 'tout').total, 6000);
+      expect(pilCroiser(source: src('factures'), donnees: d, lignes: 'encaisseur', colonnes: 'mode', mesure: 'assure', periode: 'tout').table, {
+        'Caisse 1': {'especes': 3000.0}
+      });
+      expect(pilCroiser(source: src('sejours'), donnees: d, lignes: 'statut', mesure: 'journees', periode: 'tout').total, 3);
+      expect(pilCroiser(source: src('paie'), donnees: d, lignes: 'service', mesure: 'cout', periode: 'tout').total, 120000);
+    });
+    test('le BFR lit le reste dû RÉEL des compagnies et le stock au PAMP', () {
+      final factures = [
+        {'id': 'F1', 'numero': 'F1', 'date': '2026-11-01', 'assureur': 'A1', 'partAssurance': 10000, 'montantTTC': 12000, 'statut': 'actif'},
+        {'id': 'F2', 'numero': 'F2', 'date': '2026-11-02', 'assureur': 'A1', 'partAssurance': 5000, 'montantTTC': 6000, 'statut': 'actif'},
+      ];
+      final meres = [
+        {
+          'id': 'M1', 'numero': 'M1', 'etat': 'validee', 'compagnieCode': 'A1', 'dateEmission': '2026-11-30', 'montantReclame': 10000, 'piecesFilles': ['F1'],
+          'reglements': [{'date': '2026-12-02', 'montant': 6000}],
+          'lettrage': {'lignes': [{'cle': 'F1', 'accorde': 8000, 'rejete': 2000, 'issue': 'perte'}]},
+        }
+      ];
+      final b = cpcBfr(factures: factures, produits: [{'stock': 10, 'prixVente': 100, 'cump': 60}], facturesFournisseurs: const [{'montantFacture': 1}], auj: DateTime(2026, 12, 7), meres: meres);
+      expect(b.creancesAssureurs, 10000 - 6000 - 2000 + 5000, reason: 'règlement et rejet passé en perte déduits ; F2 non relevée reste due');
+      expect(b.stocks, 600, reason: 'au PAMP, jamais au prix de vente');
+      expect(cpcCreancesAssureurs(factures: factures, auj: DateTime(2026, 12, 7)), 15000);
+    });
+    test('la dernière sauvegarde n’est plus une constante', () {
+      final aucune = pilAdmin(personnel: const [], audit: const [], patients: 0, produits: 0, analyses: 0, assureurs: 0, comptes: 0, lireSauvegardes: true);
+      expect(aucune.kpis[3].valeur, 'Aucune');
+      final une = pilAdmin(
+          personnel: const [], audit: const [], patients: 0, produits: 0, analyses: 0, assureurs: 0, comptes: 0, lireSauvegardes: true, derniereSauvegarde: {'date': '2026-12-06', 'heure': '02:00', 'type': 'Manuelle'});
+      expect(une.kpis[3].valeur, '06/12/2026');
+    });
   });
 
   // Écart C9 : le jeu de la maquette n'a aucun agent sans sexe ; ces cas fictifs (vecteurs/pilotage_sexe.json) prouvent qu'il n'est plus compté Masculin.

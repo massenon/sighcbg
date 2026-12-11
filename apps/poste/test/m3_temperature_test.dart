@@ -195,7 +195,7 @@ void main() {
 
   cas('feuille imprimée : cartouche, en-têtes et relevés dans l\'ordre chronologique, deux signatures — comme la maquette', (t) async {
     await ouvrir(t, magasinEssai(), 'm3-feuille-temperature');
-    await toucher(t, find.widgetWithText(BoutonSigh, 'Imprimer la feuille'));
+    await toucher(t, find.widgetWithText(BoutonSigh, 'Imprimer le tableau'));
     final e = carte(tmp()['etat']);
     expect(affiche(t, '${e['titre']}'), isTrue);
     expect(affiche(t, '${e['sousTitre']}'), isTrue);

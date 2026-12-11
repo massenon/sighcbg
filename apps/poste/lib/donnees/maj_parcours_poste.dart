@@ -24,7 +24,7 @@ String _horodate(DateTime d) {
 
 /// Le refus du droit : nommé, avec le geste.
 ErreurExport refusDroitMaj() => refusPoste('GESTE_RESERVE', 'lancer la mise à jour du logiciel est un geste réservé : « ${gesteReserve(gesteLancerMiseAJour)?.libelle ?? gesteLancerMiseAJour} » est un droit de la fiche de rôle',
-    'Demander à un rôle qui détient ce droit (administrateur, Directrice Administrative d’origine).');
+    'Demander à un rôle qui détient ce droit (administrateur, la Direction d’origine).');
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Le journal du parcours

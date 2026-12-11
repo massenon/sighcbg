@@ -122,6 +122,19 @@ void main() {
       expect(v['motif'], isNull);
     });
 
+    test('N° d’Ordre : lu du soignant (paramètre numeroOrdre), JAMAIS du numéro d’agent au registre du personnel', () {
+      expect(valeurs(medecin: {'numeroOrdre': 'REG-AGENT-7'})['medecin_numero_ordre'], isNull);
+      final v = patValeursVariables(
+          patient: patient,
+          medecin: {'numeroOrdre': 'REG-AGENT-7'},
+          numeroOrdre: 'ORD-ESSAI-1',
+          nomMedecin: 'Dr TEST Paul',
+          reference: 'R',
+          dateDelivrance: '2026-11-24',
+          clinique: (nom: 'CLINIQUE TEST', adresse: 'Rue Test, Ville', ville: 'Ville'));
+      expect(v['medecin_numero_ordre'], 'ORD-ESSAI-1');
+    });
+
     test('VARIABLE_SANS_VALEUR : une donnée qui manque refuse la délivrance, sans rien rendre', () {
       final corps = delta([
         {'insert': '{{patient_nom}} exerce comme {{patient_profession}}, n° d’ordre {{medecin_numero_ordre}}.\n'}

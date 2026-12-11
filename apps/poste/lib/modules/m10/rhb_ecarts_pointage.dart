@@ -68,8 +68,23 @@ class _EtatCarteEcarts extends State<CarteEcartsPointage> {
       return;
     }
     final ign = (r['ignores'] as List).length;
+    // Direction, 08/12/2026 : un message de paie ne NOMME aucun agent (les motifs du domaine portent le nom) : il dit le NOMBRE, par raison.
+    final parCode = <String, int>{};
+    for (final i in (r['ignores'] as List)) {
+      final code = '${(i as Map)['code']}';
+      parCode[code] = (parCode[code] ?? 0) + 1;
+    }
+    String raison(String code) => switch (code) {
+          'SALAIRE_NON_RENSEIGNE' => 'salaire de base non renseigné',
+          'HEURES_DEJA_VALIDEES' => 'heures déjà validées à la paie',
+          'AGENT_INTROUVABLE' => 'agent absent du personnel',
+          _ => code,
+        };
     ToastsSigh.afficher(ctx, '${r['crees']} déclaration(s) créée(s), ${r['misesAJour']} mise(s) à jour pour ${r['periode']}.',
-        type: TypeToast.succes, detail: ign == 0 ? 'Elles attendent la validation de la paie.' : '$ign agent(s) non exportés, avec leur motif : ${(r['ignores'] as List).map((i) => (i as Map)['motif']).join(' ')}');
+        type: TypeToast.succes,
+        detail: ign == 0
+            ? 'Elles attendent la validation de la paie.'
+            : '$ign agent(s) non exporté(s) : ${[for (final e in parCode.entries) '${raison(e.key)} (${e.value})'].join(' ; ')}.');
   }
 
   @override
@@ -101,10 +116,8 @@ class _EtatCarteEcarts extends State<CarteEcartsPointage> {
           const SizedBox(height: 12),
           KpiGrilleSigh(kpis: [
             KpiSigh(libelle: 'Retards au pointage', valeur: nombre(somme((s) => s.retards)), icone: LucideIcons.clockAlert, ton: TonSigh.attention),
-            KpiSigh(libelle: 'Départs anticipés', valeur: nombre(somme((s) => s.departsAnticipes)), icone: LucideIcons.logOut, ton: TonSigh.attention),
             KpiSigh(libelle: 'Absences non justifiées', valeur: nombre(somme((s) => s.absencesNonJustifiees)), icone: LucideIcons.userX, ton: TonSigh.danger),
             KpiSigh(libelle: 'Heures effectuées', valeur: heures(somme((s) => s.minutesEffectuees)), icone: LucideIcons.timer, ton: TonSigh.navy, indice: 'pointages validés'),
-            KpiSigh(libelle: 'Heures supplémentaires', valeur: heures(somme((s) => s.minutesSup)), icone: LucideIcons.clock, ton: TonSigh.info, indice: 'après la fin prévue'),
             KpiSigh(libelle: 'À valider', valeur: nombre(somme((s) => s.aValider)), icone: LucideIcons.hourglass, ton: TonSigh.attention, indice: 'visibles, ne comptent pas'),
           ]),
           const SizedBox(height: 12),

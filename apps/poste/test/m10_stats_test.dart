@@ -115,7 +115,7 @@ void main() {
       expect(find.text('Vacations travaillées'), findsWidgets);
       expect(find.text(intituleSigne(magasinM14(), PaiQualite.surveillant, 'Le Surveillant Général')), findsWidgets);
       expect(find.text('GEVAMIAN Yelia'), findsWidgets);
-      expect(find.text(intituleSigne(magasinM14(), PaiQualite.daf, 'La Directrice Administrative')), findsWidgets);
+      expect(find.text('La Direction'), findsWidgets);
       expect(find.text('TOTAL'), findsNWidgets(2)); // l'en-tête de la colonne et la ligne de total
     });
   });
@@ -161,7 +161,7 @@ void main() {
       expect(find.text('Statistiques des permanences'), findsWidgets);
       expect(find.text('51'), findsWidgets);
       expect(find.text(intituleSigne(magasinM14(), PaiQualite.surveillant, 'Le Surveillant')), findsWidgets);
-      expect(find.text(intituleSigne(magasinM14(), PaiQualite.daf, 'La Directrice de l’Administration et des Finances')), findsWidgets);
+      expect(find.text('La Direction'), findsWidgets);
     });
   });
 

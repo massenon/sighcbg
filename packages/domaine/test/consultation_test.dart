@@ -93,6 +93,34 @@ const ignorer = {
   'dateHeure', 'lue',
 };
 
+/// Une date-heure SAISIE sans fuseau (« 2026-08-20T09:00 », champ de la fiche) est une heure du MUR, lue à l'heure locale du poste, comme `new Date()`.
+/// La maquette tournait en UTC : son attendu « 2026-08-20T09:00:00.000Z » est cette heure du mur. Sur un poste en UTC+1, la même saisie est l'instant
+/// « …T08:00:00.000Z ». L'attendu est traduit, et seules les valeurs nées d'une telle saisie : identique quand le banc est en UTC.
+List<Object?> _liste0(Object? x) => x is List ? x : const [];
+
+Object? _murLocal(Object? attendu, Object? params) {
+  final saisies = <String, String>{};
+  void relever(Object? x) {
+    if (x is String && RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$').hasMatch(x)) {
+      saisies['$x:00.000Z'] = DateTime.parse(x).toUtc().toIso8601String();
+    } else if (x is List) {
+      x.forEach(relever);
+    } else if (x is Map) {
+      x.values.forEach(relever);
+    }
+  }
+
+  relever(params);
+  Object? traduire(Object? x) {
+    if (x is String) return saisies[x] ?? x;
+    if (x is List) return [for (final e in x) traduire(e)];
+    if (x is Map) return {for (final e in x.entries) e.key: traduire(e.value)};
+    return x;
+  }
+
+  return traduire(attendu);
+}
+
 /// Les références de série de la maquette (`PRS-00004`) viennent d'un compteur de page (E341) : on compare leur FORME, pas leur rang.
 Object? _neutre(Object? x) {
   if (x is String) return x.replaceAll(RegExp(r'(PRS|ADM|LAB|DOS|IME)-\d{5}'), r'$1-#');
@@ -236,19 +264,147 @@ void main() {
         final m = memoire(entree);
         final avant = m.instantane();
         String? refus, code;
+        // Les attendus de la maquette datent d'avant la facture de la consultation seule (05/12/2026) : une fiche SANS prescription avec un tarif > 0
+        // ne produit plus « aucune facture ». Ces vecteurs sont rejoués avec le tarif à 0 (cas « tarif vide ou 0 : rien », inchangé) ; leur attendu
+        // le suit (champ `tarif` de la consultation). Le cas « tarif > 0, sans prescription » est couvert par le groupe dédié plus bas.
+        var params = (c['params'] as Map).cast<String, Object?>();
+        var sortie = c['sortie'];
+        final sansPrescription = _liste0(params['medicaments']).isEmpty &&
+            _liste0(params['analyses']).isEmpty &&
+            _liste0(params['imagerie']).isEmpty;
+        if (sansPrescription && params['tarif'] is num && (params['tarif'] as num) > 0) {
+          final tarifMaquette = params['tarif'];
+          params = {...params, 'tarif': 0};
+          Object? rebaser(Object? x) {
+            if (x is List) return [for (final e in x) rebaser(e)];
+            if (x is Map) return {for (final e in x.entries) e.key: e.key == 'tarif' && e.value == tarifMaquette ? 0 : rebaser(e.value)};
+            return x;
+          }
+
+          sortie = rebaser(sortie);
+        }
+        // ÉCART VOULU (décision de la Direction du 06/12/2026, soir) : le tarif de 3 000 par défaut est retiré du moteur. Une fiche saisie SANS tarif ne porte plus 3 000 sur la
+        // consultation (la maquette le figeait) : elle n'en porte aucun.
+        if (params['tarif'] == null) {
+          Object? sansDefaut(Object? x) {
+            if (x is List) return [for (final e in x) sansDefaut(e)];
+            if (x is Map) return {for (final e in x.entries) e.key: e.key == 'tarif' && e.value == 3000 ? null : sansDefaut(e.value)};
+            return x;
+          }
+
+          sortie = sansDefaut(sortie);
+        }
         try {
-          csEnregistrerFiche(m, (c['params'] as Map).cast<String, Object?>(),
+          csEnregistrerFiche(m, params,
               const SessionCs(role: 'admin', fonction: 'direction', secteur: 'ADMINISTRATION'));
         } on RefusCs catch (e) {
           refus = e.message;
           code = e.code;
         }
-        final s = (c['sortie'] as Map).cast<String, Object?>();
+        final s = (_murLocal(sortie, params) as Map).cast<String, Object?>();
         expect(refus, s['erreur']);
         expect(code, s['code']);
         compare(m, avant, s);
       });
     }
+  });
+
+  group('enregistrerFiche — la consultation entre dans la facture globale', () {
+    Map<String, Object?> cas() => liste((v['cas'] as Map)['fiche']).firstWhere((c) => (c['nom'] as String).startsWith('médicaments seuls'));
+    List<Map<String, Object?>> lignesCons(Memoire m) => [
+          for (final f in m.toutes('factures'))
+            for (final l in (f['lignes'] as List)) if ((l as Map)['categorie'] == 'consultation') l.cast<String, Object?>()
+        ];
+    ResultatFiche fiche(Memoire m, Object? tarif) {
+      final params = ((cas()['params'] as Map).cast<String, Object?>());
+      return csEnregistrerFiche(m, {...params, 'tarif': tarif}, const SessionCs(role: 'admin', fonction: 'direction', secteur: 'ADMINISTRATION'));
+    }
+
+    test('un tarif renseigné ajoute une ligne « consultation » à la facture, totaux compris', () {
+      final m = memoire((cas()['entree'] as Map).cast<String, Object?>());
+      final r = fiche(m, 3000);
+      final f = r.prescription!.facture;
+      final l = lignesCons(m);
+      expect(l.length, 1);
+      expect(l.first['montant'], 3000);
+      expect(f['montantTTC'], 3000 + 2000);
+      expect(((f['partPatient'] as num) + (f['partAssurance'] as num)), f['montantTTC']);
+    });
+    test('sans tarif (vide ou 0) : aucune ligne de consultation', () {
+      for (final t in [null, 0]) {
+        final m = memoire((cas()['entree'] as Map).cast<String, Object?>());
+        fiche(m, t);
+        expect(lignesCons(m), isEmpty, reason: '$t');
+      }
+    });
+    test('une facture du dossier porte déjà la consultation : elle n’est pas doublée', () {
+      final m = memoire((cas()['entree'] as Map).cast<String, Object?>());
+      m.inserer('factures', {
+        'id': 'FDEJA',
+        'dossierConsultationId': 'DOSX-1001consultation',
+        'lignes': [
+          {'categorie': 'consultation', 'montant': 3000}
+        ]
+      });
+      fiche(m, 3000);
+      expect(lignesCons(m).length, 1, reason: 'seule la facture préexistante');
+    });
+  });
+
+  group('enregistrerFiche — consultation SANS prescription', () {
+    const session = SessionCs(role: 'admin', fonction: 'direction', secteur: 'ADMINISTRATION');
+    Map<String, Object?> cas() => liste((v['cas'] as Map)['fiche']).firstWhere((c) => (c['nom'] as String).startsWith('médicaments seuls'));
+    Map<String, Object?> seule(Object? tarif) => {
+          ...(cas()['params'] as Map).cast<String, Object?>(),
+          'medicaments': <Object?>[],
+          'analyses': <Object?>[],
+          'imagerie': <Object?>[],
+          'tarif': tarif,
+        };
+    Memoire neuve() => memoire((cas()['entree'] as Map).cast<String, Object?>());
+
+    test('tarif saisi : la consultation seule est facturée (FP, part patient, tâche à encaisser), le dossier est clôturé', () {
+      final m = neuve();
+      final r = csEnregistrerFiche(m, seule(3000), session);
+      final pr = r.prescription!;
+      expect(m.toutes('factures').length, 1);
+      final f = pr.facture;
+      expect(f['numero'], startsWith('FP-'));
+      expect(f['montantTTC'], 3000);
+      expect(((f['lignes'] as List).single as Map)['categorie'], 'consultation');
+      expect((f['partPatient'] as num) + (f['partAssurance'] as num), 3000);
+      expect(f['statutPaiement'], 'impayee');
+      expect(pr.ordonnance['numero'], startsWith('ORD-'));
+      expect(pr.ordonnance['montant'], 3000);
+      expect(pr.ordonnance['statutDispensation'], 'sans_objet');
+      expect(pr.ordonnance['statutAnalyses'], 'sans_objet');
+      final taches = m.toutes('taches').where((t) => t['type'] == 'encaissement').toList();
+      expect(taches.length, 1);
+      expect(taches.single['montant'], 3000);
+      expect(taches.single['statut'], 'en_attente');
+      expect(r.dossier['etat'], 'cloture');
+      expect(r.consultation['factureNumero'], f['numero']);
+    });
+    test('tarif vide ou 0 : aucune facture, aucune ordonnance, dossier clôturé comme avant', () {
+      for (final t in [null, 0, '']) {
+        final m = neuve();
+        final r = csEnregistrerFiche(m, seule(t), session);
+        expect(r.prescription, isNull, reason: '$t');
+        expect(m.toutes('factures'), isEmpty, reason: '$t');
+        expect(m.toutes('ordonnances'), isEmpty, reason: '$t');
+        expect(r.dossier['etat'], 'cloture', reason: '$t');
+      }
+    });
+    test('réenregistrer une fiche pour le même dossier ne refacture pas la consultation', () {
+      final m = neuve();
+      csEnregistrerFiche(m, seule(3000), session);
+      // Le dossier est clôturé : la fiche refuse ; on le rouvre pour prouver que la garde de doublon, elle seule, tient.
+      final d = m.parId('dossiersConsultation', 'DOSX-1001consultation')!;
+      m.mettreAJour('dossiersConsultation', d['id'], {'etat': 'consultation', 'cloturLe': null});
+      final r2 = csEnregistrerFiche(m, seule(3000), session);
+      expect(r2.prescription, isNull);
+      expect(m.toutes('factures').length, 1);
+    });
   });
 
   group('prescrire — UNE facture globale, des tâches bloquées', () {

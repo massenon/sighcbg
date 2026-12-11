@@ -72,7 +72,7 @@ void main() {
       expect(a.configure, isFalse);
       expect(a.refus!.code, mecefCodeNonConfigure);
       expect(a.refus!.motif, contains('Boîtier non configuré'));
-      expect(a.refus!.geste, contains('en attente de certification'));
+      expect(a.refus!.geste, contains('pro-forma'));
     });
     test('une valeur inconnue retombe sur le boîtier, jamais sur un adaptateur muet', () {
       expect(adaptateurPourMode('xyz').mode, 'boitier');

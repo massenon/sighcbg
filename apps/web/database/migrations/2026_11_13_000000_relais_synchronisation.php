@@ -3,6 +3,7 @@
 use App\Relais\Synchro\Reglages;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -54,6 +55,6 @@ return new class extends Migration
             $t->dropColumn(['dernier_releve', 'releve_n']);
         });
         Schema::dropIfExists('relais_synchro_historique');
-        \Illuminate\Support\Facades\DB::table('relais_meta')->where('k', 'like', 'reglage.synchro.%')->delete();
+        DB::table('relais_meta')->where('k', 'like', 'reglage.synchro.%')->delete();
     }
 };

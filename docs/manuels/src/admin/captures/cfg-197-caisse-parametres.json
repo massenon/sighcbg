@@ -14,7 +14,7 @@
   {
    "libelle": "Tableau de bord facturation",
    "rect": [
-    790.1,
+    854.0,
     141.0,
     245.5,
     38.0
@@ -23,18 +23,18 @@
   {
    "libelle": "Nouvelle facture",
    "rect": [
-    1043.6,
+    1107.5,
     141.0,
     168.1,
     38.0
    ]
   },
   {
-   "libelle": "Facturation & Caisse",
+   "libelle": "Facturation",
    "rect": [
-    1219.7,
+    1283.6,
     141.0,
-    196.3,
+    132.4,
     38.0
    ]
   },
@@ -87,7 +87,7 @@
    "libelle": "Régler à partir d’une date",
    "rect": [
     45.0,
-    1890.0,
+    1907.0,
     194.9,
     28.0
    ]
@@ -95,6 +95,12 @@
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   2000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -115,7 +121,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -137,61 +143,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -205,73 +229,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   117.2,
+   79.3,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.0,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.5,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.9,
+   850.5,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.9,
+   905.4,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   834.6,
+   1032.7,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.3,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.6,
+  "raccourci-Assistant": [
+   1360.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.7,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.0,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -311,9 +353,9 @@
    17.0
   ],
   "fil-lien:2": [
-   168.7,
+   155.2,
    116.0,
-   121.3,
+   141.6,
    17.0
   ],
   "titre-page": [
@@ -388,47 +430,47 @@
    194.9,
    28.0
   ],
-  "parametres-caisse:carte:caisse.seuilRemisePct": [
+  "parametres-caisse:carte:caisse.differeJoursMax": [
    24.0,
    1167.0,
    1392.0,
    255.0
   ],
-  "parametres-caisse:regler:caisse.seuilRemisePct": [
+  "parametres-caisse:regler:caisse.differeJoursMax": [
    45.0,
    1373.0,
    194.9,
    28.0
   ],
-  "parametres-caisse:carte:caisse.plusieursSessionsParGuichet": [
+  "parametres-caisse:carte:caisse.differePlafondMontant": [
    24.0,
    1434.0,
    1392.0,
    255.0
   ],
-  "parametres-caisse:regler:caisse.plusieursSessionsParGuichet": [
+  "parametres-caisse:regler:caisse.differePlafondMontant": [
    45.0,
    1640.0,
    194.9,
    28.0
   ],
-  "parametres-caisse:carte:caisse.compteCreditPatient": [
+  "parametres-caisse:carte:caisse.seuilRemisePct": [
    24.0,
    1701.0,
    1392.0,
-   238.0
+   255.0
   ],
-  "parametres-caisse:regler:caisse.compteCreditPatient": [
+  "parametres-caisse:regler:caisse.seuilRemisePct": [
    45.0,
-   1890.0,
+   1907.0,
    194.9,
    28.0
   ],
-  "parametres-caisse:carte:caisse.compteAttenteEcart": [
+  "parametres-caisse:carte:caisse.plafondRemiseMontant": [
    24.0,
-   1951.0,
+   1968.0,
    1392.0,
-   238.0
+   255.0
   ],
   "pied-legal": [
    0.0,
@@ -447,25 +489,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -474,7 +534,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -483,7 +543,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0

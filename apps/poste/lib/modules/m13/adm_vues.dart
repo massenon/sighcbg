@@ -6,8 +6,11 @@ import '../../core/jetons_shell.dart';
 import '../../core/service_parametres.dart';
 import '../../donnees/magasin.dart';
 import '../cfg/cfb_livraison.dart' show LivraisonJeu;
+import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
+import '../m14/commun_m14.dart' show rolesDe;
 import '../m4/mat_commun.dart';
 import 'adm_commun.dart';
 
@@ -64,8 +67,40 @@ class _EcranEvenementsState extends State<EcranEvenements> {
           for (final e in m.collection('personnel').actives) OptionChamp('${e['nomComplet']}')
         ]),
         const ChampDef(nom: 'notifier', libelle: 'Notifier le personnel', type: TypeChamp.case_),
+        // Vague 2 (Direction, 06/12/2026) : le PUBLIC CIBLE de la notification interne (tout le personnel, ou un rôle lu à la matrice des droits).
+        ChampDef(nom: 'publicCible', libelle: 'Public cible', type: TypeChamp.select, options: _optionsPublic(m)),
         const ChampDef(nom: 'observations', libelle: 'Observations', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
       ];
+
+  static List<OptionChamp> _optionsPublic(Magasin m) => [
+        const OptionChamp('tous', 'Tout le personnel'),
+        for (final r in rolesDe(m))
+          if (!r.archive) OptionChamp(r.id, r.label),
+      ];
+
+  static String _libellePublic(Magasin m, Object? code) =>
+      _optionsPublic(m).firstWhere((o) => o.valeur == '${code ?? 'tous'}', orElse: () => _optionsPublic(m).first).libelle;
+
+  /// DIFFUSER : une notification de poste au public cible (la cloche des postes concernés), tracée sur l'événement ; annulable.
+  void _diffuser(BuildContext ctx, ContexteEcran c, CollectionMagasin col, Fiche e) {
+    final refus = admRefusDiffusion(e);
+    if (refus != null) {
+      ToastsSigh.afficher(ctx, refus.motif, type: TypeToast.erreur, detail: refus.geste);
+      return;
+    }
+    final public = '${e['publicCible'] ?? 'tous'}';
+    final n = c.magasin.collection('notifications').inserer(admNotificationDiffusion(e, public: public, le: c.aujourdhui, par: acteur(c).nom), prefixe: 'NOT');
+    final annulerTrace = col.mettreAJour(e['id'], {
+      'diffusions': [
+        if (e['diffusions'] is List) ...(e['diffusions'] as List),
+        {'le': c.aujourdhui.toIso8601String(), 'par': acteur(c).nom, 'public': public, 'notification': n.fiche['id']},
+      ],
+    });
+    ToastsSigh.afficher(ctx, 'Notification diffusée.', type: TypeToast.succes, detail: '${e['libelle']} — ${_libellePublic(c.magasin, public)}', annuler: () {
+      annulerTrace();
+      n.annuler();
+    });
+  }
 
   void _saisir(BuildContext ctx, ContexteEcran c, CollectionMagasin col, {Fiche? existante}) => admSaisir(ctx,
       col: col,
@@ -74,7 +109,7 @@ class _EcranEvenementsState extends State<EcranEvenements> {
       titreCreation: 'Nouvel événement de la clinique',
       entite: 'Événement',
       prefixeId: 'EVT',
-      initiales: {'categorie': 'Santé publique', 'date': iso(c.aujourdhui), 'heure': '09:00', 'notifier': true},
+      initiales: {'categorie': 'Santé publique', 'date': iso(c.aujourdhui), 'heure': '09:00', 'notifier': true, 'publicCible': 'tous'},
       detailToast: (f) => '${f['libelle'] ?? ''}',
       fiche: (v, e) {
         v['heure'] = admHeure(v['heure']);
@@ -160,7 +195,10 @@ class _EcranEvenementsState extends State<EcranEvenements> {
                 if (c.droit.editer)
                   BoutonSigh(libelle: 'Nouveau', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _saisir(context, c, col)),
               ],
-              actionsLigne: (ctx, f) => admActionsLigne(ctx, c, col, f, modifier: (x) => _saisir(ctx, c, col, existante: x)),
+              archivage: ArchivageLot(collection: col, droit: c.droit.annuler),
+              actionsLigne: (ctx, f) => admActionsLigne(ctx, c, col, f, modifier: (x) => _saisir(ctx, c, col, existante: x), avant: [
+                    if (c.droit.editer) BoutonIcone(icone: LucideIcons.megaphone, libelle: 'Diffuser une notification interne', onPressed: () => _diffuser(ctx, c, col, f)),
+                  ]),
               colonnes: [
                 ColonneTableau(cle: 'reference', libelle: 'N°', sansCoupure: true, rendu: (_, r) => matRef(r['reference'])),
                 const ColonneTableau(cle: 'libelle', libelle: 'Événement'),
@@ -169,6 +207,13 @@ class _EcranEvenementsState extends State<EcranEvenements> {
                 const ColonneTableau(cle: 'heure', libelle: 'Heure', sansCoupure: true),
                 const ColonneTableau(cle: 'lieu', libelle: 'Lieu'),
                 const ColonneTableau(cle: 'responsable', libelle: 'Responsable'),
+                ColonneTableau(cle: 'publicCible', libelle: 'Public cible', texte: (r) => _libellePublic(c.magasin, r['publicCible'])),
+                ColonneTableau(
+                    cle: 'diffusions',
+                    libelle: 'Diffusions',
+                    droite: true,
+                    valeur: (r) => r['diffusions'] is List ? (r['diffusions'] as List).length : 0,
+                    texte: (r) => '${r['diffusions'] is List ? (r['diffusions'] as List).length : 0}'),
                 ColonneTableau(
                     cle: 'notifier',
                     libelle: 'Notification',
@@ -204,6 +249,224 @@ class _EcranEvenementsState extends State<EcranEvenements> {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // m13-notes-service
 // ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// LE REGISTRE DES NOTES DE SERVICE (vague 2, Direction, 06/12/2026) : rédaction en brouillon, soumission, publication SIGNÉE par la Direction (ou renvoi
+/// motivé), archivage ; à la publication, une notification au personnel ; chaque agent ACCUSE LECTURE nominativement ; la note s'imprime en PDF. Une commande
+/// refusée est absente ; une transition refusée se nomme (`admRefusTransitionNote`). Collection `notesService` ; rien ne se supprime (RG-14).
+class RegistreNotesService extends StatelessWidget {
+  const RegistreNotesService({super.key});
+
+  static const _collection = 'notesService';
+
+  bool _direction(ContexteEcran c) => gestePeutEcran(c, gesteValiderRefDirection);
+
+  List<String> _destinataires(ContexteEcran c) => [for (final p in c.magasin.collection('personnel').actives) '${p['nomComplet']}'];
+
+  void _saisir(BuildContext ctx, ContexteEcran c, CollectionMagasin col, {Fiche? existante}) {
+    if (existante != null) {
+      final r = admRefusModifierNote(existante);
+      if (r != null) {
+        ToastsSigh.afficher(ctx, r.motif, type: TypeToast.erreur, detail: r.geste);
+        return;
+      }
+    }
+    admSaisir(ctx,
+        col: col,
+        champs: const [
+          ChampDef(nom: 'objet', libelle: 'Objet', requis: true, col: ColChamp.plein),
+          ChampDef(nom: 'destinataires', libelle: 'Destinataires', aide: 'Tout le personnel, un service, une fonction…', col: ColChamp.plein),
+          ChampDef(nom: 'dateEffet', libelle: 'Date d’effet', type: TypeChamp.date),
+          // DOCUMENT MIS EN FORME (Direction, 08/12/2026) : éditeur riche rétro-compatible (texte brut sous `texte`, Delta sous `texteRiche`).
+          ChampDef(nom: 'texte', libelle: 'Texte de la note', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 10, requis: true, col: ColChamp.plein),
+        ],
+        existante: existante,
+        titreCreation: 'Nouvelle note de service',
+        entite: 'Note de service',
+        prefixeId: 'NDS',
+        initiales: {'destinataires': 'Tout le personnel', 'dateEffet': iso(c.aujourdhui)},
+        detailToast: (f) => '${f['reference'] ?? ''} — ${f['objet'] ?? ''}',
+        fiche: (v, e) {
+          if (e == null) {
+            v['reference'] = numeroSuivant('adm.notes-service', date: iso(c.aujourdhui), existants: col.toutes);
+            v['statutNote'] = 'brouillon';
+            v['redacteur'] = acteur(c).nom;
+          }
+          return admSansNuls(v);
+        });
+  }
+
+  Future<void> _transition(BuildContext ctx, ContexteEcran c, CollectionMagasin col, Fiche n, String vers) async {
+    String? motif;
+    if (vers == 'brouillon') {
+      motif = await confirmerAvecMotif(ctx,
+          titre: 'Renvoyer la note au rédacteur ?', message: 'Le motif est transmis au rédacteur ; la note redevient un brouillon modifiable.', libelleOk: 'Renvoyer');
+      if (motif == null || !ctx.mounted) return;
+    }
+    final refus = admRefusTransitionNote(n, vers, direction: _direction(c), motif: motif);
+    if (refus != null) {
+      ToastsSigh.afficher(ctx, refus.motif, type: TypeToast.erreur, detail: refus.geste);
+      return;
+    }
+    final annuler = col.mettreAJour(n['id'], admTransitionNote(n, vers, par: acteur(c).nom, le: c.aujourdhui, motif: motif));
+    VoidCallback? annulerNotif;
+    if (vers == 'publiee') {
+      annulerNotif = c.magasin.collection('notifications').inserer({
+        'type': 'note_service',
+        'poste': 'tous',
+        'destinataire': null,
+        // F5 (Direction, 09/12/2026) : le nombre seul, jamais le nom de l'agent qui publie ; « Voir » ouvre les notes publiées.
+        'libelle': notifCompte(1, 'note de service publiée', 'notes de service publiées'),
+        'detail': 'Note ${n['reference']} : ${n['objet']}. Ouvrez « Notes de service » pour la lire et en accuser lecture.',
+        'filtreLien': {'nom': 'statutNote', 'valeur': 'publiee'},
+        'priorite': 'normale',
+        'reference': '${n['reference']}',
+        'ecran': 'm13-notes-service',
+        'lue': false,
+        'creeLe': c.aujourdhui.toIso8601String(),
+        'statut': 'actif',
+      }, prefixe: 'NOT').annuler;
+    }
+    if (!ctx.mounted) return;
+    ToastsSigh.afficher(ctx, 'Note « ${admStatutsNote[vers]!.$1} ».',
+        type: TypeToast.succes,
+        detail: '${n['reference']}${vers == 'publiee' ? ' — le personnel est notifié.' : ''}',
+        annuler: () {
+          annulerNotif?.call();
+          annuler();
+        });
+  }
+
+  void _accuser(BuildContext ctx, ContexteEcran c, CollectionMagasin col, Fiche n) {
+    final a = acteur(c);
+    final refus = admRefusAccuse(n, a.nom);
+    if (refus != null) {
+      ToastsSigh.afficher(ctx, refus.motif, type: TypeToast.erreur, detail: refus.geste);
+      return;
+    }
+    final annuler = col.mettreAJour(n['id'], admAccuserLecture(n, nom: a.nom, utilisateurId: a.utilisateurId, role: c.role, le: c.aujourdhui));
+    ToastsSigh.afficher(ctx, 'Lecture accusée.', type: TypeToast.succes, detail: '${n['reference']} — ${a.nom}', annuler: annuler);
+  }
+
+  void _lectures(BuildContext ctx, ContexteEcran c, Fiche n) {
+    final lus = admAccuses(n);
+    final non = admNonLecteurs(n, _destinataires(c));
+    afficherTiroir<void>(ctx,
+        titre: 'Accusés de lecture — ${n['reference']}',
+        sousTitre: '${lus.length} lecture(s), ${non.length} agent(s) en attente',
+        largeurMax: 672,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          MiniTableauSigh(colonnes: [
+            ColonneMini('Agent', (x) => '${x['nom']}'),
+            ColonneMini('Rôle', (x) => '${x['role'] ?? '—'}'),
+            ColonneMini('Lu le', (x) => matDateHeure(x['le'])),
+          ], lignes: lus),
+          const SizedBox(height: 16),
+          if (non.isNotEmpty) NoteSigh('Pas encore lue par : ${non.join(', ')}.', ton: TonSigh.attention, icone: LucideIcons.eyeOff),
+        ]));
+  }
+
+  void _imprimer(BuildContext ctx, ContexteEcran c, Fiche n) {
+    final lus = admAccuses(n);
+    matImprimer(ctx,
+        titre: 'Note de service',
+        sousTitre: '${n['reference']} — ${n['objet'] ?? ''}',
+        filigrane: admStatutNoteCode(n) == 'publiee' || admStatutNoteCode(n) == 'archivee' ? null : 'PROJET',
+        cartouche: [
+          ('Référence', '${n['reference']}'),
+          ('Objet', '${n['objet'] ?? ''}'),
+          ('Destinataires', '${n['destinataires'] ?? ''}'),
+          ('Date d’effet', matVrai(n['dateEffet']) ? admDateFR(n['dateEffet']) : '—'),
+          ('Statut', admStatutsNote[admStatutNoteCode(n)]!.$1),
+          if (matVrai(n['publieeLe'])) ('Publiée le', admDateFR(n['publieeLe'])),
+        ],
+        blocs: [
+          blocTexteOuRiche(n, 'texte', vide: ''),
+          if (lus.isNotEmpty) ...[
+            const BlocTexte('Accusés de lecture', gras: true),
+            BlocTableau(TableauEtat(colonnes: [
+              ColonneEtat(libelle: 'Agent', valeur: (l) => l['nom']),
+              ColonneEtat(libelle: 'Rôle', valeur: (l) => l['role'] ?? '—'),
+              ColonneEtat(libelle: 'Lu le', valeur: (l) => matDateHeure(l['le'])),
+            ], lignes: lus)),
+          ],
+        ],
+        signatures: [Signature('La Direction', qualite: PaiQualite.daf, nom: matVrai(n['signePar']) ? '${n['signePar']}' : null)]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final col = c.magasin.collection(_collection);
+    final direction = _direction(c);
+    return ListenableBuilder(
+        listenable: Listenable.merge([col, c.magasin.collection('personnel')]),
+        builder: (context, _) {
+          final rows = col.actives;
+          final effectif = _destinataires(c).length;
+          final moi = acteur(c).nom;
+          final aLire = rows.where((n) => admStatutNoteCode(n) == 'publiee' && !admAAccuse(n, moi)).length;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (aLire > 0) ...[
+              NoteSigh('$aLire note(s) publiée(s) attendent votre accusé de lecture.', ton: TonSigh.attention, icone: LucideIcons.bookOpenCheck),
+              const SizedBox(height: 12),
+            ],
+            TableauSigh(
+              titre: 'Registre des notes de service',
+              lignes: rows,
+              taillePage: 10,
+              nomExport: 'notes-service',
+              triInitial: 'reference',
+              sensInitial: 'desc',
+              messageVide: 'Aucune note de service rédigée. « Nouvelle note » ouvre un brouillon ; la Direction la publie après soumission.',
+              filtres: [
+                FiltreTableau(nom: 'statutNote', libelle: 'Statut', options: [for (final e in admStatutsNote.entries) OptionChamp(e.key, e.value.$1)], correspond: (r, v) => admStatutNoteCode(r) == v),
+              ],
+              actions: [
+                if (c.droit.editer) BoutonSigh(libelle: 'Nouvelle note', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _saisir(context, c, col)),
+              ],
+              archivage: ArchivageLot(collection: col, droit: c.droit.annuler),
+              actionsLigne: (ctx, n) {
+                final s = admStatutNoteCode(n);
+                return [
+                  BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer la note (PDF)', onPressed: () => _imprimer(ctx, c, n)),
+                  if (s == 'publiee' && !admAAccuse(n, moi)) BoutonIcone(icone: LucideIcons.bookOpenCheck, libelle: 'Accuser lecture', onPressed: () => _accuser(ctx, c, col, n)),
+                  if (s == 'publiee' || s == 'archivee') BoutonIcone(icone: LucideIcons.users, libelle: 'Accusés de lecture', onPressed: () => _lectures(ctx, c, n)),
+                  if (c.droit.editer && s == 'brouillon') ...[
+                    BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(ctx, c, col, existante: n)),
+                    BoutonIcone(icone: LucideIcons.send, libelle: 'Soumettre à la Direction', onPressed: () => _transition(ctx, c, col, n, 'soumise')),
+                  ],
+                  if (direction && s == 'soumise') ...[
+                    BoutonIcone(icone: LucideIcons.fileSignature, libelle: 'Signer et publier', onPressed: () => _transition(ctx, c, col, n, 'publiee')),
+                    BoutonIcone(icone: LucideIcons.undo2, libelle: 'Renvoyer au rédacteur', onPressed: () => _transition(ctx, c, col, n, 'brouillon')),
+                  ],
+                  if (direction && s == 'publiee') BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver la note', onPressed: () => _transition(ctx, c, col, n, 'archivee')),
+                ];
+              },
+              colonnes: [
+                ColonneTableau(cle: 'reference', libelle: 'N°', sansCoupure: true, rendu: (_, r) => matRef(r['reference'])),
+                const ColonneTableau(cle: 'objet', libelle: 'Objet'),
+                const ColonneTableau(cle: 'redacteur', libelle: 'Rédacteur'),
+                ColonneTableau(
+                    cle: 'statutNote',
+                    libelle: 'Statut',
+                    texte: (r) => admStatutsNote[admStatutNoteCode(r)]!.$1,
+                    rendu: (_, r) {
+                      final x = admStatutsNote[admStatutNoteCode(r)]!;
+                      return BadgeSigh(x.$1, ton: matTon(x.$2));
+                    }),
+                ColonneTableau(cle: 'publieeLe', libelle: 'Publiée le', sansCoupure: true, texte: (r) => matVrai(r['publieeLe']) ? admDateFR(r['publieeLe']) : '—'),
+                ColonneTableau(
+                    cle: 'lectures',
+                    libelle: 'Lectures',
+                    droite: true,
+                    valeur: (r) => admAccuses(r).length,
+                    texte: (r) => admStatutNoteCode(r) == 'brouillon' || admStatutNoteCode(r) == 'soumise' ? '—' : '${admAccuses(r).length} / $effectif'),
+              ],
+            ),
+          ]);
+        });
+  }
+}
 
 class EcranNotesService extends StatelessWidget with EcranMaquette {
   const EcranNotesService({super.key});
@@ -262,6 +525,11 @@ class EcranNotesService extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final agents = c.magasin.collection('personnel').actives.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Vague 2 (Direction, 06/12/2026) : le registre des notes rédigées au logiciel, avec circuit et accusé de lecture ; puis les notes qui pilotent les moteurs.
+      const RegistreNotesService(),
+      const SizedBox(height: 24),
+      const Text('Notes qui pilotent les moteurs d’évaluation et de primes', style: TextStyle(color: JetonsShell.slate900, fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 12),
       admKpis(admKpisNotesService(agents)),
       const SizedBox(height: 16),
       _note(context, admNs131,
@@ -317,6 +585,7 @@ class EcranRepertoireAmbulances extends StatefulWidget with EcranMaquette {
 
 class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
   bool _amorce = false;
+  int _joursEcheance = 0;
 
   List<ChampDef> get _champs => [
         const ChampDef(nom: 'libelle', libelle: 'Désignation', requis: true),
@@ -328,6 +597,10 @@ class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
         const ChampDef(nom: 'base', libelle: 'Base ou localisation'),
         ChampDef(nom: 'disponibilite', libelle: 'Disponibilité', type: TypeChamp.select, requis: true, options: [for (final d in admDisponibilites) OptionChamp(d.code, d.libelle)]),
         const ChampDef(nom: 'capacite', libelle: 'Capacité et équipement', aide: 'Brancard, oxygène, accompagnant possible…'),
+        // Vague 2 (Direction, 06/12/2026) : les échéances administratives du véhicule, signalées avant terme.
+        const ChampDef(nom: 'immatriculation', libelle: 'Immatriculation'),
+        const ChampDef(nom: 'echeanceAssurance', libelle: 'Échéance de l’assurance', type: TypeChamp.date),
+        const ChampDef(nom: 'echeanceVisite', libelle: 'Échéance de la visite technique', type: TypeChamp.date),
         const ChampDef(nom: 'observations', libelle: 'Observations', type: TypeChamp.textarea, lignes: 2),
       ];
 
@@ -385,6 +658,9 @@ class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
             ('Disponibilité', admDisponibilite(x['disponibilite']).libelle),
             ('Capacité', matVrai(x['capacite']) ? '${x['capacite']}' : '—'),
             ('Vérifié le', matVrai(x['verifieLe']) ? admDateFR(x['verifieLe']) : 'jamais'),
+            ('Immatriculation', matVrai(x['immatriculation']) ? '${x['immatriculation']}' : '—'),
+            ('Échéance de l’assurance', matVrai(x['echeanceAssurance']) ? admDateFR(x['echeanceAssurance']) : 'non renseignée'),
+            ('Échéance de la visite technique', matVrai(x['echeanceVisite']) ? admDateFR(x['echeanceVisite']) : 'non renseignée'),
             ('Origine de la fiche', matVrai(x['source']) ? '${x['source']}' : '—'),
           ]),
           if (matVrai(x['observations'])) ...[
@@ -444,6 +720,8 @@ class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
           if (matVrai(r['contact'])) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Demander : ${r['contact']}', style: _petit)),
           if (alerte != null)
             Padding(padding: const EdgeInsets.only(top: 8), child: Text(alerte, style: const TextStyle(color: JetonsShell.warning700, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500))),
+          for (final e in admAlertesEcheances(r, now, joursAlerte: _joursEcheance))
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text(e, style: const TextStyle(color: JetonsShell.danger600, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500))),
         ]),
       ));
     }
@@ -475,6 +753,8 @@ class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
           final sansNumero = admNoteSansNumero(rows);
           final now = c.aujourdhui;
           final joursVerif = seuilClinique(c.magasin, 'administration.joursVerificationRepertoireJours', now);
+          _joursEcheance = seuilClinique(c.magasin, 'administration.joursAlerteEcheanceAmbulance', now);
+          final echeances = [for (final r in rows) for (final e in admAlertesEcheances(r, now, joursAlerte: _joursEcheance)) '${r['libelle']} : $e'];
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             admLectureSeule(c),
             admKpis(admKpisRepertoire(rows, now, joursVerification: joursVerif)),
@@ -487,13 +767,27 @@ class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
               NoteSigh(sansNumero, ton: TonSigh.attention, icone: LucideIcons.phoneOff),
               const SizedBox(height: 16),
             ],
+            if (echeances.isNotEmpty) ...[
+              NoteSigh('Échéances à surveiller — ${echeances.join(' ; ')}.', ton: TonSigh.danger, icone: LucideIcons.calendarClock),
+              const SizedBox(height: 16),
+            ],
+            if (rows.isEmpty) ...[
+              // Catalogue vide (Direction, 06/12/2026) : le message dit comment le remplir. Le bouton isolé « Ouvrir les importations » est retiré (Direction, 08/12/2026) :
+              // « Importer » est dans la barre du tableau et ouvre la fenêtre d'import des ambulances sans quitter l'écran.
+              NoteSigh('Aucune ambulance au répertoire. Ajoutez chaque véhicule ou structure par « Ajouter une ambulance », ou reprenez une liste existante par « Importer ».',
+                  ton: TonSigh.attention, icone: LucideIcons.ambulance),
+              const SizedBox(height: 16),
+            ],
             CarteSigh(titre: 'Appel rapide', child: _cartes(rows, now)),
             const SizedBox(height: 16),
             TableauSigh(
               lignes: admTrierRepertoire(rows),
-              messageVide: 'Aucune ambulance répertoriée.',
+              // Répertoire livré VIDE (06/12/2026) : l'écran dit comment le remplir ; aucun numéro n'est inventé.
+              messageVide: 'Aucune ambulance répertoriée. Le répertoire est livré vide : ajoutez chaque ambulance par « Ajouter une ambulance », avec le numéro que l’accueil compose.',
               nomExport: 'ambulances',
               actions: [
+                // « Importer » (Direction, 08/12/2026) : la fenêtre d'import du jeu « ambulances » (moteur et modèle du module Importations) ; absent sans le droit d'importer.
+                ...actionsImporter(context, 'ambulances'),
                 if (c.droit.editer)
                   BoutonSigh(libelle: 'Ajouter une ambulance', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _saisir(context, c, col)),
               ],
@@ -528,6 +822,7 @@ class _EcranRepertoireState extends State<EcranRepertoireAmbulances> {
                           style: TextStyle(color: j > joursVerif ? JetonsShell.warning700 : JetonsShell.slate700, fontSize: 14, height: 20 / 14, fontWeight: j > joursVerif ? FontWeight.w500 : FontWeight.w400));
                     }),
               ],
+              archivage: ArchivageLot(collection: col, droit: c.droit.annuler),
               actionsLigne: (ctx, f) => admActionsLigne(ctx, c, col, f,
                   modifier: (x) => _saisir(ctx, c, col, existante: x),
                   avant: [

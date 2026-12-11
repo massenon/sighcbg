@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config_poste.dart';
+import 'pil_activite_secteurs.dart';
 import 'pil_clinique.dart';
 import 'pil_direction.dart';
 import 'pil_gestion.dart';
@@ -25,4 +26,6 @@ final Map<String, ConstruireEcran> ecransPIL = {
   'pil-stats-rh': (c, cfg) => const EcranStatsRh(),
   'm12-rentabilite-groupes': (c, cfg) => const EcranRentabiliteGroupes(),
   'm12-tableau-decisionnel': (c, cfg) => const EcranTableauDecisionnel(),
+  // Rapport d'activité par secteur (décision de l'utilisateur du 11/12/2026).
+  'pil-activite-secteurs': (c, cfg) => const EcranActiviteSecteurs(),
 };

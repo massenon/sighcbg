@@ -1,0 +1,22 @@
+{
+  "_source": "Décisions de l'utilisateur du 10/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : la couverture saisie à la caisse porte la marque « à vérifier » (champ qui voyage) ; chaque poste écrit sa notification, une seule, rejouable, SANS NOM (F5) : le nombre seul, « Voir » filtré. Vecteurs écrits À LA MAIN ; couvertures d'ESSAI (fictives).",
+  "couvertures": [
+    {"id": "C1", "aVerifier": true, "statut": "actif", "fin": null},
+    {"id": "C2", "aVerifier": true, "statut": "actif", "fin": ""},
+    {"id": "C3", "aVerifier": false, "statut": "actif"},
+    {"id": "C4", "aVerifier": true, "statut": "archive"},
+    {"id": "C5", "aVerifier": true, "statut": "actif", "fin": "2026-11-30"}
+  ],
+  "nombreAttendu": 2,
+  "libelles": [
+    {"nombre": 1, "attendu": "1 carte d’assurance à vérifier"},
+    {"nombre": 3, "attendu": "3 cartes d’assurance à vérifier"}
+  ],
+  "actions": [
+    {"nom": "aucune notification, des cartes : l'écrire", "nombre": 2, "existante": null, "attendu": "inserer"},
+    {"nom": "aucune notification, rien à vérifier : rien", "nombre": 0, "existante": null, "attendu": "rien"},
+    {"nom": "même nombre : rien (rejouable)", "nombre": 2, "existante": {"nombre": 2}, "attendu": "rien"},
+    {"nom": "nombre changé : la mettre à jour", "nombre": 3, "existante": {"nombre": 2}, "attendu": "maj"},
+    {"nom": "plus rien à vérifier : l'éteindre", "nombre": 0, "existante": {"nombre": 1}, "attendu": "eteindre"}
+  ]
+}

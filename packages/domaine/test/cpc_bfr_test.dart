@@ -6,6 +6,8 @@ import 'dart:io';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:test/test.dart';
 
+import 'aide_part_personnel.dart';
+
 typedef F = Map<String, Object?>;
 
 List<F> liste(Object? v) => ((v ?? const []) as List).map((x) => (x as Map).cast<String, Object?>()).toList();
@@ -20,7 +22,7 @@ void main() {
   final v = carte(jsonDecode(f.readAsStringSync()));
   final mo = carte(v['moteur']);
   final auj = DateTime(2026, 10, 30, 10);
-  final factures = actives(jeu('factures'));
+  final factures = piecesCommeLaMaquette(actives(jeu('factures'))); // écart voulu : `aide_part_personnel.dart`
   final produits = actives(jeu('produits'));
   final fournisseurs = actives(jeu('facturesFournisseurs'));
   final objectifs = jeu('objectifsPilotage');
@@ -222,7 +224,9 @@ void main() {
   group('les quatre lignes du cycle', () {
     test('la dette se DÉDUIT : montant négatif, comme la pièce imprimée', () {
       final l = cpcLignesBfr(bfr(fin: '2026-10-30', jours: 90));
-      expect([for (final x in l) x['quoi']], ['Part assureur des factures', 'Restes à charge non soldés', 'Stock détenu', 'Dettes fournisseurs (à déduire)']);
+      // Écart voulu (relevé du 07/12/2026) : la créance est le reste dû réel des compagnies, le stock est au PAMP — les libellés le disent.
+      expect([for (final x in l) x['quoi']],
+          ['Reste dû des compagnies (règlements et rejets clôturés déduits)', 'Restes à charge non soldés', 'Stock détenu, au PAMP', 'Dettes fournisseurs (à déduire)']);
       expect(l.fold<double>(0, (a, x) => a + (x['montant'] as num)), bfr(fin: '2026-10-30', jours: 90).bfr);
       expect(nt(carte(v['ecranBfr'])['piece'] != null ? 'ok' : ''), 'ok');
     });

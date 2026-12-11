@@ -8,6 +8,7 @@ import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show numeroDeLaSerie;
 
 import 'aide_polices.dart';
 
@@ -87,7 +88,7 @@ void cas(String nom, Future<void> Function(WidgetTester) corps) => testWidgets(n
 void main() {
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
-  const ignores = {'id', '_creePar', '_creeLe', '_modifiePar', '_modifieLe', 'statut'};
+  const ignores = {'id', '_creePar', '_creeLe', '_modifiePar', '_modifieLe', 'statut', 'codePrestation'};
 
   final toutes = liste(saisies['saisies']);
   for (final (idx, s) in toutes.indexed) {
@@ -118,7 +119,12 @@ void main() {
       await t.pump();
       await t.tap(find.widgetWithText(BoutonSigh, 'Nouveau').first);
       await t.pump(const Duration(milliseconds: 400));
-      poser(t, obj(s['saisie']));
+      // Le médecin constatant d'un décès est un MÉDECIN (Direction, 07/12/2026) : la saisie de la maquette est rejouée avec un médecin du personnel.
+      final saisie = {...obj(s['saisie'])};
+      if (ecran == 'm4-deces' && saisie.containsKey('medecin')) {
+        saisie['medecin'] = m.collection('personnel').actives.firstWhere((p) => p['fonction'] == 'medecin' && '${p['dateSortie'] ?? ''}'.isEmpty)['nomComplet'];
+      }
+      poser(t, saisie);
       await t.pump();
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
       await t.pump(const Duration(milliseconds: 400));
@@ -140,6 +146,22 @@ void main() {
           if (k == 'patientId' || k == 'mereId') continue;
           // La mise en forme d'un texte rédigé (`<nom>Riche`, éditeur riche du 25/11/2026) est rangée à côté du texte brut : la maquette ne la connaissait pas, le texte brut, lui, est comparé.
           if (k.endsWith('Riche')) continue;
+          // La date de la fiche PTME (registre papier national) est requise, par défaut aujourd'hui : la maquette n'avait pas ce champ.
+          if (ecran == 'm4-ptme' && k == 'date') continue;
+          // ADAPTÉ (décision de l'utilisateur du 10/12/2026, confidentialité PTME) : le code confidentiel attribué à la création, que la maquette n'avait pas.
+          if (ecran == 'm4-ptme' && const {'codeConfidentiel', 'rangCodeConfidentiel', 'anneeCodeConfidentiel'}.contains(k)) continue;
+          // Ajouts du 07/12/2026 : le médecin constatant (rejoué avec un médecin), le séjour clos par le décès, le dossier du nouveau-né créé à la naissance.
+          if (ecran == 'm4-deces' && const {'medecin', 'admissionId', 'lit'}.contains(k)) continue;
+          if ((ecran == 'm4-naissances' || ecran == 'm4-dossier-bebe') && const {'patientCode', 'bebe'}.contains(k)) continue;
+          // Ajout du 08/12/2026 : « Autres soins / tests effectués », facultatif, que la maquette n'avait pas.
+          if ((ecran == 'm4-naissances' || ecran == 'm4-dossier-bebe') && k == 'autresSoins') continue;
+          // ADAPTÉ (Direction, 09/12/2026, décision 8) : le N° d'ordre annuel du registre des naissances, que la maquette n'avait pas (défaut relevé le 10/12/2026 : l'essai n'avait pas suivi).
+          if ((ecran == 'm4-naissances' || ecran == 'm4-dossier-bebe') && const {'numeroOrdre', 'rangOrdre', 'anneeOrdre'}.contains(k)) continue;
+          // ADAPTÉ (formats de la Direction du 09/12/2026) : accouchements `A/001/26`, naissances `N/0001/26` ; la maquette écrivait `ACC-0011`, `NAI-0021`.
+          if (k == 'reference' && const {'m4-accouchements', 'm4-naissances', 'm4-dossier-bebe'}.contains(ecran)) {
+            expect(numeroDeLaSerie(ecran == 'm4-accouchements' ? 'maternite.accouchements' : 'maternite.naissances', f[k]), isTrue, reason: 'référence ${f[k]}');
+            continue;
+          }
           expect(egal(f[k], att[k]), isTrue, reason: '$k : écrit ${f[k]}, maquette ${att[k]}');
         }
         await t.pump(const Duration(seconds: 1));
@@ -170,6 +192,8 @@ void main() {
       await t.tap(find.byTooltip('Modifier').first);
       await t.pump(const Duration(milliseconds: 400));
       poser(t, obj(s['saisie']));
+      // Une fiche PTME d'avant le registre papier n'a pas de date : elle est requise à l'enregistrement.
+      if (ecran == 'm4-ptme' && avant['date'] == null) poser(t, {'date': '2026-08-16'});
       await t.pump();
       await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
       await t.pump(const Duration(milliseconds: 400));
@@ -186,6 +210,38 @@ void main() {
         }
         expect(egal(apres[k], obj(s['patch'])[k]) || '${apres[k]}' == '${obj(s['patch'])[k]}', isTrue, reason: 'patch ${k}: ${apres[k]} / ${obj(s['patch'])[k]}');
       }
+    });
+  }
+
+  // Direction, 08/12/2026 : la modale « Nouveau décès » tient la catégorie, la cause et les deux causes CIM-10 sur TROIS lignes.
+  cas('« Nouveau décès » : Catégorie + Cause, puis cause immédiate (code + libellé), puis cause initiale (code + libellé), sur trois lignes', (t) async {
+    final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
+    await ouvrir(t, m, 'm4-deces');
+    await t.ensureVisible(find.widgetWithText(BoutonSigh, 'Nouveau').first);
+    await t.pump();
+    await t.tap(find.widgetWithText(BoutonSigh, 'Nouveau').first);
+    await t.pump(const Duration(milliseconds: 400));
+    double haut(String nom) => t.getTopLeft(find.byKey(Key('kit:champ:$nom'))).dy;
+    final l1 = haut('categorie'), l2 = haut('causeImmediateCode'), l3 = haut('causeInitialeCode');
+    expect(haut('cause'), l1);
+    expect(haut('causeImmediateLibelle'), l2);
+    expect(haut('causeInitialeLibelle'), l3);
+    expect(l1 < l2 && l2 < l3, isTrue, reason: 'trois lignes, dans cet ordre');
+  });
+
+  // Direction, 08/12/2026 : « Autres soins / tests effectués », facultatif, dans « Nouvelle naissance » et « Nouveau bébé » : enregistré, dit au détail.
+  for (final ecran in ['m4-naissances', 'm4-dossier-bebe']) {
+    cas('$ecran : « Autres soins / tests effectués » est dans la section des soins essentiels, facultatif, et part sur la fiche', (t) async {
+      final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
+      await ouvrir(t, m, ecran);
+      await t.ensureVisible(find.widgetWithText(BoutonSigh, 'Nouveau').first);
+      await t.pump();
+      await t.tap(find.widgetWithText(BoutonSigh, 'Nouveau').first);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('kit:champ:autresSoins')), findsOneWidget);
+      expect(find.text('Autres soins / tests effectués'), findsWidgets);
+      final def = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur.champs.firstWhere((c) => c.nom == 'autresSoins');
+      expect(def.requis, isFalse);
     });
   }
 }

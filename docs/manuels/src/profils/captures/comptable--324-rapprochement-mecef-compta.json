@@ -1,0 +1,872 @@
+{
+ "nom": "comptable--324-rapprochement-mecef-compta",
+ "ecran": "mecef-rapprochement-compta",
+ "role": "comptable",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord comptable",
+   "rect": [
+    741.3,
+    141.0,
+    243.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Dépenses journalières",
+   "rect": [
+    992.3,
+    141.0,
+    208.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Comptabilité courante",
+   "rect": [
+    1208.8,
+    141.0,
+    207.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    385.5,
+    424.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    571.5,
+    424.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    680.6,
+    424.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    648.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    648.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Détail de l’écart",
+   "icone": true,
+   "rect": [
+    1287.0,
+    742.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Justifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    742.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état du mois",
+   "icone": true,
+   "rect": [
+    1367.0,
+    742.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Détail de l’écart",
+   "icone": true,
+   "rect": [
+    1287.0,
+    799.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Justifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    799.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état du mois",
+   "icone": true,
+   "rect": [
+    1367.0,
+    799.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Détail de l’écart",
+   "icone": true,
+   "rect": [
+    1287.0,
+    856.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Justifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    856.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état du mois",
+   "icone": true,
+   "rect": [
+    1367.0,
+    856.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Détail de l’écart",
+   "icone": true,
+   "rect": [
+    1327.0,
+    913.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état du mois",
+   "icone": true,
+   "rect": [
+    1367.0,
+    913.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    752.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    809.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    866.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    923.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   859.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   899.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   943.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1103.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1208.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1233.4,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1248.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1268.4,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1294.4,
+   0.0,
+   133.6,
+   56.0
+  ],
+  "nom-courant": [
+   1340.4,
+   14.5,
+   65.6,
+   14.0
+  ],
+  "role-courant": [
+   1340.4,
+   28.5,
+   56.3,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   162.4,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   264.1,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   86.0,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   531.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   586.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   714.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   818.4,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "mecef-rapprochement-compta|fileul|exonull": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   161.7,
+   116.0,
+   174.6,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   423.1,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   34.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   302.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:mois": [
+   1066.5,
+   322.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:type": [
+   45.0,
+   394.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   385.5,
+   424.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:rapprochement-mecef": [
+   571.5,
+   424.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:rapprochement-mecef": [
+   680.6,
+   424.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   491.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   508.0,
+   144.5,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   528.0,
+   127.7,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   508.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   599.0,
+   1392.0,
+   16.0
+  ],
+  "liste:rapprochement-mecef": [
+   24.0,
+   631.0,
+   1392.0,
+   371.0
+  ],
+  "kit:tableau": [
+   24.0,
+   631.0,
+   1392.0,
+   371.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   632.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   644.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   695.0,
+   1390.0,
+   265.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   695.0,
+   159.6,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1271.0,
+   732.0,
+   144.0,
+   57.0
+  ],
+  "rmc:detail:2026-11": [
+   1287.0,
+   742.0,
+   36.0,
+   36.0
+  ],
+  "rmc:justifier:2026-11": [
+   1327.0,
+   742.0,
+   36.0,
+   36.0
+  ],
+  "rmc:imprimer:2026-11": [
+   1367.0,
+   742.0,
+   36.0,
+   36.0
+  ],
+  "rmc:detail:2026-10": [
+   1287.0,
+   799.0,
+   36.0,
+   36.0
+  ],
+  "rmc:justifier:2026-10": [
+   1327.0,
+   799.0,
+   36.0,
+   36.0
+  ],
+  "rmc:imprimer:2026-10": [
+   1367.0,
+   799.0,
+   36.0,
+   36.0
+  ],
+  "rmc:detail:2026-09": [
+   1287.0,
+   856.0,
+   36.0,
+   36.0
+  ],
+  "rmc:justifier:2026-09": [
+   1327.0,
+   856.0,
+   36.0,
+   36.0
+  ],
+  "rmc:imprimer:2026-09": [
+   1367.0,
+   856.0,
+   36.0,
+   36.0
+  ],
+  "rmc:detail:2026-08": [
+   1327.0,
+   913.0,
+   36.0,
+   36.0
+  ],
+  "rmc:imprimer:2026-08": [
+   1367.0,
+   913.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   960.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    859.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    899.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    943.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1103.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1208.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "7 alerte(s) en attente",
+   "rect": [
+    1248.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1294.4,
+    0.0,
+    133.6,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Détail de l’écart",
+   "rect": [
+    1287.0,
+    742.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Justifier",
+   "rect": [
+    1327.0,
+    742.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état du mois",
+   "rect": [
+    1367.0,
+    742.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Détail de l’écart",
+   "rect": [
+    1287.0,
+    799.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Justifier",
+   "rect": [
+    1327.0,
+    799.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état du mois",
+   "rect": [
+    1367.0,
+    799.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Détail de l’écart",
+   "rect": [
+    1287.0,
+    856.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Justifier",
+   "rect": [
+    1327.0,
+    856.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état du mois",
+   "rect": [
+    1367.0,
+    856.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Détail de l’écart",
+   "rect": [
+    1327.0,
+    913.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état du mois",
+   "rect": [
+    1367.0,
+    913.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

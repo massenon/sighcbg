@@ -34,10 +34,13 @@ void main() {
   casM14('admin : Paramètres système porte l\'onglet Relais en ligne, une carte par écran du relais', (t) async {
     await monter(t, 'cfg-systeme', role: 'admin');
     await toucherM14(t, find.text('Relais en ligne').last);
+    // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, A bis) : le ruban « Relais en ligne » disparaît, son méga-menu passe au ruban « Poste mère »
+    // (« Réseau & Poste ») ; on compte les écrans du relais (`rls-`) de ce ruban.
     final attendu = donneesNav.manifeste
-        .cartesParametres(donneesNav.matrice, 'admin', estMere: true, domaines: const {'Relais en ligne'})
+        .cartesParametres(donneesNav.matrice, 'admin', estMere: true, domaines: const {'Poste mère'})
         .expand((d) => d.rangees)
         .expand((r) => r.ecrans)
+        .where((e) => e.id.startsWith('rls-'))
         .length;
     expect(attendu, greaterThanOrEqualTo(10));
     expect(find.byKey(const Key('groupes-cartes')), findsOneWidget);
@@ -64,11 +67,13 @@ void main() {
 
   casM14('poste FILEUL : ni Poste mère ni Relais en ligne, ni au ruban ni en cartes', (t) async {
     await monter(t, 'm14-utilisateurs', role: 'admin', mode: ModePoste.fileul);
-    expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
+    // ADAPTÉ (décisions de la Direction du 08/12/2026, nuit, et du 09/12/2026 « Fileul ») : un fileul voit le ruban « Réseau & Poste » (nom technique « Poste mère »)
+    // avec le SEUL méga-menu « Ce poste » ; aucun écran de la mère ni du relais, ni au ruban ni en cartes.
     expect(find.byKey(const Key('domaine-Relais en ligne')), findsNothing);
     final cartes = donneesNav.manifeste.cartesParametres(donneesNav.matrice, 'admin', estMere: false, domaines: const {'Système', 'Poste mère', 'Relais en ligne'});
     expect(cartes.map((d) => d.nom), isNot(contains('Relais en ligne')));
-    expect(cartes.map((d) => d.nom), isNot(contains('Poste mère')));
+    final ids = [for (final d in cartes) for (final r in d.rangees) for (final e in r.ecrans) e.id];
+    expect(ids.where((id) => id.startsWith('mere-') || id.startsWith('rls-')), isEmpty);
   });
 
   casM14('profil de l\'administrateur : le bouton mène à l\'écran complet cfg-systeme', (t) async {

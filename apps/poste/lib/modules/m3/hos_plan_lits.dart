@@ -4,11 +4,13 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/service_parametres.dart';
 import '../../core/jetons_shell.dart';
+import '../../donnees/chambres_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'hos_commun.dart';
+import 'hos_etat_lits_vue.dart';
 
 /// `m3-plan-lits` — « Plan des lits » : l'occupation par aile, chambre et lit (nomenclature A1 LIT1, chambres VIP et VVIP), tirée des admissions en
 /// cours. Un lit se lit d'un coup d'œil : libre (vert), occupé (rouge), sortie à prévoir au-delà de cinq jours (orange). Le clic ouvre la fiche du lit
@@ -67,6 +69,8 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
   void _ouvrirLit(BuildContext context, HosChambre ch, String lit, Fiche? adm, {bool restreint = false}) {
     final c = ContexteEcran.of(context);
     if (adm == null) {
+      final ficheLit = ficheDuLit(c.magasin, lit);
+      final etatLit = hosEtatDuLit(ficheLit);
       final tarif = TarifsPoste.tarifsJournee(c.magasin, aujourdhui: c.aujourdhui)[ch.type];
       afficherTiroir<void>(context,
           titre: 'Lit $lit',
@@ -77,21 +81,31 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
               ('Lit', lit),
               ('Type', hosLibelleTypeChambre(ch.type)),
               ('Tarif journalier', tarif == null ? 'à valider' : money(tarif)),
-              ('État', statutBadge('libre')),
+              // L'état du lit (06/12/2026) : disponible, à nettoyer (depuis la dernière sortie), hors service (maintenance).
+              ('État', etatLit.code == hosLitDisponible ? statutBadge('libre') : BadgeSigh(etatLit.libelle, key: const Key('plan:etat-lit'), ton: etatLit.code == hosLitANettoyer ? TonSigh.info : TonSigh.neutre)),
+              if (etatLit.code == hosLitHorsService && '${ficheLit?['horsServiceMotif'] ?? ''}'.isNotEmpty) ('Motif', '${ficheLit!['horsServiceMotif']}'),
             ]),
             const SizedBox(height: 16),
-            const VideSigh('Ce lit est disponible pour une nouvelle admission.', icone: LucideIcons.bed),
+            VideSigh(
+                switch (etatLit.code) {
+                  hosLitANettoyer => 'Ce lit est à nettoyer : il ne reçoit pas d’admission avant la fin du bionettoyage.',
+                  hosLitHorsService => 'Ce lit est hors service : il ne reçoit pas d’admission.',
+                  _ => 'Ce lit est disponible pour une nouvelle admission.',
+                },
+                icone: LucideIcons.bed),
           ]),
           pied: restreint
               ? null
               : (fermer) => [
-                BoutonSigh(
-                    libelle: 'Créer une admission',
-                    icone: LucideIcons.userPlus,
-                    onPressed: () {
-                      fermer();
-                      c.aller('m3-admissions');
-                    }),
+                ...boutonsEtatLit(context, c, lit, fermer),
+                if (etatLit.code == hosLitDisponible)
+                  BoutonSigh(
+                      libelle: 'Créer une admission',
+                      icone: LucideIcons.userPlus,
+                      onPressed: () {
+                        fermer();
+                        c.aller('m3-admissions');
+                      }),
               ]);
       return;
     }
@@ -138,6 +152,16 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
                   ton: TonSigh.succes, icone: LucideIcons.circleCheck),
         ]),
         pied: (fermer) => [
+              if (c.droit.editer)
+                BoutonSigh(
+                    key: const Key('plan:transferer'),
+                    libelle: 'Transférer de lit',
+                    icone: LucideIcons.arrowRightLeft,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () {
+                      fermer();
+                      transfererLit(context, c, adm);
+                    }),
               BoutonSigh(
                   libelle: 'Feuille de température',
                   icone: LucideIcons.thermometer,
@@ -174,8 +198,9 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
           () {
             final adm = hosLitOccupePar(lit, actives);
             final sortiePrevue = adm != null && hosDureeSejour(adm, auj) > joursSortiePrevue;
+            final etatLit = etatDuLit(ContexteEcran.of(context).magasin, lit);
             final couleur = adm == null
-                ? JetonsShell.success500
+                ? couleurEtatLit(etatLit)
                 : (sortiePrevue ? JetonsShell.warning500 : JetonsShell.danger500);
             return Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -210,7 +235,7 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
                                     height: 16 / 12,
                                     fontWeight: FontWeight.w600,
                                     color: JetonsShell.slate700)),
-                            Text(adm != null ? '${adm['patient']}' : 'Disponible',
+                            Text(adm != null ? '${adm['patient']}' : etatLit.libelle,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(fontSize: 11, color: JetonsShell.slate500)),
                           ])),
@@ -238,10 +263,13 @@ class EcranPlanLits extends StatelessWidget with EcranMaquette {
 
   Widget _corps(BuildContext context, {bool restreint = false}) {
     final c = ContexteEcran.of(context);
+    ChambresPoste.assurer(c.magasin);
     final col = c.magasin.collection('admissions');
     return ListenableBuilder(
-      listenable: col,
+      // Le plan suit AUSSI les chambres et les lits (créés, modifiés, archivés à « Chambres & lits ») : aucune actualisation à la main.
+      listenable: Listenable.merge([col, c.magasin.collection(ChambresPoste.colChambres), c.magasin.collection(ChambresPoste.colLits)]),
       builder: (context, _) {
+        hosPoserChambres(ChambresPoste.lire(c.magasin));
         final auj = c.aujourdhui;
         final lits = hosTousLits();
         final actives = col.actives;

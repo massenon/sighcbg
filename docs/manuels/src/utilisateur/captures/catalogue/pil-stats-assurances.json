@@ -1,0 +1,17 @@
+{
+ "id": "pil-stats-assurances",
+ "titre": "Statistiques des assurances",
+ "libelle": "Statistiques des assurances",
+ "domaine": "Pilotage",
+ "module": "M9",
+ "moduleLibelle": "Pilotage & analyse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "pil-stats-assurances"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 907
+}

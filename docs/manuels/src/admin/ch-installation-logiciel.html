@@ -102,7 +102,7 @@ Si la règle ou la tâche ne peut pas être posée, l’installation continue et
 <li>Sur le poste de caisse, toucher <b>Tester le boîtier</b>. L’état est nommé et gardé au journal : <i>Boîtier branché et répond</i> (<code>BOITIER_BRANCHE</code>), <i>Boîtier non branché</i> (<code>BOITIER_DEBRANCHE</code>), <i>Port introuvable</i> (<code>BOITIER_PORT_INTROUVABLE</code>), <i>Pas de réponse</i> (<code>BOITIER_SANS_REPONSE</code>), <i>Réponse inattendue</i> (<code>BOITIER_REPONSE_INATTENDUE</code>), <i>Port présent, boîtier non interrogé</i> (<code>BOITIER_PROTOCOLE_NON_DOCUMENTE</code>) ; chacun dit le geste à faire.</li>
 </ol>
 <ul>
-<li>L’<b>émission des factures par le boîtier n’est pas branchée</b> tant que le constructeur n’a pas fourni son manuel d’intégration : une vente encaissée reste « en attente de certification » (<code>MECEF_NON_CONFIGURE</code>), sans numéro, quel que soit l’état du boîtier. Aucune facture n’est bloquée.</li>
+<li>L’<b>émission des factures par le boîtier n’est pas branchée</b> tant que le constructeur n’a pas fourni son manuel d’intégration : une vente encaissée reste « pro-forma » (<code>MECEF_NON_CONFIGURE</code>), sans numéro, quel que soit l’état du boîtier. Aucune facture n’est bloquée.</li>
 <li>L’adresse proposée par défaut est celle d’un pilote <b>non officiel</b> relevé le 24/11/2026 : à remplacer par celle du pilote livré. Une adresse qui n’est pas locale est refusée (<code>BOITIER_REGLAGE_INVALIDE</code>).</li>
 <li>Ce qu’il faut demander au distributeur et relever sur place : <code>docs/guides/MECEF-BOITIER-ELTRADE-CC300.md</code>.</li>
 </ul>

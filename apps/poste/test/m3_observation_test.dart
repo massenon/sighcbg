@@ -8,6 +8,7 @@ import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 import 'hos_aide.dart';
 import 'parite/extracteur.dart';
 
@@ -29,8 +30,18 @@ Magasin magasinEssai() {
         {'id': 'I${(n as List)[0]}', 'statut': 'actif', 'nomComplet': n[0], 'fonction': 'infirmier', 'poste': 'Infirmier'},
     ],
     'audit': const [],
+    // F11 (VD-22, 09/12/2026) : la clinique déclare ses lits d'observation à « Chambres & lits » (données d'essai : un lit).
+    'chambres': [
+      {'id': 'CH-OB', 'statut': 'actif', 'code': 'OB', 'type': 'standard', 'aile': 'Observation pédiatrie', 'ordre': 1}
+    ],
+    'lits': [
+      {'id': 'LIT-OB_LIT1', 'statut': 'actif', 'chambre': 'OB', 'code': 'OB LIT1', 'typeLit': 'observation', 'ordre': 1}
+    ],
   }, 'POSTE');
 }
+
+/// Le libellé du lit d'observation d'essai, tel que le formulaire et le tableau d'occupation le disent.
+const litObservationEssai = 'Lit d’observation OB LIT1 — Observation pédiatrie';
 
 void main() {
   setUpAll(chargerPolices);
@@ -47,20 +58,29 @@ void main() {
     }
     expect(affiche(t, (e['notes'] as List).single as String), isTrue, reason: 'le dépassement des 24 h est SIGNALÉ');
     final tableaux = liste(e['tableaux']);
+    // ADAPTÉ (F11, Direction, 09/12/2026) : l'occupation se lit par LIT d'observation déclaré (une place chacun) ; une unité de la maquette (places écrites en dur) ne paraît plus
+    // que tant qu'une observation en cours y est enregistrée, avec son nombre d'occupées et sans nombre de places.
     for (final l in (tableaux[0]['lignes'] as List)) {
       final cellules = (l as List).cast<String>();
+      if (cellules[1].trim() == '0') {
+        expect(find.text(cellules[0]), findsNothing, reason: 'unité vide de la maquette : plus affichée (${cellules[0]})');
+        continue;
+      }
       final bande = sansEspaces(ligneDe(t, cellules[0]).join('|'));
-      for (final x in cellules) {
+      for (final x in cellules.take(2)) {
         expect(bande.contains(sansEspaces(x)), isTrue, reason: 'unité ${cellules[0]} : « $x »');
       }
+      expect(bande.contains('Ancienneunité'), isTrue, reason: 'unité ${cellules[0]} : sans nombre de places');
     }
+    expect(sansEspaces(ligneDe(t, litObservationEssai).join('|')).contains('1libre(s)'), isTrue, reason: 'le lit d’observation déclaré est libre');
     final vues = <String, int>{};
     for (final l in (tableaux[1]['lignes'] as List)) {
       final cellules = (l as List).cast<String>();
       final ref = cellules[0];
       final bande = sansEspaces(ligneDe(t, ref, rang: vues[ref] ?? 0).join('|')).replaceAll('|', '');
       for (final idx in [3, 4, 5, 6, 7]) {
-        expect(bande.contains(sansEspaces(cellules[idx])), isTrue, reason: '$ref : « ${cellules[idx]} » absent de $bande');
+        // l'entrée est un instant : rendue à l'heure locale du poste (fuseau_aide.dart)
+        expect(bande.contains(sansEspaces(murLocal(cellules[idx]))), isTrue, reason: '$ref : « ${cellules[idx]} » absent de $bande');
       }
     }
     // l'ordre : entrée décroissante
@@ -80,7 +100,7 @@ void main() {
       final cellules = (l as List).cast<String>();
       final bande = sansEspaces(ligneDe(t, cellules[0]).join('|')).replaceAll('|', '');
       for (final idx in [3, 4, 5, 6, 7]) {
-        expect(bande.contains(sansEspaces(cellules[idx])), isTrue, reason: '${cellules[0]} : « ${cellules[idx]} » absent de $bande');
+        expect(bande.contains(sansEspaces(murLocal(cellules[idx]))), isTrue, reason: '${cellules[0]} : « ${cellules[idx]} » absent de $bande');
       }
     }
     expect(find.byTooltip('Relever les constantes'), findsNothing, reason: 'un séjour clos ne se relève plus');
@@ -100,13 +120,14 @@ void main() {
       expect(sansEspaces('${f['texte']}').contains(sansEspaces(x)), isTrue, reason: 'vecteur : $x');
     }
     expect(affiche(t, '25 h — au-delà de la référence'), isTrue);
-    expect(affiche(t, '15/08/2026 à 09h00'), isTrue);
+    expect(affiche(t, murLocal('15/08/2026 à 09h00')), isTrue);
     for (final lib in ['Relever les constantes', 'Prescrire', 'Imprimer la feuille', 'Décider de l’orientation']) {
       expect(find.widgetWithText(BoutonSigh, lib), findsOneWidget, reason: lib);
     }
     final tab = ((f['tables'] as List).single as Map)['lignes'] as List;
     for (final l in tab) {
-      final cellules = (l as List).cast<String>();
+      // l'heure du relevé est un instant : rendue à l'heure locale du poste
+      final cellules = [for (final x in (l as List).cast<String>()) murLocal(x)];
       final bande = sansEspaces(ligneDe(t, cellules[0]).join('|'));
       for (final x in cellules.where((x) => x.isNotEmpty)) {
         expect(bande.contains(sansEspaces(x)), isTrue, reason: '${cellules[0]} : « $x »');
@@ -114,7 +135,8 @@ void main() {
     }
     final g = t.widget<GraphiqueLigne>(find.byType(GraphiqueLigne));
     final att = (liste(f['graphiques'])[0]['args'] as List);
-    expect(g.etiquettes, (att[0] as List).cast<String>());
+    expect([for (final l in tab) ((l as List)[0] as String).split(' ').last], (att[0] as List).cast<String>(), reason: 'étiquettes = heures des relevés');
+    expect(g.etiquettes, [for (final l in tab) heureLocaleDe((l as List)[0] as String)]);
     expect([for (final s in g.series) s.libelle], [for (final s in liste(att[1])) s['label']]);
     expect([for (final s in g.series) s.donnees], [for (final s in liste(att[1])) (s['data'] as List).cast<num>()]);
     expect(g.series[1].aire, isFalse, reason: '`fill: false` sur le pouls');
@@ -137,7 +159,7 @@ void main() {
     expect(affiche(t, '${e['titre']}'), isTrue);
     expect(affiche(t, '${e['sousTitre']}'), isTrue);
     for (final c in (e['cartouche'] as List)) {
-      expect(affiche(t, '${(c as List)[1]}'), isTrue, reason: '${c[0]}');
+      expect(affiche(t, murLocal('${(c as List)[1]}')), isTrue, reason: '${c[0]}');
     }
     for (final s in liste(e['signatures'])) {
       expect(affiche(t, '${s['role']}'), isTrue);
@@ -155,19 +177,23 @@ void main() {
     await toucher(t, find.widgetWithText(BoutonSigh, 'Mettre en observation'));
     final a = carte(obs()['admission']);
     for (final lib in (a['champs'] as List).cast<String>()) {
-      expect(affiche(t, lib.replaceAll(' *', '')), isTrue, reason: lib);
+      // ADAPTÉ (F11, 09/12/2026) : « Unité d'observation » devient « Lit d'observation ».
+      final l = lib.replaceAll(' *', '');
+      expect(affiche(t, l == 'Unité d’observation' ? 'Lit d’observation' : l), isTrue, reason: lib);
     }
     expect(affiche(t, 'L’heure d’entrée est tracée'), isTrue);
     await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:unite')), matching: find.byType(InkWell)).first);
+    // ADAPTÉ (F11) : le formulaire propose les LITS d'observation libres déclarés, plus les unités de la maquette (places écrites en dur).
+    expect(find.text(litObservationEssai), findsWidgets);
     for (final o in (a['optionsUnite'] as List)) {
-      expect(find.text('${(o as List)[1]}'), findsWidgets, reason: '${o[1]}');
+      expect(find.text('${(o as List)[1]}'), findsNothing, reason: '${o[1]}');
     }
     await fermerDessus(t);
     await toucher(t, find.widgetWithText(BoutonSigh, 'Mettre en observation').last);
     expect(col.actives.length, avant, reason: 'motif manquant : rien n\'est écrit');
     expect(find.text('Ce champ est obligatoire.'), findsWidgets);
     await choisir(t, 'patientCode', 'CBG/4/26 — PENU Sabar');
-    await choisir(t, 'unite', 'Salle d’observation — pédiatrie (2 place(s) libre(s))');
+    await choisir(t, 'unite', litObservationEssai);
     await saisir(t, 'motif', 'Malaise');
     await saisir(t, 'place', 'P2');
     await saisir(t, 'heureEntree', '08:30');
@@ -175,14 +201,21 @@ void main() {
     expect(col.actives.length, avant + 1);
     final f = col.actives.first;
     final att = carte(carte(a['cree'])['fiche']);
-    for (final k in ['statut', 'reference', 'patientId', 'patient', 'patientCode', 'unite', 'uniteLabel', 'place', 'motif', 'dateEntree', 'medecin', 'statutObservation']) {
+    for (final k in ['statut', 'reference', 'patientId', 'patient', 'patientCode', 'place', 'motif', 'medecin', 'statutObservation']) {
       expect(f[k], att[k], reason: k);
     }
+    // ADAPTÉ (F11) : la place est le lit d'observation choisi.
+    expect(f['unite'], 'OB LIT1');
+    expect(f['lit'], 'OB LIT1');
+    expect(f['uniteLabel'], litObservationEssai);
+    // « 08:30 » est saisi : une heure du mur, écrite à l'instant où il est 08h30 au poste (fuseau_aide.dart)
+    expect(f['dateEntree'], instantMural('${att['dateEntree']}'), reason: 'dateEntree');
     expect(f['infirmier'], isNull);
     expect(f['constantes'], isEmpty);
-    for (final ligne in ((carte(a['cree'])['toasts'] as List).single as List).cast<String>()) {
-      expect(find.text(ligne), findsOneWidget);
-    }
+    // ADAPTÉ (F11) : le toast (montré à l'auteur, il garde le nom) dit le lit d'observation au lieu de l'unité de la maquette.
+    final toast = ((carte(a['cree'])['toasts'] as List).single as List).cast<String>();
+    expect(find.text(toast.first), findsOneWidget);
+    expect(find.textContaining('$litObservationEssai — entrée à'), findsOneWidget);
     await toucher(t, find.text('Annuler'));
     expect(col.parId(f['id'])!['statut'], 'archive', reason: 'RG-14');
   });
@@ -211,9 +244,10 @@ void main() {
     expect(cs.length, 4);
     final att = ((carte(r['enregistre'])['constantes'] as List).last as Map);
     final n = cs.last;
-    for (final k in ['heure', 'temperature', 'pouls', 'spo2', 'observation']) {
+    for (final k in ['temperature', 'pouls', 'spo2', 'observation']) {
       expect(n[k], att[k], reason: k);
     }
+    expect(n['heure'], instantMural('${att['heure']}'), reason: 'heure saisie « 09:45 »');
     // ADAPTÉ (lot B) : la maquette écrivait `tension: '11/7'` ; le poste écrit DEUX nombres (cmHg), « 11/7 » n'étant qu'une mise en forme.
     expect(att['tension'], '11/7');
     expect(n['tensionSys'], 11);
@@ -247,9 +281,10 @@ void main() {
     await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer la décision'));
     final f = col.parId('OBS0003')!;
     final att = carte(carte(o['domicile'])['fiche']);
-    for (final k in ['statutObservation', 'orientation', 'orientationLabel', 'conclusion', 'dateSortie', 'decidePar']) {
+    for (final k in ['statutObservation', 'orientation', 'orientationLabel', 'conclusion', 'decidePar']) {
       expect(f[k], att[k], reason: k);
     }
+    expect(f['dateSortie'], instantMural('${att['dateSortie']}'), reason: 'dateSortie saisie « 09:50 »');
     expect(f['destination'], isNull);
     expect(m.collection('admissions').toutes, isEmpty);
     expect(find.text('Orientation enregistrée — Sortie définitive — retour à domicile.'), findsOneWidget);
@@ -269,9 +304,10 @@ void main() {
     await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer la décision'));
     final h = carte(carte(obs()['orientation'])['hospitalisation']);
     final f = col.parId('OBS0001')!;
-    for (final k in ['statutObservation', 'orientation', 'orientationLabel', 'conclusion', 'dateSortie', 'decidePar']) {
+    for (final k in ['statutObservation', 'orientation', 'orientationLabel', 'conclusion', 'decidePar']) {
       expect(f[k], carte(h['fiche'])[k], reason: k);
     }
+    expect(f['dateSortie'], instantMural('${carte(h['fiche'])['dateSortie']}'), reason: 'dateSortie saisie « 09:55 »');
     expect(adm.toutes.length, h['admissionsCreees']);
     final a = adm.toutes.first;
     final att = carte(h['admission']);
@@ -288,7 +324,7 @@ void main() {
 
   cas('prescription pendant l\'observation : l\'ordonnance, la demande d\'analyse (secteur = l\'unité) et la facture naissent d\'un geste ; rien de choisi → refus dit', (t) async {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
-    await ouvrir(t, m, 'm3-observation', le: DateTime(2026, 10, 30, 10));
+    await ouvrir(t, m, 'm3-observation', le: instantMaquette(2026, 10, 30, 10));
     final col = m.collection('observations');
     final o = col.actives.firstWhere((x) => x['statutObservation'] == 'en_cours');
     final ord = m.collection('ordonnances').toutes.length;
@@ -333,7 +369,7 @@ void main() {
   cas('parité N1 = 100 % contre la fiche de la maquette (jeu complet, observations amorcées comme la maquette)', (t) async {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
     expect(m.collection('observations').actives.length, 18, reason: 'le jeu porte les 18 séjours amorcés à l\'ouverture de l\'écran');
-    await ouvrir(t, m, 'm3-observation', le: DateTime(2026, 10, 30, 10));
+    await ouvrir(t, m, 'm3-observation', le: instantMaquette(2026, 10, 30, 10));
     final fiche = (jsonDecode(File('../../docs/architecture/ecrans/m3-observation.json').readAsStringSync()) as Map).cast<String, Object?>();
     final p = comparerContenu('m3-observation', fiche, textesVisibles(t));
     expect(p.manquants, isEmpty, reason: 'taux ${p.taux}');

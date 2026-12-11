@@ -223,10 +223,10 @@ void main() {
       expect(texte, contains('valeurs ne sont pas recopiées'));
     });
     test('le prescripteur sans habilitation sur le secteur ne voit pas le résultat rendu, et le motif est dit', () {
-      final r = q('Où en sont les analyses de CBG/101/26 ?', 'infirmier', session: const SessionLabo(role: 'infirmier', fonction: 'infirmier'));
+      final r = q('Où en sont les analyses de CBG/101/26 ?', 'caissier', session: const SessionLabo(role: 'caissier', fonction: 'caissier'));
       if (r.statut == 'reponse') {
         expect(tout(r), anyOf(contains('non montré'), contains('pas encore rendu')));
-        expect(tout(r), isNot(contains('valeurs ne sont pas recopiées')), reason: 'le résultat rendu n’est pas montré à un infirmier');
+        expect(tout(r), isNot(contains('valeurs ne sont pas recopiées')), reason: 'le résultat rendu n’est pas montré à un profil sans habilitation');
       } else {
         expect(r.code, 'LECTURE_NON_AUTORISEE');
       }

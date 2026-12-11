@@ -4,8 +4,10 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../pil/filtres_tableau_bord.dart';
 import '../m7/pv_crud.dart';
 import 'commun.dart';
+import 'suivi.dart';
 
 /// `m9-prises-en-charge` — « Prises en charge » : les factures qui portent une part assurance, avec la répartition patient / tiers payeur.
 /// La correction d'une fiche (compagnie, taux, parts) est offerte à qui a le droit d'écrire ; jamais d'archivage depuis cet écran.
@@ -90,6 +92,11 @@ class EcranPrisesEnCharge extends StatelessWidget with EcranMaquette {
                 triInitial: 'date',
                 sensInitial: 'desc',
                 filtres: [
+                  // Filtres avancés (Direction, 06/12/2026) : la période, jouée sur la date de la ligne ; l'export du tableau la suit.
+                  tbFiltrePeriode('date', () => c.aujourdhui),
+                  FiltreTableau(nom: 'statutPaiement', libelle: 'Règlement', options: [
+                    for (final v in pilClesTriees(tbDistincts(rows, 'statutPaiement'))) OptionChamp(v, statutsMetier[v]?.$1 ?? tbLibelleCode(v))
+                  ]),
                   FiltreTableau(nom: 'assureur', libelle: 'Compagnie', options: [
                     for (final a in assureurs)
                       OptionChamp('${a['code']}', '${a['nom']}')
@@ -123,6 +130,12 @@ class EcranPrisesEnCharge extends StatelessWidget with EcranMaquette {
                       texte: (f) => '${f['assureur']}',
                       rendu: (_, f) =>
                           BadgeSigh('${f['assureur']}', ton: TonSigh.navy)),
+                  ColonneTableau(
+                      cle: 'bonPriseEnCharge',
+                      libelle: 'Bon',
+                      sansCoupure: true,
+                      texte: (f) => '${f['bonPriseEnCharge'] ?? ''}',
+                      rendu: (_, f) => '${f['bonPriseEnCharge'] ?? ''}'.isEmpty ? tiret() : monoTexte(f['bonPriseEnCharge'])),
                   ColonneTableau(
                       cle: 'tauxPriseEnCharge',
                       libelle: 'Taux',
@@ -177,6 +190,9 @@ class EcranPrisesEnCharge extends StatelessWidget with EcranMaquette {
                             detailMessage: false)),
                 ],
               ),
+              const SizedBox(height: 16),
+              // LES BONS ET ACCORDS PRÉALABLES (Direction, 06/12/2026) : une vraie fiche par bon, son circuit, son scan ; les factures qui portent son numéro s'y rattachent.
+              const SectionBons(),
             ]);
       },
     );

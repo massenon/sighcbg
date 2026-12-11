@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config_poste.dart';
+import 'acc_jour_ecrans.dart';
+import 'img_comptes_rendus_ecran.dart';
+import 'urg_sante_publique_ecrans.dart';
 import 'ag_agenda.dart';
 import 'ag_file.dart';
 import 'ag_registres.dart';
@@ -19,6 +22,7 @@ import 'cs_tarifs_consultation.dart';
 import 'cs_prescriptions.dart';
 import 'sp_repertoire.dart';
 import 'sp_travail.dart';
+import '../../shell/ecran_fusion_onglets.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
 
@@ -31,6 +35,15 @@ final Map<String, ConstruireEcran> ecransM2 = {
   'm2-domicile': (c, cfg) => const EcranDomicile(),
   'm2-registre-appels': (c, cfg) => const EcranRegistreAppels(),
   'm2-file-attente': (c, cfg) => const EcranFileAttente(),
+  // Lot 1 (Direction, 08/12/2026, nuit) : méga-menu « Accueil du jour ».
+  'm2-venues-jour': (c, cfg) => const EcranVenuesJour(),
+  'm2-tri-arrivee': (c, cfg) => const EcranTriArrivee(),
+  // Suite du lot 1 (Direction, 08/12/2026) : méga-menu « Urgences & santé publique », et le registre des comptes rendus d'imagerie.
+  'm2-urgences': (c, cfg) => const EcranUrgences(),
+  'm2-maladies-declaration': (c, cfg) => const EcranMaladiesDeclaration(),
+  'm2-vaccinations': (c, cfg) => const EcranVaccinations(),
+  'm2-maladies-chroniques': (c, cfg) => const EcranMaladiesChroniques(),
+  'm2-comptes-rendus-imagerie': (c, cfg) => const EcranComptesRendusImagerie(),
   'm2-affichage': (c, cfg) => const EcranAffichage(),
   'm2-file-cabinet': (c, cfg) => const EcranFileCabinet(),
   'm2-agenda-medecin': (c, cfg) => const EcranAgendaMedecin(),
@@ -50,7 +63,16 @@ final Map<String, ConstruireEcran> ecransM2 = {
   'm2-dossier-consultation-nouveau': (c, cfg) => const EcranDossierConsultationNouveau(),
   'm2-consultation-fiche': (c, cfg) => const EcranFicheConsultation(),
   'm2-pathologies': (c, cfg) => const EcranPathologies(),
-  'm2-ordonnances': (c, cfg) => const EcranOrdonnances(),
+  // 08/12/2026 au soir (Direction) : « Prescriptions » est un ONGLET de « Ordonnances » (`DonneesNavigation.ecransFusionnesEnOnglets`) ; chaque onglet garde son écran et
+  // ses droits ; `m2-prescriptions` reste au registre.
+  'm2-ordonnances': (c, cfg) => EcranFusionOnglets(
+      id: 'm2-ordonnances',
+      titreFusion: 'Ordonnances & prescriptions',
+      descriptionFusion: 'Les ordonnances émises (dispensation, réédition) et le registre unique des prescriptions d’ordonnance et de soins.',
+      onglets: [
+        OngletFusionne('m2-ordonnances', 'Ordonnances', () => const EcranOrdonnances()),
+        OngletFusionne('m2-prescriptions', 'Prescriptions', () => const EcranPrescriptions()),
+      ]),
   'm2-ordonnance-nouvelle': (c, cfg) => const EcranOrdonnanceNouvelle(),
   'm2-prescriptions': (c, cfg) => const EcranPrescriptions(),
   'm2-salle-soins': (c, cfg) => const EcranSalleSoins(),

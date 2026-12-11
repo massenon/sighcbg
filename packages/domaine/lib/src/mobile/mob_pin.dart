@@ -14,7 +14,13 @@ const mobPinEssaisMax = 3;
 
 /// « réessayez dans 30 s » : le message de la page annonce 30 secondes, mais la page ne les compte jamais (le blocage dure jusqu'au rechargement, qui
 /// remet les essais à zéro sans rien retenir). Le téléphone les COMPTE, et retient les essais (E1656).
-const mobPinBlocage = Duration(seconds: 30);
+///
+/// LEVÉE (Direction, 26/11/2026) : l'attente bloquait l'agent après une saisie erronée. Durée à zéro = aucun blocage, le code se ressaisit aussitôt ; chaque essai reste
+/// refusé et le compteur ne monte pas. Une durée posée ici (les essais du blocage la posent) rétablit le blocage après [mobPinEssaisMax] essais.
+Duration mobPinBlocage = Duration.zero;
+
+/// Le blocage après essais est-il en vigueur ?
+bool get mobPinBlocageActif => mobPinBlocage > Duration.zero;
 
 /// Les essais déjà faits et la fin du blocage éventuel (millisecondes d'époque) : ce que le coffre retient pour qu'un redémarrage ne rende pas les essais.
 class MobPinCompteur {
@@ -78,7 +84,7 @@ class MobPinEtat {
   final bool deverrouille;
 
   int get points => saisie.length;
-  bool bloque(DateTime maintenant) => bloqueJusquaMs != null && maintenant.millisecondsSinceEpoch < bloqueJusquaMs!;
+  bool bloque(DateTime maintenant) => mobPinBlocageActif && bloqueJusquaMs != null && maintenant.millisecondsSinceEpoch < bloqueJusquaMs!;
   int secondesRestantes(DateTime maintenant) => bloque(maintenant) ? ((bloqueJusquaMs! - maintenant.millisecondsSinceEpoch) / 1000).ceil() : 0;
 
   MobPinEtat _avec({String? saisie, int? essais, String? message, int? bloque, bool effacerBlocage = false, bool? deverrouille}) => MobPinEtat(
@@ -122,7 +128,7 @@ class MobPin {
     return _lever();
   }
 
-  String _messagePourReprise(MobPinCompteur c) => c.bloqueJusquaMs != null && _horloge().millisecondsSinceEpoch < c.bloqueJusquaMs!
+  String _messagePourReprise(MobPinCompteur c) => mobPinBlocageActif && c.bloqueJusquaMs != null && _horloge().millisecondsSinceEpoch < c.bloqueJusquaMs!
       ? '${_pin['bloque']}'
       : (c.essais > 0 ? mobPinMessageIncorrect(c.essais) : '');
 
@@ -153,6 +159,11 @@ class MobPin {
     }
     if (await coffre.verifier(saisie)) {
       _etat = _etat._avec(saisie: '', essais: 0, message: '', effacerBlocage: true, deverrouille: true);
+      await coffre.poserCompteur(const MobPinCompteur());
+      return _etat;
+    }
+    if (!mobPinBlocageActif) {
+      _etat = _etat._avec(saisie: '', essais: 0, message: '${_pin['incorrectLibre']}', effacerBlocage: true);
       await coffre.poserCompteur(const MobPinCompteur());
       return _etat;
     }

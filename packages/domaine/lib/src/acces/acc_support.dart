@@ -3,6 +3,9 @@
 /// code de la maquette, mot pour mot : ce sont des textes qu'un agent lit, pas des données qu'on invente.
 library;
 
+import 'dart:convert';
+
+import '../documents/doc_regles.dart';
 import '../impression/identite.dart';
 import '../navigation/manifeste.dart';
 import '../parametres/listes_reference.dart' show ListesReference;
@@ -292,6 +295,166 @@ const String accNoteSansMessagerie =
     'Cette demande sera seulement enregistrée dans le logiciel : aucun courriel n’est envoyé, la messagerie n’étant pas configurée (Paramètres système, Messagerie).';
 const String accNoteMessagerieNonTestee =
     'La messagerie n’a pas été testée avec succès : faire un test d’envoi dans Paramètres système, Messagerie, avant de compter sur le courriel.';
+
+// ----------------------------------------------------------------------------------------------------------------------------------------------
+// Contact éditeur PAR LE RELAIS (décision de l'utilisateur du 11/12/2026)
+// ----------------------------------------------------------------------------------------------------------------------------------------------
+//
+// La demande part du poste vers la mère (canal local chiffré, ou boîte chiffrée du relais pour un fileul), puis de la mère au relais (`POST /mere/contact-editeur`,
+// secret de la mère + signature du corps, comme les SMS). Le relais la transmet par courriel avec SA messagerie, à l'adresse de SON `.env` (`RELAIS_CONTACT_EDITEUR`) :
+// le poste ne choisit jamais le destinataire et l'adresse n'est écrite dans aucun fichier du dépôt. Le relais ne garde rien du contenu (journal : identifiant, taille).
+
+/// Taille maximale de la pièce jointe d'une demande : 2 Mio, PROPOSITION À VALIDER. Elle tient dans une enveloppe du relais (4 Mio, base64 compris) ; le relais a la même
+/// borne (`RELAIS_CONTACT_PIECE_OCTETS_MAX`).
+const int accContactPieceOctetsMax = 2 * 1024 * 1024;
+
+/// Les formats admis pour la pièce jointe : ceux des courriers numérisés (PDF, JPEG, PNG), reconnus sur les OCTETS.
+List<DocFormat> get accContactFormats => [for (final f in docFormats) if (f.familles.contains(docFamilleCourrier)) f];
+
+/// Contrôle d'une pièce jointe AVANT de l'accepter : non vide, format reconnu sur les octets et admis, extension cohérente, taille. Rend le refus nommé, ou `null`.
+DocErreur? accControlerPieceJointe(List<int> octets, String nom) {
+  if (octets.isEmpty) return const DocErreur('PIECE_VIDE', 'Le fichier choisi est vide.', 'Choisir un autre fichier.');
+  final f = docFormatDesOctets(octets);
+  final admis = accContactFormats.map((x) => x.libelle).join(', ');
+  if (f == null || !accContactFormats.contains(f)) {
+    return DocErreur('PIECE_FORMAT_REFUSE', 'Format non admis pour une pièce jointe : seuls $admis sont acceptés.', 'Enregistrer la capture en PNG ou JPEG, ou le document en PDF.');
+  }
+  final ext = docExtensionDe(nom);
+  if (ext.isNotEmpty && !f.extensions.contains(ext)) {
+    return DocErreur('PIECE_EXTENSION_INCOHERENTE', 'Le nom du fichier dit « .$ext » mais son contenu est un ${f.libelle}.', 'Renommer le fichier avec la bonne extension.');
+  }
+  if (octets.length > accContactPieceOctetsMax) {
+    return DocErreur('PIECE_TROP_LOURDE', 'Le fichier pèse ${docPoids(octets.length)} ; une pièce jointe ne doit pas dépasser ${docPoids(accContactPieceOctetsMax)} (valeur proposée, à valider).',
+        'Réduire la capture (zone utile seulement) ou choisir un fichier plus léger.');
+  }
+  return null;
+}
+
+/// Le type MIME d'une pièce, lu sur les octets (jamais sur le nom).
+String? accMimePiece(List<int> octets) => docFormatDesOctets(octets)?.mime;
+
+/// Bornes de longueur des champs de la demande (caractères), reprises par le schéma FERMÉ du relais.
+const Map<String, int> accContactLongueursMax = {
+  'id': 64,
+  'reference': 32,
+  'type': 16,
+  'objet': 200,
+  'description': 10000,
+  'etapes': 5000,
+  'module': 60,
+  'auteur': 120,
+  'clinique': 200,
+  'logiciel': 60,
+  'version': 40,
+  'poste': 80,
+  'date': 10,
+};
+
+/// LA CHARGE d'une demande de contact (schéma fermé, le même que celui du relais). [piece] : `{nom, mime, b64}` ou `null`.
+Map<String, Object?> accChargeContact({
+  required String id,
+  required String reference,
+  required String type,
+  required String objet,
+  required String description,
+  String? etapes,
+  String? module,
+  required String auteur,
+  required String clinique,
+  required String logiciel,
+  required String version,
+  required String poste,
+  required String date,
+  Map<String, Object?>? piece,
+}) =>
+    {
+      'id': id,
+      'reference': reference,
+      'type': type,
+      'objet': objet,
+      'description': description,
+      'etapes': etapes,
+      'module': module,
+      'auteur': auteur,
+      'clinique': clinique,
+      'logiciel': logiciel,
+      'version': version,
+      'poste': poste,
+      'date': date,
+      'piece': piece,
+    };
+
+/// Contrôle de FORME d'une charge reçue (la mère la rejoue avant de la remettre au relais) : clés exactes, textes bornés, pièce bien formée. Rend le motif du refus, ou `null`.
+String? accControlerChargeContact(Object? c) {
+  if (c is! Map) return 'La demande n’est pas un objet.';
+  const cles = {...accContactCles};
+  if (c.keys.toSet().difference(cles).isNotEmpty || cles.difference(c.keys.toSet()).isNotEmpty) return 'La demande ne porte pas exactement les champs attendus.';
+  for (final e in accContactLongueursMax.entries) {
+    final v = c[e.key];
+    final facultatif = e.key == 'etapes' || e.key == 'module';
+    if (v == null && facultatif) continue;
+    if (v is! String || (!facultatif && v.trim().isEmpty && e.key != 'auteur') || v.length > e.value) return 'Champ « ${e.key} » absent, vide ou trop long.';
+  }
+  if (!RegExp(r'^[A-Za-z0-9_-]{8,64}$').hasMatch('${c['id']}')) return 'Identifiant de demande illisible.';
+  if (c['type'] != 'message' && c['type'] != 'anomalie') return 'Nature de demande inconnue.';
+  if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch('${c['date']}')) return 'Date illisible.';
+  final p = c['piece'];
+  if (p == null) return null;
+  if (p is! Map || p.keys.toSet().difference({'nom', 'mime', 'b64'}).isNotEmpty || p['nom'] is! String || p['mime'] is! String || p['b64'] is! String) return 'Pièce jointe mal formée.';
+  if ((p['nom'] as String).isEmpty || (p['nom'] as String).length > 200) return 'Nom de la pièce jointe absent ou trop long.';
+  if (!accContactFormats.any((f) => f.mime == p['mime'])) return 'Format de pièce jointe non admis.';
+  List<int> octets;
+  try {
+    octets = base64.decode(p['b64'] as String);
+  } catch (_) {
+    return 'Pièce jointe illisible.';
+  }
+  final refus = accControlerPieceJointe(octets, p['nom'] as String);
+  if (refus != null) return refus.motif;
+  if (accMimePiece(octets) != p['mime']) return 'Le type déclaré de la pièce jointe ne correspond pas à son contenu.';
+  return null;
+}
+
+/// Les clés de la charge, dans l'ordre.
+const List<String> accContactCles = ['id', 'reference', 'type', 'objet', 'description', 'etapes', 'module', 'auteur', 'clinique', 'logiciel', 'version', 'poste', 'date', 'piece'];
+
+/// Ce que l'écran dit de l'envoi d'une demande à l'éditeur, selon l'état de sa file : envoyée, en attente, refusée.
+const String accTransmissionEnvoyee = 'Envoyée';
+const String accTransmissionEnAttente = 'En attente';
+const String accTransmissionRefusee = 'Refusée';
+String accToastContactEnvoye(String type) => type == 'anomalie' ? 'Anomalie envoyée à l’éditeur.' : 'Message envoyé à l’éditeur.';
+const String accToastContactEnAttente = 'Demande enregistrée, en attente d’envoi à l’éditeur.';
+const String accToastContactRefuse = 'Demande enregistrée, mais refusée à l’envoi.';
+const String accNoteContactRelais =
+    'Les demandes envoyées depuis cet écran sont enregistrées et journalisées comme toute autre opération. Elles partent à l’éditeur par la messagerie du relais de la clinique ; hors ligne, elles attendent sur ce poste et partent au retour du réseau.';
+
+/// Un refus du transport est-il DÉFINITIF (la demande ne repartira pas telle quelle) ou passager (réseau, relais, messagerie : on réessaie) ? Les statuts 4xx sont définitifs, sauf
+/// l'attente nommée (408, 409 réglage manquant, 423 poste suspendu, 425, 429 trop de demandes).
+bool accRefusContactDefinitif(int statut) => statut >= 400 && statut < 500 && !const {408, 409, 423, 425, 429}.contains(statut);
+
+// ----------------------------------------------------------------------------------------------------------------------------------------------
+// À propos
+// ----------------------------------------------------------------------------------------------------------------------------------------------
+
+/// La date de construction lisible (`AAAA-MM-JJ` posé par `build_windows.bat`) ; vide : construction de développement, et l'écran le DIT.
+String accDateConstructionLisible(String iso) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(iso.trim());
+  return m == null ? 'Construction de développement (date non inscrite)' : '${m.group(3)}/${m.group(2)}/${m.group(1)}';
+}
+
+/// Les NOUVEAUTÉS PRINCIPALES de la version, de la plus récente à la plus ancienne, telles que les décisions consignées (`docs/prd/DECISIONS-2026-11-21.md`, décembre) les
+/// décrivent. Aucun nom de clinique ; aucune date écrite ici (la date est celle de la construction, dite à la ligne « Construction »).
+const List<String> accNouveautes = [
+  'Contact de l’éditeur par le relais : pièce jointe (PDF, JPEG, PNG), file d’attente hors ligne, état envoyée, en attente ou refusée.',
+  'Rapport d’activité par secteur, coût à l’activité filtré et exporté, indicateurs ajoutés à dix-neuf écrans.',
+  'Canal chiffré entre la mère et les postes sur le réseau local ; numéros de registre hors ligne par plages de secours.',
+  'Avenant automatique à la facture mensuelle d’un assureur déjà émise ; cartes à vérifier par l’assurance.',
+  'Bibliothèque documentaire (Word et Excel admis), pièces du dossier des agents, documents comptables numérisés.',
+];
+
+/// La licence du logiciel : aucune n'est écrite dans le dépôt ; l'écran le dit (à valider avec l'éditeur).
+const String accLicenceLogiciel = 'Licence d’utilisation : selon le contrat entre l’éditeur et l’établissement (à valider).';
+const String accLicencesComposants = 'Composants tiers sous licences libres (Flutter, Dart, polices SIL OFL) : liste complète par « Voir les licences ».';
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------
 // Plan du site

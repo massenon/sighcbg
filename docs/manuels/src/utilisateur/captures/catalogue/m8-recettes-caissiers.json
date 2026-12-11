@@ -1,0 +1,17 @@
+{
+ "id": "m8-recettes-caissiers",
+ "titre": "Recettes par caissier",
+ "libelle": "Recettes par caissier",
+ "domaine": "Caisse",
+ "module": "M8",
+ "moduleLibelle": "Encaissements & caisse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-recettes-caissiers"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 944
+}

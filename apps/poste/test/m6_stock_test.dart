@@ -3,10 +3,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show LibellesRoles, roleArbitreBesoins;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
+
+import 'aide_kpis.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
@@ -84,15 +87,19 @@ Map<String, String> kpisAffiches(WidgetTester t) {
     for (final w in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur'))))
       w.data!
   ];
-  return {for (var i = 0; i < l.length; i++) l[i]: v[i]};
+  // Quatre cartes au plus par écran (Direction, 07/12/2026) : la suite des indicateurs se lit dans la ligne de synthèse.
+  return {for (var i = 0; i < l.length; i++) l[i]: v[i], for (final (a, b) in syntheseAffichee(t)) a: b};
 }
 
-void verifierKpis(WidgetTester t, Object? ecranVecteur) {
+/// [renommes] : ÉCART VOULU DATÉ 05/12/2026 (compteurs « sous le seuil » incohérents) : chaque compteur dit de quel stock il parle ; la valeur reste celle de la maquette, seul le libellé change.
+/// [ajoutes] : ÉCART VOULU DATÉ 06/12/2026 (spécification « Pharmacie & stocks » de la Direction) : le nombre d'indicateurs que l'écran porte EN PLUS de ceux de la maquette.
+void verifierKpis(WidgetTester t, Object? ecranVecteur, {Map<String, String> renommes = const {}, int ajoutes = 0}) {
   final affiches = kpisAffiches(t);
   final attendus = liste(carte(ecranVecteur)['kpis']);
-  expect(affiches.length, attendus.length, reason: 'nombre de KPI');
+  expect(affiches.length, attendus.length + ajoutes, reason: 'nombre de KPI');
   for (final k in attendus) {
-    expect(affiches[k['libelle']], k['valeur'], reason: '${k['libelle']}');
+    final libelle = renommes['${k['libelle']}'] ?? '${k['libelle']}';
+    expect(affiches[libelle], k['valeur'], reason: libelle);
   }
 }
 
@@ -136,10 +143,14 @@ void main() {
         (t) async {
       await ouvrir(t, magasinEssai(), 'm6-dashboard');
       final d = carte(sorties()['dashboard']);
-      verifierKpis(t, d);
+      verifierKpis(t, d, ajoutes: 7);
       for (final n in (d['notes']! as List)) {
         // ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : « validation DA requise » s'écrit « validation Direction requise ».
-        expect(find.text('$n'.replaceAll('(validation DA requise)', '(validation Direction requise)')), findsOneWidget);
+        expect(
+            find.text('$n'
+                .replaceAll('(validation DA requise)', '(validation ${LibellesRoles.libelle(roleArbitreBesoins)} requise)') // libellé réglable (point E, 09/12/2026)
+                .replaceAll('sous le seuil d’alerte — établir', 'sous le seuil d’alerte (stock total, rupture comprise) — établir')),
+            findsOneWidget);
       }
       final lignes = (carte((d['tableaux']! as List).first)['lignes']! as List);
       // la 4ᵉ colonne du tableau est la désignation d'un produit en stock 0 : chaque ligne est celle que la maquette a lue
@@ -157,7 +168,7 @@ void main() {
     cas('m6-dashboard : le magasin vide dit « Aucun produit sous le seuil d\'alerte. » et ne montre aucun bandeau',
         (t) async {
       await ouvrir(t, Magasin(), 'm6-dashboard');
-      verifierKpis(t, carte(sorties()['vide'])['dashboard']);
+      verifierKpis(t, carte(sorties()['vide'])['dashboard'], ajoutes: 7);
       expect(
           find.text('Aucun produit sous le seuil d’alerte.'), findsOneWidget);
       expect(find.textContaining('sous le seuil d’alerte — établir'),
@@ -168,7 +179,7 @@ void main() {
         (t) async {
       await ouvrir(t, magasinEssai(), 'm6-produits');
       final p = carte(sorties()['produits']);
-      verifierKpis(t, p);
+      verifierKpis(t, p, renommes: {'Sous le seuil': 'Sous le seuil, hors rupture (stock total)'});
       final table = carte((p['tableaux']! as List).first);
       var dyPrecedent = -1.0;
       for (final l in (table['lignes']! as List)) {
@@ -179,7 +190,8 @@ void main() {
         dyPrecedent = dy;
         // colonne 0 : case de sélection ; dernière : actions. La colonne « Valorisation » (moteur de validation commun, 07/11/2026) est postérieure
         // aux vecteurs de cette parité : le jeu d'essai ne porte aucune valorisation SAGE, donc « sans objet » ferme chaque ligne.
-        expect(ligneAffichee(t, code), '${ligneAttendue(cellules)} sans objet', reason: code);
+        // ÉCART VOULU DATÉ 06/12/2026 : la colonne « DCI / code-barres » (dernière) est vide sur le jeu d'essai : un tiret ferme la ligne.
+        expect(ligneAffichee(t, code), '${ligneAttendue(cellules)} sans objet —', reason: code);
       }
     });
 
@@ -199,7 +211,7 @@ void main() {
           (t) async {
         await ouvrir(t, magasinEssai(), id);
         final e = carte(sorties()[cle]);
-        verifierKpis(t, e);
+        verifierKpis(t, e, renommes: {'Sous le seuil': 'Sous le seuil (stock ${cle == 'stockGros' ? 'gros' : 'détail'}, rupture comprise)'});
         final table = carte((e['tableaux']! as List).first);
         for (final l in (table['lignes']! as List)) {
           final cellules = l as List;
@@ -249,7 +261,10 @@ void main() {
         (t) async {
       await ouvrir(t, magasinEssai(), 'm6-alertes');
       final e = carte(sorties()['alertes']);
-      verifierKpis(t, e);
+      verifierKpis(t, e, renommes: {
+        'Ruptures de stock': 'Ruptures de stock (stock total)',
+        'Sous le seuil d’alerte': 'Sous le seuil d’alerte (hors rupture, stock total)',
+      });
       final par = carte(e['parOnglet']);
       final ongletRuptures = carte(par['Ruptures']);
       for (final l in (ongletRuptures['lignes']! as List)) {

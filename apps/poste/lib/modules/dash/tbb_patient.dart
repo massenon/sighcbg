@@ -9,6 +9,18 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'tbb_commun.dart';
 
+/// L'état « Situation du patient » de [patient] (consultations et reste à payer lus au magasin), imprimable hors de l'Espace patient : celui-ci est retiré de la
+/// navigation par décision de la Direction (07/12/2026, `DonneesNavigation.ecransRetiresParDecision`) ; la fiche patient (M1) peut appeler cette fonction.
+void imprimerSituationPatient(BuildContext ctx, ContexteEcran c, Fiche patient) {
+  List<Fiche> sien(String col) => [
+        for (final x in c.magasin.collection(col).actives)
+          if (x['patientId'] == patient['id']) x
+      ];
+  _EtatDashPatient._remettreEtat(ctx, c, patient, sien('consultations'), tbbSomme(sien('factures'), 'reliquat'));
+}
+
+/// RETIRÉ DE LA NAVIGATION le 07/12/2026 (décision de la Direction : l'Espace patient est écarté) ; le code reste (fermeture réversible, CLAUDE.md principe 3).
+///
 /// `dash-patient` — « Espace patient » : la vue synthétique que le personnel d'accueil et de caisse remet au patient (CDCT §5 : le patient n'a aucun accès
 /// direct au système). Un patient se choisit dans le répertoire (par ordre de code) ; l'écran compte ses consultations, ses hospitalisations, ce qui lui a
 /// été facturé et ce qu'il reste à payer, et retrace son parcours de soins (les huit dernières consultations).
@@ -108,8 +120,10 @@ class _EtatDashPatient extends State<EcranDashPatient> {
     return d == null ? '' : dateFR(d);
   }
 
-  /// `P.etat` : la situation du patient, signée du Secrétaire Médical. Les vingt dernières consultations, la plus récente d'abord.
-  void _remettre(BuildContext ctx, ContexteEcran c, Fiche p, List<Fiche> cons, num du) {
+  /// `P.etat` : la situation du patient, sans signature du secrétariat (Direction, 06/12/2026). Les vingt dernières consultations, la plus récente d'abord.
+  void _remettre(BuildContext ctx, ContexteEcran c, Fiche p, List<Fiche> cons, num du) => _remettreEtat(ctx, c, p, cons, du);
+
+  static void _remettreEtat(BuildContext ctx, ContexteEcran c, Fiche p, List<Fiche> cons, num du) {
     final l = trierPar(cons, (x) => x['date'], descendant: true).take(20).toList();
     afficherApercu(
         ctx,
@@ -133,7 +147,8 @@ class _EtatDashPatient extends State<EcranDashPatient> {
               ColonneEtat(libelle: 'Praticien', valeur: (x) => x['medecin']),
             ], lignes: l),
           ],
-          signatures: const [Signature('Le Secrétaire Médical')],
+          // Plus de signature « Le Secrétaire Médical » sur les états de la fiche patient (Direction, 06/12/2026).
+          signatures: const [],
         ));
   }
 
@@ -165,7 +180,7 @@ class _EtatDashPatient extends State<EcranDashPatient> {
                   child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 448), child: FormulaireSigh(controleur: _ctl!)))),
           const SizedBox(height: 16),
           if (courant == null)
-            const CarteSigh(child: VideSigh('Aucun patient.', icone: LucideIcons.users))
+            const CorpsVideSigh('Aucun patient.', icone: LucideIcons.users)
           else
             _vue(context, c, courant),
         ]);

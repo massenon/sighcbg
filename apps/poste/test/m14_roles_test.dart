@@ -10,6 +10,7 @@ import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 import 'm14_aide.dart';
 import 'aide_signataires.dart';
 
@@ -38,8 +39,26 @@ void main() {
     return actifs.indexOf(role);
   }
 
+  /// Le libellé que l'écran affiche pour un libellé relevé sur la maquette : celui du réglage des libellés de rôle (point E, 09/12/2026) quand il nomme ce rôle.
+  String libelleRegle(Magasin m, String releve) {
+    for (final r in m.collection('rolesBase').toutes) {
+      final id = '${r['id']}';
+      final regle = LibellesRoles.de(id);
+      if (regle == null) continue;
+      final noms = {'${r['label']}', '${r['labelOrigine']}', for (final f in m.collection('rbac').toutes) if (f['role'] == id && f['libelle'] != null) '${f['libelle']}'};
+      if (noms.contains(releve)) return regle;
+    }
+    return releve;
+  }
+
+  /// « Renommer ce rôle » est ABSENT pour un rôle nommé par le réglage des libellés de rôle (point E, 09/12/2026) : son rang se compte parmi les rôles renommables.
+  int rangRenommable(Magasin m, String role) => [
+        for (final r in m.collection('rolesBase').toutes)
+          if (r['archive'] != true && LibellesRoles.de('${r['id']}') == null) '${r['id']}'
+      ].indexOf(role);
+
   Future<void> icone(WidgetTester t, Magasin m, String role, String libelle) =>
-      toucherM14(t, find.byTooltip(libelle).at(rang(m, role)));
+      toucherM14(t, find.byTooltip(libelle).at(libelle == 'Renommer ce rôle' ? rangRenommable(m, role) : rang(m, role)));
 
   List<Map<String, Object?>> rangees(Magasin m) =>
       [for (final r in m.collection('modulesManifeste').toutes) r];
@@ -82,8 +101,11 @@ void main() {
       final texte = (l as List)[0] as String;
       // « Libellé » puis « N compte(s) [· ex-…] » : deux textes dans la maquette (collés par textContent).
       final i = texte.indexOf(RegExp(r'\d+ compte\(s\)'));
-      expect(find.text(texte.substring(0, i)), findsWidgets, reason: texte);
-      expect(find.text(texte.substring(i)), findsWidgets, reason: texte);
+      final releve = texte.substring(0, i);
+      final affiche = libelleRegle(m, releve);
+      expect(find.text(affiche), findsWidgets, reason: texte);
+      // Un rôle dont le réglage change le libellé porte la mention « · ex-<origine> » après son compte.
+      expect(affiche == releve ? find.text(texte.substring(i)) : find.textContaining(texte.substring(i)), findsWidgets, reason: texte);
     }
     expect(find.text('Matrice des droits d’accès'), findsOneWidget);
     expect(find.text('RÔLE'), findsOneWidget);
@@ -143,7 +165,8 @@ void main() {
         if (obtenu.containsKey(code)) expect(f(obtenu[code]), f(attendu[code]), reason: '$nom — $code écrit');
       }
       // Le message d'enregistrement porte le détail de la maquette.
-      expect(find.text('Droits du rôle « ${m.collection('rolesBase').toutes.firstWhere((r) => r['id'] == g.$1)['label']} » enregistrés.'), findsOneWidget, reason: nom);
+      // Le libellé affiché : celui du réglage des libellés de rôle (point E, 09/12/2026) quand il nomme le rôle.
+      expect(find.text('Droits du rôle « ${LibellesRoles.de(g.$1) ?? m.collection('rolesBase').toutes.firstWhere((r) => r['id'] == g.$1)['label']} » enregistrés.'), findsOneWidget, reason: nom);
       final detail = ((c['toasts'] as List).first as Map)['detail'] as String;
       expect(find.text(detail), findsOneWidget, reason: nom);
       // RG-12 : la modification est journalisée, avec la valeur écrite.
@@ -344,7 +367,8 @@ void main() {
     }, prefixe: 'TNT');
     await ouvrirM14(t, m, 'm14-roles');
     expect(find.text('2 tentative(s) de connexion refusée(s)'), findsOneWidget);
-    expect(find.textContaining('Dernière : Test Deux — 30/10/2026 à 09h05'), findsOneWidget);
+    // l'horodatage est un instant (« …09:05:00.000Z ») : dit à l'heure locale du poste (fuseau_aide.dart)
+    expect(find.textContaining(murLocal('Dernière : Test Deux — 30/10/2026 à 09h05')), findsOneWidget);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Examiner'));
     expect(find.text('Tentatives de connexion refusées'), findsOneWidget);
     expect(find.text('À examiner'), findsWidgets);
@@ -379,7 +403,7 @@ void main() {
     expect(find.text('Politique de sécurité — situation au 30/10/2026'), findsOneWidget);
     // Les signatures portent l'intitulé du POSTE de l'organigramme, qui peut reprendre le libellé d'un rôle de la matrice imprimée : plusieurs occurrences sont normales.
     expect(find.text(intituleSigne(m, PaiQualite.directeurMedical, 'Le Directeur Médical')), findsWidgets);
-    expect(find.text(intituleSigne(m, PaiQualite.daf, 'La Directrice Administrative')), findsWidgets);
+    expect(find.text('La Direction'), findsWidgets);
     expect(find.textContaining('L’accès aux données médicales est réservé'), findsWidgets);
   });
 
@@ -402,7 +426,8 @@ void main() {
     await toucherM14(t, find.text('Gestes réservés'));
     final cle = 'm14:gestes:$gesteValiderAchats';
     expect(find.byKey(Key(cle)), findsOneWidget);
-    final labelDa = '${m.collection('rolesBase').toutes.firstWhere((r) => r['id'] == 'da')['label']}';
+    // Le libellé affiché du rôle est celui du réglage des libellés de rôle (point E, 09/12/2026), sinon celui de la matrice.
+    final labelDa = LibellesRoles.de('da') ?? '${m.collection('rolesBase').toutes.firstWhere((r) => r['id'] == 'da')['label']}';
     expect(find.descendant(of: find.byKey(Key(cle)), matching: find.textContaining('Origine : $labelDa. Écrans du module M7.')), findsOneWidget,
         reason: 'l\'origine affichée est la seule Directrice Administrative');
     // Le premier rôle affiché est l'administrateur : il n'a PAS le geste d'origine.

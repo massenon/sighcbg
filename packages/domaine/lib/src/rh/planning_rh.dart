@@ -12,6 +12,7 @@
 library;
 
 import 'rhb_regles.dart';
+import 'rh_v2_regles.dart' show rh2RefusVacationSurConge, rh2RefusAgentSorti;
 import '../droits/gestes_reserves.dart';
 
 /// Le rôle détient-il le geste réservé [geste] dans la matrice en force ([g]) ? Absente, l'origine du référentiel (ce que valaient les listes d'avant).
@@ -414,6 +415,8 @@ List<String> typesAutorisesRh(RegimeRhResolu r) {
 
 /// Le contrôle d'incompatibilité : repos qui suit une garde (durée du régime EN VIGUEUR À LA DATE), avant comme après, et double affectation.
 /// [planningActif] : les vacations actives de l'agent ; [ignoreId] : celle qu'on remplace. Rend `null` si la saisie est acceptable.
+/// [conges] (Direction, 06/12/2026) : une vacation de TRAVAIL posée sur un congé VALIDÉ de l'agent est refusée (`PLANNING_CONGE_VALIDE`), quelle que soit la voie (grille,
+/// rotation, planning personnalisé, proposition, dépôt) ; un agent SORTI à la date est refusé (`AGENT_SORTI`). Sans [conges], seul le contrôle de sortie s'ajoute.
 RefusRh? controlerVacationRh({
   required Map<String, Object?>? agent,
   required List<FichePlanning> planningActif,
@@ -421,11 +424,16 @@ RefusRh? controlerVacationRh({
   required String? date,
   required String? type,
   String? ignoreId,
+  Iterable<FichePlanning> conges = const [],
 }) {
   if (agent == null) return const RefusRh('AGENT_INTROUVABLE', 'L’agent désigné n’existe pas au personnel.', 'Choisir un agent du personnel.');
   final d = (date ?? '').length >= 10 ? date!.substring(0, 10) : '';
   if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d)) return const RefusRh('DATE_INVALIDE', 'La date de la vacation est absente ou illisible.', 'Choisir une date.');
   if (rhbTypePlanning(type) == null) return RefusRh('TYPE_INCONNU', 'Le type de vacation « $type » n’existe pas.', 'Choisir un type du référentiel.');
+  final sorti = rh2RefusAgentSorti(agent, date: d);
+  if (sorti != null) return RefusRh(sorti.code, sorti.motif, sorti.geste, {'date': d});
+  final conge = rh2RefusVacationSurConge(employeId: agent['id'], date: d, vacationDeTravail: (rhbTypePlanning(type)?.duree ?? 0) > 0, conges: conges);
+  if (conge != null) return RefusRh(conge.code, conge.motif, conge.geste, {'date': d});
   final nom = '${agent['nomComplet']}';
   final autres = [for (final p in planningActif) if (p['employeId'] == agent['id'] && p['id'] != ignoreId) p];
   for (final p in autres) {
@@ -677,6 +685,7 @@ RefusRh? controlerPropositionRh({
   required List<FichePlanning> planningActif,
   required Map<String, FichePlanning> personnel,
   required RegimeRhResolu Function(FichePlanning agent, String date) regimeDe,
+  Iterable<FichePlanning> conges = const [],
 }) {
   FichePlanning? vac(Object? id) {
     for (final p in planningActif) {
@@ -692,6 +701,7 @@ RefusRh? controlerPropositionRh({
         date: date,
         type: type,
         ignoreId: ignoreId,
+        conges: conges,
       );
 
   final t = proposition['type'];
@@ -744,6 +754,7 @@ RefusRh? peutTrancherPropositionRh({
   required String decision,
   required String? motif,
   String? moiId,
+  String? acteur,
   DroitsGestes? gestes,
 }) {
   if (!_peutRh(gestes, role, gesteRhEncadrer)) {
@@ -758,6 +769,7 @@ RefusRh? peutTrancherPropositionRh({
     return RefusRh('DEJA_TRANCHEE', 'La proposition est déjà ${etat == 'validee' ? 'validée' : (etat == 'refusee' ? 'refusée' : 'retirée')} : une décision ne se réécrit pas.', 'Attendre une nouvelle proposition.');
   }
   if (moiId != null && proposition['employeId'] == moiId) return const RefusRh('AUTO_VALIDATION', 'Personne ne valide sa propre proposition.', 'Demander à un autre habilité.');
+  // Saisie POUR LE COMPTE d'un agent : le responsable qui l'a saisie peut aussi la trancher (Direction, 01/12/2026) ; la fiche garde « saisi pour le compte de » et le journal dit qui a fait quoi.
   if (decision == 'refuser' && (motif ?? '').trim().isEmpty) {
     return const RefusRh('MOTIF_OBLIGATOIRE', 'Un refus exige son motif : l’agent doit pouvoir le lire.', 'Écrire le motif du refus.');
   }
@@ -894,6 +906,61 @@ String? _texteOuNull(Object? x) => x is String && x.isNotEmpty ? x : null;
     return non(RefusRh('DEJA_TRANCHEE', 'La proposition est déjà ${etat == 'validee' ? 'validée' : (etat == 'refusee' ? 'refusée' : 'retirée')}.', 'Faire une nouvelle proposition.'));
   }
   return (refus: null, patch: {'etat': 'annulee', 'annuleeLe': aujourdhui});
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Les propositions SAISIES PAR LE RESPONSABLE à la place de l'agent (Direction, 01/12/2026) : créer, modifier, archiver tant qu'elle est « à valider ».
+// Le droit est celui qui encadre le planning ([gesteRhEncadrer]), le même que celui de valider ; aucun nouveau geste n'est créé.
+// ---------------------------------------------------------------------------------------------------------------------
+
+RefusRh _saisieReservee() => const RefusRh('SAISIE_RESERVEE',
+    'Saisir, modifier ou archiver une proposition à la place d’un agent revient à un rôle qui détient le droit d’encadrer le planning (fiche de droits du rôle).', 'Un agent propose pour lui-même ; demander à un rôle habilité.');
+
+/// Le responsable peut-il saisir une proposition POUR le compte de [agent] ? Le droit, l'agent au personnel, et jamais pour soi-même ([moiId] : l'agent de la session).
+RefusRh? peutSaisirPourAgentRh({required String role, required FichePlanning? agent, String? moiId, DroitsGestes? gestes}) {
+  if (!_peutRh(gestes, role, gesteRhEncadrer)) return _saisieReservee();
+  if (agent == null || agent['statut'] == 'archive') return const RefusRh('AGENT_INTROUVABLE', 'L’agent désigné n’existe pas au personnel.', 'Choisir un agent du personnel.');
+  if (moiId != null && agent['id'] == moiId) {
+    return const RefusRh('SAISIE_POUR_SOI', 'Une saisie « pour le compte de » concerne un autre agent que soi.', 'Utiliser « Proposer une modification » pour son propre planning.');
+  }
+  return null;
+}
+
+/// Les marques de traçabilité (RG-12) d'une proposition saisie pour le compte de [agent] par [acteur].
+Map<String, Object?> marquesSaisiePourLeCompteRh({required FichePlanning agent, required String acteur}) =>
+    {'proposePar': acteur, 'pourAgent': agent['nomComplet'], 'saisiPourLeCompte': true};
+
+/// La phrase du journal d'une saisie pour le compte d'un agent.
+String phraseSaisiePourLeCompteRh(String acteur, Object? agent) => 'Proposition saisie par $acteur pour le compte de $agent';
+
+/// Le responsable peut-il MODIFIER [proposition] ? Le droit, l'existence, puis l'état : seule une proposition « à valider » se modifie (une décision ne se réécrit pas).
+RefusRh? peutModifierPropositionRh({required FichePlanning? proposition, required String role, DroitsGestes? gestes}) {
+  if (!_peutRh(gestes, role, gesteRhEncadrer)) return _saisieReservee();
+  if (proposition == null || proposition['statut'] == 'archive') {
+    return const RefusRh('PROPOSITION_INTROUVABLE', 'La proposition n’existe pas.', 'Choisir une proposition de la liste.');
+  }
+  final etat = proposition['etat'];
+  if (etat != 'proposee') {
+    return RefusRh('PROPOSITION_FIGEE', 'La proposition est déjà ${etat == 'validee' ? 'validée' : (etat == 'refusee' ? 'refusée' : 'retirée')} : elle ne se modifie plus.', 'Saisir une nouvelle proposition.');
+  }
+  return null;
+}
+
+/// ARCHIVER une proposition « à valider » (archivage logique, RG-14) : le droit, l'état, le motif obligatoire. Rend le refus nommé, ou les marques à écrire avant l'archivage.
+({RefusRh? refus, Map<String, Object?>? patch}) archiverPropositionRh({
+  required FichePlanning? proposition,
+  required String role,
+  required String? motif,
+  required String aujourdhui,
+  required String acteur,
+  DroitsGestes? gestes,
+}) {
+  final r = peutModifierPropositionRh(proposition: proposition, role: role, gestes: gestes);
+  if (r != null) return (refus: r.code == 'PROPOSITION_FIGEE' ? RefusRh('PROPOSITION_FIGEE', r.motif.replaceFirst('ne se modifie plus', 'ne s’archive plus'), r.geste) : r, patch: null);
+  if ((motif ?? '').trim().isEmpty) {
+    return (refus: const RefusRh('MOTIF_OBLIGATOIRE', 'L’archivage d’une proposition exige son motif.', 'Dire pourquoi la proposition est archivée.'), patch: null);
+  }
+  return (refus: null, patch: {'motifArchivage': motif!.trim(), 'archiveLe': aujourdhui, 'archivePar': acteur});
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

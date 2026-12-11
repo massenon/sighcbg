@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../core/service_parametres.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/reglages_clinique_poste.dart';
+import '../../donnees/visa_service_poste.dart' show visaRefusValidationFinalePoste;
 import '../../impression/piece.dart';
 import '../../core/plages_codes.dart';
 import '../../core/service_installation.dart';
@@ -13,11 +14,15 @@ import '../../kit/kit.dart';
 import '../../sync/service_validations_deposees.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../visa_service_commande.dart';
 import 'besoins_commun.dart';
+import 'v2_commandes.dart';
+import 'v2_commun.dart';
 
-const _libellesVues = {
+// Le rôle qui arbitre est cité par son libellé RÉGLABLE (point E, 09/12/2026, `LibellesRoles`), jamais écrit ici.
+Map<String, String> get _libellesVues => {
   'miennes': 'Mes demandes',
-  'arbitrage': 'Arbitrage & validation Direction',
+  'arbitrage': 'Arbitrage & validation ${LibellesRoles.libelle(roleArbitreBesoins)}',
   'achats': 'Besoins validés — achats & logistique',
   'tous': 'Tous les bons',
 };
@@ -63,7 +68,7 @@ PieceA4 pieceBon(Fiche b,
       Signature('Le Demandeur', nom: '${b['demandeur'] ?? ''}'),
       const Signature('Le Gestionnaire de Stock',
           qualite: PaiQualite.gestionnaireStock, mention: 'Contrôle de disponibilité'),
-      Signature('La Directrice Administrative',
+      Signature('La Direction',
           qualite: PaiQualite.daf, mention: 'Validation'),
     ],
   );
@@ -154,7 +159,7 @@ class EcranBesoins extends StatelessWidget with EcranMaquette {
                     icone: LucideIcons.userPen,
                     indice: '${nombre(actifs.length)} bon(s) au registre'),
                 KpiSigh(
-                    libelle: 'En attente d’arbitrage Direction',
+                    libelle: 'En attente d’arbitrage ${LibellesRoles.libelle(roleArbitreBesoins)}',
                     valeur: nombre(aArbitrer.length),
                     icone: LucideIcons.hourglass,
                     ton: TonSigh.attention),
@@ -251,6 +256,7 @@ class _TableauBesoins extends StatelessWidget {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('besoins');
     return TableauSigh(
+      archivage: ArchivageLot(collection: col, droit: c.droit.annuler && vue != 'arbitrage' && vue != 'achats', entite: 'bon'),
       titre: titre,
       documentLigne: (ctx, x) => _piece(ctx, x),
       lignes: lignes,
@@ -264,6 +270,11 @@ class _TableauBesoins extends StatelessWidget {
           for (final e in etapesBesoin) OptionChamp(e.id, e.libelle)
         ]),
         filtreService(libelle: 'Service demandeur'),
+        // Filtres de la spécification du 06/12/2026 : période, statut (déduit de l'étape), urgence, demandeur. Le numéro se cherche dans la barre de recherche.
+        filtrePeriodeAchats(c),
+        filtreCalcule('statutBesoin', 'Statut', achStatutsBesoin, achStatutBesoin),
+        filtreCalcule('urgence', 'Urgence', const [('urgent', 'Urgent'), ('normal', 'Normal')], (b) => b['urgent'] == true ? 'urgent' : 'normal'),
+        filtreDistinct('demandeur', 'Demandeur', lignes),
       ],
       actions: [
         if (c.droit.editer)
@@ -335,7 +346,20 @@ class _TableauBesoins extends StatelessWidget {
             texte: (b) => etatBesoin(b['etape']).libelle,
             rendu: (_, b) => BadgeSigh(etatBesoin(b['etape']).libelle,
                 ton: tonAchat(etatBesoin(b['etape']).ton))),
+        ColonneTableau(
+            cle: 'statutBesoin',
+            libelle: 'Statut',
+            valeur: achStatutBesoin,
+            texte: (b) => achLibelleStatutBesoin(achStatutBesoin(b)),
+            rendu: (_, b) => BadgeSigh(achLibelleStatutBesoin(achStatutBesoin(b)), ton: tonStatutBesoinV2(achStatutBesoin(b)))),
+        ColonneTableau(
+            cle: 'urgent',
+            libelle: 'Urgence',
+            texte: (b) => b['urgent'] == true ? 'Urgent' : 'Normal',
+            rendu: (_, b) => b['urgent'] == true ? const BadgeSigh('Urgent', ton: TonSigh.danger) : const Text('Normal', style: TextStyle(color: JetonsShell.slate400, fontSize: 12))),
+        ColonneTableau(cle: 'commandeRef', libelle: 'Bon de commande', sansCoupure: true, texte: (b) => '${b['commandeRef'] ?? ''}'),
       ],
+      colonnesMasquees: const ['urgent', 'commandeRef'],
       alClicLigne: (b) => _consulter(contexteEcran, b),
       actionsLigne: (ctx, b) => [
         BoutonIcone(
@@ -346,6 +370,8 @@ class _TableauBesoins extends StatelessWidget {
             icone: LucideIcons.printer,
             libelle: 'Imprimer le bon',
             onPressed: () => _imprimer(contexteEcran, b)),
+        // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : sur un bon qui attend l'arbitrage, « Viser » au seul chef du service du bon, visa actif ; absent sinon.
+        if (vue != 'achats' && bonsAArbitrer([b]).isNotEmpty) ...[commandeViserService(ctx, c, 'besoins', b)].whereType<Widget>(),
         // L'ARBITRAGE N'APPARAÎT QU'À SA VUE : proposer « Valider » sur un bon déjà accordé ferait douter de ce qui a été décidé.
         if (vue == 'arbitrage' && ServiceValidationsDeposees.de(c.magasin).depotCircuitEnAttente(circuitBesoinArbitrage, b) != null)
           const BadgeSigh('Transmis à la mère, en attente', ton: TonSigh.info)
@@ -365,10 +391,12 @@ class _TableauBesoins extends StatelessWidget {
                   _arbitrer(contexteEcran, b, Arbitrage.complement)),
         ],
         if (vue == 'achats') ...[
-          BoutonIcone(
-              icone: LucideIcons.shoppingCart,
-              libelle: 'Transformer en bon de commande',
-              onPressed: () => _versCommande(contexteEcran, b)),
+          // CONVERTIR EN BON DE COMMANDE en un clic (06/12/2026) : absent d'un besoin déjà converti.
+          if (c.droit.editer && achStatutBesoin(b) == 'approuve')
+            BoutonIcone(
+                icone: LucideIcons.shoppingCart,
+                libelle: 'Convertir en bon de commande',
+                onPressed: () => convertirBesoinEnCommande(contexteEcran, b)),
           BoutonIcone(
               icone: LucideIcons.packageCheck,
               libelle: 'Marquer distribué au service',
@@ -421,6 +449,10 @@ void _consulter(BuildContext ctx, Fiche b) {
             BadgeSigh(etatBesoin(b['etape']).libelle,
                 ton: tonAchat(etatBesoin(b['etape']).ton))
           ),
+          ('Statut', BadgeSigh(achLibelleStatutBesoin(achStatutBesoin(b)), ton: tonStatutBesoinV2(achStatutBesoin(b)))),
+          if (b['urgent'] == true) ('Urgence', const BadgeSigh('Urgent', ton: TonSigh.danger)),
+          if ('${b['commandeRef'] ?? ''}'.isNotEmpty) ('Bon de commande', b['commandeRef']),
+          if ('${b['motifArbitrage'] ?? ''}'.isNotEmpty) ('Motif de l’arbitrage', b['motifArbitrage']),
           ('Validé par', b['valideePar'] ?? 'En attente'),
           ('Montant estimé', money(b['montantEstime'])),
         ]),
@@ -547,6 +579,14 @@ class _EtatModaleArbitrage extends State<_ModaleArbitrage> {
       dire(widget.ecran, 'Le motif est obligatoire.', type: TypeToast.erreur);
       return;
     }
+    // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : visa actif, la validation de la Direction est refusée tant que le chef du service n'a pas visé le bon (refus nommé).
+    if (widget.quoi == Arbitrage.valider) {
+      final visa = visaRefusValidationFinalePoste(c.magasin, 'besoins', widget.bon, c.aujourdhui);
+      if (visa != null) {
+        dire(widget.ecran, '${visa.code} : ${visa.motif} ${visa.geste}', type: TypeToast.erreur);
+        return;
+      }
+    }
     // CONTINUITÉ DES VALIDATIONS (16/11/2026) : sur un fileul rattaché, l'arbitrage se DÉPOSE ; la mère l'applique sous le rôle de son auteur, contrôles refaits, et le verdict revient.
     // Le poste continue de travailler : le bon reste dans son état jusqu'à la confirmation, jamais « accordé » avant elle.
     if (ServiceInstallation.de(c.magasin).rattache) {
@@ -624,24 +664,6 @@ class _EtatModaleArbitrage extends State<_ModaleArbitrage> {
           ]),
         ]);
   }
-}
-
-/// Le besoin accordé devient une COMMANDE : on mène au bon écran plutôt que de fabriquer la commande à l'aveugle — RG-04 veut la validation de la DAF
-/// sur la commande elle-même.
-Future<void> _versCommande(BuildContext ecran, Fiche b) async {
-  final c = ContexteEcran.of(ecran);
-  final ok = await confirmerSigh(ecran,
-      titre: 'Transformer en bon de commande ?',
-      message:
-          'Le besoin ${b['reference']} passe en préparation et l’écran des commandes s’ouvre. La commande devra être validée par la Directrice Administrative avant transmission au fournisseur.',
-      libelleOk: 'Ouvrir les commandes');
-  if (!ok) return;
-  c.magasin.collection('besoins').mettreAJour(
-      b['id'],
-      versCommandeBesoin(
-          utilisateur: acteur(c).nom,
-          maintenant: c.aujourdhui.toIso8601String()));
-  c.aller('m7-commandes');
 }
 
 Future<void> _distribuer(BuildContext ecran, Fiche b) async {

@@ -8,9 +8,9 @@ import '../../impression/identite_poste.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
-import '../m8/commun.dart' show n, m, dateDe;
+import '../m8/commun.dart' show n, m, dateDe, lignesDe, contenuQrFiscal;
 
-export '../m8/commun.dart' show n, m, dateDe;
+export '../m8/commun.dart' show n, m, dateDe, lignesDe;
 
 /// Le référentiel fiscal de la maquette (`D.PARAM_FISCAL`), tel que le poste l'embarque — le RÉGIME choisi y reste ; le taux du régime NORMAL est le paramètre daté
 /// `taux_fiscaux.tvaTauxNormal` EN VIGUEUR à [date] (absente : l'horloge du poste), complément du lot 1 de l'inventaire des valeurs en dur.
@@ -32,6 +32,8 @@ const statutsMecef = {
   'a_verifier': ('À vérifier', TonSigh.attention),
   'rejete': ('Refusée', TonSigh.danger),
   'expiree': ('Expirée', TonSigh.danger),
+  // Une pièce JAMAIS normalisée puis annulée (Direction, 06/12/2026) : hors registre, jamais « Refusée » (réservé à un refus de la DGI).
+  'sans_objet': ('Sans objet', TonSigh.neutre),
 };
 
 /// Les options de filtre du statut fiscal : les cinq états, par identifiant stocké.
@@ -97,6 +99,15 @@ ColonneTableau colStatut() => ColonneTableau(
     texte: (f) => statutsMecef['${f['statutMecef']}']?.$1 ?? '—',
     rendu: (_, f) => badgeStatut(f['statutMecef']));
 
+/// Le contenu du code QR fiscal d'une facture normalisée : le QR renvoyé par le dispositif quand la fiche le porte, sinon sa forme
+/// `F;IFU émetteur;code MECeF/DGI;IFU client (13 zéros s'il est inconnu);date et heure AAAAMMJJHHMMSS`.
+String _contenuQrFiscal(Fiche f, String code, String ifuEmetteur, Fiche? patient) => contenuQrFiscal(f, code, ifuEmetteur, ifuClientDe(f, patient));
+
+String _heureDe(Object? date) {
+  final d = DateTime.tryParse('${date ?? ''}');
+  return d == null ? '' : '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+}
+
 /// La facture normalisée imprimée, d'après la facture SoBAPS n° 26FNA00026 : lignes HT/TTC, taxes, totaux, montant en lettres, bloc de certification.
 PieceA4 pieceFactureNormalisee(Fiche f, ParamFiscal p,
     {Fiche? patient,
@@ -107,9 +118,12 @@ PieceA4 pieceFactureNormalisee(Fiche f, ParamFiscal p,
   // La facture de la caisse est celle d'un PATIENT : normalisée sans acheteur ni AIB, net à payer = TTC (Direction de Baguidi, 16/11/2026, E3772).
   final fn = factureNormalisee(f, p, facturePatient: true);
   final i = identite ?? IdentiteImprimee.semence;
+  // Tant que la pièce n'est pas certifiée par le boîtier ou l'e-MECeF, elle est une PRO-FORMA, titre compris (règle du 10/12/2026). Ce registre n'existe que module ouvert.
+  final proForma = factureImprimeeProForma(f, mecefEnService: true);
   return PieceA4(
     identite: identite,
-    titre: 'Facture de vente — normalisée',
+    titre: proForma ? titreFactureProForma : 'Facture de vente — normalisée',
+    filigrane: proForma ? 'Pro-forma' : null,
     sousTitre: '${f['numero']}${f['numeroMecef'] != null ? ' — ${numeroMecefAffiche(f)}' : ''}',
     reference: reference,
     utilisateur: utilisateur,
@@ -135,26 +149,21 @@ PieceA4 pieceFactureNormalisee(Fiche f, ParamFiscal p,
       BlocTexte(fn.enLettres.toUpperCase(), gras: true),
       // Le bloc fiscal (QR, NIM, code, compteurs) ne s'imprime QUE sur une pièce réellement normalisée ; sinon le bandeau DEMO, jamais un faux code (E2299).
       if (fn.blocFiscal) ...[
-        if (numeroMecefDeDemonstration(f))
-          const BlocTexte('EXEMPLE DE DÉMONSTRATION — pièce non fiscale', gras: true),
-        // Le QR est un EMPLACEMENT : la certification réelle vient du boîtier physique (protocole attendu de la Direction).
-        const BlocTexte('QR CODE MECeF — emplacement réservé (simulation)',
-            italique: true),
-        const BlocTexte('Code MECeF / DGI', gras: true),
-        BlocTexte(fn.codeDgi, gras: true),
-        BlocTexte('MECeF NIM : ${fn.nim}'),
-        BlocTexte('MECeF Compteurs : ${fn.compteurs}'),
-        BlocTexte('IFU émetteur : ${i.ifu} — RCCM : ${i.rccm}'),
-        if (numeroMecefDeDemonstration(f))
-          const BlocTexte(
-              'EXEMPLE DE DÉMONSTRATION : le numéro et les codes ci-dessus ne sont pas fiscaux.',
-              gras: true),
+        BlocCadreFiscal(
+            titre: 'Facture normalisée MECeF',
+            lignes: ['NIM-TC : ${fn.nim}', 'Code MECeF : ${fn.codeDgi}', 'Compteurs : ${fn.compteurs}'],
+            qr: _contenuQrFiscal(f, fn.codeDgi, i.ifu, patient),
+            contenuQr: 'Contenu du code QR fiscal : ${_contenuQrFiscal(f, fn.codeDgi, i.ifu, patient)}',
+            pied: 'Normalisée le ${dateDe(f['date'])} ${_heureDe(f['date'])}',
+            echantillon: numeroMecefDeDemonstration(f)),
       ] else ...[
         for (final l in fn.bandeau) BlocTexte(l, gras: l == fn.bandeau.first),
+        if (proForma) BlocTexte(mentionFactureImprimee(f, mecefEnService: true), gras: true),
       ],
-      const BlocTexte(
-          'Facture normalisée émise conformément au dispositif de facturation électronique en vigueur en République du Bénin. Toute facture non revêtue du code MECeF/DGI et du code à barres de vérification est réputée non conforme.',
-          italique: true),
+      if (!proForma)
+        const BlocTexte(
+            'Facture normalisée émise conformément au dispositif de facturation électronique en vigueur en République du Bénin. Toute facture non revêtue du code MECeF/DGI et du code à barres de vérification est réputée non conforme.',
+            italique: true),
     ],
     signatures: const [
       Signature('Mention du caissier', mention: 'Signature et cachet'),
@@ -175,4 +184,72 @@ Future<void> imprimerFactureNormalisee(BuildContext ctx, Fiche f) {
               c.aujourdhui, ImpressionPoste.prochainNumero()),
           // La facture normalisée imprime l'identité en force À SA DATE (Direction, 06/11/2026).
           identite: identiteImprimeeDe(c.magasin, datePiece(f, c.aujourdhui))));
+}
+
+
+/// Le TICKET 80 mm d'une facture ÉMISE (imprimante de caisse) : les montants de la pièce et, pour une pièce réellement NORMALISÉE par l'API e-MECeF, le bloc fiscal rendu par la DGI à la
+/// confirmation (NIM, code MECeF/DGI, compteurs, heure ; le QR code est celui de la pièce, `qrCode`). Une pièce non normalisée n'imprime aucun bloc fiscal : rien n'est fabriqué.
+///
+/// Le modèle du ticket de la clinique (06/12/2026) : [numeroOperateur] précède le nom de l'opérateur ; [nomAssureur] est le NOM de la compagnie (la fiche ne porte que son
+/// code) ; [groupeTaxe] est le groupe de taxe transmis au dispositif, imprimé sur les lignes d'une pièce réellement normalisée seulement ; [duplicata] marque une réédition.
+EntreeTicket entreeTicketDeFacture(Fiche f,
+    {required String operateur,
+    String? fonctionOperateur,
+    String? numeroTicket,
+    String? numeroOperateur,
+    String? nomAssureur,
+    String groupeTaxe = '',
+    bool duplicata = false,
+    String? service,
+    String? modeReglement,
+    Fiche? parente,
+    Map<String, String> libellesGroupesTaxe = const {},
+    bool mecefEnService = true}) {
+  final fiscal = mecefBlocTicketDeFiche(f);
+  // TANT QUE LE MECeF N'EST PAS ACTIF, LA FACTURE ÉMISE EST UNE PRO-FORMA (règle du 10/12/2026) : le ticket le dit dans son titre.
+  final proForma = factureImprimeeProForma(f, mecefEnService: mecefEnService);
+  final lignes = [
+    for (final l in lignesDe(f).where((l) => l['designation'] != null))
+      LigneArticle(
+          designation: '${l['designation']}'.toUpperCase(),
+          quantite: n(l['quantite']),
+          // Une ligne qui porte une part de REMISE GLOBALE (Direction, 08/12/2026) s'imprime pour son montant net, celui que la normalisation a reçu.
+          // La remise CONVENTIONNELLE (VD-03) réduit aussi le montant net de la ligne : même lecture.
+          prixUnitaire: n(l['remiseGlobale']) + n(l[champRemiseConventionnelle]) > 0 && n(l['quantite']) > 0 ? n(l['montant']) / n(l['quantite']) : n(l['prixNet'] ?? l['prixUnitaire']),
+          montant: n(l['remiseGlobale']) + n(l[champRemiseConventionnelle]) > 0 ? n(l['montant']) : n(l['quantite']) * n(l['prixNet'] ?? l['prixUnitaire']),
+          // Le groupe de taxe de la ligne quand elle le porte, sinon celui transmis au dispositif ; jamais sur une pièce non normalisée.
+          groupeTaxe: fiscal == null ? '' : ('${l['groupeTaxe'] ?? ''}'.trim().isEmpty ? groupeTaxe : '${l['groupeTaxe']}'.trim()),
+          mention: l['exclu'] == true ? mentionExcluCouverture : '')
+  ];
+  final date = DateTime.tryParse('${f['date'] ?? ''}') ?? DateTime.now();
+  return EntreeTicket(
+    operateur: operateur,
+    fonctionOperateur: fonctionOperateur,
+    numeroOperateur: numeroOperateur,
+    duplicata: duplicata,
+    service: service,
+    modeReglement: modeReglement,
+    bonPriseEnCharge: '${f['bonPriseEnCharge'] ?? ''}'.trim().isEmpty ? null : '${f['bonPriseEnCharge']}',
+    // Double assurance : la facture de rang 2 affiche le numéro et le code MECeF/DGI de sa parente (données figées de la réponse de la DGI, jamais recalculées).
+    factureParente: f['factureParenteId'] == null && f['factureParenteNumero'] == null ? null : '${parente?['numero'] ?? f['factureParenteNumero'] ?? ''}',
+    codeMecefParente: parente == null ? null : mecefBlocTicketDeFiche(parente)?.code,
+    libellesGroupesTaxe: libellesGroupesTaxe,
+    patient: '${f['patient'] ?? ''}'.trim().isEmpty ? null : '${f['patient']}',
+    numero: numeroTicket ?? '${f['numero']}',
+    typeVente: f['assureur'] != null ? 'ASSURANCE' : 'COMPTANT',
+    assureur: f['assureur'] == null ? null : ((nomAssureur ?? '').trim().isEmpty ? '${f['assureur']}' : nomAssureur!.trim()),
+    dossier: '${f['patientCode'] ?? ''}'.isEmpty ? null : '${f['patientCode']}',
+    date: date,
+    lignes: lignes,
+    total: n(f['montantTTC']),
+    // La remise accordée (Direction, 08/12/2026) : le ticket dit le brut et la remise ; sans remise, rien.
+    remise: n(f['montantRemises']) > 0 ? n(f['montantRemises']) : null,
+    partAssureur: n(f['partAssurance']),
+    partPatient: n(f['partPatient'] ?? f['montantTTC']),
+    regle: n(f['montantPaye']),
+    mecef: fiscal == null ? null : BlocMecef(nim: fiscal.nim, code: fiscal.code, compteurs: fiscal.compteurs.isEmpty ? null : fiscal.compteurs, heure: fiscal.heure.isEmpty ? null : fiscal.heure, qr: '${f['qrCode'] ?? ''}'.trim().isEmpty ? null : '${f['qrCode']}'),
+    baseMecef: fiscal == null ? null : n(f['baseMecef']),
+    proforma: proForma,
+    mentionProForma: proForma && f['proforma'] != true ? mentionCourteProForma(f, mecefEnService: mecefEnService) : null,
+  );
 }

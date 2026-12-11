@@ -11,6 +11,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../m7/besoins_commun.dart' show notifierPoste;
+import '../m14/commun_m14.dart' show libelleRole;
 
 /// LA CONFIGURATION FISCALE VALIDÉE ET DATÉE AU POSTE (Direction, 06/11/2026 ; spec `SPEC-configuration-fiscale-validee.md`, phase 5 ; écart E2277).
 ///
@@ -85,7 +86,9 @@ class ConfigurationFiscalePoste {
   }
 
   CfbValidation validerIdentite() {
-    final r = cfbValiderIdentite(versions.toutes, role: c.role, acteur: acteurNomme, maintenant: maintenant, aujourdhui: maintenant, fileul: fileul, gestes: gestesEcran(c));
+    // K4 (09/12/2026) : le libellé du rôle est gardé avec la validation (« Validé par <nom> (<rôle>) le … »).
+    final r = cfbValiderIdentite(versions.toutes,
+        role: c.role, acteur: acteurNomme, maintenant: maintenant, aujourdhui: maintenant, fileul: fileul, gestes: gestesEcran(c), libelleRole: (x) => libelleRole(c.magasin, x));
     if (r.ok) _validerFiches(versions, r, 'Identité légale validée');
     return r;
   }
@@ -113,7 +116,8 @@ class ConfigurationFiscalePoste {
   }
 
   CfbValidation validerObligations() {
-    final r = cfbValiderObligations(obligations.toutes, role: c.role, acteur: acteurNomme, maintenant: maintenant, fileul: fileul, gestes: gestesEcran(c));
+    final r = cfbValiderObligations(obligations.toutes,
+        role: c.role, acteur: acteurNomme, maintenant: maintenant, fileul: fileul, gestes: gestesEcran(c), libelleRole: (x) => libelleRole(c.magasin, x));
     if (r.ok) _validerFiches(obligations, r, 'Obligations fiscales validées');
     return r;
   }
@@ -252,7 +256,8 @@ Widget cfbBandeauEtat(ConfigurationFiscalePoste cf, {required bool identite, req
   final IconData icone;
   switch (e.etat) {
     case 'valide':
-      texte = '$libelle validée le ${_dateHeureIso(e.valideLe!)} par ${e.validePar}.';
+      // K4 (Direction, 09/12/2026) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA. »
+      texte = '$libelle : ${mentionValideePar(nom: e.validePar, role: e.valideRole, le: e.valideLe)}';
       ton = TonSigh.succes;
       icone = LucideIcons.circleCheck;
     case 'modifie_depuis':

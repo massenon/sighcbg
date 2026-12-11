@@ -53,7 +53,8 @@ void main() {
       expect([for (final s in barres.series) s.donnees], [for (final s in (g[1]['donnees'] as List)) (obj(s)['data'] as List)]);
       final ligne = t.widget<GraphiqueLigne>(find.byType(GraphiqueLigne).first);
       expect(ligne.etiquettes, g[2]['etiquettes']);
-      expect(aff(t, 'Source : Usage de la clinique — participation du personnel aux événements — montant standard 1 000 par agent.'), isTrue);
+      // ÉCART VOULU (Direction, arbitrage de clôture du 07/12/2026) : la cotisation est UN paramètre au défaut VIDE ; le 1 000 F de la maquette ne sert plus de défaut.
+      expect(aff(t, 'Source : Usage de la clinique — participation du personnel aux événements — cotisation par agent : Montant non fixé (à régler aux paramètres, à valider par la Direction).'), isTrue);
       await fermerToasts(t);
     });
 
@@ -93,9 +94,11 @@ void main() {
       await appuyer(t, 'Nouvel événement');
       final cr = obj(e['creation']);
       final d = obj(cr['defauts']);
-      for (final k in ['nature', 'beneficiaireId', 'portee', 'date', 'montantParAgent', 'periodePaiement', 'modeParDefaut']) {
+      for (final k in ['nature', 'beneficiaireId', 'portee', 'date', 'periodePaiement', 'modeParDefaut']) {
         expect('${formulaire(t)[k]}', '${d[k]}', reason: 'défaut $k');
       }
+      // ÉCART VOULU (07/12/2026) : montant non fixé aux paramètres → le champ naît VIDE (la maquette proposait 1 000).
+      expect('${formulaire(t)['montantParAgent'] ?? ''}', '');
       expect(find.textContaining('une participation est créée pour chacun des 43 autres agents'), findsOneWidget);
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer et engendrer les participations'));
       await t.pump(const Duration(milliseconds: 300));
@@ -122,7 +125,7 @@ void main() {
       await fermerToasts(t);
     });
 
-    testWidgets('sélection d’agents : le bénéficiaire en est exclu même choisi ; une sélection vide retombe sur tout le personnel ; un montant nul retombe sur 1 000', (t) async {
+    testWidgets('sélection d’agents : le bénéficiaire en est exclu même choisi ; une sélection vide retombe sur tout le personnel ; un montant nul est REFUSÉ (07/12/2026)', (t) async {
       final m = posteRhc();
       await ouvrir(t, m, 'm10-evenements');
       final parts = m.collection('participations');
@@ -130,6 +133,13 @@ void main() {
       await appuyer(t, 'Nouvel événement');
       poser(t, {'nature': 'deces', 'libelle': 'Décès du père de TOGA Sigbudja', 'beneficiaireId': 'EMP10', 'portee': 'selection', 'montantParAgent': '0', 'periodePaiement': '2026-11'});
       formulaire(t).poser('participants', ['EMP10', 'EMP11', 'EMP12']);
+      final e0 = m.collection('evenements').toutes.length;
+      await t.tap(find.widgetWithText(BoutonSigh, 'Créer et engendrer les participations'));
+      await t.pump(const Duration(milliseconds: 400));
+      // ÉCART VOULU (Direction, 07/12/2026) : un montant nul n'est plus remplacé en silence (la maquette retombait sur 1 000) : refus nommé, rien n'est écrit.
+      expect(m.collection('evenements').toutes.length, e0);
+      expect(find.textContaining('COTISATION_NON_FIXEE'), findsWidgets);
+      poser(t, {'montantParAgent': '1000'});
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer et engendrer les participations'));
       await t.pump(const Duration(milliseconds: 400));
       final s = obj(e['selection']);
@@ -139,7 +149,7 @@ void main() {
       await fermerToasts(t);
       final p1 = parts.toutes.length;
       await appuyer(t, 'Nouvel événement');
-      poser(t, {'nature': 'bapteme', 'libelle': 'Baptême test', 'beneficiaireId': 'EMP11', 'portee': 'selection', 'periodePaiement': '2026-11'});
+      poser(t, {'nature': 'bapteme', 'libelle': 'Baptême test', 'beneficiaireId': 'EMP11', 'portee': 'selection', 'montantParAgent': '1000', 'periodePaiement': '2026-11'});
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer et engendrer les participations'));
       await t.pump(const Duration(milliseconds: 400));
       expect(parts.toutes.length - p1, e['selectionVide'] == null ? 0 : obj(e['selectionVide'])['participants']);
@@ -389,7 +399,7 @@ void main() {
       expect(find.text('Mariage — KALOU Avolutu — 11/08/2026'), findsWidgets);
       presentes(t, ['Participations', '43', 'Montant attendu', '43 000 FCFA', 'Montant encaissé', '3 000 FCFA', 'Établi par', utilisateurTest]);
       expect(find.text('TOTAL'), findsOneWidget);
-      expect(find.text('La Directrice Administrative'), findsOneWidget);
+      expect(find.text('La Direction'), findsOneWidget);
       await fermerToasts(t);
     });
 

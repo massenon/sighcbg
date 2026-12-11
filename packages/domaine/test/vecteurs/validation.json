@@ -282,7 +282,7 @@
   "admin": "Administrateur système",
   "direction": "Direction / Gérance",
   "dm": "Directeur Médical",
-  "da": "Directrice de l’Administration et des Finances (DAF)",
+  "da": "Direction Administrative",
   "medecin": "Médecin",
   "infirmier": "Infirmier / Sage-femme",
   "pharmacien": "Pharmacien",
@@ -325,7 +325,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -440,7 +440,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -464,7 +464,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -487,7 +487,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -510,7 +510,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -534,7 +534,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -559,7 +559,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -582,7 +582,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -606,7 +606,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -629,7 +629,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -683,7 +683,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -800,7 +800,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -824,7 +824,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -847,7 +847,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -870,7 +870,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -894,7 +894,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -919,7 +919,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -942,7 +942,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -966,7 +966,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -989,7 +989,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -1045,7 +1045,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -1160,7 +1160,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": 2,
      "total": 3,
@@ -1187,7 +1187,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -1210,7 +1210,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -1233,7 +1233,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -1257,7 +1257,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -1282,7 +1282,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -1305,7 +1305,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -1329,7 +1329,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -1352,7 +1352,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -1407,7 +1407,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -1522,7 +1522,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -1546,7 +1546,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": 2,
      "total": 3,
@@ -1572,7 +1572,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -1595,7 +1595,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -1619,7 +1619,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -1644,7 +1644,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -1667,7 +1667,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -1691,7 +1691,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -1714,7 +1714,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -1775,7 +1775,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -1894,7 +1894,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -1918,7 +1918,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -1941,7 +1941,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -1964,7 +1964,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -1988,7 +1988,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -2013,7 +2013,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -2036,7 +2036,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -2060,7 +2060,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -2083,7 +2083,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -2128,7 +2128,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -2241,7 +2241,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -2265,7 +2265,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -2288,7 +2288,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -2311,7 +2311,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -2335,7 +2335,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -2360,7 +2360,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -2383,7 +2383,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -2407,7 +2407,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -2430,7 +2430,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -2472,7 +2472,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -2587,7 +2587,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -2611,7 +2611,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -2634,7 +2634,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -2657,7 +2657,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -2681,7 +2681,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -2706,7 +2706,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -2729,7 +2729,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -2753,7 +2753,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -2776,7 +2776,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -2810,7 +2810,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "adm-enquetes",
      "enAttente": null,
      "total": null,
@@ -2925,7 +2925,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -2949,7 +2949,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-tarifs",
      "enAttente": null,
      "total": null,
@@ -2972,7 +2972,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m6-produits",
      "enAttente": null,
      "total": null,
@@ -2995,7 +2995,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-tableau-decisionnel",
      "enAttente": null,
      "total": null,
@@ -3019,7 +3019,7 @@
       "da",
       "admin"
      ],
-     "profil": "Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Comptable, Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m12-seuil-rentabilite",
      "enAttente": 1,
      "total": 1,
@@ -3044,7 +3044,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "m10-badges-modeles",
      "enAttente": null,
      "total": null,
@@ -3067,7 +3067,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-notifications",
      "enAttente": null,
      "total": null,
@@ -3091,7 +3091,7 @@
       "admin",
       "comptable"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système, Comptable",
      "ecran": "cfg-bareme-aib",
      "enAttente": null,
      "total": null,
@@ -3114,7 +3114,7 @@
       "da",
       "admin"
      ],
-     "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système",
+     "profil": "Direction / Gérance, Direction Administrative, Administrateur système",
      "ecran": "cfg-comptabilite",
      "enAttente": 1,
      "total": 1,
@@ -3403,7 +3403,7 @@
      "da",
      "admin"
     ],
-    "profil": "Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système"
+    "profil": "Direction / Gérance, Direction Administrative, Administrateur système"
    }
   },
   {
@@ -4647,7 +4647,7 @@
     "famille": "actes",
     "id": "A1",
     "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-    "valideRole": "Directrice de l’Administration et des Finances (DAF)",
+    "valideRole": "Direction Administrative",
     "valideLeIso": true,
     "memeInstantPartout": true
    },
@@ -4668,7 +4668,7 @@
       "designation": "Pansement",
       "valideLe": "@@MAINTENANT@@",
       "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-      "valideRole": "Directrice de l’Administration et des Finances (DAF)"
+      "valideRole": "Direction Administrative"
      }
     ],
     "analyses": [],
@@ -4685,7 +4685,7 @@
     "entite": "Tarifs des actes (valeurs d’attente)",
     "reference": "A1",
     "avant": "{\"tarifProvisoire\":true}",
-    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Directrice de ",
+    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Direction Administrative",
     "utilisateur": "ODJIPIAR YUDJOUVOU Mibu"
    }
   },
@@ -4990,7 +4990,7 @@
     "famille": "analyses",
     "id": "N1",
     "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-    "valideRole": "Directrice de l’Administration et des Finances (DAF)",
+    "valideRole": "Direction Administrative",
     "valideLeIso": true,
     "memeInstantPartout": true
    },
@@ -5011,7 +5011,7 @@
       "prix": 2500,
       "valideLe": "@@MAINTENANT@@",
       "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-      "valideRole": "Directrice de l’Administration et des Finances (DAF)"
+      "valideRole": "Direction Administrative"
      }
     ],
     "valorisationsSage": [],
@@ -5027,7 +5027,7 @@
     "entite": "Tarifs des analyses",
     "reference": "N1",
     "avant": "{\"aValider\":true}",
-    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Directrice de ",
+    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Direction Administrative",
     "utilisateur": "ODJIPIAR YUDJOUVOU Mibu"
    }
   },
@@ -5542,7 +5542,7 @@
    "sortie": {
     "ok": false,
     "code": "VALIDATION_RESERVEE",
-    "motif": "La validation de « Barème de l’ITS » est réservée à : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système. Profil : Caissier — Dispensaire (Pharmacie).",
+    "motif": "La validation de « Barème de l’ITS » est réservée à : Direction / Gérance, Direction Administrative, Administrateur système. Profil : Caissier — Dispensaire (Pharmacie).",
     "geste": "Demander à Direction / Gérance de valider depuis son poste."
    },
    "apres": {
@@ -5593,7 +5593,7 @@
     "famille": "bareme_its",
     "id": "bareme-its",
     "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-    "valideRole": "Directrice de l’Administration et des Finances (DAF)",
+    "valideRole": "Direction Administrative",
     "valideLeIso": true,
     "memeInstantPartout": true
    },
@@ -5620,7 +5620,7 @@
       "libelle": "Barème de l’impôt sur les traitements et salaires",
       "valideLe": "@@MAINTENANT@@",
       "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-      "valideRole": "Directrice de l’Administration et des Finances (DAF)"
+      "valideRole": "Direction Administrative"
      }
     ]
    },
@@ -5630,7 +5630,7 @@
     "entite": "Barème de l’ITS",
     "reference": "bareme-its",
     "avant": "{\"valideLe\":null}",
-    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Directrice de ",
+    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Direction Administrative",
     "utilisateur": "ODJIPIAR YUDJOUVOU Mibu"
    }
   },
@@ -6912,7 +6912,7 @@
     {
      "famille": "enquetes",
      "enAttente": "",
-     "texte": "Modèles d’enquêteValide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Modèles d’enquêteValide : Direction / Gérance, Direction Administrative, Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     },
     {
@@ -6942,55 +6942,55 @@
     {
      "famille": "actes",
      "enAttente": "1",
-     "texte": "Tarifs des actes (valeurs d’attente)Valide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système1sur 1Ouvrir",
+     "texte": "Tarifs des actes (valeurs d’attente)Valide : Direction / Gérance, Direction Administrative, Administrateur système1sur 1Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "analyses",
      "enAttente": "",
-     "texte": "Tarifs des analysesValide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Tarifs des analysesValide : Direction / Gérance, Direction Administrative, Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "valorisation_sage",
      "enAttente": "",
-     "texte": "Valorisation des références reprisesValide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Valorisation des références reprisesValide : Direction / Gérance, Direction Administrative, Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "objectifs_pilotage",
      "enAttente": "",
-     "texte": "Objectifs de pilotageValide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Objectifs de pilotageValide : Direction / Gérance, Direction Administrative, Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "repartition_charges",
      "enAttente": "1",
-     "texte": "Répartition fixe et variable des chargesValide : Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système1sur 1Ouvrir",
+     "texte": "Répartition fixe et variable des chargesValide : Comptable, Direction / Gérance, Direction Administrative, Administrateur système1sur 1Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "modeles_badge",
      "enAttente": "",
-     "texte": "Modèles de badgeValide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Modèles de badgeValide : Direction / Gérance, Direction Administrative, Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "modeles_messages",
      "enAttente": "",
-     "texte": "Modèles de messagesValide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Modèles de messagesValide : Direction / Gérance, Direction Administrative, Administrateur système · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "bareme_aib",
      "enAttente": "",
-     "texte": "Barème de l’AIB (taux par situation de l’acheteur)Valide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Barème de l’AIB (taux par situation de l’acheteur)Valide : Direction / Gérance, Direction Administrative, Administrateur système, Comptable · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "bareme_its",
      "enAttente": "1",
-     "texte": "Barème de l’ITSValide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système1sur 1Ouvrir",
+     "texte": "Barème de l’ITSValide : Direction / Gérance, Direction Administrative, Administrateur système1sur 1Ouvrir",
      "ouvrir": true
     }
    ],
@@ -7167,13 +7167,13 @@
     {
      "famille": "repartition_charges",
      "enAttente": "1",
-     "texte": "Répartition fixe et variable des chargesValide : Comptable, Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système1sur 1Ouvrir",
+     "texte": "Répartition fixe et variable des chargesValide : Comptable, Direction / Gérance, Direction Administrative, Administrateur système1sur 1Ouvrir",
      "ouvrir": true
     },
     {
      "famille": "bareme_aib",
      "enAttente": "",
-     "texte": "Barème de l’AIB (taux par situation de l’acheteur)Valide : Direction / Gérance, Directrice de l’Administration et des Finances (DAF), Administrateur système, Comptable · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
+     "texte": "Barème de l’AIB (taux par situation de l’acheteur)Valide : Direction / Gérance, Direction Administrative, Administrateur système, Comptable · non amorcé sur ce poste, ouvrir l’écran pour le charger—Ouvrir",
      "ouvrir": true
     }
    ],
@@ -8098,7 +8098,7 @@
      "tarifProvisoire": false,
      "valideLe": "@@MAINTENANT@@",
      "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-     "valideRole": "Directrice de l’Administration et des Finances (DAF)",
+     "valideRole": "Direction Administrative",
      "motifCorrection": "Grille 2026"
     },
     "chiffres": [
@@ -8115,7 +8115,7 @@
      "apres": {
       "etat": "validé",
       "motif": "Grille 2026",
-      "valideRole": "Directrice de l’Administration et des Finances (DAF)",
+      "valideRole": "Direction Administrative",
       "valideLe": "@@MAINTENANT@@",
       "prix": 6000
      }
@@ -9317,7 +9317,7 @@
     "famille": "bareme_its",
     "id": "bareme-its",
     "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-    "valideRole": "Directrice de l’Administration et des Finances (DAF)",
+    "valideRole": "Direction Administrative",
     "valideLeIso": true
    },
    "apres": {
@@ -9343,7 +9343,7 @@
       "libelle": "Barème de l’impôt sur les traitements et salaires",
       "valideLe": "@@MAINTENANT@@",
       "validePar": "ODJIPIAR YUDJOUVOU Mibu",
-      "valideRole": "Directrice de l’Administration et des Finances (DAF)"
+      "valideRole": "Direction Administrative"
      }
     ]
    },
@@ -9353,7 +9353,7 @@
     "entite": "Barème de l’ITS",
     "reference": "bareme-its",
     "avant": "{\"valideLe\":null}",
-    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Directrice de ",
+    "apres": "{\"valideLe\":\"@@MAINTENANT@@\",\"validePar\":\"ODJIPIAR YUDJOUVOU Mibu\",\"valideRole\":\"Direction Administrative",
     "utilisateur": "ODJIPIAR YUDJOUVOU Mibu"
    },
    "nbFichesVrf": 1

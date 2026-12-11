@@ -70,7 +70,7 @@ class PanneauCompletTest extends TestCase
     public function test_les_indicateurs_publies_alimentent_l_historique_sans_rien_de_plus(): void
     {
         config(['relais.secret_mere' => 's3cret']);
-        $this->postJson('/mere/indicateurs',['indicateurs' => ['seq' => 7, 'appareils_actifs' => 4]], ['x-mere' => 's3cret'])->assertOk();
+        $this->postJson('/mere/indicateurs', ['indicateurs' => ['seq' => 7, 'appareils_actifs' => 4]], ['x-mere' => 's3cret'])->assertOk();
         $this->assertSame(1, DB::table('relais_indicateurs_historique')->count());
         $this->actingAs($this->admin())->get(route('panneau.indicateurs'))->assertOk()->assertSee('Historique (24 h)')->assertSee('appareils_actifs');
     }
@@ -78,7 +78,7 @@ class PanneauCompletTest extends TestCase
     public function test_un_code_declare_porte_sa_date_de_creation_et_d_usage(): void
     {
         config(['relais.secret_mere' => 's3cret']);
-        $this->postJson('/mere/code',['hash' => hash('sha256', 'CODE-1')], ['x-mere' => 's3cret'])->assertOk();
+        $this->postJson('/mere/code', ['hash' => hash('sha256', 'CODE-1')], ['x-mere' => 's3cret'])->assertOk();
         $this->assertNotNull(DB::table('relais_codes')->value('cree'));
         $this->postJson('/appairage', ['code' => 'CODE-1', 'uuid' => 'mob-1'])->assertOk();
         $this->assertNotNull(DB::table('relais_codes')->value('utilise_le'));

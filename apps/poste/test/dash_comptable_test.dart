@@ -38,7 +38,9 @@ void main() {
 
   testWidgets('sans brouillon : la phrase positive remplace le compte', (t) async {
     final m = magasin();
+    // Le jeu porte déjà des pièces VALIDÉES (intangibles, AUDCIF art. 19-20) : seules les autres se valident ici.
     for (final e in m.collection('ecritures').actives.toList()) {
+      if (e['statut'] == 'validee') continue;
       m.collection('ecritures').mettreAJour(e['id'], {'statut': 'valide', 'etat': 'valide'});
     }
     await ouvrir(t, m, 'dash-comptable', role: 'comptable');

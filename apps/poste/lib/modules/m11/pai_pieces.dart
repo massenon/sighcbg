@@ -3,6 +3,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
+import '../../impression/identite_poste.dart';
 import '../../impression/piece.dart';
 import '../../shell/contexte_ecran.dart';
 import 'pai_commun.dart';
@@ -48,7 +49,21 @@ class PaiBulletinVue {
       this.pretsDetail = const [],
       this.valeursAttente = const [],
       this.vacationsEnAttente = 0,
-      this.tauxApplique});
+      this.aib = 0,
+      this.aibTaux = 0,
+      this.tauxApplique,
+      this.employeId,
+      this.annee,
+      this.mois,
+      this.statutBulletin});
+
+  /// L'agent et la période (pour le cumul imposable de l'année et le mode de paiement lus au magasin), et l'état du bulletin stocké (`null` : prévisualisation d'un calcul).
+  final Object? employeId;
+  final int? annee, mois;
+  final String? statutBulletin;
+
+  /// L'AIB retenue sur le salaire (décision du 01/12/2026) et son taux ; 0 sans AIB.
+  final num aib, aibTaux;
   final String reference, periode, employe, matricule, fonction, service, categorie, cnss, situation, telephone;
   final num salaireBase, primeAnciennete, totalPrimes, brut, pctSanction, sanction, cnssOuvriere, cnssPatronale, vps, its, ortb, avances, participations, totalRetenues, net;
   final List<PaiLignePrime> lignesPrimes;
@@ -108,7 +123,12 @@ PaiBulletinVue vueDeCalcul(PaiCalcul c) => PaiBulletinVue(
     pretsDetail: [for (final x in c.pretsDetail) '${x['reference']} ${x['rang']}/${x['nbEcheances']}'],
     valeursAttente: rhaLibellesEnAttente(c.employe),
     vacationsEnAttente: c.vacationsEnAttente.length,
-    tauxApplique: c.taux);
+    aib: c.aib,
+    aibTaux: c.aibTaux,
+    tauxApplique: c.taux,
+    employeId: c.employe['id'],
+    annee: c.annee,
+    mois: c.mois);
 
 /// Un bulletin STOCKÉ : le détail ORTB et les participations voyagent avec la pièce (E682) ; un bulletin antérieur n'en porte pas — il retombe sur
 /// « Non applicable », comme la maquette. Ses TAUX sont ceux qu'il porte (`tauxPaie`) ; un bulletin antérieur au lot 1 relit ceux en vigueur au premier jour de
@@ -153,7 +173,13 @@ PaiBulletinVue vueDeFiche(Fiche b, {Iterable<Fiche> parametres = const []}) {
       pretsDetail: [for (final x in (b['pretsDetail'] as List? ?? const []).whereType<Map>()) '${x['reference']} ${x['rang']}/${x['nbEcheances']}'],
       valeursAttente: [for (final x in (b['valeursAttente'] as List? ?? (b['salaireProvisoire'] == true ? const ['salaire de base'] : const [])).cast<Object?>()) '$x'],
       vacationsEnAttente: (b['vacationsEnAttente'] as List? ?? const []).length,
-      tauxApplique: paiTauxDuBulletin(b, parametres));
+      aib: v('aib'),
+      aibTaux: v('aibTaux'),
+      tauxApplique: paiTauxDuBulletin(b, parametres),
+      employeId: b['employeId'],
+      annee: v('annee').toInt(),
+      mois: v('mois').toInt(),
+      statutBulletin: b['statutBulletin'] == null ? null : _t(b['statutBulletin']));
 }
 
 String _mf(num v) => money(v, avecDevise: false);
@@ -185,6 +211,7 @@ PieceA4 pieceBulletin(ContexteEcran c, PaiBulletinVue b) {
     {'rub': '', 'libelle': 'CNSS part ouvrière', 'base': _mf(b.brut - b.sanction), 'taux': '${paiNum(b.taux.cnssOuvriere)} %', 'montant': _mf(b.cnssOuvriere)},
     {'rub': '', 'libelle': 'Impôt sur les traitements et salaires (ITS)', 'base': '', 'taux': 'Barème', 'montant': _mf(b.its)},
     for (final l in paiLignesOrtb(b.detailOrtb)) {'rub': '', 'libelle': l.libelle, 'base': l.base, 'taux': 'Forfait annuel', 'montant': l.montant},
+    if (b.aib != 0) {'rub': '', 'libelle': 'Acompte sur impôt (AIB)', 'base': _mf(b.brut - b.sanction), 'taux': aibLibelleTaux(b.aibTaux), 'montant': _mf(b.aib)},
     if (b.avances != 0) {'rub': '', 'libelle': 'Remboursement d’avance sur salaire', 'base': '', 'taux': '', 'montant': _mf(b.avances)},
     if (b.prets != 0) {'rub': '', 'libelle': 'Échéance de prêt', 'base': b.pretsDetail.join(' ; '), 'taux': '', 'montant': _mf(b.prets)},
     if (b.participations != 0)
@@ -206,6 +233,14 @@ PieceA4 pieceBulletin(ContexteEcran c, PaiBulletinVue b) {
         ColonneEtat(libelle: 'Montant', droite: true, valeur: (r) => r['montant']),
       ], lignes: lignes);
 
+  // EN-TÊTE DE L'EMPLOYEUR (Direction, 06/12/2026) : IFU lu de l'identité légale en force, numéro d'employeur CNSS lu au paramètre (« à renseigner » sinon) ; mode de
+  // paiement lu à la fiche de l'agent ; cumul imposable de l'année refait sur les bulletins enregistrés (plus celui-ci s'il n'est qu'un calcul).
+  final identite = identiteImprimeeDe(c.magasin, c.aujourdhui);
+  final agent = b.employeId == null ? null : c.magasin.collection('personnel').toutes.where((a) => a['id'] == b.employeId).firstOrNull;
+  final stockes = c.magasin.collection('bulletins').actives;
+  final cumul = b.annee == null || b.mois == null
+      ? null
+      : paiCumulImposable(stockes, b.employeId, b.annee!, b.mois!) + (b.statutBulletin == null ? b.brut - b.sanction - b.cnssOuvriere : 0);
   return pieceM9(c,
       titre: 'Bulletin de paie',
       sousTitre: b.periode,
@@ -220,6 +255,8 @@ PieceA4 pieceBulletin(ContexteEcran c, PaiBulletinVue b) {
         ('Téléphone', b.telephone),
       ],
       blocs: [
+        BlocTexte('Employeur : ${identite.nom} — IFU ${identite.ifu.isEmpty ? 'à renseigner' : identite.ifu} — N° employeur CNSS ${numeroEmployeurCnss(c)}'),
+        BlocTexte('Mode de paiement : ${paiModePaiement(agent)}'),
         const BlocTexte('Éléments de gain', gras: true),
         BlocTableau(rubriques('Nombre', gains, gain: true)),
         const BlocTexte('Retenues', gras: true),
@@ -232,6 +269,8 @@ PieceA4 pieceBulletin(ContexteEcran c, PaiBulletinVue b) {
           {'k': 'Total des retenues', 'v': _mf(b.totalRetenues + b.sanction)},
           {'k': 'NET À PAYER', 'v': _mf(b.net)},
         ])),
+        if (cumul != null) BlocTexte('Cumul imposable de l’année (base de l’ITS) : ${money(cumul)}'),
+        if (b.statutBulletin == 'valide' || b.statutBulletin == 'diffuse') const BlocTexte('Bulletin validé par la Direction : verrouillé, il ne se recalcule plus.', italique: true),
         BlocTexte(
             'Charges patronales (non déduites du net) : CNSS ${paiNum(b.taux.cnssPatronale)} % — ${money(b.cnssPatronale)} ; VPS ${paiNum(b.taux.vps)} % — ${money(b.vps)}.'),
         if (vacationsEnAttentePhrase(b.vacationsEnAttente) case final phrase?)
@@ -243,6 +282,9 @@ PieceA4 pieceBulletin(ContexteEcran c, PaiBulletinVue b) {
 }
 
 void imprimerBulletin(BuildContext ctx, PaiBulletinVue b) => afficherApercu(ctx, pieceBulletin(ContexteEcran.of(ctx), b));
+
+/// LE BULLETIN EN PDF, sans aperçu : « Enregistrer sous » ouvert sur Téléchargements (`ImpressionPoste.telecharger` → `choisirFichierTelechargement`). Annuler n'écrit rien et le dit.
+Future<String?> telechargerBulletin(BuildContext ctx, PaiBulletinVue b) => telechargerPdf(ctx, pieceBulletin(ContexteEcran.of(ctx), b));
 
 /// « Journal de paie » d'un mois : un total par colonne de montant, refait depuis les lignes imprimées (`somme`), trié par nom d'agent.
 void imprimerJournalCalcul(BuildContext ctx, int mois, List<PaiCalcul> calc) {

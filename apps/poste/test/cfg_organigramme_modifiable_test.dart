@@ -84,7 +84,7 @@ void main() {
     final agent = m.collection('personnel').actives.firstWhere((a) => '${a['nomComplet']}' != 'BAGUIDI Rafiou');
     m.collection('personnel').mettreAJour(agent['id'], {'titreOrganigramme': 'SG'});
     await ouvrirM14(t, m, 'cfg-organisation');
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     expect(find.text('Poste vacant'), findsWidgets);
     expect(find.byKey(const Key('organigramme:vacant:PST002')), findsOneWidget);
     expect(find.byKey(const Key('organigramme:titulaire:PST001')), findsOneWidget);
@@ -102,7 +102,7 @@ void main() {
   casM14('droits : sans le droit de modifier, créer, réaffecter, changer le titulaire et archiver sont ABSENTS ; l’impression reste', (t) async {
     final m = livre();
     await ouvrirM14(t, m, 'cfg-organisation', role: 'admin', donnees: donneesLectureSeule('admin', 'cfg-organisation'));
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     expect(find.widgetWithText(BoutonSigh, 'Nouveau'), findsNothing);
     expect(find.byTooltip('Modifier'), findsNothing);
     expect(find.byTooltip('Archiver'), findsNothing);
@@ -113,7 +113,7 @@ void main() {
 
   /// Archiver un poste PORTEUR par l'écran : motif, puis le toast. Rend le magasin pour que le test lise ce qui est écrit.
   Future<void> archiverParEcran(WidgetTester t, int rang, String motif) async {
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     await toucherM14(t, find.byTooltip('Archiver').at(rang));
     await t.enterText(find.byType(TextField).last, motif);
     await t.pump();

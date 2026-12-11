@@ -1948,7 +1948,7 @@
     "jour": "2026-10-31"
    },
    "sortie": {
-    "erreur": "La facture FN-2026-00814 est consolidée dans la facture mère FM-2026-0007 (NSIA), déjà émise : la corriger passerait derrière le dos de la compagnie. Émettre l’avoir au niveau de la mère, par avenant.",
+    "erreur": "La facture FN-2026-00814 est consolidée dans la facture mère FM-2026-0007 (NSIA), déjà émise : la corriger passerait derrière le dos de la compagnie. L’émettre depuis « Avoirs » ou par la régularisation de la carte, qui créent l’avenant de cette facture mensuelle.",
     "avoirsApres": 0
    }
   },
@@ -2091,7 +2091,7 @@
     "jour": "2026-10-31"
    },
    "sortie": {
-    "erreur": "La facture FN-2026-00815 est consolidée dans la facture mère FM-2026-0009 (SUNU), déjà émise : la corriger passerait derrière le dos de la compagnie. Émettre l’avoir au niveau de la mère, par avenant.",
+    "erreur": "La facture FN-2026-00815 est consolidée dans la facture mère FM-2026-0009 (SUNU), déjà émise : la corriger passerait derrière le dos de la compagnie. L’émettre depuis « Avoirs » ou par la régularisation de la carte, qui créent l’avenant de cette facture mensuelle.",
     "avoirsApres": 0
    }
   },

@@ -16,8 +16,20 @@ const champsDePrix = ['prix', 'prixNonAssure', 'prixAssure', 'prixAValider', 'gr
 
 void main() {
   group('le jeu livré ne porte aucun prix de référentiel', () {
-    test('aucune version de prix, aucune valorisation', () {
-      expect(lire('versionsTarif'), isEmpty);
+    test('aucune version de prix hormis les 206 prix de départ de la Direction (03/12/2026), aucune valorisation', () {
+      // Décision du décideur (03/12/2026) : il pose lui-même des prix de départ plausibles, VALIDÉS et MODIFIABLES, pour toutes les prestations du catalogue (journées, analyses, imagerie, consultations, actes, gynéco, AMI, certificats ; jamais un
+      // médicament). Aucun n'est provisoire ni en attente ; chacun porte son motif.
+      final v = lire('versionsTarif');
+      expect(v.length, 206);
+      for (final x in v) {
+        expect(x['statut'], 'valide', reason: '${x['code']}');
+        expect(x['decidePar'], 'Direction', reason: '${x['code']}');
+        expect(x['provisoire'], isNull, reason: '${x['code']}');
+        expect('${x['motif']}', contains('Prix de départ posé et validé par la Direction le 03/12/2026, modifiable'), reason: '${x['code']}');
+      }
+      final familles = {for (final p in lire('tarifs')) '${p['code']}': p['famille']};
+      expect({for (final x in v) familles['${x['code']}']}, {'HOSPITALISATION', 'LABO', 'IMAGERIE', 'CONSULTATION', 'ACTE', 'GYNECO', 'AMI', 'CERTIFICAT'});
+      expect({for (final p in lire('tarifs')) if (p['famille'] != 'PRODUIT') '${p['code']}'}.difference({for (final x in v) '${x['code']}'}), isEmpty);
       expect(lire('valorisationsSage'), isEmpty);
     });
 

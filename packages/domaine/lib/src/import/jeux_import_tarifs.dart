@@ -42,6 +42,9 @@ class _CtxTarifs {
   final bool peutDecider;
   final Set<String> secteurs;
 
+  /// Les codes (normalisés) des centres de coût actifs.
+  final Set<String> centres = <String>{};
+
   ReferentielTarifs get h => ReferentielTarifs(port.toutes(tarCollectionTarifs), port.toutes(tarCollectionVersions));
 
   ContexteTarif cx(ReferentielTarifs ref) => ContexteTarif(
@@ -122,9 +125,16 @@ final JeuImport jeuTarifs = JeuImport(
         liste: _fixe(['oui', 'non']), exemple: 'oui', aide: 'Oui : le prix s’applique (validé d’emblée si votre rôle décide, sinon il devient une proposition). Non : ligne non appliquée, motif obligatoire. Vide : à valider.'),
     _col('motif', 'Motif', 'texte', longueurMax: 160, exemple: 'Nouvelle grille tarifaire', aide: 'Obligatoire pour toute ligne qui change un prix et pour tout Non.'),
     _col('source', 'Source', 'texte', longueurMax: 160, exemple: 'Grille du 01/12/2026'),
+    // La fiche tarifée porte aussi son groupe de taxe et son centre de coût (Configuration v2, 07/12/2026) : facultatifs, posés à la CRÉATION d'une prestation seulement
+    // (une prestation connue les règle à sa fiche). Un fichier d'avant, sans ces colonnes, s'importe encore. Le caractère remboursable est la colonne « Couverture ».
+    _col('groupeTaxe', 'Groupe de taxe', 'texte', longueurMax: 10, aide: 'Création seulement : un groupe du référentiel de la facture normalisée en vigueur. Vide : la correspondance par catégorie s’applique.'),
+    _col('centreCout', 'Centre de coût', 'texte', longueurMax: 24, aide: 'Création seulement : le code d’un centre de coût connu. Vide : non rattaché.'),
   ],
   contexte: (port) {
     final c = _CtxTarifs(port);
+    for (final x in port.actives('centresCouts')) {
+      c.centres.add(_n(x['code']));
+    }
     for (final p in port.actives(tarCollectionTarifs)) {
       if (p['secteur'] != null && '${p['secteur']}'.isNotEmpty) c.secteurs.add('${p['secteur']}');
     }
@@ -169,6 +179,13 @@ final JeuImport jeuTarifs = JeuImport(
         p('Famille', '', 'IDENTITE_INCOMPLETE', importRefus, 'le code « ${v['code']} » est inconnu : une nouvelle prestation porte une famille', 'Renseignez la famille, ou corrigez le code.');
       }
     }
+    if (prest != null && (v['groupeTaxe'] != null || v['centreCout'] != null)) {
+      p(v['groupeTaxe'] != null ? 'Groupe de taxe' : 'Centre de coût', v['groupeTaxe'] ?? v['centreCout'], 'FICHE_NON_MODIFIEE', importAvertissement,
+          'la prestation « ${v['code']} » existe : son groupe de taxe et son centre de coût ne changent pas par un import de prix', 'Réglez-les à la fiche de la prestation (« Tarifs et prix »).');
+    } else if (v['centreCout'] != null && !c.centres.contains(_n(v['centreCout']))) {
+      p('Centre de coût', v['centreCout'], 'CENTRE_INCONNU', importRefus, 'aucun centre de coût actif ne porte le code « ${v['centreCout']} »',
+          'Créez le centre à « Centres de coûts » (ou importez-le), ou laissez la cellule vide.');
+    }
     if (pb.any((x) => x.estRefus)) return pb;
     // LE MÊME CHEMIN QUE L'ÉCRAN : tous les contrôles de la proposition, sans rien écrire.
     final valider = c.peutDecider && v['valider'] == 'oui';
@@ -211,7 +228,13 @@ final JeuImport jeuTarifs = JeuImport(
       }
       if (!r.ok) throw StateError('ligne ${l.n} (${v['code']}) : ${r.refus!.motif}');
       final prop = r.valeur!;
-      if (prop.identite != null) ecrireFiche(tarCollectionTarifs, {...prop.identite!});
+      if (prop.identite != null) {
+        ecrireFiche(tarCollectionTarifs, {
+          ...prop.identite!,
+          if (v['groupeTaxe'] != null) 'groupeTaxe': '${v['groupeTaxe']}'.trim().toUpperCase(),
+          if (v['centreCout'] != null) 'centreCout': v['centreCout'],
+        });
+      }
       ecrireFiche(tarCollectionVersions, {...prop.version, 'import': {'jeu': 'tarifs', 'lot': lot['reference']}});
       if (prop.valideeEnUnGeste) {
         // Une version validée à l'import arrête le marquage « tarif d'attente » de la prestation, comme un Oui à l'écran.

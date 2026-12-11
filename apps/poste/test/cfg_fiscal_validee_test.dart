@@ -172,7 +172,8 @@ void main() {
       expect(traceOrigine(t), isNull, reason: '${f.path} porte une identité de la clinique sœur');
     }
     // Les états imprimés (facture mère, relevé assureur, cotisations, ticket) lisent la version en force, plus la constante de semence.
-    for (final p in ['lib/modules/m9/releve.dart', 'lib/modules/m9/facture_mere.dart', 'lib/modules/m11/pai_cotisations.dart', 'lib/modules/m8/facturation.dart']) {
+    // Le ticket de caisse s'imprime par `m8/impression.dart` (la saisie de « Nouvelle facture » n'imprime plus rien elle-même) : c'est lui que l'on lit.
+    for (final p in ['lib/modules/m9/releve.dart', 'lib/modules/m9/facture_mere.dart', 'lib/modules/m11/pai_cotisations.dart', 'lib/modules/m8/impression.dart']) {
       final t = File(p).readAsStringSync();
       expect(RegExp(r'IdentiteClinique\.(ifu|rccm)').hasMatch(t), isFalse, reason: '$p lit la constante de semence');
       expect(t.contains('identiteImprimeeDe'), isTrue, reason: p);

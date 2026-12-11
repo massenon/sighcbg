@@ -7,7 +7,7 @@
    {
     "nom": "registre vide",
     "codes": [],
-    "attendu": "CBG/1/26"
+    "attendu": "CBG/001/26"
    },
    {
     "nom": "nouveau format seul : plus grand rang + 1",
@@ -25,7 +25,7 @@
       "actif"
      ]
     ],
-    "attendu": "CBG/13/26"
+    "attendu": "CBG/013/26"
    },
    {
     "nom": "ancien format seul",
@@ -75,7 +75,7 @@
       "actif"
      ]
     ],
-    "attendu": "CBG/5/26"
+    "attendu": "CBG/005/26"
    },
    {
     "nom": "un dossier archivé garde son rang",
@@ -89,7 +89,7 @@
       "actif"
      ]
     ],
-    "attendu": "CBG/41/26"
+    "attendu": "CBG/041/26"
    },
    {
     "nom": "code illisible ignoré",
@@ -111,7 +111,7 @@
       "actif"
      ]
     ],
-    "attendu": "CBG/9/26"
+    "attendu": "CBG/009/26"
    }
   ]
  },

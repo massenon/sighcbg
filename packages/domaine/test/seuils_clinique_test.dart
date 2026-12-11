@@ -26,7 +26,6 @@ void main() {
     'caisse.delaiEngagementPaiementJours',
     'assurances.fenetreHistoriqueJours',
     'mere.fenetreJournalAlterationsJours',
-    'mere.validiteCodeAppairageMinutes',
     'comptabilite.tailleMaxDepotFiscalKo',
     'notifications.seuilRegroupement',
     'notifications.temporisationSon',
@@ -100,9 +99,11 @@ void main() {
       final t0 = DateTime(2026, 11, 17, 10);
       final f = <String, Object?>{'echecs': 2};
       final defaut = accApresEchec(f, t0);
-      expect(defaut.verrouille, isTrue);
-      expect(DateTime.parse('${defaut.patch['verrouJusqua']}'), t0.add(Duration(minutes: seuilSeme(cleDureeVerrouCompte))));
+      expect(seuilSeme(cleDureeVerrouCompte), 0);
+      expect(defaut.verrouille, isFalse, reason: 'durée semée à 0 : aucun verrou');
+      expect(accApresEchec(f, t0, dureeVerrou: const Duration(minutes: 15)).verrouille, isTrue);
       final long = accApresEchec(f, t0, dureeVerrou: const Duration(minutes: 45));
+      expect(long.verrouille, isTrue);
       expect(DateTime.parse('${long.patch['verrouJusqua']}'), t0.add(const Duration(minutes: 45)));
       expect(accEcheanceTemporaire(t0, validite: const Duration(hours: 2)), t0.add(const Duration(hours: 2)));
       expect(accEcheanceTemporaire(t0), t0.add(Duration(hours: seuilSeme(cleValiditeMotDePasseTemporaire))));

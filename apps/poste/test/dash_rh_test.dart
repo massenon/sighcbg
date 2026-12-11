@@ -4,17 +4,23 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'aide_polices.dart';
 import 'dash_aide.dart';
 
-/// `dash-rh` : comparé au relevé de l'écran réel, vecteurs CORRIGÉS (docs/modifications/vecteurs-rh-corriges-24-11.md) : aucune exclusion. Le compte RH est archivé : l'écran est ouvert sous l'administrateur.
+/// `dash-rh` : comparé au relevé de l'écran réel, vecteurs CORRIGÉS (docs/modifications/vecteurs-rh-corriges-24-11.md). Relevé du 07/12/2026 : le rôle RH est actif
+/// (écart voulu, ci-dessous) ; l'écran est ouvert sous l'administrateur.
 void main() {
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
   final v = obj(vecteurs()['dash-rh']);
 
-  testWidgets('relevé de la maquette : compte fermé dit, indicateurs, effectif par fonction', (t) async {
+  // ÉCART VOULU (relevé du 07/12/2026) : le rôle RH est ACTIF — « compte RH fermé » était faux. Le premier regard compte les demandes de congé en attente et trois
+  // indicateurs s'ajoutent APRÈS les quatre de la maquette (congés en cours, contrats à échéance proche, badges actifs) ; les quatre de la maquette restent, à l'identique.
+  testWidgets('relevé de la maquette : les quatre indicateurs d’origine, puis les ajouts ; le rôle RH actif (plus de « compte fermé »)', (t) async {
     await ouvrir(t, magasin(), 'dash-rh');
-    comparer(t, v);
-    expect(find.text('Le compte RH a été fermé — les ressources humaines relèvent de la DAF.'), findsOneWidget);
-    expect(find.text('Y aller'), findsNothing, reason: 'un compte fermé n\'offre aucun lien');
+    final attendus = [for (final k in liste(bloc(v, 'kpis')!['kpis'])) (sp('${k['label']}'), sp('${k['valeur']}'))];
+    expect(kpis(t).take(attendus.length).toList(), attendus, reason: 'les indicateurs de la maquette, à l’identique');
+    expect([for (final k in kpis(t).skip(attendus.length)) k.$1], ['Congés en cours', 'Contrats à échéance proche', 'Badges actifs']);
+    expect(find.text('Le compte RH a été fermé — les ressources humaines relèvent de la Direction.'), findsNothing);
+    expect(find.textContaining('congé', findRichText: true), findsWidgets, reason: 'le premier regard parle des demandes de congé');
+    expect(find.text('Effectif par fonction'), findsOneWidget);
     await finir(t);
   });
 

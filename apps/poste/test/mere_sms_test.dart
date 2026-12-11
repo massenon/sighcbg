@@ -200,15 +200,13 @@ void main() {
     expect(find.text('Échecs, refus ou expirés'), findsOneWidget);
   });
 
-  testWidgets('composer un SMS : depuis un PATIENT ; pas de consentement = refus nommé ; « Résultat disponible » et « Rappel de règlement » ne sont pas proposés', (t) async {
+  testWidgets('composer un SMS : depuis un PATIENT ; pas de consentement = refus nommé ; les six modèles sont proposés (textes neutres)', (t) async {
     final s = await monter(t, Source(actif: true), const EcranSmsJournal(), 'mere-sms-journal', magasin: avecModeles());
     await t.tap(find.byKey(const Key('sms:composer')));
     await pomper(t);
-    // les modèles proposés : ceux du SMS (neutres, fête, rendez-vous) — jamais ceux qui révèlent un examen, une dette ou la santé
+    // décision du 02/12/2026 : les six modèles de la maquette sont neutres, donc tous proposés, avec les modèles du canal SMS
     final libelles = [for (final o in t.widget<SelecteurSigh>(find.byKey(const Key('sms:modele'))).options) o.libelle];
-    expect(libelles, isNot(contains('Résultat disponible')));
-    expect(libelles, isNot(contains('Rappel de règlement')));
-    expect(libelles, isNot(contains('Anniversaire')), reason: 'le modèle de la maquette dit « santé »');
+    expect(libelles, containsAll(['Résultat disponible', 'Rappel de règlement', 'Anniversaire', 'Vœux de nouvel an']));
     expect(libelles, containsAll(['Rappel de rendez-vous (SMS)', 'Anniversaire (SMS)', 'Vœux de fête']));
     String option(String libelle) => t.widget<SelecteurSigh>(find.byKey(const Key('sms:modele'))).options.firstWhere((o) => o.libelle == libelle).valeur;
     void patient(String id) => t.widget<SelecteurSigh>(find.byKey(const Key('sms:patient'))).surChange(id);

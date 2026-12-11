@@ -1,0 +1,737 @@
+{
+ "nom": "directeur-medical--248-rapports-modeles",
+ "ecran": "rapports-generateur",
+ "role": "dm",
+ "taille": [
+  1440.0,
+  1500.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Bibliothèque des états",
+   "rect": [
+    789.2,
+    141.0,
+    208.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "États de la Direction",
+   "rect": [
+    1005.4,
+    141.0,
+    192.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Rapports & Impression",
+   "rect": [
+    1205.8,
+    141.0,
+    210.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Prévisualiser et imprimer",
+   "rect": [
+    983.7,
+    303.0,
+    411.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le PDF",
+   "rect": [
+    983.7,
+    347.0,
+    411.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Exécuter la requête",
+   "rect": [
+    45.0,
+    1386.0,
+    186.1,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   818.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   858.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   902.3,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1061.7,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1167.1,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1192.1,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1207.1,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1253.1,
+   0.0,
+   174.9,
+   56.0
+  ],
+  "nom-courant": [
+   1299.1,
+   14.5,
+   106.9,
+   14.0
+  ],
+  "role-courant": [
+   1299.1,
+   28.5,
+   92.0,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   582.8,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   661.5,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   764.5,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   819.4,
+   60.0,
+   128.9,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   948.3,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1052.7,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "rapports-generateur|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1371.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   200.8,
+   116.0,
+   133.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   246.5,
+   28.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   234.0,
+   920.7,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   248.0,
+   880.7,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   283.0,
+   920.7,
+   404.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   303.0,
+   880.7,
+   364.0
+  ],
+  "kit:champ:titre": [
+   45.0,
+   303.0,
+   880.7,
+   60.0
+  ],
+  "kit:champ:sousTitre": [
+   45.0,
+   379.0,
+   880.7,
+   60.0
+  ],
+  "kit:champ:destinataire": [
+   45.0,
+   455.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:periode": [
+   493.3,
+   455.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:dateDebut": [
+   45.0,
+   531.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:dateFin": [
+   493.3,
+   531.0,
+   432.3,
+   60.0
+  ],
+  "kit:champ:filigrane": [
+   45.0,
+   607.0,
+   432.3,
+   60.0
+  ],
+  "rap:section:activite": [
+   45.0,
+   774.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:financier": [
+   45.0,
+   828.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:stock": [
+   45.0,
+   882.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:laboratoire": [
+   45.0,
+   936.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:rh": [
+   45.0,
+   990.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:comptable": [
+   45.0,
+   1044.0,
+   880.7,
+   46.0
+  ],
+  "rap:section:assurances": [
+   45.0,
+   1098.0,
+   880.7,
+   46.0
+  ],
+  "rap:telecharger": [
+   983.7,
+   347.0,
+   411.3,
+   38.0
+  ],
+  "kit:note": [
+   983.7,
+   393.0,
+   411.3,
+   50.0
+  ],
+  "rap:modele:0": [
+   984.7,
+   551.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:0": [
+   1314.0,
+   559.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:0": [
+   1354.0,
+   559.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:1": [
+   984.7,
+   617.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:1": [
+   1314.0,
+   625.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:1": [
+   1354.0,
+   625.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:2": [
+   984.7,
+   683.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:2": [
+   1314.0,
+   691.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:2": [
+   1354.0,
+   691.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:3": [
+   984.7,
+   749.0,
+   329.3,
+   56.0
+  ],
+  "rap:modele:telecharger:3": [
+   1314.0,
+   757.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:menu:3": [
+   1354.0,
+   757.0,
+   40.0,
+   40.0
+  ],
+  "rap:modele:archives": [
+   983.7,
+   816.0,
+   411.3,
+   32.0
+  ],
+  "rap:modele:lecture-seule": [
+   983.7,
+   848.0,
+   411.3,
+   66.0
+  ],
+  "req:source:factures": [
+   45.0,
+   1320.0,
+   84.6,
+   48.0
+  ],
+  "req:source:actes": [
+   135.6,
+   1320.0,
+   187.6,
+   48.0
+  ],
+  "req:source:consultations": [
+   329.1,
+   1320.0,
+   114.4,
+   48.0
+  ],
+  "req:executer": [
+   45.0,
+   1386.0,
+   186.1,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   1471.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1478.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    818.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    858.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    902.3,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1061.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1167.1,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1207.1,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1253.1,
+    0.0,
+    174.9,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Rapport d’activité mensuelDirection",
+   "rect": [
+    983.7,
+    550.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    565.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    565.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Situation des stocksGestion des stocks",
+   "rect": [
+    983.7,
+    616.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    631.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    631.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Rapport financier trimestrielDirection",
+   "rect": [
+    983.7,
+    682.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    697.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    697.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Bilan socialRessources humaines",
+   "rect": [
+    983.7,
+    748.0,
+    411.3,
+    58.0
+   ]
+  },
+  {
+   "message": "Télécharger le PDF du modèle",
+   "rect": [
+    1318.0,
+    763.0,
+    32.0,
+    28.0
+   ]
+  },
+  {
+   "message": "Autres actions",
+   "rect": [
+    1358.0,
+    763.0,
+    32.0,
+    28.0
+   ]
+  }
+ ],
+ "onglets": []
+}

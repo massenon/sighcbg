@@ -10,6 +10,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
+import '../m8/factures.dart' show commandesTicketFacture, libelleStatutReglementFacture;
 import 'commun.dart';
 
 /// `m9-factures-assureur` — « Relevé & facture mensuelle assureur » : les deux pièces que la clinique émet réellement chaque mois et qui vont
@@ -17,6 +18,9 @@ import 'commun.dart';
 /// et sert de demande de règlement. Deux vues du même mois : l'écran contrôle qu'elles se recoupent avant transmission.
 ///
 /// Le sélecteur d'exercice de l'en-tête n'est pas porté : l'année est celle de l'horloge du poste.
+///
+/// Direction, 06/12/2026 : le relevé porte les numéros de BON de chaque patient ; l'onglet « Factures du mois » liste chaque facture avec son bon, son rang (principale, ou complémentaire
+/// chaînée à sa facture parente), ses filtres avancés et son ticket de caisse (imprimer, télécharger).
 class EcranReleveAssureur extends StatefulWidget with EcranMaquette {
   const EcranReleveAssureur({super.key});
 
@@ -155,6 +159,7 @@ class _EtatReleve extends State<EcranReleveAssureur> {
                   ColonneEtat(
                       libelle: 'Dates',
                       valeur: (r) => ((r['dates'] as List).cast<String>()).join(', ')),
+                  ColonneEtat(libelle: 'Bons', valeur: (r) => ((r['bons'] as List).cast<String>()).join(', ')),
                   ColonneEtat(
                       libelle: 'Consultations',
                       droite: true,
@@ -200,6 +205,7 @@ class _EtatReleve extends State<EcranReleveAssureur> {
         'patientCode': p.patientCode,
         'patient': p.patient,
         'dates': p.dates,
+        'bons': p.bons,
         'consultation': p.consultation,
         'analyse': p.analyse,
         'soin': p.soin,
@@ -334,6 +340,11 @@ class _EtatReleve extends State<EcranReleveAssureur> {
                     style: const TextStyle(
                         color: JetonsShell.slate500, fontSize: 12, height: 16 / 12));
               }),
+          ColonneTableau(
+              cle: 'bons',
+              libelle: 'Bons',
+              texte: (r) => ((r['bons'] as List).cast<String>()).join(', '),
+              rendu: (_, r) => (r['bons'] as List).isEmpty ? tiret() : monoTexte(((r['bons'] as List).cast<String>()).join(', '))),
           for (final (cle, lib) in const [
             ('consultation', 'Consultations'),
             ('analyse', 'Analyses'),
@@ -379,29 +390,88 @@ class _EtatReleve extends State<EcranReleveAssureur> {
   Widget _ongletReleve(List<AssGroupeSouscripteur> groupes) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const NoteSigh(
-                'Un tableau par souscripteur, patient par patient, avec la date de consultation — structure du relevé réellement transmis aux compagnies.'),
             for (final g in groupes) ...[
-              const SizedBox(height: 16),
               _tableauReleve(g),
+              const SizedBox(height: 16),
             ],
           ]);
+
+  /// LES FACTURES DU MOIS, une par ligne : le bon, le rang (une facture complémentaire nomme sa facture parente), le code MECeF, le ticket de caisse par ligne.
+  Widget _ongletFactures(ContexteEcran c) {
+    final col = c.magasin.collection('factures');
+    final rows = assNommerAdherents([
+      for (final f in assFacturesAssurance(actives(c, 'factures')))
+        if (f['assureur'] == _code && assDate(f['date']).toLocal().month - 1 == _moisChoisi && assDate(f['date']).toLocal().year == c.aujourdhui.year) f
+    ], factures: const [], couvertures: actives(c, 'couverturesAssurance'));
+    String rang(Fiche f) => f['rangAssurance'] == 2 ? 'Complémentaire' : 'Principale';
+    String bon(Fiche f) => '${f['bonPriseEnCharge'] ?? ''}';
+    List<OptionChamp> distincts(String cle) => [for (final x in ({for (final r in rows) '${r[cle] ?? ''}'}.toList()..sort())) if (x.isNotEmpty) OptionChamp(x)];
+    return TableauSigh(
+      key: const Key('releve:factures'),
+      titre: 'Factures du mois — une ligne par facture',
+      lignes: rows,
+      taillePage: 20,
+      nomExport: 'releve-factures',
+      triInitial: 'date',
+      proposerImport: false,
+      filtres: [
+        FiltreTableau(nom: 'souscripteur', libelle: 'Souscripteur', options: distincts('souscripteur')),
+        FiltreTableau(nom: 'type', libelle: 'Nature', options: distincts('type')),
+        FiltreTableau(
+            nom: 'rang',
+            libelle: 'Rang d’assurance',
+            options: [OptionChamp('1', 'Principale (rang 1)'), OptionChamp('2', 'Complémentaire (rang 2)')],
+            correspond: (f, v) => (f['rangAssurance'] == 2 ? '2' : '1') == v),
+        FiltreTableau(
+            nom: 'bon',
+            libelle: 'Bon de prise en charge',
+            options: [OptionChamp('avec', 'Avec bon'), OptionChamp('sans', 'Sans bon')],
+            correspond: (f, v) => v == 'avec' ? bon(f).isNotEmpty : bon(f).isEmpty),
+        FiltreTableau(nom: 'statutPaiement', libelle: 'Règlement du patient', options: [for (final v in distincts('statutPaiement')) OptionChamp(v.valeur, statutsMetier[v.valeur]?.$1 ?? v.valeur)]),
+      ],
+      colonnes: [
+        ColonneTableau(cle: 'date', libelle: 'Date', sansCoupure: true, valeur: (f) => f['date'], texte: (f) => dateDe(f['date'])),
+        ColonneTableau(cle: 'numero', libelle: 'Facture', sansCoupure: true, texte: (f) => '${f['numero'] ?? ''}', rendu: (_, f) => monoTexte(f['numero'])),
+        ColonneTableau(cle: 'patient', libelle: 'Bénéficiaire soigné', texte: (f) => '${f['patient'] ?? ''} ${f['patientCode'] ?? ''}'),
+        // AYANT DROIT : l'adhérent principal (le parent titulaire de la carte), son lien avec le bénéficiaire et le numéro de police du parent.
+        ColonneTableau(
+            cle: 'adherentNom',
+            libelle: 'Adhérent principal',
+            texte: (f) => '${f['adherentNom'] ?? ''}'.isEmpty ? 'Lui-même' : '${f['adherentNom']} (${assLibelleLienParente(f['lienParente']).toLowerCase()}) — police ${f['policeAdherent'] ?? '—'}'),
+        ColonneTableau(cle: 'bonPriseEnCharge', libelle: 'Bon', sansCoupure: true, texte: bon, rendu: (_, f) => bon(f).isEmpty ? tiret() : monoTexte(bon(f))),
+        ColonneTableau(
+            cle: 'rangAssurance',
+            libelle: 'Rang',
+            texte: (f) => f['rangAssurance'] == 2 ? 'Complémentaire de ${f['factureParenteNumero'] ?? '—'}' : rang(f),
+            rendu: (_, f) => f['rangAssurance'] == 2
+                ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    const BadgeSigh('Complémentaire', ton: TonSigh.info),
+                    Text('chaînée à ${f['factureParenteNumero'] ?? '—'}', style: mono.copyWith(color: JetonsShell.slate400)),
+                  ])
+                : const BadgeSigh('Principale', ton: TonSigh.navy)),
+        ColonneTableau(cle: 'montantTTC', libelle: 'Total', droite: true, texte: (f) => m(f['montantTTC'])),
+        ColonneTableau(cle: 'partPatient', libelle: 'Assuré', droite: true, texte: (f) => m(f['partPatient'])),
+        ColonneTableau(cle: 'partAssurance', libelle: 'Assureur', droite: true, texte: (f) => m(f['partAssurance']), rendu: (_, f) => montantFort(n(f['partAssurance']))),
+        ColonneTableau(cle: 'numeroMecef', libelle: 'Code MECeF', texte: (f) => '${f['numeroMecef'] ?? ''}'.isEmpty ? '—' : '${f['numeroMecef']}'),
+        ColonneTableau(cle: 'statutReglement', libelle: 'Règlement', texte: libelleStatutReglementFacture),
+      ],
+      // LE TICKET PAR LIGNE : les commandes de ticket du registre des factures (imprimer, télécharger en PDF), sur la pièce du registre.
+      actionsLigne: (ctx, f) => [...commandesTicketFacture(ctx, col.parId(f['id']) ?? f, icones: true)],
+    );
+  }
 
   Widget _ongletFacture(
       ContexteEcran c, List<AssGroupeSouscripteur> groupes) {
     final ecarts = assEcartsReleve(groupes);
     final nomC = assNomAssureur(_code, actives(c, 'assureurs'));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ecarts.isNotEmpty
-          ? NoteSigh(
-              '${ecarts.length} souscripteur(s) en écart entre le relevé et la facture : ${ecarts.map((g) => g.nom).join(', ')}. Ne pas transmettre avant correction.',
-              ton: TonSigh.danger,
-              icone: LucideIcons.triangleAlert)
-          : NoteSigh(
-              'Relevé et facture se recoupent pour les ${groupes.length} souscripteur(s) du mois : ventilation, total et répartition concordent. La pièce peut être transmise.',
-              ton: TonSigh.succes,
-              icone: LucideIcons.checkCircle2),
-      const SizedBox(height: 16),
+      if (ecarts.isNotEmpty) ...[
+        NoteSigh(
+            '${ecarts.length} souscripteur(s) en écart entre le relevé et la facture : ${ecarts.map((g) => g.nom).join(', ')}. Ne pas transmettre avant correction.',
+            ton: TonSigh.danger,
+            icone: LucideIcons.triangleAlert),
+        const SizedBox(height: 16),
+      ],
       TableauSigh(
         titre:
             'Facture mensuelle — $nomC, ${moisAnnee(DateTime(c.aujourdhui.year, _moisChoisi + 1))}',
@@ -469,30 +539,33 @@ class _EtatReleve extends State<EcranReleveAssureur> {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: ecoute(c, ['assureurs', 'patients', 'factures', 'souscripteurs']),
+      listenable: ecoute(c, ['assureurs', 'patients', 'factures', 'souscripteurs', 'couverturesAssurance']),
       builder: (context, _) {
         final groupes = _groupes(c);
         return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Le choix (compagnie, mois) à gauche ; les deux pièces à éditer à droite, dans la même carte.
               CarteSigh(
-                  child: Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      crossAxisAlignment: WrapCrossAlignment.end,
-                      children: [
-                    commande(_compagnie!, largeur: 280),
-                    commande(_mois!, largeur: 200),
-                    BoutonSigh(
-                        libelle: 'Éditer le relevé',
-                        icone: LucideIcons.printer,
-                        variante: VarianteBouton.secondaire,
-                        onPressed: () => _imprimerReleve(context, c)),
-                    BoutonSigh(
-                        libelle: 'Éditer la facture mensuelle',
-                        icone: LucideIcons.fileText,
-                        onPressed: () => _imprimerFacture(context, c)),
-                  ])),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Expanded(
+                    child: Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.end, children: [
+                  commande(_compagnie!, largeur: 280),
+                  commande(_mois!, largeur: 200),
+                ])),
+                const SizedBox(width: 12),
+                Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
+                  BoutonSigh(
+                      libelle: 'Éditer le relevé',
+                      icone: LucideIcons.printer,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () => _imprimerReleve(context, c)),
+                  BoutonSigh(
+                      libelle: 'Éditer la facture mensuelle',
+                      icone: LucideIcons.fileText,
+                      onPressed: () => _imprimerFacture(context, c)),
+                ]),
+              ])),
               const SizedBox(height: 16),
               KpiGrilleSigh(kpis: [
                 KpiSigh(
@@ -518,11 +591,10 @@ class _EtatReleve extends State<EcranReleveAssureur> {
               const SizedBox(height: 16),
               // État vide DANS une carte, comme les autres écrans du kit (Direction, 25/11/2026, image 189) : jamais posé à nu sur le fond de la page.
               if (groupes.isEmpty)
-                const CarteSigh(
+                const CorpsVideSigh(
                     key: Key('releve:vide'),
-                    child: VideSigh(
-                        'Aucune prestation assurée pour cette compagnie sur le mois choisi.',
-                        icone: LucideIcons.files))
+                    'Aucune prestation assurée pour cette compagnie sur le mois choisi.',
+                    icone: LucideIcons.files)
               else
                 OngletsSigh(onglets: [
                   OngletDef(
@@ -534,6 +606,7 @@ class _EtatReleve extends State<EcranReleveAssureur> {
                       id: 'facture',
                       libelle: 'Facture mensuelle',
                       construire: (_) => _ongletFacture(c, groupes)),
+                  OngletDef(id: 'factures', libelle: 'Factures du mois (bons, tickets)', construire: (_) => _ongletFactures(c)),
                 ]),
             ]);
       },

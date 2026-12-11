@@ -1,6 +1,168 @@
 {
  "specimens": [
   {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/apercu-du-papier-a-en-tete.pdf",
+   "document": "Aperçu du papier à en-tête",
+   "ecran": "cfg-branding",
+   "role": "admin",
+   "geste": "vue › Prévisualiser un état",
+   "octets": 91201
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/axes-analytiques.pdf",
+   "document": "Axes analytiques",
+   "ecran": "cfg-centres-couts",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91666
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/catalogue-tarifaire.pdf",
+   "document": "Catalogue tarifaire",
+   "ecran": "cfg-catalogue",
+   "role": "admin",
+   "geste": "vue › Imprimer le catalogue",
+   "octets": 159419
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/grille-tarifaire-des-actes-et-prestations.pdf",
+   "document": "Grille tarifaire des actes et prestations",
+   "ecran": "cfg-tarifs",
+   "role": "admin",
+   "geste": "onglet « Actes & hospitalisation » › Imprimer la grille tarifaire",
+   "octets": 127484,
+   "pages": 2
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/grille-tarifaire.pdf",
+   "document": "Grille tarifaire",
+   "ecran": "cfg-tarifs",
+   "role": "admin",
+   "geste": "vue › Imprimer la grille",
+   "octets": 90418
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/matrice-de-tracabilite-des-regles-metier.pdf",
+   "document": "Matrice de traçabilité des règles métier",
+   "ecran": "cfg-regles",
+   "role": "admin",
+   "geste": "vue › Imprimer la matrice",
+   "octets": 99153
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/matrice-document-collecte-role-dans-le-logiciel.pdf",
+   "document": "Matrice « document collecté → rôle dans le logiciel »",
+   "ecran": "cfg-regles",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92546
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/natures-proposees-a-l-emission.pdf",
+   "document": "Natures proposées à l’émission",
+   "ecran": "cfg-natures-facture",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91425
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/operateurs-gsm.pdf",
+   "document": "Opérateurs GSM",
+   "ecran": "cfg-operateurs-gsm",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91441
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/organigramme-de-la-clinique-baguidi.pdf",
+   "document": "Organigramme de la CLINIQUE BAGUIDI",
+   "ecran": "cfg-organisation",
+   "role": "admin",
+   "geste": "onglet « Organigramme » › Imprimer l’organigramme",
+   "octets": 104327,
+   "pages": 2
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/registre-des-certificats-delivres.pdf",
+   "document": "Registre des certificats délivrés",
+   "ecran": "cfg-certificats",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92280
+  },
+  {
+   "module": "CFG",
+   "dossier": "cfg-configuration",
+   "fichier": "cfg-configuration/repartition-des-secteurs-de-la-clinique.pdf",
+   "document": "Répartition des secteurs de la clinique",
+   "ecran": "cfg-organisation",
+   "role": "admin",
+   "geste": "vue › Imprimer la répartition",
+   "octets": 92475
+  },
+  {
+   "module": "GED",
+   "dossier": "ged",
+   "fichier": "ged/bordereau-d-archivage-documentaire.pdf",
+   "document": "Bordereau d’archivage documentaire",
+   "ecran": "ged-archives",
+   "role": "agentadmin",
+   "geste": "vue › Éditer le bordereau d’archivage",
+   "octets": 90702
+  },
+  {
+   "module": "GED",
+   "dossier": "ged",
+   "fichier": "ged/fiche-documentaire.pdf",
+   "document": "Fiche documentaire",
+   "ecran": "ged-bibliotheque",
+   "role": "agentadmin",
+   "geste": "vue › Imprimer la fiche",
+   "octets": 90347
+  },
+  {
+   "module": "M1",
+   "dossier": "m01-patients",
+   "fichier": "m01-patients/antecedents-et-allergies-par-dossier.pdf",
+   "document": "Antécédents et allergies par dossier",
+   "ecran": "m1-antecedents",
+   "role": "medecin",
+   "geste": "vue › ligne 2 › Imprimer la sélection",
+   "octets": 92637
+  },
+  {
+   "module": "M1",
+   "dossier": "m01-patients",
+   "fichier": "m01-patients/attestation-de-grossesse.pdf",
+   "document": "ATTESTATION DE GROSSESSE",
+   "ecran": "m1-piece-fiche",
+   "role": "reception",
+   "geste": "vue › ligne 1 › Imprimer la pièce",
+   "octets": 90731
+  },
+  {
    "module": "M1",
    "dossier": "m01-patients",
    "fichier": "m01-patients/certificat-medical-d-accouchement.pdf",
@@ -8,8 +170,7 @@
    "ecran": "m1-pieces",
    "role": "reception",
    "geste": "vue › ligne 10 › Imprimer l’état (ligne 10)",
-   "octets": 117370,
-   "pages": 1
+   "octets": 89574
   },
   {
    "module": "M1",
@@ -19,8 +180,7 @@
    "ecran": "m1-pieces",
    "role": "reception",
    "geste": "vue › Imprimer l’état",
-   "octets": 118339,
-   "pages": 1
+   "octets": 90622
   },
   {
    "module": "M1",
@@ -30,30 +190,7 @@
    "ecran": "m1-patients",
    "role": "reception",
    "geste": "fabrique : dossier-patient-complet",
-   "octets": 128458,
-   "pages": 2
-  },
-  {
-   "module": "M1",
-   "dossier": "m01-patients",
-   "fichier": "m01-patients/fiche-de-reference.pdf",
-   "document": "FICHE DE RÉFÉRENCE",
-   "ecran": "m1-reference",
-   "role": "reception",
-   "geste": "vue › Imprimer l’état",
-   "octets": 120919,
-   "pages": 1
-  },
-  {
-   "module": "M1",
-   "dossier": "m01-patients",
-   "fichier": "m01-patients/fiche-patient.pdf",
-   "document": "Fiche patient",
-   "ecran": "m1-patients",
-   "role": "reception",
-   "geste": "vue › Imprimer l’état",
-   "octets": 128286,
-   "pages": 2
+   "octets": 99534
   },
   {
    "module": "M1",
@@ -63,118 +200,47 @@
    "ecran": "m1-numerisation",
    "role": "reception",
    "geste": "vue › Éditer l’état d’avancement",
-   "octets": 119485,
-   "pages": 1
+   "octets": 91294
+  },
+  {
+   "module": "M1",
+   "dossier": "m01-patients",
+   "fichier": "m01-patients/fiche-de-reference.pdf",
+   "document": "FICHE DE RÉFÉRENCE",
+   "ecran": "m1-reference",
+   "role": "reception",
+   "geste": "vue › Imprimer l’état",
+   "octets": 100976
+  },
+  {
+   "module": "M1",
+   "dossier": "m01-patients",
+   "fichier": "m01-patients/fiche-patient.pdf",
+   "document": "Fiche patient",
+   "ecran": "m1-patients",
+   "role": "reception",
+   "geste": "vue › Imprimer l’état",
+   "octets": 99538
   },
   {
    "module": "M2",
    "dossier": "m02-consultations",
-   "fichier": "m02-consultations/compte-rendu-de-consultation.pdf",
-   "document": "Compte rendu de consultation",
-   "ecran": "m2-rendezvous",
-   "role": "medecin",
-   "geste": "onglet « Honorés (apurés de l’agenda) » › ligne 1 › Imprimer",
-   "octets": 118488,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/dossier-de-consultation.pdf",
-   "document": "DOSSIER DE CONSULTATION",
-   "ecran": "m2-dossiers-consultation",
-   "role": "medecin",
-   "geste": "vue › Imprimer le dossier",
-   "octets": 120967,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/fiche-d-aptitude-medecine-du-travail.pdf",
-   "document": "FICHE D’APTITUDE — MÉDECINE DU TRAVAIL",
-   "ecran": "m2-mdt-visites",
-   "role": "medecin",
-   "geste": "vue › Voir la visite › Imprimer la fiche d’aptitude",
-   "octets": 117776,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/irm-du-rachis-lombaire.pdf",
-   "document": "IRM DU RACHIS LOMBAIRE",
-   "ecran": "m2-imagerie-irm",
-   "role": "medecin",
-   "geste": "vue › Imprimer le compte rendu",
-   "octets": 120353,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/mammographie-diagnostique.pdf",
-   "document": "MAMMOGRAPHIE DIAGNOSTIQUE",
-   "ecran": "m2-imagerie-mammographie",
-   "role": "medecin",
-   "geste": "vue › Imprimer le compte rendu",
-   "octets": 119902,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/ordonnance-medicale.pdf",
-   "document": "Ordonnance médicale",
-   "ecran": "m2-ordonnances",
-   "role": "medecin",
-   "geste": "vue › Imprimer",
-   "octets": 118080,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/radiographie-du-rachis.pdf",
-   "document": "RADIOGRAPHIE DU RACHIS",
-   "ecran": "m2-imagerie-radiographie",
-   "role": "medecin",
-   "geste": "vue › Imprimer le compte rendu",
-   "octets": 119148,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/scanner-cerebral.pdf",
-   "document": "SCANNER CÉRÉBRAL",
-   "ecran": "m2-imagerie-scanner",
-   "role": "medecin",
-   "geste": "vue › Imprimer le compte rendu",
-   "octets": 121449,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/tableau-de-morbidite.pdf",
-   "document": "Tableau de morbidité",
-   "ecran": "m2-pathologies",
-   "role": "medecin",
-   "geste": "vue › Imprimer le tableau",
-   "octets": 124122,
-   "pages": 1
-  },
-  {
-   "module": "M2",
-   "dossier": "m02-consultations",
-   "fichier": "m02-consultations/echographie-abdominale.pdf",
-   "document": "ÉCHOGRAPHIE ABDOMINALE",
+   "fichier": "m02-consultations/a-executer-examens-regles.pdf",
+   "document": "À exécuter — examens réglés",
    "ecran": "m2-dashboard-imagerie",
    "role": "medecin",
-   "geste": "vue › ligne 2 › Imprimer le compte rendu",
-   "octets": 119594,
-   "pages": 1
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 90875
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/agenda-idohou-abraham.pdf",
+   "document": "Agenda — IDOHOU Abraham",
+   "ecran": "m2-agenda-medecin",
+   "role": "medecin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92732
   },
   {
    "module": "SPEC",
@@ -184,8 +250,7 @@
    "ecran": "spec-cardiologie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118377,
-   "pages": 1
+   "octets": 91485
   },
   {
    "module": "SPEC",
@@ -195,8 +260,7 @@
    "ecran": "spec-chirurgie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118210,
-   "pages": 1
+   "octets": 90471
   },
   {
    "module": "SPEC",
@@ -206,8 +270,7 @@
    "ecran": "spec-endocrinologie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118209,
-   "pages": 1
+   "octets": 90992
   },
   {
    "module": "SPEC",
@@ -217,8 +280,7 @@
    "ecran": "spec-gynecologie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118625,
-   "pages": 1
+   "octets": 91106
   },
   {
    "module": "SPEC",
@@ -228,8 +290,7 @@
    "ecran": "spec-kinesitherapie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118491,
-   "pages": 1
+   "octets": 90925
   },
   {
    "module": "SPEC",
@@ -239,8 +300,7 @@
    "ecran": "spec-medecine-travail-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 117814,
-   "pages": 1
+   "octets": 89995
   },
   {
    "module": "SPEC",
@@ -250,8 +310,7 @@
    "ecran": "spec-neurologie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 117797,
-   "pages": 1
+   "octets": 90302
   },
   {
    "module": "SPEC",
@@ -261,8 +320,7 @@
    "ecran": "spec-ophtalmologie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118202,
-   "pages": 1
+   "octets": 90708
   },
   {
    "module": "SPEC",
@@ -272,8 +330,7 @@
    "ecran": "spec-pediatrie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118578,
-   "pages": 1
+   "octets": 91461
   },
   {
    "module": "SPEC",
@@ -283,8 +340,7 @@
    "ecran": "spec-rhumatologie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 117793,
-   "pages": 1
+   "octets": 90734
   },
   {
    "module": "SPEC",
@@ -294,30 +350,147 @@
    "ecran": "spec-urologie-consultation",
    "role": "medecin",
    "geste": "vue › Voir la consultation › Imprimer",
-   "octets": 118421,
-   "pages": 1
+   "octets": 90743
   },
   {
-   "module": "M3",
-   "dossier": "m03-hospitalisation",
-   "fichier": "m03-hospitalisation/bon-de-pansement.pdf",
-   "document": "BON DE PANSEMENT",
-   "ecran": "m3-bons-pansements",
-   "role": "infirmier",
-   "geste": "fabrique : bon-pansement",
-   "octets": 120485,
-   "pages": 1
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/compte-rendu-de-consultation.pdf",
+   "document": "Compte rendu de consultation",
+   "ecran": "m2-rendezvous",
+   "role": "medecin",
+   "geste": "onglet « Honorés (apurés de l’agenda) » › ligne 1 › Imprimer",
+   "octets": 91184
   },
   {
-   "module": "M3",
-   "dossier": "m03-hospitalisation",
-   "fichier": "m03-hospitalisation/bon-de-sortie-d-hospitalisation.pdf",
-   "document": "Bon de sortie d’hospitalisation",
-   "ecran": "m3-sorties",
-   "role": "infirmier",
-   "geste": "vue › Préparer la sortie › Éditer le bon de sortie",
-   "octets": 120831,
-   "pages": 1
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/dossier-de-consultation.pdf",
+   "document": "DOSSIER DE CONSULTATION",
+   "ecran": "m2-dossiers-consultation",
+   "role": "medecin",
+   "geste": "vue › Imprimer le dossier",
+   "octets": 93344
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/echographie-abdominale.pdf",
+   "document": "ÉCHOGRAPHIE ABDOMINALE",
+   "ecran": "m2-imagerie",
+   "role": "medecin",
+   "geste": "vue › Imprimer le compte rendu",
+   "octets": 92344
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/echographie-abdomino-pelvienne.pdf",
+   "document": "ÉCHOGRAPHIE ABDOMINO-PELVIENNE",
+   "ecran": "m2-imagerie",
+   "role": "medecin",
+   "geste": "vue › ligne 2 › Imprimer le compte rendu (ligne 2)",
+   "octets": 93979
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/fiche-d-aptitude-medecine-du-travail.pdf",
+   "document": "FICHE D’APTITUDE — MÉDECINE DU TRAVAIL",
+   "ecran": "m2-mdt-visites",
+   "role": "medecin",
+   "geste": "vue › Voir la visite › Imprimer la fiche d’aptitude",
+   "octets": 89980
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/irm-du-rachis-lombaire.pdf",
+   "document": "IRM DU RACHIS LOMBAIRE",
+   "ecran": "m2-imagerie-irm",
+   "role": "medecin",
+   "geste": "vue › Imprimer le compte rendu",
+   "octets": 92617
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/lignes-selectionnees.pdf",
+   "document": "Lignes sélectionnées",
+   "ecran": "m2-consultations",
+   "role": "medecin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 96049
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/mammographie-diagnostique.pdf",
+   "document": "MAMMOGRAPHIE DIAGNOSTIQUE",
+   "ecran": "m2-imagerie-mammographie",
+   "role": "medecin",
+   "geste": "vue › Imprimer le compte rendu",
+   "octets": 92676
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/ordonnance-medicale.pdf",
+   "document": "Ordonnance médicale",
+   "ecran": "m2-ordonnances",
+   "role": "medecin",
+   "geste": "vue › Imprimer",
+   "octets": 90672
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/radiographie-du-rachis.pdf",
+   "document": "RADIOGRAPHIE DU RACHIS",
+   "ecran": "m2-imagerie-radiographie",
+   "role": "medecin",
+   "geste": "vue › Imprimer le compte rendu",
+   "octets": 91710
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/scanner-abdomino-pelvien.pdf",
+   "document": "SCANNER ABDOMINO-PELVIEN",
+   "ecran": "m2-imagerie-scanner",
+   "role": "medecin",
+   "geste": "vue › ligne 2 › Imprimer le compte rendu (ligne 2)",
+   "octets": 93685
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/scanner-cerebral.pdf",
+   "document": "SCANNER CÉRÉBRAL",
+   "ecran": "m2-imagerie-scanner",
+   "role": "medecin",
+   "geste": "vue › Imprimer le compte rendu",
+   "octets": 94157
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/tableau-de-morbidite.pdf",
+   "document": "Tableau de morbidité",
+   "ecran": "m2-pathologies",
+   "role": "medecin",
+   "geste": "vue › Imprimer le tableau",
+   "octets": 96691
+  },
+  {
+   "module": "M2",
+   "dossier": "m02-consultations",
+   "fichier": "m02-consultations/types-de-consultation-et-prix-en-vigueur.pdf",
+   "document": "Types de consultation et prix en vigueur",
+   "ecran": "m2-tarifs-consultation",
+   "role": "medecin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92509
   },
   {
    "module": "M3",
@@ -327,8 +500,27 @@
    "ecran": "m3-admissions",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 118997,
-   "pages": 1
+   "octets": 91524
+  },
+  {
+   "module": "M3",
+   "dossier": "m03-hospitalisation",
+   "fichier": "m03-hospitalisation/bon-de-pansement.pdf",
+   "document": "BON DE PANSEMENT",
+   "ecran": "m3-bons-pansements",
+   "role": "infirmier",
+   "geste": "fabrique : bon-pansement",
+   "octets": 92998
+  },
+  {
+   "module": "M3",
+   "dossier": "m03-hospitalisation",
+   "fichier": "m03-hospitalisation/bon-de-sortie-d-hospitalisation.pdf",
+   "document": "Bon de sortie d’hospitalisation",
+   "ecran": "m3-sorties",
+   "role": "infirmier",
+   "geste": "vue › Préparer la sortie › Éditer le bon de sortie",
+   "octets": 92382
   },
   {
    "module": "M3",
@@ -338,8 +530,7 @@
    "ecran": "m3-cr-anesthesie",
    "role": "infirmier",
    "geste": "vue › Imprimer le compte rendu",
-   "octets": 119648,
-   "pages": 1
+   "octets": 92547
   },
   {
    "module": "M3",
@@ -349,8 +540,7 @@
    "ecran": "m3-bloc-cro",
    "role": "infirmier",
    "geste": "vue › Imprimer le compte rendu",
-   "octets": 118130,
-   "pages": 1
+   "octets": 90513
   },
   {
    "module": "M3",
@@ -360,8 +550,7 @@
    "ecran": "m3-cpa",
    "role": "infirmier",
    "geste": "vue › Imprimer la fiche",
-   "octets": 118122,
-   "pages": 1
+   "octets": 90739
   },
   {
    "module": "M3",
@@ -371,8 +560,7 @@
    "ecran": "m3-observation",
    "role": "infirmier",
    "geste": "vue › Imprimer la feuille",
-   "octets": 119554,
-   "pages": 1
+   "octets": 92215
   },
   {
    "module": "M3",
@@ -382,8 +570,7 @@
    "ecran": "m3-soins",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 117586,
-   "pages": 1
+   "octets": 90112
   },
   {
    "module": "M3",
@@ -393,8 +580,7 @@
    "ecran": "m3-feuille-temperature",
    "role": "infirmier",
    "geste": "vue › Imprimer la feuille",
-   "octets": 120096,
-   "pages": 1
+   "octets": 93017
   },
   {
    "module": "M3",
@@ -404,8 +590,7 @@
    "ecran": "m3-chambres",
    "role": "infirmier",
    "geste": "vue › Imprimer le plan",
-   "octets": 119599,
-   "pages": 1
+   "octets": 91973
   },
   {
    "module": "M3",
@@ -415,8 +600,27 @@
    "ecran": "m3-rapport",
    "role": "infirmier",
    "geste": "vue › Imprimer le rapport",
-   "octets": 121152,
-   "pages": 1
+   "octets": 93585
+  },
+  {
+   "module": "M3",
+   "dossier": "m03-hospitalisation",
+   "fichier": "m03-hospitalisation/referentiel-des-lits.pdf",
+   "document": "Référentiel des lits",
+   "ecran": "m3-chambres",
+   "role": "infirmier",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91981
+  },
+  {
+   "module": "M3",
+   "dossier": "m03-hospitalisation",
+   "fichier": "m03-hospitalisation/releves-de-constantes.pdf",
+   "document": "Relevés de constantes",
+   "ecran": "m3-feuille-temperature",
+   "role": "infirmier",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 93736
   },
   {
    "module": "M3",
@@ -426,8 +630,7 @@
    "ecran": "m3-sortie-avis-medical",
    "role": "infirmier",
    "geste": "fabrique : sortie-avis-medical",
-   "octets": 120015,
-   "pages": 1
+   "octets": 92742
   },
   {
    "module": "M4",
@@ -437,8 +640,7 @@
    "ecran": "m4-naissances",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 120967,
-   "pages": 1
+   "octets": 93743
   },
   {
    "module": "M4",
@@ -448,8 +650,7 @@
    "ecran": "m4-cpn",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 119321,
-   "pages": 1
+   "octets": 91925
   },
   {
    "module": "M4",
@@ -459,8 +660,7 @@
    "ecran": "m4-accouchements",
    "role": "infirmier",
    "geste": "vue › Consulter › Certificat de repos post-partum",
-   "octets": 118874,
-   "pages": 1
+   "octets": 91736
   },
   {
    "module": "M4",
@@ -470,19 +670,7 @@
    "ecran": "m4-cpon",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 118585,
-   "pages": 1
-  },
-  {
-   "module": "M4",
-   "dossier": "m04-maternite",
-   "fichier": "m04-maternite/dossier-obstetrical.pdf",
-   "document": "Dossier obstétrical",
-   "ecran": "m4-dossier-obstetrical",
-   "role": "infirmier",
-   "geste": "vue › Imprimer l’état",
-   "octets": 126786,
-   "pages": 2
+   "octets": 90716
   },
   {
    "module": "M4",
@@ -492,30 +680,17 @@
    "ecran": "m4-deces",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 118530,
-   "pages": 1
+   "octets": 90782
   },
   {
    "module": "M4",
    "dossier": "m04-maternite",
-   "fichier": "m04-maternite/fiche-de-planification-familiale.pdf",
-   "document": "Fiche de planification familiale",
-   "ecran": "m4-planification",
+   "fichier": "m04-maternite/dossier-obstetrical.pdf",
+   "document": "Dossier obstétrical",
+   "ecran": "m4-dossier-obstetrical",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 118474,
-   "pages": 1
-  },
-  {
-   "module": "M4",
-   "dossier": "m04-maternite",
-   "fichier": "m04-maternite/fiche-de-suivi-de-grossesse.pdf",
-   "document": "Fiche de suivi de grossesse",
-   "ecran": "m4-maternite",
-   "role": "infirmier",
-   "geste": "vue › Imprimer l’état",
-   "octets": 118357,
-   "pages": 1
+   "octets": 135579
   },
   {
    "module": "M4",
@@ -525,8 +700,27 @@
    "ecran": "m4-accouchements",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 117805,
-   "pages": 1
+   "octets": 90293
+  },
+  {
+   "module": "M4",
+   "dossier": "m04-maternite",
+   "fichier": "m04-maternite/fiche-de-planification-familiale.pdf",
+   "document": "Fiche de planification familiale",
+   "ecran": "m4-planification",
+   "role": "infirmier",
+   "geste": "vue › Imprimer l’état",
+   "octets": 90756
+  },
+  {
+   "module": "M4",
+   "dossier": "m04-maternite",
+   "fichier": "m04-maternite/fiche-de-suivi-de-grossesse.pdf",
+   "document": "Fiche de suivi de grossesse",
+   "ecran": "m4-maternite",
+   "role": "infirmier",
+   "geste": "vue › Imprimer l’état",
+   "octets": 90967
   },
   {
    "module": "M4",
@@ -536,8 +730,7 @@
    "ecran": "m4-partogramme",
    "role": "infirmier",
    "geste": "vue › Imprimer",
-   "octets": 119042,
-   "pages": 1
+   "octets": 91517
   },
   {
    "module": "M4",
@@ -547,8 +740,7 @@
    "ecran": "m4-sonu",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 120497,
-   "pages": 1
+   "octets": 92938
   },
   {
    "module": "M4",
@@ -558,8 +750,7 @@
    "ecran": "m4-dossier-bebe",
    "role": "infirmier",
    "geste": "vue › Imprimer l’état",
-   "octets": 118418,
-   "pages": 1
+   "octets": 91007
   },
   {
    "module": "M5",
@@ -569,8 +760,7 @@
    "ecran": "m5-stats",
    "role": "laborantin",
    "geste": "vue › Imprimer l’état",
-   "octets": 119814,
-   "pages": 1
+   "octets": 92291
   },
   {
    "module": "M5",
@@ -580,8 +770,7 @@
    "ecran": "m5-banque-sang",
    "role": "laborantin",
    "geste": "vue › Bon de demande de sang",
-   "octets": 117766,
-   "pages": 1
+   "octets": 90199
   },
   {
    "module": "M5",
@@ -591,8 +780,7 @@
    "ecran": "m5-demandes",
    "role": "laborantin",
    "geste": "vue › Imprimer l’état",
-   "octets": 118303,
-   "pages": 1
+   "octets": 90687
   },
   {
    "module": "M5",
@@ -602,8 +790,7 @@
    "ecran": "m5-prelevement",
    "role": "laborantin",
    "geste": "vue › Imprimer le bon d’analyse",
-   "octets": 121841,
-   "pages": 1
+   "octets": 94483
   },
   {
    "module": "M5",
@@ -613,8 +800,67 @@
    "ecran": "m5-donneurs",
    "role": "laborantin",
    "geste": "vue › Imprimer l’état",
-   "octets": 117032,
-   "pages": 1
+   "octets": 90062
+  },
+  {
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/detail-des-examens-09-10-2026-au-07-11-2026.pdf",
+   "document": "Détail des examens — 09/10/2026 au 07/11/2026",
+   "ecran": "m5-stats",
+   "role": "laborantin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91347
+  },
+  {
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/echantillons-preleves-a-acheminer.pdf",
+   "document": "Échantillons prélevés, à acheminer",
+   "ecran": "m5-prelevement",
+   "role": "laborantin",
+   "geste": "onglet « À transmettre » › ligne 1 › Imprimer la sélection",
+   "octets": 91740
+  },
+  {
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/echantillons-recus-au-laboratoire.pdf",
+   "document": "Échantillons reçus au laboratoire",
+   "ecran": "m5-prelevement",
+   "role": "laborantin",
+   "geste": "onglet « Reçus au laboratoire » › ligne 1 › Imprimer la sélection",
+   "octets": 92193
+  },
+  {
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/patients-attendus-en-salle-de-prelevement.pdf",
+   "document": "Patients attendus en salle de prélèvement",
+   "ecran": "m5-prelevement",
+   "role": "laborantin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91533
+  },
+  {
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/poches-de-sang.pdf",
+   "document": "Poches de sang",
+   "ecran": "m5-banque-sang",
+   "role": "laborantin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91684
+  },
+  {
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/references-de-laboratoire-etat-du-stock.pdf",
+   "document": "Références de laboratoire — état du stock",
+   "ecran": "m5-reactifs-stats",
+   "role": "laborantin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92105
   },
   {
    "module": "M5",
@@ -624,8 +870,7 @@
    "ecran": "m5-valeurs-reference",
    "role": "laborantin",
    "geste": "vue › Imprimer le référentiel",
-   "octets": 159179,
-   "pages": 7
+   "octets": 126816
   },
   {
    "module": "M5",
@@ -635,8 +880,17 @@
    "ecran": "m5-impression-resultats",
    "role": "laborantin",
    "geste": "vue › Imprimer",
-   "octets": 122300,
-   "pages": 1
+   "octets": 95029
+  },
+  {
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/stock-des-reactifs-et-consommables.pdf",
+   "document": "Stock des réactifs et consommables",
+   "ecran": "m5-reactifs",
+   "role": "laborantin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92503
   },
   {
    "module": "M5",
@@ -646,30 +900,17 @@
    "ecran": "m5-catalogue",
    "role": "laborantin",
    "geste": "vue › Imprimer le catalogue",
-   "octets": 125457,
-   "pages": 2
+   "octets": 97970
   },
   {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/bon-de-sortie-de-stock-dispensation.pdf",
-   "document": "Bon de sortie de stock — dispensation",
-   "ecran": "m6-dispensation",
-   "role": "stock",
-   "geste": "fabrique : bon-dispensation",
-   "octets": 118914,
-   "pages": 1
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/bon-de-transfert-de-stock.pdf",
-   "document": "Bon de transfert de stock",
-   "ecran": "m6-transferts",
-   "role": "stock",
-   "geste": "vue › Imprimer le bon",
-   "octets": 122670,
-   "pages": 1
+   "module": "M5",
+   "dossier": "m05-laboratoire",
+   "fichier": "m05-laboratoire/variables-et-valeurs-de-reference.pdf",
+   "document": "Variables et valeurs de référence",
+   "ecran": "m5-valeurs-reference",
+   "role": "laborantin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91677
   },
   {
    "module": "M6",
@@ -679,8 +920,27 @@
    "ecran": "m6-alertes",
    "role": "stock",
    "geste": "onglet « Besoins validés — achats & logistique » › Imprimer le bon",
-   "octets": 119463,
-   "pages": 1
+   "octets": 92069
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/bon-de-sortie-de-stock-dispensation.pdf",
+   "document": "Bon de sortie de stock — dispensation",
+   "ecran": "m6-dispensation",
+   "role": "stock",
+   "geste": "fabrique : bon-dispensation",
+   "octets": 91281
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/bon-de-transfert-de-stock.pdf",
+   "document": "Bon de transfert de stock",
+   "ecran": "m6-transferts",
+   "role": "stock",
+   "geste": "vue › Imprimer le bon",
+   "octets": 95342
   },
   {
    "module": "M6",
@@ -690,8 +950,7 @@
    "ecran": "m6-import-grand-stock",
    "role": "stock",
    "geste": "vue › Éditer le bordereau",
-   "octets": 146693,
-   "pages": 5
+   "octets": 116915
   },
   {
    "module": "M6",
@@ -701,118 +960,7 @@
    "ecran": "m6-pertes",
    "role": "stock",
    "geste": "vue › Éditer le constat",
-   "octets": 118962,
-   "pages": 1
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/fiche-article.pdf",
-   "document": "Fiche article",
-   "ecran": "m6-produits",
-   "role": "stock",
-   "geste": "vue › Imprimer l’état",
-   "octets": 119674,
-   "pages": 1
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/fiche-de-lot.pdf",
-   "document": "Fiche de lot",
-   "ecran": "m6-lots",
-   "role": "stock",
-   "geste": "vue › Imprimer l’état",
-   "octets": 117683,
-   "pages": 1
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/point-detaille-des-ventes.pdf",
-   "document": "Point détaillé des ventes",
-   "ecran": "m6-point-ventes",
-   "role": "stock",
-   "geste": "vue › Point détaillé",
-   "octets": 171058,
-   "pages": 7
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/point-global-des-ventes.pdf",
-   "document": "Point global des ventes",
-   "ecran": "m6-point-ventes",
-   "role": "stock",
-   "geste": "vue › Point global",
-   "octets": 123364,
-   "pages": 1
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/registre-des-transferts-gros-detail.pdf",
-   "document": "Registre des transferts gros → détail",
-   "ecran": "m6-transferts",
-   "role": "stock",
-   "geste": "vue › Imprimer le registre détaillé",
-   "octets": 176735,
-   "pages": 8
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/stock-restant-a-la-pharmacie.pdf",
-   "document": "Stock restant à la pharmacie",
-   "ecran": "m6-point-stock",
-   "role": "stock",
-   "geste": "vue › Imprimer le point",
-   "octets": 154473,
-   "pages": 5
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/etat-des-produits-perimes.pdf",
-   "document": "État des produits périmés",
-   "ecran": "m6-lots",
-   "role": "stock",
-   "geste": "vue › État des produits périmés",
-   "octets": 119065,
-   "pages": 1
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/etat-du-stock-detail-pharmacie-d-urgence.pdf",
-   "document": "État du stock détail (pharmacie d’urgence)",
-   "ecran": "m6-stock-detail",
-   "role": "stock",
-   "geste": "vue › Éditer l’état",
-   "octets": 138652,
-   "pages": 3
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/etat-du-stock-gros-magasin-central.pdf",
-   "document": "État du stock gros (magasin central)",
-   "ecran": "m6-stock-gros",
-   "role": "stock",
-   "geste": "vue › Éditer l’état",
-   "octets": 148447,
-   "pages": 4
-  },
-  {
-   "module": "M6",
-   "dossier": "m06-pharmacie-stocks",
-   "fichier": "m06-pharmacie-stocks/etat-detaille-des-articles-transferes.pdf",
-   "document": "État détaillé des articles transférés",
-   "ecran": "m6-transferts",
-   "role": "stock",
-   "geste": "onglet « Vue détaillée par article » › Imprimer l’état détaillé",
-   "octets": 173898,
-   "pages": 8
+   "octets": 91681
   },
   {
    "module": "M6",
@@ -822,8 +970,47 @@
    "ecran": "m6-inventaire",
    "role": "stock",
    "geste": "vue › Imprimer l’état",
-   "octets": 130707,
-   "pages": 2
+   "octets": 102876
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/etat-des-produits-perimes.pdf",
+   "document": "État des produits périmés",
+   "ecran": "m6-lots",
+   "role": "stock",
+   "geste": "vue › État des produits périmés",
+   "octets": 91864
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/etat-detaille-des-articles-transferes.pdf",
+   "document": "État détaillé des articles transférés",
+   "ecran": "m6-transferts",
+   "role": "stock",
+   "geste": "onglet « Vue détaillée par article » › Imprimer l’état détaillé",
+   "octets": 142300
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/etat-du-stock-detail-pharmacie-d-urgence.pdf",
+   "document": "État du stock détail (pharmacie d’urgence)",
+   "ecran": "m6-stock-detail",
+   "role": "stock",
+   "geste": "vue › Éditer l’état",
+   "octets": 110465
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/etat-du-stock-gros-magasin-central.pdf",
+   "document": "État du stock gros (magasin central)",
+   "ecran": "m6-stock-gros",
+   "role": "stock",
+   "geste": "vue › Éditer l’état",
+   "octets": 119791
   },
   {
    "module": "M6",
@@ -833,8 +1020,87 @@
    "ecran": "m6-etiquetage",
    "role": "stock",
    "geste": "vue › Étiquettes",
-   "octets": 111978,
-   "pages": 1
+   "octets": 84529
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/fiche-article.pdf",
+   "document": "Fiche article",
+   "ecran": "m6-produits",
+   "role": "stock",
+   "geste": "vue › Imprimer l’état",
+   "octets": 92194
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/fiche-de-lot.pdf",
+   "document": "Fiche de lot",
+   "ecran": "m6-lots",
+   "role": "stock",
+   "geste": "vue › Imprimer l’état",
+   "octets": 90879
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/point-detaille-des-ventes.pdf",
+   "document": "Point détaillé des ventes",
+   "ecran": "m6-point-ventes",
+   "role": "stock",
+   "geste": "vue › Point détaillé",
+   "octets": 140172
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/point-global-des-ventes.pdf",
+   "document": "Point global des ventes",
+   "ecran": "m6-point-ventes",
+   "role": "stock",
+   "geste": "vue › Point global",
+   "octets": 95891
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/referentiel-des-emplacements.pdf",
+   "document": "Référentiel des emplacements",
+   "ecran": "m6-etiquetage",
+   "role": "stock",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91428
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/registre-des-pertes-et-casses.pdf",
+   "document": "Registre des pertes et casses",
+   "ecran": "m6-pertes",
+   "role": "stock",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92194
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/registre-des-transferts-gros-detail.pdf",
+   "document": "Registre des transferts gros → détail",
+   "ecran": "m6-transferts",
+   "role": "stock",
+   "geste": "vue › Imprimer le registre détaillé",
+   "octets": 145113
+  },
+  {
+   "module": "M6",
+   "dossier": "m06-pharmacie-stocks",
+   "fichier": "m06-pharmacie-stocks/stock-restant-a-la-pharmacie.pdf",
+   "document": "Stock restant à la pharmacie",
+   "ecran": "m6-point-stock",
+   "role": "stock",
+   "geste": "vue › Imprimer le point",
+   "octets": 124831
   },
   {
    "module": "M7",
@@ -844,8 +1110,7 @@
    "ecran": "m7-commandes",
    "role": "stock",
    "geste": "vue › Imprimer",
-   "octets": 119874,
-   "pages": 1
+   "octets": 92381
   },
   {
    "module": "M7",
@@ -855,41 +1120,27 @@
    "ecran": "m7-livraisons",
    "role": "stock",
    "geste": "vue › Imprimer",
-   "octets": 119253,
-   "pages": 1
+   "octets": 92088
   },
   {
    "module": "M7",
    "dossier": "m07-achats",
-   "fichier": "m07-achats/fiche-fournisseur.pdf",
-   "document": "Fiche fournisseur",
-   "ecran": "m7-fournisseurs",
+   "fichier": "m07-achats/commandes-en-attente-de-reception.pdf",
+   "document": "Commandes en attente de réception",
+   "ecran": "m7-receptions",
    "role": "stock",
-   "geste": "vue › Imprimer l’état",
-   "octets": 118195,
-   "pages": 1
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91512
   },
   {
    "module": "M7",
    "dossier": "m07-achats",
-   "fichier": "m07-achats/proces-verbal-de-reception.pdf",
-   "document": "PROCÈS-VERBAL DE RÉCEPTION",
-   "ecran": "m7-pv-reception-consommables",
+   "fichier": "m07-achats/ecarts-entre-commande-et-livraison.pdf",
+   "document": "Écarts entre commande et livraison",
+   "ecran": "m7-ecarts",
    "role": "stock",
-   "geste": "vue › Imprimer le PV",
-   "octets": 120650,
-   "pages": 1
-  },
-  {
-   "module": "M7",
-   "dossier": "m07-achats",
-   "fichier": "m07-achats/proces-verbal-de-reception-reactifs.pdf",
-   "document": "Procès-verbal de réception — réactifs",
-   "ecran": "m7-pv-reception-reactifs",
-   "role": "stock",
-   "geste": "fabrique : pv-reactifs",
-   "octets": 121261,
-   "pages": 1
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91792
   },
   {
    "module": "M7",
@@ -899,8 +1150,37 @@
    "ecran": "m7-ecarts",
    "role": "stock",
    "geste": "vue › Éditer l’état des manquants",
-   "octets": 118944,
-   "pages": 1
+   "octets": 91058
+  },
+  {
+   "module": "M7",
+   "dossier": "m07-achats",
+   "fichier": "m07-achats/fiche-fournisseur.pdf",
+   "document": "Fiche fournisseur",
+   "ecran": "m7-fournisseurs",
+   "role": "stock",
+   "geste": "vue › Imprimer l’état",
+   "octets": 90508
+  },
+  {
+   "module": "M7",
+   "dossier": "m07-achats",
+   "fichier": "m07-achats/proces-verbal-de-reception-reactifs.pdf",
+   "document": "Procès-verbal de réception — réactifs",
+   "ecran": "m7-pv-reception-reactifs",
+   "role": "stock",
+   "geste": "fabrique : pv-reactifs",
+   "octets": 93343
+  },
+  {
+   "module": "M7",
+   "dossier": "m07-achats",
+   "fichier": "m07-achats/proces-verbal-de-reception.pdf",
+   "document": "PROCÈS-VERBAL DE RÉCEPTION",
+   "ecran": "m7-pv-reception-consommables",
+   "role": "stock",
+   "geste": "vue › Imprimer le PV",
+   "octets": 93276
   },
   {
    "module": "M8",
@@ -910,8 +1190,7 @@
    "ecran": "m8-remboursements",
    "role": "caissier",
    "geste": "fabrique : remboursement-attestation",
-   "octets": 117840,
-   "pages": 1
+   "octets": 90234
   },
   {
    "module": "M8",
@@ -921,8 +1200,7 @@
    "ecran": "m8-remboursements",
    "role": "caissier",
    "geste": "fabrique : annulation-avis",
-   "octets": 119405,
-   "pages": 1
+   "octets": 91738
   },
   {
    "module": "M8",
@@ -932,63 +1210,7 @@
    "ecran": "m8-reliquats",
    "role": "caissier",
    "geste": "fabrique : engagement-paiement",
-   "octets": 118543,
-   "pages": 1
-  },
-  {
-   "module": "M8",
-   "dossier": "m08-facturation-caisse",
-   "fichier": "m08-facturation-caisse/facture-d-avoir.pdf",
-   "document": "FACTURE D’AVOIR",
-   "ecran": "m8-facture-avoir",
-   "role": "da",
-   "geste": "vue › Imprimer l’avoir",
-   "octets": 119437,
-   "pages": 1
-  },
-  {
-   "module": "M8",
-   "dossier": "m08-facturation-caisse",
-   "fichier": "m08-facturation-caisse/facture-normalisee.pdf",
-   "document": "Facture normalisée",
-   "ecran": "m8-factures",
-   "role": "caissier",
-   "geste": "vue › Imprimer l’état",
-   "octets": 122638,
-   "pages": 1
-  },
-  {
-   "module": "M8",
-   "dossier": "m08-facturation-caisse",
-   "fichier": "m08-facturation-caisse/facture-pro-forma.pdf",
-   "document": "Facture pro-forma",
-   "ecran": "m8-proforma",
-   "role": "caissier",
-   "geste": "fabrique : facture-proforma",
-   "octets": 122187,
-   "pages": 1
-  },
-  {
-   "module": "M8",
-   "dossier": "m08-facturation-caisse",
-   "fichier": "m08-facturation-caisse/recu-de-paiement.pdf",
-   "document": "Reçu de paiement",
-   "ecran": "m8-paiements",
-   "role": "caissier",
-   "geste": "onglet « Historique des règlements » › Reçu de paiement",
-   "octets": 124439,
-   "pages": 1
-  },
-  {
-   "module": "M8",
-   "dossier": "m08-facturation-caisse",
-   "fichier": "m08-facturation-caisse/ticket-de-caisse-80-mm.pdf",
-   "document": "Ticket de caisse 80 mm",
-   "ecran": "m8-facturation",
-   "role": "caissier",
-   "geste": "fabrique : ticket-caisse",
-   "octets": 17800,
-   "pages": 1
+   "octets": 90810
   },
   {
    "module": "M8",
@@ -1009,8 +1231,77 @@
    "ecran": "m8-recettes",
    "role": "caissier",
    "geste": "vue › Éditer l’état",
-   "octets": 117850,
-   "pages": 1
+   "octets": 90155
+  },
+  {
+   "module": "M8",
+   "dossier": "m08-facturation-caisse",
+   "fichier": "m08-facturation-caisse/facture-d-avoir.pdf",
+   "document": "FACTURE D’AVOIR",
+   "ecran": "m8-facture-avoir",
+   "role": "da",
+   "geste": "vue › Imprimer l’avoir",
+   "octets": 91840
+  },
+  {
+   "module": "M8",
+   "dossier": "m08-facturation-caisse",
+   "fichier": "m08-facturation-caisse/facture-normalisee.pdf",
+   "document": "Facture normalisée",
+   "ecran": "m8-factures",
+   "role": "caissier",
+   "geste": "vue › Imprimer l’état",
+   "octets": 94559
+  },
+  {
+   "module": "M8",
+   "dossier": "m08-facturation-caisse",
+   "fichier": "m08-facturation-caisse/facture-pro-forma.pdf",
+   "document": "Facture pro-forma",
+   "ecran": "m8-proforma",
+   "role": "caissier",
+   "geste": "fabrique : facture-proforma",
+   "octets": 94595
+  },
+  {
+   "module": "M8",
+   "dossier": "m08-facturation-caisse",
+   "fichier": "m08-facturation-caisse/pieces-passees-en-caisse.pdf",
+   "document": "Pièces passées en caisse",
+   "ecran": "m8-operations",
+   "role": "caissier",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91339
+  },
+  {
+   "module": "M8",
+   "dossier": "m08-facturation-caisse",
+   "fichier": "m08-facturation-caisse/recettes-journaliere.pdf",
+   "document": "Recettes — journalière",
+   "ecran": "m8-recettes",
+   "role": "caissier",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91459
+  },
+  {
+   "module": "M8",
+   "dossier": "m08-facturation-caisse",
+   "fichier": "m08-facturation-caisse/recu-de-paiement.pdf",
+   "document": "Reçu de paiement",
+   "ecran": "m8-paiements",
+   "role": "caissier",
+   "geste": "fabrique : recu-detaille",
+   "octets": 99140
+  },
+  {
+   "module": "M8",
+   "dossier": "m08-facturation-caisse",
+   "fichier": "m08-facturation-caisse/ticket-de-caisse-80-mm.pdf",
+   "document": "Ticket de caisse 80 mm",
+   "ecran": "m8-facturation",
+   "role": "caissier",
+   "geste": "fabrique : ticket-caisse",
+   "octets": 23653
   },
   {
    "module": "M9",
@@ -1020,8 +1311,17 @@
    "ecran": "m9-assures",
    "role": "da",
    "geste": "vue › Attestation de prise en charge",
-   "octets": 121110,
-   "pages": 1
+   "octets": 93371
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/balance-agee-des-creances-par-compagnie.pdf",
+   "document": "Balance âgée des créances par compagnie",
+   "ecran": "m9-creances",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92269
   },
   {
    "module": "M9",
@@ -1031,74 +1331,7 @@
    "ecran": "m9-conventions",
    "role": "da",
    "geste": "vue › ligne 1 › Imprimer la convention",
-   "octets": 120268,
-   "pages": 1
-  },
-  {
-   "module": "M9",
-   "dossier": "m09-assurances",
-   "fichier": "m09-assurances/facture-mere-africaine-des-assurances.pdf",
-   "document": "FACTURE MÈRE — AFRICAINE DES ASSURANCES",
-   "ecran": "m9-facture-mere",
-   "role": "da",
-   "geste": "vue › Aperçu de la facture mère",
-   "octets": 122888,
-   "pages": 1
-  },
-  {
-   "module": "M9",
-   "dossier": "m09-assurances",
-   "fichier": "m09-assurances/facture-mere-nsia-assurance.pdf",
-   "document": "FACTURE MÈRE — NSIA ASSURANCE",
-   "ecran": "m9-facture-mere",
-   "role": "da",
-   "geste": "NSIA › Aperçu de la facture mère",
-   "octets": 123592,
-   "pages": 1
-  },
-  {
-   "module": "M9",
-   "dossier": "m09-assurances",
-   "fichier": "m09-assurances/facture-prestations-de-sante.pdf",
-   "document": "Facture — prestations de santé",
-   "ecran": "m9-factures-assureur",
-   "role": "da",
-   "geste": "NSIA, mois en cours › Éditer la facture mensuelle",
-   "octets": 120263,
-   "pages": 1
-  },
-  {
-   "module": "M9",
-   "dossier": "m09-assurances",
-   "fichier": "m09-assurances/fiche-compagnie-d-assurance.pdf",
-   "document": "Fiche compagnie d’assurance",
-   "ecran": "m9-compagnies",
-   "role": "da",
-   "geste": "vue › Imprimer l’état",
-   "octets": 118024,
-   "pages": 1
-  },
-  {
-   "module": "M9",
-   "dossier": "m09-assurances",
-   "fichier": "m09-assurances/lettre-de-relance.pdf",
-   "document": "Lettre de relance",
-   "ecran": "m9-relances",
-   "role": "da",
-   "geste": "vue › Imprimer la lettre",
-   "octets": 119730,
-   "pages": 1
-  },
-  {
-   "module": "M9",
-   "dossier": "m09-assurances",
-   "fichier": "m09-assurances/releve-des-prestations-de-la-clinique.pdf",
-   "document": "Relevé des prestations de la clinique",
-   "ecran": "m9-factures-assureur",
-   "role": "da",
-   "geste": "NSIA, mois en cours › Éditer le relevé",
-   "octets": 122979,
-   "pages": 1
+   "octets": 92724
   },
   {
    "module": "M9",
@@ -1108,8 +1341,97 @@
    "ecran": "m9-creances",
    "role": "da",
    "geste": "vue › Éditer l’état des créances",
-   "octets": 119649,
-   "pages": 1
+   "octets": 91766
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/facture-mere-africaine-des-assurances.pdf",
+   "document": "FACTURE MÈRE — AFRICAINE DES ASSURANCES",
+   "ecran": "m9-facture-mere",
+   "role": "da",
+   "geste": "vue › Aperçu de la facture mère",
+   "octets": 94857
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/facture-mere-nsia-assurance.pdf",
+   "document": "FACTURE MÈRE — NSIA ASSURANCE",
+   "ecran": "m9-facture-mere",
+   "role": "da",
+   "geste": "NSIA › Aperçu de la facture mère",
+   "octets": 95738
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/facture-prestations-de-sante.pdf",
+   "document": "Facture — prestations de santé",
+   "ecran": "m9-factures-assureur",
+   "role": "da",
+   "geste": "NSIA, mois en cours › Éditer la facture mensuelle",
+   "octets": 92593
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/factures-avec-prise-en-charge.pdf",
+   "document": "Factures avec prise en charge",
+   "ecran": "m9-prises-en-charge",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92654
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/fiche-compagnie-d-assurance.pdf",
+   "document": "Fiche compagnie d’assurance",
+   "ecran": "m9-compagnies",
+   "role": "da",
+   "geste": "vue › Imprimer l’état",
+   "octets": 90311
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/lettre-de-relance.pdf",
+   "document": "Lettre de relance",
+   "ecran": "m9-relances",
+   "role": "da",
+   "geste": "vue › Imprimer la lettre",
+   "octets": 92324
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/registre-des-relances.pdf",
+   "document": "Registre des relances",
+   "ecran": "m9-relances",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91637
+  },
+  {
+   "module": "M9",
+   "dossier": "m09-assurances",
+   "fichier": "m09-assurances/releve-des-prestations-de-la-clinique.pdf",
+   "document": "Relevé des prestations de la clinique",
+   "ecran": "m9-factures-assureur",
+   "role": "da",
+   "geste": "NSIA, mois en cours › Éditer le relevé",
+   "octets": 95453
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/agents-sans-badge-en-cours.pdf",
+   "document": "Agents sans badge en cours",
+   "ecran": "m10-badges",
+   "role": "da",
+   "geste": "onglet « Agents sans badge (8) » › ligne 1 › Imprimer la sélection",
+   "octets": 91503
   },
   {
    "module": "M10",
@@ -1119,8 +1441,37 @@
    "ecran": "m10-badges",
    "role": "da",
    "geste": "vue › Imprimer la carte",
-   "octets": 75112,
-   "pages": 2
+   "octets": 73379
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/badges-en-cours-de-validite.pdf",
+   "document": "Badges en cours de validité",
+   "ecran": "m10-badges",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91586
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/badges-imprimables.pdf",
+   "document": "Badges imprimables",
+   "ecran": "m10-badges-impression",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91534
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/bareme-d-evaluation.pdf",
+   "document": "Barème d’évaluation",
+   "ecran": "m10-evaluations",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 94003
   },
   {
    "module": "M10",
@@ -1130,19 +1481,7 @@
    "ecran": "m10-contrats",
    "role": "da",
    "geste": "vue › Imprimer l’état",
-   "octets": 119813,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/description-de-poste.pdf",
-   "document": "DESCRIPTION DE POSTE",
-   "ecran": "m10-fiches-poste",
-   "role": "da",
-   "geste": "vue › Imprimer la fiche de poste",
-   "octets": 119912,
-   "pages": 1
+   "octets": 92322
   },
   {
    "module": "M10",
@@ -1152,118 +1491,17 @@
    "ecran": "m10-conges",
    "role": "da",
    "geste": "vue › Imprimer l’état",
-   "octets": 118361,
-   "pages": 1
+   "octets": 90418
   },
   {
    "module": "M10",
    "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/fiche-individuelle-de-l-agent.pdf",
-   "document": "Fiche individuelle de l’agent",
-   "ecran": "m10-personnel",
+   "fichier": "m10-ressources-humaines/description-de-poste.pdf",
+   "document": "DESCRIPTION DE POSTE",
+   "ecran": "m10-fiches-poste",
    "role": "da",
-   "geste": "vue › Imprimer l’état",
-   "octets": 118241,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/note-de-service.pdf",
-   "document": "Note de service",
-   "ecran": "m10-evaluations",
-   "role": "da",
-   "geste": "vue › Imprimer la note",
-   "octets": 122687,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/note-de-service-primes-diverses.pdf",
-   "document": "Note de service — primes diverses",
-   "ecran": "m10-primes",
-   "role": "da",
-   "geste": "vue › Imprimer la note",
-   "octets": 121372,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/ordre-de-mission.pdf",
-   "document": "Ordre de mission",
-   "ecran": "m10-missions",
-   "role": "da",
-   "geste": "vue › Imprimer l’ordre",
-   "octets": 118334,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/planche-de-badges-a4.pdf",
-   "document": "Planche de badges (A4)",
-   "ecran": "m10-badges-impression",
-   "role": "da",
-   "geste": "vue › Imprimer la carte seule",
-   "octets": 75112,
-   "pages": 2
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/planning-de-garde-et-de-permanence.pdf",
-   "document": "Planning de garde et de permanence",
-   "ecran": "m10-planning",
-   "role": "da",
-   "geste": "vue › Imprimer le planning",
-   "octets": 118890,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/planning-des-agents-de-securite-et-d-entretien.pdf",
-   "document": "Planning des agents de sécurité et d’entretien",
-   "ecran": "m10-securite-entretien",
-   "role": "da",
-   "geste": "vue › Imprimer le planning",
-   "octets": 118737,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/recu-de-participation.pdf",
-   "document": "Reçu de participation",
-   "ecran": "m10-participations",
-   "role": "da",
-   "geste": "vue › Imprimer le reçu",
-   "octets": 120036,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/statistiques-des-permanences.pdf",
-   "document": "Statistiques des permanences",
-   "ecran": "m10-stats-permanences",
-   "role": "da",
-   "geste": "vue › Imprimer l’état",
-   "octets": 119735,
-   "pages": 1
-  },
-  {
-   "module": "M10",
-   "dossier": "m10-ressources-humaines",
-   "fichier": "m10-ressources-humaines/taux-de-presence-par-service.pdf",
-   "document": "Taux de présence par service",
-   "ecran": "m10-stats-presence",
-   "role": "da",
-   "geste": "vue › Imprimer l’état",
-   "octets": 122049,
-   "pages": 1
+   "geste": "vue › Imprimer la fiche de poste",
+   "octets": 92627
   },
   {
    "module": "M10",
@@ -1273,8 +1511,7 @@
    "ecran": "m10-assurance-personnel",
    "role": "da",
    "geste": "vue › Imprimer l’état",
-   "octets": 121562,
-   "pages": 1
+   "octets": 93777
   },
   {
    "module": "M10",
@@ -1284,8 +1521,7 @@
    "ecran": "m10-prestataires",
    "role": "da",
    "geste": "vue › Imprimer l’état",
-   "octets": 118181,
-   "pages": 1
+   "octets": 90501
   },
   {
    "module": "M10",
@@ -1295,8 +1531,7 @@
    "ecran": "m10-stats-gardes",
    "role": "da",
    "geste": "vue › Imprimer l’état",
-   "octets": 123271,
-   "pages": 1
+   "octets": 93926
   },
   {
    "module": "M10",
@@ -1306,8 +1541,17 @@
    "ecran": "m10-participations",
    "role": "da",
    "geste": "vue › Imprimer l’état",
-   "octets": 118143,
-   "pages": 1
+   "octets": 90125
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/etat-des-presences-et-absences.pdf",
+   "document": "État des présences et absences",
+   "ecran": "m10-presences",
+   "role": "da",
+   "geste": "vue › Imprimer l’état",
+   "octets": 122584
   },
   {
    "module": "M10",
@@ -1317,8 +1561,157 @@
    "ecran": "m10-primes",
    "role": "da",
    "geste": "vue › Éditer l’état des primes",
-   "octets": 118733,
-   "pages": 1
+   "octets": 91040
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/fiche-individuelle-de-l-agent.pdf",
+   "document": "Fiche individuelle de l’agent",
+   "ecran": "m10-personnel",
+   "role": "da",
+   "geste": "vue › Imprimer l’état",
+   "octets": 90443
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/gardes-par-agent-du-09-10-2026-au-07-11-2026.pdf",
+   "document": "Gardes par agent — du 09/10/2026 au 07/11/2026",
+   "ecran": "m10-stats-gardes",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91496
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/note-de-service-primes-diverses.pdf",
+   "document": "Note de service — primes diverses",
+   "ecran": "m10-primes",
+   "role": "da",
+   "geste": "vue › Imprimer la note",
+   "octets": 93959
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/note-de-service.pdf",
+   "document": "Note de service",
+   "ecran": "m10-evaluations",
+   "role": "da",
+   "geste": "vue › Imprimer la note",
+   "octets": 94913
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/ordre-de-mission.pdf",
+   "document": "Ordre de mission",
+   "ecran": "m10-missions",
+   "role": "da",
+   "geste": "vue › Imprimer l’ordre",
+   "octets": 91195
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/planche-de-badges-a4.pdf",
+   "document": "Planche de badges (A4)",
+   "ecran": "m10-badges-impression",
+   "role": "da",
+   "geste": "vue › Imprimer la carte seule",
+   "octets": 73379
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/planning-de-garde-et-de-permanence.pdf",
+   "document": "Planning de garde et de permanence",
+   "ecran": "m10-planning",
+   "role": "da",
+   "geste": "vue › Imprimer le planning",
+   "octets": 91186
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/planning-des-agents-de-securite-et-d-entretien.pdf",
+   "document": "Planning des agents de sécurité et d’entretien",
+   "ecran": "m10-securite-entretien",
+   "role": "da",
+   "geste": "vue › Imprimer le planning",
+   "octets": 90613
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/primes-acquises-novembre-2026.pdf",
+   "document": "Primes acquises — novembre 2026",
+   "ecran": "m10-primes",
+   "role": "da",
+   "geste": "vue › ligne 2 › Imprimer la sélection",
+   "octets": 92416
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/recu-de-participation.pdf",
+   "document": "Reçu de participation",
+   "ecran": "m10-participations",
+   "role": "da",
+   "geste": "vue › Imprimer le reçu",
+   "octets": 92674
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/registre-des-participations.pdf",
+   "document": "Registre des participations",
+   "ecran": "m10-participations",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91217
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/registre-des-presences-08-10-2026-au-07-11-2026.pdf",
+   "document": "Registre des présences — 08/10/2026 au 07/11/2026",
+   "ecran": "m10-presences",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 95582
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/registre-des-vacations.pdf",
+   "document": "Registre des vacations",
+   "ecran": "m10-planning",
+   "role": "da",
+   "geste": "vue › Imprimer l’état",
+   "octets": 102433
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/statistiques-des-permanences.pdf",
+   "document": "Statistiques des permanences",
+   "ecran": "m10-stats-permanences",
+   "role": "da",
+   "geste": "vue › Imprimer l’état",
+   "octets": 91511
+  },
+  {
+   "module": "M10",
+   "dossier": "m10-ressources-humaines",
+   "fichier": "m10-ressources-humaines/taux-de-presence-par-service.pdf",
+   "document": "Taux de présence par service",
+   "ecran": "m10-stats-presence",
+   "role": "da",
+   "geste": "vue › Imprimer l’état",
+   "octets": 94207
   },
   {
    "module": "M11",
@@ -1328,8 +1721,7 @@
    "ecran": "m11-calcul",
    "role": "da",
    "geste": "vue › Bulletin de paie",
-   "octets": 121889,
-   "pages": 1
+   "octets": 94406
   },
   {
    "module": "M11",
@@ -1339,19 +1731,17 @@
    "ecran": "m11-avances",
    "role": "da",
    "geste": "vue › Imprimer l’état",
-   "octets": 120616,
-   "pages": 1
+   "octets": 92843
   },
   {
    "module": "M11",
    "dossier": "m11-paie",
-   "fichier": "m11-paie/journal-de-paie.pdf",
-   "document": "Journal de paie",
-   "ecran": "m11-calcul",
+   "fichier": "m11-paie/detail-des-cotisations-novembre-2026.pdf",
+   "document": "Détail des cotisations — novembre 2026",
+   "ecran": "m11-cotisations",
    "role": "da",
-   "geste": "vue › Éditer le journal de paie",
-   "octets": 121058,
-   "pages": 1
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91997
   },
   {
    "module": "M11",
@@ -1361,8 +1751,7 @@
    "ecran": "m11-cotisations",
    "role": "da",
    "geste": "vue › État ITS",
-   "octets": 119775,
-   "pages": 1
+   "octets": 92580
   },
   {
    "module": "M11",
@@ -1372,8 +1761,7 @@
    "ecran": "m11-cotisations",
    "role": "da",
    "geste": "vue › État CNSS",
-   "octets": 120484,
-   "pages": 1
+   "octets": 93193
   },
   {
    "module": "M11",
@@ -1383,8 +1771,7 @@
    "ecran": "m11-cotisations",
    "role": "da",
    "geste": "vue › État ORTB",
-   "octets": 119576,
-   "pages": 1
+   "octets": 92229
   },
   {
    "module": "M11",
@@ -1394,8 +1781,47 @@
    "ecran": "m11-cotisations",
    "role": "da",
    "geste": "vue › État VPS",
-   "octets": 119733,
-   "pages": 1
+   "octets": 92527
+  },
+  {
+   "module": "M11",
+   "dossier": "m11-paie",
+   "fichier": "m11-paie/journal-de-paie.pdf",
+   "document": "Journal de paie",
+   "ecran": "m11-calcul",
+   "role": "da",
+   "geste": "vue › Éditer le journal de paie",
+   "octets": 94025
+  },
+  {
+   "module": "M11",
+   "dossier": "m11-paie",
+   "fichier": "m11-paie/lots-de-paie-par-periode.pdf",
+   "document": "Lots de paie par période",
+   "ecran": "m11-validation",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92210
+  },
+  {
+   "module": "M11",
+   "dossier": "m11-paie",
+   "fichier": "m11-paie/redevances-par-agent-novembre-2026.pdf",
+   "document": "Redevances par agent — novembre 2026",
+   "ecran": "m11-ortb",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92054
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/401000-fournisseurs-dettes-en-compte-sous-compte-sigh.pdf",
+   "document": "401000 — FOURNISSEURS, DETTES EN COMPTE (sous-compte SIGH)",
+   "ecran": "m12-grand-livre",
+   "role": "comptable",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92457
   },
   {
    "module": "M12",
@@ -1405,8 +1831,7 @@
    "ecran": "m12-analytique",
    "role": "comptable",
    "geste": "vue › Imprimer la balance analytique",
-   "octets": 119558,
-   "pages": 1
+   "octets": 91850
   },
   {
    "module": "M12",
@@ -1416,8 +1841,7 @@
    "ecran": "m12-balance",
    "role": "comptable",
    "geste": "vue › Imprimer la balance",
-   "octets": 123540,
-   "pages": 1
+   "octets": 96303
   },
   {
    "module": "M12",
@@ -1427,8 +1851,7 @@
    "ecran": "m12-aib",
    "role": "comptable",
    "geste": "vue › Imprimer l’état",
-   "octets": 119793,
-   "pages": 1
+   "octets": 92846
   },
   {
    "module": "M12",
@@ -1438,8 +1861,7 @@
    "ecran": "m12-aib",
    "role": "comptable",
    "geste": "vue › ligne 2 › Imprimer l’état (ligne 2)",
-   "octets": 119850,
-   "pages": 1
+   "octets": 92941
   },
   {
    "module": "M12",
@@ -1449,19 +1871,7 @@
    "ecran": "m12-bfr",
    "role": "comptable",
    "geste": "vue › Imprimer l’état du BFR",
-   "octets": 118962,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/bilan.pdf",
-   "document": "Bilan",
-   "ecran": "m12-immobilisations",
-   "role": "comptable",
-   "geste": "onglet « Report au bilan » › Ouvrir les états financiers › Imprimer le bilan",
-   "octets": 129939,
-   "pages": 2
+   "octets": 91261
   },
   {
    "module": "M12",
@@ -1471,19 +1881,17 @@
    "ecran": "m12-ouverture",
    "role": "comptable",
    "geste": "vue › Imprimer le bilan d’ouverture",
-   "octets": 121129,
-   "pages": 1
+   "octets": 93057
   },
   {
    "module": "M12",
    "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/compte-de-resultat.pdf",
-   "document": "Compte de résultat",
-   "ecran": "m12-compte-resultat",
+   "fichier": "m12-comptabilite/bilan.pdf",
+   "document": "Bilan",
+   "ecran": "m12-immobilisations",
    "role": "comptable",
-   "geste": "vue › Imprimer le compte de résultat",
-   "octets": 131666,
-   "pages": 2
+   "geste": "onglet « Report au bilan » › Ouvrir les états financiers › Imprimer le bilan",
+   "octets": 33989
   },
   {
    "module": "M12",
@@ -1493,8 +1901,37 @@
    "ecran": "m12-baseline-2025",
    "role": "comptable",
    "geste": "vue › Imprimer le compte de résultat 2025",
-   "octets": 127976,
-   "pages": 2
+   "octets": 99497
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/compte-de-resultat.pdf",
+   "document": "Compte de résultat",
+   "ecran": "m12-compte-resultat",
+   "role": "comptable",
+   "geste": "vue › Imprimer le compte de résultat",
+   "octets": 104118
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/comptes-bancaires-de-la-clinique.pdf",
+   "document": "Comptes bancaires de la clinique",
+   "ecran": "m12-banques",
+   "role": "comptable",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91671
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/comptes-du-resultat-net.pdf",
+   "document": "Comptes du résultat net",
+   "ecran": "m12-cloture",
+   "role": "comptable",
+   "geste": "onglet « Comptes de résultat » › ligne 1 › Imprimer la sélection",
+   "octets": 90537
   },
   {
    "module": "M12",
@@ -1504,107 +1941,7 @@
    "ecran": "m12-cout-activite",
    "role": "comptable",
    "geste": "vue › Imprimer l’analyse",
-   "octets": 119212,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/fiche-de-synthese-des-principaux-indicateurs-financiers.pdf",
-   "document": "Fiche de synthèse des principaux indicateurs financiers",
-   "ecran": "m12-etats-financiers",
-   "role": "comptable",
-   "geste": "vue › Fiche de synthèse",
-   "octets": 130468,
-   "pages": 2
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/grand-livre.pdf",
-   "document": "Grand livre",
-   "ecran": "m12-grand-livre",
-   "role": "comptable",
-   "geste": "vue › Imprimer le grand livre",
-   "octets": 119709,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/journal-comptable.pdf",
-   "document": "Journal comptable",
-   "ecran": "m12-journaux",
-   "role": "comptable",
-   "geste": "vue › Imprimer",
-   "octets": 121345,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/justificatif-de-paiement-obligation-fiscale.pdf",
-   "document": "Justificatif de paiement — obligation fiscale",
-   "ecran": "m12-echeances",
-   "role": "comptable",
-   "geste": "vue › Éditer la quittance",
-   "octets": 120049,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/piece-de-depense.pdf",
-   "document": "Pièce de dépense",
-   "ecran": "m12-depenses",
-   "role": "comptable",
-   "geste": "vue › Imprimer la pièce",
-   "octets": 119680,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/plan-comptable-syscohada.pdf",
-   "document": "Plan comptable SYSCOHADA",
-   "ecran": "m12-plan-comptable",
-   "role": "comptable",
-   "geste": "vue › Imprimer le plan comptable",
-   "octets": 336581,
-   "pages": 41
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/report-des-immobilisations-a-l-actif-du-bilan.pdf",
-   "document": "Report des immobilisations à l’actif du bilan",
-   "ecran": "m12-immobilisations",
-   "role": "comptable",
-   "geste": "onglet « Report au bilan » › Imprimer le report",
-   "octets": 120272,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/seuil-de-rentabilite.pdf",
-   "document": "Seuil de rentabilité",
-   "ecran": "m12-seuil-rentabilite",
-   "role": "comptable",
-   "geste": "vue › Imprimer l’analyse",
-   "octets": 122359,
-   "pages": 1
-  },
-  {
-   "module": "M12",
-   "dossier": "m12-comptabilite",
-   "fichier": "m12-comptabilite/tableau-des-flux-de-tresorerie.pdf",
-   "document": "Tableau des flux de trésorerie",
-   "ecran": "m12-flux-tresorerie",
-   "role": "comptable",
-   "geste": "vue › Imprimer le tableau des flux",
-   "octets": 129039,
-   "pages": 2
+   "octets": 91861
   },
   {
    "module": "M12",
@@ -1614,8 +1951,177 @@
    "ecran": "m12-depenses",
    "role": "comptable",
    "geste": "vue › État des dépenses",
-   "octets": 126031,
-   "pages": 2
+   "octets": 98250
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/exercices-comptables.pdf",
+   "document": "Exercices comptables",
+   "ecran": "m12-cloture",
+   "role": "comptable",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92089
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/fiche-de-synthese-des-principaux-indicateurs-financiers.pdf",
+   "document": "Fiche de synthèse des principaux indicateurs financiers",
+   "ecran": "m12-etats-financiers",
+   "role": "comptable",
+   "geste": "vue › Fiche de synthèse",
+   "octets": 35146
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/grand-livre.pdf",
+   "document": "Grand livre",
+   "ecran": "m12-grand-livre",
+   "role": "comptable",
+   "geste": "vue › Imprimer le grand livre",
+   "octets": 96671
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/journal-comptable.pdf",
+   "document": "Journal comptable",
+   "ecran": "m12-journaux",
+   "role": "comptable",
+   "geste": "vue › Imprimer",
+   "octets": 93573
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/journaux-comptables.pdf",
+   "document": "Journaux comptables",
+   "ecran": "m12-journaux",
+   "role": "comptable",
+   "geste": "vue › ligne 2 › Imprimer la sélection",
+   "octets": 91664
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/justificatif-de-paiement-obligation-fiscale.pdf",
+   "document": "Justificatif de paiement — obligation fiscale",
+   "ecran": "m12-echeances",
+   "role": "comptable",
+   "geste": "vue › Éditer la quittance",
+   "octets": 92682
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/lignes-du-compte-401000.pdf",
+   "document": "Lignes du compte 401000",
+   "ecran": "m12-cloture",
+   "role": "comptable",
+   "geste": "onglet « Lettrage des tiers » › ligne 1 › Imprimer la sélection",
+   "octets": 91369
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/marge-sur-consommables-par-groupe-de-prestation.pdf",
+   "document": "Marge sur consommables par groupe de prestation",
+   "ecran": "m12-cout-activite",
+   "role": "comptable",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92007
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/nature-des-charges-proposition-corrigeable.pdf",
+   "document": "Nature des charges — proposition corrigeable",
+   "ecran": "m12-seuil-rentabilite",
+   "role": "comptable",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91569
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/periodes-comptables-exercice-2026.pdf",
+   "document": "Périodes comptables — exercice 2026",
+   "ecran": "m12-cloture",
+   "role": "comptable",
+   "geste": "onglet « Périodes de l’exercice » › ligne 1 › Imprimer la sélection",
+   "octets": 91489
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/piece-de-depense.pdf",
+   "document": "Pièce de dépense",
+   "ecran": "m12-depenses",
+   "role": "comptable",
+   "geste": "vue › Imprimer la pièce",
+   "octets": 92052
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/plan-comptable-syscohada.pdf",
+   "document": "Plan comptable SYSCOHADA",
+   "ecran": "m12-plan-comptable",
+   "role": "comptable",
+   "geste": "vue › Imprimer le plan comptable",
+   "octets": 285106
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/report-des-immobilisations-a-l-actif-du-bilan.pdf",
+   "document": "Report des immobilisations à l’actif du bilan",
+   "ecran": "m12-immobilisations",
+   "role": "comptable",
+   "geste": "onglet « Report au bilan » › Imprimer le report",
+   "octets": 92497
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/resultat-par-centre-de-couts.pdf",
+   "document": "Résultat par centre de coûts",
+   "ecran": "m12-analytique",
+   "role": "comptable",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91280
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/seuil-de-rentabilite.pdf",
+   "document": "Seuil de rentabilité",
+   "ecran": "m12-seuil-rentabilite",
+   "role": "comptable",
+   "geste": "vue › Imprimer l’analyse",
+   "octets": 94884
+  },
+  {
+   "module": "M12",
+   "dossier": "m12-comptabilite",
+   "fichier": "m12-comptabilite/tableau-des-flux-de-tresorerie.pdf",
+   "document": "Tableau des flux de trésorerie",
+   "ecran": "m12-flux-tresorerie",
+   "role": "comptable",
+   "geste": "vue › Imprimer le tableau des flux",
+   "octets": 101652
+  },
+  {
+   "module": "M13",
+   "dossier": "m13-administration",
+   "fichier": "m13-administration/bilan-du-plan-de-travail-annuel.pdf",
+   "document": "Bilan du plan de travail annuel",
+   "ecran": "m13-plan-annuel",
+   "role": "agentadmin",
+   "geste": "vue › Ouvrir le plan de l’exercice 2026 › Imprimer le bilan",
+   "octets": 94247
   },
   {
    "module": "M13",
@@ -1625,30 +2131,7 @@
    "ecran": "m13-reunions",
    "role": "agentadmin",
    "geste": "vue › Imprimer l’état",
-   "octets": 117865,
-   "pages": 1
-  },
-  {
-   "module": "M13",
-   "dossier": "m13-administration",
-   "fichier": "m13-administration/fiche-de-courrier.pdf",
-   "document": "Fiche de courrier",
-   "ecran": "m13-courriers",
-   "role": "agentadmin",
-   "geste": "vue › Imprimer l’état",
-   "octets": 117870,
-   "pages": 1
-  },
-  {
-   "module": "M13",
-   "dossier": "m13-administration",
-   "fichier": "m13-administration/fiche-d-intervention-ambulance.pdf",
-   "document": "Fiche d’intervention — ambulance",
-   "ecran": "m13-ambulance",
-   "role": "agentadmin",
-   "geste": "vue › Imprimer l’état",
-   "octets": 119094,
-   "pages": 1
+   "octets": 90480
   },
   {
    "module": "M13",
@@ -1658,8 +2141,47 @@
    "ecran": "m13-maintenance",
    "role": "agentadmin",
    "geste": "vue › Imprimer l’état",
-   "octets": 119403,
-   "pages": 1
+   "octets": 91618
+  },
+  {
+   "module": "M13",
+   "dossier": "m13-administration",
+   "fichier": "m13-administration/fiche-d-intervention-ambulance.pdf",
+   "document": "Fiche d’intervention — ambulance",
+   "ecran": "m13-ambulance",
+   "role": "agentadmin",
+   "geste": "vue › Imprimer l’état",
+   "octets": 91402
+  },
+  {
+   "module": "M13",
+   "dossier": "m13-administration",
+   "fichier": "m13-administration/fiche-de-courrier.pdf",
+   "document": "Fiche de courrier",
+   "ecran": "m13-courriers",
+   "role": "agentadmin",
+   "geste": "vue › Imprimer l’état",
+   "octets": 89998
+  },
+  {
+   "module": "M13",
+   "dossier": "m13-administration",
+   "fichier": "m13-administration/modeles.pdf",
+   "document": "Modèles",
+   "ecran": "adm-enquetes",
+   "role": "agentadmin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91509
+  },
+  {
+   "module": "M13",
+   "dossier": "m13-administration",
+   "fichier": "m13-administration/par-point-de-collecte.pdf",
+   "document": "Par point de collecte",
+   "ecran": "adm-satisfaction",
+   "role": "agentadmin",
+   "geste": "onglet « Rapport de la Direction » › ligne 1 › Imprimer la sélection",
+   "octets": 92383
   },
   {
    "module": "M13",
@@ -1675,13 +2197,32 @@
   {
    "module": "M13",
    "dossier": "m13-administration",
+   "fichier": "m13-administration/rapport-de-satisfaction-des-patients.pdf",
+   "document": "Rapport de satisfaction des patients",
+   "ecran": "adm-satisfaction",
+   "role": "agentadmin",
+   "geste": "onglet « Rapport de la Direction » › Imprimer le rapport",
+   "octets": 96304
+  },
+  {
+   "module": "M13",
+   "dossier": "m13-administration",
    "fichier": "m13-administration/registre-du-courrier.pdf",
    "document": "Registre du courrier",
    "ecran": "m13-courriers",
    "role": "agentadmin",
    "geste": "vue › Imprimer le registre",
-   "octets": 118383,
-   "pages": 1
+   "octets": 90643
+  },
+  {
+   "module": "M13",
+   "dossier": "m13-administration",
+   "fichier": "m13-administration/tous-les-evenements.pdf",
+   "document": "Tous les événements",
+   "ecran": "m13-evenements",
+   "role": "agentadmin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92507
   },
   {
    "module": "M14",
@@ -1691,8 +2232,17 @@
    "ecran": "m14-utilisateurs",
    "role": "admin",
    "geste": "vue › Imprimer l’état",
-   "octets": 121587,
-   "pages": 1
+   "octets": 94318
+  },
+  {
+   "module": "M14",
+   "dossier": "m14-securite",
+   "fichier": "m14-securite/fichiers-de-sauvegarde-disponibles.pdf",
+   "document": "Fichiers de sauvegarde disponibles",
+   "ecran": "m14-sauvegardes",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91724
   },
   {
    "module": "M14",
@@ -1702,8 +2252,7 @@
    "ecran": "m14-audit",
    "role": "admin",
    "geste": "vue › Imprimer le journal",
-   "octets": 118300,
-   "pages": 1
+   "octets": 91413
   },
   {
    "module": "M14",
@@ -1713,8 +2262,27 @@
    "ecran": "m14-roles",
    "role": "admin",
    "geste": "vue › Imprimer la matrice",
-   "octets": 127418,
-   "pages": 2
+   "octets": 99602
+  },
+  {
+   "module": "M14",
+   "dossier": "m14-securite",
+   "fichier": "m14-securite/politique-de-securite-des-comptes.pdf",
+   "document": "Politique de sécurité des comptes",
+   "ecran": "m14-securite-utilisateurs",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92022
+  },
+  {
+   "module": "M14",
+   "dossier": "m14-securite",
+   "fichier": "m14-securite/sessions.pdf",
+   "document": "Sessions",
+   "ecran": "m14-sessions",
+   "role": "admin",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92136
   },
   {
    "module": "MECEF",
@@ -1724,8 +2292,7 @@
    "ecran": "mecef-avoirs",
    "role": "da",
    "geste": "vue › Imprimer l’avoir",
-   "octets": 121174,
-   "pages": 1
+   "octets": 93885
   },
   {
    "module": "MECEF",
@@ -1735,52 +2302,47 @@
    "ecran": "mecef-factures",
    "role": "da",
    "geste": "vue › Imprimer la facture normalisée",
-   "octets": 125409,
-   "pages": 1
+   "octets": 97945
   },
   {
-   "module": "GED",
-   "dossier": "ged",
-   "fichier": "ged/bordereau-d-archivage-documentaire.pdf",
-   "document": "Bordereau d’archivage documentaire",
-   "ecran": "ged-archives",
-   "role": "agentadmin",
-   "geste": "vue › Éditer le bordereau d’archivage",
-   "octets": 118237,
-   "pages": 1
-  },
-  {
-   "module": "GED",
-   "dossier": "ged",
-   "fichier": "ged/fiche-documentaire.pdf",
-   "document": "Fiche documentaire",
-   "ecran": "ged-bibliotheque",
-   "role": "agentadmin",
-   "geste": "vue › Imprimer la fiche",
-   "octets": 117767,
-   "pages": 1
-  },
-  {
-   "module": "RAP",
-   "dossier": "rap-etats",
-   "fichier": "rap-etats/point-mensuel-par-client.pdf",
-   "document": "Point mensuel — par client",
-   "ecran": "rapports-direction",
+   "module": "MECEF",
+   "dossier": "mecef",
+   "fichier": "mecef/journal-fiscal.pdf",
+   "document": "Journal fiscal",
+   "ecran": "mecef-journal",
    "role": "da",
-   "geste": "vue › Éditer l’état",
-   "octets": 131647,
-   "pages": 3
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91532
   },
   {
-   "module": "RAP",
-   "dossier": "rap-etats",
-   "fichier": "rap-etats/rapport-d-activite.pdf",
-   "document": "Rapport d’activité",
-   "ecran": "rapports-generateur",
+   "module": "MECEF",
+   "dossier": "mecef",
+   "fichier": "mecef/registre-des-avoirs.pdf",
+   "document": "Registre des avoirs",
+   "ecran": "mecef-avoirs",
    "role": "da",
-   "geste": "vue › Prévisualiser et imprimer",
-   "octets": 120444,
-   "pages": 1
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 92193
+  },
+  {
+   "module": "PIL",
+   "dossier": "pil-pilotage",
+   "fichier": "pil-pilotage/compagnies-au-dela-du-seuil-d-anciennete.pdf",
+   "document": "Compagnies au-delà du seuil d’ancienneté",
+   "ecran": "m12-tableau-decisionnel",
+   "role": "direction",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91771
+  },
+  {
+   "module": "PIL",
+   "dossier": "pil-pilotage",
+   "fichier": "pil-pilotage/detail-par-examen.pdf",
+   "document": "Détail par examen",
+   "ecran": "m5-stats-examens",
+   "role": "direction",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 90302
   },
   {
    "module": "PIL",
@@ -1790,8 +2352,7 @@
    "ecran": "dash-direction",
    "role": "direction",
    "geste": "vue › Éditer le rapport de direction",
-   "octets": 118672,
-   "pages": 1
+   "octets": 90819
   },
   {
    "module": "PIL",
@@ -1801,8 +2362,7 @@
    "ecran": "m3-stats-hospitalisations",
    "role": "direction",
    "geste": "vue › Éditer l’état",
-   "octets": 123125,
-   "pages": 1
+   "octets": 95405
   },
   {
    "module": "PIL",
@@ -1812,63 +2372,37 @@
    "ecran": "m12-tableau-decisionnel",
    "role": "direction",
    "geste": "vue › Imprimer la grille",
-   "octets": 120808,
-   "pages": 1
+   "octets": 93170
   },
   {
-   "module": "CFG",
-   "dossier": "cfg-configuration",
-   "fichier": "cfg-configuration/apercu-du-papier-a-en-tete.pdf",
-   "document": "Aperçu du papier à en-tête",
-   "ecran": "cfg-branding",
-   "role": "admin",
-   "geste": "vue › Prévisualiser un état",
-   "octets": 118093,
-   "pages": 1
+   "module": "RAP",
+   "dossier": "rap-etats",
+   "fichier": "rap-etats/journal-des-editions.pdf",
+   "document": "Journal des éditions",
+   "ecran": "rapports-historique",
+   "role": "da",
+   "geste": "vue › ligne 1 › Imprimer la sélection",
+   "octets": 91933
   },
   {
-   "module": "CFG",
-   "dossier": "cfg-configuration",
-   "fichier": "cfg-configuration/grille-tarifaire-des-actes-et-prestations.pdf",
-   "document": "Grille tarifaire des actes et prestations",
-   "ecran": "cfg-tarifs",
-   "role": "admin",
-   "geste": "onglet « Actes & hospitalisation » › Imprimer la grille tarifaire",
-   "octets": 127484,
-   "pages": 2
+   "module": "RAP",
+   "dossier": "rap-etats",
+   "fichier": "rap-etats/point-mensuel-par-client.pdf",
+   "document": "Point mensuel — par client",
+   "ecran": "rapports-direction",
+   "role": "da",
+   "geste": "vue › Éditer l’état",
+   "octets": 103583
   },
   {
-   "module": "CFG",
-   "dossier": "cfg-configuration",
-   "fichier": "cfg-configuration/matrice-de-tracabilite-des-regles-metier.pdf",
-   "document": "Matrice de traçabilité des règles métier",
-   "ecran": "cfg-regles",
-   "role": "admin",
-   "geste": "vue › Imprimer la matrice",
-   "octets": 126997,
-   "pages": 2
-  },
-  {
-   "module": "CFG",
-   "dossier": "cfg-configuration",
-   "fichier": "cfg-configuration/organigramme-de-la-clinique-baguidi.pdf",
-   "document": "Organigramme de la CLINIQUE BAGUIDI",
-   "ecran": "cfg-organisation",
-   "role": "admin",
-   "geste": "onglet « Organigramme » › Imprimer l’organigramme",
-   "octets": 104327,
-   "pages": 2
-  },
-  {
-   "module": "CFG",
-   "dossier": "cfg-configuration",
-   "fichier": "cfg-configuration/repartition-des-secteurs-de-la-clinique.pdf",
-   "document": "Répartition des secteurs de la clinique",
-   "ecran": "cfg-organisation",
-   "role": "admin",
-   "geste": "vue › Imprimer la répartition",
-   "octets": 118823,
-   "pages": 1
+   "module": "RAP",
+   "dossier": "rap-etats",
+   "fichier": "rap-etats/rapport-d-activite.pdf",
+   "document": "Rapport d’activité",
+   "ecran": "rapports-generateur",
+   "role": "da",
+   "geste": "vue › Prévisualiser et imprimer",
+   "octets": 93067
   },
   {
    "module": "TRANSVERSE",
@@ -1878,13 +2412,13 @@
    "ecran": "m4-dossier-obstetrical",
    "role": "infirmier",
    "geste": "vue › ligne 1 › Imprimer la sélection",
-   "octets": 119551,
-   "pages": 1
+   "octets": 92188
   }
  ],
  "notes": [
   "m1-patients/vue › Consulter : exception d’écran — 'package:sigh_poste/shell/contexte_ecran.dart': Failed assertion: line 55 pos 12: 'c != null': ContexteEcran absent : l’écran doit être monté par la coque.",
-  "m1-patients/vue › ligne 1 › Imprimer l’état (ligne 1) : exception d’écran — 'package:sigh_poste/shell/contexte_ecran.dart': Failed assertion: line 55 pos 12: 'c != null': ContexteEcran absent : l’écran doit être monté par la coque."
+  "m1-patients/vue › ligne 1 › Imprimer l’état (ligne 1) : exception d’écran — 'package:sigh_poste/shell/contexte_ecran.dart': Failed assertion: line 55 pos 12: 'c != null': ContexteEcran absent : l’écran doit être monté par la coque.",
+  "visite-travail : TYPE_FICHE_APTITUDE_ABSENT — Aucun type de pièce certifiante n’est tarifé par la prestation MT-FAP (fiche d’aptitude) : la fiche ne peut pas être numérotée. Créer ou importer ce type à « Types de pièces certifiantes » (code de grille MT-FAP), ou enregistrer la visite sans fiche."
  ],
  "memeGabarit": [
   "Sélection — accouchements (m4-accouchements)",
@@ -2301,6 +2835,64 @@
   "spec-imagerie": "medecin",
   "spec-imagerie-consultation": "medecin",
   "spec-imagerie-agenda": "medecin",
-  "spec-imagerie-stats": "medecin"
+  "spec-imagerie-stats": "medecin",
+  "m10-propositions-planning": "da",
+  "m10-mes": "da",
+  "cfg-validations-aib": "admin",
+  "imp-produits": "da",
+  "imp-stock-detail": "da",
+  "imp-transferts": "da",
+  "imp-inventaire": "da",
+  "imp-emplacements": "da",
+  "imp-courriers": "da",
+  "imp-natures-facture": "direction",
+  "imp-centres-couts": "direction",
+  "imp-unites-labo": "da",
+  "imp-catalogue-imagerie": "direction",
+  "imp-prestataires": "da",
+  "imp-immobilisations": "da",
+  "imp-budgets": "da",
+  "imp-garanties": "direction",
+  "imp-couvertures-assurance": "da",
+  "imp-tarifs-produits": "da",
+  "dash-responsable-radiologie": "direction",
+  "dash-sage-femme": "direction",
+  "dash-responsable-assurance": "direction",
+  "sup-assistant": "direction",
+  "m2-tarifs-consultation": "medecin",
+  "m10-affectations": "da",
+  "m10-remunerations-a-valider": "da",
+  "m10-grille-salariale": "da",
+  "pil-stats-rh": "direction",
+  "mecef-boitier": "da",
+  "cfg-operateurs-gsm": "admin",
+  "m8-etat-caisse-modalite": "caissier",
+  "m8-factures-tiers": "caissier",
+  "m8-rapprochement-mm": "caissier",
+  "m8-sessions-caisse": "caissier",
+  "m8-remboursements-caisse": "caissier",
+  "m8-credits-patients": "caissier",
+  "m8-parametres-caisse": "da",
+  "m1-elements-medicaux": "medecin",
+  "m3-bloc-programmation": "infirmier",
+  "m3-bloc-dossier": "infirmier",
+  "dash-responsable-bloc": "direction",
+  "m3-poste-soins": "infirmier",
+  "m8-facture-fiche": "caissier",
+  "m7-facture-fournisseur-fiche": "stock",
+  "m7-fournisseur-fiche": "stock",
+  "m9-compagnie-fiche": "da",
+  "m6-produit-fiche": "stock",
+  "cfg-acte-fiche": "admin",
+  "m1-piece-fiche": "reception",
+  "m5-resultat-fiche": "laborantin",
+  "m14-soignant-fiche": "admin",
+  "cfg-analyse-fiche": "admin",
+  "m12-compte-fiche": "comptable",
+  "mere-synchronisation": "da",
+  "cfg-synchronisation": "admin",
+  "mere-demandes-acces": "direction",
+  "imp-grille-salariale": "da",
+  "imp-types-piece": "admin"
  }
 }

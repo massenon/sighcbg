@@ -37,7 +37,8 @@ class EcranDashResponsableBloc extends StatelessWidget with EcranMaquette {
               cra: lire(c, 'crAnesthesie'),
               auj: c.aujourdhui);
           return TbbDisposition(
-            releve: r.releve,
+            // Direction, 01/12/2026 : quatre cartes, jamais cinq — « Comptes rendus à relire » ne s’affiche plus (la carte « Alertes du bloc » le dit déjà ; le calcul reste).
+            releve: TbbReleve(r.releve.regard, [for (final k in r.releve.kpis) if (k.libelle != 'Comptes rendus à relire') k]),
             raccourcis: [
               raccourci('m3-bloc-programmation', 'calendar-clock', 'Programmation du bloc', 'Salles, interventions, textes de consentement'),
               raccourci('m3-bloc-dossier', 'folder-open', 'Dossier opératoire', 'Consentement, CPA, check-listes, comptes rendus'),

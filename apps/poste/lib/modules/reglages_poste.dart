@@ -267,7 +267,7 @@ class _ReglagesPosteState extends State<ReglagesPoste> {
           if (!c.estMere)
             const NoteSigh('À faire sur le serveur local uniquement. Exige l’adresse du relais, le secret de la mère et la clé de clinique.')
           else
-            const NoteSigh('Les modules du groupe Poste mère sont maintenant disponibles pour l’administrateur et la DAF.', ton: TonSigh.succes, icone: LucideIcons.check),
+            const NoteSigh('Les modules du groupe Poste mère sont maintenant disponibles pour l’administrateur et la Direction.', ton: TonSigh.succes, icone: LucideIcons.check),
           const SizedBox(height: 12),
           LayoutBuilder(builder: (context, k) {
             final formulaire = _blocFormulaire(context, c);

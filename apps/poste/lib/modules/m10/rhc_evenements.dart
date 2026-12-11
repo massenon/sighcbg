@@ -11,13 +11,14 @@ import '../../shell/contexte_ecran.dart';
 import 'rha_commun.dart';
 import 'rhb_commun.dart';
 import 'rhc_commun.dart';
+import 'rhe_hybrides.dart';
 
 /// L'événement dont on vient « voir les participations » : la maquette passe `{evenement: id}` dans l'adresse (`app.go('m10-participations', {evenement})`), la
 /// coque du poste ne porte pas de paramètre de navigation (E746) — l'écran des participations consomme ce message UNE fois, à son ouverture.
 String? rhcEvenementCible;
 
-/// `m10-evenements` — « Événements du personnel » : mariages, naissances, décès… Créer un événement ENGENDRE une participation par agent (au montant retenu, 1 000 FCFA par
-/// défaut, modifiable) ; le BÉNÉFICIAIRE NE COTISE PAS à son propre événement. Ces sommes TRANSITENT : ni recette de la clinique ni charge. Modifier ne touche que les participations
+/// `m10-evenements` — « Événements du personnel » : mariages, naissances, décès… Créer un événement ENGENDRE une participation par agent (au montant retenu : le
+/// montant standard PARAMÉTRÉ `rh.participationStandardParAgent` est proposé, modifiable) ; le BÉNÉFICIAIRE NE COTISE PAS à son propre événement. Ces sommes TRANSITENT : ni recette de la clinique ni charge. Modifier ne touche que les participations
 /// NON RÉGLÉES (ce qui a été encaissé l'a été au montant annoncé sur le reçu). Annuler archive (RG-14), avec un avertissement réglé sur ce qu'il y a réellement à perdre.
 class EcranEvenements extends StatelessWidget with EcranMaquette {
   const EcranEvenements({super.key});
@@ -28,13 +29,16 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
   String get description => 'Mariages, naissances, décès et autres événements donnant lieu à une participation du personnel.';
   @override
   String get regle =>
-      'Créer un événement engendre une participation par agent, au montant retenu pour cet événement — 1 000 FCFA par défaut, modifiable. Le bénéficiaire ne cotise pas à son propre événement. Ces sommes transitent : elles ne sont ni une recette de la clinique ni une charge.';
+      'Créer un événement engendre une participation par agent, au montant retenu pour cet événement : le montant standard réglé aux paramètres de la clinique est proposé, modifiable. Le bénéficiaire ne cotise pas à son propre événement. Ces sommes transitent : elles ne sont ni une recette de la clinique ni une charge.';
 
   @override
   Widget build(BuildContext context) => RhbEcoute(collections: const ['evenements', 'participations', 'personnel', parCollectionParametres], construire: _corps);
 
   /// La participation standard par agent EN VIGUEUR aujourd'hui (paramètre de clinique daté `rh.participationStandardParAgent`, lot 1 de l'inventaire des valeurs en dur).
-  static int _standard(ContexteEcran c) => participationStandardA(c.magasin.collection(parCollectionParametres).toutes, iso(c.aujourdhui));
+  /// `null` : MONTANT NON FIXÉ (fusion du 07/12/2026, défaut vide à valider par la Direction) ; l'écran le dit et exige un montant saisi.
+  static int? _standard(ContexteEcran c) => participationStandardA(c.magasin.collection(parCollectionParametres).toutes, iso(c.aujourdhui));
+
+  static String _standardTexte(int? s) => s == null ? rhcMentionMontantNonFixe : '${rhcMontant(s)} FCFA';
 
   static List<Fiche> participationsDe(ContexteEcran c, Object? evenementId) => [for (final x in rhbActives(c, 'participations')) if (x['evenementId'] == evenementId) x];
 
@@ -116,12 +120,17 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
             BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer la liste de collecte', onPressed: () => _imprimerCollecte(context, c, e)),
             if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier l’événement', onPressed: () => _modifier(context, c, e)),
             if (c.droit.annuler) BoutonIcone(icone: LucideIcons.archive, libelle: 'Annuler l’événement', onPressed: () => _annuler(context, c, e)),
+            // ÉCRAN HYBRIDE (Direction, 06/12/2026) : un mariage ou une naissance propose d'ajouter le conjoint ou l'enfant comme ayant droit M10, par la fonction M10.
+            if (c.droit.editer && rh2LienAyantDroitDe(e['nature']) != null)
+              BoutonIcone(icone: LucideIcons.userPlus, libelle: 'Ajouter comme ayant droit M10', onPressed: () => rheAjouterAyantDroit(ctx, c, e)),
           ],
         ),
         _lectureGraphique(evts, bilans),
       ],
+      // ÉCRAN HYBRIDE (Direction, 06/12/2026) : les événements de CARRIÈRE (promotion, mise à la retraite, fin de contrat) et leurs alertes RH s'ajoutent, sans cotisation.
+      const RheCarriere(),
       // Le montant standard EN VIGUEUR (paramètre de clinique daté `rh.participationStandardParAgent`, réglé à « Paramètres système »).
-      rhcSource('$rhcSourceEvenements — montant standard ${rhcMontant(_standard(c))} par agent.'),
+      rhcSource('$rhcSourceEvenements — cotisation par agent : ${_standardTexte(_standard(c))}${_standard(c) == null ? ' (à régler aux paramètres, à valider par la Direction)' : ''}.'),
     ]);
   }
 
@@ -155,9 +164,9 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
 
   // ---- Saisie -------------------------------------------------------------------------------------------------------------------------------------
 
-  List<ChampDef> _champs(Magasin m) => [
+  List<ChampDef> _champs(Magasin m, {required int? standard}) => [
         ChampDef(nom: 'nature', libelle: 'Nature de l’événement', type: TypeChamp.select, requis: true, options: [for (final n in rhcNaturesEvenement) OptionChamp(n.id, n.label)]),
-        const ChampDef(nom: 'libelle', libelle: 'Intitulé de l’événement', requis: true, col: ColChamp.plein, aide: 'Par exemple « Mariage de KIAVUMU Sazo » ou « Décès du père de TOGA Sigbudja »'),
+        const ChampDef(nom: 'libelle', libelle: 'Intitulé de l’événement', requis: true, col: ColChamp.plein, aide: 'La nature de l’événement suivie du nom de l’agent concerné.'),
         ChampDef(
             nom: 'beneficiaireId',
             libelle: 'Agent bénéficiaire',
@@ -181,7 +190,15 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
             options: rhaOptionsEmployes(m),
             aide: 'À renseigner seulement si la participation ne concerne pas tout le personnel.'),
         const ChampDef(nom: 'date', libelle: 'Date de l’événement', type: TypeChamp.date, requis: true),
-        const ChampDef(nom: 'montantParAgent', libelle: 'Participation par agent (FCFA)', type: TypeChamp.nombre, requis: true, aide: 'Standard : 1 000 FCFA. Modifiable pour cet événement.'),
+        ChampDef(
+            nom: 'montantParAgent',
+            libelle: 'Participation par agent (FCFA)',
+            type: TypeChamp.nombre,
+            requis: true,
+            aide: standard == null
+                ? 'Cotisation des événements : $rhcMentionMontantNonFixe aux paramètres (à valider par la Direction). Saisir le montant de cet événement.'
+                : 'Montant standard paramétré : ${rhcMontant(standard)} FCFA. Modifiable pour cet événement.',
+            valider: (v, _) => rhcControlerMontantParAgent(v, standard: standard)),
         ChampDef(
             nom: 'periodePaiement',
             libelle: 'Période de paiement',
@@ -200,8 +217,8 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
       ];
 
   void _creer(BuildContext ctx, ContexteEcran c) {
-    final ctl = ControleurFormulaire(_champs(c.magasin), {
-      'montantParAgent': '${_standard(c)}',
+    final ctl = ControleurFormulaire(_champs(c.magasin, standard: _standard(c)), {
+      'montantParAgent': _standard(c) == null ? '' : '${_standard(c)}',
       'date': iso(c.aujourdhui),
       'periodePaiement': iso(c.aujourdhui).substring(0, 7),
       'modeParDefaut': 'salaire',
@@ -213,7 +230,7 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           NoteSigh(
-              'À l’enregistrement, une participation est créée pour chacun des ${nombre(rhcPersonnel(c).length - 1)} autres agents. Chacun pourra ensuite régler au comptant ou par imputation sur son salaire. Ces sommes transitent par la clinique : elles ne sont ni une recette ni une charge.',
+              'À l’enregistrement, une participation est créée pour chacun des ${nombre(rhcPersonnelProposable(c).length - 1)} autres agents. Chacun pourra ensuite régler au comptant ou par imputation sur son salaire. Ces sommes transitent par la clinique : elles ne sont ni une recette ni une charge.',
               icone: LucideIcons.users),
           const SizedBox(height: 12),
           FormulaireSigh(controleur: ctl),
@@ -248,7 +265,7 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
                       '_creeLe': c.aujourdhui.toIso8601String(),
                     }, prefixe: 'EVT');
                     final engendrees = [
-                      for (final p in rhcParticipationsAEngendrer(res.fiche, rhcPersonnel(c))) parts.inserer({'statut': 'actif', ...p}, prefixe: 'PAR').fiche['id']
+                      for (final p in rhcParticipationsAEngendrer(res.fiche, rhcPersonnelProposable(c))) parts.inserer({'statut': 'actif', ...p}, prefixe: 'PAR').fiche['id']
                     ];
                     c.magasin.journaliser('Création d’un événement du personnel', 'M10', 'Événement', '${res.fiche['id']}', null, {'libelle': v['libelle'], 'participations': engendrees.length});
                     fermer();
@@ -268,7 +285,7 @@ class EcranEvenements extends StatelessWidget with EcranMaquette {
 
   void _modifier(BuildContext ctx, ContexteEcran c, Fiche evt) {
     final b = rhcBilanEvenement(participationsDe(c, evt['id']));
-    final ctl = ControleurFormulaire(_champs(c.magasin), rhcEnTexte(evt));
+    final ctl = ControleurFormulaire(_champs(c.magasin, standard: _standard(c)), rhcEnTexte(evt));
     afficherModale<void>(ctx,
         titre: 'Modifier « ${evt['libelle']} »',
         sousTitre: '${evt['reference']}',

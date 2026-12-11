@@ -17,6 +17,13 @@ import 'appairage_crud.dart' show RefusAppairage, appRefusMotif;
 /// proposé, à valider.
 const String daCleValiditeHeures = 'mere.validiteDemandeAccesHeures';
 
+/// 0 = SANS EXPIRATION (Direction, 29/11/2026, comme le code d'appairage) : la demande reste à l'approbation tant que la Direction ne l'a pas tranchée. Une demande sans expiration est portée à cent ans,
+/// en heures, pour le relais (qui exige un entier d'au moins 1) et pour le calcul d'échéance de la mère.
+const int daSansExpirationHeures = 100 * 365 * 24;
+
+/// La durée de validité effective, en heures, d'après le réglage : 0 (ou moins) = sans expiration.
+int daValiditeEffectiveHeures(int reglage) => reglage <= 0 ? daSansExpirationHeures : reglage;
+
 /// Le nombre maximal de demandes EN ATTENTE à la mère, tous postes confondus : au-delà, une nouvelle demande est refusée (protection contre l'envoi en masse). Réglage daté.
 const String daCleMaxEnAttente = 'mere.demandesAccesMaxEnAttente';
 

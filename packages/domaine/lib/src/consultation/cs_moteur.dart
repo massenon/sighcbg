@@ -11,7 +11,7 @@
 /// famille que E100 / E142).
 library;
 
-import '../caisse/prise_en_charge.dart' show carteValide;
+import '../caisse/prise_en_charge.dart' show carteValide, tiersPayantArreteLe;
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../imagerie/img_demandes_etats.dart' show modaliteDemandeDeExamen;
@@ -152,8 +152,11 @@ FicheCs? csCopieReleve(FicheCs? r) {
   return null;
 }
 
+/// L'âge en années révolues au jour de [maintenant], comme la maquette : `new Date(naissance)`, où une date SEULE vaut minuit UTC. `DateTime.tryParse` la
+/// lisait à minuit LOCAL : sur un poste en UTC+1, une heure de plus s'écoulait et l'âge sautait d'un an la veille de l'anniversaire (jeu livré : CBG/95/26).
 int? _age(Object? naissance, DateTime maintenant) {
-  final d = DateTime.tryParse('${naissance ?? ''}');
+  final t = '${naissance ?? ''}'.trim();
+  final d = DateTime.tryParse(RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(t) ? '${t}T00:00:00Z' : t);
   if (!csVrai(naissance) || d == null) return null;
   final j = joursEntre(d, maintenant);
   final a = (j / 365.25).floor();
@@ -279,7 +282,13 @@ ResultatFiche csEnregistrerFiche(
                 : csMessageSansDossier),
         'SANS_DOSSIER');
   }
-  final pathologies = [for (final x in (v['pathologies'] as List? ?? const [])) '$x'];
+  // DIAGNOSTIC CIM-10 (Direction, 06/12/2026) : le code du référentiel importé, OU, tant que le référentiel ne le porte pas, le code et le libellé SAISIS
+  // (`diagnosticCode`, `diagnosticLibelle`) : ils comptent à la morbidité comme une pathologie « hors référentiel ». Aucune nomenclature n'est écrite ici.
+  final codeLibre = '${v['diagnosticCode'] ?? ''}'.trim();
+  final pathologies = [
+    for (final x in (v['pathologies'] as List? ?? const [])) '$x',
+  ];
+  if (pathologies.isEmpty && codeLibre.isNotEmpty) pathologies.add(codeLibre);
   if (pathologies.isEmpty) {
     throw const RefusCs('Coder au moins une pathologie retenue (référentiel de morbidité).');
   }
@@ -317,8 +326,10 @@ ResultatFiche csEnregistrerFiche(
     'pathologies': pathologies,
     'pathologiePrincipale': pathologies.first,
     'pathologiesLibelles': [
-      for (final c in pathologies) pathologie(c)?['libelle'] ?? c
+      for (final c in pathologies) pathologie(c)?['libelle'] ?? (c == codeLibre && csVrai(v['diagnosticLibelle']) ? v['diagnosticLibelle'] : c)
     ],
+    // Le code saisi hors référentiel est gardé avec son libellé (la consultation d'un code du référentiel lit le libellé au référentiel, comme avant).
+    if (codeLibre.isNotEmpty) ...{'diagnosticCode': codeLibre, 'diagnosticLibelle': csVrai(v['diagnosticLibelle']) ? v['diagnosticLibelle'] : null},
     'notifiable': pathologies.any((c) => csVrai(pathologie(c)?['notifiable'])),
     // Les constantes de l'accueil : posées là où les lecteurs de `consultations` (dossier patient, statistiques) les ont toujours lues.
     'temperature': cv['temperature'],
@@ -327,7 +338,9 @@ ResultatFiche csEnregistrerFiche(
     'fc': cv['pouls'],
     'orientation': _ou(v['orientation'], null),
     'orientationLabel': csLibelleOrientation(v['orientation']),
-    'tarif': v['tarif'] ?? 3000,
+    // Décision de la Direction du 06/12/2026 (soir) : le tarif de 3 000 par défaut est RETIRÉ du moteur. Sans tarif saisi, la consultation n'en porte aucun (jamais un montant
+    // inventé) et n'est pas facturée ; le vecteur de la maquette qui figeait 3 000 est un écart voulu (`consultation_test`).
+    'tarif': v['tarif'],
     'dossierConsultationId': d['id'],
     'dossierReference': _ou(d['reference'], null),
     'patientId': p['id'],
@@ -343,7 +356,19 @@ ResultatFiche csEnregistrerFiche(
   final analyses = [for (final x in (v['analyses'] as List? ?? const [])) '$x'];
   final imagerie = [for (final x in (v['imagerie'] as List? ?? const [])) '$x'];
   ResultatPrescription? prescription;
-  if (medicaments.isNotEmpty || analyses.isNotEmpty || imagerie.isNotEmpty) {
+  // La CONSULTATION entre dans la facture globale (anomalie de pilotage, 05/12/2026) quand un tarif est renseigné (> 0) : une ligne de prestation, une seule fois
+  // par dossier — si une facture du dossier porte déjà une ligne de consultation, on ne la double pas. Le tarif vient du champ, jamais d'un défaut.
+  // Sans AUCUNE prescription, la consultation seule est facturée quand même : la caisse n'encaisse que par une ordonnance (ORD-…, tâche d'encaissement),
+  // elle naît donc avec la seule ligne « consultation » (rien à dispenser, prélever ni imager) ; le dossier se clôture, aucun examen n'étant attendu.
+  final tarifCons = _n(v['tarif']);
+  final dejaFacturee = s.toutes('factures').any((f) =>
+      '${f['dossierConsultationId']}' == '${d!['id']}' &&
+      ((f['lignes'] as List?) ?? const []).any((l) => l is Map && l['categorie'] == 'consultation'));
+  final consultationAFacturer = tarifCons > 0 && !dejaFacturee;
+  // LA LIGNE LIBRE À LA FICHE DE CONSULTATION (Direction, 08/12/2026) : mêmes règles qu'à « Nouvelle ordonnance » ([csLignesLibres]) : imprimée sur l'ordonnance, jamais
+  // facturée, jamais déstockée, jamais envoyée à la pharmacie. Une fiche qui ne prescrit QUE des lignes libres engendre une ordonnance sans facture.
+  final libres = csLignesLibres(v['lignesLibres']);
+  if (medicaments.isNotEmpty || analyses.isNotEmpty || imagerie.isNotEmpty || consultationAFacturer || libres.isNotEmpty) {
     try {
       prescription = csPrescrire(
           s,
@@ -357,8 +382,11 @@ ResultatFiche csEnregistrerFiche(
             'indication': v['diagnostic'],
             'origine': 'consultation',
             'medicaments': medicaments,
+            if (libres.isNotEmpty) 'lignesLibres': libres,
             'analyses': analyses,
             'imagerie': imagerie,
+            if (consultationAFacturer)
+              'ligneConsultation': {'designation': 'Consultation', 'montant': tarifCons},
           },
           session);
     } on RefusCs catch (e) {
@@ -369,8 +397,9 @@ ResultatFiche csEnregistrerFiche(
     s.mettreAJour('consultations', ins['id'], {
       'ordonnanceId': prescription.ordonnance['id'],
       'ordonnanceNumero': prescription.ordonnance['numero'],
-      'factureId': prescription.facture['id'],
-      'factureNumero': prescription.facture['numero'],
+      // Une ordonnance de lignes libres seules n'a pas de facture (08/12/2026) : rien n'est écrit pour elle.
+      if (prescription.facture['id'] != null) 'factureId': prescription.facture['id'],
+      if (prescription.facture['id'] != null) 'factureNumero': prescription.facture['numero'],
     });
   }
 
@@ -549,8 +578,9 @@ int csRangSerieFactures(StockCs s, String prefixe) {
   return max + 1;
 }
 
+/// RG-09, et le TIERS PAYANT ARRÊTÉ de la compagnie (Direction, 08/12/2026 : suspendu ou résilié, la prise en charge passe au comptant).
 bool _carteValide(StockCs s, FicheCs p, String date) =>
-    carteValide(p, s.toutes('couverturesAssurance'), date);
+    carteValide(p, s.toutes('couverturesAssurance'), date) && tiersPayantArreteLe(s.toutes('assureurs'), p['assureur'], date) == null;
 
 /// `construireLignes(v)` : UNE ligne payable par prestation, qui connaît ce qu'elle couvre (`demandeId`, `produitId`, `acteCode`,
 /// `demandeImagerieId`) — c'est ce lien qui permet à l'encaissement de libérer exactement ce qui est payé. RG-02 : jamais de remise sur un
@@ -685,6 +715,30 @@ List<FicheCs> csConstruireLignes(
 double _somme(Iterable<FicheCs> l, String cle) =>
     l.fold(0.0, (a, x) => a + _n(x[cle]));
 
+/// La mention portée par une LIGNE LIBRE, à l'écran et sur l'ordonnance imprimée (Direction, 08/12/2026).
+const String csMentionChargePatient = 'à la charge du patient';
+
+/// LES LIGNES LIBRES d'une ordonnance (Direction, 08/12/2026) : un médicament saisi en texte (nom, forme et dosage facultatifs), que le patient se procure lui-même, hors
+/// catalogue ou hors facturation de la clinique. La ligne figure sur l'ordonnance imprimée ; elle n'est NI facturée, NI envoyée en caisse, NI déstockée, NI transmise à la
+/// pharmacie. Une ligne sans nom est ignorée. Chaque ligne : `{nom, forme, dosage, quantite, posologie, duree, aLaChargeDuPatient: true}`.
+List<FicheCs> csLignesLibres(Object? brut) => [
+      for (final l in _liste(brut))
+        if ('${l['nom'] ?? ''}'.trim().isNotEmpty)
+          {
+            'nom': '${l['nom']}'.trim(),
+            'forme': '${l['forme'] ?? ''}'.trim(),
+            'dosage': '${l['dosage'] ?? ''}'.trim(),
+            'quantite': '${l['quantite'] ?? ''}'.trim(),
+            'posologie': '${l['posologie'] ?? ''}'.trim(),
+            'duree': '${l['duree'] ?? ''}'.trim(),
+            'aLaChargeDuPatient': true,
+          }
+    ];
+
+/// Le libellé d'une ligne libre : « nom forme dosage ».
+String csLibelleLigneLibre(Map<String, Object?> l) =>
+    [l['nom'], l['forme'], l['dosage']].map((x) => '${x ?? ''}'.trim()).where((x) => x.isNotEmpty).join(' ');
+
 /// `PR.prescrire(v)` : engendre D'UN SEUL GESTE l'ordonnance, les demandes d'analyses, les demandes d'imagerie, UNE facture globale (lignes
 /// payables) et les tâches d'aval, qui naissent BLOQUÉES. Un examen d'imagerie sans tarif est refusé EN LE NOMMANT, et le refus ne laisse derrière
 /// lui ni ordonnance ni facture.
@@ -727,6 +781,8 @@ ResultatPrescription csPrescrire(
   // en le nommant (`ARTICLE_SANS_PRIX`) ; AUCUNE ligne sans prix ne naît (ni « à valoriser », ni à 0), et le reste de l'ordonnance n'est pas bloqué. La Direction est alertée (une fois par article).
   final medicamentsAValoriser = [for (final l in medicamentsBruts) if (l['prixAValoriser'] == true) l];
   final medicaments = [for (final l in medicamentsBruts) if (l['prixAValoriser'] != true) l];
+  // LES LIGNES LIBRES (Direction, 08/12/2026) : à la charge du patient, imprimées sur l'ordonnance, jamais facturées, jamais déstockées, jamais envoyées à la pharmacie.
+  final libres = csLignesLibres(v['lignesLibres']);
   for (final l in medicamentsAValoriser) {
     refus.add({
       'categorie': 'medicament',
@@ -861,8 +917,43 @@ ResultatPrescription csPrescrire(
     });
   }
 
-  if (refus.isNotEmpty && medicaments.isEmpty && analyses.isEmpty && actes.isEmpty && (v['imagerie'] as List? ?? const []).isEmpty) {
+  if (refus.isNotEmpty && medicaments.isEmpty && analyses.isEmpty && actes.isEmpty && (v['imagerie'] as List? ?? const []).isEmpty && libres.isEmpty) {
     throw RefusCs(refus.map((r) => '${r['motif']}').join(' '), refus.every((r) => r['codeErreur'] == codeArticleSansPrix) ? codeArticleSansPrix : csCodeTarifAValider);
+  }
+
+  // UNE ORDONNANCE DE LIGNES LIBRES SEULES (Direction, 08/12/2026) : rien à encaisser ni à servir. Elle s'écrit, s'imprime, et ne crée ni facture, ni tâche, ni demande :
+  // `facture` est alors vide (aucune pièce de caisse n'existe).
+  if (libres.isNotEmpty &&
+      medicaments.isEmpty &&
+      analyses.isEmpty &&
+      actes.isEmpty &&
+      (v['imagerie'] as List? ?? const []).isEmpty &&
+      v['ligneConsultation'] is! Map) {
+    final seule = s.inserer('ordonnances', {
+      'numero': numero,
+      'date': date,
+      'patientId': p['id'],
+      'patientCode': p['code'],
+      'patient': '${p['nom']} ${p['prenom']}',
+      'medecin': v['medecin'],
+      'diagnostic': _ou(v['diagnostic'], ''),
+      'consultationId': _ou(v['consultationId'], null),
+      'dossierConsultationId': _ou(v['dossierConsultationId'], null),
+      if (csVrai(v['admissionId'])) 'admissionId': v['admissionId'],
+      'medicaments': const <FicheCs>[],
+      'medicamentsLibres': libres,
+      'analyses': const <FicheCs>[],
+      'actes': const <FicheCs>[],
+      'imagerie': const <FicheCs>[],
+      'montant': 0,
+      'urgent': csVrai(v['urgent']),
+      'statutPaiement': 'sans_objet',
+      'statutDispensation': 'sans_objet',
+      'statutAnalyses': 'sans_objet',
+      'statutActes': 'sans_objet',
+      'statutImagerie': 'sans_objet',
+    });
+    return ResultatPrescription(s.parId('ordonnances', seule['id'])!, const [], const [], const <String, Object?>{}, const [], refus, aValoriser);
   }
 
   final mMed = _somme(medicaments, 'total');
@@ -893,6 +984,9 @@ ResultatPrescription csPrescrire(
       }
   ];
   final mImg = _somme(imagerie, 'prix');
+  // La ligne de CONSULTATION (facultative) : posée par la fiche de consultation, elle suit la même répartition assureur / patient que les autres lignes.
+  final ligneCons = v['ligneConsultation'] is Map ? (v['ligneConsultation'] as Map).cast<String, Object?>() : null;
+  final mCons = ligneCons == null ? 0.0 : _n(ligneCons['montant']);
 
   final ord = s.inserer('ordonnances', {
     'numero': numero,
@@ -904,7 +998,10 @@ ResultatPrescription csPrescrire(
     'diagnostic': _ou(v['diagnostic'], ''),
     'consultationId': _ou(v['consultationId'], null),
     'dossierConsultationId': _ou(v['dossierConsultationId'], null),
+    // La FACTURE DE SORTIE (02/12/2026) : le séjour de l'ordonnance, facultatif (absent : non rattachée à une admission).
+    if (csVrai(v['admissionId'])) 'admissionId': v['admissionId'],
     'medicaments': medicaments,
+    if (libres.isNotEmpty) 'medicamentsLibres': libres,
     'analyses': analyses,
     'actes': actes,
     'imagerie': imagerie,
@@ -912,7 +1009,8 @@ ResultatPrescription csPrescrire(
     'montantAnalyses': mAna,
     'montantActes': mAct,
     'montantImagerie': mImg,
-    'montant': mMed + mAna + mAct + mImg,
+    if (mCons > 0) 'montantConsultation': mCons,
+    'montant': mMed + mAna + mAct + mImg + mCons,
     // Un article sans prix est refusé à la composition (23/11/2026) : seul un acte de l'assuré sans prix assuré attend encore un prix.
     if (actes.any((a) => a['prixAssureADefinir'] == true)) 'lignesAValoriser': actes.where((a) => a['prixAssureADefinir'] == true).length,
     if (actes.any((a) => a['prixAssureADefinir'] == true)) 'actesPrixAssureADefinir': actes.where((a) => a['prixAssureADefinir'] == true).length,
@@ -952,6 +1050,7 @@ ResultatPrescription csPrescrire(
       'origine': 'ordonnance',
       'ordonnanceId': ord['id'],
       'ordonnanceNumero': numero,
+      if (csVrai(v['admissionId'])) 'admissionId': v['admissionId'],
       'dossierConsultationId': _ou(v['dossierConsultationId'], null),
       'secteurDemandeur': secteurDemandeur,
       'bloqueParPaiement': true,
@@ -962,13 +1061,17 @@ ResultatPrescription csPrescrire(
   final taux = (csVrai(p['assureur']) && _carteValide(s, p, date))
       ? _ou(p['tauxPriseEnCharge'], 0) as num
       : 0;
-  final montant = mMed + mAna + mAct + mImg;
+  final montant = mMed + mAna + mAct + mImg + mCons;
   final lignesFacture = csConstruireLignes(
       medicaments: medicaments,
       analyses: analyses,
       demandes: demandes,
       actes: actes,
-      autres: imagerieCree.lignes,
+      autres: [
+        if (mCons > 0)
+          {'categorie': 'consultation', 'designation': _ou(ligneCons!['designation'], 'Consultation'), 'quantite': 1, 'prixUnitaire': mCons, 'montant': mCons},
+        ...imagerieCree.lignes,
+      ],
       taux: taux,
       personnelId: p['personnelId']);
   final totalLignes = _somme(lignesFacture, 'montant');
@@ -1019,6 +1122,7 @@ ResultatPrescription csPrescrire(
   final ordFiche = s.parId('ordonnances', ord['id'])!;
   final taches = <FicheCs>[];
   final resume = [
+    if (mCons > 0) 'consultation',
     if (medicaments.isNotEmpty) '${medicaments.length} médicament(s)',
     if (analyses.isNotEmpty) '${analyses.length} analyse(s)',
     if (actes.isNotEmpty) '${actes.length} acte(s)',

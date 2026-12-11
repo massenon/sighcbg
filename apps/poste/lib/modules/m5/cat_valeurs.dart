@@ -12,6 +12,7 @@ import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
 import 'cat_commun.dart';
 import 'cat_seuils.dart';
+import 'labo_securite_poste.dart' show filtresValeursReferenceLabo;
 
 const _noteFermeture =
     'Une variable d’accompagnement — réactif, lot, expiration, commentaire — se ferme sans se supprimer : le jour où un changement de réactif rend l’interprétation inutile, elle disparaît du compte rendu et les résultats déjà rendus la conservent. C’est la demande du biologiste, mot pour mot : « on peut les fermer ».';
@@ -311,6 +312,8 @@ class _EtatValeurs extends State<EcranValeursReference> {
             titre: 'Variables et valeurs de référence',
             colonnes: _colonnes(c.magasin, ValidationPoste(c)),
             lignes: lignes,
+            // Spécification Laboratoire (08/12/2026) : sexe (Femme enceinte comprise), tranche d'âge et seuil critique des lignes réglées sur les fiches analyse.
+            filtres: filtresValeursReferenceLabo(c),
             taillePage: 25,
             nomExport: 'valeurs-reference',
             actions: [
@@ -514,6 +517,7 @@ class _EtatValeurs extends State<EcranValeursReference> {
 
   Widget _tablePlages(BuildContext ctx, ContexteEcran c, CollectionMagasin plages) =>
       TableauSigh(
+        archivage: ArchivageLot(collection: plages, droit: c.droit.editer, entite: 'plage de référence'),
         titre: 'Plages de référence par lot de réactif',
         colonnes: [
           ColonneTableau(

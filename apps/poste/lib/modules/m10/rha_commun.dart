@@ -32,7 +32,7 @@ PorteePersonnel porteePersonnelDe(ContexteEcran c) {
 }
 
 /// Ce qui remplace une valeur masquée : il le DIT (un champ vide se lirait comme une donnée absente).
-const String remunerationReservee = 'Information réservée — droit requis : lire la rémunération du personnel';
+const String remunerationReservee = 'Information restreinte';
 
 /// La mention d'une rubrique masquée de la fiche d'un agent.
 class MentionRemunerationReservee extends StatelessWidget {
@@ -48,7 +48,7 @@ class MentionRemunerationReservee extends StatelessWidget {
       ]));
 }
 
-const Signature rhaSignDa = Signature('La Directrice Administrative', qualite: PaiQualite.daf);
+const Signature rhaSignDa = Signature('La Direction', qualite: PaiQualite.daf);
 
 /// Un indicateur du domaine devient une carte (`U.kpiGrid`) ; les icônes viennent de la déclaration de l'écran, dans l'ordre des indicateurs.
 List<KpiSigh> rhaKpisW(List<RhaKpi> kpis, List<IconData> icones) => [
@@ -59,12 +59,17 @@ List<KpiSigh> rhaKpisW(List<RhaKpi> kpis, List<IconData> icones) => [
 /// Les agents ACTIFS, triés par nom complet (`C.sortBy(personnel(), 'nomComplet')`).
 List<Fiche> rhaAgents(Magasin m) => trierPar(m.collection('personnel').actives, (e) => e['nomComplet']);
 
-/// `optionsEmployes()` : « matricule — nom (poste) ».
+/// LE FILTRE PARTAGÉ DES LISTES DE SAISIE (Direction, 06/12/2026) : un agent SORTI (départ clôturé, date de sortie passée) n'est plus proposé ; son dossier reste consultable
+/// (RG-14). La règle est au domaine (`rh2AgentsProposables`) ; [date] : le jour de la saisie (l'horloge du magasin à défaut).
+List<Fiche> rhaAgentsProposables(Magasin m, {DateTime? date}) =>
+    trierPar(rh2AgentsProposables(m.collection('personnel').actives, date: rh2Jour(date ?? m.horloge())), (e) => e['nomComplet']);
+
+/// `optionsEmployes()` : « matricule — nom (poste) », agents SORTIS exclus (filtre partagé).
 List<OptionChamp> rhaOptionsEmployes(Magasin m) => [
-      for (final e in rhaAgents(m)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})'),
+      for (final e in rhaAgentsProposables(m)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})'),
     ];
 
-List<OptionChamp> rhaOptionsFonctions() => [for (final e in admFonctions.entries) OptionChamp(e.key, e.value)];
+List<OptionChamp> rhaOptionsFonctions({Iterable<Object?> existantes = const []}) => [for (final e in FonctionsClinique.avecValeurs(existantes)) OptionChamp(e.key, e.value)];
 
 List<OptionChamp> rhaOptions(Iterable<String> l) => [for (final x in l) OptionChamp(x)];
 

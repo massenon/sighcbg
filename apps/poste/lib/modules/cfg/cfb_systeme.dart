@@ -8,6 +8,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_sync/sigh_sync.dart' show ExportPortable;
 
 import '../../documents/parametres_scans.dart';
+import '../../core/donnees_navigation.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
 import '../../donnees/base_portable_poste.dart';
@@ -436,11 +437,19 @@ class _Relais extends StatelessWidget {
     if (nav == null) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const NoteSigh(
-          'Le relais en ligne (apps/web) est opaque : il transporte les opérations chiffrées entre la mère, les fileuls et les mobiles, sans jamais les lire. Ses écrans ne sont plus au ruban : ils sont ici.',
+          'Le relais en ligne (apps/web) est opaque : il transporte les opérations chiffrées entre la mère, les fileuls et les mobiles, sans jamais les lire. Ses écrans sont aussi au ruban « Poste mère ».',
           ton: TonSigh.info,
           icone: LucideIcons.cloud),
       const SizedBox(height: 12),
-      GroupesCartes(domaines: nav.manifeste.cartesParametres(nav.matrice, c.role, estMere: estMere, domaines: const {'Relais en ligne'}), nav: nav, aller: c.aller),
+      // 08/12/2026 (nuit) : le ruban « Relais en ligne » disparaît, son méga-menu passe au ruban « Poste mère » ; les cartes de cet onglet restent celles du relais (module RLS).
+      GroupesCartes(
+          domaines: [
+            for (final d in nav.manifeste.cartesParametres(nav.matrice, c.role,
+                estMere: estMere, domaines: const {DonneesNavigation.domaineRubanRelais, DonneesNavigation.domaineRubanPosteMere}))
+              if (d.rangees.any((r) => r.code == 'RLS')) DomaineRuban(nom: d.nom, icone: d.icone, rangees: [for (final r in d.rangees) if (r.code == 'RLS') r]),
+          ],
+          nav: nav,
+          aller: c.aller),
     ]);
   }
 }

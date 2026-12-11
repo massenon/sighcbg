@@ -9,6 +9,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m7/besoins_commun.dart' show ChronologieSigh;
 import 'ged_commun.dart';
+import 'ged_v3.dart';
 
 /// `ged-bibliotheque` — « Bibliothèque documentaire » : les documents numérisés de l'ÉTABLISSEMENT (contrats, pièces fournisseurs, dossiers du
 /// personnel, procédures), indexés et rattachés. Les documents du dossier patient vivent dans leur propre bibliothèque, sous le module M1.
@@ -32,11 +33,13 @@ class EcranBibliothequeGed extends StatelessWidget with EcranMaquette {
 
   @override
   Widget build(BuildContext context) {
-    final col = colDocuments(ContexteEcran.of(context).magasin);
+    final c = ContexteEcran.of(context);
+    final col = colDocuments(c.magasin);
     return ListenableBuilder(
         listenable: col,
         builder: (context, _) {
-          final rows = col.actives;
+          // Vague 3 : un document réservé à d'autres rôles est ABSENT de la liste (le gestionnaire de la bibliothèque les voit tous pour les administrer).
+          final rows = [for (final d in col.actives) if (gedPeutLire(d, c.role, gestionnaire: c.droit.editer)) d];
           final b = qualGedBibliotheque(rows);
           return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,6 +101,10 @@ class EcranBibliothequeGed extends StatelessWidget with EcranMaquette {
         lignes: rows,
         taillePage: 20,
         nomExport: 'ged-documents',
+        actions: [
+          if (ContexteEcran.of(context).droit.editer)
+            BoutonSigh(libelle: 'Rédiger un document', icone: LucideIcons.penTool, taille: TailleBouton.sm, onPressed: () => gedRediger(context)),
+        ],
         triInitial: 'date',
         sensInitial: 'desc',
         filtres: [
@@ -115,6 +122,11 @@ class EcranBibliothequeGed extends StatelessWidget with EcranMaquette {
                 OptionChamp('en_attente', 'En attente'),
                 OptionChamp('rejete', 'Rejeté'),
               ]),
+          FiltreTableau(
+              nom: 'statutDocument',
+              libelle: 'Statut',
+              correspond: (d, v) => gedStatutDocumentCode(d) == v,
+              options: [for (final e in gedStatutsDocument.entries) OptionChamp(e.key, e.value.$1)]),
           const FiltreTableau(nom: 'format', libelle: 'Format', options: [
             OptionChamp('PDF'),
             OptionChamp('JPEG'),
@@ -197,6 +209,12 @@ class EcranBibliothequeGed extends StatelessWidget with EcranMaquette {
                   ? const BadgeSigh('Signé', ton: TonSigh.info)
                   : const Text('—',
                       style: TextStyle(color: JetonsShell.slate400, fontSize: 12))),
+          // Vague 3 : le statut documentaire (en vigueur, en révision, obsolète), en fin de ligne (les colonnes de la maquette gardent leur ordre).
+          ColonneTableau(
+              cle: 'statutDocument',
+              libelle: 'Statut',
+              texte: (d) => gedStatutsDocument[gedStatutDocumentCode(d)]!.$1,
+              rendu: (_, d) => badgeStatutDocument(d)),
         ],
         alClicLigne: (d) => _consulter(context, d),
         actionsLigne: (ctx, d) => [
@@ -208,6 +226,7 @@ class EcranBibliothequeGed extends StatelessWidget with EcranMaquette {
               icone: LucideIcons.printer,
               libelle: 'Imprimer la fiche',
               onPressed: () => imprimerGed(context, (c) => pieceFiche(d, c))),
+          ...gedActionsBibliotheque(context, d),
         ],
       );
 
@@ -257,6 +276,8 @@ class EcranBibliothequeGed extends StatelessWidget with EcranMaquette {
                     ? const BadgeSigh('Archivé')
                     : const BadgeSigh('Actif', ton: TonSigh.succes)),
           ]),
+          const SizedBox(height: 16),
+          gedBlocDocument(ctx, d),
           const SizedBox(height: 16),
           CarteSigh(
               titre: 'Traçabilité',

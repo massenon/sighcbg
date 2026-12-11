@@ -24,14 +24,16 @@ void main() {
       expect(d.peut(r, interim), isFalse, reason: 'l’intérim n’est accordé à personne d’origine : $r');
     }
     expect(d.origine('laborantin', g), 'origine');
+    // Direction, 01/12/2026 : « Accorder un règlement différé » (gesteCaisseAccorderDiffere) s'ajoute après la remise exceptionnelle.
     expect(gestesReserves.map((x) => x.id), [
       g, interim,
       gesteDeciderPrix, gesteValiderADistance, gesteDaterPrixPasse, gesteProposerPrixAchat, gesteExporter,
       gesteImprimerTableau, gesteReglerLimiteExport, gesteCircuitCloture, gesteClotureSeul, gesteValiderAchats,
-      gesteNumerotationModifier, gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef, gesteReglageImprimanteCaisse,
+      gesteNumerotationModifier, gesteReglageFichiers, gesteReglageOcr, gesteTesterBoitierMecef, gesteReglageMecef, gesteReglageImprimanteCaisse,
       gesteReglerParametresClinique, gesteReglageEncaissementSansPrix, gesteVersementAnnuler, gesteVersementRegler, gesteRapprocherMobileMoney,
       gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseValiderBonRetour, gesteApprovisionnerCaisse, gesteCaisseQualifierEcart,
-      gesteCaisseParametres, gesteCaisseAutoriserRemise, gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock,
+      // Direction, 08/12/2026 : « Accorder une remise » (gesteAccorderRemise) suit l'autorisation de la remise exceptionnelle.
+      gesteCaisseParametres, gesteCaisseAutoriserRemise, gesteAccorderRemise, gesteCaisseAccorderDiffere, gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock,
       gesteAlertesPeremption, gesteAlertesMecefRejet, gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite, gesteAlertesComptable,
       gesteAlertesDirection, gesteAlertesImagerie, gesteAlertesLaboratoire, gesteAlertesPrescripteur, gesteAlertesSalleSoins,
       gesteAlertesHospitalisation, gesteAlertesEcheancesFiscales, gesteAlertesCreances, gesteAlertesBesoinsAValider, gesteAlertesEcrituresBrouillon,
@@ -47,9 +49,17 @@ void main() {
       gesteHosDeposerOrdres, gesteHosDeposerReglement, gesteSiglesResoudreCollisions, gesteImagerieExecuter, gesteRubriquesChirurgicales,
       gesteAchatsRegistre, gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard, gesteBaseExporter,
       gesteBaseImporter, gesteMajLeverBlocage, gesteLancerMiseAJour, gesteRepriseEmettre, gesteDocumentsFiscauxImporter,
-      gesteFichesAideValider, gesteCertificatRediger, gesteCertificatModelesRegler, gesteSyncDeclencher, gesteReglageEditeur,
+      gesteFichesAideValider, gesteCertificatRediger, gesteCertificatModelesRegler, gesteCertificatTextesContresigner, gesteSyncDeclencher, gesteReglageEditeur,
       gesteRhAffecterPoste, gesteRhCloturerAffectation, gesteRhProposerRemuneration, gesteRhValiderRemuneration, gesteRhConsulterRemuneration,
-      gesteRhConsulterCarriere, gesteRhStatistiques, gesteRhReglerGrille, gesteRhImporterGrille,
+      gesteRhConsulterCarriere, gesteRhStatistiques, gesteRhReglerGrille, gesteRhImporterGrille, gesteRhAssuranceDerogerPlafond, gesteRhAssuranceVerifierBon,
+      // Direction, 07/12/2026 : le visa du chef de service.
+      gesteViserService,
+      // Direction, 08/12/2026 : les Dotations & action sociale.
+      gesteDotationGerer, gesteDotationAccorder, gesteDotationStock,
+      // Direction, 08/12/2026 (suite du lot 1 des écrans) : déclaration obligatoire, contrôle qualité, sous-traitance, signature des comptes rendus d'imagerie.
+      gesteMdoTransmettre, gesteLaboCqDecider, gesteLaboSousTraitanceViser, gesteImagerieCrSigner,
+      // Direction, 08/12/2026 (lot 2 des écrans) : lettrage, clôture et réouverture d'un mois, accord préalable, rappel de lot, événement indésirable.
+      gesteComptaLettrer, gesteComptaMoisCloturer, gesteComptaMoisRouvrir, gesteAccordPrealableDecider, gesteRappelLotBloquer, gesteRappelLotBeneficiaires, gesteEiClore,
     ]);
     expect(gestesReserves.map((x) => x.id).toSet().length, gestesReserves.length, reason: 'un identifiant par geste');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'stock', 'comptable']), ['da'], reason: 'valider les achats : la DAF seule d\'origine, pas l\'administrateur');

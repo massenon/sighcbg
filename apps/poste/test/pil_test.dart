@@ -50,8 +50,10 @@ void main() {
         final m = magasinComplet();
         await ouvrirM14(t, m, id);
         final p = comparerContenu(id, fiche(id), textesVisibles(t));
-        expect(p.manquants, isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
-        expect(p.taux, 1.0);
+        // Carte retirée par décision de la Direction (01/12/2026, quatre cartes au plus).
+        const retires = {'m2-stats-consultations': {'rendez-vous planifiés, non encore honorés'}};
+        expect([for (final x in p.manquants) if (!(retires[id] ?? const <String>{}).contains(x)) x], isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
+        if (!retires.containsKey(id)) expect(p.taux, 1.0);
       });
     }
   });

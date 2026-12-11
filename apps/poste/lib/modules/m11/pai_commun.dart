@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_parametres.dart';
 import '../../donnees/magasin.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
@@ -29,7 +30,7 @@ Signature signataire(Magasin m, String role, PaiQualite q, {String mention = 'Si
 
 Signature signComptable(Magasin m) => signataire(m, 'Le Comptable', PaiQualite.comptable);
 
-Signature signDaf(Magasin m) => signataire(m, 'La Directrice Administrative', PaiQualite.daf);
+Signature signDaf(Magasin m) => signataire(m, 'La Direction', PaiQualite.daf);
 
 /// La Direction signe la paie : son nom figure sur les journaux (« Validation » / « Bon à payer »).
 Signature signDirection(Magasin m, String mention) => signataire(m, 'La Direction', PaiQualite.direction, mention: mention);
@@ -198,3 +199,28 @@ Map<String, Object?> ligneCalcul(PaiCalcul c) => {
 PaiCalcul calculDe(Map<String, Object?> ligne) => ligne['_c'] as PaiCalcul;
 
 const iconePaie = LucideIcons.calculator;
+
+/// Un paramètre de la paie EN VIGUEUR au jour du poste (registre des paramètres datés) : `null` ou vide quand il n'est pas réglé.
+Object? parametrePaie(ContexteEcran c, String cle, {DateTime? date}) {
+  try {
+    return serviceParametres(c.magasin, auteur: () => 'lecture').valeur(cle, parametreDateIso(date ?? c.aujourdhui));
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Le numéro d'employeur à la CNSS (paramètre daté `paie.numeroEmployeurCnss`, saisi à « Identité & papier à en-tête » depuis le 07/12/2026) ; « à renseigner » tant qu'il ne
+/// l'est pas (jamais un numéro supposé).
+String numeroEmployeurCnss(ContexteEcran c) {
+  final v = '${parametrePaie(c, 'paie.numeroEmployeurCnss') ?? ''}'.trim();
+  return v.isEmpty ? 'à renseigner (Configuration > Identité & papier à en-tête)' : v;
+}
+
+/// L'acteur connecté qui saisit (nom, identifiant) : écrit sur les pièces de paie pour la séparation des tâches.
+({String nom, String? id}) auteurPaie(ContexteEcran c) => (nom: acteur(c).nom.isEmpty ? 'Utilisateur non identifié' : acteur(c).nom, id: acteur(c).utilisateurId);
+
+/// Le net ACQUIS d'un agent au mois de [date] : le net à payer calculé par le moteur, AVANT toute avance nouvelle ; `null` si l'agent n'est pas calculable.
+num? netAcquisDe(ContexteEcran c, Fiche? agent, DateTime date) {
+  if (agent == null || !paiAgentPaye(agent)) return null;
+  return paiCalculer(agent, paiAnnee(c), date.month - 1, entreesPaie(c.magasin), c.aujourdhui).net;
+}

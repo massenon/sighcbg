@@ -11,6 +11,7 @@
 library;
 
 import '../referentiels/regles.dart' show anneeDeSerie, lireCodePatient;
+import 'numerotation.dart' show Numerotation;
 
 /// Le refus nommé d'une plage (code, motif lisible, geste de correction).
 class RefusPlage {
@@ -22,6 +23,37 @@ class RefusPlage {
 
 /// Une plage telle que la mère la détient : la série [nom] (`patients`, `besoins`…), l'année ([annee], `null` pour une plage d'avant les séries annuelles), les rangs [debut] à [fin] inclus, le poste
 /// ([appareil]).
+/// LES CARNETS DONT LA MÈRE CONTRÔLE LES NUMÉROS VENUS D'UN POSTE (raccord du 07/12/2026), comme pour les dossiers patients : collection synchronisée → série du référentiel
+/// de numérotation et champ du numéro. Le nom du carnet est celui de la collection (`PlagesNumeros` au poste).
+const Map<String, ({String serie, String champ})> plagesCarnetsControles = {
+  'bonsPersonnel': (serie: 'rh.bons-personnel', champ: 'numero'),
+  'facturesMere': (serie: 'assurances.factures-meres', champ: 'numero'),
+};
+
+/// Le refus nommé d'un numéro DÉFINITIF de la collection [collection] écrit par le poste [appareil], ou `null`. Une référence provisoire (`…PROV-…`) ou un numéro vide passent
+/// (rien n'a été tiré d'une plage) ; un numéro définitif doit porter un rang d'une plage de CE poste pour ce carnet (et cette année, pour une plage annuelle) — `numero_hors_plage` —
+/// et ne pas être déjà porté par une autre fiche — `doublon_numero`. Une collection hors de [plagesCarnetsControles] n'est pas contrôlée.
+RefusPlage? refusNumeroHorsPlage(String collection, Object? numero,
+    {required String appareil, required Iterable<PlageNumeros> plages, Iterable<Object?> numerosDesAutresFiches = const []}) {
+  final carnet = plagesCarnetsControles[collection];
+  final n = '${numero ?? ''}'.trim();
+  if (carnet == null || n.isEmpty || n.contains('PROV-')) return null;
+  final serie = Numerotation.serie(carnet.serie);
+  final dedans = plages.any((p) {
+    if (p.appareil != appareil || p.nom != collection) return false;
+    final r = serie.rangDe(n, an: p.annee);
+    return r != null && r >= p.debut && r <= p.fin;
+  });
+  if (!dedans) {
+    return RefusPlage('numero_hors_plage', 'Le numéro $n n’appartient à aucune plage réservée à ce poste pour « $collection » : deux postes pourraient produire le même numéro.',
+        'Demander une nouvelle plage à la mère ; la pièce garde une référence provisoire en attendant', {'numero': n});
+  }
+  if (numerosDesAutresFiches.any((x) => '${x ?? ''}'.trim() == n)) {
+    return RefusPlage('doublon_numero', 'Le numéro $n est déjà porté par une autre pièce de « $collection ».', 'Demander une nouvelle plage à la mère', {'numero': n});
+  }
+  return null;
+}
+
 class PlageNumeros {
   const PlageNumeros({required this.nom, required this.debut, required this.fin, this.annee, this.appareil = ''});
   final String nom;

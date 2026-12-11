@@ -106,17 +106,23 @@ class _EtatPanneauDemande extends State<PanneauDemandeAcces> {
     }
     // Aucun texte explicatif sous l'onglet (Direction, 24/11/2026, image 169) : la règle reste (approbation à la mère, mot de passe chiffré sur le poste).
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ChampAcces(cle: const Key('dac:nom'), libelle: 'Nom complet', controleur: _nom, indicatif: 'NOM Prénom'),
-      const SizedBox(height: 16),
-      const LibelleChamp('Rôle souhaité'),
-      SelecteurSigh(
-        key: const Key('dac:role'),
-        libelle: 'Rôle souhaité',
-        indicatif: roles.isEmpty ? 'Aucun rôle disponible' : 'Choisir le rôle',
-        valeur: _role ?? '',
-        options: [for (final r in roles) OptionChamp(r.id, r.libelle)],
-        surChange: (v) => setState(() => _role = v.isEmpty ? null : v),
-      ),
+      // Nom complet et rôle souhaité sur UNE ligne (Direction, 02/12/2026).
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: ChampAcces(cle: const Key('dac:nom'), libelle: 'Nom complet', controleur: _nom, indicatif: 'NOM Prénom')),
+        const SizedBox(width: 16),
+        Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const LibelleChamp('Rôle souhaité'),
+          SelecteurSigh(
+            key: const Key('dac:role'),
+            libelle: 'Rôle souhaité',
+            indicatif: roles.isEmpty ? 'Aucun rôle disponible' : 'Choisir le rôle',
+            valeur: _role ?? '',
+            options: [for (final r in roles) OptionChamp(r.id, r.libelle)],
+            surChange: (v) => setState(() => _role = v.isEmpty ? null : v),
+          ),
+        ])),
+      ]),
       const SizedBox(height: 16),
       ChampAcces(cle: const Key('dac:identifiant'), libelle: 'Identifiant', controleur: _id, indicatif: 'prenom.nom'),
       const SizedBox(height: 16),

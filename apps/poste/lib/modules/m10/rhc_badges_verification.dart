@@ -11,6 +11,7 @@ import '../../shell/gestes_ecran.dart';
 import 'rhb_commun.dart';
 import 'rhc_badge_carte.dart';
 import 'rhc_commun.dart';
+import 'rhe_complements.dart' show RheHistoriqueControles, rheBandeauSignature, rheVerifierQrBadge;
 
 /// `m10-badges-verification` — « Vérifier un badge » : on saisit ou l'on scanne le numéro ; le logiciel répond VALIDE, EXPIRÉ, RETIRÉ ou INCONNU (et « non remis »),
 /// montre la photo et la fonction, et JOURNALISE la vérification (RG-12). C'est ce contrôle qui donne sa valeur au badge : sans lui, une carte plastifiée n'atteste rien.
@@ -37,6 +38,9 @@ class _EtatVerification extends State<EcranBadgesVerification> {
   final _saisie = TextEditingController();
   Widget? _reponse;
 
+  /// Le bandeau du JETON de vérification du dernier badge présenté (vert, rouge, ou « sans jeton ») : Direction, 06/12/2026.
+  Widget? _signature;
+
   @override
   void dispose() {
     _saisie.dispose();
@@ -50,7 +54,10 @@ class _EtatVerification extends State<EcranBadgesVerification> {
       ToastsSigh.afficher(ctx, 'Saisir ou scanner un numéro de badge.', type: TypeToast.attention);
       return;
     }
-    final lu = rhcLireBadgeQR(texte)!;
+    // QR SIGNÉ : le jeton est contrôlé d'abord, puis ôté ; la charge nue (matricule, numéro de série) se lit comme avant.
+    final signature = rheVerifierQrBadge(c.magasin, texte);
+    _signature = rheBandeauSignature(signature);
+    final lu = rhcLireBadgeQR(signature.charge.isEmpty ? texte : signature.charge)!;
     // Les badges RETIRÉS se vérifient aussi : on cherche dans toute la collection.
     final b = rhcBadgeDuNumero(c.magasin.collection('badges').toutes, lu.numero);
     final v = rhcVerdictBadge(b, c.aujourdhui);
@@ -122,7 +129,12 @@ class _EtatVerification extends State<EcranBadgesVerification> {
       ToastsSigh.afficher(ctx, 'Saisir ou scanner un numéro de badge.', type: TypeToast.attention);
       return;
     }
-    final r = _pointage(c).pointer(texte);
+    // QR SIGNÉ : un jeton FAUX refuse le pointage (le refus se nomme) ; la charge nue est passée au pointage, qui ne connaît pas le jeton.
+    final signature = rheVerifierQrBadge(c.magasin, texte);
+    _signature = rheBandeauSignature(signature);
+    final r = signature.refus != null
+        ? <String, Object?>{'ok': false, 'code': signature.refus!.code, 'motif': signature.refus!.motif, 'geste': signature.refus!.geste}
+        : _pointage(c).pointer(signature.charge.isEmpty ? texte : signature.charge);
     if (r['ok'] != true) {
       setState(() => _reponse = Container(
             key: const Key('rhc:pointage-refuse'),
@@ -184,7 +196,7 @@ class _EtatVerification extends State<EcranBadgesVerification> {
         titre: 'Pointage par badge',
         taille: TailleModale.md,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          NoteSigh('Le délai de $delaiPointageBadgeDefaut minutes est une proposition à valider par la Direction. Le réglage se règle à la mère et se synchronise.'),
+          NoteSigh('Délai en vigueur : ${p.delai()} minute${p.delai() > 1 ? 's' : ''}${p.delai() == delaiPointageBadgeDefaut ? ' (valeur d’attente, à valider par la Direction)' : ''}. C’est un paramètre de la clinique : il se règle à la mère et se synchronise.'),
           const SizedBox(height: 12),
           FormulaireSigh(controleur: ctl),
         ]),
@@ -242,7 +254,7 @@ class _EtatVerification extends State<EcranBadgesVerification> {
             const NoteSigh(
                 'La saisie manuelle est acceptée autant que le scan : refuser le numéro à la main rendrait le contrôle impossible le jour où le QR est abîmé — c’est-à-dire le jour où il sert le plus.',
                 icone: LucideIcons.keyboard),
-            if (_reponse != null) ...[const SizedBox(height: 12), _reponse!],
+            if (_reponse != null) ...[const SizedBox(height: 12), if (_signature != null) ...[_signature!, const SizedBox(height: 12)], _reponse!],
           ])),
       CarteSigh(
           titre: 'Badges retirés — à refuser à l’entrée',
@@ -254,6 +266,8 @@ class _EtatVerification extends State<EcranBadgesVerification> {
                   ColonneMini('Motif', (b) => '${b['motifRetrait'] ?? '—'}'.isEmpty ? '—' : '${b['motifRetrait'] ?? '—'}'),
                   ColonneMini('Depuis le', (b) => '${b['retireLe'] ?? ''}'.isEmpty ? '—' : rhcDate(b['retireLe'])),
                 ], lignes: retires)),
+      // HISTORIQUE DES CONTRÔLES (Direction, 06/12/2026) : les dernières vérifications, lues au journal d'audit (RG-12).
+      const RheHistoriqueControles(),
     ]);
   }
 }

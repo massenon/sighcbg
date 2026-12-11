@@ -13,12 +13,16 @@ import 'dart:convert';
 
 import '../comptabilite/cpc_bfr.dart';
 import '../caisse/versements.dart' show repartitionParType, libelleDeType;
+import '../caisse/prise_en_charge_personnel.dart';
 import '../comptabilite/cpc_donnees.dart' show cpcObjectifsPilotageJson;
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../hospitalisation/hos_regles.dart' show hosChambres;
 import '../referentiels/regles.dart' show secteurNormalise;
-import '../stock/points.dart' show MethodeValorisation, valeurUnitaire;
+import '../assurances/ass_regles.dart' show assReglementsDe;
+import '../assurances/ass_suivi.dart' show assLignesOuvertes;
+import '../stock/points.dart' show MethodeValorisation, groupePrestation, valeurUnitaire;
+import '../stock/stock.dart' show nombreSousSeuil;
 import 'pil_stats.dart' show serviceDuPraticien;
 import 'pil_vue.dart';
 
@@ -71,12 +75,19 @@ bool _dans(Object? d, ({String debut, String fin, int jours}) f) {
   return x.isNotEmpty && x.compareTo(f.debut) >= 0 && x.compareTo(f.fin) <= 0;
 }
 
-/// `PR.sortiesValorisees(f)` : les sorties valorisées de la période — le dénominateur de la rotation.
+/// Le montant IMPUTÉ d'une LIGNE de pièce (relevé du 07/12/2026) : son montant moins la part prise en charge du personnel (M10), qui n'est ni chiffre
+/// d'affaires ni recette. La même règle que [montantImputeDeLaPiece], ligne à ligne.
+double pilMontantImputeLigne(Map<String, Object?> l) {
+  final p = pilN(l['partPersonnel']);
+  return pilN(l['montant']) - (p > 0 ? p : 0);
+}
+
+/// `PR.sortiesValorisees(f)` : les sorties valorisées de la période — le dénominateur de la rotation. Au PAMP (RG-02).
 double pilSortiesValorisees({
   required Iterable<PilFiche> mouvements,
   required Iterable<PilFiche> produits,
   required ({String debut, String fin, int jours}) fenetre,
-  MethodeValorisation methode = MethodeValorisation.prixVente,
+  MethodeValorisation methode = MethodeValorisation.cump,
 }) {
   final prods = {for (final p in produits) p['id']: p};
   var s = 0.0;
@@ -99,6 +110,22 @@ int? pilDelaiTransmission(Iterable<PilFiche> facturesMere) {
   return arrondiJs(s / meres.length).toInt();
 }
 
+/// LE DÉLAI DE PAIEMENT DES COMPAGNIES (relevé du 07/12/2026), en jours : du dépôt du relevé (à défaut son émission) au DERNIER règlement reçu, en moyenne sur
+/// les factures à la compagnie validées qui ont reçu au moins un règlement ; `null` sans aucune (« non calculable » n'est pas zéro).
+int? pilDelaiPaiementAssureurs(Iterable<PilFiche> facturesMere) {
+  final delais = <int>[];
+  for (final m in facturesMere) {
+    if (m['statut'] == 'archive' || m['etat'] == 'brouillon') continue;
+    final base = pilVrai(m['deposeeLe']) ? m['deposeeLe'] : m['dateEmission'];
+    final dates = [for (final r in assReglementsDe(m)) pilJour(r['date'])]..removeWhere((x) => x.isEmpty);
+    if (!pilVrai(base) || dates.isEmpty) continue;
+    dates.sort();
+    final j = cpcJoursEntre(pilJour(base), dates.last);
+    delais.add(j > 0 ? j : 0);
+  }
+  return delais.isEmpty ? null : arrondiJs(delais.fold(0, (a, x) => a + x) / delais.length).toInt();
+}
+
 /// `PR.indicateursPilotage({fin, jours})` : chaque ligne porte son état — atteint · vigilance · alerte · indisponible. INDISPONIBLE N'EST PAS ZÉRO.
 List<PilIndicateur> pilIndicateurs({
   required Iterable<PilFiche> factures,
@@ -111,15 +138,20 @@ List<PilIndicateur> pilIndicateurs({
   required DateTime auj,
   Object? fin,
   int? jours,
-  MethodeValorisation methode = MethodeValorisation.prixVente,
+  MethodeValorisation methode = MethodeValorisation.cump,
+  bool resteDuReel = false,
 }) {
   final f = cpcFenetre(fin: fin, jours: jours, auj: auj);
-  final b = cpcBfr(factures: factures, produits: produits, facturesFournisseurs: facturesFournisseurs, auj: auj, fin: fin, jours: jours, methode: methode);
+  // [resteDuReel] (le poste) : les créances sont le reste dû RÉEL des compagnies (lignes ouvertes de M9, relevé du 07/12/2026) ; sans lui, les vecteurs de la maquette.
+  final b = cpcBfr(
+      factures: factures, produits: produits, facturesFournisseurs: facturesFournisseurs, auj: auj, fin: fin, jours: jours, methode: methode, meres: resteDuReel ? facturesMere : const []);
   final reels = <String, num?>{};
   reels['dso'] = b.caPeriode > 0 ? arrondiJs(b.creances / (b.caPeriode / f.jours)).toInt() : null;
   reels['bfr_jours'] = b.bfrJours;
   // L'ancienneté de la créance la plus vieille encore ouverte : c'est elle qui déclenche la relance, pas la moyenne.
-  final assurees = [for (final x in factures) if (pilVrai(x['assureur']) && pilN(x['partAssurance']) > 0) x];
+  final assurees = resteDuReel
+      ? [for (final l in assLignesOuvertes(factures: factures, meres: facturesMere, assureurs: const [], auj: auj)) l]
+      : [for (final x in factures) if (pilVrai(x['assureur']) && pilN(x['partAssurance']) > 0) x];
   reels['creance_agee'] = assurees.isNotEmpty ? assurees.map((x) => cpcJoursEntre(x['date'], f.fin)).reduce((a, c) => a > c ? a : c) : null;
   final lits = hosChambres.fold(0, (n, ch) => n + ch.lits.length);
   final occupes = admissions.where((a) => a['statut'] == 'en_cours').length;
@@ -251,27 +283,39 @@ PilDirection pilDirection({
   Iterable<Map<String, Object?>> versements = const [],
   Iterable<Map<String, Object?>> typesVersement = const [],
   required DateTime refMois,
-  MethodeValorisation methode = MethodeValorisation.prixVente,
+  MethodeValorisation methode = MethodeValorisation.cump,
+  bool resteDuReel = false,
+  ({DateTime debut, DateTime fin})? periode,
+  Iterable<PilFiche> depenses = const [],
 }) {
+  // [periode] (relevé du 07/12/2026) : la période choisie par la Direction, comparée à la MÊME période de l'année précédente (N-1). Sans elle : le mois courant.
+  final p0 = periode;
+  bool dansP(Object? v, DateTime d0, DateTime d1) {
+    final x = pilJour(v);
+    return x.isNotEmpty && x.compareTo(iso(d0)) >= 0 && x.compareTo(iso(d1)) <= 0;
+  }
+
   bool duMois(PilFiche r, String k) {
+    if (p0 != null) return dansP(r[k], p0.debut, p0.fin);
     final d = DateTime.tryParse('${r[k]}');
     return d != null && d.year == auj.year && d.month == auj.month;
   }
 
   final fm = [for (final x in factures) if (duMois(x, 'date')) x];
-  final ca = pilSomme(fm, 'montantTTC'), enc = pilSomme(fm, 'montantPaye');
-  final valeurStock = produits.fold(0.0, (a, p) => a + pilN(p['stock']) * pilN(p['cump']));
+  final ca = chiffreAffairesImpute(fm), enc = pilSomme(fm, 'montantPaye');
+  // Le stock se lit au PAMP (RG-02) : quantité × coût moyen pondéré, à défaut le prix d'achat — jamais le prix de vente.
+  final valeurStock = resteDuReel ? produits.fold(0.0, (a, p) => a + pilN(p['stock']) * valeurUnitaire(p, MethodeValorisation.cump)) : produits.fold(0.0, (a, p) => a + pilN(p['stock']) * pilN(p['cump']));
   final lits = hosChambres.fold(0, (n, ch) => n + ch.lits.length);
   final occupes = admissions.where((a) => a['statut'] == 'en_cours').length;
   final masse = sommeOuNul(personnel.map((r) => r['salaireBase']));
   final consMois = consultations.where((c) => duMois(c, 'date')).length;
   final reste = pilSomme(factures, 'reliquat');
-  final ruptures = produits.where((p) => p['seuilAlerte'] != null && pilN(p['stock']) <= pilN(p['seuilAlerte'])).length;
+  final ruptures = nombreSousSeuil(produits);
   final perimes = lots.where((l) => l['statut'] == 'perime').length, proches = lots.where((l) => l['statut'] == 'alerte').length;
   final jour = iso(auj);
   final echeancesDepassees = echeances.where((e) => !pilVrai(e['paye']) && (pilVrai(e['echeance']) ? '${e['echeance']}' : '').compareTo(jour) < 0).length;
 
-  final b = cpcBfr(factures: factures, produits: produits, facturesFournisseurs: facturesFournisseurs, auj: auj, methode: methode);
+  final b = cpcBfr(factures: factures, produits: produits, facturesFournisseurs: facturesFournisseurs, auj: auj, methode: methode, meres: resteDuReel ? facturesMere : const []);
   final ind = pilIndicateurs(
       factures: factures,
       produits: produits,
@@ -281,9 +325,22 @@ PilDirection pilDirection({
       facturesMere: facturesMere,
       objectifs: objectifs,
       auj: auj,
-      methode: methode);
+      methode: methode,
+      resteDuReel: resteDuReel);
+  // LA COMPARAISON N-1 : la même période, un an plus tôt. Une base nulle se dit (« pas de base de comparaison »), elle ne vaut pas +100 %.
+  String? n1(double courant, double Function(List<PilFiche>) mesure) {
+    if (p0 == null) return null;
+    final d0 = DateTime(p0.debut.year - 1, p0.debut.month, p0.debut.day), d1 = DateTime(p0.fin.year - 1, p0.fin.month, p0.fin.day);
+    final prec = mesure([for (final x in factures) if (dansP(x['date'], d0, d1)) x]);
+    final va = pilVariation(courant, prec);
+    return 'N-1 : ${money(prec)} — ${va == null ? 'pas de base de comparaison' : '${va > 0 ? '+' : ''}${pilTexteNombre(va)} %'}';
+  }
+
+  final libCa = p0 == null ? 'Chiffre d’affaires du mois' : 'Chiffre d’affaires de la période';
+  final partPersonnel = fm.fold(0.0, (a, f) => a + partPersonnelDeLaPiece(f));
+  final deps = [for (final d in depenses) if (duMois(d, 'date')) d];
   final v = PilVue(kpis: [
-    PilKpi('Chiffre d’affaires du mois', money(ca), ton: 'succes'),
+    PilKpi(libCa, money(ca), indice: n1(ca, chiffreAffairesImpute), ton: 'succes'),
     PilKpi('Montant encaissé', money(enc), indice: '${pourcent(ca != 0 ? enc / ca * 100 : 0)} du facturé', ton: 'navy'),
     PilKpi('Reste à recouvrer', money(reste), ton: 'attention'),
     PilKpi('Valeur du stock', money(valeurStock), ton: 'info'),
@@ -292,19 +349,25 @@ PilDirection pilDirection({
     PilKpi('Lits occupés', '$occupes / $lits', indice: '${pourcent(occupes / lits * 100)} d’occupation', ton: 'navy'),
     PilKpi('Effectif', nombre(personnel.length), indice: 'Masse salariale ${moneyOu(masse, 'non renseignée')}'),
     ...pilKpisBfr(b),
+    if (resteDuReel) ...[
+      PilKpi('Encours des compagnies (M9)', money(b.creancesAssureurs), indice: 'Reste dû réel : règlements et rejets clôturés déduits', ton: 'attention'),
+      PilKpi('Prise en charge du personnel (M10)', money(partPersonnel), indice: 'Valeur au tarif, hors chiffre d’affaires', ton: 'info'),
+      PilKpi('Trésorerie de la période', money(enc - pilSomme(deps, 'montant')), indice: 'Encaissé ${money(enc)} − dépenses ${money(pilSomme(deps, 'montant'))}',
+          ton: enc - pilSomme(deps, 'montant') >= 0 ? 'succes' : 'danger'),
+    ],
   ]);
   // Évolution du chiffre d'affaires (12 mois) : facturé / encaissé.
-  final s = pilParMois(factures, 'date', champValeur: 'montantTTC', ref: refMois);
+  final s = pilParMois(avecMontantImpute(factures), 'date', champValeur: champMontantImpute, ref: refMois);
   final e = pilParMois(factures, 'date', champValeur: 'montantPaye', ref: refMois);
   v.graphiques.add(PilGraphique('ligne', s.etiquettes, [PilSerie('Facturé', s.valeurs), PilSerie('Encaissé', e.valeurs)], titre: 'Évolution du chiffre d’affaires (12 mois)'));
   final parType = pilGrouper(factures, (x) => pilCle(x['type']));
-  v.graphiques.add(PilGraphique('anneau', parType.keys.toList(), [PilSerie('', [for (final l in parType.values) pilSomme(l, 'montantTTC')])], titre: 'Recettes par activité'));
+  v.graphiques.add(PilGraphique('anneau', parType.keys.toList(), [PilSerie('', [for (final l in parType.values) chiffreAffairesImpute(l)])], titre: 'Recettes par activité'));
   final c = pilParMois(consultations, 'date', ref: refMois), a = pilParMois(admissions, 'dateEntree', ref: refMois);
   v.graphiques.add(PilGraphique('barres', c.etiquettes, [PilSerie('Consultations', c.valeurs), PilSerie('Hospitalisations', a.valeurs)], titre: 'Activité — consultations et hospitalisations'));
   // La répartition par mode lit les VERSEMENTS (20/11/2026) ; une facture d'avant les versements compte pour son mode unique.
   final parMode = repartitionParType(factures, versements);
   v.graphiques.add(PilGraphique('anneau', [for (final k in parMode.keys) libelleDeType(typesVersement, k, repli: libelleMode)], [PilSerie('', parMode.values.toList())], titre: 'Répartition des modes de paiement'));
-  v.classements.add(PilClassement([for (final k in pilTriDesc(parType.entries, (x) => pilSomme(x.value, 'montantTTC'))) (k.key, pilSomme(k.value, 'montantTTC'))]));
+  v.classements.add(PilClassement([for (final k in pilTriDesc(parType.entries, (x) => chiffreAffairesImpute(x.value))) (k.key, chiffreAffairesImpute(k.value))]));
   return PilDirection(
     vue: v,
     bfr: b,
@@ -355,6 +418,8 @@ PilVue pilAdmin({
   required int assureurs,
   required int comptes,
   int? comptesUtilisateurs,
+  bool lireSauvegardes = false,
+  PilFiche? derniereSauvegarde,
 }) {
   final echecs = audit.where((a) => a['succes'] == false).length;
   // Correction du 24/11/2026 : « Comptes utilisateurs » compte les COMPTES RÉELS du magasin (collection `utilisateurs`, ceux que liste l'écran Utilisateurs), jamais les
@@ -365,7 +430,15 @@ PilVue pilAdmin({
     PilKpi('Actions journalisées', nombre(audit.length), indice: 'Aucune action anonyme', ton: 'info'),
     PilKpi('Tentatives infructueuses', nombre(echecs), ton: echecs > 0 ? 'attention' : 'succes'),
     // La maquette ÉCRIT « Aujourd'hui · 02h00 — automatique » : une constante, pas un état de sauvegarde (écart E1003).
-    const PilKpi('Dernière sauvegarde', 'Aujourd’hui', indice: '02h00 — automatique', ton: 'succes'),
+    // Relevé du 07/12/2026 : avec [lireSauvegardes] (le poste), la DERNIÈRE sauvegarde réellement écrite (registre `fichiersSauvegarde`) ; aucune : on le dit.
+    if (!lireSauvegardes)
+      const PilKpi('Dernière sauvegarde', 'Aujourd’hui', indice: '02h00 — automatique', ton: 'succes')
+    else if (derniereSauvegarde == null)
+      const PilKpi('Dernière sauvegarde', 'Aucune', indice: 'Aucune sauvegarde enregistrée sur ce poste', ton: 'danger')
+    else
+      PilKpi('Dernière sauvegarde', DateTime.tryParse('${derniereSauvegarde['date']}') != null ? dateFR(DateTime.parse('${derniereSauvegarde['date']}')) : '—',
+          indice: [if (pilVrai(derniereSauvegarde['heure'])) '${derniereSauvegarde['heure']}', if (pilVrai(derniereSauvegarde['type'])) '${derniereSauvegarde['type']}'].join(' — '),
+          ton: 'succes'),
   ]);
   v.classements.add(PilClassement([
     ('Patients', patients),
@@ -456,9 +529,10 @@ PilMesuresDa pilMesuresDa({
     for (final f in fs) for (final l in (f['lignes'] as List? ?? const [])) (l as Map).cast<String, Object?>()
   ];
   List<PilFiche> cat(String c) => [for (final l in lignes) if (l['categorie'] == c) l];
-  double som(List<PilFiche> l) => l.fold(0.0, (a, x) => a + pilN(x['montant']));
+  // La part du personnel (M10) est DÉDUITE de chaque montant : elle n'est pas une recette (relevé du 07/12/2026).
+  double som(List<PilFiche> l) => l.fold(0.0, (a, x) => a + pilMontantImputeLigne(x));
   return PilMesuresDa(
-    pilSomme(fs, 'montantTTC'),
+    chiffreAffairesImpute(fs),
     pilSomme(fs, 'montantPaye'),
     pilSomme(fs, 'reliquat'),
     fs.length,
@@ -548,6 +622,63 @@ PilPanneauDa pilPanneauDa({
       pilLibelleDa(code, bc));
 }
 
+// --- Filtres des Statistiques de la Direction (relevé du 07/12/2026) -------------------------------------------------------------------------------
+
+/// Les trois clientèles : l'assuré (sa compagnie paie une part, M9), le personnel pris en charge (M10), le particulier (il paie tout).
+const List<(String, String)> pilClientelesDa = [('m9', 'Assurés (M9)'), ('m10', 'Personnel pris en charge (M10)'), ('particulier', 'Particuliers')];
+
+/// La clientèle d'une pièce. Un client libre n'a aucune prise en charge : il est particulier, même si un champ de compagnie traîne.
+String pilClienteleDe(PilFiche f) =>
+    f['priseEnChargePersonnel'] == true ? 'm10' : (pilVrai(f['assureur']) && f['clientLibre'] != true ? 'm9' : 'particulier');
+
+/// Les pièces retenues par les filtres [clientele] et [pole] (identifiant d'un groupe de prestation ; vide = tous). Filtrée par pôle, une pièce ne garde que
+/// ses lignes du pôle : son total devient la somme de ces lignes, son encaissé et son reste dû suivent au prorata (une pièce mixte se partage, elle ne se
+/// compte pas deux fois). Rien n'est écrit en base.
+List<PilFiche> pilFiltrerDa(Iterable<PilFiche> factures, {String clientele = '', String pole = '', Map<String, String?> secteurParCode = const {}}) {
+  final out = <PilFiche>[];
+  for (final f in factures) {
+    if (clientele.isNotEmpty && pilClienteleDe(f) != clientele) continue;
+    if (pole.isEmpty) {
+      out.add(f);
+      continue;
+    }
+    final ls = [
+      for (final raw in (f['lignes'] as List? ?? const []))
+        if (raw is Map && groupePrestation(raw['categorie'], raw.cast<String, Object?>(), secteurParCode)?.id == pole) raw.cast<String, Object?>()
+    ];
+    if (ls.isEmpty) continue;
+    final total = ls.fold(0.0, (a, l) => a + pilN(l['montant'])), ttc = pilN(f['montantTTC']);
+    final ratio = ttc != 0 ? total / ttc : 0.0;
+    out.add({
+      ...f,
+      'lignes': ls,
+      'montantTTC': total,
+      'montantPaye': pilN(f['montantPaye']) * ratio,
+      'reliquat': pilN(f['reliquat']) * ratio,
+      'partPersonnel': pilN(f['partPersonnel']) * ratio,
+    });
+  }
+  return out;
+}
+
+/// Le taux de RECOUVREMENT : l'encaissé rapporté au facturé (imputé) ; `null` sans facturé (« non calculable » n'est pas zéro).
+num? pilTauxRecouvrement(PilMesuresDa m) => m.caFacture > 0 ? arrondiJs(m.encaisse / m.caFacture * 1000) / 10 : null;
+
+/// Le taux de REJET des compagnies : les montants rejetés au lettrage rapportés au réclamé, sur les factures à la compagnie VALIDÉES émises dans [filtre] ;
+/// `null` sans réclamé.
+num? pilTauxRejet(Iterable<PilFiche> meres, bool Function(Object?) filtre) {
+  var reclame = 0.0, rejete = 0.0;
+  for (final m in meres) {
+    if (m['statut'] == 'archive' || m['etat'] == 'brouillon' || !filtre(m['dateEmission'])) continue;
+    reclame += pilN(m['montantReclame']);
+    final l = m['lettrage'];
+    for (final x in (l is Map && l['lignes'] is List ? l['lignes'] as List : const [])) {
+      if (x is Map) rejete += pilN(x['rejete']);
+    }
+  }
+  return reclame > 0 ? arrondiJs(rejete / reclame * 1000) / 10 : null;
+}
+
 /// La caisse du jour : ce qui est RENTRÉ (encaissé) face au facturé — deux grandeurs distinctes.
 List<PilKpi> pilKpisCaisseDuJour(PilMesuresDa jour) => [
       PilKpi('Encaissé aujourd’hui', money(jour.encaisse), indice: '${nombre(jour.pieces)} pièce(s) émise(s)', ton: 'succes'),
@@ -562,7 +693,7 @@ List<PilKpi> pilKpisPlageDa(Iterable<PilFiche> factures, Iterable<PilFiche> depe
   final deps = [for (final d in depenses) if (pilDansPlage(d['date'], du, au)) d];
   return [
     PilKpi('Pièces émises sur la plage', nombre(fs.length), ton: 'navy'),
-    PilKpi('Facturé (lignes)', money(pilSomme(fs, 'montantTTC')), ton: 'info'),
+    PilKpi('Facturé (lignes)', money(chiffreAffairesImpute(fs)), ton: 'info'),
     PilKpi('Encaissé sur ces pièces', money(pilSomme(fs, 'montantPaye')), ton: 'succes'),
     PilKpi('Dépenses de la plage', money(pilSomme(deps, 'montant')), ton: 'attention'),
   ];
@@ -598,9 +729,12 @@ class PilDonneesCroise {
     this.actes = const [],
     this.administrations = const [],
     this.planning = const [],
+    this.admissions = const [],
+    this.bulletins = const [],
   });
   final DateTime auj;
   final Iterable<PilFiche> consultations, prescriptions, demandesAnalyses, mouvements, produits, factures, patients, personnel, actes, administrations, planning;
+  final Iterable<PilFiche> admissions, bulletins;
 
   PilFiche? agent(Object? id) {
     for (final a in personnel) {
@@ -743,12 +877,19 @@ final List<PilSource> pilSourcesCroise = [
       'nature': PilAxe('Nature', (r, d) => _ou(r['type'], _ou(r['nature'], '—'))),
       'assureur': PilAxe('Assureur', (r, d) => _ou(r['assureur'], 'Non assuré')),
       'statut': PilAxe('État du règlement', (r, d) => _ou(r['statut'], '—')),
+      // Relevé du 07/12/2026 : l'encaisseur (celui qui a reçu le dernier règlement) et le mode de paiement.
+      'encaisseur': PilAxe('Caissier / encaisseur', (r, d) {
+        final dr = r['dernierReglement'];
+        return dr is Map && pilVrai(dr['encaissePar']) ? dr['encaissePar'] : 'Non encaissé';
+      }),
+      'mode': PilAxe('Mode de paiement', (r, d) => _ou(r['modePaiement'], 'Non renseigné')),
     },
     {
       'nombre': PilMesure('Nombre de factures', null, _un),
-      'montant': PilMesure('Montant total', 'FCFA', (r) => _nb(r['montantTTC'])),
+      'montant': PilMesure('Montant total', 'FCFA', (r) => montantImputeDeLaPiece(r)),
       'encaisse': PilMesure('Montant encaissé', 'FCFA', (r) => _nb(r['montantPaye'])),
       'assureur': PilMesure('Part assureur', 'FCFA', (r) => _nb(r['partAssurance'])),
+      'assure': PilMesure('Part assuré (patient)', 'FCFA', (r) => _nb(r['partPatient'])),
     },
   ),
   PilSource(
@@ -796,7 +937,8 @@ final List<PilSource> pilSourcesCroise = [
             'acte': l['designation'],
             'secteur': ref != null ? ref['secteur'] : 'Non rattaché',
             'quantite': _nbOu1(l['quantite']),
-            'montant': _nb(l['montant']),
+            // La part du personnel (M10) est déduite : elle n'est pas une recette (relevé du 07/12/2026).
+            'montant': pilMontantImputeLigne(l),
             'praticien': _ou(f['medecin'], f['prescripteur']),
             'patientId': f['patientId'],
             'origine': 'Facturé',
@@ -861,6 +1003,57 @@ final List<PilSource> pilSourcesCroise = [
       'mois': PilAxe('Mois', (r, d) => _moisCroise(r['dateHeure'])),
     },
     {'nombre': PilMesure('Nombre d’administrations', null, _un), 'patients': PilMesure('Passages', null, _un)},
+  ),
+  // LES SÉJOURS (relevé du 07/12/2026) : une admission par ligne, sa durée en journées.
+  PilSource(
+    'sejours',
+    'Séjours (hospitalisations)',
+    (d) => d.admissions.toList(),
+    (r) => r['dateEntree'],
+    {
+      'mois': PilAxe('Mois d’entrée', (r, d) => _moisCroise(r['dateEntree'])),
+      'service': PilAxe('Service', (r, d) => _ou(r['service'], '—')),
+      'medecin': PilAxe('Médecin', (r, d) => _ou(r['medecin'], 'Non renseigné')),
+      'statut': PilAxe('État du séjour', (r, d) => _ou(r['statut'], '—')),
+      'chambre': PilAxe('Type de chambre', (r, d) => _ou(r['typeChambre'], '—')),
+      'mode': PilAxe('État à la sortie', (r, d) => _ou(r['etatSortie'], _ou(r['modeSortie'], 'Non sorti'))),
+    },
+    {
+      'nombre': PilMesure('Nombre de séjours', null, _un),
+      'journees': PilMesure('Journées', 'jours', (r) {
+        final e = DateTime.tryParse('${r['dateEntree']}');
+        if (e == null) return 0;
+        final s = DateTime.tryParse('${r['dateSortie']}');
+        final j = cpcJoursEntre(e, s ?? e);
+        return j < 1 ? 1 : j;
+      }),
+    },
+  ),
+  // LA PAIE (relevé du 07/12/2026) : un bulletin par ligne, ses montants tels que le bulletin les porte.
+  PilSource(
+    'paie',
+    'Paie (bulletins)',
+    (d) => d.bulletins.toList(),
+    (r) => _ou(r['periode'], r['mois']),
+    {
+      'mois': PilAxe('Mois de paie', (r, d) => '${_ou(r['periode'], _ou(r['mois'], '—'))}'),
+      'service': PilAxe('Service', (r, d) {
+        if (pilVrai(r['service'])) return r['service'];
+        final a = d.agent(_ou(r['employeId'], r['personnelId']));
+        return a != null ? _ou(a['service'], '—') : '—';
+      }),
+      'categorie': PilAxe('Catégorie', (r, d) => _ou(r['categorie'], '—')),
+      'agent': PilAxe('Agent', (r, d) {
+        final a = d.agent(_ou(r['employeId'], r['personnelId']));
+        return a != null ? a['nomComplet'] : _ou(r['employe'], _ou(r['agent'], '—'));
+      }),
+    },
+    {
+      'nombre': PilMesure('Nombre de bulletins', null, _un),
+      'brut': PilMesure('Salaire brut', 'FCFA', (r) => _nb(_ou(r['brut'], r['salaireBrut']))),
+      'net': PilMesure('Net à payer', 'FCFA', (r) => _nb(_ou(r['netAPayer'], r['net']))),
+      'cout': PilMesure('Coût employeur', 'FCFA', (r) => _nb(r['coutEmployeur'])),
+    },
   ),
   PilSource(
     'gardes',

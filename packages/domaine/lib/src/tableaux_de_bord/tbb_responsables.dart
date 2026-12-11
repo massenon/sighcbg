@@ -287,7 +287,7 @@ TbbAssurance tbbAssurance({
     final du0 = [for (final f in fa) if ((f['assureur'] == code || f['assureur'] == nom) && _j(f['date']).startsWith(moisReleve) && nombreOuZero(f['partAssurance']) > 0) f];
     if (du0.isEmpty) continue;
     final couvert = tbbActives(facturesMere).any((m) =>
-        (m['compagnieCode'] == code || m['compagnie'] == nom) && _j(m['debut']).compareTo(finM) <= 0 && _j(m['fin']).compareTo(debutM) >= 0);
+        m['etat'] != 'brouillon' && (m['compagnieCode'] == code || m['compagnie'] == nom) && _j(m['debut']).compareTo(finM) <= 0 && _j(m['fin']).compareTo(debutM) >= 0);
     if (!couvert) aEmettre.add(TbbReleveAEmettre(code, nom, du0.length, assSomme(du0, 'partAssurance')));
   }
 

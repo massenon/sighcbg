@@ -12,6 +12,7 @@ import '../../impression/piece.dart';
 import '../../kit/horssite_ui.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../cfg/cfb_livraison.dart';
 import 'commun_m14.dart';
 
 /// Écrit un fichier de sauvegarde et rend son chemin. Posé en variable pour que les tests n'écrivent pas sur le disque de la machine.
@@ -88,8 +89,9 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
       _col?.removeListener(_maj);
       _col = col..addListener(_maj);
     }
-    // La maquette amorce six fichiers hebdomadaires quand la collection est vide (graine 88).
-    if (!_seme && col.toutes.isEmpty) {
+    // La maquette amorce six fichiers hebdomadaires quand la collection est vide (graine 88). JAMAIS dans un build « sans jeu » (poste neuf, 03/12/2026) :
+    // aucun de ces fichiers n'existe sur le disque, la liste ne porte que les sauvegardes RÉELLEMENT faites par ce poste.
+    if (!_seme && LivraisonJeu.avecJeu && col.toutes.isEmpty) {
       _seme = true;
       final semes = secFichiersSauvegardeSemes(c.aujourdhui, Magasin.collectionsDuJeu.length);
       for (final f in semes.reversed) {
@@ -105,6 +107,26 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
   }
 
   void _maj() => setState(() {});
+
+  /// L'historique d'un poste SANS jeu : une ligne par sauvegarde réellement écrite par ce poste (registre `fichiersSauvegarde`), jamais d'historique calculé.
+  static List<SauvegardeSec> _reelles(CollectionMagasin col) {
+    final l = [for (final f in col.toutes) f];
+    l.sort((a, b) => '${b['date']} ${b['heure']}'.compareTo('${a['date']} ${a['heure']}'));
+    return [
+      for (final f in l)
+        SauvegardeSec(
+          reference: '${f['id']}',
+          date: '${f['date']}',
+          heure: '${f['heure']}',
+          type: '${f['type'] ?? 'Générée sur ce poste'}',
+          support: '${f['support'] ?? 'Dossier d’export du poste'}',
+          taille: (((f['taille'] as num?) ?? 0) / (1024 * 1024)).ceil(),
+          duree: (((f['dureeMs'] as num?) ?? 0) / 1000).ceil(),
+          succes: true,
+          message: 'Fichier écrit et enregistré',
+        )
+    ];
+  }
 
   static Fiche _ligne(SauvegardeSec r) => {
         'id': r.reference,
@@ -157,6 +179,7 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
       'tables': tables,
       'taille': contenu.length,
       'genereePar': acteur(c).nom,
+      'type': 'Générée',
       'statut': 'actif',
     }, prefixe: 'BKP');
     if (!ctx.mounted) return;
@@ -179,6 +202,20 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
       final nom = 'BK-MANUELLE-${iso(c.aujourdhui).replaceAll('-', '')}.json';
       final chemin = await enregistrerSauvegarde(nom, contenu);
       final ms = DateTime.now().difference(debut).inMilliseconds;
+      // Le fichier existe : il entre au registre (liste des fichiers et historique d'un poste sans jeu).
+      _col?.inserer({
+        'fichier': nom,
+        'chemin': chemin,
+        'date': iso(c.aujourdhui),
+        'heure': heure(c.aujourdhui),
+        'portee': 'Base complète',
+        'tables': Magasin.collectionsDuJeu.length,
+        'taille': contenu.length,
+        'genereePar': acteur(c).nom,
+        'type': 'Manuelle',
+        'dureeMs': ms,
+        'statut': 'actif',
+      }, prefixe: 'BKP');
       journaliserM14(c, 'Création', 'Sauvegarde', 'BK-MANUELLE', apres: {'type': 'manuelle'});
       if (!ctx.mounted) return;
       ToastsSigh.afficher(ctx, 'Sauvegarde effectuée avec succès.',
@@ -254,7 +291,7 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
           edite: c.aujourdhui,
           cartouche: [
             ('Sauvegardes conservées', nombre(rows.length)),
-            ('Dernière sauvegarde', '${dateFrOuVide(rows.first.date)} à ${rows.first.heure}'),
+            ('Dernière sauvegarde', rows.isEmpty ? 'Aucune' : '${dateFrOuVide(rows.first.date)} à ${rows.first.heure}'),
             ('Échecs', nombre(echecs)),
             ('Volume moyen', '${secVolumeMoyen(rows)} Mo'),
           ],
@@ -272,7 +309,7 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
           ],
           signatures: const [
             Signature('L’Administrateur système'),
-            Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+            Signature('La Direction', qualite: PaiQualite.daf),
           ],
         ));
   }
@@ -280,9 +317,9 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    final rows = secHistoriqueSauvegardes(c.aujourdhui);
+    final rows = LivraisonJeu.avecJeu ? secHistoriqueSauvegardes(c.aujourdhui) : _reelles(_col!);
     final echecs = rows.where((r) => !r.succes).length;
-    final premiere = rows.first;
+    final premiere = rows.isEmpty ? null : rows.first;
     final fichiers = _col!.actives;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       KpiGrilleSigh(kpis: [
@@ -294,10 +331,10 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
             indice: 'Historique glissant 30 jours'),
         KpiSigh(
             libelle: 'Dernière sauvegarde',
-            valeur: dateFrOuVide(premiere.date),
+            valeur: premiere == null ? '—' : dateFrOuVide(premiere.date),
             icone: LucideIcons.calendarCheck,
-            ton: premiere.succes ? TonSigh.succes : TonSigh.danger,
-            indice: premiere.heure),
+            ton: premiere == null ? TonSigh.neutre : (premiere.succes ? TonSigh.succes : TonSigh.danger),
+            indice: premiere == null ? 'Aucune sauvegarde pour l’instant' : premiere.heure),
         KpiSigh(
             libelle: 'Échecs constatés',
             valeur: nombre(echecs),
@@ -305,7 +342,7 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
             ton: echecs > 0 ? TonSigh.danger : TonSigh.succes),
         KpiSigh(
             libelle: 'Volume moyen',
-            valeur: '${secVolumeMoyen(rows)} Mo',
+            valeur: rows.isEmpty ? '—' : '${secVolumeMoyen(rows)} Mo',
             icone: LucideIcons.hardDrive,
             ton: TonSigh.neutre),
       ]),
@@ -408,6 +445,7 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
       TableauSigh(
         titre: 'Historique des sauvegardes',
         lignes: [for (final r in rows) _ligne(r)],
+        messageVide: 'Aucune sauvegarde pour l’instant.',
         taillePage: 15,
         triInitial: 'date',
         sensInitial: 'desc',
@@ -465,8 +503,10 @@ class _VueSauvegardesState extends State<_VueSauvegardes> {
         ],
       ),
       const SizedBox(height: 16),
-      const NoteSigh(
-          'Limite du poste : l’historique ci-dessus est calculé (aucune copie n’existe derrière) et « Restaurer » est une simulation journalisée. « Générer », « Lancer une sauvegarde manuelle » et « Télécharger » écrivent l’état réel du poste dans un fichier JSON ; « Importer par module » n’est pas porté.',
+      NoteSigh(
+          LivraisonJeu.avecJeu
+              ? 'Limite du poste : l’historique ci-dessus est calculé (aucune copie n’existe derrière) et « Restaurer » est une simulation journalisée. « Générer », « Lancer une sauvegarde manuelle » et « Télécharger » écrivent l’état réel du poste dans un fichier JSON ; « Importer par module » n’est pas porté.'
+              : 'Cet historique ne liste que les sauvegardes réellement écrites par ce poste. « Restaurer » reste une simulation journalisée ; « Importer par module » n’est pas porté.',
           ton: TonSigh.attention,
           icone: LucideIcons.triangleAlert),
     ]);

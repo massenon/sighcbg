@@ -1,0 +1,106 @@
+{
+  "_doc": "Spécification Laboratoire & Banque de sang (Direction, 08/12/2026) : règles de sécurité et classements rejoués par vecteurs. Les bornes et seuils écrits ici sont des DONNÉES DE TEST, jamais une graine : les bornes réelles sont saisies sur la fiche analyse et restent « à valider par le biologiste ». Fichier lu par test/labo_securite_test.dart.",
+  "drapeau": [
+    {"nom": "dans les bornes", "variable": {"min": 12, "max": 16}, "valeur": 13.5, "attendu": "N"},
+    {"nom": "sous la borne basse", "variable": {"min": 12, "max": 16}, "valeur": 10, "attendu": "B"},
+    {"nom": "au-dessus de la borne haute", "variable": {"min": 12, "max": 16}, "valeur": 17, "attendu": "H"},
+    {"nom": "sous le seuil critique bas", "variable": {"min": 12, "max": 16, "critiqueMin": 7}, "valeur": 6.5, "attendu": "CB"},
+    {"nom": "au-dessus du seuil critique haut", "variable": {"min": 3.5, "max": 5, "critiqueMax": 6.5}, "valeur": 7, "attendu": "CH"},
+    {"nom": "seuil critique absent : jamais zéro, simple bas", "variable": {"min": 12, "max": 16}, "valeur": 0.5, "attendu": "B"},
+    {"nom": "virgule décimale lue", "variable": {"min": 12, "max": 16}, "valeur": "11,9", "attendu": "B"},
+    {"nom": "valeur qualitative : non évaluée", "variable": {"min": 12, "max": 16}, "valeur": "Négatif", "attendu": null},
+    {"nom": "aucune borne : non évaluée", "variable": {}, "valeur": 4, "attendu": null}
+  ],
+  "references": {
+    "lignes": [
+      {"variable": "HB", "sexe": "tous", "ageMin": 18, "basse": 12, "haute": 17},
+      {"variable": "HB", "sexe": "F", "ageMin": 18, "basse": 12, "haute": 16},
+      {"variable": "HB", "sexe": "FE", "ageMin": 18, "basse": 11, "haute": 15, "critiqueBasse": 7},
+      {"variable": "HB", "sexe": "tous", "ageMax": 18, "basse": 11, "haute": 15}
+    ],
+    "cas": [
+      {"nom": "patiente de 28 ans enceinte : ligne Femme enceinte (Hb < 11)", "sexe": "F", "age": 28, "enceinte": true, "basse": 11, "critique": 7},
+      {"nom": "patiente de 28 ans non enceinte : ligne Féminin", "sexe": "F", "age": 28, "enceinte": false, "basse": 12, "critique": null},
+      {"nom": "homme de 28 ans : ligne Tous", "sexe": "M", "age": 28, "enceinte": false, "basse": 12, "critique": null},
+      {"nom": "un homme déclaré enceinte n'a jamais la ligne Femme enceinte", "sexe": "M", "age": 28, "enceinte": true, "basse": 12, "critique": null},
+      {"nom": "enfant de 10 ans : tranche d'âge", "sexe": "F", "age": 10, "enceinte": false, "basse": 11, "critique": null}
+    ]
+  },
+  "grossesse": {
+    "grossesses": [
+      {"id": "G1", "patientId": "P1", "ddr": "2026-04-01", "dpa": "2027-01-06", "statut": "actif"},
+      {"id": "G2", "patientId": "P2", "ddr": "2026-01-01", "dpa": "2026-10-08", "statut": "actif"},
+      {"id": "G3", "patientId": "P3", "ddr": "2026-05-01", "dpa": "2027-02-05", "statut": "actif"}
+    ],
+    "accouchements": [
+      {"id": "A1", "patientId": "P3", "grossesseId": "G3", "dateHeure": "2026-11-30T10:00:00.000Z"}
+    ],
+    "cas": [
+      {"nom": "grossesse en cours", "patientId": "P1", "jour": "2026-12-08", "attendu": true},
+      {"nom": "DPA dépassée : rien n'est présumé", "patientId": "P2", "jour": "2026-12-08", "attendu": false},
+      {"nom": "accouchée : plus enceinte", "patientId": "P3", "jour": "2026-12-08", "attendu": false},
+      {"nom": "avant l'accouchement : enceinte", "patientId": "P3", "jour": "2026-11-20", "attendu": true},
+      {"nom": "sans dossier de grossesse", "patientId": "P9", "jour": "2026-12-08", "attendu": false},
+      {"nom": "sans dossier, grossesse déclarée sur la demande", "patientId": "P9", "jour": "2026-12-08", "declaration": true, "attendu": true}
+    ]
+  },
+  "reservation": [
+    {"nom": "CGR O- pour un patient A Rh+ : compatible", "poche": {"reference": "PSL-1", "produit": "cgr", "groupe": "O-", "datePeremption": "2026-12-30"}, "abo": "A", "rh": "pos", "attendu": null},
+    {"nom": "CGR A+ pour un patient O : incompatible (bloquant)", "poche": {"reference": "PSL-2", "produit": "cgr", "groupe": "A+", "datePeremption": "2026-12-30"}, "abo": "O", "rh": "pos", "attendu": "ABO_INCOMPATIBLE"},
+    {"nom": "CGR A+ pour un patient A Rh- : Rh incompatible", "poche": {"reference": "PSL-3", "produit": "cgr", "groupe": "A+", "datePeremption": "2026-12-30"}, "abo": "A", "rh": "neg", "attendu": "RH_INCOMPATIBLE"},
+    {"nom": "PFC AB+ pour un patient O : compatible (règle inverse)", "poche": {"reference": "PSL-4", "produit": "pfc", "groupe": "AB+", "datePeremption": "2026-12-30"}, "abo": "O", "rh": "pos", "attendu": null},
+    {"nom": "poche déjà réservée : verrouillée", "poche": {"reference": "PSL-5", "produit": "cgr", "groupe": "O+", "datePeremption": "2026-12-30", "statutPoche": "reserve"}, "abo": "O", "rh": "pos", "attendu": "POCHE_NON_DISPONIBLE"},
+    {"nom": "poche en quarantaine : non réservable", "poche": {"reference": "PSL-6", "produit": "cgr", "groupe": "O+", "datePeremption": "2026-12-30", "statutPoche": "quarantaine"}, "abo": "O", "rh": "pos", "attendu": "POCHE_NON_DISPONIBLE"},
+    {"nom": "poche périmée", "poche": {"reference": "PSL-7", "produit": "cgr", "groupe": "O+", "datePeremption": "2026-12-01"}, "abo": "O", "rh": "pos", "attendu": "POCHE_PERIMEE"},
+    {"nom": "produit non renseigné", "poche": {"reference": "PSL-8", "groupe": "O+", "datePeremption": "2026-12-30"}, "abo": "O", "rh": "pos", "attendu": "PRODUIT_REQUIS"},
+    {"nom": "groupe du patient non saisi", "poche": {"reference": "PSL-9", "produit": "cgr", "groupe": "O+", "datePeremption": "2026-12-30"}, "abo": "", "rh": "", "attendu": "GROUPE_NON_RENSEIGNE"}
+  ],
+  "liberation": [
+    {"nom": "don de la clinique, quatre marqueurs négatifs", "poche": {"reference": "P1", "statutPoche": "quarantaine", "origine": "donneur", "datePeremption": "2026-12-30", "marqueur_vih": "negatif", "marqueur_vhb": "negatif", "marqueur_vhc": "negatif", "marqueur_syphilis": "negatif"}, "attendu": null},
+    {"nom": "syphilis non saisie : bloquée", "poche": {"reference": "P2", "statutPoche": "quarantaine", "origine": "donneur", "datePeremption": "2026-12-30", "marqueur_vih": "negatif", "marqueur_vhb": "negatif", "marqueur_vhc": "negatif"}, "attendu": "QUALIFICATION_INCOMPLETE"},
+    {"nom": "VHB positif : jamais disponible", "poche": {"reference": "P3", "statutPoche": "quarantaine", "origine": "donneur", "datePeremption": "2026-12-30", "marqueur_vih": "negatif", "marqueur_vhb": "positif", "marqueur_vhc": "negatif", "marqueur_syphilis": "negatif"}, "attendu": "MARQUEUR_POSITIF"},
+    {"nom": "reçue d'un centre de transfusion : qualifiée", "poche": {"reference": "P4", "statutPoche": "quarantaine", "origine": "centre", "datePeremption": "2026-12-30"}, "attendu": null},
+    {"nom": "périmée", "poche": {"reference": "P5", "statutPoche": "quarantaine", "origine": "donneur", "datePeremption": "2026-12-01"}, "attendu": "POCHE_PERIMEE"},
+    {"nom": "déjà disponible", "poche": {"reference": "P6", "statutPoche": "disponible", "datePeremption": "2026-12-30"}, "attendu": "POCHE_NON_EN_QUARANTAINE"}
+  ],
+  "peremption": [
+    {"nom": "dans 5 jours : proche", "poche": {"datePeremption": "2026-12-13"}, "jours": 5, "attendu": true},
+    {"nom": "dans 6 jours : pas encore", "poche": {"datePeremption": "2026-12-14"}, "jours": 5, "attendu": false},
+    {"nom": "aujourd'hui : proche", "poche": {"datePeremption": "2026-12-08"}, "jours": 5, "attendu": true},
+    {"nom": "périmée hier : n'est plus « proche »", "poche": {"datePeremption": "2026-12-07"}, "jours": 5, "attendu": false},
+    {"nom": "transfusée : hors liste", "poche": {"datePeremption": "2026-12-10", "statutPoche": "transfuse"}, "jours": 5, "attendu": false}
+  ],
+  "delai": [
+    {"nom": "1 h 30", "demande": {"etatAnalyse": "valide", "preleveLe": "2026-12-08T08:00:00.000Z", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": 90},
+    {"nom": "sans prélèvement : non calculable", "demande": {"etatAnalyse": "valide", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": null},
+    {"nom": "ordre incohérent : non calculable", "demande": {"etatAnalyse": "valide", "preleveLe": "2026-12-08T10:00:00.000Z", "valideLe": "2026-12-08T09:30:00.000Z"}, "attendu": null}
+  ],
+  "statutDemande": [
+    {"nom": "bloquée par la caisse", "demande": {"etatAnalyse": "en_attente", "bloqueParPaiement": true}, "attendu": "attente_paiement", "tube": "a_prelever_lit", "saisie": "a_saisir"},
+    {"nom": "réglée, à prélever", "demande": {"etatAnalyse": "attente_prelevement"}, "attendu": "a_prelever", "tube": "a_prelever_lit", "saisie": "a_saisir"},
+    {"nom": "tube reçu, rien saisi", "demande": {"etatAnalyse": "en_cours", "preleveLe": "x", "recuLaboLe": "x"}, "attendu": "en_cours", "tube": "tube_recu", "saisie": "a_saisir"},
+    {"nom": "validée techniquement", "demande": {"etatAnalyse": "valide_technique", "preleveLe": "x", "recuLaboLe": "x", "valeurs": {"HB": 9}}, "attendu": "en_cours", "tube": "en_cours", "saisie": "saisi_non_valide"},
+    {"nom": "rectifiée = rendue", "demande": {"etatAnalyse": "rectifie", "preleveLe": "x"}, "attendu": "validee", "tube": "valide", "saisie": "valide"}
+  ],
+  "origine": [
+    {"nom": "maternité", "demande": {"secteurDemandeur": "MATERNITÉ"}, "attendu": "maternite"},
+    {"nom": "urgences", "demande": {"serviceDemandeur": "Urgences"}, "attendu": "urgences"},
+    {"nom": "hospitalisé", "demande": {"hospitalise": true}, "attendu": "hospitalisation"},
+    {"nom": "accueil externe", "demande": {"origine": "accueil-externe"}, "attendu": "externe"},
+    {"nom": "consultation", "demande": {"origine": "ordonnance", "secteurDemandeur": "MÉDECINE GÉNÉRALE"}, "attendu": "consultation"}
+  ],
+  "prelevement": [
+    {"echantillon": "Sang total (EDTA)", "attendu": "sanguin"},
+    {"echantillon": "Sérum", "attendu": "sanguin"},
+    {"echantillon": "Urine", "attendu": "urinaire"},
+    {"echantillon": "Selles", "attendu": "selles"},
+    {"echantillon": "Prélèvement vaginal", "attendu": "genital"},
+    {"echantillon": "", "attendu": "autre"}
+  ],
+  "flacon": [
+    {"nom": "aucune ouverture", "produit": {}, "attendu": "ferme"},
+    {"nom": "ouvert il y a 10 jours, stable 14", "produit": {"flaconOuvertLe": "2026-11-28", "stabiliteApresOuvertureJours": 14}, "attendu": "ouvert"},
+    {"nom": "ouvert il y a 20 jours, stable 14 : périmé même si la boîte ne l'est pas", "produit": {"flaconOuvertLe": "2026-11-18", "stabiliteApresOuvertureJours": 14, "datePeremption": "2027-06-30"}, "attendu": "perime"},
+    {"nom": "boîte périmée", "produit": {"datePeremption": "2026-12-01"}, "attendu": "perime"}
+  ]
+}

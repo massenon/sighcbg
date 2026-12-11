@@ -23,7 +23,7 @@ TarifsPoste poste(Magasin m, String role, {String nom = 'Agent', bool fileul = f
     fileul: fileul,
     peutEditerEcran: editer,
     // Décider et dater dans le passé sont des GESTES de la matrice (`DroitsGestes`, origine sans fiche) : aucun nom de rôle ici ni dans le moteur.
-    libelles: const {'da': 'Directrice de l’Administration et des Finances (DAF)', 'direction': 'Direction / Gérance', 'admin': 'Administrateur système'},
+    libelles: const {'da': 'Direction Administrative', 'direction': 'Direction / Gérance', 'admin': 'Administrateur système'},
     horloge: () => auj,
     etiquette: etiquette);
 
@@ -292,7 +292,7 @@ void main() {
     test('l\'info-bulle de la date passée nomme les rôles que la MATRICE désigne (la DAF et la Direction d\'origine, pas l\'administrateur) et suit une fiche', () {
       final m = jeu();
       final t = poste(m, 'caissier', gestes: () => avecFiches(m));
-      expect(t.profilsDatePassee, ['Directrice de l’Administration et des Finances (DAF)', 'Direction / Gérance']);
+      expect(t.profilsDatePassee, ['Direction Administrative', 'Direction / Gérance']);
       m.collection('rbac').inserer({'id': 'RBAC-A', 'role': 'admin', 'statut': 'actif', 'droitsGestes': {gesteDaterPrixPasse: true}});
       expect(t.profilsDatePassee, contains('Administrateur système'));
       expect(t.profilsDecider, contains('Administrateur système'));

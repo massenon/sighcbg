@@ -14,7 +14,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    370.0,
+    940.3,
     21.5,
     102.3,
     30.0
@@ -23,7 +23,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    480.3,
+    1050.6,
     21.5,
     97.1,
     30.0
@@ -75,37 +75,10 @@
    ]
   },
   {
-   "libelle": "Colonnes",
-   "rect": [
-    370.0,
-    938.5,
-    102.3,
-    30.0
-   ]
-  },
-  {
-   "libelle": "Exporter",
-   "rect": [
-    480.3,
-    938.5,
-    97.1,
-    30.0
-   ]
-  },
-  {
-   "libelle": "Encaisser le reste",
-   "rect": [
-    1212.1,
-    1038.5,
-    149.9,
-    28.0
-   ]
-  },
-  {
    "libelle": "Ajouter un versement",
    "rect": [
     164.0,
-    927.0,
+    811.0,
     202.9,
     38.0
    ]
@@ -114,7 +87,7 @@
    "libelle": "Annuler",
    "rect": [
     655.3,
-    994.0,
+    878.0,
     84.1,
     38.0
    ]
@@ -123,7 +96,7 @@
    "libelle": "Tout cocher",
    "rect": [
     747.5,
-    994.0,
+    878.0,
     136.8,
     38.0
    ]
@@ -132,7 +105,7 @@
    "libelle": "Facturer un tiers",
    "rect": [
     892.3,
-    994.0,
+    878.0,
     168.0,
     38.0
    ]
@@ -141,7 +114,7 @@
    "libelle": "Valider l’encaissement",
    "rect": [
     1068.3,
-    994.0,
+    878.0,
     207.7,
     36.0
    ]
@@ -222,26 +195,6 @@
    "rect": [
     1366.0,
     531.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Réimprimer le reçu détaillé",
-   "icone": true,
-   "rect": [
-    1172.1,
-    1034.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Voir le détail des prestations",
-   "icone": true,
-   "rect": [
-    1366.0,
-    1034.5,
     36.0,
     36.0
    ]
@@ -345,20 +298,16 @@
     16.0,
     16.0
    ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    38.0,
-    1044.5,
-    16.0,
-    16.0
-   ]
   }
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1400.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -379,7 +328,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -401,63 +350,81 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   753.0,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   793.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   837.0,
+   10.0,
+   163.6,
+   36.0
+  ],
+  "pastille-sync": [
+   1008.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1114.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1139.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1154.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1174.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1200.0,
    0.0,
-   254.2,
+   228.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1246.0,
    14.5,
    160.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1246.0,
    28.5,
-   186.2,
+   160.0,
    13.0
   ],
   "onglets-domaines": [
@@ -469,61 +436,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   117.2,
+   79.3,
+   36.0
+  ],
+  "domaine-Compta": [
+   343.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   531.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   586.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.7,
+   714.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   906.0,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1023.8,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -616,35 +583,59 @@
    363.8,
    60.0
   ],
-  "kit:kpi": [
+  "caisse:etat-journalier": [
    24.0,
    769.5,
+   1392.0,
+   327.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   784.5,
+   1350.0,
+   20.0
+  ],
+  "caisse:ventilation:caissier": [
+   24.0,
+   1112.5,
+   453.3,
+   119.0
+  ],
+  "caisse:ventilation:service": [
+   493.3,
+   1112.5,
+   453.3,
+   119.0
+  ],
+  "caisse:ventilation:modalite": [
+   962.7,
+   1112.5,
+   453.3,
+   119.0
+  ],
+  "kit:kpi": [
+   24.0,
+   1247.5,
    339.0,
    86.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   786.5,
+   1264.5,
    97.4,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   806.5,
+   1284.5,
    14.9,
    32.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   786.5,
+   1264.5,
    36.0,
    36.0
-  ],
-  "kit:carte-titre": [
-   45.0,
-   886.5,
-   1350.0,
-   20.0
   ],
   "pied-legal": [
    0.0,
@@ -662,7 +653,7 @@
    144.0,
    48.0,
    1152.0,
-   996.0
+   880.0
   ],
   "kit:modale-entete": [
    144.0,
@@ -680,7 +671,7 @@
    144.0,
    123.0,
    1152.0,
-   858.0
+   742.0
   ],
   "kit:note": [
    164.0,
@@ -736,39 +727,33 @@
    92.7,
    23.0
   ],
-  "versements:aconfirmer": [
-   164.0,
-   703.0,
-   1112.0,
-   50.0
-  ],
   "kit:champ:versement_type": [
    164.0,
-   763.0,
-   548.0,
+   707.0,
+   360.0,
    60.0
   ],
   "kit:champ:versement_montant": [
-   728.0,
-   763.0,
-   548.0,
+   540.0,
+   707.0,
+   172.0,
    60.0
   ],
   "kit:champ:versement_reference": [
-   164.0,
-   839.0,
-   548.0,
-   80.0
+   728.0,
+   707.0,
+   360.0,
+   96.0
   ],
   "kit:modale-pied": [
    144.0,
-   981.0,
+   865.0,
    1152.0,
    63.0
   ],
   "caisse:facturer-tiers": [
    892.3,
-   994.0,
+   878.0,
    168.0,
    38.0
   ]
@@ -777,25 +762,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    753.0,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    793.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Clôturer ma caisse",
+   "rect": [
+    837.0,
+    10.0,
+    163.6,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1008.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1114.0,
     10.0,
     36.0,
     36.0
@@ -804,7 +807,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1154.0,
     10.0,
     36.0,
     36.0
@@ -813,9 +816,9 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1200.0,
     0.0,
-    254.2,
+    228.0,
     56.0
    ]
   },
@@ -896,24 +899,6 @@
    "rect": [
     1366.0,
     531.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Réimprimer le reçu détaillé",
-   "rect": [
-    1172.1,
-    1034.5,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Voir le détail des prestations",
-   "rect": [
-    1366.0,
-    1034.5,
     36.0,
     36.0
    ]

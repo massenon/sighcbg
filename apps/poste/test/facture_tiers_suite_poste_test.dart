@@ -53,7 +53,7 @@ Fiche emise(Magasin m, {String role = 'comptable', String tag = ''}) {
       maintenant: auj,
       acheteurIfu: ifu,
       acheteurNom: 'Entreprise de test',
-      situationChoisie: 'prestation_service',
+      aibTaux: '5', aibMode: 'base_plus_aib',
       compagnieCode: 'AFR',
       compagnieNom: 'AFRICAINE DES ASSURANCES',
       periode: 'mois',
@@ -119,7 +119,9 @@ void main() {
       final p = pieceFactureTiers(f,
           signatures: signatairesPieceFactureTiers(m, auj), utilisateur: 'Essai', edite: auj, reference: 'CBG-20260816-0001', identite: identiteImprimeeDe(m, datePiece(f, auj)));
       final t = texteDe(p);
-      expect(p.titre, 'Facture à une entreprise — normalisée');
+      // Non certifiée : une PRO-FORMA, titre compris (règle du 10/12/2026).
+      expect(p.titre, 'Facture à une entreprise — pro-forma');
+      expect(p.filigrane, 'Pro-forma');
       expect(p.identite, isNotNull);
       expect(t, contains('Entreprise de test'));
       expect(t, contains(ifu));
@@ -132,7 +134,8 @@ void main() {
       expect(sp(t), contains('NET À PAYER (hors taxes + AIB)'));
       expect(sp(t).replaceAll(RegExp(r'\s'), ''), allOf(contains('12000'), contains('600'), contains('12600')));
       expect(t, contains('AIB 5 %'));
-      expect(t, contains('Base normalisée MECeF'));
+      expect(t, isNot(contains('Base normalisée MECeF')), reason: 'une pro-forma ne porte aucune base normalisée');
+      expect(t, contains('n’est pas une facture normalisée'));
       // Non certifiée : le bandeau DEMO, jamais un faux code.
       expect(t, contains('DEMO : pièce non normalisée'));
       expect(t, isNot(contains('MECeF NIM')));
@@ -145,10 +148,15 @@ void main() {
       PieceA4 piece({bool mecef = true}) => pieceFactureTiers(f, mecefActif: mecef, signatures: const [], utilisateur: 'Essai', edite: auj, reference: 'R');
       expect(texteDe(piece()), allOf(contains('MECeF NIM : CC300-000042'), contains('MECeF Compteurs'), contains('Code MECeF / DGI')));
       expect(piece().sousTitre, contains('CC300-000042'));
+      expect(piece().titre, 'Facture à une entreprise — normalisée');
+      expect(texteDe(piece()), contains('Base normalisée MECeF'));
       final ferme = texteDe(piece(mecef: false));
-      expect(ferme, isNot(contains('MECeF')));
+      expect(ferme, isNot(contains('MECeF NIM')));
+      expect(ferme, isNot(contains('Base normalisée MECeF')));
       expect(ferme, isNot(contains('DEMO')));
-      expect(piece(mecef: false).titre, 'Facture à une entreprise');
+      expect(ferme, contains('le module MECeF n’est pas en service'));
+      // MECeF fermé : la facture émise est une PRO-FORMA (règle du 10/12/2026).
+      expect(piece(mecef: false).titre, 'Facture à une entreprise — pro-forma');
     });
 
     test('les avoirs portés figurent à la pièce avec leur total, et le reste facturé', () {
@@ -290,7 +298,8 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     await saisir(t, 'ifu', ifu);
     await saisir(t, 'nom', 'Université de Parakou');
-    await choisir(t, 'situation', 'Prestation de service retenue par le payeur');
+    await saisir(t, 'aibTaux', '5');
+    await choisir(t, 'aibMode', 'La clinique l’ajoute à sa facture');
     await toucher(t, find.byKey(const Key('tiers:emettre')));
     await t.pump(const Duration(milliseconds: 500));
     final f = m.collection(colFacturesTiers).toutes.single;
@@ -302,7 +311,8 @@ void main() {
     // Aperçu / impression.
     await toucher(t, find.byKey(Key('tiers:imprimer:${f['id']}')));
     await t.pump(const Duration(milliseconds: 600));
-    expect(find.textContaining('Facture à une entreprise — normalisée'), findsWidgets);
+    // Non certifiée (aucun boîtier actif) : la pièce est une PRO-FORMA (règle du 10/12/2026).
+    expect(find.textContaining('FACTURE À UNE ENTREPRISE — PRO-FORMA'), findsWidgets);
     expect(find.textContaining('Université de Parakou'), findsWidgets);
     final fermer = find.text('Fermer');
     if (fermer.evaluate().isNotEmpty) await toucher(t, fermer.first);

@@ -94,12 +94,48 @@ List<CfbLigneFamille> cfbParFamille(Iterable<CfaFiche> produits) {
 }
 
 /// Les quatre indicateurs de la matrice « document collecté → rôle dans le logiciel » et des règles de gestion.
-List<CfaKpi> cfbKpisRegles() => [
-      CfaKpi('Documents sources', nombre(cfbSourcesVerite.length), 'file-check-2', 'navy'),
-      CfaKpi('Intégrés au système', nombre(cfbSourcesVerite.where((s) => s.statut.startsWith('Intégré')).length), 'check-circle-2', 'success'),
-      CfaKpi('À importer', nombre(cfbSourcesVerite.where((s) => s.statut.startsWith('À')).length), 'upload', 'warning'),
-      const CfaKpi('Règles de gestion', '14', 'scale', 'info', 'Mémo des règles'),
+///
+/// [statuts] : les statuts EFFECTIFS des documents (voir [cfbStatutEffectif]) ; sans eux, les statuts écrits au registre.
+List<CfaKpi> cfbKpisRegles({Iterable<String>? statuts}) {
+  final st = (statuts ?? cfbSourcesVerite.map((s) => s.statut)).toList();
+  return [
+      CfaKpi('Documents sources', nombre(st.length), 'file-check-2', 'navy'),
+      CfaKpi('Intégrés au système', nombre(st.where((s) => s.startsWith('Intégré')).length), 'check-circle-2', 'success'),
+      CfaKpi('À importer', nombre(st.where((s) => s.startsWith('À')).length), 'upload', 'warning'),
+      CfaKpi('Règles de gestion', nombre(cfbReglesGestion.length), 'scale', 'info', 'Mémo des règles'),
     ];
+}
+
+/// Le NOM d'un document source tel que l'écran le montre : le nombre entre parenthèses (« (48) », « (144) ») est celui du document d'origine, jamais une valeur lue ici ; pour un catalogue
+/// tarifaire, c'est le nombre de lignes RÉELLEMENT présentes en base ([lignes]), et rien tant que le catalogue est vide.
+String cfbNomDocument(CfbSource s, {required int lignes}) {
+  final base = s.document.replaceFirst(RegExp(r'\s*\(\d+\)\s*$'), '');
+  if (!s.statut.contains('tarifs à confirmer')) return s.document;
+  return lignes > 0 ? '$base ($lignes)' : base;
+}
+
+/// Le statut EFFECTIF d'un document source : un catalogue tarifaire (laboratoire, pharmacie) dont la base est VIDE est « À importer », jamais « Intégré — tarifs à confirmer »
+/// (le jeu livré est vidé : l'écran ne dit que ce que la base contient). [catalogueVide] : la collection du catalogue du document n'a aucune fiche.
+String cfbStatutEffectif(CfbSource s, {required bool catalogueVide}) =>
+    s.statut.contains('tarifs à confirmer') && catalogueVide ? 'À importer' : s.statut;
+
+/// La collection de la base dont dépend l'ÉTAT d'un document source (`null` : le document n'est pas dérivé d'une collection, son statut est celui du registre). Le laboratoire (M5) lit
+/// `analyses`, le catalogue des médicaments `produits`, le plan comptable `comptes`, la baseline financière `documentsFiscaux` (classeur importé).
+String? cfbCollectionDeSource(CfbSource s) => switch (s.ecran) {
+      'm5-catalogue' => 'analyses',
+      'cfg-tarifs' => 'produits',
+      'm12-plan-comptable' => 'comptes',
+      'm12-etats-financiers' => 'documentsFiscaux',
+      _ => null,
+    };
+
+/// L'ÉTAT d'un document source DÉRIVÉ DES DONNÉES (Direction, 02/12/2026) : [lignes] est le nombre de lignes présentes en base pour la collection de [cfbCollectionDeSource]. Des lignes :
+/// « Intégré » (les qualificatifs « tarifs à confirmer » et « partiel » tombent : les prix sont validés et le document est en base) ; aucune : « À importer », dit tel quel, jamais « Intégré ».
+/// Un document sans collection garde le statut du registre. [lignes] `null` : statut du registre.
+String cfbStatutDeriveDesDonnees(CfbSource s, {int? lignes}) {
+  if (lignes == null || cfbCollectionDeSource(s) == null) return s.statut;
+  return lignes > 0 ? 'Intégré' : 'À importer';
+}
 
 /// Le ton du badge de statut d'un document source : « Intégré » vert, sauf partiel / à confirmer (orange) ; tout le reste orange.
 String cfbTonStatutSource(String statut) {

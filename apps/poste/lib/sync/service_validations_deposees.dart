@@ -10,6 +10,7 @@ import '../donnees/planning_rh_poste.dart';
 import '../donnees/remunerations_poste.dart';
 import '../core/service_parametres.dart';
 import '../donnees/reglages_clinique_poste.dart';
+import '../donnees/visa_service_poste.dart' show visaRefusValidationFinalePoste;
 import '../kit/validation_poste.dart' show LigneRefusMasse;
 import '../modules/m14/commun_m14.dart' show rolesDe;
 
@@ -1151,7 +1152,20 @@ class ServiceValidationsDeposees {
         gestes: gestes, libelleValidateur: ReglagesClinique.libelleValidateurAchats(magasin, _maintenant));
     if (a == null) return false;
     var etat = a.etat, code = a.code, motif = a.motif, geste = a.geste;
-    final e = a.ecriture;
+    var e = a.ecriture;
+    // LE VISA DU CHEF DE SERVICE RECONTRÔLÉ PAR LA MÈRE (raccord du 07/12/2026) : paramètre actif, la validation d'un besoin déposée par un fileul est refusée (refus nommé) tant que
+    // le bon que la mère détient ne porte pas le visa du chef de son service ; rien n'est écrit.
+    if (e != null && d['famille'] == circuitBesoinArbitrage && '${d['decision'] ?? 'valider'}' == 'valider') {
+      final bon = magasin.collection(e.collection).parId(e.ficheId);
+      final visa = bon == null ? null : visaRefusValidationFinalePoste(magasin, 'besoins', bon, _maintenant);
+      if (visa != null) {
+        etat = valDepotRefusee;
+        code = visa.code;
+        motif = visa.motif;
+        geste = visa.geste;
+        e = null;
+      }
+    }
     if (e != null) {
       try {
         magasin.collection(e.collection).mettreAJour(e.ficheId, e.patch, journaliser: false);

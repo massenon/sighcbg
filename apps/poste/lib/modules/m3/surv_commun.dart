@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m2/praticiens_commun.dart';
 
 /// Briques communes aux six écrans de surveillance de M3 (`m3-administrations`, `-surveillance`, `-transfusion`, `-glasgow`, `-rapport`,
 /// `-visites-patients`) : les listes de choix de la maquette (`optionsPatients3`, `optionsSoignants`, `nomSoignant`, `patientParCode3`), les
@@ -25,12 +26,14 @@ List<OptionChamp> optionsPatientsM3(Magasin m) => [
         OptionChamp('${p['code']}', '${p['code']} — ${p['nom']} ${p['prenom']}')
     ];
 
-List<Fiche> soignantsActifs(Magasin m) => m.collection('soignants').actives;
+/// Les soignants habilités ET le personnel saisi en RH dont la fonction prescrit, exécute ou est paramédicale (06/12/2026 : sur un poste installé, la collection `soignants`
+/// est livrée vide et les listes des administrations, de la transfusion, du score de Glasgow et du rapport n'offraient personne). Voir `m2/praticiens_commun.dart`.
+List<Fiche> soignantsActifs(Magasin m) => praticiens(m);
 
 /// `optionsSoignants(filtre)` : « nom — poste », valeur = identifiant du soignant.
 List<OptionChamp> optionsSoignants(Magasin m, [bool Function(Fiche)? filtre]) => [
       for (final x in soignantsActifs(m).where(filtre ?? (_) => true))
-        OptionChamp('${x['id']}', '${x['nomComplet']} — ${x['poste']}')
+        OptionChamp('${x['id']}', libelleDePraticien(x))
     ];
 
 String nomSoignant(Magasin m, Object? id) {
@@ -121,6 +124,7 @@ class RegistreFormulaire extends StatefulWidget {
     this.initiales,
     this.tailleCreation = TailleModale.md,
     this.modifiable = true,
+    this.modifiablePour,
     this.filtres = const [],
     this.nomExport = 'export',
     this.messageVide = 'Aucun enregistrement.',
@@ -162,6 +166,9 @@ class RegistreFormulaire extends StatefulWidget {
 
   /// Faux : pas de commande « Modifier » (E366 — la maquette lève une exception, l'écran ne la porte pas).
   final bool modifiable;
+
+  /// Une fiche est-elle encore modifiable (un rapport VALIDÉ est verrouillé, Direction 07/12/2026) ? Faux : « Modifier » est ABSENT pour cette fiche.
+  final bool Function(Fiche)? modifiablePour;
   final List<FiltreTableau> filtres;
   final String nomExport;
   final String messageVide;
@@ -274,7 +281,7 @@ class _EtatRegistre extends State<RegistreFormulaire> {
       corps: widget.detail(ctx, f),
       pied: widget.piedFiche
           ? (fermer) => [
-                if (widget.modifiable && c.droit.editer)
+                if (widget.modifiable && (widget.modifiablePour?.call(f) ?? true) && c.droit.editer)
                   BoutonSigh(
                       libelle: 'Modifier',
                       icone: LucideIcons.pencil,
@@ -318,27 +325,15 @@ class _EtatRegistre extends State<RegistreFormulaire> {
               taille: TailleBouton.sm,
               onPressed: () => _formulaire(context, c, null)),
       ],
-      actionsGroupe: widget.groupe
-          ? (context, sel, effacer) => [
-                if (c.droit.annuler)
-                  BoutonSigh(
-                      libelle: 'Archiver',
-                      icone: LucideIcons.archive,
-                      taille: TailleBouton.sm,
-                      variante: VarianteBouton.danger,
-                      onPressed: () {
-                        _archiver(context, sel);
-                        effacer();
-                      }),
-              ]
-          : null,
+      // L'archivage de la sélection est offert à TOUS les registres archivables (Direction, constat du 03/12/2026) ; `groupe` n'est plus qu'un reste de l'ancien réglage.
+      archivage: widget.archivable ? ArchivageLot(collection: _col, droit: c.droit.annuler) : null,
       actionsLigne: (ctx, f) => [
         ...?widget.actionsLigneSupp?.call(ctx, f),
         BoutonIcone(
             icone: LucideIcons.eye,
             libelle: 'Consulter',
             onPressed: () => _ouvrir(ctx, c, f)),
-        if (widget.modifiable && c.droit.editer)
+        if (widget.modifiable && (widget.modifiablePour?.call(f) ?? true) && c.droit.editer)
           BoutonIcone(
               icone: LucideIcons.pencil,
               libelle: 'Modifier',

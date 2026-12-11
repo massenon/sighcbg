@@ -175,8 +175,8 @@ void main() {
       final m = jeu();
       await ouvrir(t, m, 'm5-prelevement');
       await toucher(t, find.byTooltip('Enregistrer le prélèvement'));
-      expect(find.text('Une fois le prélèvement enregistré, le patient peut partir. L’échantillon reste à acheminer au laboratoire avec son bon.'),
-          findsOneWidget);
+      // Le bandeau « Une fois le prélèvement enregistré… » est retiré (Direction, 05/12/2026).
+      expect(find.textContaining('le patient peut partir. L’échantillon reste à acheminer'), findsNothing);
       await saisir(t, 'observationPrelevement', 'À jeun');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Prélèvement effectué'));
       final d = demande(m, 'LAB-2');

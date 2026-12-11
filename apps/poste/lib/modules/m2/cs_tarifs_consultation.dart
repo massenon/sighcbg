@@ -3,11 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/certificats_poste.dart' show CertificatsPoste;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
-import '../cfg/cft_tarifs.dart' show ouvrirPrixPrestation;
+import '../cfg/cfg_groupe_taxe.dart' show celluleGroupeTaxe, commandeGroupeTaxe, groupeTaxeDuCode, texteGroupeTaxe;
+import '../cfg/cft_tarifs.dart' show ouvrirHistoriquePrix, ouvrirPrixPrestation;
 import '../cfg/tarifs_ecran.dart' show tarifsDeLEcran;
 import 'sp_commun.dart';
 
@@ -87,6 +89,64 @@ String? codePrixDeSpecialite(ReferentielTarifs h, Map<String, Object?> s) {
     if (p != null && p['statut'] != 'archive') return '${p['code']}';
   }
   return null;
+}
+
+/// Le PRIX PROPOSÉ à chaque type de consultation encore SANS prix (Direction, 01/12/2026 : « propose un prix, modifiable »). Aucune grille de la clinique n'a été remise : c'est une proposition
+/// de départ, VALIDÉE (Direction, 02/12/2026 : plus de « Provisoire »), prix assuré = prix non assuré en montant, que la clinique change à sa guise (« Modifier », une nouvelle version datée ;
+/// l'historique reste lisible). Une prestation qui a déjà une version (décidée, importée ou proposée) n'est jamais touchée ; rejouable. Un poste déjà amorcé : sa version « proposition »
+/// provisoire, seule de sa prestation et jamais retouchée, est validée une fois (migration idempotente). Rend les codes tarifés.
+List<String> proposerPrixConsultations(Magasin m, {DateTime Function()? horloge}) {
+  final h = TarifsPoste.lire(m);
+  if (h.vide) return const [];
+  final maintenant = (horloge ?? m.horloge)();
+  final jour = tarIso(maintenant);
+  final prix = CertificatsPoste.prixPropose(m, maintenant);
+  final versions = m.collection(tarCollectionVersions);
+  final tarifes = <String>[];
+  final valides = <String>[];
+  for (final p in h.tarifs) {
+    if (p['famille'] != familleTarifConsultation) continue;
+    final code = '${p['code']}';
+    final deja = h.versionsDe(code);
+    if (deja.length == 1 && deja.single['origine'] == 'proposition' && deja.single['provisoire'] == true && deja.single['etatAssure'] == 'unique') {
+      final v = deja.single;
+      // Une version est immuable pour la saisie (garde « IMMUABLE ») : cette validation de la graine passe par la fiche elle-même, une fois, puis `signaler` la persiste.
+      final fiche = versions.parId(v['id']);
+      if (fiche != null) {
+        fiche['provisoire'] = false;
+        fiche['etatAssure'] = 'montant';
+        fiche['prixAssure'] = v['prixNonAssure'];
+        fiche['motif'] = 'Prix de départ validé par la Direction (paramètre caisse.prixProposeDepart), modifiable par une nouvelle version datée.';
+      }
+      valides.add(code);
+      continue;
+    }
+    if (p['statut'] == 'archive' || deja.isNotEmpty) continue;
+    versions.ajouterSansJournal({
+      'id': '$code@$jour@1',
+      'code': code,
+      'version': 1,
+      'prixNonAssure': prix,
+      'prixAssure': prix,
+      'etatAssure': 'montant',
+      'origine': 'proposition',
+      'statut': 'valide',
+      'dateEffet': jour,
+      'motif': 'Prix de départ validé par la Direction (paramètre caisse.prixProposeDepart), modifiable par une nouvelle version datée.',
+      'decidePar': 'Direction',
+      'decideLe': jour,
+    }, notifier: false);
+    tarifes.add(code);
+  }
+  if (valides.isNotEmpty) {
+    m.journaliser('Prix de consultation proposés : validés (fin du provisoire)', 'CFG', 'prix', valides.join(', '), null, {'prestations': valides.length});
+  }
+  if (tarifes.isNotEmpty || valides.isNotEmpty) {
+    versions.signaler();
+    if (tarifes.isNotEmpty) m.journaliser('Prix de consultation proposés : amorce', 'CFG', 'prix', tarifes.join(', '), null, {'prestations': tarifes.length, 'prixPropose': prix});
+    TarifsPoste.projeter(m, (horloge ?? m.horloge)());
+  }
+  return tarifes;
 }
 
 /// « VICE VERSA » ET « AUTOMATIQUE » (Direction, 24/11/2026) : chaque spécialité active sans prestation de consultation reçoit la sienne, ouverte au référentiel des prix (famille consultation)
@@ -177,6 +237,22 @@ RefusTarif refusSansPrixConsultation(TypeConsultation t) => RefusTarif(
     'Ouvrir l’écran « Tarifs de consultation » (RDV, Visites & Consultations), proposer le prix de ce type, le faire valider, puis recommencer.');
 
 /// `m2-tarifs-consultation` — « Tarifs de consultation » : le prix en vigueur de chaque type de consultation, et la commande « Proposer / Modifier le prix » qui ouvre la même modale que « Tarifs et prix ».
+/// Les PÉRIODES de consultation demandées par la Direction (06/12/2026) : jour, garde de nuit, jour férié. Libellés seulement : aucun prix.
+const periodesConsultation = [
+  (code: 'jour', libelle: 'Consultation de jour', cle: 'jour'),
+  (code: 'garde_nuit', libelle: 'Consultation de garde (nuit)', cle: 'nuit'),
+  (code: 'ferie', libelle: 'Consultation jour férié', cle: 'ferie'),
+];
+
+/// Les périodes encore ABSENTES du référentiel : aucune prestation active de la famille consultation ne la porte (champ `periodeConsultation`, ou libellé).
+List<({String code, String libelle, String cle})> periodesConsultationAbsentes(Magasin m) {
+  final tarifs = [for (final p in TarifsPoste.lire(m).tarifs) if (p['statut'] != 'archive' && p['famille'] == familleTarifConsultation) p];
+  return [
+    for (final per in periodesConsultation)
+      if (!tarifs.any((t) => t['periodeConsultation'] == per.code || normaliser(t['libelle']) == normaliser(per.libelle))) per
+  ];
+}
+
 class EcranTarifsConsultation extends StatelessWidget with EcranMaquette {
   const EcranTarifsConsultation({super.key});
 
@@ -191,6 +267,32 @@ class EcranTarifsConsultation extends StatelessWidget with EcranMaquette {
       'Les types de consultation viennent du référentiel de prix (famille consultation) et des spécialités exercées ; les prix sont ceux du moteur des prix, à la date de la consultation. '
       'Le formulaire « Nouvelle consultation » propose ce prix en sélection : sans prix en vigueur, la consultation est refusée et renvoie ici. Un prix absent se dit « à valider », jamais zéro. '
       'Proposer un prix et le valider restent deux droits : la modale est celle de « Tarifs et prix ».';
+
+  /// « Ajouter » (Direction, 26/11/2026) : un nouveau type de consultation = une prestation de la famille consultation, créée avec son prix (même modale que « Tarifs et prix »).
+  @override
+  List<Widget> actionsEntete(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final poste = tarifsDeLEcran(c, peutEditerEcran: tarifsDeLEcran(c).peutDecider);
+    // « Importer » (Direction, 01/12/2026) : le classeur des tarifs et prix (jeu `tarifs`, famille Consultations), comme sur les autres écrans ; absent sans le droit d'importer.
+    if (!poste.peutDecider) return [...actionsImporter(context, 'tarifs')];
+    return [
+      ...actionsImporter(context, 'tarifs'),
+      BoutonSigh(
+          key: const Key('tarifs-consultation:ajouter'),
+          libelle: 'Ajouter un type',
+          icone: LucideIcons.plus,
+          onPressed: () => ouvrirPrixPrestation(context, c, tarifs: poste, titre: 'Nouveau type de consultation', creation: {'famille': familleTarifConsultation})),
+      // JOUR / GARDE-NUIT / FÉRIÉ (Direction, 06/12/2026) : chaque période absente du référentiel s'y crée par la modale de prix ; le PRIX est saisi par qui décide
+      // (aucun n'est proposé ici). Une période déjà présente (libellé) n'offre plus la commande.
+      for (final p in periodesConsultationAbsentes(c.magasin))
+        BoutonSigh(
+            libelle: 'Ajouter « ${p.libelle} »',
+            icone: LucideIcons.calendarClock,
+            variante: VarianteBouton.secondaire,
+            onPressed: () => ouvrirPrixPrestation(context, c,
+                tarifs: poste, titre: 'Nouveau type : ${p.libelle}', creation: {'famille': familleTarifConsultation, 'libelle': p.libelle, 'periodeConsultation': p.code})),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -224,6 +326,25 @@ class _Corps extends StatelessWidget {
         'secteur': t.specialiteLibelle,
         'specialite': t.specialite,
       });
+    }
+  }
+
+  /// Archiver un type de consultation = archiver sa prestation de prix (archivage logique, jamais de suppression). Une spécialité se retire à « Spécialités ».
+  Future<void> _archiver(TypeConsultation t) async {
+    final code = t.codePrix;
+    final fiche = code == null ? null : TarifsPoste.lire(c.magasin).parCode[code];
+    if (fiche == null) return;
+    final ok = await confirmerSigh(ecran,
+        titre: 'Archiver « ${t.libelle} » ?',
+        message: 'Le type quitte les choix de « Nouvelle consultation ». L’archivage est logique : l’historique des prix et des consultations reste consultable.',
+        libelleOk: 'Archiver',
+        dangereux: true);
+    if (!ok || !ecran.mounted) return;
+    try {
+      c.magasin.collection(tarCollectionTarifs).archiver(fiche['id']);
+      ToastsSigh.afficher(ecran, 'Type de consultation archivé.', type: TypeToast.succes);
+    } on EcritureRefusee catch (e) {
+      ToastsSigh.afficher(ecran, 'Archivage refusé.', type: TypeToast.erreur, detail: e.motif);
     }
   }
 
@@ -270,6 +391,22 @@ class _Corps extends StatelessWidget {
                 ton: TonSigh.attention,
                 icone: LucideIcons.circleAlert)),
       TableauSigh(
+        // Même règle que la commande de ligne : archiver un type = archiver sa prestation de prix (une spécialité se retire à « Spécialités »).
+        archivage: ArchivageLot(
+            droit: peutProposer,
+            entite: 'type de consultation',
+            refuser: (l) {
+              final t = l['type'] as TypeConsultation;
+              if (t.estSpecialite || t.codePrix == null) {
+                return const RefusArchivage(code: 'TYPE_NON_ARCHIVABLE_ICI', motif: 'Une spécialité ne s’archive pas depuis les tarifs.', geste: 'La retirer depuis l’écran « Spécialités ».');
+              }
+              return null;
+            },
+            archiver: (l, _) {
+              final fiche = TarifsPoste.lire(c.magasin).parCode[(l['type'] as TypeConsultation).codePrix!];
+              if (fiche == null) throw const RefusArchivageLigne(RefusArchivage(code: 'PRIX_INTROUVABLE', motif: 'Ce type n’a pas de prestation de prix.', geste: 'Actualisez la liste.'));
+              return c.magasin.collection(tarCollectionTarifs).archiver(fiche['id']);
+            }),
         titre: 'Types de consultation et prix en vigueur',
         lignes: lignes,
         taillePage: 50,
@@ -314,11 +451,28 @@ class _Corps extends StatelessWidget {
               rendu: (_, r) => BadgeSigh('${r['etat']}',
                   ton: switch (r['etat']) { 'En vigueur' => TonSigh.succes, 'Provisoire' => TonSigh.attention, _ => TonSigh.danger })),
           ColonneTableau(cle: 'depuis', libelle: 'En vigueur depuis', texte: (r) => r['depuis'] == null ? '—' : dateFR(DateTime.parse('${r['depuis']}'))),
+          // Le groupe de taxe DGI de la prestation (Configuration v2, 07/12/2026) : vide par défaut, en attente du comptable.
+          ColonneTableau(
+              cle: 'groupeTaxe',
+              libelle: 'Groupe de taxe',
+              texte: (r) => (r['type'] as TypeConsultation).codePrix == null ? '—' : texteGroupeTaxe(groupeTaxeDuCode(c.magasin, (r['type'] as TypeConsultation).codePrix)),
+              rendu: (_, r) => (r['type'] as TypeConsultation).codePrix == null ? const Text('—') : celluleGroupeTaxe(groupeTaxeDuCode(c.magasin, (r['type'] as TypeConsultation).codePrix))),
         ],
         actionsLigne: (ctx, r) => [
+          // L'HISTORIQUE des prix du type (une lecture, offerte à tout profil qui voit la ligne).
+          if ((r['type'] as TypeConsultation).codePrix != null)
+            BoutonIcone(
+                key: Key('tarifs-consultation:historique:${r['id']}'),
+                icone: LucideIcons.history,
+                libelle: 'Historique des prix',
+                onPressed: () => ouvrirHistoriquePrix(ctx, c, code: (r['type'] as TypeConsultation).codePrix!, titre: 'Historique du prix : ${(r['type'] as TypeConsultation).libelle}')),
           // La commande d'écriture est ABSENTE sans le geste (jamais grisée).
           if (peutProposer)
-            BoutonIcone(key: Key('tarifs-consultation:prix:${r['id']}'), icone: LucideIcons.tag, libelle: 'Proposer / Modifier le prix', onPressed: () => _proposer(r['type'] as TypeConsultation)),
+            BoutonIcone(key: Key('tarifs-consultation:prix:${r['id']}'), icone: LucideIcons.pencil, libelle: 'Éditer', onPressed: () => _proposer(r['type'] as TypeConsultation)),
+          if (peutProposer && !(r['type'] as TypeConsultation).estSpecialite && (r['type'] as TypeConsultation).codePrix != null)
+            BoutonIcone(key: Key('tarifs-consultation:archiver:${r['id']}'), icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => _archiver(r['type'] as TypeConsultation)),
+          if ((r['type'] as TypeConsultation).codePrix != null)
+            ...commandeGroupeTaxe(ctx, c, (r['type'] as TypeConsultation).codePrix, titre: 'Groupe de taxe — ${(r['type'] as TypeConsultation).libelle}'),
         ],
       ),
     ]);

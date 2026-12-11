@@ -43,11 +43,9 @@ void main() {
   });
 
   group('ouverture', () {
-    test('sans le geste réservé : refus nommé (le caissier l’a d’origine, le comptable non)', () {
+    test('aucun refus de rôle à l’ouverture : la caisse s’ouvre pour tout rôle (Direction, 30/11/2026)', () {
       expect(ouvrir().ok, isTrue);
-      final r = ouvrir(role: 'comptable');
-      expect(r.refus!.code, codeSessionGesteReserve);
-      expect(r.refus!.geste, gesteCaisseSession);
+      expect(ouvrir(role: 'comptable').ok, isTrue);
     });
 
     test('la fiche porte fond, billetage, source de comparaison, statut OUVERTE et un numéro de série', () {
@@ -59,10 +57,10 @@ void main() {
       expect(f['sourceAttenduOuverture'], 'aucun');
     });
 
-    test('une seule session ouverte par caissier, et une seule par poste', () {
+    test('plus de refus de session déjà ouverte ni de poste déjà ouvert (Direction, 30/11/2026)', () {
       final s1 = ouvrir().fiche!;
-      expect(ouvrir(sessions: [s1]).refus!.code, codeSessionDejaOuverte);
-      expect(ouvrir(sessions: [s1], utilisateur: 'u2').refus!.code, codePosteDejaOuvert);
+      expect(ouvrir(sessions: [s1]).ok, isTrue);
+      expect(ouvrir(sessions: [s1], utilisateur: 'u2').ok, isTrue);
       expect(ouvrir(sessions: [s1], utilisateur: 'u2', poste: 'P2').ok, isTrue);
     });
 
@@ -114,8 +112,8 @@ void main() {
 
     test('« espèces » se lit au compte de trésorerie du type, pas à un code', () {
       final types = [
-        {'id': 'T1', 'code': 'liquide', 'libelle': 'Liquide', 'compteTresorerie': '571000', 'actif': true},
-        {'id': 'T2', 'code': 'banque', 'libelle': 'Banque', 'compteTresorerie': '521000', 'actif': true},
+        {'id': 'T1', 'code': 'liquide', 'libelle': 'Liquide', 'compteTresorerie': '571100', 'actif': true},
+        {'id': 'T2', 'code': 'banque', 'libelle': 'Banque', 'compteTresorerie': '521100', 'actif': true},
       ];
       final v = [
         {'sessionId': 'S-1', 'sens': sensVersement, 'montant': 700, 'type': 'liquide'},
@@ -241,7 +239,7 @@ void main() {
       final credit = r.ecritures.fold<num>(0, (a, e) => a + (e['credit'] as num));
       expect(debit, credit);
       expect(r.ecritures.first['compte'], compteCreditPatientGraine, reason: 'option A : l’avoir non remboursé est un crédit patient (4191), non un 411');
-      expect(r.ecritures.last['compte'], '571000');
+      expect(r.ecritures.last['compte'], '571100');
       // Le bon est soldé : second remboursement refusé ; partiel autorisé jusqu'au reste.
       expect(rembourser(mouvements: [r.mouvement!]).refus!.code, codeBonDejaRembourse);
       final partiel = rembourser(montant: 1500);
@@ -270,7 +268,7 @@ void main() {
         expect(alimenterCaisse(session: session, utilisateur: 'x', role: role, gestes: gestes, mouvements: const [], id: 'A', montant: 1, compteCoffre: '571100', maintenant: 'x').ok, isTrue, reason: role);
       }
       expect(r.mouvement!['sens'], sensAlimentation);
-      expect(r.ecritures.first['compte'], '571000');
+      expect(r.ecritures.first['compte'], '571100');
       expect(r.ecritures.first['debit'], 50000);
       expect(r.ecritures.last['compte'], '571100');
       expect(r.ecritures.last['credit'], 50000);

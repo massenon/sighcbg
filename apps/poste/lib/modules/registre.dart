@@ -17,6 +17,7 @@ import 'm13/registre_m13.dart';
 import 'm14/registre_m14.dart';
 import 'imp/registre_imp.dart';
 import 'm9/registre_m9.dart';
+import 'dot/registre_dot.dart';
 import 'mere/mrb_source.dart' show mrbClientMere;
 import 'mere/mrc_commun.dart' show Mrc;
 import 'mere/registre_mere.dart';
@@ -26,6 +27,7 @@ import 'rap/registre_rap.dart';
 import 'm2/registre_m2.dart';
 import 'm3/registre_m3.dart';
 import 'm4/registre_m4.dart';
+import 'm8/caisse_lot1.dart';
 import 'm5/registre_m5.dart';
 import 'm6/registre_m6.dart';
 import 'm7/registre_m7.dart';
@@ -44,8 +46,10 @@ import 'm8/factures.dart';
 import 'm8/operations.dart';
 import 'm8/paiements.dart';
 import 'm8/proforma.dart';
+import 'm8/prises_en_charge_personnel.dart';
 import 'm8/recettes.dart';
 import 'm8/remboursements.dart';
+import '../shell/ecran_fusion_onglets.dart';
 import 'm8/reliquats.dart';
 import '../shell/ecran_hub.dart';
 import '../sync/etat_sync.dart';
@@ -87,6 +91,8 @@ Map<String, ConstruireEcran> ecransPortes(
     ...ecransIMP,
     ...ecransCFG,
     ...ecransM9,
+    // Dotations & action sociale (Direction, 08/12/2026) : « Fonds & donateurs », « Dons & gratuités ».
+    ...ecransDot,
     ...ecransM1,
     ...ecransM10,
     ...ecransM11,
@@ -105,8 +111,18 @@ Map<String, ConstruireEcran> ecransPortes(
     'mecef-avoirs': (c, cfg) => const EcranMecefAvoirs(),
     'mecef-journal': (c, cfg) => const EcranMecefJournal(),
     'mecef-config': (c, cfg) => const EcranMecefConfig(),
+    'mecef-boitier': (c, cfg) => const EcranMecefConfig(restreint: true),
     'm8-facture-avoir': (c, cfg) => const EcranFactureAvoir(),
-    'm8-remboursements': (c, cfg) => const EcranRemboursements(),
+    // Nuit du 08 au 09/12/2026 (Direction) : « Bons de retour et remboursements » devient un ONGLET de « Remboursements & annulations »
+    // (`DonneesNavigation.ecransFusionnesEnOnglets`) ; chaque onglet garde son écran et ses droits ; `m8-remboursements-caisse` reste au registre (son code ne se supprime pas).
+    'm8-remboursements': (c, cfg) => EcranFusionOnglets(
+        id: 'm8-remboursements',
+        titreFusion: 'Remboursements & annulations',
+        descriptionFusion: 'Les deux portes du remboursement : l’avoir sur une pièce émise, et le bon de retour validé puis payé en caisse.',
+        onglets: [
+          OngletFusionne('m8-remboursements', 'Avoirs', () => const EcranRemboursements()),
+          OngletFusionne('m8-remboursements-caisse', 'Bons de retour', () => const EcranRemboursementsCaisse()),
+        ]),
     'm8-factures': (c, cfg) => const EcranFactures(),
     'm8-paiements': (c, cfg) => const EcranPaiements(),
     'm8-proforma': (c, cfg) => const EcranProforma(),
@@ -117,11 +133,17 @@ Map<String, ConstruireEcran> ecransPortes(
     // « Factures à un tiers » (Direction, 23/11/2026, BE 1 à BE 12) : écran ajouté au ruban par `DonneesNavigation.adapterManifeste`.
     'm8-factures-tiers': (c, cfg) => const EcranFacturesTiers(),
     'm8-rapprochement-mm': (c, cfg) => const EcranRapprochementMobileMoney(),
+    // « Prises en charge du personnel » (Direction, 06/12/2026) : état en lecture seule, ajouté au ruban par `DonneesNavigation.adapterManifeste`.
+    'm8-prises-en-charge-personnel': (c, cfg) => const EcranPrisesEnChargePersonnel(),
     'm8-sessions-caisse': (c, cfg) => const EcranSessionsCaisse(),
     'm8-remboursements-caisse': (c, cfg) => const EcranRemboursementsCaisse(),
     'm8-credits-patients': (c, cfg) => const EcranCreditsPatients(),
     'm8-parametres-caisse': (c, cfg) => const EcranParametresCaisse(),
     'm8-operations': (c, cfg) => const EcranOperations(),
+    // Lot 1 (Direction, 08/12/2026, nuit, A quater) : file d'encaissement, cautions & avances, recettes par caissier.
+    'm8-file-encaissement': (c, cfg) => const EcranFileEncaissement(),
+    'm8-cautions': (c, cfg) => const EcranCautions(),
+    'm8-recettes-caissiers': (c, cfg) => const EcranRecettesCaissiers(),
     if (controleur != null)
       'cfg-poste': (c, cfg) => ReglagesPoste(controleur: controleur, etatSync: etatSync),
     // Modules complémentaires de la MÈRE (le domaine « Poste mère » n'existe que sur la mère, voir Manifeste.ruban).

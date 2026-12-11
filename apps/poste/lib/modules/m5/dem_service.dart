@@ -6,6 +6,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'dem_commun.dart';
+import 'labo_securite_poste.dart' show filtresMaterniteLabo, filtresHospitalisationLabo;
 
 /// `ecranDemandesService(...)` : une VUE du registre des demandes, jamais une seconde collection — la demande n'existe qu'une fois, c'est le
 /// SERVICE DEMANDEUR qui la classe ici. Le RBAC métier continue de décider qui lit les résultats.
@@ -89,6 +90,8 @@ class EcranDemandesService extends StatelessWidget with EcranMaquette {
                 triInitial: 'dateHeure',
                 sensInitial: 'desc',
                 messageVide: 'Aucune demande de ce service.',
+                // Spécification Laboratoire (08/12/2026) : les filtres avancés de chaque vue.
+                filtres: _id == 'm5-demandes-maternite' ? filtresMaterniteLabo(c, lignes) : filtresHospitalisationLabo(c, lignes),
                 alClicLigne: (r) => afficherTiroir<void>(context,
                     titre: '${r['analyse'] ?? ''}',
                     sousTitre:

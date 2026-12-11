@@ -34,7 +34,7 @@ class EcranCentresCouts extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('centresCouts');
     return ListenableBuilder(
-        listenable: col,
+        listenable: Listenable.merge([col, c.magasin.collection('secteurs'), c.magasin.collection('tarifs')]),
         builder: (ctx, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               cfaLectureSeule(c),
               cfaKpis(cfbKpisCentres(col.actives)),
@@ -67,16 +67,30 @@ class EcranCentresCouts extends StatelessWidget with EcranMaquette {
                       rendu: (_, x) => cfaVrai(x['responsable'])
                           ? Text('${x['responsable']}', style: const TextStyle(fontSize: 14, height: 20 / 14, color: JetonsShell.slate700))
                           : const Text('non désigné', style: TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate300))),
+                  // LES LIENS (Configuration v2, 07/12/2026) : les services (Organisation) et les prestations (Tarifs et prix) rattachés à ce centre par leur champ `centreCout`.
+                  ColonneTableau(
+                      cle: 'services',
+                      libelle: 'Services liés',
+                      droite: true,
+                      valeur: (x) => _lies(c.magasin.collection('secteurs').actives, x['code']).length,
+                      texte: (x) => _lies(c.magasin.collection('secteurs').actives, x['code']).map((s) => '${s['libelle']}').join(', ')),
+                  ColonneTableau(
+                      cle: 'prestations',
+                      libelle: 'Prestations liées',
+                      droite: true,
+                      valeur: (x) => _lies(c.magasin.collection('tarifs').actives, x['code']).length,
+                      texte: (x) => '${_lies(c.magasin.collection('tarifs').actives, x['code']).length}'),
                 ],
                 champs: (e) => const [
-                  ChampDef(nom: 'libelle', libelle: 'Intitulé du centre', requis: true, col: ColChamp.plein),
-                  ChampDef(nom: 'code', libelle: 'Code', aide: 'Laisser vide pour une attribution automatique.'),
+                  // « Intitulé du centre » et « Type » sur UNE ligne (décision de l'utilisateur du 10/12/2026) ; le code suit.
+                  ChampDef(nom: 'libelle', libelle: 'Intitulé du centre', requis: true),
                   ChampDef(
                       nom: 'type',
                       libelle: 'Type',
                       type: TypeChamp.select,
                       requis: true,
                       options: [OptionChamp('exploitation', 'Centre d’exploitation'), OptionChamp('support', 'Centre de support')]),
+                  ChampDef(nom: 'code', libelle: 'Code', aide: 'Laisser vide pour une attribution automatique.'),
                   ChampDef(nom: 'responsable', libelle: 'Responsable', col: ColChamp.plein),
                   ChampDef(nom: 'source', libelle: 'Origine', col: ColChamp.plein),
                 ],
@@ -88,3 +102,6 @@ class EcranCentresCouts extends StatelessWidget with EcranMaquette {
             ]));
   }
 }
+
+/// Les fiches (services, prestations) rattachées au centre de code [code].
+List<Map<String, Object?>> _lies(Iterable<Map<String, Object?>> fiches, Object? code) => [for (final f in fiches) if (code != null && '${f['centreCout'] ?? ''}' == '$code') f];

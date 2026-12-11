@@ -3,10 +3,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/magasin.dart';
+import '../../impression/apercu.dart';
+import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
+import 'hos_commun.dart' show optionsMedecinsActifsHos;
 import 'surv_commun.dart';
+import 'surv_imprimees.dart';
 
 /// `m3-surveillance` — « Fiche de surveillance » : le relevé horodaté des constantes et la COURBE À CINQ ÉCHELLES (TA, pouls, température, FR, diurèse)
 /// sur sept dates à trois moments. La feuille de température et cette fiche sont deux présentations d'UNE donnée : les relevés viennent de l'accueil
@@ -72,14 +76,13 @@ class _EtatSurveillance extends State<EcranSurveillance> {
       builder: (context, _) {
         final pts = patientsSuivis(m);
         if (pts.isEmpty) {
-          return CarteSigh(
-              child: VideSigh('Aucune constante relevée.',
-                  indice: 'Les constantes se saisissent à l’accueil ou au lit du patient ; elles alimentent cette fiche.',
-                  icone: LucideIcons.thermometer,
-                  action: BoutonSigh(
-                      libelle: 'Relever des constantes',
-                      icone: LucideIcons.plus,
-                      onPressed: () => c.aller('m1-constantes'))));
+          return CorpsVideSigh('Aucune constante relevée.',
+              indice: 'Les constantes se saisissent à l’accueil ou au lit du patient ; elles alimentent cette fiche.',
+              icone: LucideIcons.thermometer,
+              action: BoutonSigh(
+                  libelle: 'Relever des constantes',
+                  icone: LucideIcons.plus,
+                  onPressed: () => c.aller('m1-constantes')));
         }
         // la liste des patients suivis a changé : le sélecteur repart du premier, comme la maquette qui rebâtit sa vue
         final liste = pts.map((p) => p['id']).join('|');
@@ -132,7 +135,31 @@ class _EtatSurveillance extends State<EcranSurveillance> {
                 const Text('Sélectionner un patient',
                     style: TextStyle(color: Color(0xFF475569), fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500)),
                 commande(_choix!, largeur: 360),
+                // LA FICHE DE SURVEILLANCE IMPRIMÉE (Direction, 10/12/2026) : le formulaire papier rempli avec les relevés du patient ; imprimer est une lecture.
+                BoutonSigh(
+                    key: const Key('surveillance:imprimer'),
+                    libelle: 'Imprimer la fiche de surveillance',
+                    icone: LucideIcons.printer,
+                    variante: VarianteBouton.secondaire,
+                    taille: TailleBouton.sm,
+                    onPressed: () => imprimerFicheSurveillance(context, c, patient, rel)),
+                // ALERTE AU MÉDECIN DE GARDE (Direction, 07/12/2026) : motivée, tracée sur le séjour en cours et au journal.
+                if (c.droit.editer)
+                  BoutonSigh(
+                      key: const Key('surveillance:alerte'),
+                      libelle: 'Déclencher l’alerte au médecin de garde',
+                      icone: LucideIcons.siren,
+                      variante: VarianteBouton.danger,
+                      taille: TailleBouton.sm,
+                      onPressed: () => alerterGarde(context, c, patient)),
               ])),
+          for (final a in hosEnCours(m.collection('admissions').actives).where((a) => '${a['patientId']}' == '${patient['id']}'))
+            for (final x in (a['alertesGarde'] as List? ?? const []))
+              if (x is Map)
+                Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: NoteSigh('Alerte au médecin de garde le ${dateHeureTexte(x['le'])} par ${x['par']}${x['medecin'] == null ? '' : ' (${x['medecin']})'} : ${x['motif']}',
+                        ton: TonSigh.attention, icone: LucideIcons.bellRing)),
           const SizedBox(height: 16),
           CarteSigh(
               titre: 'Feuille de température — ${patient['nom']} ${patient['prenom']}',
@@ -186,6 +213,58 @@ class _EtatSurveillance extends State<EcranSurveillance> {
 
   /// Un nombre comme JavaScript l'écrit (`3.5`, `3`).
   static String _n(Object? v) => v is num ? hosNum(v) : '$v';
+
+  /// La pièce « Fiche de surveillance » de [patient] (relevés de l'accueil et du lit réunis), à l'aperçu : imprimer, ou enregistrer en PDF (« Enregistrer sous » sur Téléchargements).
+  static PieceA4 pieceFicheSurveillance(ContexteEcran c, Fiche patient, List<Fiche> rel) => PieceA4(
+      titre: 'FICHE DE SURVEILLANCE',
+      sousTitre: 'Dossier ${patient['code'] ?? ''}',
+      blocs: blocsFicheSurveillance(patient: patient, releves: rel),
+      lieuDate: false,
+      reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+      utilisateur: acteur(c).nom,
+      edite: c.aujourdhui);
+
+  static void imprimerFicheSurveillance(BuildContext ctx, ContexteEcran c, Fiche patient, List<Fiche> rel) => afficherApercu(ctx, pieceFicheSurveillance(c, patient, rel));
+
+  /// DÉCLENCHER L'ALERTE AU MÉDECIN DE GARDE : motif obligatoire, médecin facultatif (la garde peut être inconnue du poste) ; l'alerte s'écrit sur le séjour EN COURS.
+  static void alerterGarde(BuildContext ctx, ContexteEcran c, Fiche patient) {
+    final m = c.magasin;
+    final adm = hosEnCours(m.collection('admissions').actives).where((a) => '${a['patientId']}' == '${patient['id']}').firstOrNull;
+    if (adm == null) {
+      ToastsSigh.afficher(ctx, 'PATIENT_NON_HOSPITALISE : ${patient['nom']} ${patient['prenom']} n’a pas de séjour en cours.', type: TypeToast.erreur, detail: 'L’alerte de garde concerne un patient hospitalisé.');
+      return;
+    }
+    final ctl = ControleurFormulaire([
+      const ChampDef(nom: 'motif', libelle: 'Ce qui est constaté', type: TypeChamp.textarea, lignes: 3, requis: true, col: ColChamp.plein),
+      ChampDef(nom: 'medecin', libelle: 'Médecin de garde alerté', type: TypeChamp.select, options: [const OptionChamp('', '— non précisé —'), ...optionsMedecinsActifsHos(m)]),
+    ]);
+    afficherModale<void>(ctx,
+        titre: 'Alerte au médecin de garde',
+        sousTitre: '${patient['nom']} ${patient['prenom']} — lit ${adm['lit']}',
+        corps: FormulaireSigh(controleur: ctl),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('surveillance:alerte:envoyer'),
+                  libelle: 'Déclencher l’alerte',
+                  icone: LucideIcons.siren,
+                  variante: VarianteBouton.danger,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final r = hosAlerteMedecinGarde(
+                        motif: '${v['motif'] ?? ''}', agent: acteur(c).nom, maintenant: c.aujourdhui, patientId: patient['id'], admissionId: adm['id'], medecin: '${v['medecin'] ?? ''}', source: 'Fiche de surveillance');
+                    if (r.refus != null) {
+                      ToastsSigh.afficher(ctx, r.refus!.motif, type: TypeToast.erreur, detail: '${r.refus!.geste} (${r.refus!.code})');
+                      return;
+                    }
+                    final annuler = m.collection('admissions').mettreAJour(adm['id'], {'alertesGarde': [...(adm['alertesGarde'] as List? ?? const []), r.alerte]});
+                    m.journaliser('Alerte au médecin de garde', 'M3', 'Admission', '${adm['reference'] ?? adm['id']}', null, r.alerte);
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Alerte transmise et tracée.', type: TypeToast.attention, detail: '${r.alerte!['motif']}', annuler: annuler);
+                  }),
+            ]);
+  }
 }
 
 /// La courbe à cinq échelles, telle que la feuille papier la porte : sept dates, trois moments par date, six lignes de grille partagées, une polyligne

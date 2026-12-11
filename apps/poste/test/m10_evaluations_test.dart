@@ -117,7 +117,7 @@ void main() {
       expect(find.text(money(72000, avecDevise: false)), findsOneWidget);
       expect(find.text('L’Évaluateur'), findsOneWidget);
       // La signataire est LUE au personnel (le poste de la direction administrative), jamais écrite dans le code.
-      expect(find.text(intituleSigne(magasinRhb(), PaiQualite.daf, 'La Directrice Administrative')), findsOneWidget);
+      expect(find.text('La Direction'), findsOneWidget);
       final daf = paiSignataire(magasinRhb().collection('personnel').actives, PaiQualite.daf);
       expect(daf, isNotNull);
       expect(find.text(daf!), findsWidgets);
@@ -304,7 +304,7 @@ void main() {
       expect(find.text('Pris connaissance'), findsOneWidget);
       expect(find.textContaining('en application du barème d’évaluation en vigueur'), findsOneWidget);
       expect(find.textContaining(RegExp(r'\bNS (n° )?\d{3}')), findsNothing, reason: 'aucune référence de note de service sur la pièce (25/11/2026)');
-      expect(find.text(intituleSigne(magasinRhb(), PaiQualite.daf, 'La Directrice Administrative')), findsWidgets);
+      expect(find.text('La Direction'), findsWidgets);
     });
 
     casM14('registre vide : « Aucune sanction prononcée. », quatre zéros', (t) async {
@@ -396,7 +396,7 @@ void main() {
       final m = magasinRhb();
       await ouvrirM14(t, m, 'm10-primes', horloge: auj16);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Nouvelle prime'));
-      expect(find.textContaining('Une prime créée hors note de service devra être couverte par un avenant.'), findsOneWidget);
+      expect(find.textContaining('Une prime créée hors note de service doit être couverte par un avenant.'), findsOneWidget);
       await taper(t, 'label', 'Prime de nuit');
       await choisirM14(t, 'mode', 'Par occurrence');
       await taper(t, 'm_infirmier', '1200');

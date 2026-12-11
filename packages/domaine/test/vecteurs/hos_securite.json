@@ -1,0 +1,43 @@
+{
+  "_doc": "Spécification Hospitalisation & Bloc (Direction, 08/12/2026) : règles de sécurité rejouées par vecteurs. Les graines sont des propositions à valider (médecin chef, anesthésiste, biologiste, Direction). Fichier lu par test/hos_securite_test.dart.",
+  "transfusion": [
+    {"nom": "CGR O vers A : compatible", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "A", "rhPatient": "pos", "aboPoche": "O", "rhPoche": "pos", "controleUltime": true}, "attendu": null},
+    {"nom": "CGR A vers O : incompatible", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "O", "rhPatient": "pos", "aboPoche": "A", "rhPoche": "pos", "controleUltime": true}, "attendu": "ABO_INCOMPATIBLE"},
+    {"nom": "CGR B vers AB : compatible", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "AB", "rhPatient": "pos", "aboPoche": "B", "rhPoche": "neg", "controleUltime": true}, "attendu": null},
+    {"nom": "CGR AB vers B : incompatible", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "B", "rhPatient": "neg", "aboPoche": "AB", "rhPoche": "neg", "controleUltime": true}, "attendu": "ABO_INCOMPATIBLE"},
+    {"nom": "PFC AB vers O : compatible (règle inverse)", "saisie": {"produit": "pfc", "poche": "P1", "aboPatient": "O", "rhPatient": "pos", "aboPoche": "AB", "rhPoche": "pos", "controleUltime": true}, "attendu": null},
+    {"nom": "PFC O vers A : incompatible", "saisie": {"produit": "pfc", "poche": "P1", "aboPatient": "A", "rhPatient": "pos", "aboPoche": "O", "rhPoche": "pos", "controleUltime": true}, "attendu": "ABO_INCOMPATIBLE"},
+    {"nom": "CGR Rh+ vers patient Rh- : refusé", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "O", "rhPatient": "neg", "aboPoche": "O", "rhPoche": "pos", "controleUltime": true}, "attendu": "RH_INCOMPATIBLE"},
+    {"nom": "Plaquettes : groupe non contrôlé par la graine", "saisie": {"produit": "plaquettes", "poche": "P1", "aboPatient": "O", "rhPatient": "pos", "aboPoche": "A", "rhPoche": "pos", "controleUltime": true}, "attendu": null},
+    {"nom": "Contrôle ultime non validé", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "A", "rhPatient": "pos", "aboPoche": "A", "rhPoche": "pos"}, "attendu": "CONTROLE_ULTIME_REQUIS"},
+    {"nom": "Groupe de la poche manquant", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "A", "rhPatient": "pos", "rhPoche": "pos", "controleUltime": true}, "attendu": "GROUPE_NON_RENSEIGNE"},
+    {"nom": "Poche périmée", "saisie": {"produit": "cgr", "poche": "P1", "aboPatient": "A", "rhPatient": "pos", "aboPoche": "A", "rhPoche": "pos", "controleUltime": true, "peremption": "2026-12-07"}, "attendu": "POCHE_PERIMEE"},
+    {"nom": "Sans produit", "saisie": {"poche": "P1"}, "attendu": "PRODUIT_REQUIS"},
+    {"nom": "Sans poche", "saisie": {"produit": "cgr"}, "attendu": "POCHE_REQUISE"}
+  ],
+  "glasgow": [
+    {"nom": "15 → 13 : baisse de 2, alerte", "score": 13, "precedent": 15, "seuil": 2, "alerte": true},
+    {"nom": "15 → 14 : baisse de 1, pas d'alerte", "score": 14, "precedent": 15, "seuil": 2, "alerte": false},
+    {"nom": "sans évaluation précédente", "score": 9, "precedent": null, "seuil": 2, "alerte": false},
+    {"nom": "hausse", "score": 12, "precedent": 9, "seuil": 2, "alerte": false},
+    {"nom": "seuil réglé à 3 : baisse de 2 sans alerte", "score": 13, "precedent": 15, "seuil": 3, "alerte": false}
+  ],
+  "transitions": [
+    {"nom": "démarrer sans CPA", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": null, "attendu": "CPA_ABSENTE"},
+    {"nom": "démarrer sans CPA, urgence : signalé", "intervention": {"date": "2026-12-08", "urgence": true}, "vers": "en_cours", "cpa": null, "attendu": null, "alertes": ["CPA_ABSENTE"]},
+    {"nom": "CPA apte de 10 jours", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": {"date": "2026-11-28", "conclusion": "Apte à l’anesthésie"}, "attendu": null},
+    {"nom": "CPA apte de 31 jours", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": {"date": "2026-11-07", "conclusion": "Apte à l’anesthésie"}, "attendu": "CPA_PERIMEE"},
+    {"nom": "CPA de 30 jours : valable", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": {"date": "2026-11-08", "conclusion": "Apte avec réserves"}, "attendu": null},
+    {"nom": "CPA contre-indiquée", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": {"date": "2026-12-07", "conclusion": "Contre-indiqué"}, "attendu": "CPA_NON_APTE"},
+    {"nom": "CPA à reporter", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": {"date": "2026-12-07", "conclusion": "Intervention à reporter"}, "attendu": "CPA_NON_APTE"},
+    {"nom": "terminer sans check-liste de sortie", "intervention": {"date": "2026-12-08"}, "vers": "terminee", "checklist": null, "attendu": "CHECKLIST_SORTIE_ABSENTE"},
+    {"nom": "terminer, compte non conforme", "intervention": {"date": "2026-12-08"}, "vers": "terminee", "checklist": {"reference": "CKL-1", "coches": 8, "total": 9}, "attendu": "COMPTAGE_NON_CONFORME"},
+    {"nom": "terminer, check-liste complète", "intervention": {"date": "2026-12-08"}, "vers": "terminee", "checklist": {"reference": "CKL-1", "coches": 9, "total": 9}, "attendu": null},
+    {"nom": "implant sans lot : refusé même en urgence", "intervention": {"date": "2026-12-08", "urgence": true, "implants": [{"designation": "Prothèse", "lot": ""}]}, "vers": "terminee", "checklist": {"coches": 9, "total": 9}, "attendu": "LOT_IMPLANT_REQUIS"},
+    {"nom": "implant avec lot", "intervention": {"date": "2026-12-08", "implants": [{"designation": "Prothèse", "lot": "L123"}]}, "vers": "terminee", "checklist": {"coches": 9, "total": 9}, "attendu": null},
+    {"nom": "Direction, 08/12/2026 (nuit) — réglage « alerte » (graine) : démarrer sans CPA est permis, l’alerte est rendue", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": null, "exigerCpa": false, "attendu": null, "alertes": ["CPA_ABSENTE"]},
+    {"nom": "réglage « alerte » : CPA périmée, démarrage permis, alerte", "intervention": {"date": "2026-12-08"}, "vers": "en_cours", "cpa": {"conclusion": "Apte à l’anesthésie", "date": "2026-10-01"}, "exigerCpa": false, "attendu": null, "alertes": ["CPA_PERIMEE"]},
+    {"nom": "réglage « alerte » : check-liste incomplète, clôture permise, alerte", "intervention": {"date": "2026-12-08"}, "vers": "terminee", "checklist": {"reference": "CKL-2", "coches": 7, "total": 9}, "exigerChecklist": false, "attendu": null, "alertes": ["COMPTAGE_NON_CONFORME"]},
+    {"nom": "réglage « alerte » : l’implant sans lot reste refusé", "intervention": {"date": "2026-12-08", "implants": [{"designation": "Prothèse", "lot": ""}]}, "vers": "terminee", "checklist": null, "exigerChecklist": false, "attendu": "LOT_IMPLANT_REQUIS"}
+  ]
+}

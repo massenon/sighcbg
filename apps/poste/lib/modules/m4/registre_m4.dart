@@ -5,6 +5,8 @@ import 'mat_comptes_rendus.dart';
 import 'mat_dossier.dart';
 import 'mat_partogramme.dart';
 import 'mat_registres.dart';
+import 'mat_salle_naissance_ecrans.dart';
+import 'mat_specification_ecrans.dart';
 import 'mat_suivis.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
@@ -27,4 +29,13 @@ final Map<String, ConstruireEcran> ecransM4 = {
   'm4-sonu': (c, cfg) => const EcranSonu(),
   'm4-ptme': (c, cfg) => const EcranPtme(),
   'm4-soins-curatifs': (c, cfg) => const EcranSoinsCuratifs(),
+  // Spécification Maternité (Direction, 08/12/2026) : écrans ajoutés (droits dérivés, `DonneesNavigation.ecransAjoutes`).
+  'm4-demande-imagerie': (c, cfg) => const EcranDemandeImagerieMaternite(),
+  'm4-hospitalisation': (c, cfg) => const EcranHospitalisationMaternite(),
+  'm4-suites-couches': (c, cfg) => const EcranSuitesCouches(),
+  'm4-avortements': (c, cfg) => const EcranAvortements(),
+  'm4-saa': (c, cfg) => const EcranSoinsApresAvortement(),
+  // Lot 1 (Direction, 08/12/2026, nuit) : tableau de la salle de naissance (lecture seule) et vaccination du nouveau-né.
+  'm4-salle-naissance': (c, cfg) => const EcranSalleNaissance(),
+  'm4-vaccination-nouveau-ne': (c, cfg) => const EcranVaccinationNouveauNe(),
 };

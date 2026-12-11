@@ -88,7 +88,8 @@ class SatisfactionEnLigneTest extends TestCase
 
     private function exigerNode(): void
     {
-        if (trim((string) shell_exec('command -v node')) === '') {
+        $sonde = PHP_OS_FAMILY === 'Windows' ? 'where node 2>NUL' : 'command -v node';
+        if (trim((string) shell_exec($sonde)) === '') {
             $this->markTestSkipped('Node absent : le chiffrement du navigateur n\'est pas mesurable ici.');
         }
     }
@@ -281,7 +282,7 @@ class SatisfactionEnLigneTest extends TestCase
     public function test_la_page_exige_web_crypto_x25519_et_le_dit_sans_repli(): void
     {
         // Décision AV (23/11/2026) : sans Web Crypto X25519, la page refuse en le disant ; elle ne se rabat jamais sur l'échelle en BigInt.
-        $js = file_get_contents(__DIR__ . '/../../public/js/satisfaction.js');
+        $js = file_get_contents(__DIR__.'/../../public/js/satisfaction.js');
         $this->assertStringContainsString('x25519_indisponible', $js);
         $this->assertStringContainsString('Web Crypto X25519 est requis', $js);
     }
@@ -317,5 +318,19 @@ class SatisfactionEnLigneTest extends TestCase
     {
         $this->getJson('/banc/satisfaction/tout')->assertStatus(404);
         $this->postJson('/banc/satisfaction/vieillir', ['ref' => 'x'])->assertStatus(404);
+    }
+
+    /** Identité de la Clinique Baguidi sur la page publique : logo, devise, charte (rouge d'action, Montserrat). L'absence de toute trace de l'autre installation est contrôlée par tools/baguidi/controle-identite.mjs, seul à connaître ses motifs. */
+    public function test_la_page_publique_porte_l_identite_baguidi(): void
+    {
+        $this->mere('/mere/satisfaction/publier', $this->publication(['clinique' => 'CLINIQUE BAGUIDI']))->assertOk();
+        $html = $this->get('/satisfaction/'.self::JETON)->assertOk()->getContent();
+        $this->assertStringContainsString('CLINIQUE BAGUIDI', $html);
+        $this->assertStringContainsString((string) config('identite.devise'), $html);
+        $this->assertStringContainsString('img/logo.png', $html);
+        $this->assertStringContainsString('css/jetons.css', $html);
+        $jetons = (string) file_get_contents(public_path('css/jetons.css'));
+        $this->assertStringContainsString('--c-action: var(--coeur-500)', $jetons, 'le bouton principal porte le rouge de la charte');
+        $this->assertStringContainsString('font-family: "Montserrat"', $jetons);
     }
 }

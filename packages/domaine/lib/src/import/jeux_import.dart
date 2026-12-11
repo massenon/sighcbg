@@ -5,29 +5,40 @@
 /// une donnée incomplète et le dit. Les vecteurs de la maquette (`test/vecteurs/import.json`) rejouent chaque règle.
 library;
 
+import '../administration/adm_import_ambulances.dart' show jeuAmbulances;
+import '../administration/adm_v2.dart' show admConfidentialites;
 import '../administration/adm_regles.dart' show admNaturesCourrier, admReferenceCourrier, admServicesCourrier, admTraitementsCourrier;
 import '../comptabilite/cpb_gestion.dart' show cpbCategoriesImmobilisation, cpbEtatsImmobilisation, cpbNaturesBudget;
 import '../comptabilite/cpc_exercice.dart' show cpcEtatExercice, cpcOrigineImportOuverture;
 import '../assurances/ass_garanties.dart';
-import '../parametres/enumerations.dart' show enumFamillesTarif;
+import '../parametres/enumerations.dart' show enumCategoriesProduit, enumFamillesTarif;
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../parametres/parametres_clinique.dart' show delaiPreavisPeremptionA, seuilEntierA;
-import '../assurances/ass_regles.dart' show assCategoriesGarantie, assChangerCouverture, assDate, assLibelleUnite, assUnitesPlafond;
+import '../assurances/ass_regles.dart'
+    show assCategoriesGarantie, assChangerCouverture, assConventions, assDate, assLibelleUnite, assStatutsCloture, assUnitesPlafond, codeComplementaireSansPrincipale;
+import '../assurances/ass_suivi.dart' show assModesFacturation;
+import '../achats/achats_v2.dart' show achStatutsFournisseur;
+import '../caisse/prise_en_charge.dart' show rangCouverture;
 import '../format/format_fr.dart' show dateFR, nombre;
 import '../format/recherche.dart' show normaliser;
 import '../imagerie/cr_modalites.dart' show modaliteImagerie, modalitesImagerie;
+import '../imagerie/img_birads.dart' show biradsModalites, colCategoriesBirads;
+import '../consultation/cs_referentiels.dart' show csChapitresPathologie;
+import '../parametres/parametres.dart' show Parametre, Parametres, parCollectionParametres;
+import '../parametres/definitions.dart' show definitionDeParametre;
 import '../labo/cat_regles.dart' show catDomainesUnite;
-import '../rh/rha_regles.dart' show rhaSpecialitesPrestataire;
+import '../rh/rha_regles.dart' show rhaSituations, rhaSpecialitesPrestataire;
+import '../organisation/fonctions_clinique.dart' show FonctionsClinique;
 import '../stock/emplacements.dart' show temperaturesConservation, zonesEmplacement;
 import '../stock/mouvements_stock.dart' show controlerBonAvantEcriture, emettreTransfert;
 import '../droits/gestes_reserves.dart' show gesteCertificatModelesRegler, gesteDeciderPrix;
 import '../patients/pat_certificat_texte.dart' show colModelesCertificat, patCleModele, patFicheModele, patRefusModeleRiche;
 import '../patients/pat_trames.dart' show patTrameDuType, patTramesProposees;
 import '../patients/pat_types_piece.dart' show patDelaiValiditeJours, patExigeSignataire;
-import '../referentiels/regles.dart' show codePatient, reCodePatient;
 import '../tarifs/tarifs.dart';
 import '../sync/gestion_synchronisee.dart' show gestionReferenceSuivante;
+import 'import_code_patient.dart' show cleCodePatient, importCodesAttribues, importRefusCodePatient;
 import 'demande_import.dart' show causesDeCompteur, champDepartCompteurs, champRefuseeParMere;
 import 'donnees_import.dart';
 import 'moteur_import.dart';
@@ -40,6 +51,7 @@ part 'jeux_import_referentiels.dart';
 part 'jeux_import_assurance.dart';
 part 'jeux_import_rh.dart';
 part 'jeux_import_types_piece.dart';
+part 'jeux_import_nomenclatures.dart';
 
 typedef _V = Map<String, Object?>;
 
@@ -55,8 +67,10 @@ ColonneImport _col(String cle, String label, String type,
         String? motifTexte,
         Object? exemple,
         String? aide,
-        SousMinImport? sousMin}) =>
+        SousMinImport? sousMin,
+        List<String> anciennes = const []}) =>
     ColonneImport(cle, label, type,
+        anciennes: anciennes,
         obligatoire: obligatoire,
         liste: liste,
         min: min,
@@ -106,7 +120,7 @@ final JeuImport jeuGrandStock = JeuImport(
   colonnes: [
     _oblig('code', 'Code article', 'texte', longueurMax: 24, exemple: 'PARA500', aide: 'Référence de l’article. Une ligne par lot : le même code peut figurer plusieurs fois avec des lots différents.'),
     _oblig('designation', 'Désignation', 'texte', longueurMax: 160, exemple: 'PARACETAMOL 500 MG CP B/100'),
-    _oblig('categorie', 'Catégorie', 'liste', liste: (_) => [for (final c in importCategoriesProduit) ValeurListe(c[0], c[1])], exemple: 'Médicaments'),
+    _oblig('categorie', 'Catégorie', 'liste', liste: _categoriesProduit(), exemple: 'Médicaments'),
     _col('unite', 'Unité', 'texte', longueurMax: 30, exemple: 'Boîte', aide: 'Vide : « Unité ».'),
     _oblig('quantite', 'Quantité', 'entier',
         min: 0,
@@ -143,8 +157,11 @@ final JeuImport jeuGrandStock = JeuImport(
           'Renseignez les deux colonnes, ou laissez-les vides toutes les deux.'));
     }
     final qte = _num(v['quantite']);
-    if (per != null && per.compareTo(ctx['jour'] as String) < 0 && qte > 0) {
-      pb.add(_p('Date de péremption', per, 'PEREMPTION_PASSEE', importAvertissement, 'le lot est déjà périmé au $per', 'Le lot sera créé « périmé » pour être retiré du stock ; vérifiez la date saisie.'));
+    // Recette de la spécification Pharmacie & Achats (Direction, 08/12/2026) : une ligne dont la péremption est ANTÉRIEURE au jour de l'import est REJETÉE (elle était
+    // un avertissement, le lot naissait « périmé »). Un lot périmé n'entre pas au stock : il se détruit par procès-verbal hors du logiciel.
+    if (per != null && per.compareTo(ctx['jour'] as String) < 0) {
+      pb.add(_p('Date de péremption', per, 'PEREMPTION_PASSEE', importRefus, 'le lot est déjà périmé au $per : une péremption antérieure au jour de l’import est rejetée',
+          'Retirez la ligne (un lot périmé n’entre pas au stock, il se détruit par procès-verbal), ou corrigez la date saisie.'));
     }
     if (qte == 0) {
       pb.add(_p('Quantité', 0, 'QUANTITE_NULLE', importAvertissement, 'quantité nulle : l’article sera créé sans stock', 'Vérifiez le comptage si ce n’est pas voulu.'));
@@ -391,15 +408,27 @@ final JeuImport jeuPersonnel = JeuImport(
     _oblig('nom', 'Nom', 'texte', longueurMax: 60, exemple: 'AGBUZIA'),
     _oblig('prenom', 'Prénom', 'texte', longueurMax: 80, exemple: 'Marie'),
     _oblig('sexe', 'Sexe', 'liste', liste: _fixe(['M', 'F']), exemple: 'F'),
-    _oblig('fonction', 'Fonction', 'liste', liste: _fixe(importFonctions), exemple: 'infirmier', aide: 'Code de fonction du logiciel : il décide des capacités métier.'),
+    // DÉCISION DE LA DIRECTION DU 08/12/2026 : la liste de la fiche du personnel (`FonctionsClinique` : semence et fonctions créées à « Organisation »), plus la liste figée ;
+    // les codes de l'ancienne liste (`importFonctions`) restent lisibles même archivés depuis. Code ou libellé.
+    _oblig('fonction', 'Fonction', 'liste',
+        liste: (_) => [for (final f in FonctionsClinique.avecValeurs(importFonctions)) ValeurListe(f.key, f.value)],
+        exemple: 'infirmier',
+        aide: 'Code ou libellé d’une fonction de la clinique (« Organisation », onglet « Fonctions ») : il décide des capacités métier.'),
     _oblig('poste', 'Poste', 'texte', longueurMax: 80, exemple: 'Infirmière'),
     _oblig('service', 'Service', 'liste', liste: (ctx) => [for (final s in ctx['services'] as List<String>) ValeurListe(s)], exemple: 'Soins infirmiers'),
     _col('categorie', 'Catégorie', 'texte', motif: RegExp(r'^E[1-5]-[1-3]$'), motifTexte: 'catégorie de la convention (E1-1 à E5-3)', exemple: 'E3-2'),
     _col('dateEmbauche', 'Date d’embauche', 'date', exemple: '2024-03-01'),
     _col('telephone', 'Téléphone', 'texte', longueurMax: 20, exemple: '0197000000'),
     _col('cnss', 'N° CNSS', 'texte', motif: RegExp(r'^\d{9}$'), motifTexte: '9 chiffres', exemple: '294011540'),
-    _col('situation', 'Situation familiale', 'liste', liste: _fixe(['Célibataire', 'Marié(e)', 'Veuf(ve)']), exemple: 'Marié(e)'),
-    _col('salaireBase', 'Salaire de base', 'entier', min: 0, exemple: 150000, aide: 'Francs CFA bruts mensuels. Réservé à la DAF et à l’administrateur.'),
+    // La liste de la fiche du personnel (`rhaSituations`, dont « Divorcé(e) »).
+    _col('situation', 'Situation familiale', 'liste', liste: _fixe(rhaSituations), exemple: 'Marié(e)'),
+    _col('salaireBase', 'Salaire de base', 'entier', min: 0, exemple: 150000, aide: 'Francs CFA bruts mensuels. Réservé à la Direction et à l’administrateur.'),
+    // Les champs de la fiche du personnel (08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux.
+    _col('dateNaissance', 'Date de naissance', 'date'),
+    _col('titreMedical', 'Titre médical', 'texte', longueurMax: 80),
+    _col('numeroOrdre', 'Numéro d’ordre', 'texte', longueurMax: 40),
+    _col('titreOrganigramme', 'Titre à l’organigramme', 'texte', longueurMax: 12, aide: 'Douze caractères au plus.'),
+    _col('ifu', 'IFU de l’agent', 'texte', longueurMax: 20, aide: 'Facultatif : l’identifiant fiscal de l’agent, s’il en a un.'),
   ],
   contexte: (port) {
     final m = <String, _V>{}, ident = <String, _V>{};
@@ -445,6 +474,8 @@ final JeuImport jeuPersonnel = JeuImport(
         'cnss': v['cnss'],
         'situation': v['situation'],
         'salaireBase': v['salaireBase'],
+        for (final k in const ['dateNaissance', 'titreMedical', 'numeroOrdre', 'titreOrganigramme', 'ifu'])
+          if (v[k] != null) k: v[k],
       });
     }
   },
@@ -467,12 +498,17 @@ final JeuImport jeuPatients = JeuImport(
   module: 'IMP',
   statut: 'supporte',
   description: 'Reprise du répertoire papier : identité, coordonnées, couverture. Jamais de dossier médical.',
-  limite: 'Modèle d’accueil : le code dossier n’est jamais lu dans le fichier, il est attribué par le logiciel ; le groupe sanguin n’en fait pas partie (renseignement médical, hors du guichet).',
+  // Point F (09/12/2026) : la première colonne, facultative, porte le code du registre ; il est gardé tel quel (forme et unicité contrôlées), une case vide reçoit le code suivant.
+  limite: 'Modèle d’accueil : la colonne « Code patient » (facultative) garde le code du registre papier, contrôlé (forme, unicité) ; vide, le code est attribué par le logiciel, '
+      'après le plus grand numéro de l’année. Le groupe sanguin n’en fait pas partie (renseignement médical, hors du guichet).',
   source: 'Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend.',
   cibles: const ['patients'],
   fichierModele: 'modele-import-patients',
   gesteExiste: 'Retirez la ligne : le dossier existe déjà. Un doublon d’identité se règle à l’écran Patients, jamais par un second dossier.',
   colonnes: [
+    // RG-01, point F (09/12/2026) : en PREMIÈRE position, facultative. Clé `codePatient` : le code écrit sur la fiche (`code`) n'est jamais lu tel quel d'une autre colonne.
+    _col('codePatient', 'Code patient', 'texte', longueurMax: 20, exemple: '',
+        aide: 'Facultatif. Le code du registre papier (sigle/numéro/année sur 2 chiffres), gardé tel quel s’il est libre ; vide : le logiciel attribue le code suivant de l’année.'),
     _oblig('nom', 'Nom', 'texte', longueurMax: 60, exemple: 'AGBUZIA'),
     _oblig('prenom', 'Prénom', 'texte', longueurMax: 80, exemple: 'Marie'),
     _oblig('sexe', 'Sexe', 'liste', liste: _fixe(['M', 'F']), exemple: 'F'),
@@ -485,11 +521,19 @@ final JeuImport jeuPatients = JeuImport(
     _col('assureur', 'Code assureur', 'liste', liste: (ctx) => [for (final a in ctx['assureurs'] as List<String>) ValeurListe(a)], exemple: ''),
     _col('numeroPolice', 'N° de police', 'texte', longueurMax: 40, exemple: ''),
     _col('dateCreation', 'Date d’ouverture du dossier', 'date', exemple: '2024-05-02', aide: 'Vide : date du jour.'),
+    // Les champs non médicaux de la fiche patient (08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux. La couverture détaillée (rang, matricule,
+    // complémentaire) s'importe par le jeu « Importation des couvertures d’assurance ».
+    _col('profession', 'Profession', 'texte', longueurMax: 80),
+    _col('telephonePersonneAPrevenir', 'Téléphone de la personne à prévenir', 'texte', longueurMax: 20),
   ],
   contexte: (port) {
     final codes = <String, _V>{}, ident = <String, _V>{}, tel = <String, _V>{};
+    // Point F : les codes déjà attribués, par rang et année (archivés compris, RG-01 : jamais réutilisés).
+    final rangsPris = <String, String>{};
     for (final p in port.toutes('patients')) {
       codes[_n(p['code'])] = p;
+      final k = cleCodePatient(p['code']);
+      if (k != null) rangsPris[k] = _s(p['code']);
       if (p['dateNaissance'] != null) ident['${_n(p['nom'])}|${_n(p['prenom'])}|${p['dateNaissance']}'] = p;
       if (p['telephone'] != null && _s(p['telephone']).isNotEmpty) tel['${_n(p['nom'])}|${_n(p['prenom'])}|${_s(p['telephone']).replaceAll(RegExp(r'\s'), '')}'] = p;
     }
@@ -497,7 +541,7 @@ final JeuImport jeuPatients = JeuImport(
     for (final a in port.actives('assureurs')) {
       ass['${a['code']}'] = '${a['nom']}';
     }
-    return {'codes': codes, 'ident': ident, 'tel': tel, 'assureurs': ass.keys.toList(), 'nomsAssureurs': ass, 'jour': port.jour};
+    return {'codes': codes, 'rangsPris': rangsPris, 'ident': ident, 'tel': tel, 'assureurs': ass.keys.toList(), 'nomsAssureurs': ass, 'jour': port.jour};
   },
   cle: (v) {
     final k = <String>[];
@@ -515,6 +559,22 @@ final JeuImport jeuPatients = JeuImport(
     final pb = <ProblemeImport>[];
     final jour = ctx['jour'] as String;
     final dn = v['dateNaissance'] as String?, dc = v['dateCreation'] as String?;
+    // Point F (RG-01) : un code fourni se contrôle (forme, sigle, année, unicité au magasin et dans le fichier) ; recevable, il est gardé tel quel.
+    final cp = v['codePatient'] == null ? '' : _s(v['codePatient']).trim();
+    if (cp.isNotEmpty) {
+      final vus = (sc['codesPatients'] ??= <String, int>{}) as Map<String, int>;
+      final r = importRefusCodePatient(cp, existants: (ctx['rangsPris'] as Map).cast<String, String>(), dejaVus: vus, jour: jour);
+      if (r != null) {
+        pb.add(_p('Code patient', cp, r.code, importRefus, r.motif, r.geste));
+      } else {
+        vus[cleCodePatient(cp)!] = n;
+        final an = (dc ?? jour).substring(2, 4);
+        if (cp.substring(cp.length - 2) != an) {
+          pb.add(_p('Code patient', cp, 'CODE_PATIENT_ANNEE_OUVERTURE', importAvertissement, 'le code porte l’année 20${cp.substring(cp.length - 2)}, le dossier est ouvert en 20$an',
+              'Renseignez la date d’ouverture réelle du dossier (l’année du code), si le registre la porte.'));
+        }
+      }
+    }
     if (dn == null && v['age'] == null) {
       pb.add(_p('Date de naissance', '', 'CHAMP_OBLIGATOIRE', importRefus, 'ni date de naissance ni âge déclaré', 'Renseignez la date de naissance, ou à défaut l’âge déclaré.'));
     }
@@ -533,26 +593,18 @@ final JeuImport jeuPatients = JeuImport(
     return pb;
   },
   ecrire: (lignes, ecrireFiche, lot, ctx, port) {
-    final rangs = <String, int>{};
-    void noter(String? code) {
-      final m = code == null ? null : reCodePatient.firstMatch(code);
-      if (m != null) {
-        final k = int.parse(m[1]!);
-        if (k > (rangs[m[2]!] ?? 0)) rangs[m[2]!] = k;
-      }
-    }
-
-    for (final p in port.toutes('patients')) {
-      noter(_s(p['code']));
-    }
     final jour = port.jour;
-    for (final l in lignes) {
-      final v = l.v;
+    // RG-01, point F (09/12/2026) : un code fourni (et contrôlé à l'analyse) est gardé tel quel ; une case vide reçoit le code suivant de la série de l'année
+    // d'ouverture, APRÈS le plus grand rang de l'année, codes du fichier compris (jamais réattribué).
+    final codes = importCodesAttribues(
+      [for (final l in lignes) l.v['codePatient'] == null ? null : _s(l.v['codePatient'])],
+      [for (final l in lignes) int.parse(((l.v['dateCreation'] as String?) ?? jour).substring(0, 4))],
+      [for (final p in port.toutes('patients')) p['code']],
+    );
+    for (var i = 0; i < lignes.length; i++) {
+      final v = lignes[i].v;
       final creation = (v['dateCreation'] as String?) ?? jour;
-      // RG-01 : le code n'est JAMAIS fourni par le fichier, il est généré (série annuelle, jamais réattribué).
-      final an = creation.substring(2, 4);
-      rangs[an] = (rangs[an] ?? 0) + 1;
-      final code = codePatient(rangs[an]!, an);
+      final code = codes[i];
       final fiche = <String, Object?>{
         'code': code,
         'nom': v['nom'],
@@ -568,6 +620,7 @@ final JeuImport jeuPatients = JeuImport(
         'dateCreation': creation,
         'externe': false,
         'origineDossier': 'Reprise du répertoire papier',
+        for (final k in const ['profession', 'telephonePersonneAPrevenir']) if (v[k] != null) k: v[k],
       };
       if (v['dateNaissance'] != null) {
         fiche['age'] = importAgeAu(v['dateNaissance'] as String, jour);
@@ -607,18 +660,33 @@ final JeuImport jeuAnalyses = JeuImport(
   description: 'Entrées du catalogue des examens (code, désignation, section). Les variables, unités et bornes ne se reprennent pas : le biologiste les valide.',
   source: 'Bulletin d’analyses bio-médicales et fiche de résultats du 21/08/2026 (docs/) : 48 analyses au catalogue.',
   limite: 'Seule l’entrée du catalogue est créée. Sans variables ni bornes, un examen importé ne peut pas recevoir de résultat avant que le biologiste les ait saisies et validées.',
-  cibles: const ['examensLabo'],
+  // DÉCISION DE LA DIRECTION DU 08/12/2026 : le jeu alimente la MÊME collection que la fiche du catalogue (`analyses`, écran « Catalogue des analyses »), plus `examensLabo`.
+  // Les examens déjà écrits dans `examensLabo` par un import d'avant restent lus (aucune perte) : leur code compte comme « déjà tenu », et leur lot s'annule toujours.
+  cibles: const ['analyses'],
   fichierModele: 'modele-import-analyses',
   gesteExiste: 'Retirez la ligne : un examen en service se modifie à l’écran du catalogue du laboratoire.',
   colonnes: [
     _oblig('code', 'Code examen', 'texte', longueurMax: 20, exemple: 'GLY'),
     _oblig('designation', 'Désignation', 'texte', longueurMax: 160, exemple: 'Glycémie à jeun'),
-    _oblig('section', 'Section', 'liste', liste: (_) => [for (final s in importSectionsLabo) ValeurListe(s[0], s[1])], exemple: 'Biochimie'),
+    // La catégorie de la fiche du catalogue : celles déjà tenues au catalogue, et les sections d'origine (un fichier d'avant, par code ou par libellé, se relit encore).
+    _oblig('section', 'Section', 'liste', liste: (ctx) => [for (final s in (ctx as Map)['categories'] as List<String>) ValeurListe(s)], exemple: 'Biochimie',
+        aide: 'La catégorie du catalogue des analyses.'),
     _col('echantillon', 'Échantillon', 'texte', longueurMax: 60, exemple: 'Sérum'),
     _col('delai', 'Délai de rendu', 'texte', longueurMax: 20, exemple: '4 h'),
   ],
-  contexte: (port) => {
-    'examens': {for (final e in port.toutes('examensLabo')) _n(e['code']): e}
+  contexte: (port) {
+    final categories = <String>{for (final s in importSectionsLabo) s[1]};
+    for (final a in port.actives('analyses')) {
+      if ('${a['categorie'] ?? ''}'.trim().isNotEmpty) categories.add('${a['categorie']}'.trim());
+    }
+    return {
+      // Le catalogue (`analyses`) d'abord, puis les examens d'un import d'avant (`examensLabo`) : un code déjà tenu dans l'un ou l'autre ne se double pas.
+      'examens': {
+        for (final e in port.toutes('examensLabo')) _n(e['code']): e,
+        for (final a in port.toutes('analyses')) _n(a['code']): a,
+      },
+      'categories': (categories.toList()..sort()),
+    };
   },
   cle: (v) => [_n(v['code'])],
   existe: (v, ctx) {
@@ -629,15 +697,13 @@ final JeuImport jeuAnalyses = JeuImport(
   ecrire: (lignes, ecrireFiche, lot, ctx, port) {
     for (final l in lignes) {
       final v = l.v;
-      ecrireFiche('examensLabo', {
+      // La fiche que l'écran du catalogue écrit : code, désignation, catégorie, échantillon, délai (le tarif se propose à « Tarifs et prix »).
+      ecrireFiche('analyses', {
         'code': v['code'],
         'designation': v['designation'],
-        'section': v['section'],
-        'sectionResultat': v['section'],
-        'sectionBulletin': v['section'],
-        'echantillon': v['echantillon'],
-        'delai': v['delai'],
-        'documente': false,
+        'categorie': v['section'],
+        if (v['echantillon'] != null) 'echantillon': v['echantillon'],
+        if (v['delai'] != null) 'delai': v['delai'],
         'aValider': true,
       });
     }
@@ -678,7 +744,13 @@ final JeuImport jeuFournisseurs = JeuImport(
     _col('ifu', 'IFU', 'texte', motif: RegExp(r'^\d{13}$'), motifTexte: '13 chiffres', exemple: '3202112446712'),
     _col('delai', 'Délai de livraison (jours)', 'entier', min: 0, max: 365, exemple: 5),
     _col('banque', 'Banque', 'texte', longueurMax: 60, exemple: 'BANK OF AFRICA'),
-    _col('compte', 'N° de compte', 'texte', longueurMax: 30, exemple: '007393360019'),
+    _col('compte', 'N° de compte', 'texte', longueurMax: 30, exemple: '007393360019', aide: 'Le RIB de la fiche fournisseur.'),
+    // Les champs de la fiche fournisseur (identité fiscale et bancaire, 08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux.
+    _col('rccm', 'RCCM', 'texte', longueurMax: 60),
+    _col('courriel', 'Courriel', 'texte', motif: RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$'), motifTexte: 'adresse e-mail'),
+    _col('delaiReglement', 'Délai de règlement (jours)', 'entier', min: 0),
+    _col('assujettiAib', 'Assujetti à l’AIB', 'liste', liste: _fixe(['Oui', 'Non']), aide: 'Vide : Non.'),
+    _col('statutFournisseur', 'Statut', 'liste', liste: (_) => [for (final s in achStatutsFournisseur) ValeurListe(s.$1, s.$2)], aide: 'Vide : Actif.'),
   ],
   contexte: (port) => {
     'f': {for (final f in port.toutes('fournisseurs')) _n(f['code']): f}
@@ -706,6 +778,11 @@ final JeuImport jeuFournisseurs = JeuImport(
         'banque': v['banque'],
         'compte': v['compte'],
         'habilite': false,
+        // La fiche lit le RIB sous `rib` (l'ancien `compte` reste écrit pour les lecteurs d'avant).
+        if (v['compte'] != null) 'rib': v['compte'],
+        for (final k in const ['rccm', 'courriel', 'delaiReglement']) if (v[k] != null) k: v[k],
+        if (v['assujettiAib'] != null) 'assujettiAib': v['assujettiAib'] == 'Oui',
+        if (v['statutFournisseur'] != null) 'statutFournisseur': v['statutFournisseur'],
       });
     }
   },
@@ -729,7 +806,7 @@ final JeuImport jeuAssureurs = JeuImport(
   libelle: 'Importation des compagnies d’assurance',
   module: 'IMP',
   statut: 'supporte',
-  description: 'Compagnies d’assurance : code, raison sociale, contacts, état de la convention.',
+  description: 'Compagnies d’assurance : code, raison sociale, contacts, état de la convention, RCCM, adresse, IFU, facturation et recouvrement (mode, délai de paiement, plafond).',
   source: 'Treize assureurs relevés dans les documents de cadrage (docs/).',
   cibles: const ['assureurs'],
   fichierModele: 'modele-import-assureurs',
@@ -739,7 +816,23 @@ final JeuImport jeuAssureurs = JeuImport(
     _oblig('nom', 'Raison sociale', 'texte', longueurMax: 120, exemple: 'NSIA ASSURANCE'),
     _col('tel', 'Téléphones', 'texte', longueurMax: 80, exemple: '0153212091 / 0196043695', aide: 'Plusieurs numéros séparés par une barre oblique.'),
     _col('email', 'E-mail', 'texte', motif: RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$'), motifTexte: 'adresse e-mail', exemple: 'contact@exemple.bj'),
-    _col('convention', 'Convention', 'liste', liste: _fixe(['Signée', 'En négociation', 'Aucune']), exemple: 'Signée'),
+    // La liste des états suit celle de la fiche (réglage `listes.m9.etatsConvention`) ; « En négociation » et « Aucune », des fichiers d'avant, se relisent encore.
+    _col('convention', 'Convention', 'liste', liste: (_) => [for (final x in assConventions) ValeurListe(x)], anciennes: const ['En négociation', 'Aucune'], exemple: 'Signée'),
+    // LA FICHE COMPLÈTE DE LA COMPAGNIE (Direction, 06 et 08/12/2026) : colonnes facultatives ; un fichier d'avant, sans elles, s'importe encore (valeurs vides, rien n'est supposé).
+    _col('ifu', 'IFU de la compagnie', 'texte', longueurMax: 20, exemple: '0000000000000', aide: 'Mention d’identification facultative, portée sur les pièces de la compagnie.'),
+    _col('contact', 'Personne de contact', 'texte', longueurMax: 120),
+    _col('rccm', 'RCCM', 'texte', longueurMax: 60),
+    _col('adresse', 'Adresse', 'texte', longueurMax: 160),
+    // Les trois colonnes du MÉDECIN-CONSEIL sont retirées du modèle (décision de l'utilisateur du 10/12/2026). Un classeur d'avant qui les porte encore reste ACCEPTÉ : le moteur
+    // signale chaque colonne inconnue par un AVERTISSEMENT (`COLONNE_IGNOREE`, « elle est ignorée ») et ne la lit pas ; aucune ligne n'est refusée pour elle.
+    _col('facturationNom', 'Contact facturation / recouvrement', 'texte', longueurMax: 120),
+    _col('facturationTel', 'Téléphone facturation / recouvrement', 'texte', longueurMax: 60),
+    _col('facturationEmail', 'Courriel facturation / recouvrement', 'texte', motif: RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$'), motifTexte: 'adresse e-mail'),
+    _col('modeFacturation', 'Mode de facturation', 'liste', liste: (_) => [for (final x in assModesFacturation) ValeurListe(x.$1, x.$2)], aide: 'Vide : non renseigné (rien n’est supposé).'),
+    _col('delaiPaiementJours', 'Délai de paiement contractuel (jours)', 'entier', min: 0, aide: 'Celui de la convention. Vide : aucun délai.'),
+    _col('plafondGlobal', 'Plafond global d’encours (FCFA)', 'entier', min: 0, aide: 'Vide : aucun plafond.'),
+    _col('bonExige', 'Numéro de bon exigé', 'liste', liste: _fixe(['Oui', 'Non']), aide: 'Oui : la caisse refuse une facture à part assurance sans numéro de bon (accord de prise en charge). Vide : Non.'),
+    _col('observations', 'Observations', 'texte', longueurMax: 500),
   ],
   contexte: (port) => {
     'a': {for (final a in port.toutes('assureurs')) _n(a['code']): a}
@@ -762,6 +855,10 @@ final JeuImport jeuAssureurs = JeuImport(
         'email': v['email'],
         'convention': v['convention'],
         'assures': 0,
+        // Les champs de la fiche complète : écrits seulement quand le fichier les porte.
+        for (final k in const ['ifu', 'contact', 'rccm', 'adresse', 'facturationNom', 'facturationTel', 'facturationEmail', 'modeFacturation', 'delaiPaiementJours', 'plafondGlobal', 'observations'])
+          if (v[k] != null) k: v[k],
+        if (v['bonExige'] != null) 'bonExige': v['bonExige'] == 'Oui',
       });
     }
   },
@@ -799,6 +896,8 @@ final JeuImport jeuSouscripteurs = JeuImport(
     _col('effectif', 'Effectif', 'entier', min: 0, exemple: 75),
     _col('dateDebut', 'Date de début', 'date', exemple: '2024-08-01'),
     _col('dateFin', 'Date de fin', 'date', exemple: ''),
+    // Le contact du souscripteur (fiche « Conventions & garanties ») : facultatif, un fichier d'avant s'importe encore sans lui.
+    _col('contact', 'Interlocuteur', 'texte', longueurMax: 120),
   ],
   contexte: (port) {
     final a = <String, String>{};
@@ -832,6 +931,7 @@ final JeuImport jeuSouscripteurs = JeuImport(
         'dateDebut': v['dateDebut'],
         'dateFin': v['dateFin'],
         'grilleSaisie': false,
+        if (v['contact'] != null) 'contact': v['contact'],
         'actesExclus': <Object?>[],
         'produitsExclus': <Object?>[],
         'accordPrealable': <Object?>[],
@@ -859,7 +959,9 @@ final JeuImport jeuPlanComptable = JeuImport(
   fichierModele: 'modele-import-plan-comptable',
   gesteExiste: 'Retirez la ligne : un numéro de compte ne se double jamais au plan (le plan ne tolère aucun doublon).',
   colonnes: [
-    _oblig('num', 'N° de compte', 'texte', motif: RegExp(r'^[1-9]\d{3,7}$'), motifTexte: 'numéro de 4 à 8 chiffres, premier chiffre de 1 à 9', exemple: '571000'),
+    // Direction, 08/12/2026 : l'exemple est le compte de caisse validé (571100). La règle reste « 4 à 8 chiffres » (la fiche en saisit 6) : les plans d'origine, que les
+    // vecteurs de la maquette rejouent, portent des comptes à 4 chiffres (6051).
+    _oblig('num', 'N° de compte', 'texte', motif: RegExp(r'^[1-9]\d{3,7}$'), motifTexte: 'numéro de 4 à 8 chiffres, premier chiffre de 1 à 9', exemple: '571100'),
     _oblig('libelle', 'Libellé', 'texte', longueurMax: 160, exemple: 'Caisse'),
     _col('journal', 'Journal', 'liste', liste: (_) => [for (final j in importJournaux) ValeurListe(j[0], j[0])], exemple: 'CAI'),
   ],
@@ -1025,6 +1127,12 @@ final List<JeuImport> jeuxImport = [
   jeuGrilleSalariale,
   // 25/11/2026 (Direction : le jeu des types de pièces certifiantes est vidé, le mécanisme d'importation reste) : les types et leurs textes, écran `imp-types-piece` ajouté par le poste.
   jeuTypesPiece,
+  // Administration v3 (Direction, 07/12/2026) : le répertoire des ambulances (aucun numéro inventé : une fiche sans téléphone s'importe « à compléter »), écran `imp-ambulances` ajouté par le poste.
+  jeuAmbulances,
+  // Configuration v2 (07/12/2026) : les nomenclatures normées s'importent du fichier de l'utilisateur (CIM-10, BI-RADS, tranches d'âge du ministère) ; écrans ajoutés par le poste.
+  jeuPathologiesCim10,
+  jeuBirads,
+  jeuTranchesAge,
 ];
 
 /// Les anciens identifiants de jeu qui survivent à une refonte (un fichier ou une demande d'avant : `actes` devient `tarifs`).

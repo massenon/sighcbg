@@ -295,7 +295,7 @@ void main() {
     await toucher(t, find.text('Éditer l’arrêté de caisse'));
     await t.pumpAndSettle();
     expect(find.text('État de caisse journalier'), findsWidgets);
-    expect(find.text('La Directrice Administrative'), findsOneWidget);
+    expect(find.text('La Direction'), findsOneWidget);
   });
 
   test('E2 (corrigé le 31/10/2026) : une pièce SANS lignes refuse un versement au-delà du dû, en nommant le défaut ; rien n\'est écrit', () {

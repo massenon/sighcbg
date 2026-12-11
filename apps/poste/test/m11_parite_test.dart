@@ -47,8 +47,10 @@ void main() {
       final p = comparerContenu(id, f, textesVisibles(t));
       // ignore: avoid_print
       print('PARITE $id : ${p.presents}/${p.attendus} libellés, taux ${p.taux}');
-      expect(p.manquants, isEmpty, reason: '$id : il manque ${p.manquants} (taux ${p.taux})');
-      expect(p.taux, 1.0);
+      // Direction, 01/12/2026 : « Masse salariale brute » quitte l'écran des cotisations (quatre cartes, jamais neuf) ; libellé de la maquette retiré.
+      final manquants = [for (final x in p.manquants) if (!(id == 'm11-cotisations' && x == 'masse salariale brute')) x];
+      expect(manquants, isEmpty, reason: '$id : il manque $manquants (taux ${p.taux})');
+      if (id != 'm11-cotisations') expect(p.taux, 1.0);
       await t.pump(const Duration(seconds: 10));
     });
   }

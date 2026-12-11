@@ -39,7 +39,7 @@
    "libelle": "Fermer",
    "icone": true,
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0
@@ -48,6 +48,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -164,49 +170,49 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   162.4,
    60.0,
-   156.9,
+   129.2,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   291.6,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   488.7,
+   393.4,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   562.7,
+   448.3,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.4,
+   575.5,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   845.3,
+  "raccourci-Assistant": [
+   680.6,
    60.0,
-   99.1,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -336,112 +342,112 @@
    16.0
   ],
   "kit:modale-panneau": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
-   301.0
+   896.0,
+   316.0
   ],
   "kit:modale-entete": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
+   896.0,
    69.0
   ],
   "kit:modale-titre": [
-   404.0,
+   292.0,
    64.0,
    148.0,
    24.0
   ],
   "kit:modale-corps": [
-   384.0,
+   272.0,
    117.0,
-   672.0,
-   232.0
+   896.0,
+   247.0
   ],
   "recherche-champ": [
-   404.0,
+   292.0,
    133.0,
-   632.0,
+   856.0,
    48.0
   ],
   "recherche-type:patient": [
-   404.0,
+   292.0,
    189.0,
    77.2,
    30.0
   ],
   "recherche-type:facture": [
-   487.2,
+   375.2,
    189.0,
    80.4,
    30.0
   ],
   "recherche-type:fournisseur": [
-   573.6,
+   461.6,
    189.0,
    103.4,
    30.0
   ],
   "recherche-type:compagnie": [
-   683.1,
+   571.1,
    189.0,
    101.2,
    30.0
   ],
   "recherche-type:agent": [
-   790.3,
+   678.3,
    189.0,
    87.6,
    30.0
   ],
   "recherche-type:produit": [
-   883.9,
+   771.9,
    189.0,
    106.3,
    30.0
   ],
   "recherche-type:acte": [
-   404.0,
-   223.0,
+   884.2,
+   189.0,
    64.6,
    30.0
   ],
   "recherche-type:piece": [
-   474.6,
-   223.0,
+   954.8,
+   189.0,
    89.8,
    30.0
   ],
   "recherche-type:resultat": [
-   570.4,
-   223.0,
+   1050.7,
+   189.0,
    83.4,
    30.0
   ],
   "recherche-type:prescripteur": [
-   659.8,
+   292.0,
    223.0,
    106.0,
    30.0
   ],
   "recherche-type:analyse": [
-   771.8,
+   404.0,
    223.0,
    82.9,
    30.0
   ],
   "recherche-type:compte": [
-   860.8,
+   492.9,
    223.0,
    82.0,
    30.0
   ],
-  "recherche-aucun": [
-   620.2,
-   289.0,
-   199.5,
-   20.0
+  "resultat:cfg-parametres-poste:Paramètres de ce poste": [
+   292.0,
+   295.0,
+   856.0,
+   53.0
   ]
  },
  "infobulles": [
@@ -511,7 +517,7 @@
   {
    "message": "Fermer",
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0

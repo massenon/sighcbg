@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -26,6 +27,17 @@ Future<void> poserChamp(WidgetTester t, String champ, String valeur) async {
   await t.pump(const Duration(milliseconds: 300));
 }
 
+/// Relevé du 07/12/2026 (ÉCART VOULU) : la créance des compagnies est leur reste dû RÉEL (règlements et rejets clôturés déduits, factures à la compagnie lues) et le
+/// stock est au PAMP — les chiffres de la maquette (part assureur brute, prix de vente) ne valent plus ; les attendus se DÉRIVENT du moteur sur le jeu de l'écran.
+CpcBfr bfrReel(Magasin m, {Object? fin, bool sansDettes = false}) => cpcBfr(
+    factures: m.collection('factures').actives,
+    produits: m.collection('produits').actives,
+    facturesFournisseurs: sansDettes ? const [] : m.collection('facturesFournisseurs').actives,
+    meres: m.collection('facturesMere').actives,
+    auj: aujourdhui,
+    fin: fin ?? iso(aujourdhui),
+    jours: 90);
+
 void main() {
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
@@ -43,19 +55,20 @@ void main() {
   });
 
   group('m12-bfr', () {
-    casM14('les trois composantes sont CALCULÉES et se lisent au chiffre de la maquette : 5 011 584 FCFA, 305 jours de chiffre d\'affaires', (t) async {
+    casM14('les trois composantes sont CALCULÉES : reste dû réel des compagnies, stock au PAMP, dettes (relevé du 07/12/2026)', (t) async {
       final m = magasinComplet();
       await ouvrirM14(t, m, 'm12-bfr');
       for (final k in ['En-cours clients', 'Valorisation des stocks', 'Dettes fournisseurs']) {
         expect(find.text(k), findsOneWidget, reason: k);
       }
       expect(find.text('Besoin en fonds de roulement'), findsWidgets);
-      expect(find.text(money(2854586)), findsOneWidget);
-      expect(find.text(money(5373632)), findsOneWidget);
-      expect(find.text(money(3216634)), findsOneWidget);
-      expect(find.text(money(5011584)), findsOneWidget);
-      expect(find.text('305 jours de chiffre d’affaires'), findsOneWidget);
-      expect(find.text('méthode en vigueur : prix de vente'), findsOneWidget);
+      final b = bfrReel(m);
+      expect(find.text(money(b.creances)), findsWidgets);
+      expect(find.text(money(b.stocks)), findsWidgets);
+      expect(find.text(money(b.dettes)), findsWidgets);
+      expect(find.text(money(b.bfr)), findsWidgets);
+      expect(find.text('${nombre(b.bfrJours)} jours de chiffre d’affaires'), findsOneWidget);
+      expect(find.text('au PAMP (coût moyen pondéré d’achat)'), findsOneWidget);
       expect(find.text('5 facture(s) non réglée(s)'), findsOneWidget);
       expect(find.textContaining('que la clinique finance sur sa propre trésorerie', findRichText: true), findsOneWidget);
       expect(find.textContaining('Calcul incomplet'), findsNothing);
@@ -77,7 +90,7 @@ void main() {
       expect(find.textContaining('Les trois encours sont arrêtés au 01/03/2027'), findsOneWidget);
       expect(find.textContaining('sur la période du 01/12/2026 au 01/03/2027'), findsOneWidget);
       expect(find.text('CA nul sur la période'), findsOneWidget);
-      expect(find.text(money(5011584)), findsOneWidget, reason: 'l\'encours ne dépend pas de la fenêtre');
+      expect(find.text(money(bfrReel(m).bfr)), findsWidgets, reason: 'l’encours ne dépend pas de la fenêtre');
     });
 
     casM14('un composant NON AMORCÉ SE DIT : sans factures fournisseurs, le BFR est surestimé et la note danger le nomme', (t) async {
@@ -88,7 +101,7 @@ void main() {
       await ouvrirM14(t, m, 'm12-bfr');
       expect(find.textContaining('Calcul incomplet — les factures fournisseurs ne sont pas amorcés sur ce poste', findRichText: true), findsOneWidget);
       expect(find.textContaining('est donc surestimé de la dette qui manque', findRichText: true), findsOneWidget);
-      expect(find.text(money(8228218)), findsWidgets, reason: 'le BFR amputé de ses dettes : 8 228 218 FCFA, et le dit');
+      expect(find.text(money(bfrReel(m, sansDettes: true).bfr)), findsWidgets, reason: 'le BFR amputé de ses dettes, et le dit');
       expect(find.text('0 facture(s) non réglée(s)'), findsOneWidget);
     });
 
@@ -128,8 +141,9 @@ void main() {
       expect(find.text('Besoin en fonds de roulement'), findsWidgets);
       expect(find.text('Encours arrêtés au 30/10/2026'), findsOneWidget);
       expect(find.text('TOTAL'), findsOneWidget);
-      expect(find.text(money(5011584, avecDevise: false)), findsWidgets);
-      expect(find.textContaining('305 jours'), findsWidgets);
+      final b = bfrReel(m);
+      expect(find.text(money(b.bfr, avecDevise: false)), findsWidgets);
+      expect(find.textContaining('${nombre(b.bfrJours)} jours'), findsWidgets);
     });
   });
 
@@ -197,8 +211,11 @@ void main() {
       expect(find.textContaining('Une projection, pas une prévision budgétaire.'), findsOneWidget);
       expect(find.text('0.46'), findsOneWidget);
       expect(find.text('1.78'), findsOneWidget);
-      expect(find.text('2 313 039'), findsOneWidget);
-      expect(find.text('8 921 721'), findsOneWidget);
+      // Le BFR projeté suit le BFR réel (relevé du 07/12/2026) : dérivé du moteur.
+      final p = cpcPrevisionSaisonniere(m.collection('admissions').actives, bfrReel(m).bfr)!;
+      for (final x in p) {
+        if (x.bfrProjete != null) expect(find.text(nombre(x.bfrProjete)), findsWidgets, reason: x.mois);
+      }
     });
 
     casM14('moins de trois mois d\'admissions : AUCUNE prévision, et l\'écran explique pourquoi', (t) async {
@@ -211,6 +228,45 @@ void main() {
       expect(find.textContaining('Moins de trois mois d’admissions renseignés'), findsOneWidget);
       expect(find.textContaining('ce serait une coïncidence'), findsOneWidget);
       expect(find.text('Prévision saisonnière du besoin de financement'), findsNothing);
+    });
+
+    // FILTRES AVANCÉS ET EXPORT (décision de l'utilisateur du 11/12/2026) : service, centre de coût, secteur, activité ; « Exporter » sous le geste réservé.
+    casM14('les filtres avancés : le centre de coût ne garde que son groupe (prestations ET sorties de stock) ; un filtre de ligne le dit ; « Exporter » présent', (t) async {
+      final m = magasinComplet();
+      await ouvrirM14(t, m, 'm12-cout-activite');
+      expect(find.byKey(const Key('cpc:axes')), findsOneWidget);
+      for (final champ in ['Service', 'Centre de coût', 'Secteur', 'Activité (acte)']) {
+        expect(find.text(champ), findsWidgets, reason: champ);
+      }
+      expect(find.byKey(const Key('cpc:exporter')), findsOneWidget);
+      await poserChamp(t, 'centre', 'laboratoire');
+      final attendu = cpcCoutActivite(
+          factures: [
+            for (final f in m.collection('factures').actives)
+              {
+                ...f,
+                'lignes': [
+                  for (final l in (f['lignes'] as List? ?? const []))
+                    if (groupePrestation((l as Map)['categorie'], l.cast<String, Object?>(), secteursDesActes(m.collection('actes').actives))?.id == 'laboratoire') l
+                ]
+              }
+          ],
+          mouvements: [
+            for (final mv in m.collection('mouvements').actives)
+              if (m.collection('produits').actives.any((p) => p['id'] == mv['produitId'] && cpcGroupeDeSortie(p) == 'laboratoire')) mv
+          ],
+          produits: m.collection('produits').actives,
+          du: iso(DateTime(aujourdhui.year, aujourdhui.month, aujourdhui.day - 90)),
+          au: iso(aujourdhui));
+      expect(attendu.lignes.map((g) => g.id), everyElement('laboratoire'));
+      for (final g in ['Imagerie médicale', 'Pharmacie', 'Consultation', 'Maternité']) {
+        expect(find.descendant(of: find.byType(TableauSigh), matching: find.text(g)), findsNothing, reason: g);
+      }
+      expect(find.byKey(const Key('cpc:filtre-prestations')), findsNothing, reason: 'le centre de coût filtre aussi les sorties');
+      final service = t.widgetList<FormulaireSigh>(find.byType(FormulaireSigh)).firstWhere((x) => x.controleur.champs.any((c) => c.nom == 'service'));
+      final valeur = service.controleur.champs.firstWhere((c) => c.nom == 'service').options.where((o) => o.valeur.isNotEmpty).first.valeur;
+      await poserChamp(t, 'service', valeur);
+      expect(find.byKey(const Key('cpc:filtre-prestations')), findsOneWidget, reason: 'un filtre de ligne ne touche pas les sorties de stock : l’écran le dit');
     });
 
     casM14('l\'impression porte les totaux CALCULÉS et nomme le personnel « non imputé »', (t) async {

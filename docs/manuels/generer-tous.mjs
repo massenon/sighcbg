@@ -26,6 +26,7 @@ const etapes = [
   ['administrateur', [join(ici, 'generer.mjs'), ...flag, join(ici, 'src', 'admin'), join(sortie, 'Manuel-administrateur-SIGH-CBG.pdf')]],
   ['utilisateur', [join(ici, 'generer.mjs'), ...flag, join(ici, 'src', 'utilisateur'), join(sortie, 'Manuel-utilisateur-SIGH-CBG.pdf')]],
   ['profils et guide général', [join(ici, 'generer-profils.mjs'), ...flag]],
+  ['importation et exportation', [join(ici, 'generer-importexport.mjs'), ...flag]],
 ];
 let echec = false;
 for (const [nom, args] of process.argv.includes('--controle') ? [] : etapes) {
@@ -41,6 +42,7 @@ const profilsConfig = JSON.parse(readFileSync(join(ici, 'profils.json'), 'utf8')
 const attendus = [
   ['administrateur', 'Manuel-administrateur-SIGH-CBG.pdf', join(ici, 'src', 'admin'), 0],
   ['utilisateur', 'Manuel-utilisateur-SIGH-CBG.pdf', join(ici, 'src', 'utilisateur'), 0],
+  ['import-export', 'Manuel-Import-Export-SIGH-CBG.pdf', null, 0],
   ...profilsConfig.map((p) => [p.id, p.fichier, null, p.maxPages || 0]),
 ];
 

@@ -22,20 +22,33 @@ library;
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../numerotation/numerotation.dart';
+import 'prise_en_charge_personnel.dart';
+import 'encaissement.dart' show compteCaisse;
+import '../comptabilite/cpa_syscohada.dart' show CpaComptesSyscohada, cpaComptesTresorerieEnVigueur, cpaCompteTresorerieExplicite;
 
 /// Refus NOMMÉ : un refus se lit, il ne se devine pas. Rien n'est écrit.
 class RefusAvoir implements Exception {
-  const RefusAvoir(this.motif);
+  const RefusAvoir(this.motif, {this.code});
   final String motif;
+
+  /// Le code du refus, quand il en porte un ([codeAvoirPartPersonnel]).
+  final String? code;
   @override
   String toString() => motif;
 }
+
+/// Le refus nommé de l'avoir d'un client libre qui ne serait pas remboursé en caisse.
+const String codeAvoirClientLibreSansCredit = 'AVOIR_CLIENT_LIBRE_SANS_CREDIT';
 
 class AvoirEmis {
   const AvoirEmis(
       {required this.avoir,
       required this.ecritures,
-      required this.montantAvoirs});
+      required this.montantAvoirs,
+      this.reliquatApres});
+
+  /// Le reste dû par le patient APRÈS l'avoir (`reliquat` de la facture), quand l'avoir en solde une part ; `null` : la pièce n'est pas lue ainsi (ancienne voie).
+  final double? reliquatApres;
 
   /// La fiche `avoirs` à insérer (sans `ecritureIds`, que l'appelant renseigne après avoir inséré les écritures).
   final Map<String, Object?> avoir;
@@ -48,6 +61,13 @@ class AvoirEmis {
 }
 
 double _n(Object? v) => nombreOuZero(v);
+
+/// CE QU'UN AVOIR PORTE AU CRÉDIT DU PATIENT (07/12/2026) : rien s'il est remboursé en espèces ; sinon sa tranche « trop-payé » (`montantCredit`), et, pour un avoir émis avant
+/// cette règle, tout son montant. Un avoir qui ne solde que le reste dû (patient qui n'a rien versé) ne donne AUCUN crédit.
+double montantCreditDeLAvoir(Map<String, Object?> a) {
+  if (a['remboursement'] == 'especes') return 0;
+  return a.containsKey('montantCredit') ? _n(a['montantCredit']) : _n(a['montant']);
+}
 
 /// Le JOUR (`AAAA-MM-JJ`) d'une date : celui qui est ÉCRIT quand la valeur commence par une date (un instant ISO garde son jour écrit).
 String jourEcrit(String date) {
@@ -82,6 +102,8 @@ AvoirEmis emettreAvoir({
   List<Map<String, Object?>>? avoirsNumerotation,
   String compteProduit = '706000',
   String compteCreance = '411000',
+  Object? comptesParMode,
+  bool avenantAutomatique = false,
 }) {
   if (facture == null) throw const RefusAvoir('Facture introuvable.');
   if (facture['type'] == 'Avoir' || _n(facture['montantTTC']) < 0) {
@@ -89,14 +111,16 @@ AvoirEmis emettreAvoir({
         'La pièce ${facture['numero']} est elle-même un avoir : on ne rectifie pas un avoir.');
   }
 
-  // UNE FILLE CONSOLIDÉE EST FIGÉE : la mère porte son numéro et la compagnie détient la pièce. L'avoir est refusé EN NOMMANT la mère.
-  for (final m in facturesMere) {
-    if (m['statut'] == 'archive') continue;
+  // UNE FILLE CONSOLIDÉE EST FIGÉE : la mère porte son numéro et la compagnie détient la pièce. Sans avenant, l'avoir est refusé EN NOMMANT la mère.
+  // AVENANT AUTOMATIQUE (décision de l'utilisateur du 10/12/2026) : [avenantAutomatique] vrai, l'appelant reprend l'avoir dans un AVENANT de la facture mensuelle
+  // (`assAvenantMere`) ; l'avoir n'est plus refusé.
+  for (final m in avenantAutomatique ? const <Map<String, Object?>>[] : facturesMere) {
+    if (m['statut'] == 'archive' || m['etat'] == 'brouillon') continue;
     final filles = (m['piecesFilles'] as List?) ?? const [];
     if (filles.contains(facture['numero'])) {
       throw RefusAvoir(
           'La facture ${facture['numero']} est consolidée dans la facture mère ${m['numero']} (${m['compagnie'] ?? ''}), '
-          'déjà émise : la corriger passerait derrière le dos de la compagnie. Émettre l’avoir au niveau de la mère, par avenant.');
+          'déjà émise : la corriger passerait derrière le dos de la compagnie. L’émettre depuis « Avoirs » ou par la régularisation de la carte, qui créent l’avenant de cette facture mensuelle.');
     }
   }
 
@@ -113,6 +137,9 @@ AvoirEmis emettreAvoir({
   final deja = avoirs
       .where((a) => a['statut'] != 'archive' && a['factureId'] == facture['id'])
       .fold(0.0, (s, a) => s + _n(a['montant']));
+  // PRISE EN CHARGE DU PERSONNEL (Direction, 06/12/2026) : la part servie gratuitement au personnel n'est pas en comptabilité ; un avoir ne contre-passe que ce qui a été imputé.
+  final refusPersonnel = refusAvoirPartPersonnel(facture, montant + deja);
+  if (refusPersonnel != null) throw RefusAvoir(refusPersonnel, code: codeAvoirPartPersonnel);
   if (montant + deja > _n(facture['montantTTC'])) {
     throw RefusAvoir(
         'Le cumul des avoirs (${money(montant + deja)}) excéderait la facture (${money(facture['montantTTC'])}).');
@@ -123,6 +150,12 @@ AvoirEmis emettreAvoir({
   // porte que sur SA pièce) et TOUS les avoirs émis ici, pour que deux collections ne donnent jamais le même numéro.
   final reference = referenceAvoir(jourAvoir, avoirsNumerotation ?? avoirs);
   final suite = remboursement == null || remboursement.isEmpty ? 'creance' : remboursement;
+  // LE CLIENT LIBRE (Direction, 06/12/2026, RL-CL-09) : il n'a pas de dossier, donc pas de crédit patient ; son avoir est un REMBOURSEMENT DIRECT en caisse.
+  if (facture['clientLibre'] == true && suite != 'especes') {
+    throw RefusAvoir(
+        '$codeAvoirClientLibreSansCredit : la facture ${facture['numero']} est celle d’un client libre, sans dossier ; son avoir ne peut pas devenir un crédit patient. Geste : choisir le remboursement direct en caisse (espèces).',
+        code: codeAvoirClientLibreSansCredit);
+  }
   final fiche = <String, Object?>{
     'reference': reference,
     'date': jourAvoir,
@@ -150,6 +183,40 @@ AvoirEmis emettreAvoir({
   // PATIENT (4191, `caisse.compteCreditPatient`, passé par l'appelant), que le décaissement solde (débit 4191 / crédit 571) : au total débit 706 / crédit 571, sans 411. Le défaut 411000 reste
   // pour les pièces dont la créance EST constatée à l'émission (facture à une entreprise).
   final especes = suite == 'especes';
+  // RÉFÉRENTIEL SYSCOHADA (07/12/2026) : le remboursement en espèces sort du compte du mode « especes » de la correspondance mode → compte (571 par défaut) ; sans ligne
+  // propre, la caisse, comme avant.
+  final compteEspeces = cpaCompteTresorerieExplicite(comptesParMode ?? cpaComptesTresorerieEnVigueur(), 'especes') ?? compteCaisse;
+  // L'AVOIR SOLDE D'ABORD LE RESTE DÛ (07/12/2026, facture à crédit normalisée dès l'émission) : sur la facture d'un PATIENT dont le règlement est connu (`montantPaye`), le
+  // cumul des avoirs se range dans l'ordre (1) reste dû du patient, (2) part de la compagnie, (3) ce que le patient a réellement versé. Seule la tranche (3), le TROP-PAYÉ
+  // au-delà du nouveau total, devient un crédit patient (ou un remboursement en espèces) : un patient qui n'a rien versé n'a jamais de crédit.
+  //   (1) le reste dû du patient n'a JAMAIS été constaté en comptabilité (option A du 23/11/2026 : ni 411 ni 706 tant que rien n'est encaissé) : il se solde sur la pièce
+  //       (`reliquat`), sans écriture, la contre-passer créerait une créance et un produit qui n'ont jamais existé ;
+  //   (2) la part de la compagnie, constatée au compte des compagnies (référentiel SYSCOHADA, 411120 « à valider ») : débit 706 / crédit de ce compte ;
+  //   (3) le trop-payé : débit 706 / crédit 4191 (crédit patient, [compteCreance]) ou la trésorerie des espèces, comme avant.
+  // Sans `montantPaye` (pièce à une entreprise, vecteurs de la maquette) : l'ancienne voie, tout l'avoir sur [compteCreance] ou les espèces.
+  final lue = '${facture['patientId'] ?? ''}'.isNotEmpty && facture.containsKey('montantPaye');
+  var partResteDu = 0.0, partCompagnie = 0.0, partVersee = montant;
+  double? reliquatApres;
+  if (lue) {
+    final impute = montantImputeDeLaPiece(facture).toDouble();
+    final compagnie = _n(facture['partAssurance']).clamp(0.0, impute).toDouble();
+    final verse = _n(facture['montantPaye']).clamp(0.0, impute - compagnie).toDouble();
+    final du = impute - compagnie - verse;
+    ({double d, double a, double v}) ranger(double x) {
+      final d = x < du ? x : du;
+      final a = (x - d) < compagnie ? x - d : compagnie;
+      final v = x - d - a;
+      return (d: d, a: a, v: v < 0 ? 0.0 : v);
+    }
+    final avant = ranger(deja), apres = ranger(deja + montant);
+    partResteDu = apres.d - avant.d;
+    partCompagnie = apres.a - avant.a;
+    partVersee = apres.v - avant.v;
+    reliquatApres = du - apres.d;
+    fiche['montantResteDu'] = partResteDu;
+    fiche['montantCompagnie'] = partCompagnie;
+    fiche['montantCredit'] = partVersee;
+  }
   final base = <String, Object?>{
     'numero': reference,
     'date': jourAvoir,
@@ -160,28 +227,42 @@ AvoirEmis emettreAvoir({
     'origine': 'Facture d’avoir',
     'statut': 'brouillon',
   };
+  final contrePasse = partCompagnie + partVersee;
   final ecritures = [
+    if (contrePasse > 0)
     {
       ...base,
       'compte': compteProduit.trim().isEmpty ? '706000' : compteProduit.trim(),
       'compteLibelle': compteProduit.trim().isEmpty || compteProduit.trim() == '706000' ? 'Prestations de services' : 'Rabais et avoirs accordés',
       'libelle': 'Contre-passation — ${facture['numero']} ($motif)',
-      'debit': montant,
+      'debit': contrePasse,
       'credit': 0,
     },
+    if (partCompagnie > 0)
     {
       ...base,
-      'compte': especes ? '571000' : (compteCreance.trim().isEmpty ? '411000' : compteCreance.trim()),
+      'compte': CpaComptesSyscohada.enVigueur().creanceCompagnie,
+      'compteLibelle': 'Clients, compagnies d’assurance',
+      'creanceAssureur': true,
+      'libelle': 'Créance de la compagnie réduite — avoir $reference',
+      'debit': 0,
+      'credit': partCompagnie,
+    },
+    if (partVersee > 0)
+    {
+      ...base,
+      'compte': especes ? compteEspeces : (compteCreance.trim().isEmpty ? '411000' : compteCreance.trim()),
       'compteLibelle': especes ? 'Caisse' : (compteCreance == '411000' ? 'Clients' : 'Clients, avances et acomptes reçus'),
       'libelle': especes
           ? 'Remboursement en espèces — avoir $reference'
           : (compteCreance == '411000' ? 'Créance réduite — avoir $reference' : 'Crédit patient — avoir $reference'),
       'debit': 0,
-      'credit': montant,
+      'credit': partVersee,
     },
   ];
   return AvoirEmis(
       avoir: fiche,
       ecritures: ecritures,
-      montantAvoirs: _n(facture['montantAvoirs']) + montant);
+      montantAvoirs: _n(facture['montantAvoirs']) + montant,
+      reliquatApres: reliquatApres);
 }

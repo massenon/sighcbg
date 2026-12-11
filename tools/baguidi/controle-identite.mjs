@@ -61,7 +61,7 @@ const RACINES_NOMS = ['apps', 'packages', 'docs', 'tools'];
 const BLANCHE_NOMS = new Set(['tools/baguidi/pseudonymiser.mjs', 'tools/baguidi/noms-origine.json']);
 // Graines PRIVÉES des coordonnées de l'éditeur (ignorées par git, écrites depuis le fichier privé par build_windows.bat et construire-livrables-prives.mjs) :
 // hors du dépôt versionné, elles relèvent de la troisième famille (contrôle de fuite vers git), pas de celle-ci.
-const GRAINES_PRIVEES = new Set(['apps/poste/installer/donnees-editeur.json', 'apps/web/storage/app/editeur.json']);
+const GRAINES_PRIVEES = new Set(['apps/poste/installer/donnees-editeur.json', 'apps/poste/installer/donnees-agents.json', 'apps/web/storage/app/editeur.json']);
 // Le jeu LIVRÉ ne porte aucun pseudonyme de test.
 const JEU_LIVRE = 'apps/poste/assets/donnees/jeu';
 // CLIQUET « aucune personne en dur dans le code » (17/11/2026) : ces fichiers portent encore un NOM D'EXEMPLE (aide à la saisie, profils de démonstration du mobile,

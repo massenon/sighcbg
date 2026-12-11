@@ -9,6 +9,9 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'mvt_commun.dart';
+import 'v2_commun.dart' show direRefus;
+import 'v2_pertes.dart';
+import 'v4_filtres.dart' show filtrePeriodeV4;
 
 /// `m6-pertes` — « Pertes, casses & rebuts ». Une perte se déclare ici, mais elle s'enregistre comme un MOUVEMENT de stock — jamais dans un
 /// registre parallèle : elle n'existe qu'une fois, et se lit aussi bien ici qu'aux mouvements. RG-03 : le stock ne peut pas devenir négatif, le
@@ -65,9 +68,14 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
             triInitial: 'date',
             sensInitial: 'desc',
             nomExport: 'pertes-casses',
-            filtres: const [
-              FiltreTableau(nom: 'type', libelle: 'Nature', options: [OptionChamp('perte', 'Perte'), OptionChamp('casse', 'Casse / bris'), OptionChamp('peremption', 'Péremption')])
+            filtres: [
+              const FiltreTableau(nom: 'type', libelle: 'Nature', options: [OptionChamp('perte', 'Perte'), OptionChamp('casse', 'Casse / bris'), OptionChamp('peremption', 'Péremption')]),
+              // Motif et validation (06/12/2026).
+              ...filtresPerteV2,
+              // 08/12/2026 : période de la déclaration.
+              filtrePeriodeV4(c),
             ],
+            actionsLigne: (ctx2, r) => actionsPerteV2(context, c, r),
             colonnes: [
               ColonneTableau(cle: 'reference', libelle: 'N°', sansCoupure: true, texte: (r) => '${r['reference']}', rendu: (_, r) => reference(r['reference'])),
               ColonneTableau(cle: 'date', libelle: 'Date', sansCoupure: true, texte: (r) => dateDe(r['date'])),
@@ -90,6 +98,7 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
                   rendu: (_, r) => Text(m(valeur(r)), style: const TextStyle(color: JetonsShell.danger600, fontSize: 14, fontWeight: FontWeight.w600))),
               const ColonneTableau(cle: 'justificatif', libelle: 'Justificatif'),
               const ColonneTableau(cle: 'utilisateur', libelle: 'Constaté par'),
+              ...colonnesPerteV2,
             ],
             actions: [
               if (c.droit.editer)
@@ -142,7 +151,7 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
       signatures: const [
         Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock),
         Signature('Le Comptable', qualite: PaiQualite.comptable),
-        Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+        Signature('La Direction', qualite: PaiQualite.daf),
       ],
     );
   }
@@ -166,10 +175,12 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
           nom: 'justificatif',
           libelle: 'Justificatif',
           requis: true,
-          col: ColChamp.plein,
+          col: ColChamp.demi, // Sur une rangée (Direction, 01/12/2026).
           aide: 'Toute sortie porte son justificatif : n° de constat, procès-verbal, lot périmé.'),
       const ChampDef(nom: 'constatePar', libelle: 'Constaté par', requis: true),
       const ChampDef(nom: 'observation', libelle: 'Circonstances', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+      // Motif et procès-verbal de destruction (06/12/2026).
+      ...champsPerteV2,
     ], {
       'date': iso(c.aujourdhui),
       'type': 'casse',
@@ -198,6 +209,12 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
                     if (v == null) return;
                     final prod = prods.where((x) => x['id'] == v['produitId']).firstOrNull;
                     if (prod == null) return;
+                    // Un motif choisi se contrôle : « autre » se précise, une destruction porte son procès-verbal (refus nommé).
+                    final refusMotif = refuserPerteV2(v);
+                    if (refusMotif != null) {
+                      direRefus(ctx, refusMotif);
+                      return;
+                    }
                     final mouvements = c.magasin.collection('mouvements');
                     final produits = c.magasin.collection('produits');
                     final PerteDeclaree r;
@@ -216,7 +233,7 @@ class EcranPertes extends StatelessWidget with EcranMaquette {
                       ToastsSigh.afficher(ctx, e.motif, type: TypeToast.erreur, detail: e.detail);
                       return;
                     }
-                    final ins = mouvements.inserer(r.mouvement, prefixe: 'MVT');
+                    final ins = mouvements.inserer({...r.mouvement, ...complementPerte(c, v)}, prefixe: 'MVT');
                     final undoStock = produits.mettreAJour(prod['id'], {'stock': r.stockApres});
                     c.magasin.journaliser('Déclaration de perte', 'M6', 'MouvementStock', '${r.mouvement['reference']}', {'stock': r.stockAvant},
                         {'stock': r.stockApres, 'type': v['type'], 'valeur': r.valeur});

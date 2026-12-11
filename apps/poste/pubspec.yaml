@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:   # sélecteurs de date et d’heure en français (paquet du SDK Flutter)
+    sdk: flutter
   sigh_sync:
     path: ../../packages/sync_dart
   sigh_domaine:
@@ -29,6 +31,9 @@ dependencies:
   file_selector: any           # enregistrement du modèle .xlsx et du rapport d'erreurs, dans le dossier choisi
   window_manager: any          # plein écran de la barre supérieure (Windows, Linux, macOS)
   flutter_quill: 11.6.0         # éditeur de texte riche (licence MIT) ; hors ligne : aucune ressource tirée d’Internet
+  # Rendu des pages d'un PDF scanné en images pour la lecture OCR locale (décision du 10/12/2026) : `Printing.raster`, moteur PDFium embarqué (pdfium.dll à côté de l'exécutable).
+  # Licences : printing Apache 2.0 ; PDFium BSD-3-Clause / Apache 2.0 (binaires bblanchon/pdfium-binaries). Hors ligne à l'exécution ; la construction Windows télécharge PDFium une fois.
+  printing: 5.14.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -39,6 +44,7 @@ flutter:
     - assets/donnees/
     - assets/donnees/jeu/
     - assets/img/
+    - assets/audio/voix/
     - assets/polices/pdf/
   fonts:
     # Chasse fixe du rouleau de caisse (la maquette demande ui-monospace/Consolas, absents hors Windows). Licence SIL OFL.

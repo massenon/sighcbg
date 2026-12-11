@@ -8,6 +8,7 @@ import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 import 'hos_aide.dart';
 import 'parite/extracteur.dart';
 
@@ -96,7 +97,8 @@ void main() {
     expect(ord['actesFaitsLe'], attOrd['actesFaitsLe']);
     expect(ord['actesFaitsPar'], tache['faitPar']);
     for (final ligne in ((fait['toasts'] as List).single as List).cast<String>()) {
-      expect(find.text(ligne), findsOneWidget);
+      // l'heure d'exécution est celle de l'instant `faitLe`, dite à l'heure locale du poste (fuseau_aide.dart)
+      expect(find.text(heureDeLInstant(ligne, '${att['faitLe']}')), findsOneWidget);
     }
     expect(affiche(t, 'ORD-T1'), isFalse, reason: 'la tâche faite quitte la file');
   });
@@ -206,7 +208,7 @@ void main() {
 
   cas('parité N1 = 100 % contre la fiche de la maquette (jeu complet)', (t) async {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
-    await ouvrir(t, m, 'm3-soins', le: DateTime(2026, 10, 30, 10));
+    await ouvrir(t, m, 'm3-soins', le: instantMaquette(2026, 10, 30, 10));
     final fiche = (jsonDecode(File('../../docs/architecture/ecrans/m3-soins.json').readAsStringSync()) as Map).cast<String, Object?>();
     final p = comparerContenu('m3-soins', fiche, textesVisibles(t));
     expect(p.manquants, isEmpty, reason: 'taux ${p.taux}');

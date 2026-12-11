@@ -9,7 +9,7 @@ import '../parametres/elements_reference.dart';
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../caisse/prise_en_charge.dart' show carteValide;
 import '../format/format_fr.dart';
-import '../referentiels/regles.dart' show codePatient, lireCodePatient;
+import '../referentiels/regles.dart' show codePatient, lireCodePatient, memeCodePatient;
 import '../labo/res_saisie.dart' show agePatient;
 import '../numerotation/numerotation.dart';
 import '../mere/sms_consentement.dart' show smsAppliquerConsentement;
@@ -67,9 +67,39 @@ String patProchainCode(Iterable<FichePat> patients, DateTime maintenant) {
   return codePatient(max + 1, maintenant.year);
 }
 
+/// Le code tapé par l'opérateur, nettoyé : espaces ôtés, capitales (`cbg/12/26` -> `CBG/12/26`).
+String patNormaliserCodeSaisi(Object? code) => '${code ?? ''}'.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+
+/// RG-01, à la CRÉATION : le numéro matricule (code patient) est PROPOSÉ (`patProchainCode`) et modifiable AVANT l'enregistrement. Refus nommé (`null` : recevable) :
+/// `PATIENT_CODE_INVALIDE` (ni `SIGLE/rang/AA`, ni l'ancien `SIGLE rang/AA`) ; `PATIENT_CODE_DEJA_ATTRIBUE` (archivés compris : un code attribué ne se réutilise jamais).
+/// [propose] : le code proposé à l'ouverture de l'écran, accepté tel quel même s'il a la forme provisoire d'un poste sans plage (`PROV-…`). Une fois enregistré,
+/// le code ne se modifie plus : cette fonction n'est jamais appelée en édition.
+({String code, String motif, String geste})? patRefusCodeSaisi(Iterable<FichePat> patients, Object? code, {String? propose}) {
+  final c = patNormaliserCodeSaisi(code);
+  if (c.isEmpty || (c != patNormaliserCodeSaisi(propose) && lireCodePatient(c) == null)) {
+    return (
+      code: 'PATIENT_CODE_INVALIDE',
+      motif: c.isEmpty ? 'Le numéro matricule du patient est vide.' : 'Le numéro matricule « $c » n’a pas la forme attendue (sigle/rang/année sur 2 chiffres, par exemple ${codePatient(1, DateTime.now().year)}).',
+      geste: 'Saisir un numéro de la forme ${codePatient('n', DateTime.now().year)}, ou reprendre celui qui est proposé.',
+    );
+  }
+  for (final p in patients) {
+    // `CLI/7/26` (ancienne forme) et `CLI/007/26` (forme du 09/12/2026) sont le même dossier : jamais attribué deux fois.
+    if (!memeCodePatient(patNormaliserCodeSaisi(p['code']), c)) continue;
+    final qui = '${p['nom'] ?? ''} ${p['prenom'] ?? ''}'.trim();
+    final archive = '${p['statut']}' == 'archive' || '${p['statut']}' == 'archivé';
+    return (
+      code: 'PATIENT_CODE_DEJA_ATTRIBUE',
+      motif: 'Le numéro matricule $c est déjà attribué${qui.isEmpty ? '' : ' à $qui'}${archive ? ' (dossier archivé)' : ''}.',
+      geste: 'Saisir un autre numéro matricule, ou reprendre celui qui est proposé.',
+    );
+  }
+  return null;
+}
+
 /// `beforeSave` : le code réservé à l'ouverture de l'écran a pu être pris entre-temps (deux guichets).
 String? patRefusCode(Iterable<FichePat> patients, String code) =>
-    patients.any((p) => p['code'] == code)
+    patients.any((p) => p['code'] == code || memeCodePatient(p['code'], code))
         ? 'Ce code dossier est déjà attribué. Recharger la page pour obtenir le suivant.'
         : null;
 
@@ -211,8 +241,13 @@ const patTypesDocument = [
   'Pièce d’identité',
   'Carte d’assurance',
   'Certificat médical',
+  // La photographie du patient (Direction, 06/12/2026, fiche patient « identité & contacts ») : elle s'affiche sur la fiche et la carte patient.
+  patTypeDocumentPhoto,
   patTypeDocumentAutres,
 ];
+
+/// Le type de document qui porte la PHOTOGRAPHIE du patient : le dernier document actif de ce type, déposé, est la photo de la fiche.
+const patTypeDocumentPhoto = 'Photo du patient';
 
 /// `poidsDoc(o)` : « — », « 2 Ko », « 3.0 Mo » (JS : `toFixed(1)` et `Math.round`).
 String patPoidsDoc(Object? o) {
@@ -246,4 +281,82 @@ String patFormatDocument(String? nomFichier) {
   if (f.endsWith('png')) return 'PNG';
   if (f.endsWith('webp')) return 'WEBP';
   return 'JPEG';
+}
+
+// --- fusion des doublons (Direction, 06/12/2026) -------------------------------------------------------------------------------------------
+
+String _cleDoublon(FichePat p) => '${p['nom'] ?? ''} ${p['prenom'] ?? ''}'.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// Les doublons PROBABLES d'un dossier : mêmes nom et prénom (casse et espaces ignorés) et même date de naissance quand les deux la portent. Proposés en tête, jamais imposés.
+List<FichePat> patDoublonsProbables(FichePat patient, Iterable<FichePat> patients) => [
+      for (final p in patients)
+        if (p['id'] != patient['id'] &&
+            p['statut'] != 'archive' &&
+            _cleDoublon(p) == _cleDoublon(patient) &&
+            (!patVrai(p['dateNaissance']) || !patVrai(patient['dateNaissance']) || p['dateNaissance'] == patient['dateNaissance']))
+          p
+    ];
+
+/// FUSIONNER DEUX DOSSIERS : [absorbee] est ARCHIVÉE avec un RENVOI vers [principale] (qui, quand, pourquoi) ; [principale] garde son code (RG-01) et la trace des
+/// dossiers absorbés. Rien n'est supprimé (RG-14) ; les pièces du dossier absorbé restent à son nom et se lisent par le renvoi. Réservé à l'administrateur (l'écran
+/// n'offre la commande qu'à lui). Refus nommés : même dossier, dossier déjà fusionné ou archivé, motif absent.
+({String? refus, FichePat? patchPrincipale, FichePat? patchAbsorbee}) patFusionnerDoublons(FichePat principale, FichePat absorbee,
+    {required String motif, required String auteur, required DateTime maintenant}) {
+  if (principale['id'] == absorbee['id']) return (refus: 'FUSION_MEME_DOSSIER : un dossier ne se fusionne pas avec lui-même.', patchPrincipale: null, patchAbsorbee: null);
+  for (final p in [principale, absorbee]) {
+    if (p['statut'] == 'archive' || patVrai(p['fusionneDans'])) {
+      return (refus: 'FUSION_DOSSIER_INACTIF : le dossier ${p['code']} est archivé ou déjà fusionné.', patchPrincipale: null, patchAbsorbee: null);
+    }
+  }
+  if (motif.trim().isEmpty) return (refus: 'FUSION_MOTIF_REQUIS : une fusion se justifie (le motif est tracé).', patchPrincipale: null, patchAbsorbee: null);
+  final le = maintenant.toUtc().toIso8601String();
+  final trace = {'id': absorbee['id'], 'code': absorbee['code'], 'le': le, 'par': auteur, 'motif': motif.trim()};
+  return (
+    refus: null,
+    patchPrincipale: {
+      'dossiersAbsorbes': [...(principale['dossiersAbsorbes'] as List? ?? const []), trace]
+    },
+    patchAbsorbee: {'fusionneDans': principale['id'], 'fusionneDansCode': principale['code'], 'fusionneLe': le, 'fusionnePar': auteur, 'motifFusion': motif.trim()},
+  );
+}
+
+// --- plan de numérisation : statut d'un document (Direction, 06/12/2026) -----------------------------------------------------------------
+
+/// Le statut de NUMÉRISATION d'un document déposé : `rejete` (rejeté, motif écrit), `indexe` (rattaché à un dossier ACTIF du répertoire), sinon `scanne` (déposé,
+/// à indexer). Lu, jamais déduit d'un nom de fichier.
+String patStatutNumerisation(FichePat doc, Iterable<FichePat> patients) {
+  if (doc['statutNumerisation'] == 'rejete') return 'rejete';
+  final id = doc['patientId'];
+  if (patVrai(id) && patients.any((p) => p['id'] == id && p['statut'] != 'archive')) return 'indexe';
+  return 'scanne';
+}
+
+const patStatutsNumerisation = [
+  (code: 'scanne', libelle: 'Scanné — à indexer'),
+  (code: 'indexe', libelle: 'Indexé'),
+  (code: 'rejete', libelle: 'Rejeté'),
+];
+
+String patLibelleNumerisation(Object? code) => patStatutsNumerisation.where((s) => s.code == '$code').firstOrNull?.libelle ?? '';
+
+/// INDEXER un document sur un dossier du répertoire : le dossier doit exister et être actif ; qui et quand restent écrits.
+({String? refus, FichePat? patch}) patIndexerDocument(FichePat doc, FichePat? patient, String agent, DateTime maintenant) {
+  if (patient == null || patient['statut'] == 'archive') return (refus: 'DOSSIER_INTROUVABLE : le dossier choisi n’est pas au répertoire actif.', patch: null);
+  return (
+    refus: null,
+    patch: {
+      'patientId': patient['id'],
+      'code': patient['code'],
+      'patient': '${patient['nom'] ?? ''} ${patient['prenom'] ?? ''}'.trim(),
+      'statutNumerisation': 'indexe',
+      'indexeLe': maintenant.toUtc().toIso8601String(),
+      'indexePar': agent,
+    }
+  );
+}
+
+/// REJETER un document (illisible, mauvais dossier…) : motif obligatoire ; le document reste (RG-14), marqué rejeté.
+({String? refus, FichePat? patch}) patRejeterDocument(FichePat doc, String motif, String agent, DateTime maintenant) {
+  if (motif.trim().isEmpty) return (refus: 'MOTIF_REQUIS : un rejet se justifie (illisible, incomplet, mauvais dossier).', patch: null);
+  return (refus: null, patch: {'statutNumerisation': 'rejete', 'motifRejet': motif.trim(), 'rejeteLe': maintenant.toUtc().toIso8601String(), 'rejetePar': agent});
 }

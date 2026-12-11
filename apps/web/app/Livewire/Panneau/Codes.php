@@ -14,7 +14,7 @@ use Livewire\Component;
 #[Layout('layouts.panneau')]
 class Codes extends Component
 {
-    public const ETATS = ['tous' => 'Tous', 'valide' => 'Valides', 'utilise' => 'Utilisés', 'expire' => 'Expirés', 'coupe' => 'Coupés'];
+    public const ETATS = ['tous' => 'Tous', 'valide' => 'Valides', 'utilise' => 'Utilisés', 'coupe' => 'Coupés'];
 
     public const TYPES = ['tous' => 'Tous', 'poste' => 'Postes fileuls', 'mobile' => 'Téléphones'];
 
@@ -33,7 +33,7 @@ class Codes extends Component
             return 'utilise';
         }
 
-        return $c->expire_le && (int) $c->expire_le < $maintenant ? 'expire' : 'valide';
+        return 'valide';
     }
 
     /** Coupure d'urgence : un code encore valide ne servira plus. Journalisée ; la mère garde sa fiche et en crée un nouveau si besoin. */
@@ -69,8 +69,6 @@ class Codes extends Component
             'types' => self::TYPES,
             'valides' => $tous->where('etat', 'valide')->count(),
             'utilises' => $tous->filter(fn ($c) => $c->etat === 'utilise' && ($c->utilise_le === null || (int) $c->utilise_le >= $depuis30j))->count(),
-            // E1424 : un code non utilisé dont l'échéance déclarée par la mère est passée est « expiré » (refusé à l'appairage).
-            'expires' => $tous->where('etat', 'expire')->count(),
             'coupes' => $tous->where('etat', 'coupe')->count(),
         ]);
     }

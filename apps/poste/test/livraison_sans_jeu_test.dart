@@ -77,6 +77,8 @@ void main() {
     expect(ref['paramFiscal'], refComplet['paramFiscal']);
     // Les collections de données chiffrées : des fichiers `[]` (le nombre de fichiers livrés ne change pas).
     for (final n in cfbCollectionsLivreesVides) {
+      // 02/12/2026 : tarifs, versions de prix et analyses gardent la part des familles de `cfbFamillesTarifLivrees` (voir le test dédié).
+      if (cfbCollectionsLivreesFiltrees.contains(n)) continue;
       if (fichiers.containsKey('$n.json')) expect(jsonDecode(fichiers['$n.json']!), isEmpty, reason: n);
     }
   });
@@ -103,8 +105,12 @@ void main() {
     // ÉCART VOULU du 24/11/2026 (Direction : « tout exporter en xlsx puis tout vider ») : tarifs, catalogues, analyses, imagerie, assureurs, garanties, grilles… sont VIDES,
     // alors que le jeu complet les porte ; leurs classeurs sont dans `docs/donnees-livrees/`.
     for (final n in cfbCollectionsLivreesVides) {
+      if (cfbCollectionsLivreesFiltrees.contains(n)) continue; // gardées pour les familles de `cfbFamillesTarifLivrees` (02/12/2026)
       expect(m.collection(n).toutes, isEmpty, reason: '$n est vidé en livraison sans jeu');
     }
+    // 02/12/2026 : le catalogue tarifaire n'est plus vide aux onglets « Séjours et forfaits » et « Examens médico-techniques » ; seules les familles listées sont gardées.
+    expect({for (final p in m.collection('tarifs').toutes) '${p['famille']}'}, cfbFamillesTarifLivrees.toSet());
+    expect(m.collection('analyses').toutes, isNotEmpty);
     expect(ref.collection('tarifs').toutes, isNotEmpty, reason: 'le jeu complet (tests, démonstration) les garde');
     expect(m.referentiel('analyses'), isEmpty);
     expect(m.referentiels.containsKey('garanties'), isFalse);
@@ -206,19 +212,18 @@ void main() {
     });
   }
 
-  casM14("build sans jeu : « Tarifs et prix » dit qu’aucun tarif n’est chargé et propose l’import", (t) async {
+  casM14("build sans jeu : « Tarifs et prix » porte les journées, les analyses et l’imagerie tarifées (02/12/2026) et propose toujours l’import", (t) async {
     LivraisonJeu.sansJeu = true;
     await ouvrirM14(t, sansJeu(), 'cfg-tarifs', role: 'admin');
-    expect(find.byKey(const Key('cft:vide-referentiel')), findsOneWidget);
-    expect(find.text('Aucun tarif n’est chargé sur ce poste.'), findsOneWidget);
-    expect(find.byKey(const Key('importer-tarifs')), findsWidgets, reason: 'bouton Importer (en-tête et état vide)');
-    expect(find.text('Prestations tarifées'), findsOneWidget);
+    expect(find.byKey(const Key('cft:vide-referentiel')), findsNothing, reason: 'les familles gardées sont livrées');
+    expect(find.byKey(const Key('importer-tarifs')), findsWidgets, reason: 'bouton Importer');
   });
 
-  casM14("build sans jeu : « Catalogue tarifaire » dit qu’il est vide et propose l’import", (t) async {
+  casM14("build sans jeu : « Catalogue tarifaire » porte les familles gardées (plus d’état vide global) et propose l’import", (t) async {
     LivraisonJeu.sansJeu = true;
     await ouvrirM14(t, sansJeu(), 'cfg-catalogue', role: 'admin');
-    expect(find.byKey(const Key('cfg-catalogue:vide')), findsOneWidget);
+    // 02/12/2026 : les journées, les analyses et l'imagerie livrées remplissent les onglets Séjours et Examens ; l'état vide ne s'applique plus au catalogue entier.
+    expect(find.byKey(const Key('cfg-catalogue:vide')), findsNothing);
     expect(find.byKey(const Key('importer-tarifs')), findsWidgets);
   });
 
@@ -235,8 +240,18 @@ void main() {
       expect(m.collection(n).toutes, isNotEmpty, reason: '$n est gardé');
       expect(jsonEncode(m.collection(n).toutes), jsonEncode(ref.collection(n).toutes), reason: n);
     }
-    for (final n in ['materiel', 'ambulances', 'analyses', 'examensLabo', 'variablesLabo']) {
+    for (final n in ['materiel', 'ambulances']) {
       expect(m.collection(n).toutes, isEmpty, reason: n);
+    }
+    // Direction, 06/12/2026 (« la liste des examens d'imagerie s'affichait vide », puis « Analyse demandée » au laboratoire) : les catalogues d'imagerie et de laboratoire,
+    // leurs variables et leurs plages sont LIVRÉS, tels que le jeu les porte (les mêmes fiches, aucune inventée).
+    for (final n in ['examensImagerie', 'variablesImagerie', 'examensLabo', 'variablesLabo', 'plagesReactif']) {
+      expect(cfbCollectionsLivreesVides, isNot(contains(n)), reason: n);
+      expect(LivraisonJeu.collectionsLivrees(), contains(n), reason: n);
+      expect(jsonEncode(m.collection(n).toutes), jsonEncode(ref.collection(n).toutes), reason: n);
+    }
+    for (final n in ['examensImagerie', 'variablesImagerie', 'examensLabo', 'variablesLabo']) {
+      expect(m.collection(n).toutes, isNotEmpty, reason: '$n est livré');
     }
   });
 
@@ -247,7 +262,7 @@ void main() {
       await ouvrirM14(t, m, e, role: 'admin');
       expect(t.takeException(), isNull, reason: e);
     }
-    for (final n in ['materiel', 'ambulances', 'analyses', 'evenementsEtablissement']) {
+    for (final n in ['materiel', 'ambulances', 'evenementsEtablissement']) {
       expect(m.collection(n).toutes, isEmpty, reason: '$n : aucune semence dans un build sans jeu');
     }
   });
@@ -290,13 +305,35 @@ void main() {
     expect(find.byTooltip('Modifier'), findsNothing, reason: 'commande absente sans le droit d’éditer');
   });
 
+  test("CLIQUET (03/12/2026) : aucune collection d'historique opérationnel (sauvegardes, synchronisation, alertes, sessions, imports, exports, messages envoyés…) dans le jeu « aucun »", () {
+    const historiques = {
+      'sauvegardes', 'fichiersSauvegarde', 'journalSynchronisation', 'syncJournal', 'alertes', 'notifications', 'notificationsEnvoyees', 'sessions', 'tentativesConnexion', 'imports', 'exports',
+      'messagesEnvoyes', 'versionsLogicielles', 'tachesExecutions', 'audit', 'journalAcces',
+    };
+    final noms = fichiers.keys.map((n) => n.replaceAll('.json', '')).toSet();
+    for (final n in historiques) {
+      if (!noms.contains(n)) continue;
+      expect(jsonDecode(fichiers['$n.json']!), isEmpty, reason: '$n : historique fictif dans le jeu aucun');
+    }
+    final m = sansJeu();
+    for (final n in ['sauvegardes', 'fichiersSauvegarde']) {
+      expect(m.collection(n).toutes, isEmpty, reason: n);
+    }
+  });
+
   test('CLIQUET : un build sans jeu ne livre que de la configuration structurelle (liste fermée ; toute autre collection non vide casse ce test)', () {
     const structurelles = {
       'naturesFacture', 'unitesLabo', 'regimesTravail', 'pathologies', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'secteurs', 'postes', 'modelesMessage', 'enquetes',
       'specialites', 'situationsAib', 'baremeAib', 'parametresAib', 'referentielsEmcf', 'fichesDocumentaires', 'comptes', 'banques', 'centresCouts', 'rbac', 'rolesBase', 'modulesManifeste', 'modelesBadge',
       'identiteLegale', 'obligationsFiscales', 'typesVersement', 'modalitesVersement',
+      // Le plan des chambres et des lits (Direction, 01/12/2026) : donnée de configuration, semée à l'ouverture et modifiable à « Chambres & lits ».
+      'chambres', 'lits',
       // GARDÉS sur décision de la Direction du 24/11/2026 (« on les garde, on peut les modifier ») : modifiables à leur écran.
       'grillePrimes', 'baremeNS131', 'objectifsPilotage',
+      // 02/12/2026 : journées d'hospitalisation, analyses et imagerie tarifées (onglets du catalogue tarifaire), tels que le jeu de la clinique les porte.
+      'tarifs', 'versionsTarif', 'analyses',
+      // 06/12/2026 : les catalogues des examens d'imagerie et de laboratoire, leurs variables et leurs plages (les listes « Examen » et « Analyse demandée » étaient vides).
+      'examensImagerie', 'variablesImagerie', 'examensLabo', 'variablesLabo', 'plagesReactif',
     };
     final m = sansJeu();
     final nonVides = {for (final n in LivraisonJeu.collectionsLivrees()) if (m.collection(n).toutes.isNotEmpty) n};

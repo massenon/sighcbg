@@ -50,6 +50,11 @@ class EcranGlasgow extends StatelessWidget with EcranMaquette {
                 for (final it in hosGlasgow[i].$2)
                   OptionChamp('${it.$2}', '${it.$1} — ${it.$2} point(s)')
               ]),
+        // L'EXAMEN DES PUPILLES (Direction, 07/12/2026) : taille, réactivité à la lumière ; l'anisocorie (tailles différentes) se déduit, jamais saisie.
+        ChampDef(nom: 'pupilleGauche', libelle: 'Pupille gauche — taille', type: TypeChamp.select, options: [for (final t in hosTaillesPupille) OptionChamp(t.code, t.libelle)]),
+        ChampDef(nom: 'pupilleDroite', libelle: 'Pupille droite — taille', type: TypeChamp.select, options: [for (final t in hosTaillesPupille) OptionChamp(t.code, t.libelle)]),
+        const ChampDef(nom: 'reactiveGauche', libelle: 'Pupille gauche réactive à la lumière', type: TypeChamp.select, options: [OptionChamp('', '—'), OptionChamp('oui', 'Oui'), OptionChamp('non', 'Non')]),
+        const ChampDef(nom: 'reactiveDroite', libelle: 'Pupille droite réactive à la lumière', type: TypeChamp.select, options: [OptionChamp('', '—'), OptionChamp('oui', 'Oui'), OptionChamp('non', 'Non')]),
         const ChampDef(
             nom: 'observation',
             libelle: 'Observation',
@@ -74,6 +79,7 @@ class EcranGlasgow extends StatelessWidget with EcranMaquette {
       for (var i = 0; i < axes.length && i < 3; i++) 'axe$i': '${(axes[i] as Map)['points']}',
       'observation': r['observation'] ?? '',
       'evaluePar': r['evaluePar'] ?? '',
+      for (final k in const ['pupilleGauche', 'pupilleDroite', 'reactiveGauche', 'reactiveDroite']) k: r[k] ?? '',
     };
   }
 
@@ -81,7 +87,14 @@ class EcranGlasgow extends StatelessWidget with EcranMaquette {
   static Fiche construire(Magasin m, CollectionMagasin col, Map<String, Object?> v, Fiche? r) {
     final pt = patientParCode(m, v['patientCode']);
     final calcul = hosScoreGlasgow([for (var i = 0; i < 3; i++) int.tryParse('${v['axe$i']}') ?? 0]);
+    // LA BAISSE depuis l'évaluation précédente du même patient (Spécification Hospitalisation & Bloc, 08/12/2026) : seuil en paramètre daté, proposé, à valider par le médecin chef.
+    final quand = joindreDateHeure(v, 'dateHeure');
+    final precedent = hosGlasgowPrecedent(col.actives, pt?['id'], '${quand ?? ''}', exclureId: r?['id']);
+    final seuilChute = hosSecuriteEntier(reglageTexteA(m.collection(parCollectionParametres).toutes, cleGlasgowChuteAlerte, iso(m.horloge())), cleGlasgowChuteAlerte);
+    final chute = hosChuteGlasgow(calcul.score, precedent?['score'] as num?, seuilChute);
     return {
+      'chuteGlasgow': chute ?? '',
+      'scorePrecedent': precedent?['score'],
       if (r == null) 'statut': 'actif',
       'patientCode': v['patientCode'],
       'nip': vrai(v['nip']) ? v['nip'] : v['patientCode'],
@@ -97,7 +110,36 @@ class EcranGlasgow extends StatelessWidget with EcranMaquette {
       'axes': calcul.axes,
       'score': calcul.score,
       'evaluateur': nomSoignant(m, v['evaluePar']),
+      for (final k in const ['pupilleGauche', 'pupilleDroite', 'reactiveGauche', 'reactiveDroite']) k: v[k],
+      'niveau': alerte(v, calcul.score).niveau,
     };
+  }
+
+  /// Le NIVEAU de vigilance et l'ALERTE (coma ≤ 8, signes pupillaires) : `hosAlerteGlasgow`.
+  /// S'y ajoute la BAISSE depuis l'évaluation précédente, écrite sur la fiche à l'enregistrement (`chuteGlasgow`, règle `hosChuteGlasgow`).
+  static ({String niveau, String libelle, bool alerte, List<String> motifs}) alerte(Map<String, Object?> r, num score) {
+    final a = hosAlerteGlasgow(score,
+        pupilleGauche: r['pupilleGauche'], pupilleDroite: r['pupilleDroite'], reactiveGauche: r['reactiveGauche'], reactiveDroite: r['reactiveDroite']);
+    final chute = '${r['chuteGlasgow'] ?? ''}'.trim();
+    return chute.isEmpty ? a : (niveau: a.niveau, libelle: a.libelle, alerte: true, motifs: [...a.motifs, chute]);
+  }
+
+  /// ALERTER LA RÉANIMATION / LE MÉDECIN : une alerte tracée sur l'évaluation (motif, auteur, instant) et au journal ; refusée sans motif.
+  static void alerter(BuildContext ctx, ContexteEcran c, Fiche r) {
+    final a = alerte(r, r['score'] as num? ?? hosGlasgowScoreMax);
+    final x = hosAlerteMedecinGarde(
+        motif: a.motifs.isEmpty ? 'Score ${r['score']}/15' : a.motifs.join(' ; '),
+        agent: acteur(c).nom,
+        maintenant: c.aujourdhui,
+        patientId: r['patientId'],
+        source: 'Score de Glasgow ${r['reference']}');
+    if (x.refus != null) {
+      ToastsSigh.afficher(ctx, x.refus!.motif, type: TypeToast.erreur, detail: '${x.refus!.geste} (${x.refus!.code})');
+      return;
+    }
+    final annuler = c.magasin.collection('scoresGlasgow').mettreAJour(r['id'], {'alertes': [...(r['alertes'] as List? ?? const []), x.alerte]});
+    c.magasin.journaliser('Alerte au médecin (Glasgow)', 'M3', 'Score de Glasgow', '${r['reference']}', null, x.alerte);
+    ToastsSigh.afficher(ctx, 'Alerte transmise au médecin et tracée.', type: TypeToast.attention, detail: '${x.alerte!['motif']}', annuler: annuler);
   }
 
   // Tout l'écran porte des données d'hospitalisation d'un patient : refusée la catégorie, il le dit au lieu de s'ouvrir (point unique `GardeSensible`).
@@ -141,6 +183,19 @@ class EcranGlasgow extends StatelessWidget with EcranMaquette {
             lignes: tri,
             prefixe: 'GCS',
             nomExport: 'scoresGlasgow',
+            filtres: [
+              FiltreTableau(
+                  nom: 'niveau',
+                  libelle: 'Niveau de vigilance',
+                  options: const [OptionChamp('normal', 'Normal (15)'), OptionChamp('altere', 'Altéré (9–14)'), OptionChamp('coma', 'Coma (≤ 8)')],
+                  correspond: (r, v) => alerte(r, r['score'] as num? ?? hosGlasgowScoreMax).niveau == v),
+              // Spécification Hospitalisation & Bloc (08/12/2026) : la baisse depuis l'évaluation précédente, et l'alerte active.
+              FiltreTableau(
+                  nom: 'baisse',
+                  libelle: 'Évolution',
+                  options: const [OptionChamp('baisse', 'Baisse (seuil réglé)'), OptionChamp('alerte', 'Alerte active')],
+                  correspond: (r, v) => v == 'baisse' ? '${r['chuteGlasgow'] ?? ''}'.trim().isNotEmpty : alerte(r, r['score'] as num? ?? hosGlasgowScoreMax).alerte),
+            ],
             messageVide: 'Aucune évaluation enregistrée.',
             libelleNouveau: 'Nouvelle évaluation',
             titreCreation: 'Score de Glasgow',
@@ -149,6 +204,10 @@ class EcranGlasgow extends StatelessWidget with EcranMaquette {
             initiales: (r) => initiales(c.magasin, r),
             construire: (v, r) => construire(c.magasin, col, v, r),
             titreFiche: (r) => '${r['reference']} — ${r['score']}/15',
+            actionsLigneSupp: (ctx, r) => [
+              if (c.droit.editer && alerte(r, r['score'] as num? ?? hosGlasgowScoreMax).alerte)
+                BoutonIcone(key: Key('glasgow:alerter:${r['id']}'), icone: LucideIcons.siren, libelle: 'Alerter la réanimation / le médecin', onPressed: () => alerter(ctx, c, r)),
+            ],
             colonnes: [
               const ColonneTableau(cle: 'reference', libelle: 'Référence'),
               ColonneTableau(
@@ -174,8 +233,18 @@ class EcranGlasgow extends StatelessWidget with EcranMaquette {
                 ('NIP', vrai(r['nip']) ? r['nip'] : '—'),
                 ('Date et heure', dateHeureTexte(r['dateHeure'])),
                 ('Score total', '${r['score']} / 15 (calculé)'),
+                ('Niveau de vigilance', alerte(r, r['score'] as num? ?? hosGlasgowScoreMax).libelle),
+                if (vrai(r['pupilleGauche']) || vrai(r['pupilleDroite']))
+                  ('Pupilles', 'G : ${r['pupilleGauche'] ?? '—'}${r['reactiveGauche'] == 'non' ? ' (aréactive)' : ''} · D : ${r['pupilleDroite'] ?? '—'}${r['reactiveDroite'] == 'non' ? ' (aréactive)' : ''}'),
                 ('Évalué par', r['evaluateur']),
+                if (r['scorePrecedent'] != null) ('Évaluation précédente', '${r['scorePrecedent']} / 15 (seuil de baisse : $hosMentionProposeMedecinChef)'),
               ]),
+              if (alerte(r, r['score'] as num? ?? hosGlasgowScoreMax).alerte) ...[
+                const SizedBox(height: 12),
+                NoteSigh('ALERTE : ${alerte(r, r['score'] as num? ?? hosGlasgowScoreMax).motifs.join(' ; ')}.', key: const Key('glasgow:alerte'), ton: TonSigh.danger, icone: LucideIcons.siren),
+              ],
+              for (final x in (r['alertes'] as List? ?? const []))
+                if (x is Map) NoteSigh('Alerte transmise le ${dateHeureTexte(x['le'])} par ${x['par']} : ${x['motif']}', ton: TonSigh.attention, icone: LucideIcons.bellRing),
               sectionDetail(
                   'Détail par axe',
                   MiniTableauSigh(colonnes: [

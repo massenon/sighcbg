@@ -15,19 +15,19 @@
 <table class="tableau">
   <thead><tr><th style="width:46%">Ce que l’on fait</th><th style="width:24%">Geste réservé</th><th style="width:30%">Qui le détient d’origine</th></tr></thead>
   <tbody>
-    <tr><td>Décider un prix : le « Oui » d’une proposition, « Valider le prix provisoire », « Valider les prix provisoires »</td><td><code>tarif_decider</code></td><td>Administrateur système, DAF, Direction</td></tr>
-    <tr><td>Dater un prix dans le passé (avec motif)</td><td><code>tarif_dater_passe</code></td><td>DAF, Direction</td></tr>
-    <tr><td>Confirmer un taux fiscal (CNSS, VPS, ITS, TVA…) et <b>arrêter</b> une version du barème de l’AIB</td><td><code>fiscal_confirmer</code></td><td>Comptable, DAF, administrateur système (la Direction ne le détient pas d’origine)</td></tr>
-    <tr><td>Modifier une série de numérotation des pièces</td><td><code>numerotation_modifier</code></td><td>Administrateur système, DAF</td></tr>
-    <tr><td>Régler les types et modalités de versement, valider un opérateur GSM</td><td><code>versement_regler</code></td><td>Administrateur système, DAF</td></tr>
-    <tr><td>Annuler un règlement</td><td><code>versement_annuler</code></td><td>Comptable, DAF</td></tr>
-    <tr><td>Valider les achats (arbitrer un besoin, valider une commande)</td><td><code>achats_valider</code></td><td>DAF seulement</td></tr>
-    <tr><td>Exporter la base complète</td><td><code>base_exporter</code></td><td>Administrateur système, DAF</td></tr>
+    <tr><td>Décider un prix : le « Oui » d’une proposition, « Valider le prix provisoire », « Valider les prix provisoires »</td><td><code>tarif_decider</code></td><td>Administrateur système, Direction</td></tr>
+    <tr><td>Dater un prix dans le passé (avec motif)</td><td><code>tarif_dater_passe</code></td><td>Direction</td></tr>
+    <tr><td>Confirmer un taux fiscal (CNSS, VPS, ITS, TVA…) et <b>saisir</b> le taux de l’AIB</td><td><code>fiscal_confirmer</code></td><td>Comptable, Direction, administrateur système (la Direction / Gérance ne le détient pas d’origine)</td></tr>
+    <tr><td>Modifier une série de numérotation des pièces</td><td><code>numerotation_modifier</code></td><td>Administrateur système, Direction</td></tr>
+    <tr><td>Régler les types et modalités de versement, valider un opérateur GSM</td><td><code>versement_regler</code></td><td>Administrateur système, Direction</td></tr>
+    <tr><td>Annuler un règlement</td><td><code>versement_annuler</code></td><td>Comptable, Direction</td></tr>
+    <tr><td>Valider les achats (arbitrer un besoin, valider une commande)</td><td><code>achats_valider</code></td><td>Direction seulement</td></tr>
+    <tr><td>Exporter la base complète</td><td><code>base_exporter</code></td><td>Administrateur système, Direction</td></tr>
     <tr><td>Valider une fiche d’aide de l’assistant</td><td><code>fiches_aide_valider</code></td><td>Administrateur système, Direction (jamais l’auteur de la fiche : règle des quatre yeux)</td></tr>
   </tbody>
 </table>
 <div class="encadre info">
-  <p>L’onglet <b>Système</b> du ruban n’est affiché qu’à l’administrateur système et à la DAF (geste <code>systeme_administrer</code>). Les autres profils retrouvent ce que leurs droits ouvrent par la page de cartes « Paramètres système ».</p>
+  <p>L’onglet <b>Système</b> du ruban n’est affiché qu’à l’administrateur système et à la Direction (geste <code>systeme_administrer</code>). Les autres profils retrouvent ce que leurs droits ouvrent par la page de cartes « Paramètres système ».</p>
 </div>
 <h2 id="cfg-ruban">4.3 Le ruban Système et le méga-menu « Configuration Clinique »</h2>
 <p class="chapo">Le <b>ruban</b> est la barre sombre en haut de chaque écran. Chaque onglet (Accueil, Soins, Logistique, Finances, RH, Administration, <b>Système</b>, Pilotage…) ouvre un <b>méga-menu</b> : un panneau blanc qui classe les écrans par rangée.</p>
@@ -49,7 +49,7 @@
 </ul>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
-    <li><b>L’onglet Système n’existe pas dans mon ruban.</b> Votre rôle n’a pas le geste <code>systeme_administrer</code>. Demander à l’administrateur système ou à la DAF ; ne pas chercher un autre chemin : l’adresse de l’écran est fermée de la même façon.</li>
+    <li><b>L’onglet Système n’existe pas dans mon ruban.</b> Votre rôle n’a pas le geste <code>systeme_administrer</code>. Demander à l’administrateur système ou à la Direction ; ne pas chercher un autre chemin : l’adresse de l’écran est fermée de la même façon.</li>
     <li><b>Une pastille manque dans la ligne.</b> Elle est cachée au rôle (droit d’écran), ou le module est fermé (voir « Activité des modules »).</li>
   </ul>
 </div>
@@ -66,7 +66,7 @@
 <li><span class="num-rouge">1</span>Titre du module et phrase d’aide.</li>
 <li><span class="num-rouge">2</span>Raccourcis du module : les trois écrans les plus utilisés.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-03-hub-securite" data-recadrage="0,0,1440,681" data-cibles='[{"cle": "hub-voisin:hub-cfg:Configuration Clinique", "de": "haut", "num": 1}, {"cle": "hub-voisin:hub-imp:Importation de données", "de": "haut", "num": 2}]'>
+<figure class="capture" data-capture="captures/cfg-03-hub-securite" data-recadrage="0,0,1440,681" data-cibles='[{"cle": "hub-voisin:hub-cfg:Identité & organisation", "de": "haut", "num": 1}, {"cle": "hub-voisin:hub-imp:Importation de données", "de": "haut", "num": 2}]'>
 <figcaption>La page d’accueil « Sécurité &amp; Utilisateurs ». En bas, les liens vers les autres modules du domaine Système.</figcaption>
 </figure>
 <ul class="legende-fleches">
@@ -88,7 +88,8 @@
 <ul>
   <li><b>Quatre cartes chiffrées</b> : nombre de secteurs, de postes de l’organigramme, effectif porté, nombre de rôles RBAC.</li>
   <li><b>Onglet « Secteurs »</b> : la répartition des secteurs fixée par la note de service (signée le 06/08/2026, effet au 07/08/2026) : code, secteur, responsable, adjoint, rôle RBAC rattaché.</li>
-  <li><b>Onglet « Organigramme »</b> : les postes, du Directeur aux agents, avec leur titulaire (ou « poste vacant »), leur effectif et leur rôle dans le système.</li>
+    <li><b>Onglet « Fonctions »</b> : les fonctions que le dossier d’un agent propose (Personnel ➔ champ « Fonction »). La clinique en a une liste de départ (médecin, infirmier, sage-femme, caissière, comptable, ressources humaines, responsable assurance, responsable radiologie, responsable bloc opératoire, etc.) : <b>Nouvelle fonction</b> en ajoute une, <b>modifier</b> la renomme (son code ne change plus), <b>archiver</b> la retire de la liste sans toucher aux agents qui la portent. <b>Charger les fonctions de départ</b> écrit la liste de départ dans le tableau pour la rendre modifiable. Un nouveau service se crée à l’onglet <b>Secteurs</b>, un nouveau poste à l’onglet <b>Organigramme</b> : rien n’est figé dans le logiciel.</li>
+<li><b>Onglet « Organigramme »</b> : les postes, du Directeur aux agents, avec leur titulaire (ou « poste vacant »), leur effectif et leur rôle dans le système.</li>
   <li><b>Onglet « Poste → rôle → accès »</b> : ce que chaque poste ouvre : le poste donne un rôle, le rôle donne des accès. Lecture seule.</li>
   <li><b>Boutons de la page</b> : <b>Personnel</b> (liste du personnel), <b>Rôles &amp; permissions</b> (la matrice des droits), <b>Tarifs et prix</b>.</li>
 </ul>
@@ -189,7 +190,7 @@
 <h2 id="cfg-identite">4.6 Identité &amp; papier à en-tête</h2>
 <p class="chapo">Cet écran fixe <b>ce qui s’imprime en haut de chaque pièce</b> de la clinique (facture, ordonnance, bulletin de paie, bon de sortie, état comptable) : logo, nom, devise, adresse, téléphones, identifiants légaux. L’identité est <b>unique</b> : toutes les pièces impriment la même. Une modification ne s’applique qu’aux documents émis à partir de sa date d’effet ; les pièces déjà émises gardent leur en-tête.</p>
 <ul>
-  <li><b>Carte « Paramètres de l’identité (part visible) »</b> : dénomination sociale, nom court (en-tête des pièces), sigle (préfixe des numéros : CBG/12/26), logo, devise, formule de politesse du bas des factures, adresse, pays, courriel, téléphones, ligne rendez-vous, date de l’IFU, filigrane par défaut.</li>
+  <li><b>Carte « Paramètres de l’identité (part visible) »</b> : dénomination sociale, nom court (en-tête des pièces), sigle (préfixe des numéros : CBG/012/26), logo, devise, formule de politesse du bas des factures, adresse, pays, courriel, téléphones, ligne rendez-vous, date de l’IFU, filigrane par défaut.</li>
   <li><b>Carte « Aperçu du papier à en-tête »</b> : le rendu du papier avec la version d’identité en force : il change dès que l’on enregistre.</li>
   <li><b>Carte « Ressources graphiques »</b> : les fichiers images : logo principal, logo monochrome, cachet, signature numérisée du Directeur, photographies du site. Chaque ligne dit « À fournir » tant que le fichier manque ; les boutons à droite déposent, remplacent ou retirent le fichier.</li>
   <li><b>Boutons</b> : <b>Enregistrer</b> (écrit une nouvelle version d’identité), <b>Prévisualiser un état</b> (aperçu d’un document type), <b>Déposer une ressource</b>.</li>
@@ -339,7 +340,7 @@
   <ul>
     <li><b>« Le formulaire comporte des erreurs ».</b> Prix, secteur ou motif manquant : relire les champs rouges.</li>
     <li><b>Le bouton « Valider » est absent de la fenêtre.</b> Vous proposez seulement : votre rôle n’a pas le geste <code>tarif_decider</code>. Cliquer sur <b>Enregistrer</b> ; un détenteur du geste donnera le Oui.</li>
-    <li><b>La date d’effet est refusée.</b> Une date antérieure à aujourd’hui exige le geste <code>tarif_dater_passe</code> (DAF, Direction) et est refusée dès qu’une pièce a déjà utilisé la prestation depuis cette date.</li>
+    <li><b>La date d’effet est refusée.</b> Une date antérieure à aujourd’hui exige le geste <code>tarif_dater_passe</code> (Direction) et est refusée dès qu’une pièce a déjà utilisé la prestation depuis cette date.</li>
     <li><b>Sur un poste fileul, « Demande déposée à la mère ».</b> Normal : la mère seule écrit un prix. Elle refait les contrôles puis renvoie le verdict ; il apparaît ici.</li>
   </ul>
 </div>
@@ -372,7 +373,7 @@
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Confirme le prix.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-16-tarifs-provisoire-valide" data-recadrage="0,0,1440,760" data-cibles='[{"bouton": "Valider les prix provisoires (4)", "de": "bas", "num": 1}]'>
+<figure class="capture" data-capture="captures/cfg-16-tarifs-provisoire-valide" data-recadrage="0,0,1440,760" data-cibles='[{"bouton": "Valider les prix provisoires (5)", "de": "bas", "num": 1}]'>
 <figcaption>Après la validation : le message vert, et MG01 passe à « En vigueur », version v2 ; le bouton de lot ne compte plus que 4 prix.</figcaption>
 </figure>
 <ul class="legende-fleches">
@@ -526,7 +527,7 @@
 <h2 id="cfg-pieces">4.11 Types de pièces certifiantes</h2>
 <p class="chapo">Les <b>pièces certifiantes</b> sont les certificats et attestations que la clinique délivre (certificat médical de décès, attestation de grossesse, certificat d’aptitude…). Chaque type porte un <b>sigle</b>, un <b>intitulé</b>, une <b>direction émettrice</b>, au besoin une <b>trame</b> (les mentions saisies au cabinet : durée du repos, terme de la grossesse…) et, quand il se facture, une <b>prestation CERTIFICAT</b> qui porte son prix.</p>
 <div class="encadre info" data-titre="Un poste neuf n’a aucun type de pièce">
-<p>Le logiciel ne livre plus aucun type (décision de la Direction du 25/11/2026) : la liste est vide à l’installation. Les types se <b>créent</b> ici (« Nouveau type de pièce ») ou se <b>rechargent</b> par <b>Importer</b> : le classeur <code>docs/donnees-livrees/types-pieces-certifiantes.xlsx</code> porte les types livrés jusque-là (sigle, intitulé, direction, code de grille, trame, signataire, validité, « à valider ») et se recharge à l’identique. Le prix se règle ensuite par <b>Tarifer</b>. Tant qu’aucun type n’existe, « Certificats &amp; attestations » et « Tarifs des certificats &amp; attestations » affichent leur état vide et rien ne se délivre ; la fiche d’aptitude de la médecine du travail exige le type tarifé par la prestation <code>MT-FAP</code> (refus <code>TYPE_FICHE_APTITUDE_ABSENT</code> sinon).</p>
+<p>Le logiciel ne livre plus aucun type : la liste est vide à l’installation. Les types se <b>créent</b> ici (« Nouveau type de pièce ») ou se <b>rechargent</b> par <b>Importer</b> : le classeur <code>docs/donnees-livrees/types-pieces-certifiantes.xlsx</code> porte les types livrés jusque-là (sigle, intitulé, direction, code de grille, trame, signataire, validité, « à valider ») et se recharge à l’identique. Le prix se règle ensuite par <b>Tarifer</b>. Tant qu’aucun type n’existe, « Certificats &amp; attestations » et « Tarifs des certificats &amp; attestations » affichent leur état vide et rien ne se délivre ; la fiche d’aptitude de la médecine du travail exige le type tarifé par la prestation <code>MT-FAP</code> (refus <code>TYPE_FICHE_APTITUDE_ABSENT</code> sinon).</p>
 </div>
 <ul>
   <li><b>Cartes chiffrées</b> : types de pièces ; tarifés au catalogue ; sigles en collision ; pièces délivrées.</li>
@@ -606,10 +607,10 @@
 <p class="chapo">Chaque <b>type de consultation</b> (consultation généraliste, spécialiste, domicile… et une consultation par <b>spécialité</b> active) a son prix. Cet écran les liste avec leur code de prix, leur état et la date depuis laquelle ils sont en vigueur. À la création d’une consultation, le <b>tarif est une sélection</b> (jamais une saisie libre) : un type sans prix est refusé, avec un message qui renvoie ici.</p>
 <ul>
   <li><b>Colonnes</b> : type de consultation, origine (prestation ou spécialité), code de prix, prix non assuré, prix assuré, état, en vigueur depuis.</li>
-  <li><b>Bouton « Proposer / Modifier le prix »</b> : ouvre la fenêtre de prix de « Tarifs et prix » : « Proposer un changement de prix » pour un type déjà tarifé, « Fixer le prix » (code CONS-…, famille et spécialité proposés) pour une spécialité qui n’a pas encore de prestation ; jamais « Nouvelle prestation ». Absent sans le geste <code>tarif_decider</code>.</li>
+  <li><b>Boutons « Ajouter un type », « Éditer » et « Archiver »</b> (« Archiver » archive la prestation après confirmation ; « Ajouter un type » et « Éditer » ouvrent) : la fenêtre de prix de « Tarifs et prix » : « Proposer un changement de prix » pour un type déjà tarifé, « Fixer le prix » (code CONS-…, famille et spécialité proposés) pour une spécialité qui n’a pas encore de prestation ; jamais « Nouvelle prestation ». Absent sans le geste <code>tarif_decider</code>.</li>
   <li><b>Spécialité créée</b> : à la création d’une spécialité, sa prestation de consultation <b>CONS-&lt;CODE&gt;</b> est créée <b>sans aucun prix</b> (« à valider », jamais zéro) et la Direction est notifiée.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-76-consultation-tarifs" data-recadrage="0,0,1440,900" data-cibles='[{"bouton": "Proposer / Modifier le prix", "de": "gauche", "num": 1}]'>
+<figure class="capture" data-capture="captures/cfg-76-consultation-tarifs" data-recadrage="0,0,1440,900" data-cibles='[{"bouton": "Éditer", "de": "gauche", "num": 1}]'>
 <figcaption>Tarifs de consultation sur le jeu livré : aucun type n’a de prix.</figcaption>
 </figure>
 <ul class="legende-fleches">
@@ -638,7 +639,7 @@
   <li><b>Onglet « Variables »</b> : les mots entre doubles accolades que le texte peut contenir : {{nom}}, {{clinique}}, {{rdv}}… ; ils sont remplacés à la préparation.</li>
   <li><b>Bouton « Valider »</b> : sur un modèle « À valider » : la Direction (ou le profil habilité) confirme le texte ; un modèle non validé ne part pas par SMS.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-58-rappels-modeles" data-recadrage="0,0,1440,1250" data-cibles='[{"bouton": "Nouveau modèle", "de": "bas", "num": 1}, {"bouton": "Valider", "de": "gauche", "num": 2}]'>
+<figure class="capture" data-capture="captures/cfg-58-rappels-modeles" data-recadrage="0,0,1440,1250" data-cibles='[{"bouton": "Nouveau modèle", "de": "bas", "num": 1}]'>
 <figcaption>Rappels &amp; messages, onglet « Modèles de message ».</figcaption>
 </figure>
 <ul class="legende-fleches">
@@ -692,67 +693,42 @@
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer.</li>
 </ul>
-<h3 id="cfg-versement-confirmer">Confirmer un type de versement</h3>
-<p>Aucun document ne fixe les types de versement de la clinique ni leurs comptes de trésorerie réels : le jeu livré en propose trois (espèces, TPE, Mobile Money) comme <b>valeurs d’attente « à confirmer »</b>. Tant que la Direction ne les a pas confirmées, le statut reste « À confirmer », y compris sur l’arrêté de caisse. Confirmer est le geste réservé <code>versement_regler</code>.</p>
+<h3 id="cfg-versement-confirmer">Les types de versement, validés</h3>
+<p>Les trois types livrés (<b>Espèces</b>, <b>TPE</b>, <b>Mobile Money</b>) sont <b>validés par la Direction</b> depuis le 1<sup>er</sup> décembre 2026 : leur statut est « Confirmé », et aucun bandeau « à confirmer » ne paraît plus au guichet ni sur l’arrêté de caisse. Un type créé ensuite est en service aussitôt. Les tenir est le geste réservé <code>versement_regler</code>.</p>
 <ol class="etapes">
-  <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Natures de facture</span> puis l’onglet <b>Types de versement</b>.</li>
-  <li>Lire la colonne <b>Statut</b> : « À confirmer ».</li>
-  <li>Cliquer sur l’icône <b>Valider</b> (le tampon, repère 1) de la ligne.</li>
-  <li>Dans la fenêtre « Valider le type… », choisir le <b>Compte de trésorerie</b> parmi les comptes de trésorerie du plan comptable (le compte d’attente actuel est rappelé).</li>
-  <li>Saisir le <b>Motif de la confirmation</b> : sur quoi repose la confirmation (décision de la Direction, relevé de la banque, contrat de l’opérateur).</li>
-  <li>Cliquer sur <b>Valider</b> (repère 2). La ligne passe à « Confirmé », avec la date et l’auteur ; la confirmation <b>s’ajoute</b> à l’historique, rien n’est écrasé.</li>
+  <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Natures de facture</span> puis l’onglet <b>Types de versement</b>, ou le bas de l’écran <b>Paramètres de caisse</b> (même liste).</li>
+  <li>Ajouter un type avec <b>Nouveau type</b> (repère 1), le corriger avec le crayon, le retirer du guichet avec <b>Archiver</b> (annulable).</li>
 </ol>
-<figure class="capture" data-capture="captures/cfg-65-versement-types" data-recadrage="0,0,1440,800" data-cibles='[{"bouton": "Valider", "de": "gauche", "num": 1}, {"bouton": "Nouveau type", "de": "bas", "num": 2}]'>
-<figcaption>Types de versement : tous « À confirmer ».</figcaption>
+<figure class="capture" data-capture="captures/cfg-65-versement-types" data-recadrage="0,0,1440,800" data-cibles='[{"bouton": "Nouveau type", "de": "bas", "num": 1}]'>
+<figcaption>Types de versement : tous « Confirmé ».</figcaption>
 </figure>
 <ul class="legende-fleches">
-<li><span class="num-rouge">1</span>Confirmer la valeur d’attente.</li>
-<li><span class="num-rouge">2</span>Ajouter un type de versement.</li>
+<li><span class="num-rouge">1</span>Ajouter un type de versement.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-66-versement-type-valider" data-recadrage="200,0,1040,800" data-cibles='[{"bouton": "Valider", "de": "haut", "num": 1}]'>
-<figcaption>La fenêtre de confirmation d’un type.</figcaption>
-</figure>
-<ul class="legende-fleches">
-<li><span class="num-rouge">1</span>Confirmer.</li>
-</ul>
-<figure class="capture" data-capture="captures/cfg-67-versement-type-refus" data-recadrage="200,0,1240,800" data-cibles='[]'>
-<figcaption>Refus nommé : sans motif, « Le formulaire comporte des erreurs ».</figcaption>
-</figure>
-<figure class="capture" data-capture="captures/cfg-68-versement-type-rempli" data-recadrage="200,0,1040,800" data-cibles='[]'>
-<figcaption>Motif saisi.</figcaption>
-</figure>
-<figure class="capture" data-capture="captures/cfg-69-versement-type-confirme" data-recadrage="0,0,1440,800" data-cibles='[]'>
-<figcaption>Le type est confirmé : statut « Confirmé », date et auteur affichés.</figcaption>
-</figure>
 <figure class="capture" data-capture="captures/cfg-70-versement-modalites" data-recadrage="0,0,1440,800" data-cibles='[]'>
 <figcaption>Onglet « Modalités de versement ».</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
-    <li><b>Le bouton Valider est absent.</b> Votre rôle n’a pas le geste <code>versement_regler</code> (administrateur système et DAF d’origine), ou la ligne est déjà confirmée.</li>
-    <li><b>Je veux corriger un type sans le confirmer.</b> Le crayon corrige mais <b>ne confirme pas</b> : le statut reste « À confirmer » jusqu’au geste « Valider ».</li>
+    <li><b>Les boutons Nouveau type, Modifier, Archiver sont absents.</b> Votre rôle n’a pas le geste <code>versement_regler</code> (administrateur système et Direction d’origine).</li>
     <li><b>Un ancien type « MTN » ou « Moov » a disparu.</b> Il a été archivé (jamais supprimé) : il n’existe qu’un type « Mobile Money » dont MTN, Moov et Celtiis sont des opérateurs.</li>
   </ul>
 </div>
 <h2 id="cfg-operateurs">4.16 Opérateurs GSM (Mobile Money)</h2>
 <p class="chapo">La liste des <b>opérateurs de téléphonie mobile</b> acceptés pour un règlement Mobile Money (MTN, Moov, Celtiis). Un seul type « Mobile Money » existe ; les opérateurs en sont des variantes. Au guichet, le caissier choisit l’opérateur dans cette liste ; la <b>référence de la transaction</b> reste saisie à la main.</p>
 <ul>
-  <li><b>Colonnes</b> : opérateur, état (« En service »), statut (<b>À confirmer</b> ou confirmé), date et auteur de la confirmation.</li>
-  <li><b>Icônes de ligne</b> : <b>Consulter</b>, <b>Valider</b> (le tampon : confirmation motivée, comme pour un type de versement), <b>Modifier</b>, <b>Archiver</b> (annulable) ; restauration depuis la Corbeille.</li>
-  <li><b>Bouton « Nouvel opérateur »</b> : ajoute un opérateur, « à confirmer » jusqu’au geste « Valider ».</li>
+  <li><b>Colonnes</b> : opérateur, état (« En service »), statut (<b>Confirmé</b> : MTN, Moov et Celtiis sont validés par la Direction depuis le 1<sup>er</sup> décembre 2026).</li>
+  <li><b>Icônes de ligne</b> : <b>Consulter</b>, <b>Modifier</b>, <b>Archiver</b> (annulable) ; restauration depuis la Corbeille.</li>
+  <li><b>Bouton « Nouvel opérateur »</b> : ajoute un opérateur, en service aussitôt.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-71-operateurs-liste" data-recadrage="0,0,1440,866" data-cibles='[{"bouton": "Nouvel opérateur", "de": "bas", "num": 1}, {"bouton": "Valider", "de": "gauche", "num": 2}]'>
-<figcaption>Opérateurs GSM : trois opérateurs en service, valeurs d’attente « À confirmer ».</figcaption>
+<figure class="capture" data-capture="captures/cfg-71-operateurs-liste" data-recadrage="0,0,1440,866" data-cibles='[{"bouton": "Nouvel opérateur", "de": "bas", "num": 1}]'>
+<figcaption>Opérateurs GSM : trois opérateurs en service, validés.</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Ajouter un opérateur.</li>
-<li><span class="num-rouge">2</span>Confirmer la liste de l’opérateur.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-72-operateurs-nouveau" data-recadrage="0,0,1440,866" data-cibles='[]'>
 <figcaption>La fenêtre « Opérateur GSM ».</figcaption>
-</figure>
-<figure class="capture" data-capture="captures/cfg-73-operateurs-valider" data-recadrage="0,0,1440,900" data-cibles='[]'>
-<figcaption>La confirmation d’un opérateur : motif obligatoire, tracé avec votre compte et la date.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -842,11 +818,11 @@
   <li>Une série annuelle repart à 1 sous la nouvelle année ; l’année est lue sur la date de la pièce, jamais sur l’horloge du poste.</li>
   <li>La colonne Format affiche « Lit aussi : C » quand une série relit un ancien préfixe : les numéros émis restent reconnus.</li>
   <li>La série <code>caisse.versements</code> numérote les versements (VRS-AAAA-NNNNN) ; la série FT, les factures à une entreprise (FT-AAAA-NNNNN).</li>
-  <li>Le code du dossier patient (CBG/n°/AA) a sa numérotation propre : une série par année, attribuée par plages de la mère.</li>
+  <li>Le code du dossier patient a sa série <code>patients.dossiers</code> (format du 09/12/2026 : <code>CBG/001/27</code>, préfixe = sigle en vigueur), une série par année, attribuée par plages de la mère ; les accouchements (<code>A/001/26</code>) et les naissances (<code>N/0001/26</code>) ont aussi leur série. Les codes de l’ancienne forme (<code>CBG/7/26</code>, <code>ACC-…</code>, <code>NAI-…</code>) ne changent pas, et le rang suivant de l’année en tient compte.</li>
 </ul>
 <h3 id="cfg-numerotation-modifier">Modifier une série de numérotation</h3>
 <ol class="etapes">
-  <li>Sur la carte « Numérotation des pièces », repérer la série (filtres <b>Module</b> et <b>État</b>, ou recherche) et cliquer sur <b>Modifier</b> (repère 1). Sans le geste <code>numerotation_modifier</code> (administrateur système et DAF), la commande est absente.</li>
+  <li>Sur la carte « Numérotation des pièces », repérer la série (filtres <b>Module</b> et <b>État</b>, ou recherche) et cliquer sur <b>Modifier</b> (repère 1). Sans le geste <code>numerotation_modifier</code> (administrateur système et Direction), la commande est absente.</li>
   <li>Régler le <b>préfixe</b> (lettres majuscules, chiffres ou tiret, 16 caractères au plus), le <b>séparateur</b>, l’<b>année dans le numéro</b> (aucune, AAAA ou AA) et sa place, la <b>longueur du rang</b>, la case « Le rang repart à 1 chaque année ».</li>
   <li>Saisir la date <b>« Effective à partir du »</b> (au plus tôt aujourd’hui) et le <b>motif</b>.</li>
   <li>Cliquer sur <b>Enregistrer</b>. Une version à venir s’affiche sur la ligne ; elle ne s’applique qu’aux pièces à venir.</li>
@@ -906,7 +882,7 @@
 <li><span class="num-rouge">1</span>Pose la version.</li>
 </ul>
 <div class="encadre attention">
-  <p>Le geste est <code>fiscal_confirmer</code> (comptable, DAF et administrateur système d’origine). Sans lui, les boutons sont <b>absents</b> et une note dit pourquoi. Un poste fileul lit seulement. Un bulletin de paie déjà généré garde les taux de sa date : il ne se recalcule pas. Une version dont la date d’effet tombe dans un mois déjà généré est refusée (<code>PAIE_DEJA_GENEREE</code>) : choisir une date postérieure.</p>
+  <p>Le geste est <code>fiscal_confirmer</code> (comptable, Direction et administrateur système d’origine). Sans lui, les boutons sont <b>absents</b> et une note dit pourquoi. Un poste fileul lit seulement. Un bulletin de paie déjà généré garde les taux de sa date : il ne se recalcule pas. Une version dont la date d’effet tombe dans un mois déjà généré est refusée (<code>PAIE_DEJA_GENEREE</code>) : choisir une date postérieure.</p>
 </div>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -916,29 +892,28 @@
   </ul>
 </div>
 <h2 id="cfg-aib">4.21 Validations de l’AIB</h2>
-<p class="chapo">L’<b>acompte sur impôt (AIB)</b> est un impôt retenu sur certaines factures. Le logiciel ne l’arrête <b>jamais de lui-même</b> : un taux, une base, un compte se <b>valident</b> ici, chacun par une décision datée, motivée et tracée. Rien n’est écrasé : chaque validation ajoute une <b>version datée</b> ; la version « graine » (d’origine) reste lisible.</p>
+<p class="chapo">L’<b>acompte sur impôt (AIB)</b> est un impôt retenu sur certaines factures. Le logiciel ne l’applique <b>jamais de lui-même</b> : le <b>taux</b> se <b>saisit</b> (décimal permis) : deux taux généraux, salaires et prestations de service, réglés à l’écran « Acompte sur impôt (AIB) » et modifiables à chaque opération ; pour un assureur, le taux se saisit à chaque facture. Un <b>patient</b>, interne ou externe, ne paie <b>jamais</b> d’AIB et aucun IFU ne lui est demandé. La base et les comptes se <b>valident</b> ici, chacun par une décision datée, motivée et tracée. Rien n’est écrasé : chaque validation ajoute une <b>version datée</b> ; la version « graine » (d’origine) reste lisible.</p>
 <ul>
-  <li><b>Cadre « Où en est la validation de l’AIB »</b> : les quatre étapes (comptes, base, branchement de l’IFU, barème) et leur statut : « À valider (graine) », « Validés par la Direction », « 1 arrêtée sur 5 ». Il change aussitôt après chaque validation.</li>
+  <li><b>Cadre « Où en est la validation de l’AIB »</b> : les trois étapes (comptes, base, taux généraux) et leur statut : « À valider (graine) », « Validés par la Direction », « Salaires 0 % · prestations 0 % ». Il change aussitôt après chaque validation.</li>
   <li><b>Phrase « Vous pouvez… »</b> : dit ce que <b>votre profil</b> peut faire ; si un droit manque, elle nomme le droit, dit si la clinique l’a retiré ou s’il n’est pas accordé d’origine, et comment l’obtenir (Rôles et permissions ▸ Gestes réservés).</li>
-  <li><b>Cinq onglets</b> : <b>Barème AIB</b>, <b>Base des factures fournisseurs</b>, <b>Branchement IFU</b>, <b>Comptes de l’AIB</b>, <b>Échéance de l’AIB</b>.</li>
-  <li><b>Boutons</b> : <b>Arrêter ce taux</b> (sur chaque version de barème non arrêtée) ; <b>Valider cette version</b> (base, IFU, comptes, tant que la version en vigueur est la graine) ; <b>Enregistrer la validation</b> (formulaire).</li>
+  <li><b>Trois onglets</b> : <b>Base des factures fournisseurs</b>, <b>Comptes de l’AIB</b>, <b>Échéance de l’AIB</b>.</li>
+  <li><b>Boutons</b> : <b>Saisir le taux de l’AIB</b> (ouvre l’écran « Acompte sur impôt (AIB) ») ; <b>Valider cette version</b> (base, comptes, tant que la version en vigueur est la graine) ; <b>Enregistrer la validation</b> (formulaire).</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-88-aib-synthese" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "aib:synthese", "de": "bas", "num": 1}, {"cle": "aib:droits", "de": "bas", "num": 2}, {"bouton": "Arrêter ce taux", "de": "gauche", "num": 3}]'>
-<figcaption>Validations de l’AIB : les quatre étapes, la phrase des droits et l’onglet « Barème AIB ».</figcaption>
+<figure class="capture" data-capture="captures/cfg-88-aib-synthese" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "aib:synthese", "de": "bas", "num": 1}, {"cle": "aib:droits", "de": "bas", "num": 2}, {"cle": "aib:vers-taux", "de": "gauche", "num": 3}]'>
+<figcaption>Validations de l’AIB : les trois étapes, la phrase des droits et le bouton qui mène à la saisie du taux.</figcaption>
 </figure>
-<p>Le taux de 5 % (sans IFU actif) est arrêté ; 1 % et 3 % restent « non arrêtés, à valider ».</p>
+<p>Aucun taux n’est proposé d’avance, pas même 5 % : il n’y a plus de barème ni de liste de taux à choisir. L’agent tape le taux ; un taux général évolue par une nouvelle version datée (décision du 01/12/2026).</p>
 <ul class="legende-fleches">
-<li><span class="num-rouge">1</span>Où en est la validation : les quatre étapes.</li>
+<li><span class="num-rouge">1</span>Où en est la validation : les trois étapes.</li>
 <li><span class="num-rouge">2</span>Ce que votre profil peut faire.</li>
-<li><span class="num-rouge">3</span>Arrêter la version de taux de cette ligne.</li>
+<li><span class="num-rouge">3</span>Saisir le taux de l’AIB.</li>
 </ul>
 <table class="tableau">
   <thead><tr><th style="width:24%">Étape</th><th style="width:38%">Qui peut valider</th><th style="width:38%">Ce que l’on valide</th></tr></thead>
   <tbody>
-    <tr><td>1. Comptes de l’AIB</td><td>tout profil qui peut <b>éditer</b> l’écran : administrateur système, DAF, comptable, Direction</td><td>les quatre comptes proposés (4492, 4478, 891, 401000), marqués « à confirmer par l’expert-comptable »</td></tr>
+    <tr><td>1. Comptes de l’AIB</td><td>tout profil qui peut <b>éditer</b> l’écran : administrateur système, Direction, comptable</td><td>les quatre comptes proposés (4492, 4478, 891, 401000), marqués « à valider »</td></tr>
     <tr><td>2. Base de l’AIB des factures fournisseurs</td><td>idem</td><td>hors taxes ou montant facturé</td></tr>
-    <tr><td>3. Branchement de l’IFU</td><td>idem</td><td>longueur de l’IFU, deux situations présumées, <b>taux de repli</b> (jamais inventé : à fournir par la Direction). Ce branchement <b>lit</b> le taux au barème, il n’en arrête aucun</td></tr>
-    <tr><td>4. Barème</td><td>détenteur du geste <code>fiscal_confirmer</code> : administrateur système, DAF, comptable. <b>La Direction ne le détient pas d’origine</b> : l’administrateur peut le lui accorder (décision à prendre par la Direction)</td><td>un taux par situation de l’acheteur : 1 % (IFU actif), 5 % (sans IFU actif), 3 % (prestation de service), et pour la retenue sur facture de tiers : 3 % personne physique, 5 % personne morale</td></tr>
+    <tr><td>3. Taux de l’AIB</td><td>salaires : RH, comptable (taux général à l’écran « Acompte sur impôt (AIB) », modifiable sur le bulletin) ; prestations : comptable, Direction (modifiable à chaque retenue) ; assurance : comptable, Direction, Responsable Assurance, caisse (à chaque facture)</td><td>un pourcentage <b>tapé dans un champ numérique</b>, décimal permis (exemple : 2,5) ; 0 tant qu’il n’est pas réglé. Jamais pour un patient</td></tr>
   </tbody>
 </table>
 <h3 id="cfg-aib-ordre">Valider l’AIB, pas à pas, dans l’ordre</h3>
@@ -946,21 +921,20 @@
   <li>Ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Validations de l’AIB</span> et lire le cadre de synthèse : il montre ce qui reste à faire. Avec un <b>poste fileul rattaché</b>, rien ne se valide ici : se rendre sur le poste principal (la mère), la configuration est reprise ensuite.</li>
   <li><b>Étape 1, comptes.</b> Onglet <b>Comptes de l’AIB</b> : lire les quatre comptes, puis (réponse de l’expert-comptable reçue) cliquer sur <b>Valider cette version</b>, saisir la date d’effet, le décideur, la date de la décision et le motif, puis <b>Enregistrer la validation</b>. Le tableau passe de « v1 Graine, à valider » à « v2 En vigueur, Validée ».</li>
   <li><b>Étape 2, base.</b> Onglet <b>Base des factures fournisseurs</b> : choisir hors taxes ou montant facturé, mêmes champs de décision, enregistrer.</li>
-  <li><b>Étape 3, IFU.</b> Onglet <b>Branchement IFU</b> : vérifier la longueur de l’IFU, les deux situations présumées et le taux de repli, enregistrer.</li>
-  <li><b>Étape 4, barème.</b> Onglet <b>Barème AIB</b> (ou écran « Acompte sur impôt (AIB) ») : pour chaque version non arrêtée, cliquer sur <b>Arrêter ce taux</b>, saisir la date d’effet, le décideur, la date de la décision et le motif (le texte réglementaire reçu), puis enregistrer.</li>
+  <li><b>Étape 3, taux.</b> Cliquer sur <b>Saisir le taux de l’AIB</b> (ou ouvrir l’écran « Acompte sur impôt (AIB) ») : régler le <b>taux des salaires</b> et le <b>taux des prestations de service</b> (date d’effet et motif). Le taux des salaires s’applique d’office à chaque bulletin et se modifie sur le bulletin d’un agent à valider ; celui des prestations est proposé à chaque retenue sur une facture fournisseur, modifiable. Pour un assureur, le taux se saisit à chaque facture, avec « la clinique l’ajoute » ou « l’assureur la retient au règlement ».</li>
   <li>Relire le cadre de synthèse : les statuts ont changé aussitôt.</li>
 </ol>
-<figure class="capture" data-capture="captures/cfg-89-aib-bareme-arreter" data-recadrage="0,0,1440,2000" data-cibles='[{"cle": "aib:valider:bareme", "de": "haut", "num": 1}]'>
-<figcaption>Étape 4 : « Arrêter ce taux » a choisi la version et amené au formulaire « Validation du barème AIB ».</figcaption>
+<figure class="capture" data-capture="captures/cfg-89-aib-taux-ecran" data-recadrage="0,0,1440,1500" data-cibles='[{"cle": "aib:m12:en-vigueur", "de": "bas", "num": 1}]'>
+<figcaption>Étape 3 : l’écran « Acompte sur impôt (AIB) » donne les taux en vigueur et permet de régler les deux taux généraux.</figcaption>
 </figure>
 <ul class="legende-fleches">
-<li><span class="num-rouge">1</span>Enregistrer la validation du barème.</li>
+<li><span class="num-rouge">1</span>Les taux en vigueur aujourd’hui.</li>
 </ul>
-<figure class="capture" data-capture="captures/cfg-90-aib-bareme-refus" data-recadrage="0,0,1440,2000" data-cibles='[]'>
-<figcaption>Refus nommé : sans motif ni date, <code>AIB_MOTIF_ABSENT</code> ; décideur et date de décision sont obligatoires.</figcaption>
+<figure class="capture" data-capture="captures/cfg-90-aib-taux-prestations" data-recadrage="0,0,1440,1700" data-cibles='[]'>
+<figcaption>Factures fournisseurs : « Retenir l’AIB » propose le taux général des prestations, modifiable pour la facture.</figcaption>
 </figure>
-<figure class="capture" data-capture="captures/cfg-91-aib-bareme-arrete" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption>Après l’arrêt : le taux passe à « Arrêté », la version est datée et signée.</figcaption>
+<figure class="capture" data-capture="captures/cfg-91-aib-taux-salaires" data-recadrage="0,0,1440,1500" data-cibles='[]'>
+<figcaption>Bulletins de paie : l’AIB du salaire apparaît dans les retenues ; sur un bulletin à valider, « AIB de ce bulletin » permet un autre taux.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-92-aib-base" data-recadrage="0,0,1440,1516" data-cibles='[{"cle": "aib:valider:base", "de": "haut", "num": 1}]'>
 <figcaption>Étape 2 : onglet « Base des factures fournisseurs ».</figcaption>
@@ -971,14 +945,8 @@
 <figure class="capture" data-capture="captures/cfg-93-aib-base-valider" data-recadrage="0,0,1440,1500" data-cibles='[]'>
 <figcaption>Étape 2 enregistrée.</figcaption>
 </figure>
-<figure class="capture" data-capture="captures/cfg-94-aib-ifu" data-recadrage="0,0,1440,2027" data-cibles='[{"cle": "aib:valider:ifu", "de": "haut", "num": 1}]'>
-<figcaption>Étape 3 : onglet « Branchement IFU ». Le tableau « situation → taux » affiche « aucun taux arrêté : repli à 0 % » tant que 1 % et 3 % ne sont pas arrêtés : c’est normal, ce n’est pas une panne.</figcaption>
-</figure>
-<ul class="legende-fleches">
-<li><span class="num-rouge">1</span>Enregistrer la validation.</li>
-</ul>
 <figure class="capture" data-capture="captures/cfg-95-aib-comptes" data-recadrage="0,0,1440,1800" data-cibles='[{"cle": "aib:valider:comptes", "de": "haut", "num": 1}]'>
-<figcaption>Étape 1 : onglet « Comptes de l’AIB » (comptes à confirmer par l’expert-comptable).</figcaption>
+<figcaption>Étape 1 : onglet « Comptes de l’AIB » (comptes à valider).</figcaption>
 </figure>
 <ul class="legende-fleches">
 <li><span class="num-rouge">1</span>Enregistrer la validation.</li>
@@ -993,13 +961,13 @@
 <figcaption>La fenêtre de modification de l’échéance : date d’effet et motif obligatoires, version datée, régénération des échéances non payées.</figcaption>
 </figure>
 <figure class="capture" data-capture="captures/cfg-99-aib-direction-lecture" data-recadrage="0,0,1440,1500" data-cibles='[]'>
-<figcaption>Vue d’un profil « Direction » : le barème se lit, mais « Arrêter ce taux » est absent (le geste <code>fiscal_confirmer</code> n’est pas accordé d’origine) ; la phrase du haut dit pourquoi.</figcaption>
+<figcaption>Vue d’un profil « Direction » : les validations des comptes et de la base sont offertes ; « Saisir le taux de l’AIB » mène à l’écran des taux.</figcaption>
 </figure>
 <div class="encadre attention" data-titre="Ce que le logiciel ne fait jamais">
-  <p>Chaque validation exige un <b>motif</b>, un <b>décideur</b> et une <b>date de décision</b> (refus nommés <code>PARAM_MOTIF_ABSENT</code>, <code>AIB_MOTIF_ABSENT</code>) ; l’auteur et son rôle sont tracés au journal. Le <b>5 %</b> est arrêté (07/09/2026) ; le <b>1 %</b> et le <b>3 %</b> restent « non arrêtés, à valider » tant que la Direction n’a pas décidé : sans taux arrêté, le logiciel applique 0 % mais garde le refus de vente à un acheteur à IFU actif. Aucune écriture d’AIB subi n’est passée sans décision.</p>
+  <p>Chaque validation exige un <b>motif</b>, un <b>décideur</b> et une <b>date de décision</b> (refus nommés <code>PARAM_MOTIF_ABSENT</code>, <code>AIB_MOTIF_ABSENT</code>) ; l’auteur et son rôle sont tracés au journal. Le taux est celui que l’agent a <b>saisi</b> pour l’opération (ou le taux général en vigueur à sa date). Un patient ne paie jamais d’AIB. L’ancienne règle « refus de vente à un acheteur à IFU actif » est supprimée. Aucune écriture d’AIB subi n’est passée sans décision.</p>
 </div>
 <div class="encadre info">
-  <p>Ce qu’il reste à fournir par l’expert-comptable, et à citer au motif : la confirmation des comptes 4492 (AIB subi), 4478 (AIB retenu), 891 (imputation) et 401000 (fournisseur) au plan SYSCOHADA de la clinique ; la base (hors taxes ou facturé) ; le texte réglementaire des taux de 1 % et de 3 % et leur champ d’application (loi de finances, communiqué de la direction des impôts). Rien de cela n’a été inventé dans le logiciel.</p>
+  <p>Ce qu’il reste à fournir par l’expert-comptable, et à citer au motif : la confirmation des comptes 4492 (AIB subi), 4478 (AIB retenu), 891 (imputation) et 401000 (fournisseur) au plan SYSCOHADA de la clinique ; la base (hors taxes ou facturé) ; le texte réglementaire des taux de l’AIB et leur champ d’application (loi de finances, communiqué de la direction des impôts). Rien de cela n’a été inventé dans le logiciel.</p>
 </div>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
@@ -1108,7 +1076,7 @@
 <p class="chapo">Les <b>informations personnelles</b> de la personne connectée, la <b>sécurité de son compte</b> (mot de passe, authentification à deux facteurs) et son périmètre d’accès. Chaque agent y a accès pour son propre compte.</p>
 <ul>
   <li><b>Informations personnelles</b> : nom et prénoms, identifiant de connexion et poste (en lecture), téléphone, adresse électronique ; case <b>Activer l’authentification à deux facteurs</b> ; bouton <b>Enregistrer</b>.</li>
-  <li><b>Sécurité du compte</b> : mot de passe actuel, nouveau mot de passe, confirmation (un œil affiche ou masque la saisie) ; bouton <b>Modifier le mot de passe</b>. La politique en vigueur est rappelée dans le cadre bleu : 8 caractères au minimum, majuscules, minuscules, chiffre et caractère spécial, renouvellement tous les 90 jours, verrouillage après trois tentatives infructueuses.</li>
+  <li><b>Sécurité du compte</b> : mot de passe actuel, nouveau mot de passe, confirmation (un œil affiche ou masque la saisie) ; bouton <b>Modifier le mot de passe</b>. La politique en vigueur est rappelée dans le cadre bleu : 8 caractères au minimum, majuscules, minuscules, chiffre et caractère spécial, renouvellement tous les 90 jours ; aucun verrouillage du compte après des échecs.</li>
   <li><b>Périmètre d’accès</b> : les modules ouverts à votre rôle ; <b>Matrice RBAC</b> renvoie à la matrice des droits.</li>
   <li><b>Activité récente</b> : vos dernières connexions et actions.</li>
 </ul>
@@ -1122,7 +1090,7 @@
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
     <li><b>Le nouveau mot de passe est refusé.</b> Il ne respecte pas la politique (longueur, majuscule, minuscule, chiffre, caractère spécial) ; la phrase du cadre bleu la rappelle.</li>
-    <li><b>Mon compte est verrouillé.</b> Trois tentatives infructueuses verrouillent le compte : demander à l’administrateur de le débloquer (« Sécurité des utilisateurs »).</li>
+    <li><b>Mot de passe refusé.</b> Il n’y a plus de verrouillage après des échecs (Direction, 01/12/2026) : ressaisir le mot de passe, ou demander à l’administrateur d’en définir un nouveau (« Sécurité des utilisateurs »).</li>
   </ul>
 </div>
 <h2 id="cfg-modules">4.25 Activité des modules</h2>
@@ -1297,7 +1265,7 @@
 <ol class="etapes">
   <li>Une <b>sauvegarde chiffrée</b> (fichier <code>.sghx</code>, clé de la clinique) est écrite puis relue <b>avant</b> toute suppression ; si elle échoue, <b>rien n’est supprimé</b>.</li>
   <li>Autoriser la réinitialisation (comme ci-dessus), puis cliquer sur <b>Suppression physique des jeux de test</b> (repère 1).</li>
-  <li>Saisir le <b>nom de la clinique, à l’identique</b>, le <b>second profil</b> (la DAF ou la Direction : <b>une autre personne que vous</b>) et le <b>motif</b>.</li>
+  <li>Saisir le <b>nom de la clinique, à l’identique</b>, le <b>second profil</b> (la Direction : <b>une autre personne que vous</b>) et le <b>motif</b>.</li>
   <li>Cliquer sur <b>Continuer</b> et confirmer.</li>
   <li>Depuis un <b>fileul rattaché</b> à une mère, la commande est <b>refusée</b> (<code>suppression_depuis_la_mere</code>) : elle se lance depuis la <b>mère</b>, console de la mère, Réinitialisation de production, mode « Supprimer physiquement ». Les postes rattachés <b>purgent alors leur activité locale</b> à la synchronisation (une ligne de trace est écrite).</li>
 </ol>
@@ -1333,6 +1301,19 @@
 <p class="chapo">La carte d’identité du poste : son <b>mode</b> (fileul, poste autonome ; ou mère, le service de la clinique), son rôle de connexion, son état d’appairage. La mère est le même logiciel avec ses modules complémentaires (synchronisation, supervision, sauvegardes). Cet écran ne se monte qu’avec le contrôleur du poste.</p>
 <figure class="capture" data-capture="captures/cfg-126-poste-ce-poste" data-recadrage="0,0,1440,1000" data-cibles='[]'>
 <figcaption>Ce poste (mode fileul / mère).</figcaption>
+</figure>
+<h3 id="cfg-parametres-poste">Paramètres de ce poste (poste fileul)</h3>
+<p>Sur un poste fileul, <span class="ch">Système ➔ Configuration Clinique ➔ Paramètres de ce poste</span> réunit ce que le poste règle lui-même, sans toucher à la configuration de la clinique tenue par la mère. L’écran est ouvert à tout profil ; chaque commande suit son geste réservé et se journalise. Il n’existe pas sur la mère, qui a les écrans complets.</p>
+<ul>
+  <li><b>Mon compte</b> : l’agent connecté et <b>Changer mon mot de passe</b>.</li>
+  <li><b>Ce poste</b> : étiquette, nom, mode, profil, utilisateur attribué et <b>Désigner ce poste comme poste de secours</b>.</li>
+  <li><b>Liaison avec la mère</b> : adresse de la mère et du relais, en lecture seule (elles se fixent au rattachement), et <b>État de la synchronisation</b>.</li>
+  <li><b>Impression</b> : l’imprimante de caisse réglée par la clinique et <b>Boîtier de ce poste</b>.</li>
+  <li><b>Réglages propres à ce poste</b> : délai de verrou d’un poste ordinaire et d’un poste de secours, imprimante de caisse. <b>Valeur propre</b> pose une valeur qui prime pour ce poste seul et ne remonte jamais ; sans valeur propre, le poste suit la clinique.</li>
+  <li>Plus bas : l’affichage du poste (taille de l’interface, thème) et la sauvegarde et la mise à jour du poste.</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-207-parametres-poste-fileul" data-recadrage="0,120,1440,1480" data-cibles='[]'>
+<figcaption>L’écran <b>Paramètres de ce poste</b> d’un poste fileul.</figcaption>
 </figure>
 <h2 id="cfg-pair">4.28 Échanges entre postes (mode pair)</h2>
 <p class="chapo">Réglage de ce poste pour <b>échanger ses opérations avec les autres postes par le relais</b>, sans passer par la mère. Les opérations sont chiffrées de bout en bout avec la <b>clé unique de la clinique</b> : le relais ne voit que des enveloppes ; la clé ne s’affiche qu’une fois, à sa génération, et ne voyage jamais.</p>
@@ -1383,8 +1364,8 @@
 <h2 id="cfg-base-portable">4.30 Export, import et mise à jour</h2>
 <p class="chapo">Exporter <b>toute la base</b> en un seul fichier chiffré (<code>.sghx</code>), l’importer dans un magasin neuf, préparer une mise à jour avec sauvegarde vérifiée. Un fichier d’export est chiffré par la <b>clé de la clinique</b> et ne contient jamais les mots de passe ; un import n’écrit <b>jamais</b> sur la base en service : il écrit dans un magasin neuf dont la mise en service est un second geste.</p>
 <ul>
-  <li><b>Dossier de destination</b> : où l’export est écrit (par défaut le dossier <code>exports</code> sous le dossier des données) ; <b>Parcourir</b> en choisit un autre.</li>
-  <li><b>Exporter la base complète</b> : geste réservé <code>base_exporter</code> (administrateur système, DAF). Le fichier est relu et vérifié (déchiffrement et empreinte contrôlés) : note verte « Relu et vérifié ». Nom : <code>sigh-export-CBG-AAAAMMJJ-HHMMSS.sghx</code>.</li>
+  <li><b>Dossier de destination</b> : où l’export est écrit (par défaut : <code>Documents\SIGH-CBG\exports</code> de l’utilisateur Windows ; si ce dossier ne peut pas être créé, le dossier <code>exports</code> sous le dossier des données) ; <b>Parcourir</b> en choisit un autre.</li>
+  <li><b>Exporter la base complète</b> : geste réservé <code>base_exporter</code> (administrateur système, Direction). Le fichier est relu et vérifié (déchiffrement et empreinte contrôlés) : note verte « Relu et vérifié ». Nom : <code>sigh-export-CBG-AAAAMMJJ-HHMMSS.sghx</code>.</li>
   <li><b>Vérifier le fichier</b> : relit un export sans rien écrire.</li>
   <li><b>Importer dans un magasin neuf</b> : geste <code>base_importer</code>.</li>
   <li><b>Préparer la mise à jour</b> : sauvegarde relue, export relu, autorisation de l’installeur.</li>
@@ -1456,7 +1437,7 @@
 <div class="encadre attention"><span class="titre">Si cela ne marche pas</span><ul><li>Le total est à zéro ➔ aucune modalité n’a encaissé à cette date : vérifier la date « Du » (au format jj/mm/aaaa).</li><li>L’écran n’apparaît pas au menu ➔ votre rôle n’a pas le droit de lire « Recettes par période » (les deux écrans partagent ce droit).</li></ul></div>
 <h3 id="cfg-rapprochement-mm">Rapprochement Mobile Money</h3>
 <p>Le rapprochement confronte les versements Mobile Money saisis à la caisse au <b>relevé de l’opérateur</b>, par <b>référence ET par montant</b>. Quand les deux concordent, le versement passe à l’état <b>rapproché</b> : il porte la date, l’auteur et le rôle de celui qui a rapproché (une ligne du journal d’audit est écrite). Le rapprochement ne modifie jamais le versement. Le relevé est <b>collé</b> dans l’écran (une ligne par transaction, « référence ; montant ») : le logiciel ne le lit pas chez l’opérateur ; les références sont comparées sans tenir compte des majuscules.</p>
-<p>Le droit de rapprocher est le <b>geste réservé <code>rapprocher_mobile_money</code></b> : d’origine, le comptable, la DAF et l’administrateur système l’ont ; la fiche d’un rôle (Rôles &amp; permissions) l’accorde ou le retire (annexe B.3). Sans ce geste, la zone de saisie du relevé est <b>absente</b> (elle n’est pas grisée) et l’écran se lit seulement.</p>
+<p>Le droit de rapprocher est le <b>geste réservé <code>rapprocher_mobile_money</code></b> : d’origine, le comptable, la Direction et l’administrateur système l’ont ; la fiche d’un rôle (Rôles &amp; permissions) l’accorde ou le retire (annexe B.3). Sans ce geste, la zone de saisie du relevé est <b>absente</b> (elle n’est pas grisée) et l’écran se lit seulement.</p>
 <ol class="etapes">
   <li>Ouvrir <span class="ch">Finances ➔ Facturation &amp; Caisse ➔ Rapprochement Mobile Money</span>. Les cartes disent combien de versements restent <b>À rapprocher</b> et combien sont déjà <b>Rapprochés</b> ; le tableau « Versements Mobile Money à rapprocher » les liste.</li>
   <li>Dans la zone <b>Relevé de l’opérateur</b> (repère 1), coller le relevé, une ligne par transaction : la référence, un point-virgule, le montant en francs (par exemple <code>MP26.1234 ; 5000</code>).</li>
@@ -1495,7 +1476,7 @@
 <tr><td><code>RAPPROCHEMENT_DOUBLON_RELEVE</code></td><td>La même référence figure deux fois dans le relevé collé : une transaction ne se rapproche qu’une fois. Retirer la ligne en double.</td></tr>
 <tr><td><code>RAPPROCHEMENT_DOUBLON_VERSEMENTS</code></td><td>Deux versements en vigueur portent la même référence : corriger à la caisse avant de rapprocher.</td></tr>
 <tr><td><code>RAPPROCHEMENT_REFERENCE_VIDE</code>, <code>RAPPROCHEMENT_MONTANT_INVALIDE</code></td><td>Une ligne du relevé n’a pas de référence, ou son montant n’est pas un entier en francs. Corriger la ligne.</td></tr>
-<tr><td><code>RAPPROCHEMENT_GESTE_RESERVE</code></td><td>Votre rôle n’a pas le geste « rapprocher Mobile Money » : demander à l’administrateur ou à la DAF de l’accorder dans Rôles &amp; permissions.</td></tr>
+<tr><td><code>RAPPROCHEMENT_GESTE_RESERVE</code></td><td>Votre rôle n’a pas le geste « rapprocher Mobile Money » : demander à l’administrateur ou à la Direction de l’accorder dans Rôles &amp; permissions.</td></tr>
 </tbody>
 </table>
 <figure class="capture" data-capture="captures/cfg-191-rapprochement-lecture-seule" data-recadrage="0,200,1440,500" data-cibles='[{"cle": "rapprochement:lecture-seule", "de": "haut", "long": 50, "num": 1}]'>
@@ -1506,8 +1487,8 @@
 </ul>
 <div class="encadre attention"><span class="titre">Limites d’usage</span><ul><li><b>Un rapprochement ne s’annule pas</b> : le journal est en ajout seul. Avant de cliquer, vérifier les lignes du relevé.</li><li>Le relevé est collé à la main : le logiciel ne lit rien chez l’opérateur.</li><li>Un versement d’une facture réglée avant l’introduction des versements n’est pas dans cette liste.</li></ul></div>
 <h2 id="cfg-caisse-sessions">4.32 Caisse par sessions : l’écran « Paramètres de caisse »</h2>
-<p class="chapo">Depuis le 23 novembre 2026, on n’encaisse que dans une session de caisse ouverte (voir le manuel d’utilisation, « Ouvrir et clôturer sa caisse »). Cet écran règle ce que la caisse utilise : coffre, fond fixe, réserve de liquidité, seuil de remise, comptes de la comptabilité et coupures du franc CFA.</p>
-<p><b>Qui y a accès par défaut :</b> l’administrateur système et la Directrice de l’Administration et des Finances, qui détiennent le geste réservé <b>Régler les paramètres de caisse</b> (<code>caisse_parametres</code>). L’écran est <b>réservé à ce geste</b> : seuls ses détenteurs l’ouvrent, quel que soit le droit de l’écran « Caisse ». Réglable dans <b>Rôles et permissions</b> (5.3).</p>
+<p class="chapo">Depuis le 23 novembre 2026, on n’encaisse que dans une session de caisse ouverte (voir le manuel d’utilisation, « Ouvrir et clôturer sa caisse »). Cet écran règle ce que la caisse utilise : coffre, fond fixe, réserve de liquidité, comptes de la comptabilité, coupures du franc CFA et, en bas de l’écran, les <b>types de règlement</b> (Espèces, TPE, Mobile Money) et les <b>opérateurs Mobile Money</b> (MTN, Moov, Celtiis), validés par la Direction le 1<sup>er</sup> décembre 2026 : on les ajoute, les modifie ou les archive ici, et le guichet les voit aussitôt.</p>
+<p><b>Qui y a accès par défaut :</b> l’administrateur système et la Direction, qui détiennent le geste réservé <b>Régler les paramètres de caisse</b> (<code>caisse_parametres</code>). L’écran est <b>réservé à ce geste</b> : seuls ses détenteurs l’ouvrent, quel que soit le droit de l’écran « Caisse ». Réglable dans <b>Rôles et permissions</b> (5.3).</p>
 <p class="ch">Finances ➔ Facturation &amp; Caisse ➔ Paramètres de caisse</p>
 <figure class="capture" data-capture="captures/cfg-197-caisse-parametres" data-recadrage="0,120,1440,1700">
 <figcaption>L’écran <b>Paramètres de caisse</b> : une carte par réglage, avec sa valeur en vigueur et le bouton <b>Régler à partir d’une date</b>.</figcaption>
@@ -1518,8 +1499,8 @@
 <tr><td><code>caisse.compteCoffre</code></td><td><em>vide</em></td><td>Compte de classe 5 du plan comptable d’où vient l’<b>alimentation de caisse</b> (Dr caisse / Cr coffre). Refus <code>COFFRE_COMPTE_INCONNU</code> (compte absent du plan) et <code>COFFRE_COMPTE_EST_LA_CAISSE</code>.</td></tr>
 <tr><td><code>caisse.fondDeCaisseFixe</code></td><td>0 FCFA</td><td>Fond attendu à l’ouverture quand le poste n’a aucune clôture précédente.</td></tr>
 <tr><td><code>caisse.reserveLiquidite</code></td><td>0 (vide)</td><td>Espèces minimales de la caisse ; en dessous, une alerte de liquidité s’affiche sur les écrans de session et de remboursement.</td></tr>
-<tr><td><code>caisse.seuilRemisePct</code></td><td>10 %</td><td><b>Proposition à valider</b> : remise exceptionnelle au-delà de laquelle l’émission est refusée (<code>REMISE_AU_DELA_DU_SEUIL</code>) sans l’autorisation d’un détenteur du geste <code>caisse_autoriser_remise</code>.</td></tr>
-<tr><td><code>caisse.plusieursSessionsParGuichet</code></td><td>non</td><td>Autorise plusieurs sessions par guichet, <b>chacune avec son tiroir</b>.</td></tr>
+<tr><td><code>caisse.seuilRemisePct</code></td><td>—</td><td>N’est plus affiché : la clinique ne fait <b>pas de remise</b> (Direction, 1<sup>er</sup> décembre 2026).</td></tr>
+<tr><td><code>caisse.plusieursSessionsParGuichet</code></td><td>non</td><td>Autorise plusieurs sessions par guichet ; le champ <b>Session</b> se remplit d’office (CAISSE-AAAA-MM-JJ) à l’ouverture.</td></tr>
 <tr><td><code>caisse.compteCreditPatient</code></td><td>419100</td><td>Compte du crédit patient (« clients, avances et acomptes reçus »).</td></tr>
 <tr><td><code>caisse.compteAttenteEcart</code></td><td>471000</td><td>Compte d’<b>attente</b> où repose l’écart de caisse tant que le comptable ne l’a pas qualifié.</td></tr>
 <tr><td><code>caisse.compteEcartManquant</code></td><td>658000</td><td>Charge d’un <b>manquant</b> qualifié.</td></tr>
@@ -1540,6 +1521,7 @@
 <tr><td>Écart de caisse à la clôture</td><td>Écriture en brouillon au compte d’attente 471 ; le comptable qualifie : manquant Dr 658 / Cr 471, excédent Dr 471 / Cr 758, par un mouvement de <b>régularisation</b> daté et motivé. La session close n’est jamais réécrite</td></tr>
 </table>
 <h3>Les coupures du franc CFA</h3>
+<p><b>Depuis le 1<sup>er</sup> décembre 2026, l’ouverture et la clôture de caisse ne demandent plus de saisie par coupure</b> : un seul champ, <b>Fond de caisse</b>, prend le montant. La liste des coupures reste réglable ici pour les autres usages.</p>
 <p>La carte <b>Coupures (billets et pièces) proposées au billetage</b> liste les billets (10 000, 5 000, 2 000, 1 000, 500) et les pièces (500, 250, 100, 50, 25, 10, 5) : valeurs <b>à valider</b> (la pièce de 200 de la première livraison est retirée). <b>Nouvelle coupure</b> ouvre la saisie de la <b>Valeur (FCFA)</b>, de la <b>Nature</b> (billet ou pièce) et du libellé ; l’icône <b>Modifier</b> change une coupure, <b>Archiver</b> la retire du billetage (jamais supprimée) et <b>Restaurer</b> la rend. Un poste neuf n’a aucune fiche : les valeurs d’attente servent au billetage et sont enregistrées avant la première modification.</p>
 <figure class="capture" data-capture="captures/cfg-198-caisse-parametres-coupure" data-recadrage="250,30,940,700">
 <figcaption>La fenêtre <b>Nouvelle coupure</b>.</figcaption>
@@ -1551,7 +1533,7 @@
 
 <h2 id="cfg-synchro-fileul">4.33 Synchronisation : la santé de ce poste</h2>
 <p class="chapo">L’écran répond à une seule question : ce poste est-il à jour avec la mère, et sinon pourquoi ? Il a un pendant sur la mère (3.11, « Synchronisation »).</p>
-<p><b>Qui y a accès par défaut :</b> les mêmes rôles que l’écran « Ce poste » (administrateur système, Directrice de l’Administration et des Finances) ; réglable dans <b>Rôles et permissions</b>.</p>
+<p><b>Qui y a accès par défaut :</b> les mêmes rôles que l’écran « Ce poste » (administrateur système, Direction) ; réglable dans <b>Rôles et permissions</b>.</p>
 <p class="ch">Système ➔ Configuration Clinique ➔ Synchronisation</p>
 <figure class="capture" data-capture="captures/cfg-196-poste-synchronisation" data-recadrage="0,120,1440,900">
 <figcaption>L’écran <b>Synchronisation</b> d’un poste fileul.</figcaption>
@@ -1581,7 +1563,7 @@
 
 <h2 id="cfg-modeles-rapports">4.35 Modèles de rapports et éditeur de texte riche</h2>
 <p class="chapo">Les modèles de rapports de la Direction (nom, destinataire, sections, texte d’introduction et de conclusion) s’éditent avec un éditeur de texte riche qui fonctionne hors ligne ; chaque enregistrement crée une version datée.</p>
-<p><b>Qui peut modifier par défaut :</b> la Direction et la Directrice de l’Administration et des Finances, qui détiennent le geste réservé <b>Éditer les modèles de rapports</b> (<code>rapports_modeles_editer</code>). Sans lui, les commandes d’écriture sont <b>absentes</b> et le modèle s’ouvre en lecture seule. Réglable dans <b>Rôles et permissions</b>.</p>
+<p><b>Qui peut modifier par défaut :</b> la Direction, qui détient le geste réservé <b>Éditer les modèles de rapports</b> (<code>rapports_modeles_editer</code>). Sans lui, les commandes d’écriture sont <b>absentes</b> et le modèle s’ouvre en lecture seule. Réglable dans <b>Rôles et permissions</b>.</p>
 <p class="ch">Administration ➔ Rapports &amp; Impression ➔ Générateur de rapports</p>
 <figure class="capture" data-capture="captures/cfg-199-rapports-modeles" data-recadrage="0,120,1440,1000">
 <figcaption>Le générateur de rapports et ses modèles enregistrés.</figcaption>
@@ -1664,7 +1646,7 @@
 <figure class="capture" data-capture="captures/cfg-136-securite-sessions" data-recadrage="0,0,1440,900" data-cibles='[]'>
 <figcaption>Onglet « Sessions ».</figcaption>
 </figure>
-<p>Le verrouillage de session intervient après <b>quinze minutes</b> d’inactivité (réglage de 1 à 120 minutes) ; la session est suspendue, pas fermée. Un poste « de secours » se verrouille plus vite (5 minutes d’attente). Un compte verrouillé après trois échecs se débloque ici.</p>
+<p>Le verrouillage de session intervient après <b>quinze minutes</b> d’inactivité (réglage de 1 à 120 minutes) ; la session est suspendue, pas fermée. Un poste « de secours » se verrouille plus vite (5 minutes d’attente). Aucun compte n’est verrouillé après des échecs de connexion : les tentatives refusées sont seulement écrites et comptées.</p>
 <h2 id="cfg-roles">5.3 Rôles &amp; permissions (RBAC)</h2>
 <p class="chapo">La <b>matrice des droits</b> : trois droits par rôle et par module (voir, éditer, annuler) et les <b>gestes réservés</b>. C’est ici que l’on décide « qui peut valider quoi » : la validation des achats, le prix, le taux fiscal… Chaque décision est tracée avec son auteur, son motif et sa date, et s’applique <b>tout de suite</b> sur tous les postes.</p>
 <figure class="capture" data-capture="captures/cfg-137-roles-matrice" data-recadrage="0,0,1440,1200" data-cibles='[{"bouton": "Nouveau rôle", "de": "bas", "num": 1}]'>
@@ -1677,10 +1659,10 @@
 <ol class="etapes">
   <li>Ouvrir <span class="ch">Système ➔ Sécurité &amp; Utilisateurs ➔ Rôles &amp; permissions (RBAC)</span>, onglet <b>Gestes réservés</b>.</li>
   <li>Choisir le <b>rôle</b> dans la liste en haut de la carte.</li>
-  <li>Cliquer sur <b>Accorder</b> ou <b>Retirer</b> en face du geste (par exemple « Confirmer un taux fiscal et arrêter un barème de l’AIB »).</li>
+  <li>Cliquer sur <b>Accorder</b> ou <b>Retirer</b> en face du geste (par exemple « Confirmer un taux fiscal et saisir le taux de l’AIB »).</li>
   <li>Saisir le <b>motif</b>, puis confirmer. Revenir à l’origine efface la décision.</li>
 </ol>
-<p>Le droit s’accorde au <b>rôle</b>, jamais à un agent. Le geste n’ouvre pas l’écran : l’écran se règle à part (onglet « Détail par rôle », bouton <b>Droits</b>, cases Voir, Éditer, Annuler, puis <b>Enregistrer les droits</b> avec un motif). La validation des achats appartient d’origine à la seule DAF : pour l’étendre, la Direction l’accorde à un autre rôle ; la décision reste tracée.</p>
+<p>Le droit s’accorde au <b>rôle</b>, jamais à un agent. Le geste n’ouvre pas l’écran : l’écran se règle à part (onglet « Détail par rôle », bouton <b>Droits</b>, cases Voir, Éditer, Annuler, puis <b>Enregistrer les droits</b> avec un motif). La validation des achats appartient d’origine à la seule Direction : pour l’étendre, elle l’accorde à un autre rôle ; la décision reste tracée.</p>
 <div class="encadre attention" data-titre="Si cela ne marche pas">
   <ul>
     <li><b>Retirer un geste « alertes » à un rôle.</b> Cela coupe les notifications de ce poste : vérifier qu’un autre rôle détient encore le geste.</li>
@@ -1715,13 +1697,13 @@
 <figure class="capture" data-capture="captures/cfg-142-taches-planifiees" data-recadrage="0,0,1440,1100" data-cibles='[]'>
 <figcaption>Tâches planifiées.</figcaption>
 </figure>
-<h2 id="cfg-verrou-session">5.9 Le verrou de session : écran verrouillé et déconnexion après 10 échecs</h2>
-<p class="chapo">Quand un agent s’éloigne de son poste, le logiciel <b>verrouille la session</b> au bout de quinze minutes d’inactivité (réglage de 1 à 120 minutes, voir 5.2). La session est suspendue, pas fermée : le travail en cours est retrouvé au déverrouillage. Depuis le 23/11/2026, un écran verrouillé ne se laisse plus forcer à l’infini : après <b>10 mots de passe erronés</b>, l’utilisateur est <b>déconnecté complètement</b> et doit se reconnecter avec son identifiant.</p>
+<h2 id="cfg-verrou-session">5.9 Le verrou de session : écran verrouillé, sans restriction par tentatives</h2>
+<p class="chapo">Quand un agent s’éloigne de son poste, le logiciel <b>verrouille la session</b> au bout de quinze minutes d’inactivité (réglage de 1 à 120 minutes, voir 5.2). La session est suspendue, pas fermée : le travail en cours est retrouvé au déverrouillage. Depuis le 1<sup>er</sup> décembre 2026, il n’y a plus de restriction par tentatives : un mot de passe erroné se ressaisit aussitôt, sans fermeture de la session ni verrouillage du compte.</p>
 <ol class="etapes">
   <li>Au bout du délai d’inactivité, l’écran <b>Session verrouillée</b> remplace l’écran de travail. Il rappelle le compte de l’agent et le fait que la session est suspendue.</li>
   <li>L’agent saisit <b>son</b> mot de passe (l’œil l’affiche ou le masque) et clique sur <b>Déverrouiller</b> (repère 2) : il retrouve l’écran où il travaillait.</li>
-  <li>Si le mot de passe est faux, le message « Identifiant ou mot de passe incorrect. » s’affiche (repère 1) et l’écran reste verrouillé. Les tentatives sont comptées.</li>
-  <li>Au <b>dixième</b> mot de passe erroné, le poste ramène à l’écran <b>Connexion</b> (repère 3) : la session est fermée, il faut saisir l’identifiant et le mot de passe. Cette déconnexion est écrite au journal d’audit (« Déconnexion après échecs au verrou », avec le compte et le nombre d’échecs).</li>
+  <li>Si le mot de passe est faux, le message « Identifiant ou mot de passe incorrect. » s’affiche (repère 1) et l’écran reste verrouillé : l’agent ressaisit son mot de passe, autant de fois qu’il le faut. <b>Depuis le 1<sup>er</sup> décembre 2026, aucune restriction par tentatives</b> : la session n’est jamais fermée après des échecs, et le compte n’est jamais verrouillé.</li>
+  <li>Une clinique qui veut malgré tout fermer la session après un nombre d’échecs le règle (voir plus bas) : au nombre réglé, le poste ramène à l’écran <b>Connexion</b> (repère 3), et la déconnexion est écrite au journal d’audit (« Déconnexion après échecs au verrou »).</li>
   <li>Le lien <b>Se connecter avec un autre compte</b>, sur l’écran verrouillé, produit le même retour à la connexion sans attendre.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-193-verrou-mot-de-passe-faux" data-recadrage="700,0,740,640" data-cibles='[{"cle": "acces:erreur", "de": "gauche", "long": 70, "num": 1}, {"bouton": "Déverrouiller", "de": "gauche", "long": 70, "num": 2}]'>
@@ -1732,17 +1714,17 @@
   <li><span class="num-rouge">2</span>Déverrouiller : vérifie le mot de passe du compte.</li>
 </ul>
 <figure class="capture" data-capture="captures/cfg-194-verrou-dix-echecs" data-recadrage="700,0,740,560" data-cibles='[{"cle": "acces:identifiant", "de": "gauche", "long": 70, "num": 3}]'>
-  <figcaption>Après le dixième mot de passe erroné : retour à l’écran Connexion, la session est fermée.</figcaption>
+  <figcaption>Une clinique qui a réglé 10 échecs : après le dixième mot de passe erroné, retour à l’écran Connexion.</figcaption>
 </figure>
 <ul class="legende-fleches">
   <li><span class="num-rouge">1</span>(repère 3) L’écran Connexion : saisir de nouveau l’identifiant puis le mot de passe.</li>
 </ul>
 <h3 id="cfg-verrou-reglage">Régler le nombre d’échecs</h3>
-<p>Le nombre de mots de passe erronés tolérés au verrou est un <b>paramètre daté</b> : <code>securite.echecsDeverrouillageAvantDeconnexion</code>, <b>10</b> d’origine, de 1 à 100. Il se règle sur la mère, comme tout paramètre (voir 4.26).</p>
+<p>Le nombre de mots de passe erronés tolérés au verrou est un <b>paramètre daté</b> : <code>securite.echecsDeverrouillageAvantDeconnexion</code>, <b>0</b> d’origine (jamais de déconnexion, décision du 01/12/2026), de 0 à 100. Il se règle sur la mère, comme tout paramètre (voir 4.26).</p>
 <ol class="etapes">
   <li>Sur la mère, ouvrir <span class="ch">Système ➔ Configuration Clinique ➔ Paramètres système</span>, onglet <b>Paramètres</b>.</li>
   <li>Repérer la carte <b>Mots de passe erronés au verrou avant déconnexion complète</b> : la valeur en vigueur, sa clé, son origine.</li>
-  <li>Cliquer sur <b>Régler à partir d’une date</b> (repère 1), saisir la nouvelle valeur (un entier de 1 à 100), la date d’effet et le motif, puis <b>Enregistrer</b>.</li>
+  <li>Cliquer sur <b>Régler à partir d’une date</b> (repère 1), saisir la nouvelle valeur (un entier de 0 à 100 ; 0 = jamais), la date d’effet et le motif, puis <b>Enregistrer</b>.</li>
   <li>La valeur change à la date choisie ; l’ancienne reste lisible dans l’historique. Les postes la reçoivent par la synchronisation.</li>
 </ol>
 <figure class="capture" data-capture="captures/cfg-195-parametre-verrou" data-recadrage="0,0,1440,480" data-cibles='[{"bouton": "Régler à partir d’une date", "n": 0, "de": "haut", "long": 60, "num": 1}]'>
@@ -1930,8 +1912,8 @@
     <tr><td><b>Écran verrouillé</b></td><td>apparaît après l’inactivité : on se reconnecte sans perdre le travail en cours.</td></tr>
     <tr><td><b>Page introuvable / Accès refusé</b></td><td>une adresse inconnue, ou un écran fermé au rôle : l’avis nomme l’écran et le motif.</td></tr>
     <tr><td><b>Plan du site</b></td><td>la liste de tous les écrans que le profil peut ouvrir (activé par un réglage du système).</td></tr>
-    <tr><td><b>Aide &amp; À propos</b></td><td>version du logiciel, aide et identité de l’éditeur (la même que « Contactez l’éditeur », réglage réservé à l’administrateur système).</td></tr>
-    <tr><td><b>Contactez l’éditeur</b></td><td>écrire à l’éditeur du logiciel.</td></tr>
+    <tr><td><b>Aide &amp; À propos</b></td><td>version du logiciel, aide et identité de l’éditeur (réglage réservé à l’administrateur système).</td></tr>
+    <tr><td><b>Contactez l’éditeur</b></td><td>écrit un message à l’éditeur du logiciel.</td></tr>
     <tr><td><b>Assistant</b></td><td>répond aux questions en citant les fiches d’aide validées.</td></tr>
   </tbody>
 </table>
@@ -1966,6 +1948,8 @@
 <figure class="capture" data-capture="captures/cfg-178-aide-contact-editeur" data-recadrage="0,0,1440,560" data-cibles='[]'>
 <figcaption>Contactez l’éditeur.</figcaption>
 </figure>
+</div>
+<div class="deux-colonnes">
 <figure class="capture" data-capture="captures/cfg-179-aide-assistant" data-recadrage="0,0,1440,560" data-cibles='[]'>
 <figcaption>Assistant.</figcaption>
 </figure>

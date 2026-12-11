@@ -9,6 +9,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m5/res_commun.dart' show profilLabo;
 import '../m6/stock_crud.dart';
+import '../m8/facture_sortie_vue.dart' show champPrestationTarifee;
 import 'hos_commun.dart';
 
 /// `m3-soins` — « Feuille de soins » : la file des actes prescrits à exécuter (infirmiers et sages-femmes), puis le registre des actes réalisés au
@@ -62,6 +63,7 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
             requis: true,
             col: ColChamp.plein,
             options: [for (final a in hosActesSoins) OptionChamp(a)]),
+        champPrestationTarifee(m),
         const ChampDef(nom: 'produit', libelle: 'Produit administré'),
         const ChampDef(nom: 'quantite', libelle: 'Quantité', type: TypeChamp.nombre),
         const ChampDef(nom: 'soignant', libelle: 'Soignant', requis: true),

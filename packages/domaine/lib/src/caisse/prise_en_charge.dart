@@ -22,12 +22,17 @@ const _unitesPlafond = {
   'an': 'par an',
   'personne_an': 'par personne et par an',
   'personne_2ans': 'par personne, tous les deux ans',
+  // Le plafond par SÉJOUR (Direction, 06/12/2026, INT-FIN-01) : cumulé sur toutes les pièces d'une hospitalisation par `totauxEmission` (`assPlafonnerParSejour`).
+  'sejour': 'par séjour',
 };
 
 /// Résultat de la répartition d'une facture.
 class Repartition {
   const Repartition(
       {required this.lignes,
+      this.regles = const [],
+      this.couvertureId,
+      this.assureur,
       required this.souscripteurId,
       required this.carteValide,
       required this.grilleSaisie,
@@ -35,12 +40,152 @@ class Repartition {
       required this.partAssureur,
       required this.partPatient});
   final List<Map<String, Object?>> lignes;
+
+  /// LA RÈGLE APPLIQUÉE à chaque ligne (même rang que [lignes]) : le niveau de la cascade qui a donné le taux, ou `null` quand la ligne n'est pas couverte (son `motif` dit pourquoi).
+  final List<RegleAppliquee?> regles;
+
+  /// La COUVERTURE du patient en vigueur à la date de la pièce (son identifiant), `null` pour un dossier sans historique ou un patient non assuré : c'est elle que la ligne de facture fige.
+  final String? couvertureId;
+
+  /// La COMPAGNIE de cette couverture (son code) : celle de la DATE DU SOIN, pas celle du profil du jour (un patient qui change de compagnie en juillet garde l'ancienne sur sa pièce de mai).
+  final String? assureur;
   final String? souscripteurId;
   final bool carteValide;
   final bool grilleSaisie;
   final double total;
   final double partAssureur;
   final double partPatient;
+
+  /// LE REFUS NOMMÉ du tiers payant arrêté (Direction, 08/12/2026), lu sur les lignes (`refus`) : la part de l'assureur est passée au comptant ; `null` sinon.
+  ({String code, String motif, String geste})? get refusTiersPayant {
+    for (final l in lignes) {
+      final c = '${l['refus'] ?? ''}';
+      if (c == codeTiersPayantSuspendu || c == codeTiersPayantResilie) {
+        return (code: c, motif: '${l['motif']}', geste: gesteTiersPayantArrete);
+      }
+    }
+    return null;
+  }
+}
+
+// --- la cascade des taux (Direction, 06/12/2026) -------------------------------------------------------------------------
+/// LA CASCADE, du plus précis au plus général : (1) la prestation précise, (2) la famille de prestation (la catégorie de garantie), (3) le régime d'hospitalisation (type de chambre),
+/// (4) le service exécutant, (5) le taux par défaut du contrat. La PREMIÈRE règle trouvée dans cet ordre donne le taux et le plafond de la ligne ; aucune n'est inventée : sans règle saisie,
+/// la ligne reste à la charge du patient et le dit.
+///
+/// Une règle est une GARANTIE comme les autres (datée, versionnée, jamais réécrite : `ass_garanties.dart`) ; sa PORTÉE se lit dans son champ `categorie` : une catégorie de garantie
+/// (niveau 2, l'existant) ou l'une des quatre portées ci-dessous, son `libelle` désignant alors la prestation, le type de chambre ou le service visé.
+const porteeCascadePrestation = '@prestation';
+const porteeCascadeRegime = '@regime';
+const porteeCascadeService = '@service';
+const porteeCascadeDefaut = '@defaut';
+
+/// Un niveau de la cascade : son code (ce que la ligne de facture fige), son rang (1 = le plus précis) et le libellé dit à l'écran (« Règle appliquée »).
+class NiveauCascade {
+  const NiveauCascade(this.code, this.rang, this.libelle, this.portee);
+  final String code;
+  final int rang;
+  final String libelle;
+
+  /// La valeur du champ `categorie` des garanties de ce niveau ; `null` pour le niveau 2 (toute catégorie de garantie).
+  final String? portee;
+}
+
+const niveauxCascade = [
+  NiveauCascade('prestation', 1, 'Prestation précise', porteeCascadePrestation),
+  NiveauCascade('categorie', 2, 'Famille de prestation', null),
+  NiveauCascade('regime', 3, 'Régime d’hospitalisation', porteeCascadeRegime),
+  NiveauCascade('service', 4, 'Service exécutant', porteeCascadeService),
+  NiveauCascade('defaut', 5, 'Taux par défaut du contrat', porteeCascadeDefaut),
+];
+
+/// Le niveau de la cascade d'une garantie, lu à sa portée (`categorie`) : une catégorie de garantie ordinaire est le niveau 2.
+NiveauCascade niveauCascadeDe(Map<String, Object?> garantie) {
+  final c = garantie['categorie'];
+  for (final n in niveauxCascade) {
+    if (n.portee != null && n.portee == c) return n;
+  }
+  return niveauxCascade[1];
+}
+
+/// Le niveau d'un code figé sur une ligne de facture (`regle`), ou `null`.
+NiveauCascade? niveauCascadeParCode(Object? code) {
+  for (final n in niveauxCascade) {
+    if (n.code == code) return n;
+  }
+  return null;
+}
+
+/// La règle retenue pour une ligne : le niveau de la cascade et la garantie (la version en vigueur à la date de la pièce) qui a donné le taux et le plafond.
+class RegleAppliquee {
+  const RegleAppliquee(this.niveau, this.garantie);
+  final NiveauCascade niveau;
+  final Map<String, Object?> garantie;
+
+  /// Ce que l'écran de caisse écrit dans la colonne « Règle appliquée » : le niveau, puis ce qu'il vise (« Famille de prestation : Consultation généraliste »).
+  String get libelle => niveau.code == 'defaut' ? niveau.libelle : '${niveau.libelle} : ${garantie['libelle']}';
+}
+
+/// LA CASCADE pour une ligne `{libelle, categorie, code?, regime?, service?}` parmi les garanties EN VIGUEUR ([grille]) : la première règle trouvée du niveau 1 au niveau 5, ou `null`.
+RegleAppliquee? regleCascade(List<Map<String, Object?>> grille, Map<String, Object?> ligne, {String? categorie}) {
+  final cat = categorie ?? (_vrai(ligne['categorie']) ? '${ligne['categorie']}' : 'autre');
+  String cle(Object? t) => normaliser(t ?? '').trim();
+  Map<String, Object?>? portee(String p, bool Function(Map<String, Object?>) vise) {
+    for (final g in grille) {
+      if (g['categorie'] == p && vise(g)) return g;
+    }
+    return null;
+  }
+
+  // 1. La prestation précise : l'article lui-même (son identifiant quand il en porte un : un médicament), sinon son libellé exact.
+  final lib = cle(ligne['libelle']);
+  final code = _vrai(ligne['code']) ? '${ligne['code']}' : null;
+  final g1 = portee(porteeCascadePrestation, (g) => (code != null && _vrai(g['cibleId']) && '${g['cibleId']}' == code) || (lib.isNotEmpty && cle(g['libelle']) == lib));
+  if (g1 != null) return RegleAppliquee(niveauxCascade[0], g1);
+  // 2. La famille : une catégorie porte souvent plusieurs garanties (généraliste plafonnée à 5 000, spécialiste à 10 000) : la première venue appliquerait le mauvais plafond,
+  // on retient celle dont le libellé colle le mieux à la ligne.
+  final candidates = grille.where((x) => x['categorie'] == cat).toList();
+  if (candidates.isNotEmpty) {
+    var g = candidates.first;
+    var meilleur = -1;
+    for (final x in candidates) {
+      final s = _proximite(x['libelle'], ligne['libelle']);
+      if (s > meilleur) {
+        meilleur = s;
+        g = x;
+      }
+    }
+    return RegleAppliquee(niveauxCascade[1], g);
+  }
+  // 3. Le régime d'hospitalisation : le type de chambre du séjour.
+  final regime = cle(ligne['regime']);
+  if (regime.isNotEmpty) {
+    final g3 = portee(porteeCascadeRegime, (g) => cle(g['libelle']) == regime);
+    if (g3 != null) return RegleAppliquee(niveauxCascade[2], g3);
+  }
+  // 4. Le service exécutant.
+  final service = cle(ligne['service']);
+  if (service.isNotEmpty) {
+    final g4 = portee(porteeCascadeService, (g) => cle(g['libelle']) == service);
+    if (g4 != null) return RegleAppliquee(niveauxCascade[3], g4);
+  }
+  // 5. Le taux par défaut du contrat.
+  final g5 = portee(porteeCascadeDefaut, (_) => true);
+  return g5 == null ? null : RegleAppliquee(niveauxCascade[4], g5);
+}
+
+// --- le bon de prise en charge (Direction, 06/12/2026) -------------------------------------------------------------------
+/// Le refus d'une émission sans numéro de bon quand la convention de la compagnie l'exige.
+const String codeBonPriseEnChargeRequis = 'BON_PRISE_EN_CHARGE_REQUIS';
+
+/// La compagnie [code] EXIGE-t-elle un numéro de bon (accord de prise en charge) à la validation ? Le réglage se lit sur sa fiche (`bonExige`), posé par la clinique à l'écran
+/// « Compagnies » ; sans réglage, rien n'est exigé (une exigence ne s'invente pas).
+bool bonPriseEnChargeExige(Iterable<Map<String, Object?>> assureurs, Object? code) {
+  if (!_vrai(code)) return false;
+  for (final a in assureurs) {
+    if (a['statut'] != 'archive' && (a['code'] == code || a['nom'] == code)) return a['bonExige'] == true;
+  }
+  return false;
 }
 
 // --- dates : la sémantique de `new Date(texte)` de JavaScript ---------------------------------------------------------
@@ -64,18 +209,21 @@ bool _actif(Map f) => f['statut'] != 'archive';
 // --- couverture datée --------------------------------------------------------------------------------------------------
 /// La couverture EN FORCE à une date. Sans historique, la fiche du dossier fait foi (dossiers antérieurs au mécanisme) ;
 /// avec un historique dont aucune période ne contient la date : aucune couverture.
+///
+/// [rang] (Direction, 06/12/2026) : 1 = l'assurance PRINCIPALE (toute couverture sans rang), 2 = la COMPLÉMENTAIRE (mutuelle). La fiche du dossier ne dit que la principale :
+/// sans couverture de rang 2 écrite, il n'y a pas de complémentaire.
 Map<String, Object?>? couvertureALaDate(Map<String, Object?>? patient,
-    List<Map<String, Object?>> couvertures, String date) {
+    List<Map<String, Object?>> couvertures, String date, {int rang = 1}) {
   if (patient == null) return null;
   final d = _jourLocal(date);
   // Plusieurs couvertures ouvertes (conflit hors ligne, décision du 16/11/2026) : celle dont le DÉBUT est le plus récent prend la main, jamais deux en même temps ; à début égal, la
   // dernière dans l'ordre des fiches (le tri de Dart n'est pas stable : le rang est départagé explicitement).
-  final propres = couvertures.where((c) => _actif(c) && c['patientId'] == patient['id']).toList();
-  final rang = {for (var i = 0; i < propres.length; i++) propres[i]: i};
+  final propres = couvertures.where((c) => _actif(c) && c['patientId'] == patient['id'] && rangCouverture(c) == rang).toList();
+  final ordre = {for (var i = 0; i < propres.length; i++) propres[i]: i};
   final hist = propres
     ..sort((a, b) {
       final c = '${b['debut'] ?? '0000-00-00'}'.compareTo('${a['debut'] ?? '0000-00-00'}');
-      return c != 0 ? c : rang[b]!.compareTo(rang[a]!);
+      return c != 0 ? c : ordre[b]!.compareTo(ordre[a]!);
     });
   for (final c in hist) {
     final debut = c['debut'] as String?;
@@ -84,7 +232,7 @@ Map<String, Object?>? couvertureALaDate(Map<String, Object?>? patient,
     if (fin != null && fin.isNotEmpty && d.compareTo(fin) > 0) continue;
     return c;
   }
-  if (hist.isNotEmpty) return null;
+  if (hist.isNotEmpty || rang != 1) return null;
   if (!_vrai(patient['assureur'])) return null;
   return {
     'origine': 'fiche',
@@ -101,16 +249,64 @@ Map<String, Object?>? couvertureALaDate(Map<String, Object?>? patient,
   };
 }
 
+/// Le rang d'une couverture : 2 pour la complémentaire, 1 pour toute autre (les couvertures d'avant le mécanisme n'en portent pas).
+int rangCouverture(Map<String, Object?> c) => c['rang'] == 2 || c['rang'] == '2' ? 2 : 1;
+
 /// RG-09 se lit À LA DATE : la carte est valide si elle existe, porte une expiration, et expire au plus tôt à la date.
 bool carteValide(Map<String, Object?>? patient,
-    List<Map<String, Object?>> couvertures, String date) {
+    List<Map<String, Object?>> couvertures, String date, {int rang = 1}) {
   if (patient == null) return false;
-  final c = couvertureALaDate(patient, couvertures, date);
+  final c = couvertureALaDate(patient, couvertures, date, rang: rang);
   if (c == null || !_vrai(c['assureur']) || !_vrai(c['carteExpiration']))
     return false;
+  // INT-FIN-01 (Direction, 06/12/2026) : une couverture SUSPENDUE par la compagnie ne couvre rien à partir du jour de la suspension (levée : `suspendue` repasse à faux).
+  if (couvertureSuspendueLe(c, date)) return false;
   // E4 (corrigé dans la maquette le 31/10/2026 puis porté) : une date de pièce est un JOUR ; on compare les jours, non des millisecondes.
   // La carte qui expire LE JOUR même reste valide, que la date soit « 2026-08-16 » ou l'instant « 2026-08-16T12:00:00Z ».
   return _jourEcrit('${c['carteExpiration']}').compareTo(_jourEcrit(date)) >= 0;
+}
+
+/// La couverture [c] est-elle SUSPENDUE à la [date] du soin ? Elle porte `suspendue: true` (posé par `assSuspendreCouverture`), n'est pas close, et la suspension date d'au plus tard
+/// ce jour (une suspension sans date vaut dès maintenant). Rien n'est effacé : le motif et l'auteur restent sur la couverture.
+bool couvertureSuspendueLe(Map<String, Object?> c, String date) {
+  if (c['suspendue'] != true || _vrai(c['fin'])) return false;
+  final le = '${c['suspendueLe'] ?? ''}';
+  return le.isEmpty || _jourEcrit(le).compareTo(_jourEcrit(date)) <= 0;
+}
+
+/// LE TIERS PAYANT ARRÊTÉ D'UNE COMPAGNIE (Direction, 08/12/2026) : la fiche de la compagnie porte son statut contractuel (`statutContrat`) ; « suspendu » (impayés,
+/// double validation Direction et Comptabilité) ou « résilié » arrête TOUTE nouvelle prise en charge à la date d'effet (`statutContratLe`, vide : dès maintenant) : à l'accueil,
+/// à la caisse et à la pharmacie, la part de l'assureur passe au comptant et le refus est NOMMÉ (pas un bandeau). Les pièces déjà émises ne changent pas.
+const String codeTiersPayantSuspendu = 'TIERS_PAYANT_SUSPENDU';
+const String codeTiersPayantResilie = 'TIERS_PAYANT_RESILIE';
+const String motifTiersPayantSuspendu = 'Tiers payant suspendu pour cet organisme — encaissement comptant requis';
+const String motifTiersPayantResilie = 'Convention résiliée avec cet organisme — encaissement comptant requis';
+const String gesteTiersPayantArrete = 'Encaisser au comptant : la prise en charge reprendra quand la compagnie sera réactivée (« Compagnies partenaires »).';
+
+/// La fiche de la compagnie [compagnie] (code, à défaut raison sociale), archivée comprise, ou `null`.
+Map<String, Object?>? compagnieDe(Iterable<Map<String, Object?>> assureurs, Object? compagnie) {
+  final c = '${compagnie ?? ''}'.trim();
+  if (c.isEmpty) return null;
+  for (final a in assureurs) {
+    if ('${a['code'] ?? ''}' == c) return a;
+  }
+  for (final a in assureurs) {
+    if ('${a['nom'] ?? ''}' == c) return a;
+  }
+  return null;
+}
+
+/// Le tiers payant de [compagnie] est-il ARRÊTÉ au [date] ? Rend le refus nommé (code, motif, geste), ou `null` (compagnie active, sous surveillance, inconnue).
+({String code, String motif, String geste})? tiersPayantArreteLe(Iterable<Map<String, Object?>> assureurs, Object? compagnie, String date) {
+  final a = compagnieDe(assureurs, compagnie);
+  if (a == null) return null;
+  final st = '${a['statutContrat'] ?? ''}';
+  if (st != 'suspendu' && st != 'resilie') return null;
+  final le = '${a['statutContratLe'] ?? ''}';
+  if (le.isNotEmpty && date.isNotEmpty && _jourEcrit(le).compareTo(_jourEcrit(date)) > 0) return null;
+  return st == 'suspendu'
+      ? (code: codeTiersPayantSuspendu, motif: motifTiersPayantSuspendu, geste: gesteTiersPayantArrete)
+      : (code: codeTiersPayantResilie, motif: motifTiersPayantResilie, geste: gesteTiersPayantArrete);
 }
 
 final _debutDate = RegExp(r'^(\d{4}-\d{2}-\d{2})');
@@ -123,9 +319,9 @@ Map<String, Object?>? souscripteurDe(
     Map<String, Object?>? patient,
     List<Map<String, Object?>> couvertures,
     List<Map<String, Object?>> souscripteurs,
-    String date) {
+    String date, {int rang = 1}) {
   if (patient == null) return null;
-  final c = couvertureALaDate(patient, couvertures, date);
+  final c = couvertureALaDate(patient, couvertures, date, rang: rang);
   if (c == null) return null;
   final id = c['souscripteurId'];
   if (!_vrai(id)) return null;
@@ -247,7 +443,8 @@ String _texteJs(Object? v) =>
 
 double _montant(Object? v) => nombreOuZero(v);
 
-/// `PR.repartir(patient, lignes, {date})`. `lignes` : `{libelle, categorie, montant, accordObtenu}`.
+/// `PR.repartir(patient, lignes, {date})`. `lignes` : `{libelle, categorie, montant, accordObtenu}`, et, pour la cascade (06/12/2026), `{code?, regime?, service?, quantite?}`.
+/// Le plafond « par acte » ou « par jour » se compte PAR UNITÉ : il est multiplié par la quantité de la ligne (trois nuits = trois plafonds) ; l'excédent bascule en part patient.
 Repartition repartir({
   required Map<String, Object?>? patient,
   required List<Map<String, Object?>> lignes,
@@ -255,12 +452,20 @@ Repartition repartir({
   List<Map<String, Object?>> couvertures = const [],
   List<Map<String, Object?>> souscripteurs = const [],
   List<Map<String, Object?>> garanties = const [],
+  int rang = 1,
+  List<Map<String, Object?>> assureurs = const [],
 }) {
-  final sous = souscripteurDe(patient, couvertures, souscripteurs, date);
+  // [rang] 2 : la répartition de l'assurance COMPLÉMENTAIRE, sur la base que l'appelant passe en `montant` (le ticket modérateur laissé par la principale).
+  final sous = souscripteurDe(patient, couvertures, souscripteurs, date, rang: rang);
   final grille = garantiesDe(sous, garanties, jour: _jourEcrit(date));
-  final valide = carteValide(patient, couvertures, date);
+  final valide = carteValide(patient, couvertures, date, rang: rang);
+  final couverture = couvertureALaDate(patient, couvertures, date, rang: rang);
+  final regles = <RegleAppliquee?>[];
+  // [assureurs] (Direction, 08/12/2026) : les fiches des compagnies ; une compagnie au tiers payant ARRÊTÉ (suspendu, résilié) ne prend plus rien en charge.
+  final arret = assureurs.isEmpty ? null : tiersPayantArreteLe(assureurs, couverture?['assureur'] ?? (rang == 1 ? (patient?['assureur']) : null), date);
 
   final detail = lignes.map((l) {
+    regles.add(null);
     final montant = _montant(l['montant']);
     final categorie = _vrai(l['categorie']) ? '${l['categorie']}' : 'autre';
     final base = <String, Object?>{
@@ -276,8 +481,11 @@ Repartition repartir({
     Map<String, Object?> avec(Map<String, Object?> extra) =>
         {...base, ...extra};
 
-    if (patient == null || !_vrai(patient['assureur']))
-      return avec({'motif': 'Patient non assuré'});
+    if (rang == 1 ? (patient == null || !_vrai(patient['assureur'])) : couverture == null)
+      return avec({'motif': rang == 1 ? 'Patient non assuré' : 'Aucune assurance complémentaire à la date du soin'});
+    if (arret != null) return avec({'motif': arret.motif, 'refus': arret.code});
+    if (!valide && couverture != null && couvertureSuspendueLe(couverture, date))
+      return avec({'motif': 'Couverture suspendue par la compagnie${_vrai(couverture['suspendueMotif']) ? ' (${couverture['suspendueMotif']})' : ''}'});
     if (!valide)
       return avec(
           {'motif': 'Carte non valide à la date de facturation'});
@@ -299,38 +507,54 @@ Repartition repartir({
       });
     }
 
-    // Une catégorie porte souvent plusieurs garanties (généraliste plafonnée à 5 000, spécialiste à 10 000) :
-    // la première venue appliquerait le mauvais plafond, on retient celle dont le libellé colle le mieux à la ligne.
-    final candidates =
-        grille.where((x) => x['categorie'] == categorie).toList();
-    if (candidates.isEmpty)
-      return avec(
-          {'motif': 'Aucune garantie pour la catégorie « $categorie »'});
-    var g = candidates.first;
-    var meilleur = -1;
-    for (final x in candidates) {
-      final s = _proximite(x['libelle'], l['libelle']);
-      if (s > meilleur) {
-        meilleur = s;
-        g = x;
+    // LE TAUX SAISI À LA CAISSE (décision de l'utilisateur du 10/12/2026) : le caissier peut changer LIBREMENT le taux d'une ligne (0 à 100 %, décimales permises), sans
+    // validation ; il remplace le taux du barème pour cette ligne seulement (le barème n'est jamais modifié) ; le plafond de la garantie continue de s'appliquer.
+    final saisi = lireTauxSaisi(l['tauxSaisi']);
+    final regle = regleCascade(grille, l, categorie: categorie);
+    if (regle == null) {
+      if (saisi == null) {
+        return avec(
+            {'motif': 'Aucune garantie pour la catégorie « $categorie »'});
       }
+      final couvertLibre = arrondiJs(montant * saisi / 100);
+      return avec({
+        'partAssureur': couvertLibre,
+        'partPatient': montant - couvertLibre,
+        'taux': saisi,
+        'tauxSaisi': saisi,
+        'tauxBareme': 0,
+        'motif': 'Taux saisi à la caisse — ${texteTaux(saisi)} % (aucune garantie pour la catégorie « $categorie »)',
+      });
     }
+    regles[regles.length - 1] = regle;
+    final g = regle.garantie;
 
-    final taux = _vrai(g['taux']) ? (g['taux'] as num).toDouble() : 0.0;
+    final tauxBareme = _vrai(g['taux']) ? (g['taux'] as num).toDouble() : 0.0;
+    final taux = saisi ?? tauxBareme;
     var couvert = arrondiJs(montant * taux / 100);
-    var motif =
-        'Garantie ${g['libelle']} — ${_texteJs(g['taux'] is num ? (g['taux'] as num).toDouble() : g['taux'])} %';
+    final tauxTexte = _texteJs(g['taux'] is num ? (g['taux'] as num).toDouble() : g['taux']);
+    var motif = saisi != null
+        ? 'Taux saisi à la caisse — ${texteTaux(saisi)} % (barème : ${tauxTexte.isEmpty ? '0' : tauxTexte} %, ${regle.niveau.libelle.toLowerCase()} ${g['libelle'] ?? ''})'.replaceAll(' )', ')')
+        : switch (regle.niveau.code) {
+            'categorie' => 'Garantie ${g['libelle']} — $tauxTexte %',
+            'defaut' => '${regle.niveau.libelle} — $tauxTexte %',
+            _ => '${regle.niveau.libelle} ${g['libelle']} — $tauxTexte %',
+          };
     final plafond = g['plafond'] as num?;
-    if (plafond != null && couvert > plafond) {
-      couvert = plafond.toDouble();
-      final unite = g['unitePlafond'];
+    final unite = g['unitePlafond'];
+    // Le plafond par acte ou par jour vaut POUR CHAQUE unité de la ligne ; les autres unités (par an, par personne) plafonnent la ligne.
+    final q = (unite == 'acte' || unite == 'jour') && _montant(l['quantite']) > 0 ? _montant(l['quantite']) : 1.0;
+    if (plafond != null && couvert > plafond * q) {
+      couvert = plafond * q;
       motif +=
-          ', plafonnée à ${money(plafond, avecDevise: false)}${_vrai(unite) ? ' ${_unitesPlafond[unite] ?? unite}' : ''}';
+          ', plafonnée à ${money(plafond, avecDevise: false)}${_vrai(unite) ? ' ${_unitesPlafond[unite] ?? unite}' : ''}${q != 1 ? ' × ${_texteJs(q)}' : ''}';
     }
     return avec({
       'partAssureur': couvert,
       'partPatient': montant - couvert,
-      'taux': g['taux'],
+      'taux': saisi ?? g['taux'],
+      if (saisi != null) 'tauxSaisi': saisi,
+      if (saisi != null) 'tauxBareme': g['taux'] ?? 0,
       'plafond': g['plafond'],
       'garantie': g['libelle'],
       'motif': motif
@@ -341,6 +565,9 @@ Repartition repartir({
       detail.fold(0.0, (a, x) => a + nombreOuZero(x[cle]));
   return Repartition(
     lignes: detail,
+    regles: regles,
+    couvertureId: couverture == null || !_vrai(couverture['id']) ? null : '${couverture['id']}',
+    assureur: couverture == null || !_vrai(couverture['assureur']) ? null : '${couverture['assureur']}',
     souscripteurId: sous == null ? null : '${sous['id']}',
     carteValide: valide,
     grilleSaisie: grille.isNotEmpty,
@@ -349,3 +576,46 @@ Repartition repartir({
     partPatient: somme('partPatient'),
   );
 }
+
+// --- le taux saisi à la caisse (décision de l'utilisateur du 10/12/2026) -------------------------------------------------------------------
+
+/// Le refus d'un taux saisi hors bornes ou illisible.
+const String codeTauxSaisiInvalide = 'TAUX_SAISI_INVALIDE';
+
+/// Le taux saisi d'une ligne, lu (nombre ou texte « 72,5 ») : un nombre de 0 à 100, décimales permises ; `null` s'il n'y en a pas ou s'il est hors bornes (le barème s'applique alors).
+double? lireTauxSaisi(Object? v) {
+  if (v == null || v == '' || v == false) return null;
+  final n = v is num ? v.toDouble() : double.tryParse('$v'.trim().replaceAll(RegExp(r'[\s  %]'), '').replaceAll(',', '.'));
+  if (n == null || n.isNaN || n < 0 || n > 100) return null;
+  return n;
+}
+
+/// Le contrôle de la saisie du taux d'une ligne (l'écran l'appelle AVANT de poser le taux) : `null` si le texte est un taux de 0 à 100 %, le refus nommé sinon. Vide : rien à refuser
+/// (le barème reprend la ligne).
+({String code, String motif, String geste})? refusTauxSaisi(Object? saisie) {
+  final t = '${saisie ?? ''}'.trim();
+  if (t.isEmpty) return null;
+  if (lireTauxSaisi(t) != null) return null;
+  return (code: codeTauxSaisiInvalide, motif: 'Le taux « $t » n’est pas un pourcentage de 0 à 100.', geste: 'Saisir un taux de 0 à 100 % (décimales permises, ex. 72,5), ou vider le champ pour reprendre le barème.');
+}
+
+/// LA TRACE d'un changement de taux (RG-12) : qui, quand, l'ancien et le nouveau taux, la ligne. [ancien] : le taux en vigueur avant (barème ou saisie précédente) ; [nouveau] :
+/// `null` quand la saisie est retirée (retour au barème).
+Map<String, Object?> traceTauxSaisi({required Object? designation, required num? ancien, required num? nouveau, required String par, required String le}) => {
+      'designation': designation,
+      'ancienTaux': ancien,
+      'nouveauTaux': nouveau,
+      'par': par,
+      'le': le,
+    };
+
+/// La mention « taux saisi » d'une ligne (récapitulatif de la prise en charge, pièce imprimée) : `null` quand la ligne suit le barème.
+String? mentionTauxSaisi(Map<String, Object?> ligne) {
+  final s = lireTauxSaisi(ligne['tauxSaisi']);
+  if (s == null) return null;
+  final b = ligne['tauxBareme'];
+  return 'taux saisi ${texteTaux(s)} %${b == null ? '' : ' (barème ${(b is num ? texteTaux(b) : b)} %)'}';
+}
+
+/// Un taux en clair, à la française : « 72,5 », « 80 » (jamais « 72.5 »).
+String texteTaux(num v) => v == v.truncateToDouble() ? '${v.toInt()}' : '$v'.replaceAll('.', ',');

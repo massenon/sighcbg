@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/shell/recherche_globale.dart';
 
 import 'm14_aide.dart';
@@ -39,7 +40,8 @@ void main() {
     final nav = donneesNav.aChaud(m);
     var manques = <String>[];
     for (final e in nav.manifeste.tousLesEcrans) {
-      if (e.standalone || !ecranOuvertAuRole(nav, 'admin', e.id)) continue;
+      // Les écrans retirés de la navigation (doublons, Direction, 08/12/2026) ne sont plus proposés par la recherche, par décision.
+      if (e.standalone || !ecranOuvertAuRole(nav, 'admin', e.id) || DonneesNavigation.ecransHorsNavigation.contains(e.id)) continue;
       final trouves = rechercheGlobale(requete: e.label, role: 'admin', nav: nav, magasin: m)
           .where((g) => g.groupe == 'Écrans')
           .expand((g) => g.resultats)

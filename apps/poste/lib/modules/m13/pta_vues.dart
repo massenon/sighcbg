@@ -56,7 +56,7 @@ class _Contexte {
     // Décision AY (23/11/2026) : sans réglage, la DAF et le Directeur Médical signent. Chaque ligne est une QUALITÉ : l'intitulé est celui du poste à l'organigramme, le titulaire est
     // lu au personnel À L'IMPRESSION (`PieceA4.avecSignatures`) ; le libellé écrit n'est que le repli quand l'organigramme ne porte pas le poste.
     signataires = reglageSignataires.isEmpty
-        ? const [Signature('La Directrice Administrative', qualite: PaiQualite.daf), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]
+        ? const [Signature('La Direction', qualite: PaiQualite.daf), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]
         : [for (final s in ptaSignataires(postes: m.collection('postes').actives, reglage: reglageSignataires)) Signature(s.intitule, nom: s.titulaire)];
     periodes = ptaPeriodes(exercice, decoupage);
     axes = m.collection(ptaCollectionAxes).toutes;
@@ -121,7 +121,8 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
                   child: NoteSigh('L’exercice ${x.annee} n’a pas de fiche d’exercice : ses périodes sont lues sur l’année civile.', ton: TonSigh.attention)),
             _bandeauPlan(context, x, versions, plan, actions, s),
             const SizedBox(height: 16),
-            admKpis(ptaKpis(s)),
+            // Quatre cartes (Direction, 01/12/2026) : programmées, réalisées, en retard, taux d'exécution ; le budget se lit au module Budgets.
+            admKpis(ptaKpis(s).take(4).toList()),
             if (s.enRetard > 0) ...[
               const SizedBox(height: 12),
               NoteSigh(
@@ -510,6 +511,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             correspond: (l, v) => (retard(l) != null) == (v == 'oui')),
       ],
       alClicLigne: (f) => _consulter(context, x, f),
+      archivage: ArchivageLot(collection: c.magasin.collection(ptaCollectionActions), droit: c.droit.annuler && etatPlan == ptaPlanBrouillon, entite: 'action'),
       actionsLigne: (ctx, f) => [
         BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _consulter(ctx, x, f)),
         if (c.droit.editer && plan != null && !arrete) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisirAction(ctx, x, plan, f)),

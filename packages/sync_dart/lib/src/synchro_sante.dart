@@ -45,9 +45,12 @@ Future<Map<String, Object?>> etatSynchronisationMere(Mere m, {int? maintenant}) 
 
   final fileuls = <Map<String, Object?>>[];
   final mobiles = <Map<String, Object?>>[];
-  for (final a in await base.select("SELECT uuid,etiquette,role,dernier_contact,dernier_seq,appaire_le,profil,fonction FROM appareils WHERE etat='actif' ORDER BY role, etiquette, uuid")) {
+  for (final a in await base.select("SELECT uuid,etiquette,role,dernier_contact,dernier_releve,dernier_seq,appaire_le,profil,fonction FROM appareils WHERE etat='actif' ORDER BY role, etiquette, uuid")) {
     final uuid = '${a['uuid']}';
-    final contact = (a['dernier_contact'] as num?)?.toInt();
+    final direct = (a['dernier_contact'] as num?)?.toInt();
+    final releve = (a['dernier_releve'] as num?)?.toInt();
+    // Le dernier signe de vie : contact direct ou dépôt relevé au relais, le plus récent des deux (un téléphone n'a que le second).
+    final contact = direct == null ? releve : (releve == null || direct >= releve ? direct : releve);
     final appaire = (a['appaire_le'] as num?)?.toInt();
     final boite = boites?[uuid];
     if (a['role'] == 'mobile') {

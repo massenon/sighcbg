@@ -37,7 +37,9 @@ void main() {
     final rangee = nav.manifeste.rangeeDe('m8-factures')!;
     final i = rangee.ecrans.indexOf('m8-factures');
     expect(rangee.ecrans.indexOf(DonneesNavigation.ecranFacturesTiers), greaterThan(i), reason: 'dans la rangée, après « Factures »');
-    expect(rangee.ecrans.indexOf(DonneesNavigation.ecranFacturesTiers) - i, lessThanOrEqualTo(2), reason: 'juste après (avec la fiche facture)');
+    // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, « rubans par parcours », `planRubans`) : méga-menu « Facturation » : factures, fiche facture, proforma, puis
+    // factures à une entreprise.
+    expect(rangee.ecrans.indexOf(DonneesNavigation.ecranFacturesTiers) - i, lessThanOrEqualTo(3), reason: 'juste après (avec la fiche facture et la proforma)');
     expect(nav.matrice.peutVoir('caissier', DonneesNavigation.ecranFacturesTiers), isTrue);
     expect(nav.matrice.peutVoir('medecin', DonneesNavigation.ecranFacturesTiers), isFalse);
   });
@@ -79,7 +81,8 @@ void main() {
     await ouvrirEcran(t, m, 'comptable');
     await toucher(t, find.byKey(Key('ftiers:aib:${f['id']}')));
     await choisir(t, 'appliquer', 'Appliquer l’AIB');
-    await choisir(t, 'situation', 'Acheteur sans IFU actif');
+    await saisir(t, 'taux', '5');
+    await choisir(t, 'mode', 'La clinique l’ajoute à sa facture');
     await toucher(t, find.byKey(const Key('ftiers:aib-valider')));
     await t.pump(const Duration(milliseconds: 400));
     final dec = m.collection(d.colFacturesTiers).parId(f['id'])!['aibDecision'] as Map;
@@ -100,7 +103,7 @@ void main() {
     final m = base.monde();
     final code = base.tiers(m);
     final p = base.proposer(m, code);
-    base.tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+    base.tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'});
     base.tp(m, 'caissier').emettre(p['id']);
     await ouvrirEcran(t, m, 'comptable');
     expect(kpis(t).sublist(0, 4), ['0', '1', '26 250 FCFA', '0 FCFA']);
@@ -182,7 +185,7 @@ void main() {
     final m = base.monde();
     final code = base.tiers(m);
     final p = base.proposer(m, code);
-    base.tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+    base.tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'});
     base.tp(m, 'caissier').emettre(p['id']);
     final r = base.emettreAvoirTiersPourTest(m, 'comptable', p['id'], 5000);
     expect(r.ok, isTrue);

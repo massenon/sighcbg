@@ -9,6 +9,7 @@ import 'bloc_checklist.dart';
 import 'bloc_dossier.dart';
 import 'bloc_programmation.dart';
 import 'hos_poste_soins.dart';
+import 'hos_soins_infirmiers_ecrans.dart';
 import 'bloc_demande_examen.dart';
 import 'bloc_pansements.dart';
 import 'bloc_sorties.dart';
@@ -49,6 +50,11 @@ final Map<String, ConstruireEcran> ecransM3 = {
   'm3-bloc-programmation': (c, cfg) => const EcranBlocProgrammation(),
   'm3-bloc-dossier': (c, cfg) => const EcranBlocDossier(),
   'm3-poste-soins': (c, cfg) => const EcranPosteSoins(),
+  // Lot 1 (Direction, 08/12/2026) : « Hospitalisation & surveillance ».
+  'm3-transmissions': (c, cfg) => const EcranTransmissions(),
+  'm3-evaluations-infirmieres': (c, cfg) => const EcranEvaluationsInfirmieres(),
+  'm3-bilan-hydrique': (c, cfg) => const EcranBilanHydrique(),
+  'm3-transferts-services': (c, cfg) => const EcranTransfertsServices(),
   'm3-demande-examen': (c, cfg) => const EcranDemandeExamen(),
   'm3-bons-pansements': (c, cfg) => const EcranBonsPansements(),
   'm3-sorties': (c, cfg) => const EcranSorties(),

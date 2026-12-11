@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../dash/tbb_commun.dart' show ClassementSigh;
@@ -12,8 +13,9 @@ import 'rap_commun.dart';
 /// l'édition (RG-12). Écran en LECTURE SEULE : l'historique retrace ce qui a été imprimé, il constitue une preuve et ne peut être retouché — aucune
 /// commande d'écriture.
 ///
-/// Les éditions sont celles que le journal d'audit a retenues (action « Impression », écrite par « Archiver » à l'aperçu), complétées par un jeu de
-/// démonstration jusqu'à soixante lignes (`rapEditions`, graine 3221 — comme la maquette). L'écran PRODUIT une trace : fermé aux rôles qui n'écrivent pas.
+/// Les éditions sont celles que le JOURNAL D'AUDIT a retenues, et elles seules (vague 2, Direction, 06/12/2026 : plus aucune ligne de démonstration) :
+/// « Archiver » à l'aperçu (impression), « Enregistrer en PDF » (export), avec l'utilisateur, le rôle, l'état, les filtres en force et le format
+/// (`admEditionsDuJournal`). Le journal s'exporte en PDF.
 class EcranRapHistorique extends StatelessWidget with EcranMaquette {
   const EcranRapHistorique({super.key});
 
@@ -31,15 +33,11 @@ class EcranRapHistorique extends StatelessWidget with EcranMaquette {
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    final audit = c.magasin.collection('audit'),
-        personnel = c.magasin.collection('personnel');
+    final audit = c.magasin.collection('audit');
     return ListenableBuilder(
-        listenable: Listenable.merge([audit, personnel]),
+        listenable: audit,
         builder: (context, _) {
-          final rows = rapEditions(
-              audit.toutes,
-              [for (final p in personnel.actives) '${p['nomComplet']}'],
-              c.aujourdhui);
+          final rows = admEditionsDuJournal(audit.toutes);
           final st = rapStatsHistorique(rows, c.aujourdhui);
           final parModule = rapGrouper(rows, 'module');
           final modules = parModule.keys.toList()..sort();
@@ -77,6 +75,38 @@ class EcranRapHistorique extends StatelessWidget with EcranMaquette {
                   lignes: rows,
                   taillePage: 20,
                   nomExport: 'historique-editions',
+                  messageVide: 'Aucune édition au journal : chaque PDF enregistré ou pièce archivée depuis un aperçu s’y inscrit.',
+                  actions: [
+                    BoutonSigh(
+                        libelle: 'Exporter le journal (PDF)',
+                        icone: LucideIcons.fileDown,
+                        taille: TailleBouton.sm,
+                        onPressed: () => rapApercu(
+                            context,
+                            PieceA4(
+                              titre: 'Journal des éditions',
+                              sousTitre: 'Au ${dateFR(c.aujourdhui)}',
+                              reference: rapReference(c),
+                              utilisateur: acteur(c).nom,
+                              edite: c.aujourdhui,
+                              cartouche: [('Éditions', nombre(rows.length)), ('Utilisateurs distincts', nombre(st.utilisateurs))],
+                              tableaux: [
+                                TableauEtat(colonnes: [
+                                  ColonneEtat(libelle: 'Date et heure', valeur: (r) {
+                                    final d = rapDateHeure(r['dateHeure']);
+                                    return d == null ? '' : dateHeure(d);
+                                  }),
+                                  ColonneEtat(libelle: 'Utilisateur', valeur: (r) => r['utilisateur']),
+                                  ColonneEtat(libelle: 'Rôle', valeur: (r) => r['role']),
+                                  ColonneEtat(libelle: 'État', valeur: (r) => r['etat']),
+                                  ColonneEtat(libelle: 'Filtres', valeur: (r) => r['filtres']),
+                                  ColonneEtat(libelle: 'Action', valeur: (r) => r['action']),
+                                  ColonneEtat(libelle: 'Format', valeur: (r) => r['format']),
+                                ], lignes: rows),
+                              ],
+                              signatures: const [Signature('La Direction', qualite: PaiQualite.daf)],
+                            ))),
+                  ],
                   filtres: [
                     FiltreTableau(
                         nom: 'format',
@@ -104,6 +134,9 @@ class EcranRapHistorique extends StatelessWidget with EcranMaquette {
                           return d == null ? '' : dateHeure(d);
                         }),
                     const ColonneTableau(cle: 'etat', libelle: 'État édité'),
+                    const ColonneTableau(cle: 'action', libelle: 'Action'),
+                    const ColonneTableau(cle: 'role', libelle: 'Rôle'),
+                    const ColonneTableau(cle: 'filtres', libelle: 'Filtres'),
                     ColonneTableau(
                         cle: 'module',
                         libelle: 'Module',

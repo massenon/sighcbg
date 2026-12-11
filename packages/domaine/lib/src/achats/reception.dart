@@ -27,6 +27,13 @@ List<_Fiche> _lignes(_Fiche b) => [
 /// L'écart d'une ligne : reçu − commandé.
 num ecartLigne(num recu, num commande) => recu - commande;
 
+/// LE COÛT MOYEN PONDÉRÉ (PAMP, « CUMP » à la fiche) après une entrée : (valeur du stock existant + valeur de l'entrée) / quantité totale, arrondi au franc ;
+/// le prix de l'entrée quand le total est nul. UNE formule, lue par la réception d'origine et par celle du 06/12/2026 (`achReceptionner`).
+num pampApresEntree({required num stock, required num pamp, required num quantite, required num prix}) {
+  final total = stock + quantite;
+  return total > 0 ? entierSiPossible(arrondiJs((stock * pamp + quantite * prix) / total)) : prix;
+}
+
 /// Ce que la réception produit, à appliquer par l'écran dans l'ordre : bordereau, produits, mouvements, commande.
 class ReceptionCalculee {
   const ReceptionCalculee(
@@ -101,9 +108,7 @@ ReceptionCalculee calculerReception(
     if (p == null) continue; // hors référentiel : écrit au bordereau, sans entrée en stock
     // CUMP = (valeur du stock existant + valeur de l'entrée) / quantité totale.
     final nouvelleQte = _n(p['stock']) + x.recu;
-    final nouveauCump = nouvelleQte > 0
-        ? entierSiPossible(arrondiJs((_n(p['stock']) * _n(p['cump']) + x.recu * _n(x.ligne['prixUnitaire'])) / nouvelleQte))
-        : _n(x.ligne['prixUnitaire']);
+    final nouveauCump = pampApresEntree(stock: _n(p['stock']), pamp: _n(p['cump']), quantite: x.recu, prix: _n(x.ligne['prixUnitaire']));
     majProduits.add((
       id: p['id'],
       patch: {

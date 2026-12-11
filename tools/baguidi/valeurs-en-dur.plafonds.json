@@ -2,9 +2,19 @@
   "_doc": "LIGNE DE BASE DU CLIQUET « VALEURS EN DUR » (docs/architecture/INVENTAIRE-VALEURS-EN-DUR.md, 16/11/2026 ; lots seuils, listes et coordonnées du 17/11/2026). Lue par `node tools/baguidi/inventaire-en-dur.mjs --cliquet --famille=<familles>` et par packages/domaine/test/valeurs_en_dur_cliquet_test.dart. Pour chaque famille surveillée : fichier → nombre de défauts tolérés (plafond) et MOTIF. Un fichier absent a un plafond de zéro ; le cliquet échoue si un fichier dépasse son plafond, passe dessous sans qu'on l'abaisse ici, ou n'a pas de motif. On n'ajoute jamais une ligne pour faire passer une valeur nouvelle : on la lit dans un paramètre daté, une liste de référence (`listes.*`) ou un barème. Au 17/11/2026 : B = 0 et H = 1 (lot 1 : paie et fiscal ; le plan de numérisation est CALCULÉ et les tranches d'âge sont des réglages datés ; il reste le barème de référence du régime employeur), C = 32 (80 avant le lot « seuils » : il reste les bornes cliniques du téléphone, la mère sync_dart et la balance âgée des assureurs), D = 55 (113 avant le lot « listes » : il reste les énumérations structurelles, les listes posées en ligne et les listes lues par la logique), G = 0 (12 avant le lot « coordonnées », 10 ensuite : les tons d'affichage sont portés par un code ou un marquage réglé, la portée de l'imagerie par la matrice des fonctions). Famille E : plafond ZÉRO partout, toute référence de pièce passe par le référentiel de numérotation unique (packages/domaine/lib/src/numerotation/). Famille A : liste fermée annees-tolerees.json.",
   "familles": {
     "B": {},
-    "H": {},
+    "H": {
+      "packages/domaine/lib/src/hospitalisation/feuille_temperature.dart": {
+        "plafond": 2,
+        "motif": "GRADUATIONS DU PAPIER de la feuille de température imprimée (pouls, diurèse) : le tracé reprend la grille imprimée du modèle remis par la clinique ; ce ne sont ni des seuils cliniques, ni des tarifs, ni des valeurs de réglage."
+      }
+    },
     "E": {},
     "C": {
+      "packages/domaine/lib/src/assurances/ass_suivi.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) RANG de relance (3 = mise en demeure) : un rang d’algorithme, pas une valeur de clinique ; les délais 30 / 60 / 90 jours sont des paramètres datés (VD-11)."},
+      "packages/domaine/lib/src/hospitalisation/hos_securite.dart": {"plafond": 3, "motif": "(passe d’intégration du 09/12/2026) BORNES DE PLAUSIBILITÉ de saisie de trois paramètres datés (`max` 96 h, 6, 365 jours) : pas des valeurs de clinique. La tranche d’affichage « plus de 6 h / plus de 12 h » de la mise en observation n’est PAS tolérée ici (à trancher : paramètre ou tranche fixe, médecin chef)."},
+      "packages/domaine/lib/src/labo/labo_securite.dart": {"plafond": 2, "motif": "(passe d’intégration du 09/12/2026) une BORNE DE PLAUSIBILITÉ de saisie d’un paramètre daté (`max` 60) et la conversion des minutes en heures (60) : pas des valeurs de clinique."},
+      "packages/domaine/lib/src/maternite/mat_specification.dart": {"plafond": 9, "motif": "(passe d’intégration du 09/12/2026) DÉFINITIONS INTERNATIONALES de l’audit des décès (OMS, CIM) : décès maternel jusqu’à 42 jours après l’accouchement, néonatal précoce jusqu’à 7 jours, tardif jusqu’à 28 jours. Les tranches d’âge de l’avortement (< 18, 18-24, ≥ 25) ne sont PAS tolérées ici (à trancher : paramètre daté, médecin chef et sage-femme). (Décisions de la Direction du 09/12/2026) Six BORNES DE PLAUSIBILITÉ de saisie (`max` 40, 300, 5000, 6000, 240, 30) des paramètres datés de la maternité : limites du formulaire, pas des valeurs métier (les valeurs sont les défauts réglables)."},
+      "packages/domaine/lib/src/parametres/definitions_lot3.dart": {"plafond": 3, "motif": "(passe d’intégration du 09/12/2026) BORNES DE PLAUSIBILITÉ (`max` 365, 365, 90) des paramètres datés du lot 2 des écrans : la valeur est le défaut réglable, la borne refuse une saisie aberrante."},
       "packages/domaine/lib/src/mere/ventilations_clinique.dart": {
         "plafond": 1,
         "motif": "RÈGLE DE CLOISONNEMENT ARRÊTÉE PAR LA DIRECTION (23/11/2026, « jamais un effectif < 5 affiché ou publié », RG-13) : `ventSeuilPetitEffectif` = 5 est un PLANCHER de confidentialité, pas un réglage métier : le validateur `ventValider` refuse tout message dont le seuil est plus bas ou dont un effectif est sous le seuil, à la mère comme au téléphone. Vecteur : `packages/domaine/test/ventilations_clinique_test.dart`."
@@ -13,12 +23,29 @@
         "plafond": 1,
         "motif": "BORNE DE SÉCURITÉ ARRÊTÉE PAR LA DIRECTION (AW, 23/11/2026) : une application de planning personnalisé dure au plus 366 jours (un an), refus nommé PERIODE_TROP_LONGUE ; ce n'est pas une valeur de clinique mais le plafond de la règle, décidé comme tel (aucun barème, aucun tarif)."
       },
-      "packages/domaine/lib/src/specialites/spec_donnees.dart": {
-        "plafond": 1,
-        "motif": "STRUCTUREL (23/11/2026) : la borne « 10 » de l'échelle de douleur EVA (0 à 10, échelle clinique normalisée, pas une valeur de clinique) ; elle coïncide depuis le 23/11/2026 avec le défaut du paramètre de déconnexion au verrou (10)."
+      "packages/domaine/lib/src/sonorisation/sonorisation.dart": {
+        "plafond": 4,
+        "motif": "VALEURS D’ATTENTE (graine) ET BORNES DE SAISIE, lot sonorisation (02/12/2026, PRD-sonorisation Q1) : 30 s (délai anti-rafale) et 15 min (avance du rappel de rendez-vous) sont les DÉFAUTS d’un réglage PAR POSTE, modifiable à l’écran « Sonorisation » et versionné par date (fichier du poste) ; ils sont dits « à valider » par la Direction. 3600 s et 1440 min sont les bornes de plausibilité de la saisie (refus nommé SON_DELAI_INVALIDE), pas des règles de clinique."
+      },
+      "apps/poste/lib/sonorisation/sonorisation_poste.dart": {
+        "plafond": 2,
+        "motif": "GARDES TECHNIQUES DE TAILLE, lot sonorisation (02/12/2026) : au plus 200 versions de réglages gardées dans le fichier du poste et 200 lignes de journal en mémoire ; ce ne sont ni des règles de clinique ni des seuils métier."
       }
     },
     "D": {
+      "packages/domaine/lib/src/hospitalisation/hos_securite.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) Les GROUPES SANGUINS ABO (O, A, B, AB) : une classification biologique universelle que la règle de compatibilité lit, pas une liste de clinique."},
+      "packages/domaine/lib/src/maternite/mat_specification.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) CATÉGORIES de l’audit des décès maternels et néonatals (OMS) : codes que la règle calcule, pas une liste réglable."},
+      "packages/domaine/lib/src/notifications/notifications_sans_nom.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) NOMS DE CHAMPS de fiche qui portent un nom de personne : la liste INTERDIT leur valeur dans une notification (VD-17, J4) ; ce n’est pas une liste de clinique."},
+      "packages/domaine/lib/src/stock/stock_v4.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) NIVEAUX DE STOCK calculés par la règle (rupture, bas, normal, surstock) : une énumération structurelle, les seuils sont ceux des fiches produits."},
+      "apps/poste/lib/modules/m4/mat_dossier.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) Les TROIS TRIMESTRES de la grossesse (filtre) : une division du terme, pas une liste de clinique."},
+      "apps/poste/lib/modules/m4/mat_salle_naissance_ecrans.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) CODES DES CASES du registre des naissances (vitK1, vpo0, bcg, hepB0, collyre) que la vaccination cochée reprend : des identifiants de champs, la liste des vaccins est un paramètre daté (`listes.m4.vaccinsNouveauNe`)."},
+      "apps/poste/lib/modules/m6/stock_produits.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) Les ÉTATS DE STOCK calculés (filtre) : énumération structurelle."},
+      "apps/poste/lib/modules/m8/recap_assurance.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) Les UNITÉS d’un plafond de couverture (par acte, jour, an, séjour) : codes structurels que la règle de couverture lit."},
+      "apps/poste/lib/modules/m8/reliquats.dart": {"plafond": 1, "motif": "(passe d’intégration du 09/12/2026) Les ÉTATS D’ÉCHÉANCE d’un reliquat calculés par la règle (échue, à venir, sans engagement, insolvable) : énumération structurelle."},
+      "packages/domaine/lib/src/administration/adm_v2.dart": {
+        "plafond": 2,
+        "motif": "STRUCTUREL, justifié le 06/12/2026 (vague 2 de l’administration) : `admTypesCarnet` (préventive, panne, réparation) est le vocabulaire du MODÈLE du carnet d’entretien, lu par la logique (un ticket de panne ouvert met l’équipement en panne, un entretien préventif date le dernier entretien) ; `admActionsEdition` (Impression, Export, Réimpression) sont les noms TECHNIQUES des actions du journal d’audit que l’historique des éditions relit. Aucune valeur de clinique, aucun tarif, aucun taux."
+      },
       "packages/domaine/lib/src/mere/ventilations_clinique.dart": {
         "plafond": 1,
         "motif": "STRUCTUREL, justifié le 23/11/2026 (lot mobile de la Direction, ventilations non nominatives) : `_libelles` est la table de PRÉSENTATION des CODES de ventilation (mode de paiement, catégorie de prestation, tranche d'ancienneté, catégorie de produit) vers un libellé français, comme `valLibelleRole` ; ce n'est pas une règle métier, un code inconnu s'affiche en clair (`ventLibelle`) et le libellé ne voyage jamais (seuls les codes partent). Le seuil de petits effectifs (`ventSeuilPetitEffectif` = 5) est la règle de cloisonnement RG-13 voulue par la Direction (jamais un effectif inférieur à 5), plancher que le validateur impose : graine, pas un paramètre abaissable."
@@ -27,13 +54,13 @@
         "plafond": 1,
         "motif": "STRUCTUREL, justifié le 23/11/2026 (lot factures à un tiers) : `tiersTypes` (entreprise, assureur, convention) est le vocabulaire du MODÈLE de la fiche d'un tiers payeur, comme le type d'un fournisseur ; le type `assureur` converge avec la facture mère de M9 (BE 9) et ne désigne aucune clinique, aucun taux ni aucun tarif. Les modes du montant dû, eux, sont un choix de paramètre daté en base."
       },
-      "apps/poste/lib/modules/cfg/cfb_numerotation.dart": {
-        "plafond": 1,
-        "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : `_fiscales` : les trois séquences de pièces FISCALES (factures, proformas, avoirs) dont le format est protégé — la logique de l'écran les lit pour refuser la modification d'un format déjà employé ; ce sont des identifiants de séquence du registre de numérotation (`Numerotation`), jamais du vocabulaire de clinique."
-      },
       "apps/poste/lib/modules/cfg/cft_tarifs.dart": {
         "plafond": 1,
         "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : `_codesFamillesPrestations` : sous-ensemble ORDONNÉ de codes d'une énumération STRUCTURELLE (`enumFamillesTarif`, UNE définition) — la portée de l'écran des tarifs (prestations, hors laboratoire et imagerie qui ont leurs écrans) ; les libellés viennent du réglage `libelles.cfg.famillesTarif`."
+      },
+      "apps/poste/lib/modules/pil/pil_clinique.dart": {
+        "plafond": 1,
+        "motif": "STRUCTUREL (05/12/2026) : `_noms` des statistiques maternité, la liste des NOMS DE CHAMPS du bandeau de filtres (periode, du, au, age, typeAcc, sexeNn) : des clés techniques, aucune valeur métier ni liste de choix."
       },
       "apps/poste/lib/modules/m4/mat_suivis.dart": {
         "plafond": 1,
@@ -52,8 +79,12 @@
         "motif": "STRUCTUREL, justifié (E5202, 20/11/2026) : `smsModelesProposes` est la SEMENCE des quatre modèles NEUTRES du canal SMS (collection `modelesMessage`, administrée ensuite), à valider par la Direction — une semence proposée une fois, pas une règle, comme `cfaModelesProposes` ; elle existe parce que deux vœux de la maquette disent « santé » et que le SMS les refuse. Le jeu et l'amorçage de l'écran « Rappels & messages » lisent cette seule définition."
       },
       "packages/domaine/lib/src/configuration/cfa_regles.dart": {
-        "plafond": 2,
-        "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : (1) `_codesFamillesTarifCfa` : sous-ensemble ORDONNÉ de codes de `enumFamillesTarif` (UNE définition), la portée de l'écran des tarifs d'imagerie et de laboratoire ; libellés au réglage. (2) `cfaModelesProposes` : les six TEXTES d'amorçage des modèles de message (collection `modelesMessage`, administrée ensuite), à valider par la Direction — une semence proposée une fois, pas une règle ; le jeu livré porte déjà les mêmes fiches."
+        "plafond": 3,
+        "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : (1) `_codesFamillesTarifCfa` : sous-ensemble ORDONNÉ de codes de `enumFamillesTarif` (UNE définition), la portée de l'écran des tarifs d'imagerie et de laboratoire ; libellés au réglage. (2) `cfaModelesProposes` : les six TEXTES d'amorçage des modèles de message (collection `modelesMessage`, administrée ensuite), à valider par la Direction — une semence proposée une fois, pas une règle ; le jeu livré porte déjà les mêmes fiches. (3) `cfaModelesSemesReformules` (02/12/2026) : la TABLE DE MIGRATION fermée des quatre textes d'origine de la semence des modèles (ancien texte -> texte neutre) ; elle ne sert qu'à reconnaître, sur un poste déjà amorcé, un texte jamais réécrit par la clinique (un texte modifié n'est jamais touché) : ce sont des textes historiques figés, pas un réglage."
+      },
+      "packages/domaine/lib/src/hospitalisation/hos_prestations_sejour.dart": {
+        "plafond": 1,
+        "motif": "STRUCTUREL, justifié (facture de sortie, 02/12/2026) : `hosServicesPrestation` est l'énumération FERMÉE des sources de consommation d'un séjour (soins, administrations, examens, médicaments dispensés, visites, bloc, maternité), chacune lue dans sa collection par le poste, avec son libellé d'écran ; ce n'est ni un prix, ni un taux, ni une liste que la clinique administre : un service de plus est une ligne de code (une source de plus à lire), pas un réglage."
       },
       "packages/domaine/lib/src/hospitalisation/bloc_regles.dart": {
         "plafond": 2,
@@ -78,6 +109,10 @@
       "packages/sync_dart/lib/src/mere.dart": {
         "plafond": 1,
         "motif": "STRUCTUREL, justifié site par site (lot « famille D », 18/11/2026) : `familleDeBase` : la table collection → famille de synchronisation (A à R) de la MÈRE ; c'est le protocole lui-même (quelle collection voyage comment), pas un vocabulaire. Un fileul et un banc Node en tiennent la copie de concordance (test de parité) : la rendre réglable romprait l'accord entre postes."
+      },
+      "packages/domaine/lib/src/sonorisation/sonorisation.dart": {
+        "plafond": 1,
+        "motif": "STRUCTUREL, justifié le 02/12/2026 (lot sonorisation, PRD-sonorisation) : `categoriesSonores` est la table de PRÉSENTATION des codes de catégorie du catalogue d’événements sonores (accueil, stock, laboratoire…) vers un libellé français, comme `valLibelleRole` ; ce n’est ni une règle métier ni une valeur de clinique, un code inconnu ne produit rien, le libellé ne voyage jamais."
       }
     },
     "G": {}

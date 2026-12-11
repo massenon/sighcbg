@@ -81,6 +81,6 @@ const _parcours = [
     EtapeTba('Rapprochement bancaire', ecran: 'm12-banques'),
     EtapeTba('Balance et grand livre', ecran: 'm12-balance'),
     EtapeTba('États financiers', ecran: 'm12-etats-financiers'),
-    EtapeTba('Compte rendu à la hiérarchie', poste: 'DAF'),
+    EtapeTba('Compte rendu à la hiérarchie', poste: 'Direction'),
   ]),
 ];

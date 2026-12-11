@@ -11,18 +11,18 @@
   {
    "libelle": "Répertoire des patients",
    "rect": [
-    775.3,
+    821.8,
     141.0,
     215.1,
     38.0
    ]
   },
   {
-   "libelle": "Constantes à l’accueil",
+   "libelle": "Patient externe",
    "rect": [
-    998.4,
+    1044.9,
     141.0,
-    205.6,
+    159.1,
     38.0
    ]
   },
@@ -81,7 +81,34 @@
    ]
   },
   {
-   "libelle": "Sélectionner un dossier patient, WABI Kadidja — CBG/1/26 — Dépôt",
+   "libelle": "Imprimer la carte patient",
+   "rect": [
+    24.0,
+    666.0,
+    192.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le dossier complet",
+   "rect": [
+    224.7,
+    666.0,
+    212.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la situation du patient",
+   "rect": [
+    445.4,
+    666.0,
+    231.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner un dossier patient, WABI Kadidja — CBG/001/26 — Dépôt",
    "case": true,
    "rect": [
     45.0,
@@ -93,6 +120,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -113,7 +146,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -135,55 +168,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   967.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1007.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.7,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1157.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1182.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1197.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1243.0,
    0.0,
    185.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1289.0,
    14.5,
    117.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1289.0,
    28.5,
    100.8,
    13.0
@@ -197,55 +242,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.8,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.9,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.2,
+   255.9,
    60.0,
-   156.9,
+   129.2,
    36.0
   ],
   "domaine-Logistique": [
-   363.1,
+   385.2,
    60.0,
-   126.2,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   486.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   489.3,
+   589.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.3,
+   644.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.9,
+   772.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   845.1,
+  "raccourci-Assistant": [
+   876.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   946.2,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -318,23 +369,47 @@
    24.0,
    399.0,
    1392.0,
-   737.0
+   885.0
+  ],
+  "m1:bandeau-alerte": [
+   24.0,
+   399.0,
+   917.3,
+   40.0
   ],
   "kit:carte-entete": [
    25.0,
-   400.0,
+   456.0,
    915.3,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   414.0,
+   470.0,
    875.3,
    20.0
   ],
+  "m1:imprimer-carte": [
+   24.0,
+   666.0,
+   192.7,
+   30.0
+  ],
+  "m1:imprimer-dossier": [
+   224.7,
+   666.0,
+   212.6,
+   30.0
+  ],
+  "m1:imprimer-situation": [
+   445.4,
+   666.0,
+   231.8,
+   30.0
+  ],
   "sensible:notes_consultation": [
    45.0,
-   684.0,
+   782.0,
    875.3,
    16.0
   ],
@@ -356,49 +431,49 @@
    416.7,
    36.0
   ],
-  "m1:rubrique:antecedents": [
+  "m1:rubrique:synthese": [
    978.3,
    589.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:soins": [
+  "m1:rubrique:historique": [
    978.3,
    629.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:hospi": [
+  "m1:rubrique:antecedents": [
    978.3,
    669.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:maternite": [
+  "m1:rubrique:soins": [
    978.3,
    709.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:laboratoire": [
+  "m1:rubrique:hospi": [
    978.3,
    749.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:imagerie": [
+  "m1:rubrique:maternite": [
    978.3,
    789.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:ordonnances": [
+  "m1:rubrique:laboratoire": [
    978.3,
    829.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:domicile": [
+  "m1:rubrique:imagerie": [
    978.3,
    869.0,
    416.7,
@@ -421,25 +496,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    967.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1007.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1157.0,
     10.0,
     36.0,
     36.0
@@ -448,7 +532,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1197.0,
     10.0,
     36.0,
     36.0
@@ -457,7 +541,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1243.0,
     0.0,
     185.0,
     56.0

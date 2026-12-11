@@ -218,7 +218,8 @@ void main() {
       expect(op.patchFacture!.containsKey('statutMecef'), isFalse);
     });
 
-    test('MECeF ouvert (défaut) : l’annulation passe bien la facture en « rejeté », comme avant', () {
+    // Décision de la Direction du 06/12/2026 : une pièce jamais normalisée puis annulée est « Sans objet » (et non plus « rejetée »).
+    test('MECeF ouvert (défaut) : l’annulation d’une pièce jamais normalisée la passe en « sans objet » (décision du 06/12/2026)', () {
       final op = enregistrerOperation(
         saisie: const {
           'factureId': 'F1',
@@ -231,7 +232,7 @@ void main() {
         facture: facture,
         remboursements: const [],
       );
-      expect(op.patchFacture!['statutMecef'], 'rejete');
+      expect(op.patchFacture!['statutMecef'], 'sans_objet');
     });
   });
 }

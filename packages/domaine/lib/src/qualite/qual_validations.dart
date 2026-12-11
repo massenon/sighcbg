@@ -127,7 +127,7 @@ List<QualFile> qualFilesValidation({
         _actives(resultatsImagerie).where((r) => r['statut'] != 'rendu').length, 'm2-imagerie-demandes', 'scan-line'),
     QualFile(
         'Échéances fiscales dépassées',
-        'Comptable / DAF',
+        'Comptable / Direction',
         _actives(echeancesFiscales)
             .where((e) => !_v(e['paye']) && '${e['echeance'] ?? ''}'.compareTo(aujourdhui) < 0 && e['echeance'] != null)
             .length,

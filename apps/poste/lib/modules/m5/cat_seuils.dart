@@ -82,7 +82,7 @@ class _EtatSeuils extends State<SectionSeuils> {
                 v
         ];
         return Column(key: const Key('seuils:section'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          KpiGrilleSigh(kpis: [
+          SyntheseKpisSigh(kpis: [
             KpiSigh(libelle: 'Variables numériques', valeur: nombre(tous.length), icone: LucideIcons.hash, ton: TonSigh.navy),
             KpiSigh(
                 libelle: 'Seuils validés',

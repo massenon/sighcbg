@@ -164,8 +164,8 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 
 <h3 id="rw-alertes">8.4.4 Alertes et notifications</h3>
 <p>Le tableau des <b>règles d’alerte</b> (battement de la mère, appareil bloqué, disque, cron, poste silencieux, mobile silencieux, boîte qui grossit), leur seuil, leur canal (courriel) et si elles sont actives. Les seuils du battement, du disque et du cron se règlent dans le <code>.env</code> ; ceux de la synchronisation aux Paramètres.</p>
-<figure class="capture" data-capture="captures/relais-09-alertes" data-cibles='[{"cle":"carte:RÈGLES","de":"gauche"},{"bouton":"Envoyer un courriel de test","de":"haut"}]'>
-<figcaption>Règles d’alerte et bouton de test.</figcaption>
+<figure class="capture" data-capture="captures/relais-09-alertes" data-cibles='[{"cle":"carte:RÈGLES","de":"gauche"}]'>
+<figcaption>Règles d’alerte. Le bouton <b>Envoyer un courriel de test</b> se trouve en bas de la page, sous le tableau.</figcaption>
 </figure>
 <h3>Procédure 3 : envoyer un courriel de test d’alerte</h3>
 <ol class="etapes">
@@ -194,8 +194,8 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 
 <h3 id="rw-appareils">8.4.5 Appareils</h3>
 <p>Les téléphones appairés : fonction (soignant, réception de secours), identifiant court, état <b>Actif</b> ou <b>Révoqué</b>, dernier contact, enveloppes en attente. Vide : « Aucun appareil appairé. »</p>
-<figure class="capture" data-capture="captures/relais-11-appareils" data-cibles='[{"cle":"col:Fonction","de":"haut"},{"cle":"puce:Actif","de":"haut"},{"bouton":"Révoquer","n":1,"de":"gauche"}]'>
-<figcaption>Deux téléphones appairés.</figcaption>
+<figure class="capture" data-capture="captures/relais-11-appareils" data-cibles='[{"cle":"col:Fonction","de":"haut"},{"cle":"puce:Actif","de":"haut"}]'>
+<figcaption>Deux téléphones appairés. Le bouton <b>Révoquer</b> est à droite de chaque appareil actif : faire défiler le tableau vers la droite.</figcaption>
 </figure>
 <h3>Procédure 4 : révoquer un appareil (téléphone perdu ou volé)</h3>
 <ol class="etapes">
@@ -218,19 +218,19 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 
 <h3 id="rw-boites">8.4.6 Boîtes aux lettres</h3>
 <p>Pour chaque téléphone <b>et chaque poste fileul</b> : rangs publiés par la mère et relevés par l’appareil, rangs déposés par l’appareil et accusés par la mère, plancher de nettoyage, enveloppes et octets en attente, <b>renvois</b> (un dépôt reçu deux fois, appliqué une fois) et <b>échecs de dépôt nommés</b> sur 7 jours (« Boîte pleine », « Enveloppe trop grosse », « Rang déjà pris »), dernier échange, plus ancienne enveloppe ; le journal chiffré de la mère. Filtres : type d’appareil, « seulement en retard, silencieux ou en échec ». Une boîte qui grossit longtemps signale un appareil éteint ou hors réseau.</p>
-<figure class="capture" data-capture="captures/relais-13-boites" data-cibles='[{"cle":"carte:BOÎTES","de":"gauche"},{"cle":"col:Vers le mobile","de":"haut"}]'>
+<figure class="capture" data-capture="captures/relais-13-boites" data-cibles='[{"cle":"carte:BOÎTES","de":"gauche"},{"cle":"col:Vers le mobile : publié par la mère","de":"haut"}]'>
 <figcaption>Les boîtes aux lettres des deux téléphones.</figcaption>
 </figure>
 
 <h3 id="rw-codes">8.4.7 Codes d’appairage</h3>
-<p>Un code d’appairage est un code à usage unique qui relie un nouveau téléphone, ou un poste fileul, au relais. <b>Il se génère sur la console de la mère</b> (écran « Appareils et appairage ») ; le relais n’en garde que l’<b>empreinte</b> (jamais le code lisible, jamais l’utilisateur ni le rôle). Le panneau le <b>lit</b> (filtres par état et par type d’appareil) et peut le <b>couper d’urgence</b> (bouton <b>Couper</b> sur un code valide, journalisé) : un code coupé est refusé à l’appairage (<code>code_coupe</code>). Aucun code ne se crée au relais. Un code expire (15 minutes par défaut) et ne sert qu’une fois.</p>
-<figure class="capture" data-capture="captures/relais-14-codes" data-cibles='[{"cle":"carte:CODES VALIDES","de":"bas"},{"cle":"puce:Utilisé","de":"haut"},{"cle":"puce:Expiré","de":"haut"}]'>
-<figcaption>Codes : deux utilisés, un expiré.</figcaption>
+<p>Un code d’appairage est un code à usage unique qui relie un nouveau téléphone, ou un poste fileul, au relais. <b>Il se génère sur la console de la mère</b> (écran « Appareils et appairage ») ; le relais n’en garde que l’<b>empreinte</b> (jamais le code lisible, jamais l’utilisateur ni le rôle). Le panneau le <b>lit</b> (filtres par état et par type d’appareil) et peut le <b>couper d’urgence</b> (bouton <b>Couper</b> sur un code valide, journalisé) : un code coupé est refusé à l’appairage (<code>code_coupe</code>). Aucun code ne se crée au relais. Un code n’a pas de limite de durée : il reste valable tant qu’il n’a pas servi ou n’a pas été annulé, et ne sert qu’une fois.</p>
+<figure class="capture" data-capture="captures/relais-14-codes" data-cibles='[{"cle":"carte:CODES VALIDES","de":"bas"},{"cle":"puce:Valide","de":"haut"},{"cle":"puce:Utilisé","de":"haut"}]'>
+<figcaption>Codes : un valide, deux utilisés.</figcaption>
 </figure>
 <h3>Procédure 5 : appairer un nouveau téléphone</h3>
 <ol class="etapes">
   <li>Sur la console de la mère, ouvrir <span class="ch">Appareils et appairage</span>, choisir la fonction (soignant, réception de secours) et cliquer sur le bouton qui émet un code. Le code s’affiche sur la mère, <b>une seule fois</b>.</li>
-  <li>Sur le téléphone, saisir l’adresse du relais et le code dans les 15 minutes.</li>
+  <li>Sur le téléphone, saisir l’adresse du relais et le code (le code reste valable tant qu’il n’a pas servi ni été annulé).</li>
   <li>Sur le relais, ouvrir <span class="ch">Appareils et données ➔ Codes d’appairage</span> : la nouvelle empreinte apparaît avec l’état <b>Valide</b>, puis <b>Utilisé</b> une fois le téléphone appairé.</li>
   <li>Ouvrir <b>Appareils</b> : le téléphone figure parmi les appareils <b>Actifs</b>.</li>
 </ol>
@@ -240,7 +240,7 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
 <div class="encadre attention" data-titre="Si cela ne marche pas : l’appairage">
   <ul>
     <li><b>« Code inconnu »</b> : le code est mal recopié, ou la mère n’a pas pu joindre le relais (voir la page Synchronisation).</li>
-    <li><b>« Code déjà utilisé »</b> / <b>« Ce code a expiré »</b> : émettre un nouveau code sur la mère.</li>
+    <li><b>« Code déjà utilisé »</b> / <b>« Ce code a expiré »</b> (code annulé ou coupé) : émettre un nouveau code sur la mère.</li>
     <li><b>« Cet appareil est déjà appairé »</b> : pour changer la fonction d’un téléphone, le révoquer (procédure 4) puis l’appairer avec un nouveau code.</li>
   </ul>
 </div>
@@ -551,6 +551,9 @@ php artisan relais:superadmin direction@clinique.bj --mot-de-passe='douze-caract
   <li>Saisir le code à six chiffres que l’application affiche, puis <b>Confirmer</b>.</li>
   <li>Recopier les <b>dix codes de secours</b> et les ranger hors de l’ordinateur : ils ne seront plus montrés.</li>
 </ol>
+<figure class="capture" data-capture="captures/relais-51-securite" data-cibles='[{"bouton":"Activer la double authentification","de":"bas"}]'>
+<figcaption>La page Double authentification, avant l’activation : l’état est « Inactive » et le bouton <b>Activer la double authentification</b> lance la procédure.</figcaption>
+</figure>
 <div class="encadre attention" data-titre="Si cela ne marche pas : le code est refusé">
   <p>Vérifier l’heure du téléphone (réglage automatique), puis saisir le code affiché <b>maintenant</b>. Téléphone perdu et plus aucun code de secours : procédure du fichier de secours du guide de déploiement (« Double authentification : secours »).</p>
 </div>

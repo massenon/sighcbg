@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../shell/contexte_ecran.dart';
 
 /// Éléments communs aux écrans de M1 (`m1-patients.js`) : l'équivalent de `K.creer` + `K.actionsLigne` + `K.modifier` de la maquette, posé sur un
@@ -348,7 +349,11 @@ class _RegistreM1State extends State<RegistreM1> {
       lignes: lignes,
       filtres: widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: widget.selectionnable,
+      selectionnable: widget.archive && peutSuppressionDefinitive(c) ? true : widget.selectionnable,
+      archivage: !widget.archive && widget.archivable
+          ? ArchivageLot(collection: widget.collection, droit: c.droit.annuler, libelle: widget.libelleArchiver, archiver: effetArchivageAvecMotif(widget.collection))
+          : null,
+      actionsGroupe: widget.archive ? actionsGroupeSuppressionDefinitive(context, c, widget.collection) : null,
       documentLigne: widget.archive ? null : widget.documentLigne,
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
@@ -375,6 +380,7 @@ class _RegistreM1State extends State<RegistreM1> {
                       widget.collection.restaurer(f['id']);
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.', type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, widget.collection, f),
             ]
           : [
               if (widget.actionsSup != null) ...widget.actionsSup!(ctx, f),

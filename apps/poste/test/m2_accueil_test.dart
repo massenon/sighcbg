@@ -12,6 +12,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 
 /// Accueil M2 : `m2-agenda`, `m2-rendezvous`, `m2-visites`, `m2-domicile`, `m2-registre-appels`, `m2-file-attente`, `m2-affichage`, `m2-file-cabinet`,
 /// `m2-agenda-medecin`. Les règles sont rejouées sur les vecteurs du domaine (`ag_agenda.json`, engendrés en PILOTANT les écrans réels de la maquette
@@ -19,7 +20,7 @@ import 'aide_polices.dart';
 final donnees = DonneesNavigation.depuisDossier();
 final v = (jsonDecode(File('../../packages/domaine/test/vecteurs/ag_agenda.json').readAsStringSync()) as Map)
     .cast<String, Object?>();
-final maintenant = DateTime(2026, 8, 16, 12);
+final maintenant = instantMaquette(2026, 8, 16, 12);
 
 List<Map<String, Object?>> liste(Object? x) =>
     [for (final e in (x as List)) (e as Map).cast<String, Object?>()];
@@ -45,9 +46,11 @@ Magasin magasin({List<Map<String, Object?>>? consultations, List<Map<String, Obj
 }
 
 /// Les consultations de la maquette, C00019 non archivée (le registre du médecin, du domicile et des rendez-vous la voit « terminée »).
+/// Les fixtures mêlent des instants (« …Z ») et des dates-heures sans fuseau, que la maquette en UTC lisait aux mêmes instants : on rejoue ce monde
+/// à l'heure locale du poste (fuseau_aide.dart).
 List<Map<String, Object?>> consultationsV() => [
       for (final f in liste(v['agendaFixtures']))
-        f['reference'] == 'C00019' ? {...f, 'statut': 'terminee'} : f
+        {...f, 'date': murDuMemeInstant(f['date']), if (f['reference'] == 'C00019') 'statut': 'terminee'}
     ];
 
 Future<void> ouvrir(WidgetTester t, Magasin m, String ecran, {String role = 'admin'}) async {
@@ -440,8 +443,9 @@ void main() {
     testWidgets('écran d’appel : des NUMÉROS seulement, jamais un nom', (t) async {
       final fl = (v['file'] as Map).cast<String, Object?>();
       await ouvrir(t, magasin(file: liste(fl['fixtures'])), 'm2-affichage');
-      expect(find.text('C000'), findsOneWidget, reason: 'dernier numéro appelé en consultation');
-      expect(find.text('C003   ·   C005   ·   C006'), findsOneWidget);
+      // Depuis le 06/12/2026 l'écran porte AUSSI les box de la consultation : le même numéro peut s'y lire une seconde fois.
+      expect(find.text('C000'), findsWidgets, reason: 'dernier numéro appelé en consultation');
+      expect(find.text('C003   ·   C005   ·   C006'), findsWidgets);
       expect(find.text('6 patient(s) en attente'), findsOneWidget);
       expect(find.textContaining('TACHEDI'), findsNothing);
       expect(find.textContaining('Détresse'), findsNothing);

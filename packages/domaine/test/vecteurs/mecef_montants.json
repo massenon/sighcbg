@@ -1,5 +1,5 @@
 {
- "_doc": "ENGENDRÉ par prototype_html/build/vecteurs-mecef-montants.js : SIGH.mecefMontants et validerAcheteur de la maquette. Ne pas éditer.",
+ "_doc": "ENGENDRÉ par prototype_html/build/vecteurs-mecef-montants.js : SIGH.mecefMontants et validerAcheteur de la maquette. Ne pas éditer. RECALCULÉ le 06/12/2026 (décision de la Direction « Normalisation MECeF » : la base est la FACTURE ENTIÈRE, part de l'assureur comprise, hors part du personnel) : la maquette n'est pas dans ce dépôt, seuls les champs de la base ont été recalculés.",
  "cas": [
   {
    "nom": "une ligne",
@@ -376,7 +376,7 @@
    }
   },
   {
-   "nom": "base : ni part assureur ni remise",
+   "nom": "base : la facture entière, part assureur comprise, hors remise",
    "entree": {
     "lignes": [
      {
@@ -427,11 +427,11 @@
     "partAssureur": 3000,
     "partPersonnel": 0,
     "partPatient": 12000,
-    "base": 12000,
-    "ht": 12000,
+    "base": 15000,
+    "ht": 15000,
     "tva": 0,
     "aib": 0,
-    "net": 12000
+    "net": 15000
    }
   },
   {
@@ -686,11 +686,11 @@
     "partAssureur": 55848,
     "partPersonnel": 0,
     "partPatient": 78219,
-    "base": 78219,
-    "ht": 78219,
+    "base": 134067,
+    "ht": 134067,
     "tva": 0,
     "aib": 0,
-    "net": 78219
+    "net": 134067
    }
   },
   {
@@ -818,11 +818,11 @@
     "partAssureur": 73899,
     "partPersonnel": 0,
     "partPatient": 18475,
-    "base": 18475,
-    "ht": 18475,
+    "base": 92374,
+    "ht": 92374,
     "tva": 0,
     "aib": 0,
-    "net": 18475
+    "net": 92374
    }
   },
   {
@@ -1045,11 +1045,11 @@
     "partAssureur": 220056,
     "partPersonnel": 0,
     "partPatient": 127590,
-    "base": 127590,
-    "ht": 127590,
+    "base": 347646,
+    "ht": 347646,
     "tva": 0,
-    "aib": 1276,
-    "net": 128866
+    "aib": 3476,
+    "net": 351122
    }
   },
   {
@@ -1089,11 +1089,11 @@
     "partAssureur": 60476,
     "partPersonnel": 0,
     "partPatient": 15119,
-    "base": 15119,
-    "ht": 15119,
+    "base": 75595,
+    "ht": 75595,
     "tva": 0,
-    "aib": 756,
-    "net": 15875
+    "aib": 3780,
+    "net": 79375
    }
   },
   {
@@ -1215,11 +1215,11 @@
     "partAssureur": 19536,
     "partPersonnel": 0,
     "partPatient": 84808,
-    "base": 84808,
-    "ht": 84808,
+    "base": 104344,
+    "ht": 104344,
     "tva": 0,
     "aib": 0,
-    "net": 84808
+    "net": 104344
    }
   },
   {
@@ -1379,11 +1379,11 @@
     "partAssureur": 41404,
     "partPersonnel": 0,
     "partPatient": 104684,
-    "base": 104684,
-    "ht": 104684,
+    "base": 146088,
+    "ht": 146088,
     "tva": 0,
-    "aib": 5234,
-    "net": 109918
+    "aib": 7304,
+    "net": 153392
    }
   },
   {
@@ -1480,11 +1480,11 @@
     "partAssureur": 23247,
     "partPersonnel": 0,
     "partPatient": 37340,
-    "base": 37340,
-    "ht": 37340,
+    "base": 60587,
+    "ht": 60587,
     "tva": 0,
-    "aib": 373,
-    "net": 37713
+    "aib": 606,
+    "net": 61193
    }
   },
   {
@@ -1562,11 +1562,11 @@
     "partAssureur": 42966,
     "partPersonnel": 0,
     "partPatient": 98911,
-    "base": 98911,
-    "ht": 98911,
+    "base": 141877,
+    "ht": 141877,
     "tva": 0,
-    "aib": 989,
-    "net": 99900
+    "aib": 1419,
+    "net": 143296
    }
   },
   {
@@ -1707,11 +1707,11 @@
     "partAssureur": 29645,
     "partPersonnel": 0,
     "partPatient": 91886,
-    "base": 91886,
-    "ht": 91886,
+    "base": 121531,
+    "ht": 121531,
     "tva": 0,
     "aib": 0,
-    "net": 91886
+    "net": 121531
    }
   },
   {
@@ -1871,11 +1871,11 @@
     "partAssureur": 11647,
     "partPersonnel": 0,
     "partPatient": 91527,
-    "base": 91527,
-    "ht": 91527,
+    "base": 103174,
+    "ht": 103174,
     "tva": 0,
-    "aib": 4576,
-    "net": 96103
+    "aib": 5159,
+    "net": 108333
    }
   },
   {
@@ -1991,11 +1991,11 @@
     "partAssureur": 9540,
     "partPersonnel": 0,
     "partPatient": 85222,
-    "base": 85222,
-    "ht": 85222,
+    "base": 94762,
+    "ht": 94762,
     "tva": 0,
-    "aib": 4261,
-    "net": 89483
+    "aib": 4738,
+    "net": 99500
    }
   },
   {
@@ -2111,11 +2111,11 @@
     "partAssureur": 129845,
     "partPersonnel": 0,
     "partPatient": 85525,
-    "base": 85525,
-    "ht": 85525,
+    "base": 215370,
+    "ht": 215370,
     "tva": 0,
     "aib": 0,
-    "net": 85525
+    "net": 215370
    }
   },
   {
@@ -2193,11 +2193,11 @@
     "partAssureur": 186632,
     "partPersonnel": 0,
     "partPatient": 46418,
-    "base": 46418,
-    "ht": 46418,
+    "base": 233050,
+    "ht": 233050,
     "tva": 0,
-    "aib": 2321,
-    "net": 48739
+    "aib": 11653,
+    "net": 244703
    }
   },
   {
@@ -2256,11 +2256,11 @@
     "partAssureur": 11246,
     "partPersonnel": 0,
     "partPatient": 52150,
-    "base": 52150,
-    "ht": 52150,
+    "base": 63396,
+    "ht": 63396,
     "tva": 0,
     "aib": 0,
-    "net": 52150
+    "net": 63396
    }
   },
   {
@@ -2357,11 +2357,11 @@
     "partAssureur": 28366,
     "partPersonnel": 0,
     "partPatient": 141776,
-    "base": 141776,
-    "ht": 141776,
+    "base": 170142,
+    "ht": 170142,
     "tva": 0,
-    "aib": 7089,
-    "net": 148865
+    "aib": 8507,
+    "net": 178649
    }
   },
   {
@@ -2477,11 +2477,11 @@
     "partAssureur": 57365,
     "partPersonnel": 0,
     "partPatient": 157307,
-    "base": 157307,
-    "ht": 157307,
+    "base": 214672,
+    "ht": 214672,
     "tva": 0,
-    "aib": 7865,
-    "net": 165172
+    "aib": 10734,
+    "net": 225406
    }
   },
   {
@@ -2597,11 +2597,11 @@
     "partAssureur": 77967,
     "partPersonnel": 0,
     "partPatient": 119095,
-    "base": 119095,
-    "ht": 119095,
+    "base": 197062,
+    "ht": 197062,
     "tva": 0,
-    "aib": 1191,
-    "net": 120286
+    "aib": 1971,
+    "net": 199033
    }
   },
   {
@@ -2704,11 +2704,11 @@
     "partAssureur": 19437,
     "partPersonnel": 0,
     "partPatient": 25770,
-    "base": 25770,
-    "ht": 25770,
+    "base": 45207,
+    "ht": 45207,
     "tva": 0,
-    "aib": 258,
-    "net": 26028
+    "aib": 452,
+    "net": 45659
    }
   },
   {
@@ -2824,11 +2824,11 @@
     "partAssureur": 64390,
     "partPersonnel": 0,
     "partPatient": 208853,
-    "base": 208853,
-    "ht": 208853,
+    "base": 273243,
+    "ht": 273243,
     "tva": 0,
     "aib": 0,
-    "net": 208853
+    "net": 273243
    }
   },
   {
@@ -2988,11 +2988,11 @@
     "partAssureur": 42036,
     "partPersonnel": 0,
     "partPatient": 84570,
-    "base": 84570,
-    "ht": 84570,
+    "base": 126606,
+    "ht": 126606,
     "tva": 0,
-    "aib": 846,
-    "net": 85416
+    "aib": 1266,
+    "net": 127872
    }
   },
   {
@@ -3032,11 +3032,11 @@
     "partAssureur": 12427,
     "partPersonnel": 0,
     "partPatient": 3062,
-    "base": 3062,
-    "ht": 3062,
+    "base": 15489,
+    "ht": 15489,
     "tva": 0,
     "aib": 0,
-    "net": 3062
+    "net": 15489
    }
   },
   {
@@ -3133,11 +3133,11 @@
     "partAssureur": 23319,
     "partPersonnel": 0,
     "partPatient": 45870,
-    "base": 45870,
-    "ht": 45870,
+    "base": 69189,
+    "ht": 69189,
     "tva": 0,
-    "aib": 459,
-    "net": 46329
+    "aib": 692,
+    "net": 69881
    }
   },
   {
@@ -3196,11 +3196,11 @@
     "partAssureur": 47150,
     "partPersonnel": 0,
     "partPatient": 11789,
-    "base": 11789,
-    "ht": 11789,
+    "base": 58939,
+    "ht": 58939,
     "tva": 0,
-    "aib": 118,
-    "net": 11907
+    "aib": 589,
+    "net": 59528
    }
   },
   {
@@ -3297,11 +3297,11 @@
     "partAssureur": 86342,
     "partPersonnel": 0,
     "partPatient": 100711,
-    "base": 100711,
-    "ht": 100711,
+    "base": 187053,
+    "ht": 187053,
     "tva": 0,
     "aib": 0,
-    "net": 100711
+    "net": 187053
    }
   },
   {
@@ -3423,11 +3423,11 @@
     "partAssureur": 54453,
     "partPersonnel": 0,
     "partPatient": 13393,
-    "base": 13393,
-    "ht": 13393,
+    "base": 67846,
+    "ht": 67846,
     "tva": 0,
     "aib": 0,
-    "net": 13393
+    "net": 67846
    }
   },
   {
@@ -3524,11 +3524,11 @@
     "partAssureur": 71399,
     "partPersonnel": 0,
     "partPatient": 140537,
-    "base": 140537,
-    "ht": 140537,
+    "base": 211936,
+    "ht": 211936,
     "tva": 0,
     "aib": 0,
-    "net": 140537
+    "net": 211936
    }
   },
   {
@@ -3688,11 +3688,11 @@
     "partAssureur": 98086,
     "partPersonnel": 0,
     "partPatient": 70978,
-    "base": 70978,
-    "ht": 70978,
+    "base": 169064,
+    "ht": 169064,
     "tva": 0,
-    "aib": 710,
-    "net": 71688
+    "aib": 1691,
+    "net": 170755
    }
   },
   {
@@ -3789,11 +3789,11 @@
     "partAssureur": 91896,
     "partPersonnel": 0,
     "partPatient": 22713,
-    "base": 22713,
-    "ht": 22713,
+    "base": 114609,
+    "ht": 114609,
     "tva": 0,
     "aib": 0,
-    "net": 22713
+    "net": 114609
    }
   },
   {
@@ -3833,11 +3833,11 @@
     "partAssureur": 511,
     "partPersonnel": 0,
     "partPatient": 128,
-    "base": 128,
-    "ht": 128,
+    "base": 639,
+    "ht": 639,
     "tva": 0,
     "aib": 0,
-    "net": 128
+    "net": 639
    }
   },
   {
@@ -3877,11 +3877,11 @@
     "partAssureur": 50584,
     "partPersonnel": 0,
     "partPatient": 12646,
-    "base": 12646,
-    "ht": 12646,
+    "base": 63230,
+    "ht": 63230,
     "tva": 0,
-    "aib": 126,
-    "net": 12772
+    "aib": 632,
+    "net": 63862
    }
   },
   {
@@ -3959,11 +3959,11 @@
     "partAssureur": 29345,
     "partPersonnel": 0,
     "partPatient": 7338,
-    "base": 7338,
-    "ht": 7338,
+    "base": 36683,
+    "ht": 36683,
     "tva": 0,
     "aib": 0,
-    "net": 7338
+    "net": 36683
    }
   },
   {
@@ -4066,11 +4066,11 @@
     "partAssureur": 19702,
     "partPersonnel": 0,
     "partPatient": 20482,
-    "base": 20482,
-    "ht": 20482,
+    "base": 40184,
+    "ht": 40184,
     "tva": 0,
-    "aib": 205,
-    "net": 20687
+    "aib": 402,
+    "net": 40586
    }
   },
   {
@@ -4211,11 +4211,11 @@
     "partAssureur": 27962,
     "partPersonnel": 0,
     "partPatient": 89854,
-    "base": 89854,
-    "ht": 89854,
+    "base": 117816,
+    "ht": 117816,
     "tva": 0,
     "aib": 0,
-    "net": 89854
+    "net": 117816
    }
   },
   {
@@ -4274,11 +4274,11 @@
     "partAssureur": 17442,
     "partPersonnel": 0,
     "partPatient": 12727,
-    "base": 12727,
-    "ht": 12727,
+    "base": 30169,
+    "ht": 30169,
     "tva": 0,
-    "aib": 636,
-    "net": 13363
+    "aib": 1508,
+    "net": 31677
    }
   },
   {
@@ -4356,11 +4356,11 @@
     "partAssureur": 35505,
     "partPersonnel": 0,
     "partPatient": 186109,
-    "base": 186109,
-    "ht": 186109,
+    "base": 221614,
+    "ht": 221614,
     "tva": 0,
-    "aib": 1861,
-    "net": 187970
+    "aib": 2216,
+    "net": 223830
    }
   },
   {
@@ -4419,11 +4419,11 @@
     "partAssureur": 6138,
     "partPersonnel": 0,
     "partPatient": 10555,
-    "base": 10555,
-    "ht": 10555,
+    "base": 16693,
+    "ht": 16693,
     "tva": 0,
     "aib": 0,
-    "net": 10555
+    "net": 16693
    }
   },
   {
@@ -4539,11 +4539,11 @@
     "partAssureur": 126730,
     "partPersonnel": 0,
     "partPatient": 91330,
-    "base": 91330,
-    "ht": 91330,
+    "base": 218060,
+    "ht": 218060,
     "tva": 0,
     "aib": 0,
-    "net": 91330
+    "net": 218060
    }
   },
   {
@@ -4640,11 +4640,11 @@
     "partAssureur": 98065,
     "partPersonnel": 0,
     "partPatient": 56360,
-    "base": 56360,
-    "ht": 56360,
+    "base": 154425,
+    "ht": 154425,
     "tva": 0,
-    "aib": 564,
-    "net": 56924
+    "aib": 1544,
+    "net": 155969
    }
   },
   {
@@ -4785,11 +4785,11 @@
     "partAssureur": 24012,
     "partPersonnel": 0,
     "partPatient": 29415,
-    "base": 29415,
-    "ht": 29415,
+    "base": 53427,
+    "ht": 53427,
     "tva": 0,
     "aib": 0,
-    "net": 29415
+    "net": 53427
    }
   },
   {
@@ -4848,11 +4848,11 @@
     "partAssureur": 66812,
     "partPersonnel": 0,
     "partPatient": 16705,
-    "base": 16705,
-    "ht": 16705,
+    "base": 83517,
+    "ht": 83517,
     "tva": 0,
     "aib": 0,
-    "net": 16705
+    "net": 83517
    }
   },
   {
@@ -4968,11 +4968,11 @@
     "partAssureur": 84142,
     "partPersonnel": 0,
     "partPatient": 134171,
-    "base": 134171,
-    "ht": 134171,
+    "base": 218313,
+    "ht": 218313,
     "tva": 0,
-    "aib": 6709,
-    "net": 140880
+    "aib": 10916,
+    "net": 229229
    }
   },
   {
@@ -5050,11 +5050,11 @@
     "partAssureur": 17869,
     "partPersonnel": 0,
     "partPatient": 11065,
-    "base": 11065,
-    "ht": 11065,
+    "base": 28934,
+    "ht": 28934,
     "tva": 0,
-    "aib": 111,
-    "net": 11176
+    "aib": 289,
+    "net": 29223
    }
   },
   {
@@ -5132,11 +5132,11 @@
     "partAssureur": 70108,
     "partPersonnel": 0,
     "partPatient": 60673,
-    "base": 60673,
-    "ht": 60673,
+    "base": 130781,
+    "ht": 130781,
     "tva": 0,
-    "aib": 607,
-    "net": 61280
+    "aib": 1308,
+    "net": 132089
    }
   },
   {
@@ -5252,11 +5252,11 @@
     "partAssureur": 61485,
     "partPersonnel": 0,
     "partPatient": 136182,
-    "base": 136182,
-    "ht": 136182,
+    "base": 197667,
+    "ht": 197667,
     "tva": 0,
-    "aib": 6809,
-    "net": 142991
+    "aib": 9883,
+    "net": 207550
    }
   },
   {
@@ -5353,11 +5353,11 @@
     "partAssureur": 1335,
     "partPersonnel": 0,
     "partPatient": 65867,
-    "base": 65867,
-    "ht": 65867,
+    "base": 67202,
+    "ht": 67202,
     "tva": 0,
-    "aib": 659,
-    "net": 66526
+    "aib": 672,
+    "net": 67874
    }
   },
   {
@@ -5435,11 +5435,11 @@
     "partAssureur": 51805,
     "partPersonnel": 0,
     "partPatient": 24367,
-    "base": 24367,
-    "ht": 24367,
+    "base": 76172,
+    "ht": 76172,
     "tva": 0,
-    "aib": 244,
-    "net": 24611
+    "aib": 762,
+    "net": 76934
    }
   },
   {
@@ -5517,11 +5517,11 @@
     "partAssureur": 111787,
     "partPersonnel": 0,
     "partPatient": 27948,
-    "base": 27948,
-    "ht": 27948,
+    "base": 139735,
+    "ht": 139735,
     "tva": 0,
-    "aib": 279,
-    "net": 28227
+    "aib": 1397,
+    "net": 141132
    }
   },
   {
@@ -5659,11 +5659,11 @@
     "partAssureur": 72313,
     "partPersonnel": 0,
     "partPatient": 103830,
-    "base": 103830,
-    "ht": 103830,
+    "base": 176143,
+    "ht": 176143,
     "tva": 0,
-    "aib": 5192,
-    "net": 109022
+    "aib": 8807,
+    "net": 184950
    }
   },
   {
@@ -5823,11 +5823,11 @@
     "partAssureur": 52465,
     "partPersonnel": 0,
     "partPatient": 38140,
-    "base": 38140,
-    "ht": 38140,
+    "base": 90605,
+    "ht": 90605,
     "tva": 0,
-    "aib": 1907,
-    "net": 40047
+    "aib": 4530,
+    "net": 95135
    }
   },
   {
@@ -5987,11 +5987,11 @@
     "partAssureur": 18558,
     "partPersonnel": 0,
     "partPatient": 182253,
-    "base": 182253,
-    "ht": 182253,
+    "base": 200811,
+    "ht": 200811,
     "tva": 0,
-    "aib": 9113,
-    "net": 191366
+    "aib": 10041,
+    "net": 210852
    }
   },
   {
@@ -6107,11 +6107,11 @@
     "partAssureur": 67882,
     "partPersonnel": 0,
     "partPatient": 71981,
-    "base": 71981,
-    "ht": 71981,
+    "base": 139863,
+    "ht": 139863,
     "tva": 0,
     "aib": 0,
-    "net": 71981
+    "net": 139863
    }
   },
   {
@@ -6227,11 +6227,11 @@
     "partAssureur": 216491,
     "partPersonnel": 0,
     "partPatient": 89448,
-    "base": 89448,
-    "ht": 89448,
+    "base": 305939,
+    "ht": 305939,
     "tva": 0,
-    "aib": 4472,
-    "net": 93920
+    "aib": 15297,
+    "net": 321236
    }
   },
   {
@@ -6347,11 +6347,11 @@
     "partAssureur": 83951,
     "partPersonnel": 0,
     "partPatient": 69321,
-    "base": 69321,
-    "ht": 69321,
+    "base": 153272,
+    "ht": 153272,
     "tva": 0,
-    "aib": 693,
-    "net": 70014
+    "aib": 1533,
+    "net": 154805
    }
   },
   {
@@ -6448,11 +6448,11 @@
     "partAssureur": 142110,
     "partPersonnel": 0,
     "partPatient": 53420,
-    "base": 53420,
-    "ht": 53420,
+    "base": 195530,
+    "ht": 195530,
     "tva": 0,
-    "aib": 534,
-    "net": 53954
+    "aib": 1955,
+    "net": 197485
    }
   },
   {
@@ -6492,11 +6492,11 @@
     "partAssureur": 11663,
     "partPersonnel": 0,
     "partPatient": 2849,
-    "base": 2849,
-    "ht": 2849,
+    "base": 14512,
+    "ht": 14512,
     "tva": 0,
-    "aib": 28,
-    "net": 2877
+    "aib": 145,
+    "net": 14657
    }
   },
   {
@@ -6656,11 +6656,11 @@
     "partAssureur": 45869,
     "partPersonnel": 0,
     "partPatient": 11094,
-    "base": 11094,
-    "ht": 11094,
+    "base": 56963,
+    "ht": 56963,
     "tva": 0,
-    "aib": 111,
-    "net": 11205
+    "aib": 570,
+    "net": 57533
    }
   },
   {
@@ -6700,11 +6700,11 @@
     "partAssureur": 8041,
     "partPersonnel": 0,
     "partPatient": 1649,
-    "base": 1649,
-    "ht": 1649,
+    "base": 9690,
+    "ht": 9690,
     "tva": 0,
-    "aib": 16,
-    "net": 1665
+    "aib": 97,
+    "net": 9787
    }
   },
   {
@@ -6801,11 +6801,11 @@
     "partAssureur": 58528,
     "partPersonnel": 0,
     "partPatient": 19401,
-    "base": 19401,
-    "ht": 19401,
+    "base": 77929,
+    "ht": 77929,
     "tva": 0,
-    "aib": 194,
-    "net": 19595
+    "aib": 779,
+    "net": 78708
    }
   },
   {
@@ -7009,11 +7009,11 @@
     "partAssureur": 9352,
     "partPersonnel": 0,
     "partPatient": 22027,
-    "base": 22027,
-    "ht": 22027,
+    "base": 31379,
+    "ht": 31379,
     "tva": 0,
     "aib": 0,
-    "net": 22027
+    "net": 31379
    }
   },
   {
@@ -7154,11 +7154,11 @@
     "partAssureur": 92715,
     "partPersonnel": 0,
     "partPatient": 22770,
-    "base": 22770,
-    "ht": 22770,
+    "base": 115485,
+    "ht": 115485,
     "tva": 0,
-    "aib": 228,
-    "net": 22998
+    "aib": 1155,
+    "net": 116640
    }
   },
   {
@@ -7438,11 +7438,11 @@
     "partAssureur": 64966,
     "partPersonnel": 0,
     "partPatient": 55542,
-    "base": 55542,
-    "ht": 55542,
+    "base": 120508,
+    "ht": 120508,
     "tva": 0,
     "aib": 0,
-    "net": 55542
+    "net": 120508
    }
   },
   {
@@ -7482,11 +7482,11 @@
     "partAssureur": 35942,
     "partPersonnel": 0,
     "partPatient": 8623,
-    "base": 8623,
-    "ht": 8623,
+    "base": 44565,
+    "ht": 44565,
     "tva": 0,
-    "aib": 431,
-    "net": 9054
+    "aib": 2228,
+    "net": 46793
    }
   },
   {
@@ -7602,11 +7602,11 @@
     "partAssureur": 16571,
     "partPersonnel": 0,
     "partPatient": 215205,
-    "base": 215205,
-    "ht": 215205,
+    "base": 231776,
+    "ht": 231776,
     "tva": 0,
-    "aib": 10760,
-    "net": 225965
+    "aib": 11589,
+    "net": 243365
    }
   },
   {
@@ -7684,11 +7684,11 @@
     "partAssureur": 428,
     "partPersonnel": 0,
     "partPatient": 141100,
-    "base": 141100,
-    "ht": 141100,
+    "base": 141528,
+    "ht": 141528,
     "tva": 0,
-    "aib": 1411,
-    "net": 142511
+    "aib": 1415,
+    "net": 142943
    }
   },
   {
@@ -7747,11 +7747,11 @@
     "partAssureur": 27773,
     "partPersonnel": 0,
     "partPatient": 50211,
-    "base": 50211,
-    "ht": 50211,
+    "base": 77984,
+    "ht": 77984,
     "tva": 0,
-    "aib": 502,
-    "net": 50713
+    "aib": 780,
+    "net": 78764
    }
   },
   {
@@ -7867,11 +7867,11 @@
     "partAssureur": 69108,
     "partPersonnel": 0,
     "partPatient": 20997,
-    "base": 20997,
-    "ht": 20997,
+    "base": 90105,
+    "ht": 90105,
     "tva": 0,
-    "aib": 1050,
-    "net": 22047
+    "aib": 4505,
+    "net": 94610
    }
   },
   {
@@ -7968,11 +7968,11 @@
     "partAssureur": 10204,
     "partPersonnel": 0,
     "partPatient": 49426,
-    "base": 49426,
-    "ht": 49426,
+    "base": 59630,
+    "ht": 59630,
     "tva": 0,
-    "aib": 494,
-    "net": 49920
+    "aib": 596,
+    "net": 60226
    }
   },
   {
@@ -8031,11 +8031,11 @@
     "partAssureur": 61706,
     "partPersonnel": 0,
     "partPatient": 113214,
-    "base": 113214,
-    "ht": 113214,
+    "base": 174920,
+    "ht": 174920,
     "tva": 0,
-    "aib": 1132,
-    "net": 114346
+    "aib": 1749,
+    "net": 176669
    }
   },
   {
@@ -8094,11 +8094,11 @@
     "partAssureur": 4852,
     "partPersonnel": 0,
     "partPatient": 51979,
-    "base": 51979,
-    "ht": 51979,
+    "base": 56831,
+    "ht": 56831,
     "tva": 0,
     "aib": 0,
-    "net": 51979
+    "net": 56831
    }
   },
   {
@@ -8239,11 +8239,11 @@
     "partAssureur": 46266,
     "partPersonnel": 0,
     "partPatient": 217911,
-    "base": 217911,
-    "ht": 217911,
+    "base": 264177,
+    "ht": 264177,
     "tva": 0,
-    "aib": 10896,
-    "net": 228807
+    "aib": 13209,
+    "net": 277386
    }
   },
   {
@@ -8359,11 +8359,11 @@
     "partAssureur": 90534,
     "partPersonnel": 0,
     "partPatient": 226172,
-    "base": 226172,
-    "ht": 226172,
+    "base": 316706,
+    "ht": 316706,
     "tva": 0,
-    "aib": 11309,
-    "net": 237481
+    "aib": 15835,
+    "net": 332541
    }
   },
   {
@@ -8441,11 +8441,11 @@
     "partAssureur": 33740,
     "partPersonnel": 0,
     "partPatient": 31484,
-    "base": 31484,
-    "ht": 31484,
+    "base": 65224,
+    "ht": 65224,
     "tva": 0,
-    "aib": 1574,
-    "net": 33058
+    "aib": 3261,
+    "net": 68485
    }
   },
   {
@@ -8523,11 +8523,11 @@
     "partAssureur": 45301,
     "partPersonnel": 0,
     "partPatient": 21122,
-    "base": 21122,
-    "ht": 21122,
+    "base": 66423,
+    "ht": 66423,
     "tva": 0,
     "aib": 0,
-    "net": 21122
+    "net": 66423
    }
   },
   {
@@ -8750,11 +8750,11 @@
     "partAssureur": 27420,
     "partPersonnel": 0,
     "partPatient": 101523,
-    "base": 101523,
-    "ht": 101523,
+    "base": 128943,
+    "ht": 128943,
     "tva": 0,
-    "aib": 1015,
-    "net": 102538
+    "aib": 1289,
+    "net": 130232
    }
   },
   {
@@ -8832,11 +8832,11 @@
     "partAssureur": 20057,
     "partPersonnel": 0,
     "partPatient": 38008,
-    "base": 38008,
-    "ht": 38008,
+    "base": 58065,
+    "ht": 58065,
     "tva": 0,
-    "aib": 1900,
-    "net": 39908
+    "aib": 2903,
+    "net": 60968
    }
   },
   {
@@ -8933,11 +8933,11 @@
     "partAssureur": 33360,
     "partPersonnel": 0,
     "partPatient": 46500,
-    "base": 46500,
-    "ht": 46500,
+    "base": 79860,
+    "ht": 79860,
     "tva": 0,
-    "aib": 2325,
-    "net": 48825
+    "aib": 3993,
+    "net": 83853
    }
   },
   {
@@ -9034,11 +9034,11 @@
     "partAssureur": 49531,
     "partPersonnel": 0,
     "partPatient": 88840,
-    "base": 88840,
-    "ht": 88840,
+    "base": 138371,
+    "ht": 138371,
     "tva": 0,
-    "aib": 4442,
-    "net": 93282
+    "aib": 6919,
+    "net": 145290
    }
   },
   {
@@ -9154,11 +9154,11 @@
     "partAssureur": 143924,
     "partPersonnel": 0,
     "partPatient": 237151,
-    "base": 237151,
-    "ht": 237151,
+    "base": 381075,
+    "ht": 381075,
     "tva": 0,
-    "aib": 2372,
-    "net": 239523
+    "aib": 3811,
+    "net": 384886
    }
   },
   {
@@ -9274,11 +9274,11 @@
     "partAssureur": 143124,
     "partPersonnel": 0,
     "partPatient": 80411,
-    "base": 80411,
-    "ht": 80411,
+    "base": 223535,
+    "ht": 223535,
     "tva": 0,
     "aib": 0,
-    "net": 80411
+    "net": 223535
    }
   },
   {
@@ -9394,11 +9394,11 @@
     "partAssureur": 44965,
     "partPersonnel": 0,
     "partPatient": 98369,
-    "base": 98369,
-    "ht": 98369,
+    "base": 143334,
+    "ht": 143334,
     "tva": 0,
-    "aib": 984,
-    "net": 99353
+    "aib": 1433,
+    "net": 144767
    }
   },
   {
@@ -9514,11 +9514,11 @@
     "partAssureur": 29102,
     "partPersonnel": 0,
     "partPatient": 205130,
-    "base": 205130,
-    "ht": 205130,
+    "base": 234232,
+    "ht": 234232,
     "tva": 0,
-    "aib": 10257,
-    "net": 215387
+    "aib": 11712,
+    "net": 245944
    }
   },
   {
@@ -9596,11 +9596,11 @@
     "partAssureur": 29330,
     "partPersonnel": 0,
     "partPatient": 25805,
-    "base": 25805,
-    "ht": 25805,
+    "base": 55135,
+    "ht": 55135,
     "tva": 0,
     "aib": 0,
-    "net": 25805
+    "net": 55135
    }
   },
   {
@@ -9697,11 +9697,11 @@
     "partAssureur": 57642,
     "partPersonnel": 0,
     "partPatient": 21525,
-    "base": 21525,
-    "ht": 21525,
+    "base": 79167,
+    "ht": 79167,
     "tva": 0,
     "aib": 0,
-    "net": 21525
+    "net": 79167
    }
   },
   {
@@ -9817,11 +9817,11 @@
     "partAssureur": 44776,
     "partPersonnel": 0,
     "partPatient": 72833,
-    "base": 72833,
-    "ht": 72833,
+    "base": 117609,
+    "ht": 117609,
     "tva": 0,
-    "aib": 728,
-    "net": 73561
+    "aib": 1176,
+    "net": 118785
    }
   },
   {
@@ -9880,11 +9880,11 @@
     "partAssureur": 24555,
     "partPersonnel": 0,
     "partPatient": 113208,
-    "base": 113208,
-    "ht": 113208,
+    "base": 137763,
+    "ht": 137763,
     "tva": 0,
-    "aib": 5660,
-    "net": 118868
+    "aib": 6888,
+    "net": 144651
    }
   },
   {
@@ -10006,11 +10006,11 @@
     "partAssureur": 65567,
     "partPersonnel": 0,
     "partPatient": 110395,
-    "base": 110395,
-    "ht": 110395,
+    "base": 175962,
+    "ht": 175962,
     "tva": 0,
-    "aib": 1104,
-    "net": 111499
+    "aib": 1760,
+    "net": 177722
    }
   },
   {
@@ -10107,11 +10107,11 @@
     "partAssureur": 38850,
     "partPersonnel": 0,
     "partPatient": 171093,
-    "base": 171093,
-    "ht": 171093,
+    "base": 209943,
+    "ht": 209943,
     "tva": 0,
-    "aib": 1711,
-    "net": 172804
+    "aib": 2099,
+    "net": 212042
    }
   },
   {
@@ -10208,11 +10208,11 @@
     "partAssureur": 49914,
     "partPersonnel": 0,
     "partPatient": 114287,
-    "base": 114287,
-    "ht": 114287,
+    "base": 164201,
+    "ht": 164201,
     "tva": 0,
-    "aib": 5714,
-    "net": 120001
+    "aib": 8210,
+    "net": 172411
    }
   },
   {
@@ -10328,11 +10328,11 @@
     "partAssureur": 15497,
     "partPersonnel": 0,
     "partPatient": 150499,
-    "base": 150499,
-    "ht": 150499,
+    "base": 165996,
+    "ht": 165996,
     "tva": 0,
     "aib": 0,
-    "net": 150499
+    "net": 165996
    }
   },
   {
@@ -10429,11 +10429,11 @@
     "partAssureur": 120005,
     "partPersonnel": 0,
     "partPatient": 91549,
-    "base": 91549,
-    "ht": 91549,
+    "base": 211554,
+    "ht": 211554,
     "tva": 0,
-    "aib": 4577,
-    "net": 96126
+    "aib": 10578,
+    "net": 222132
    }
   },
   {
@@ -10574,11 +10574,11 @@
     "partAssureur": 29781,
     "partPersonnel": 0,
     "partPatient": 93547,
-    "base": 93547,
-    "ht": 93547,
+    "base": 123328,
+    "ht": 123328,
     "tva": 0,
     "aib": 0,
-    "net": 93547
+    "net": 123328
    }
   },
   {
@@ -10618,11 +10618,11 @@
     "partAssureur": 11910,
     "partPersonnel": 0,
     "partPatient": 2502,
-    "base": 2502,
-    "ht": 2502,
+    "base": 14412,
+    "ht": 14412,
     "tva": 0,
-    "aib": 25,
-    "net": 2527
+    "aib": 144,
+    "net": 14556
    }
   },
   {
@@ -10681,11 +10681,11 @@
     "partAssureur": 25392,
     "partPersonnel": 0,
     "partPatient": 65818,
-    "base": 65818,
-    "ht": 65818,
+    "base": 91210,
+    "ht": 91210,
     "tva": 0,
-    "aib": 658,
-    "net": 66476
+    "aib": 912,
+    "net": 92122
    }
   },
   {
@@ -10782,11 +10782,11 @@
     "partAssureur": 63172,
     "partPersonnel": 0,
     "partPatient": 79366,
-    "base": 79366,
-    "ht": 79366,
+    "base": 142538,
+    "ht": 142538,
     "tva": 0,
-    "aib": 3968,
-    "net": 83334
+    "aib": 7127,
+    "net": 149665
    }
   },
   {
@@ -10845,11 +10845,11 @@
     "partAssureur": 15908,
     "partPersonnel": 0,
     "partPatient": 25712,
-    "base": 25712,
-    "ht": 25712,
+    "base": 41620,
+    "ht": 41620,
     "tva": 0,
-    "aib": 1286,
-    "net": 26998
+    "aib": 2081,
+    "net": 43701
    }
   },
   {
@@ -10952,11 +10952,11 @@
     "partAssureur": 65187,
     "partPersonnel": 0,
     "partPatient": 18454,
-    "base": 18454,
-    "ht": 18454,
+    "base": 83641,
+    "ht": 83641,
     "tva": 0,
-    "aib": 185,
-    "net": 18639
+    "aib": 836,
+    "net": 84477
    }
   },
   {
@@ -10996,11 +10996,11 @@
     "partAssureur": 72196,
     "partPersonnel": 0,
     "partPatient": 18050,
-    "base": 18050,
-    "ht": 18050,
+    "base": 90246,
+    "ht": 90246,
     "tva": 0,
     "aib": 0,
-    "net": 18050
+    "net": 90246
    }
   },
   {
@@ -11078,11 +11078,11 @@
     "partAssureur": 46787,
     "partPersonnel": 0,
     "partPatient": 25931,
-    "base": 25931,
-    "ht": 25931,
+    "base": 72718,
+    "ht": 72718,
     "tva": 0,
-    "aib": 1297,
-    "net": 27228
+    "aib": 3636,
+    "net": 76354
    }
   },
   {
@@ -11242,11 +11242,11 @@
     "partAssureur": 13100,
     "partPersonnel": 0,
     "partPatient": 131897,
-    "base": 131897,
-    "ht": 131897,
+    "base": 144997,
+    "ht": 144997,
     "tva": 0,
-    "aib": 1319,
-    "net": 133216
+    "aib": 1450,
+    "net": 146447
    }
   },
   {
@@ -11343,11 +11343,11 @@
     "partAssureur": 17989,
     "partPersonnel": 0,
     "partPatient": 156729,
-    "base": 156729,
-    "ht": 156729,
+    "base": 174718,
+    "ht": 174718,
     "tva": 0,
-    "aib": 1567,
-    "net": 158296
+    "aib": 1747,
+    "net": 176465
    }
   },
   {
@@ -11532,11 +11532,11 @@
     "partAssureur": 42426,
     "partPersonnel": 0,
     "partPatient": 73701,
-    "base": 73701,
-    "ht": 73701,
+    "base": 116127,
+    "ht": 116127,
     "tva": 0,
-    "aib": 3685,
-    "net": 77386
+    "aib": 5806,
+    "net": 121933
    }
   },
   {
@@ -11639,11 +11639,11 @@
     "partAssureur": 5513,
     "partPersonnel": 0,
     "partPatient": 46930,
-    "base": 46930,
-    "ht": 46930,
+    "base": 52443,
+    "ht": 52443,
     "tva": 0,
     "aib": 0,
-    "net": 46930
+    "net": 52443
    }
   },
   {
@@ -11721,11 +11721,11 @@
     "partAssureur": 11624,
     "partPersonnel": 0,
     "partPatient": 186360,
-    "base": 186360,
-    "ht": 186360,
+    "base": 197984,
+    "ht": 197984,
     "tva": 0,
-    "aib": 9318,
-    "net": 195678
+    "aib": 9899,
+    "net": 207883
    }
   },
   {
@@ -11784,11 +11784,11 @@
     "partAssureur": 118214,
     "partPersonnel": 0,
     "partPatient": 110174,
-    "base": 110174,
-    "ht": 110174,
+    "base": 228388,
+    "ht": 228388,
     "tva": 0,
     "aib": 0,
-    "net": 110174
+    "net": 228388
    }
   },
   {
@@ -11973,11 +11973,11 @@
     "partAssureur": 28903,
     "partPersonnel": 0,
     "partPatient": 214557,
-    "base": 214557,
-    "ht": 214557,
+    "base": 243460,
+    "ht": 243460,
     "tva": 0,
-    "aib": 10728,
-    "net": 225285
+    "aib": 12173,
+    "net": 255633
    }
   },
   {
@@ -12017,11 +12017,11 @@
     "partAssureur": 2725,
     "partPersonnel": 0,
     "partPatient": 682,
-    "base": 682,
-    "ht": 682,
+    "base": 3407,
+    "ht": 3407,
     "tva": 0,
-    "aib": 7,
-    "net": 689
+    "aib": 34,
+    "net": 3441
    }
   },
   {
@@ -12061,11 +12061,11 @@
     "partAssureur": 7140,
     "partPersonnel": 0,
     "partPatient": 1786,
-    "base": 1786,
-    "ht": 1786,
+    "base": 8926,
+    "ht": 8926,
     "tva": 0,
     "aib": 0,
-    "net": 1786
+    "net": 8926
    }
   },
   {
@@ -12181,11 +12181,11 @@
     "partAssureur": 18669,
     "partPersonnel": 0,
     "partPatient": 123193,
-    "base": 123193,
-    "ht": 123193,
+    "base": 141862,
+    "ht": 141862,
     "tva": 0,
-    "aib": 6160,
-    "net": 129353
+    "aib": 7093,
+    "net": 148955
    }
   },
   {
@@ -12301,11 +12301,11 @@
     "partAssureur": 92551,
     "partPersonnel": 0,
     "partPatient": 119913,
-    "base": 119913,
-    "ht": 119913,
+    "base": 212464,
+    "ht": 212464,
     "tva": 0,
-    "aib": 1199,
-    "net": 121112
+    "aib": 2125,
+    "net": 214589
    }
   },
   {
@@ -12421,11 +12421,11 @@
     "partAssureur": 90708,
     "partPersonnel": 0,
     "partPatient": 42225,
-    "base": 42225,
-    "ht": 42225,
+    "base": 132933,
+    "ht": 132933,
     "tva": 0,
     "aib": 0,
-    "net": 42225
+    "net": 132933
    }
   },
   {
@@ -12484,11 +12484,11 @@
     "partAssureur": 10746,
     "partPersonnel": 0,
     "partPatient": 51113,
-    "base": 51113,
-    "ht": 51113,
+    "base": 61859,
+    "ht": 61859,
     "tva": 0,
     "aib": 0,
-    "net": 51113
+    "net": 61859
    }
   },
   {
@@ -12528,11 +12528,11 @@
     "partAssureur": 43000,
     "partPersonnel": 0,
     "partPatient": 10750,
-    "base": 10750,
-    "ht": 10750,
+    "base": 53750,
+    "ht": 53750,
     "tva": 0,
-    "aib": 108,
-    "net": 10858
+    "aib": 538,
+    "net": 54288
    }
   },
   {
@@ -12654,11 +12654,11 @@
     "partAssureur": 21564,
     "partPersonnel": 0,
     "partPatient": 4895,
-    "base": 4895,
-    "ht": 4895,
+    "base": 26459,
+    "ht": 26459,
     "tva": 0,
-    "aib": 49,
-    "net": 4944
+    "aib": 265,
+    "net": 26724
    }
   },
   {
@@ -12717,11 +12717,11 @@
     "partAssureur": 29114,
     "partPersonnel": 0,
     "partPatient": 31252,
-    "base": 31252,
-    "ht": 31252,
+    "base": 60366,
+    "ht": 60366,
     "tva": 0,
-    "aib": 313,
-    "net": 31565
+    "aib": 604,
+    "net": 60970
    }
   },
   {
@@ -12761,11 +12761,11 @@
     "partAssureur": 18808,
     "partPersonnel": 0,
     "partPatient": 4703,
-    "base": 4703,
-    "ht": 4703,
+    "base": 23511,
+    "ht": 23511,
     "tva": 0,
-    "aib": 235,
-    "net": 4938
+    "aib": 1176,
+    "net": 24687
    }
   },
   {
@@ -12824,11 +12824,11 @@
     "partAssureur": 48853,
     "partPersonnel": 0,
     "partPatient": 56817,
-    "base": 56817,
-    "ht": 56817,
+    "base": 105670,
+    "ht": 105670,
     "tva": 0,
-    "aib": 568,
-    "net": 57385
+    "aib": 1057,
+    "net": 106727
    }
   },
   {
@@ -13057,11 +13057,11 @@
     "partAssureur": 6378,
     "partPersonnel": 0,
     "partPatient": 1595,
-    "base": 1595,
-    "ht": 1595,
+    "base": 7973,
+    "ht": 7973,
     "tva": 0,
-    "aib": 16,
-    "net": 1611
+    "aib": 80,
+    "net": 8053
    }
   },
   {
@@ -13158,11 +13158,11 @@
     "partAssureur": 62909,
     "partPersonnel": 0,
     "partPatient": 74150,
-    "base": 74150,
-    "ht": 74150,
+    "base": 137059,
+    "ht": 137059,
     "tva": 0,
-    "aib": 742,
-    "net": 74892
+    "aib": 1371,
+    "net": 138430
    }
   },
   {
@@ -13341,11 +13341,11 @@
     "partAssureur": 50180,
     "partPersonnel": 0,
     "partPatient": 78291,
-    "base": 78291,
-    "ht": 78291,
+    "base": 128471,
+    "ht": 128471,
     "tva": 0,
-    "aib": 3915,
-    "net": 82206
+    "aib": 6424,
+    "net": 134895
    }
   },
   {
@@ -13461,11 +13461,11 @@
     "partAssureur": 143938,
     "partPersonnel": 0,
     "partPatient": 60791,
-    "base": 60791,
-    "ht": 60791,
+    "base": 204729,
+    "ht": 204729,
     "tva": 0,
     "aib": 0,
-    "net": 60791
+    "net": 204729
    }
   },
   {
@@ -13562,11 +13562,11 @@
     "partAssureur": 3900,
     "partPersonnel": 0,
     "partPatient": 153476,
-    "base": 153476,
-    "ht": 153476,
+    "base": 157376,
+    "ht": 157376,
     "tva": 0,
-    "aib": 1535,
-    "net": 155011
+    "aib": 1574,
+    "net": 158950
    }
   },
   {
@@ -13606,11 +13606,11 @@
     "partAssureur": 25246,
     "partPersonnel": 0,
     "partPatient": 6312,
-    "base": 6312,
-    "ht": 6312,
+    "base": 31558,
+    "ht": 31558,
     "tva": 0,
-    "aib": 63,
-    "net": 6375
+    "aib": 316,
+    "net": 31874
    }
   },
   {
@@ -13688,11 +13688,11 @@
     "partAssureur": 15121,
     "partPersonnel": 0,
     "partPatient": 85748,
-    "base": 85748,
-    "ht": 85748,
+    "base": 100869,
+    "ht": 100869,
     "tva": 0,
     "aib": 0,
-    "net": 85748
+    "net": 100869
    }
   },
   {
@@ -13770,11 +13770,11 @@
     "partAssureur": 3454,
     "partPersonnel": 0,
     "partPatient": 32616,
-    "base": 32616,
-    "ht": 32616,
+    "base": 36070,
+    "ht": 36070,
     "tva": 0,
     "aib": 0,
-    "net": 32616
+    "net": 36070
    }
   },
   {
@@ -13890,11 +13890,11 @@
     "partAssureur": 37966,
     "partPersonnel": 0,
     "partPatient": 116837,
-    "base": 116837,
-    "ht": 116837,
+    "base": 154803,
+    "ht": 154803,
     "tva": 0,
-    "aib": 1168,
-    "net": 118005
+    "aib": 1548,
+    "net": 156351
    }
   },
   {
@@ -13972,11 +13972,11 @@
     "partAssureur": 141102,
     "partPersonnel": 0,
     "partPatient": 107500,
-    "base": 107500,
-    "ht": 107500,
+    "base": 248602,
+    "ht": 248602,
     "tva": 0,
-    "aib": 1075,
-    "net": 108575
+    "aib": 2486,
+    "net": 251088
    }
   },
   {
@@ -14079,11 +14079,11 @@
     "partAssureur": 54559,
     "partPersonnel": 0,
     "partPatient": 100900,
-    "base": 100900,
-    "ht": 100900,
+    "base": 155459,
+    "ht": 155459,
     "tva": 0,
     "aib": 0,
-    "net": 100900
+    "net": 155459
    }
   },
   {
@@ -14180,11 +14180,11 @@
     "partAssureur": 114574,
     "partPersonnel": 0,
     "partPatient": 108393,
-    "base": 108393,
-    "ht": 108393,
+    "base": 222967,
+    "ht": 222967,
     "tva": 0,
-    "aib": 1084,
-    "net": 109477
+    "aib": 2230,
+    "net": 225197
    }
   },
   {
@@ -14281,11 +14281,11 @@
     "partAssureur": 21900,
     "partPersonnel": 0,
     "partPatient": 119441,
-    "base": 119441,
-    "ht": 119441,
+    "base": 141341,
+    "ht": 141341,
     "tva": 0,
     "aib": 0,
-    "net": 119441
+    "net": 141341
    }
   },
   {
@@ -14382,11 +14382,11 @@
     "partAssureur": 1416,
     "partPersonnel": 0,
     "partPatient": 144680,
-    "base": 144680,
-    "ht": 144680,
+    "base": 146096,
+    "ht": 146096,
     "tva": 0,
-    "aib": 7234,
-    "net": 151914
+    "aib": 7305,
+    "net": 153401
    }
   },
   {
@@ -14464,11 +14464,11 @@
     "partAssureur": 26370,
     "partPersonnel": 0,
     "partPatient": 33080,
-    "base": 33080,
-    "ht": 33080,
+    "base": 59450,
+    "ht": 59450,
     "tva": 0,
-    "aib": 331,
-    "net": 33411
+    "aib": 595,
+    "net": 60045
    }
   },
   {
@@ -14546,11 +14546,11 @@
     "partAssureur": 71532,
     "partPersonnel": 0,
     "partPatient": 216202,
-    "base": 216202,
-    "ht": 216202,
+    "base": 287734,
+    "ht": 287734,
     "tva": 0,
     "aib": 0,
-    "net": 216202
+    "net": 287734
    }
   },
   {
@@ -14609,11 +14609,11 @@
     "partAssureur": 13492,
     "partPersonnel": 0,
     "partPatient": 111957,
-    "base": 111957,
-    "ht": 111957,
+    "base": 125449,
+    "ht": 125449,
     "tva": 0,
     "aib": 0,
-    "net": 111957
+    "net": 125449
    }
   },
   {
@@ -14653,11 +14653,11 @@
     "partAssureur": 109110,
     "partPersonnel": 0,
     "partPatient": 26800,
-    "base": 26800,
-    "ht": 26800,
+    "base": 135910,
+    "ht": 135910,
     "tva": 0,
     "aib": 0,
-    "net": 26800
+    "net": 135910
    }
   },
   {
@@ -14779,11 +14779,11 @@
     "partAssureur": 51739,
     "partPersonnel": 0,
     "partPatient": 40606,
-    "base": 40606,
-    "ht": 40606,
+    "base": 92345,
+    "ht": 92345,
     "tva": 0,
-    "aib": 406,
-    "net": 41012
+    "aib": 923,
+    "net": 93268
    }
   },
   {
@@ -14880,11 +14880,11 @@
     "partAssureur": 23870,
     "partPersonnel": 0,
     "partPatient": 98065,
-    "base": 98065,
-    "ht": 98065,
+    "base": 121935,
+    "ht": 121935,
     "tva": 0,
     "aib": 0,
-    "net": 98065
+    "net": 121935
    }
   },
   {
@@ -15000,11 +15000,11 @@
     "partAssureur": 25922,
     "partPersonnel": 0,
     "partPatient": 191470,
-    "base": 191470,
-    "ht": 191470,
+    "base": 217392,
+    "ht": 217392,
     "tva": 0,
-    "aib": 1915,
-    "net": 193385
+    "aib": 2174,
+    "net": 219566
    }
   },
   {
@@ -15101,11 +15101,11 @@
     "partAssureur": 27288,
     "partPersonnel": 0,
     "partPatient": 113541,
-    "base": 113541,
-    "ht": 113541,
+    "base": 140829,
+    "ht": 140829,
     "tva": 0,
-    "aib": 5677,
-    "net": 119218
+    "aib": 7041,
+    "net": 147870
    }
   },
   {
@@ -15183,11 +15183,11 @@
     "partAssureur": 26755,
     "partPersonnel": 0,
     "partPatient": 123853,
-    "base": 123853,
-    "ht": 123853,
+    "base": 150608,
+    "ht": 150608,
     "tva": 0,
     "aib": 0,
-    "net": 123853
+    "net": 150608
    }
   },
   {
@@ -15265,11 +15265,11 @@
     "partAssureur": 5124,
     "partPersonnel": 0,
     "partPatient": 52095,
-    "base": 52095,
-    "ht": 52095,
+    "base": 57219,
+    "ht": 57219,
     "tva": 0,
-    "aib": 521,
-    "net": 52616
+    "aib": 572,
+    "net": 57791
    }
   },
   {
@@ -15511,11 +15511,11 @@
     "partAssureur": 5624,
     "partPersonnel": 0,
     "partPatient": 66135,
-    "base": 66135,
-    "ht": 66135,
+    "base": 71759,
+    "ht": 71759,
     "tva": 0,
-    "aib": 661,
-    "net": 66796
+    "aib": 718,
+    "net": 72477
    }
   },
   {
@@ -15618,11 +15618,11 @@
     "partAssureur": 8024,
     "partPersonnel": 0,
     "partPatient": 1815,
-    "base": 1815,
-    "ht": 1815,
+    "base": 9839,
+    "ht": 9839,
     "tva": 0,
-    "aib": 18,
-    "net": 1833
+    "aib": 98,
+    "net": 9937
    }
   },
   {
@@ -15738,11 +15738,11 @@
     "partAssureur": 186584,
     "partPersonnel": 0,
     "partPatient": 314269,
-    "base": 314269,
-    "ht": 314269,
+    "base": 500853,
+    "ht": 500853,
     "tva": 0,
-    "aib": 3143,
-    "net": 317412
+    "aib": 5009,
+    "net": 505862
    }
   },
   {
@@ -15858,11 +15858,11 @@
     "partAssureur": 14896,
     "partPersonnel": 0,
     "partPatient": 202260,
-    "base": 202260,
-    "ht": 202260,
+    "base": 217156,
+    "ht": 217156,
     "tva": 0,
-    "aib": 2023,
-    "net": 204283
+    "aib": 2172,
+    "net": 219328
    }
   },
   {
@@ -15902,11 +15902,11 @@
     "partAssureur": 1339,
     "partPersonnel": 0,
     "partPatient": 335,
-    "base": 335,
-    "ht": 335,
+    "base": 1674,
+    "ht": 1674,
     "tva": 0,
     "aib": 0,
-    "net": 335
+    "net": 1674
    }
   },
   {
@@ -15946,11 +15946,11 @@
     "partAssureur": 32232,
     "partPersonnel": 0,
     "partPatient": 7661,
-    "base": 7661,
-    "ht": 7661,
+    "base": 39893,
+    "ht": 39893,
     "tva": 0,
     "aib": 0,
-    "net": 7661
+    "net": 39893
    }
   },
   {
@@ -16009,11 +16009,11 @@
     "partAssureur": 109965,
     "partPersonnel": 0,
     "partPatient": 72155,
-    "base": 72155,
-    "ht": 72155,
+    "base": 182120,
+    "ht": 182120,
     "tva": 0,
-    "aib": 3608,
-    "net": 75763
+    "aib": 9106,
+    "net": 191226
    }
   },
   {
@@ -16091,11 +16091,11 @@
     "partAssureur": 39488,
     "partPersonnel": 0,
     "partPatient": 105299,
-    "base": 105299,
-    "ht": 105299,
+    "base": 144787,
+    "ht": 144787,
     "tva": 0,
-    "aib": 5265,
-    "net": 110564
+    "aib": 7239,
+    "net": 152026
    }
   },
   {
@@ -16293,11 +16293,11 @@
     "partAssureur": 129157,
     "partPersonnel": 0,
     "partPatient": 140147,
-    "base": 140147,
-    "ht": 140147,
+    "base": 269304,
+    "ht": 269304,
     "tva": 0,
     "aib": 0,
-    "net": 140147
+    "net": 269304
    }
   },
   {
@@ -16394,11 +16394,11 @@
     "partAssureur": 37771,
     "partPersonnel": 0,
     "partPatient": 81747,
-    "base": 81747,
-    "ht": 81747,
+    "base": 119518,
+    "ht": 119518,
     "tva": 0,
-    "aib": 817,
-    "net": 82564
+    "aib": 1195,
+    "net": 120713
    }
   },
   {
@@ -16514,11 +16514,11 @@
     "partAssureur": 53397,
     "partPersonnel": 0,
     "partPatient": 171381,
-    "base": 171381,
-    "ht": 171381,
+    "base": 224778,
+    "ht": 224778,
     "tva": 0,
-    "aib": 8569,
-    "net": 179950
+    "aib": 11239,
+    "net": 236017
    }
   },
   {
@@ -16747,11 +16747,11 @@
     "partAssureur": 26667,
     "partPersonnel": 0,
     "partPatient": 10858,
-    "base": 10858,
-    "ht": 10858,
+    "base": 37525,
+    "ht": 37525,
     "tva": 0,
-    "aib": 543,
-    "net": 11401
+    "aib": 1876,
+    "net": 39401
    }
   },
   {
@@ -16867,11 +16867,11 @@
     "partAssureur": 74155,
     "partPersonnel": 0,
     "partPatient": 272343,
-    "base": 272343,
-    "ht": 272343,
+    "base": 346498,
+    "ht": 346498,
     "tva": 0,
-    "aib": 2723,
-    "net": 275066
+    "aib": 3465,
+    "net": 349963
    }
   },
   {
@@ -16987,11 +16987,11 @@
     "partAssureur": 118648,
     "partPersonnel": 0,
     "partPatient": 156684,
-    "base": 156684,
-    "ht": 156684,
+    "base": 275332,
+    "ht": 275332,
     "tva": 0,
-    "aib": 1567,
-    "net": 158251
+    "aib": 2753,
+    "net": 278085
    }
   },
   {
@@ -17031,11 +17031,11 @@
     "partAssureur": 46520,
     "partPersonnel": 0,
     "partPatient": 11631,
-    "base": 11631,
-    "ht": 11631,
+    "base": 58151,
+    "ht": 58151,
     "tva": 0,
-    "aib": 582,
-    "net": 12213
+    "aib": 2908,
+    "net": 61059
    }
   },
   {
@@ -17113,11 +17113,11 @@
     "partAssureur": 56828,
     "partPersonnel": 0,
     "partPatient": 21578,
-    "base": 21578,
-    "ht": 21578,
+    "base": 78406,
+    "ht": 78406,
     "tva": 0,
-    "aib": 1079,
-    "net": 22657
+    "aib": 3920,
+    "net": 82326
    }
   },
   {
@@ -17157,11 +17157,11 @@
     "partAssureur": 22049,
     "partPersonnel": 0,
     "partPatient": 5513,
-    "base": 5513,
-    "ht": 5513,
+    "base": 27562,
+    "ht": 27562,
     "tva": 0,
     "aib": 0,
-    "net": 5513
+    "net": 27562
    }
   },
   {
@@ -17302,11 +17302,11 @@
     "partAssureur": 62413,
     "partPersonnel": 0,
     "partPatient": 120628,
-    "base": 120628,
-    "ht": 120628,
+    "base": 183041,
+    "ht": 183041,
     "tva": 0,
     "aib": 0,
-    "net": 120628
+    "net": 183041
    }
   },
   {
@@ -17403,11 +17403,11 @@
     "partAssureur": 110845,
     "partPersonnel": 0,
     "partPatient": 143094,
-    "base": 143094,
-    "ht": 143094,
+    "base": 253939,
+    "ht": 253939,
     "tva": 0,
-    "aib": 7155,
-    "net": 150249
+    "aib": 12697,
+    "net": 266636
    }
   },
   {
@@ -17485,11 +17485,11 @@
     "partAssureur": 52486,
     "partPersonnel": 0,
     "partPatient": 17712,
-    "base": 17712,
-    "ht": 17712,
+    "base": 70198,
+    "ht": 70198,
     "tva": 0,
-    "aib": 177,
-    "net": 17889
+    "aib": 702,
+    "net": 70900
    }
   },
   {
@@ -17586,11 +17586,11 @@
     "partAssureur": 125161,
     "partPersonnel": 0,
     "partPatient": 82413,
-    "base": 82413,
-    "ht": 82413,
+    "base": 207574,
+    "ht": 207574,
     "tva": 0,
-    "aib": 4121,
-    "net": 86534
+    "aib": 10379,
+    "net": 217953
    }
   },
   {
@@ -17750,11 +17750,11 @@
     "partAssureur": 7291,
     "partPersonnel": 0,
     "partPatient": 1823,
-    "base": 1823,
-    "ht": 1823,
+    "base": 9114,
+    "ht": 9114,
     "tva": 0,
-    "aib": 18,
-    "net": 1841
+    "aib": 91,
+    "net": 9205
    }
   },
   {
@@ -17952,11 +17952,11 @@
     "partAssureur": 44836,
     "partPersonnel": 0,
     "partPatient": 215935,
-    "base": 215935,
-    "ht": 215935,
+    "base": 260771,
+    "ht": 260771,
     "tva": 0,
-    "aib": 2159,
-    "net": 218094
+    "aib": 2608,
+    "net": 263379
    }
   },
   {
@@ -18160,11 +18160,11 @@
     "partAssureur": 172614,
     "partPersonnel": 0,
     "partPatient": 132805,
-    "base": 132805,
-    "ht": 132805,
+    "base": 305419,
+    "ht": 305419,
     "tva": 0,
-    "aib": 1328,
-    "net": 134133
+    "aib": 3054,
+    "net": 308473
    }
   },
   {
@@ -18242,11 +18242,11 @@
     "partAssureur": 72109,
     "partPersonnel": 0,
     "partPatient": 59786,
-    "base": 59786,
-    "ht": 59786,
+    "base": 131895,
+    "ht": 131895,
     "tva": 0,
-    "aib": 598,
-    "net": 60384
+    "aib": 1319,
+    "net": 133214
    }
   },
   {
@@ -18286,11 +18286,11 @@
     "partAssureur": 18551,
     "partPersonnel": 0,
     "partPatient": 4638,
-    "base": 4638,
-    "ht": 4638,
+    "base": 23189,
+    "ht": 23189,
     "tva": 0,
     "aib": 0,
-    "net": 4638
+    "net": 23189
    }
   },
   {
@@ -18330,11 +18330,11 @@
     "partAssureur": 4797,
     "partPersonnel": 0,
     "partPatient": 1160,
-    "base": 1160,
-    "ht": 1160,
+    "base": 5957,
+    "ht": 5957,
     "tva": 0,
-    "aib": 58,
-    "net": 1218
+    "aib": 298,
+    "net": 6255
    }
   },
   {
@@ -18601,11 +18601,11 @@
     "partAssureur": 14602,
     "partPersonnel": 0,
     "partPatient": 134918,
-    "base": 134918,
-    "ht": 134918,
+    "base": 149520,
+    "ht": 149520,
     "tva": 0,
     "aib": 0,
-    "net": 134918
+    "net": 149520
    }
   },
   {
@@ -18866,11 +18866,11 @@
     "partAssureur": 89984,
     "partPersonnel": 0,
     "partPatient": 36553,
-    "base": 36553,
-    "ht": 36553,
+    "base": 126537,
+    "ht": 126537,
     "tva": 0,
-    "aib": 366,
-    "net": 36919
+    "aib": 1265,
+    "net": 127802
    }
   },
   {
@@ -18948,11 +18948,11 @@
     "partAssureur": 8054,
     "partPersonnel": 0,
     "partPatient": 71608,
-    "base": 71608,
-    "ht": 71608,
+    "base": 79662,
+    "ht": 79662,
     "tva": 0,
-    "aib": 3580,
-    "net": 75188
+    "aib": 3983,
+    "net": 83645
    }
   },
   {
@@ -19093,11 +19093,11 @@
     "partAssureur": 85252,
     "partPersonnel": 0,
     "partPatient": 157036,
-    "base": 157036,
-    "ht": 157036,
+    "base": 242288,
+    "ht": 242288,
     "tva": 0,
     "aib": 0,
-    "net": 157036
+    "net": 242288
    }
   },
   {
@@ -19213,11 +19213,11 @@
     "partAssureur": 79899,
     "partPersonnel": 0,
     "partPatient": 76372,
-    "base": 76372,
-    "ht": 76372,
+    "base": 156271,
+    "ht": 156271,
     "tva": 0,
     "aib": 0,
-    "net": 76372
+    "net": 156271
    }
   },
   {
@@ -19276,11 +19276,11 @@
     "partAssureur": 19471,
     "partPersonnel": 0,
     "partPatient": 46217,
-    "base": 46217,
-    "ht": 46217,
+    "base": 65688,
+    "ht": 65688,
     "tva": 0,
     "aib": 0,
-    "net": 46217
+    "net": 65688
    }
   },
   {
@@ -19377,11 +19377,11 @@
     "partAssureur": 22209,
     "partPersonnel": 0,
     "partPatient": 28166,
-    "base": 28166,
-    "ht": 28166,
+    "base": 50375,
+    "ht": 50375,
     "tva": 0,
     "aib": 0,
-    "net": 28166
+    "net": 50375
    }
   },
   {
@@ -19560,11 +19560,11 @@
     "partAssureur": 88228,
     "partPersonnel": 0,
     "partPatient": 38191,
-    "base": 38191,
-    "ht": 38191,
+    "base": 126419,
+    "ht": 126419,
     "tva": 0,
     "aib": 0,
-    "net": 38191
+    "net": 126419
    }
   },
   {
@@ -19768,11 +19768,11 @@
     "partAssureur": 22158,
     "partPersonnel": 0,
     "partPatient": 143785,
-    "base": 143785,
-    "ht": 143785,
+    "base": 165943,
+    "ht": 165943,
     "tva": 0,
-    "aib": 7189,
-    "net": 150974
+    "aib": 8297,
+    "net": 174240
    }
   },
   {
@@ -19869,11 +19869,11 @@
     "partAssureur": 17972,
     "partPersonnel": 0,
     "partPatient": 106886,
-    "base": 106886,
-    "ht": 106886,
+    "base": 124858,
+    "ht": 124858,
     "tva": 0,
     "aib": 0,
-    "net": 106886
+    "net": 124858
    }
   },
   {
@@ -19989,11 +19989,11 @@
     "partAssureur": 45741,
     "partPersonnel": 0,
     "partPatient": 242658,
-    "base": 242658,
-    "ht": 242658,
+    "base": 288399,
+    "ht": 288399,
     "tva": 0,
-    "aib": 12133,
-    "net": 254791
+    "aib": 14420,
+    "net": 302819
    }
   },
   {
@@ -20090,11 +20090,11 @@
     "partAssureur": 122277,
     "partPersonnel": 0,
     "partPatient": 58922,
-    "base": 58922,
-    "ht": 58922,
+    "base": 181199,
+    "ht": 181199,
     "tva": 0,
-    "aib": 589,
-    "net": 59511
+    "aib": 1812,
+    "net": 183011
    }
   },
   {
@@ -20172,11 +20172,11 @@
     "partAssureur": 45210,
     "partPersonnel": 0,
     "partPatient": 32371,
-    "base": 32371,
-    "ht": 32371,
+    "base": 77581,
+    "ht": 77581,
     "tva": 0,
-    "aib": 324,
-    "net": 32695
+    "aib": 776,
+    "net": 78357
    }
   },
   {
@@ -20273,11 +20273,11 @@
     "partAssureur": 37786,
     "partPersonnel": 0,
     "partPatient": 37150,
-    "base": 37150,
-    "ht": 37150,
+    "base": 74936,
+    "ht": 74936,
     "tva": 0,
     "aib": 0,
-    "net": 37150
+    "net": 74936
    }
   },
   {
@@ -20374,11 +20374,11 @@
     "partAssureur": 33387,
     "partPersonnel": 0,
     "partPatient": 44294,
-    "base": 44294,
-    "ht": 44294,
+    "base": 77681,
+    "ht": 77681,
     "tva": 0,
-    "aib": 443,
-    "net": 44737
+    "aib": 777,
+    "net": 78458
    }
   },
   {
@@ -20437,11 +20437,11 @@
     "partAssureur": 28366,
     "partPersonnel": 0,
     "partPatient": 13969,
-    "base": 13969,
-    "ht": 13969,
+    "base": 42335,
+    "ht": 42335,
     "tva": 0,
-    "aib": 698,
-    "net": 14667
+    "aib": 2117,
+    "net": 44452
    }
   },
   {
@@ -20538,11 +20538,11 @@
     "partAssureur": 75736,
     "partPersonnel": 0,
     "partPatient": 155465,
-    "base": 155465,
-    "ht": 155465,
+    "base": 231201,
+    "ht": 231201,
     "tva": 0,
     "aib": 0,
-    "net": 155465
+    "net": 231201
    }
   },
   {
@@ -20601,11 +20601,11 @@
     "partAssureur": 29655,
     "partPersonnel": 0,
     "partPatient": 7415,
-    "base": 7415,
-    "ht": 7415,
+    "base": 37070,
+    "ht": 37070,
     "tva": 0,
-    "aib": 371,
-    "net": 7786
+    "aib": 1854,
+    "net": 38924
    }
   },
   {
@@ -20664,11 +20664,11 @@
     "partAssureur": 45843,
     "partPersonnel": 0,
     "partPatient": 11371,
-    "base": 11371,
-    "ht": 11371,
+    "base": 57214,
+    "ht": 57214,
     "tva": 0,
-    "aib": 114,
-    "net": 11485
+    "aib": 572,
+    "net": 57786
    }
   },
   {
@@ -20910,11 +20910,11 @@
     "partAssureur": 94941,
     "partPersonnel": 0,
     "partPatient": 42756,
-    "base": 42756,
-    "ht": 42756,
+    "base": 137697,
+    "ht": 137697,
     "tva": 0,
     "aib": 0,
-    "net": 42756
+    "net": 137697
    }
   },
   {
@@ -21055,11 +21055,11 @@
     "partAssureur": 59574,
     "partPersonnel": 0,
     "partPatient": 14894,
-    "base": 14894,
-    "ht": 14894,
+    "base": 74468,
+    "ht": 74468,
     "tva": 0,
-    "aib": 745,
-    "net": 15639
+    "aib": 3723,
+    "net": 78191
    }
   },
   {
@@ -21219,11 +21219,11 @@
     "partAssureur": 18509,
     "partPersonnel": 0,
     "partPatient": 138981,
-    "base": 138981,
-    "ht": 138981,
+    "base": 157490,
+    "ht": 157490,
     "tva": 0,
     "aib": 0,
-    "net": 138981
+    "net": 157490
    }
   },
   {
@@ -21320,11 +21320,11 @@
     "partAssureur": 120263,
     "partPersonnel": 0,
     "partPatient": 75858,
-    "base": 75858,
-    "ht": 75858,
+    "base": 196121,
+    "ht": 196121,
     "tva": 0,
-    "aib": 3793,
-    "net": 79651
+    "aib": 9806,
+    "net": 205927
    }
   },
   {
@@ -21364,11 +21364,11 @@
     "partAssureur": 12344,
     "partPersonnel": 0,
     "partPatient": 3086,
-    "base": 3086,
-    "ht": 3086,
+    "base": 15430,
+    "ht": 15430,
     "tva": 0,
-    "aib": 154,
-    "net": 3240
+    "aib": 772,
+    "net": 16202
    }
   },
   {
@@ -21446,11 +21446,11 @@
     "partAssureur": 59015,
     "partPersonnel": 0,
     "partPatient": 148490,
-    "base": 148490,
-    "ht": 148490,
+    "base": 207505,
+    "ht": 207505,
     "tva": 0,
-    "aib": 1485,
-    "net": 149975
+    "aib": 2075,
+    "net": 209580
    }
   },
   {
@@ -21654,11 +21654,11 @@
     "partAssureur": 71174,
     "partPersonnel": 0,
     "partPatient": 17431,
-    "base": 17431,
-    "ht": 17431,
+    "base": 88605,
+    "ht": 88605,
     "tva": 0,
-    "aib": 174,
-    "net": 17605
+    "aib": 886,
+    "net": 89491
    }
   },
   {
@@ -21698,11 +21698,11 @@
     "partAssureur": 37662,
     "partPersonnel": 0,
     "partPatient": 9373,
-    "base": 9373,
-    "ht": 9373,
+    "base": 47035,
+    "ht": 47035,
     "tva": 0,
-    "aib": 94,
-    "net": 9467
+    "aib": 470,
+    "net": 47505
    }
   },
   {
@@ -21780,11 +21780,11 @@
     "partAssureur": 38832,
     "partPersonnel": 0,
     "partPatient": 116577,
-    "base": 116577,
-    "ht": 116577,
+    "base": 155409,
+    "ht": 155409,
     "tva": 0,
     "aib": 0,
-    "net": 116577
+    "net": 155409
    }
   },
   {
@@ -21843,11 +21843,11 @@
     "partAssureur": 51824,
     "partPersonnel": 0,
     "partPatient": 138851,
-    "base": 138851,
-    "ht": 138851,
+    "base": 190675,
+    "ht": 190675,
     "tva": 0,
     "aib": 0,
-    "net": 138851
+    "net": 190675
    }
   },
   {
@@ -21925,11 +21925,11 @@
     "partAssureur": 51422,
     "partPersonnel": 0,
     "partPatient": 36491,
-    "base": 36491,
-    "ht": 36491,
+    "base": 87913,
+    "ht": 87913,
     "tva": 0,
     "aib": 0,
-    "net": 36491
+    "net": 87913
    }
   },
   {
@@ -22045,11 +22045,11 @@
     "partAssureur": 108122,
     "partPersonnel": 0,
     "partPatient": 76642,
-    "base": 76642,
-    "ht": 76642,
+    "base": 184764,
+    "ht": 184764,
     "tva": 0,
-    "aib": 3832,
-    "net": 80474
+    "aib": 9238,
+    "net": 194002
    }
   },
   {
@@ -22089,11 +22089,11 @@
     "partAssureur": 29264,
     "partPersonnel": 0,
     "partPatient": 7316,
-    "base": 7316,
-    "ht": 7316,
+    "base": 36580,
+    "ht": 36580,
     "tva": 0,
     "aib": 0,
-    "net": 7316
+    "net": 36580
    }
   },
   {
@@ -22209,11 +22209,11 @@
     "partAssureur": 353,
     "partPersonnel": 0,
     "partPatient": 261652,
-    "base": 261652,
-    "ht": 261652,
+    "base": 262005,
+    "ht": 262005,
     "tva": 0,
-    "aib": 2617,
-    "net": 264269
+    "aib": 2620,
+    "net": 264625
    }
   },
   {
@@ -22329,11 +22329,11 @@
     "partAssureur": 98047,
     "partPersonnel": 0,
     "partPatient": 217738,
-    "base": 217738,
-    "ht": 217738,
+    "base": 315785,
+    "ht": 315785,
     "tva": 0,
     "aib": 0,
-    "net": 217738
+    "net": 315785
    }
   },
   {
@@ -22392,11 +22392,11 @@
     "partAssureur": 6654,
     "partPersonnel": 0,
     "partPatient": 41923,
-    "base": 41923,
-    "ht": 41923,
+    "base": 48577,
+    "ht": 48577,
     "tva": 0,
-    "aib": 2096,
-    "net": 44019
+    "aib": 2429,
+    "net": 51006
    }
   },
   {
@@ -22512,11 +22512,11 @@
     "partAssureur": 133752,
     "partPersonnel": 0,
     "partPatient": 96552,
-    "base": 96552,
-    "ht": 96552,
+    "base": 230304,
+    "ht": 230304,
     "tva": 0,
     "aib": 0,
-    "net": 96552
+    "net": 230304
    }
   },
   {
@@ -22575,11 +22575,11 @@
     "partAssureur": 972,
     "partPersonnel": 0,
     "partPatient": 4398,
-    "base": 4398,
-    "ht": 4398,
+    "base": 5370,
+    "ht": 5370,
     "tva": 0,
     "aib": 0,
-    "net": 4398
+    "net": 5370
    }
   },
   {
@@ -22638,11 +22638,11 @@
     "partAssureur": 101621,
     "partPersonnel": 0,
     "partPatient": 25406,
-    "base": 25406,
-    "ht": 25406,
+    "base": 127027,
+    "ht": 127027,
     "tva": 0,
     "aib": 0,
-    "net": 25406
+    "net": 127027
    }
   },
   {
@@ -22739,11 +22739,11 @@
     "partAssureur": 84475,
     "partPersonnel": 0,
     "partPatient": 83607,
-    "base": 83607,
-    "ht": 83607,
+    "base": 168082,
+    "ht": 168082,
     "tva": 0,
-    "aib": 836,
-    "net": 84443
+    "aib": 1681,
+    "net": 169763
    }
   },
   {
@@ -22783,11 +22783,11 @@
     "partAssureur": 3863,
     "partPersonnel": 0,
     "partPatient": 843,
-    "base": 843,
-    "ht": 843,
+    "base": 4706,
+    "ht": 4706,
     "tva": 0,
-    "aib": 42,
-    "net": 885
+    "aib": 235,
+    "net": 4941
    }
   },
   {
@@ -22865,11 +22865,11 @@
     "partAssureur": 38940,
     "partPersonnel": 0,
     "partPatient": 61638,
-    "base": 61638,
-    "ht": 61638,
+    "base": 100578,
+    "ht": 100578,
     "tva": 0,
-    "aib": 616,
-    "net": 62254
+    "aib": 1006,
+    "net": 101584
    }
   },
   {
@@ -23067,11 +23067,11 @@
     "partAssureur": 204196,
     "partPersonnel": 0,
     "partPatient": 103952,
-    "base": 103952,
-    "ht": 103952,
+    "base": 308148,
+    "ht": 308148,
     "tva": 0,
-    "aib": 1040,
-    "net": 104992
+    "aib": 3081,
+    "net": 311229
    }
   },
   {
@@ -23149,11 +23149,11 @@
     "partAssureur": 67856,
     "partPersonnel": 0,
     "partPatient": 41150,
-    "base": 41150,
-    "ht": 41150,
+    "base": 109006,
+    "ht": 109006,
     "tva": 0,
     "aib": 0,
-    "net": 41150
+    "net": 109006
    }
   },
   {
@@ -23250,11 +23250,11 @@
     "partAssureur": 73947,
     "partPersonnel": 0,
     "partPatient": 22471,
-    "base": 22471,
-    "ht": 22471,
+    "base": 96418,
+    "ht": 96418,
     "tva": 0,
-    "aib": 1124,
-    "net": 23595
+    "aib": 4821,
+    "net": 101239
    }
   },
   {
@@ -23370,11 +23370,11 @@
     "partAssureur": 111788,
     "partPersonnel": 0,
     "partPatient": 65807,
-    "base": 65807,
-    "ht": 65807,
+    "base": 177595,
+    "ht": 177595,
     "tva": 0,
     "aib": 0,
-    "net": 65807
+    "net": 177595
    }
   },
   {
@@ -23534,11 +23534,11 @@
     "partAssureur": 42194,
     "partPersonnel": 0,
     "partPatient": 97091,
-    "base": 97091,
-    "ht": 97091,
+    "base": 139285,
+    "ht": 139285,
     "tva": 0,
     "aib": 0,
-    "net": 97091
+    "net": 139285
    }
   },
   {
@@ -23635,11 +23635,11 @@
     "partAssureur": 18765,
     "partPersonnel": 0,
     "partPatient": 269739,
-    "base": 269739,
-    "ht": 269739,
+    "base": 288504,
+    "ht": 288504,
     "tva": 0,
     "aib": 0,
-    "net": 269739
+    "net": 288504
    }
   },
   {
@@ -23736,11 +23736,11 @@
     "partAssureur": 29308,
     "partPersonnel": 0,
     "partPatient": 209681,
-    "base": 209681,
-    "ht": 209681,
+    "base": 238989,
+    "ht": 238989,
     "tva": 0,
-    "aib": 10484,
-    "net": 220165
+    "aib": 11949,
+    "net": 250938
    }
   },
   {
@@ -23837,11 +23837,11 @@
     "partAssureur": 46611,
     "partPersonnel": 0,
     "partPatient": 24610,
-    "base": 24610,
-    "ht": 24610,
+    "base": 71221,
+    "ht": 71221,
     "tva": 0,
-    "aib": 1231,
-    "net": 25841
+    "aib": 3561,
+    "net": 74782
    }
   },
   {
@@ -23919,11 +23919,11 @@
     "partAssureur": 20208,
     "partPersonnel": 0,
     "partPatient": 157326,
-    "base": 157326,
-    "ht": 157326,
+    "base": 177534,
+    "ht": 177534,
     "tva": 0,
-    "aib": 7866,
-    "net": 165192
+    "aib": 8877,
+    "net": 186411
    }
   },
   {
@@ -24121,11 +24121,11 @@
     "partAssureur": 14000,
     "partPersonnel": 0,
     "partPatient": 111959,
-    "base": 111959,
-    "ht": 111959,
+    "base": 125959,
+    "ht": 125959,
     "tva": 0,
-    "aib": 5598,
-    "net": 117557
+    "aib": 6298,
+    "net": 132257
    }
   },
   {
@@ -24430,11 +24430,11 @@
     "partAssureur": 102264,
     "partPersonnel": 0,
     "partPatient": 120298,
-    "base": 120298,
-    "ht": 120298,
+    "base": 222562,
+    "ht": 222562,
     "tva": 0,
-    "aib": 1203,
-    "net": 121501
+    "aib": 2226,
+    "net": 224788
    }
   },
   {
@@ -24531,11 +24531,11 @@
     "partAssureur": 79516,
     "partPersonnel": 0,
     "partPatient": 78729,
-    "base": 78729,
-    "ht": 78729,
+    "base": 158245,
+    "ht": 158245,
     "tva": 0,
-    "aib": 3936,
-    "net": 82665
+    "aib": 7912,
+    "net": 166157
    }
   },
   {
@@ -24613,11 +24613,11 @@
     "partAssureur": 138620,
     "partPersonnel": 0,
     "partPatient": 106597,
-    "base": 106597,
-    "ht": 106597,
+    "base": 245217,
+    "ht": 245217,
     "tva": 0,
     "aib": 0,
-    "net": 106597
+    "net": 245217
    }
   },
   {
@@ -24676,11 +24676,11 @@
     "partAssureur": 14116,
     "partPersonnel": 0,
     "partPatient": 13038,
-    "base": 13038,
-    "ht": 13038,
+    "base": 27154,
+    "ht": 27154,
     "tva": 0,
     "aib": 0,
-    "net": 13038
+    "net": 27154
    }
   },
   {
@@ -24796,11 +24796,11 @@
     "partAssureur": 10836,
     "partPersonnel": 0,
     "partPatient": 194961,
-    "base": 194961,
-    "ht": 194961,
+    "base": 205797,
+    "ht": 205797,
     "tva": 0,
     "aib": 0,
-    "net": 194961
+    "net": 205797
    }
   },
   {
@@ -24956,10 +24956,12 @@
     "aibTaux": 7
    },
    "sortie": {
-    "ok": false,
-    "code": "AIB_TAUX_INVALIDE",
-    "motif": "Le taux d’AIB (7) n’est pas l’un des choix admis (0, 1 ou 5 %).",
-    "geste": "Choisir 0, 1 ou 5 %."
+    "ok": true,
+    "acheteur": {
+     "ifu": null,
+     "nom": null,
+     "aibTaux": 7
+    }
    }
   },
   {

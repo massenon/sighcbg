@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
@@ -28,7 +30,8 @@ class FeuilleTicket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lignes = lignesTicket(entree, identite: identite ?? IdentiteImprimee.semence);
+    final id = identite ?? IdentiteImprimee.semence;
+    final lignes = lignesTicketCaisse(entree, identite: id);
     return Container(
       key: const Key('impression:ticket'),
       width: mm(largeurMm.toDouble()),
@@ -36,13 +39,19 @@ class FeuilleTicket extends StatelessWidget {
       color: Colors.white,
       child: DefaultTextStyle(
         style: const TextStyle(
-            fontFamily: _mono,
+            fontFamily: 'Inter',
             fontSize: 9,
             height: 1.375,
             color: JetonsShell.slate900),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (final l in lignes) _ligne(l),
+          // Le logo de la clinique, s'il existe dans son identité (Direction, 06/12/2026).
+          if (id.logo.trim().isNotEmpty)
+            const Padding(
+                key: Key('impression:ticket-logo'),
+                padding: EdgeInsets.only(bottom: 4),
+                child: Center(child: LogoClinique(largeur: 56, hauteur: 56, impression: true))),
+          ..._corps(lignes),
           Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text('Réf. $reference',
@@ -54,7 +63,85 @@ class FeuilleTicket extends StatelessWidget {
     );
   }
 
+  /// Les lignes du ticket de caisse : les lignes « cadre » consécutives forment UN cadre bordé (identité de la clinique), les autres se rendent une à une.
+  List<Widget> _corps(List<LigneTicket> lignes) {
+    final out = <Widget>[];
+    final cadre = <LigneTicket>[];
+    void vider() {
+      if (cadre.isEmpty) return;
+      out.add(Container(
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate900)),
+          child: Column(children: [for (final c in cadre) _ligne(c)])));
+      cadre.clear();
+    }
+
+    for (var i = 0; i < lignes.length; i++) {
+      final l = lignes[i];
+      if (l.style == StyleLigne.cadre || l.style == StyleLigne.cadreTitre) {
+        cadre.add(l);
+      } else if (l.style == StyleLigne.qr) {
+        // Le bloc fiscal du modèle de la clinique : le QR code à GAUCHE, les lignes « MECeF … » qui le suivent à DROITE.
+        vider();
+        final fiscales = <LigneTicket>[];
+        while (i + 1 < lignes.length && lignes[i + 1].style == StyleLigne.fiscal) {
+          fiscales.add(lignes[++i]);
+        }
+        out.add(fiscales.isEmpty
+            ? _ligne(l)
+            : Padding(
+                key: const Key('impression:ticket-bloc-fiscal'),
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  QrCodeSigh(l.gauche, taille: 84, libelle: 'QR code MECeF/DGI'),
+                  const SizedBox(width: 6),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [for (final f in fiscales) _ligne(f)])),
+                ])));
+      } else if (l.style == StyleLigne.paireCadre) {
+        // Le cadre des parts : les paires consécutives forment un tableau bordé à deux colonnes.
+        vider();
+        final parts = [l];
+        while (i + 1 < lignes.length && lignes[i + 1].style == StyleLigne.paireCadre) {
+          parts.add(lignes[++i]);
+        }
+        const trait = BorderSide(color: JetonsShell.slate900, width: 0.8);
+        const s = TextStyle(fontWeight: FontWeight.w700);
+        out.add(Container(
+            key: const Key('impression:ticket-cadre-parts'),
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            decoration: const BoxDecoration(border: Border.fromBorderSide(trait)),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final (j, p) in parts.indexed)
+                Container(
+                    decoration: BoxDecoration(border: j == 0 ? null : const Border(top: trait)),
+                    child: IntrinsicHeight(
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), child: Text(p.gauche, style: s))),
+                      Container(width: 0.8, color: JetonsShell.slate900),
+                      Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), child: Text(p.droite ?? '', textAlign: TextAlign.right, style: s))),
+                    ]))),
+            ])));
+      } else {
+        vider();
+        out.add(_ligne(l));
+      }
+    }
+    vider();
+    return out;
+  }
+
   Widget _ligne(LigneTicket l) {
+    if (l.estTableau) {
+      final c = l.cellules!;
+      final s = TextStyle(fontWeight: l.gras ? FontWeight.w700 : FontWeight.w400, fontSize: 8);
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(flex: 5, child: Text(c[0], style: s)),
+        Expanded(flex: 1, child: Text(c[1], textAlign: TextAlign.right, style: s)),
+        Expanded(flex: 2, child: Text(c[2], textAlign: TextAlign.right, style: s)),
+        Expanded(flex: 2, child: Text(c[3], textAlign: TextAlign.right, style: s)),
+      ]);
+    }
     if (l.estPaire) {
       final s =
           TextStyle(fontWeight: l.gras ? FontWeight.w700 : FontWeight.w400);
@@ -68,10 +155,40 @@ class FeuilleTicket extends StatelessWidget {
           ]);
     }
     return switch (l.style) {
+      StyleLigne.cadreTitre => Text(l.gauche,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, height: 1.25)),
+      StyleLigne.cadre => Text(l.gauche, textAlign: TextAlign.center, style: const TextStyle(fontSize: 8)),
+      StyleLigne.entete => Padding(padding: const EdgeInsets.only(left: 2), child: Text(l.gauche, style: const TextStyle(fontSize: 8))),
+      // Le modèle du ticket de la clinique (06/12/2026) : « FACTURE » en gros, la désignation qui passe à la ligne, le filet fin, la formule d'arrêté en italique
+      // souligné, le pied en majuscules italiques, la mention de réédition.
+      StyleLigne.grandTitre => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(l.gauche, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.2, letterSpacing: 1))),
+      StyleLigne.designation => Text(l.gauche, softWrap: true, style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w600)),
+      StyleLigne.filet => const Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Divider(height: 1, thickness: 0.6, color: JetonsShell.slate400)),
+      StyleLigne.arrete => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(l.gauche,
+              style: const TextStyle(fontSize: 8, fontStyle: FontStyle.italic, decoration: TextDecoration.underline))),
+      StyleLigne.pied => Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(l.gauche,
+              textAlign: TextAlign.center, style: const TextStyle(fontSize: 9, fontStyle: FontStyle.italic, fontWeight: FontWeight.w700))),
+      StyleLigne.duplicata => Center(
+          child: Container(
+              key: const Key('impression:ticket-duplicata'),
+              margin: const EdgeInsets.symmetric(vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate900)),
+              child: Text(l.gauche, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2)))),
+      StyleLigne.fiscal => Text(l.gauche, style: const TextStyle(fontFamily: _mono, fontSize: 8)),
+      // Le QR code rendu par la DGI à la confirmation (contenu dans la ligne), centré sur le rouleau.
+      StyleLigne.qr => Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: QrCodeSigh(l.gauche, taille: 96, libelle: 'QR code MECeF/DGI'))),
       StyleLigne.titre => Text(l.gauche,
           textAlign: TextAlign.center,
           style: const TextStyle(
-              fontSize: 11, fontWeight: FontWeight.w700, height: 1.25)),
+              fontSize: 13, fontWeight: FontWeight.w800, height: 1.25)),
       StyleLigne.centre => Text(l.gauche,
           textAlign: TextAlign.center, style: const TextStyle(fontSize: 8)),
       StyleLigne.centreGras => Text(l.gauche,
@@ -94,7 +211,58 @@ class FeuilleA4 extends StatelessWidget {
   final PieceA4 piece;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => piece.liasse != null ? _feuilleLiasse(piece.liasse!) : _feuilleClinique(context);
+
+  /// La page de liasse fiscale : en-tête du formulaire (ministère, cabinet, QR du code de dépôt), date de dépôt, dénomination, IFU, titre, tableau, pied de la Direction Générale des Impôts.
+  Widget _feuilleLiasse(EnteteLiasse l) => Container(
+        key: const Key('impression:a4'),
+        width: mm(210),
+        constraints: BoxConstraints(minHeight: mm(297)),
+        padding: EdgeInsets.all(mm(12)),
+        color: Colors.white,
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(fontFamily: 'Inter', fontSize: 9, height: 1.4, color: JetonsShell.slate900),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                  flex: 4,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    for (final t in EnteteLiasse.ministere) Text(t, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 9.5)),
+                  ])),
+              Expanded(
+                  flex: 3,
+                  child: Column(children: [
+                    for (var i = 0; i < EnteteLiasse.cabinet.length; i++)
+                      Text(EnteteLiasse.cabinet[i], style: TextStyle(fontSize: 8, fontWeight: i == 2 ? FontWeight.w700 : FontWeight.w400)),
+                  ])),
+              Expanded(
+                  flex: 3,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    QrCodeSigh(l.code, key: const Key('apercu:qr-liasse'), taille: mm(18), libelle: 'Code de dépôt'),
+                    Text('CODE : ${l.code}', style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w700)),
+                  ])),
+            ]),
+            const SizedBox(height: 14),
+            for (final (a, b) in l.lignes)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Row(children: [
+                    SizedBox(width: mm(42), child: Text(a, style: const TextStyle(fontWeight: FontWeight.w600))),
+                    Text(b),
+                  ])),
+            const SizedBox(height: 10),
+            Center(child: Text(piece.titre.toUpperCase(), key: const Key('impression:titre'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
+            if (piece.sousTitre != null) Center(child: Text(piece.sousTitre!, style: const TextStyle(fontSize: 8.5))),
+            const SizedBox(height: 8),
+            for (final b in piece.blocs) Padding(padding: const EdgeInsets.only(bottom: 10), child: _bloc(b)),
+            if (piece.signatures.isNotEmpty) _signatures(),
+            const SizedBox(height: 16),
+            Center(child: Text(EnteteLiasse.pied, key: const Key('impression:pied'), style: const TextStyle(fontSize: 7, fontWeight: FontWeight.w700))),
+          ]),
+        ),
+      );
+
+  Widget _feuilleClinique(BuildContext context) => Container(
         key: const Key('impression:a4'),
         width: mm(piece.paysage ? 297 : 210),
         constraints: BoxConstraints(minHeight: mm(piece.paysage ? 210 : 297)),
@@ -109,6 +277,7 @@ class FeuilleA4 extends StatelessWidget {
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _entete(),
+            for (final b in piece.blocsAvantTitre) Padding(padding: const EdgeInsets.only(top: 12), child: _bloc(b)),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Column(children: [
@@ -254,12 +423,180 @@ class FeuilleA4 extends StatelessWidget {
                 fontStyle: b.italique ? FontStyle.italic : FontStyle.normal,
                 color: JetonsShell.slate800)),
         BlocRiche() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final l in b.lignes) _ligneRiche(l)]),
+        SautDePage() => const SizedBox(height: 32),
+        BlocDessin() => _dessin(b),
+        BlocFormulaire() => _formulaire(b),
+        BlocCadreFiscal() => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate400)),
+            child: Stack(alignment: Alignment.center, children: [
+              if (b.echantillon)
+                const Positioned.fill(
+                    child: IgnorePointer(
+                        child: Center(
+                            child: Opacity(
+                                opacity: 0.12,
+                                child: Text('ÉCHANTILLON — SANS VALEUR FISCALE',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: JetonsShell.danger700)))))),
+              Column(children: [
+                Text(b.titre, style: const TextStyle(fontWeight: FontWeight.w700, color: JetonsShell.slate600)),
+                for (final l in b.lignes) Text(l, textAlign: TextAlign.center, style: const TextStyle(color: JetonsShell.slate600)),
+                const SizedBox(height: 4),
+                QrCodeSigh(b.qr, key: const Key('apercu:qr-fiscal'), taille: mm(28), libelle: 'Code QR fiscal'),
+                const SizedBox(height: 4),
+                if (b.contenuQr != null) Text(b.contenuQr!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 8, color: JetonsShell.slate600)),
+                if (b.pied != null) Text(b.pied!, textAlign: TextAlign.center, style: const TextStyle(color: JetonsShell.slate600)),
+              ]),
+            ])),
+        BlocEnteteFacture() => _enteteFacture(b),
+        BlocColonnes() => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+                flex: b.flexGauche,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final x in b.gauche) Padding(padding: const EdgeInsets.only(bottom: 6), child: _bloc(x)),
+                ])),
+            const SizedBox(width: 24),
+            Expanded(
+                flex: b.flexDroite,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final x in b.droite) Padding(padding: const EdgeInsets.only(bottom: 6), child: _bloc(x)),
+                ])),
+          ]),
         // Le QR a la même taille à l'aperçu qu'au papier.
         BlocQr() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             QrCodeSigh(b.texte, key: const Key('apercu:qr'), taille: mm(b.coteMm), libelle: b.legende ?? 'Code QR'),
             if (b.legende != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(b.legende!, style: const TextStyle(fontSize: 11, color: JetonsShell.slate600))),
           ]),
       };
+
+  /// L'EN-TÊTE D'UNE FACTURE (modèle de facture adressée à l'assureur, 10/12/2026) : opérateur et bloc fiscal (ou cadre de la pro-forma) à gauche, date et cadres à droite.
+  Widget _enteteFacture(BlocEnteteFacture b) {
+    const gras = TextStyle(fontWeight: FontWeight.w700, color: JetonsShell.slate900);
+    Widget cadre(CadreFacture c) => Container(
+        key: Key('impression:facture:cadre:${c.titre}'),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate400, width: 0.8)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              color: JetonsShell.slate900,
+              child: Text(c.titre.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white))),
+          Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (c.lignes.isEmpty) const Text(' '),
+                for (final (i, l) in c.lignes.indexed) Text(l, style: i == 0 ? gras : null),
+              ])),
+        ]));
+    final m = b.mecef;
+    return Row(key: const Key('impression:facture:entete'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('OPERATEUR : ${b.operateur}', style: gras),
+        const SizedBox(height: 4),
+        if (m != null)
+          Container(
+              key: const Key('impression:facture:mecef'),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate400, width: 0.8)),
+              child: Stack(children: [
+                if (m.echantillon)
+                  const Positioned.fill(
+                      child: IgnorePointer(
+                          child: Center(
+                              child: Opacity(
+                                  opacity: 0.15,
+                                  child: Text('ÉCHANTILLON — SANS VALEUR FISCALE',
+                                      textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: JetonsShell.danger700)))))),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  QrCodeSigh(m.qr, key: const Key('apercu:qr-fiscal'), taille: mm(22), libelle: 'Code QR fiscal'),
+                  const SizedBox(width: 8),
+                  Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Center(child: Text('CODE MECeF/DGI')),
+                    Center(child: Text(m.code, style: gras)),
+                    for (final l in m.lignes) Text(l, style: const TextStyle(fontSize: 9)),
+                  ])),
+                ]),
+              ]))
+        else if (b.avertissement != null)
+          Container(
+              key: const Key('impression:facture:pro-forma'),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(border: Border.all(color: JetonsShell.danger700, width: 0.8)),
+              child: Text(b.avertissement!, style: const TextStyle(fontWeight: FontWeight.w600, color: JetonsShell.danger700))),
+      ])),
+      const SizedBox(width: 24),
+      Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('DATE : ${b.date}', style: gras),
+        const SizedBox(height: 4),
+        for (final c in b.cadres) cadre(c),
+      ])),
+    ]);
+  }
+
+  /// Le dessin vectoriel de l'aperçu : les mêmes primitives, en millimètres, que le PDF.
+  Widget _dessin(BlocDessin b) => CustomPaint(size: Size(mm(b.largeurMm), mm(b.hauteurMm)), painter: _PeintreDessin(b));
+
+  /// Le formulaire imprimé : cellules bordées (bord droit et bas tracés une fois), lignes de morceaux, groupe à cellule haute.
+  Widget _formulaire(BlocFormulaire b) {
+    const trait = BorderSide(color: JetonsShell.slate900, width: 0.8);
+    const st = TextStyle(fontSize: 8.5, height: 1.35, color: JetonsShell.slate900);
+    Widget part(PartForm p, [double? t]) => switch (p) {
+          TxtForm() => Text(p.texte, style: st.copyWith(fontSize: t, fontWeight: p.gras ? FontWeight.w700 : FontWeight.w400, fontStyle: p.italique ? FontStyle.italic : FontStyle.normal)),
+          CaseForm() => Row(mainAxisSize: MainAxisSize.min, children: [
+              if (!p.apres && p.libelle.isNotEmpty) Text('${p.libelle} ', style: st.copyWith(fontSize: t)),
+              Container(
+                  width: 11,
+                  height: 11,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate900, width: 0.8)),
+                  child: p.cochee ? const Text('X', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, height: 1)) : null),
+              if (!p.apres) const SizedBox(width: 8),
+              if (p.apres && p.libelle.isNotEmpty) Text(' ${p.libelle}', style: st.copyWith(fontSize: t)),
+            ]),
+          PointsForm() => p.valeur.trim().isEmpty
+              ? Text(pointillesForm(p.largeurMm), style: st.copyWith(color: JetonsShell.slate400))
+              : Text(p.valeur, style: st.copyWith(decoration: TextDecoration.underline, decorationStyle: TextDecorationStyle.dotted)),
+        };
+    Widget cellule(CelluleForm c, {required bool dernier, required bool bas}) => Expanded(
+        flex: c.flex,
+        child: Container(
+            constraints: BoxConstraints(minHeight: mm(c.hauteurMm)),
+            padding: EdgeInsets.symmetric(horizontal: 4, vertical: b.serre ? 0.6 : 2),
+            decoration: BoxDecoration(border: Border(right: dernier ? BorderSide.none : trait, bottom: bas ? trait : BorderSide.none)),
+            child: Column(crossAxisAlignment: c.centre ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+              for (final l in c.lignes)
+                Wrap(alignment: c.centre ? WrapAlignment.center : WrapAlignment.start, crossAxisAlignment: WrapCrossAlignment.center, spacing: 0, children: [for (final p in l) part(p, c.taille)]),
+            ])));
+    Widget rangee(RangeeForm r, {required bool bas}) =>
+        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (var i = 0; i < r.cellules.length; i++) cellule(r.cellules[i], dernier: i == r.cellules.length - 1, bas: bas)]));
+    Widget ligne(LigneFormulaire l, {required bool bas}) => switch (l) {
+          RangeeForm() => rangee(l, bas: bas),
+          GroupeForm() => IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (l.avant != null) ...[
+                  Expanded(
+                      flex: l.flexAvant,
+                      child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(border: Border(bottom: bas ? trait : BorderSide.none)),
+                          child: Column(crossAxisAlignment: l.avant!.centre ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+                            for (final x in l.avant!.lignes) Wrap(children: [for (final p in x) part(p, l.avant!.taille)])
+                          ]))),
+                  Container(width: 0.8, color: JetonsShell.slate900),
+                ],
+                Expanded(flex: l.flexGauche, child: Column(children: [for (var i = 0; i < l.gauche.length; i++) rangee(l.gauche[i], bas: i < l.gauche.length - 1 || bas)])),
+                Container(width: 0.8, color: JetonsShell.slate900),
+                Expanded(flex: l.flexDroite, child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(border: Border(bottom: bas ? trait : BorderSide.none)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final x in l.droite.lignes) Wrap(children: [for (final p in x) part(p, l.droite.taille)])]))),
+              ])),
+        };
+    return Container(
+        decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate900, width: 0.8)),
+        child: Column(children: [for (var i = 0; i < b.lignes.length; i++) ligne(b.lignes[i], bas: i < b.lignes.length - 1)]));
+  }
 
   /// RÈGLE UNIQUE des tableaux imprimés (aperçu ET PDF) : toutes les cellules d'une rangée ont la hauteur de la plus haute (`intrinsicHeight`),
   /// le texte est aligné EN HAUT de sa cellule (les montants à droite), et les bordures sont tracées UNE fois par le tableau (`TableBorder.all`),
@@ -310,12 +647,19 @@ class FeuilleA4 extends StatelessWidget {
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           color: JetonsShell.slate700)),
-                  if (s.nom != null)
-                    Text(s.nom!,
-                        style: const TextStyle(
-                            fontSize: 9, color: JetonsShell.slate500)),
                   const SizedBox(height: 40),
                   const Divider(height: 1, color: JetonsShell.slate400),
+                  // Le NOM du signataire EN BAS, sous la ligne de signature (Direction, 06/12/2026).
+                  if (s.nom != null && s.nom!.trim().isNotEmpty)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(s.nom!,
+                            key: const Key('impression:signature:nom'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: JetonsShell.slate900))),
                   Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(s.mention,
@@ -415,7 +759,7 @@ class FeuilleFichePaysage extends StatelessWidget {
             child: Container(
                 decoration: const BoxDecoration(border: Border(right: trait)),
                 padding: const EdgeInsets.all(2),
-                child: const Center(child: LogoClinique(largeur: 70, hauteur: 70)))),
+                child: const Center(child: LogoClinique(largeur: 70, hauteur: 70, impression: true)))),
         Expanded(
             flex: g.colonnes[1],
             child: Column(children: [
@@ -555,4 +899,53 @@ class _PeintreTraits extends CustomPainter {
 
   @override
   bool shouldRepaint(_PeintreTraits o) => o.scene != scene || o.a.echelle != a.echelle;
+}
+
+
+/// Le peintre des primitives de [BlocDessin] : millimètres vers pixels logiques, texte posé par `TextPainter`.
+class _PeintreDessin extends CustomPainter {
+  _PeintreDessin(this.b);
+  final BlocDessin b;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Color gris(double g) => Color.fromARGB(255, (g * 255).round(), (g * 255).round(), (g * 255).round());
+    for (final p in b.primitives) {
+      switch (p) {
+        case TraitD():
+          final pt = Paint()
+            ..color = gris(p.gris)
+            ..strokeWidth = mm(p.epaisseur)
+            ..style = PaintingStyle.stroke;
+          if (p.tirets) {
+            final dx = mm(p.x2 - p.x1), dy = mm(p.y2 - p.y1);
+            final n = (math.sqrt(dx * dx + dy * dy) / mm(1.4)).floor();
+            for (var i = 0; i < n; i += 2) {
+              canvas.drawLine(Offset(mm(p.x1) + dx * i / n, mm(p.y1) + dy * i / n), Offset(mm(p.x1) + dx * (i + 1) / n, mm(p.y1) + dy * (i + 1) / n), pt);
+            }
+          } else {
+            canvas.drawLine(Offset(mm(p.x1), mm(p.y1)), Offset(mm(p.x2), mm(p.y2)), pt);
+          }
+        case RectD():
+          final r = Rect.fromLTWH(mm(p.x), mm(p.y), mm(p.l), mm(p.h));
+          if (p.remplissage != null) canvas.drawRect(r, Paint()..color = gris(p.remplissage!));
+          canvas.drawRect(r, Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = mm(p.epaisseur));
+        case CercleD():
+          canvas.drawCircle(Offset(mm(p.x), mm(p.y)), mm(p.r), Paint()..color = Colors.black..style = p.plein ? PaintingStyle.fill : PaintingStyle.stroke..strokeWidth = mm(p.epaisseur));
+        case CroixD():
+          final pt = Paint()..color = Colors.black..strokeWidth = mm(p.epaisseur);
+          canvas.drawLine(Offset(mm(p.x - p.t), mm(p.y - p.t)), Offset(mm(p.x + p.t), mm(p.y + p.t)), pt);
+          canvas.drawLine(Offset(mm(p.x - p.t), mm(p.y + p.t)), Offset(mm(p.x + p.t), mm(p.y - p.t)), pt);
+        case TexteD():
+          final tp = TextPainter(
+              text: TextSpan(text: p.texte, style: TextStyle(fontFamily: 'Inter', fontSize: p.taille * 1.33, fontWeight: p.gras ? FontWeight.w700 : FontWeight.w400, color: Colors.black)),
+              textDirection: TextDirection.ltr)
+            ..layout();
+          tp.paint(canvas, Offset(mm(p.x) - (p.centre ? tp.width / 2 : 0), mm(p.y) - tp.height / 2));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PeintreDessin old) => old.b != b;
 }

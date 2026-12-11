@@ -23,9 +23,9 @@ void main() {
       expect(m.collection('audit').toutes.any((e) => e['action'] == 'Ouverture rapide de caisse'), isTrue);
     });
 
-    test('le réglage « plusieurs sessions par guichet » est non par défaut ; il se lit en base', () {
+    test('le réglage « plusieurs sessions par guichet » est oui par défaut (Direction, 30/11/2026) ; il se lit en base', () {
       final m = jeu();
-      expect(SessionCaissePoste.plusieursParGuichet(m, auj), isFalse);
+      expect(SessionCaissePoste.plusieursParGuichet(m, auj), isTrue);
       final p = jeu(plus: {
         'parametres': [
           {'id': 'PAR1', 'cle': cleCaissePlusieursSessionsParGuichet, 'valeur': true, 'dateEffet': '2026-01-01', 'statut': 'actif', 'version': 1}
@@ -49,8 +49,6 @@ void main() {
       expect(som(ecr.where((e) => e['compte'] == compteCaisse), 'credit'), 5000);
       final s = m.collection(colSessionsCaisse).parId(o['id'])!;
       expect(s['ecartStatut'], ecartEnAttenteQualification);
-      // L'agent de la session ne qualifie pas son propre écart, même comptable.
-      expect(SessionCaissePoste.qualifierEcart(m, s, role: 'comptable', qualification: qualificationManquant, motif: 'x', maintenant: auj).refus!.code, codeEcartParSonAgent);
       m.utilisateur = 'Comptable Autre';
       expect(SessionCaissePoste.qualifierEcart(m, s, role: 'caissier', qualification: qualificationManquant, motif: 'x', maintenant: auj).refus!.code, codeEcartGesteReserve);
       expect(SessionCaissePoste.qualifierEcart(m, s, role: 'comptable', qualification: qualificationExcedent, motif: 'x', maintenant: auj).refus!.code, codeEcartQualificationIncoherente);

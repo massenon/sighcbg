@@ -11,6 +11,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rap_commun.dart';
 import 'rap_modeles_ui.dart';
+import 'rap_requetes.dart';
 
 /// `rapports-generateur` — « Générateur de rapports » : la composition d'un rapport personnalisé — périmètre, période, sections d'indicateurs et mise en
 /// forme — puis prévisualisation et impression sur le papier à en-tête officiel. Quatre modèles enregistrés préchargent le formulaire.
@@ -228,7 +229,7 @@ class _VueGenerateurState extends State<_VueGenerateur> {
           ],
           signatures: [
             Signature('Le Rédacteur', nom: acteur(c).nom),
-            const Signature('La Directrice Administrative',
+            const Signature('La Direction',
                 qualite: PaiQualite.daf),
             const Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical),
           ],
@@ -332,6 +333,15 @@ class _VueGenerateurState extends State<_VueGenerateur> {
           surCharger: (ctx, m) => _charger(ctx, m),
           surTelecharger: (ctx, m) => _telechargerModele(ctx, c, m)),
     ]);
+    // Vague 3 (Direction, 06/12/2026) : le générateur de REQUÊTES (source, colonnes, filtres, regroupement, calculs, modèle, exports) sous le rapport rédigé.
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _mise(principal, lateral),
+      const SizedBox(height: 16),
+      const CarteGenerateurRequetes(),
+    ]);
+  }
+
+  Widget _mise(Widget principal, Widget lateral) {
     return LayoutBuilder(builder: (context, k) {
       if (k.maxWidth < 1024) {
         return Column(

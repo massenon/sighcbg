@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Importation et exportation des données</title>
+<meta name="pied" content="SIGH-CBG — Manuel utilisateur : importation et exportation">
+<link rel="stylesheet" href="../commun/manuel.css">
+<link rel="stylesheet" href="manuel.css">
+</head>
+<body>
+
+<section class="couverture">
+  <div class="bandeau"></div>
+  <div class="contenu">
+    <img class="logo" src="../../../images/logo.png" alt="Logo de la Clinique Baguidi">
+    <div class="clinique">CLINIQUE BAGUIDI</div>
+    <div class="ville">Parakou, Bénin</div>
+    <div class="devise">Votre bien-être est notre raison d’être.</div>
+    <div class="titre-manuel">Manuel utilisateur<br>Importation et exportation des données</div>
+    <div class="sous-titre">Reprendre des données dans le logiciel, en sortir, sauvegarder et préparer une mise à jour, sans rien risquer.</div>
+    <div class="filets"></div>
+  </div>
+  <div class="meta">
+    <span>SIGH-CBG · Système intégré de gestion hospitalière</span>
+    <span>Édition du 3 décembre 2026</span>
+  </div>
+</section>
+
+<nav class="tdm">
+  <h1 id="sommaire" style="border-bottom-color: var(--sante)">Sommaire</h1>
+  <ol id="tdm-liste"></ol>
+</nav>
+
+<main>
+
+<h1 class="chap" id="principe"><span class="no">1.</span> Ce que ce manuel couvre</h1>
+<p class="chapo">Le logiciel fait entrer des données de plusieurs façons et en fait sortir de plusieurs autres. Ce manuel décrit chacune, avec l’écran à ouvrir, le rôle qui en a le droit, le format de fichier attendu, les refus que le logiciel peut vous opposer et ce qui se passe ensuite. Il ne décrit que ce qui existe réellement dans le logiciel ; les limites sont dites au chapitre 9.</p>
+
+<table class="tableau">
+<thead><tr><th style="width:24%">Sens</th><th>Famille</th><th style="width:20%">Chapitre</th></tr></thead>
+<tbody>
+<tr><td rowspan="4"><b>Entrer</b></td><td><b>Jeux d’import</b> : 32 jeux de données (patients, personnel, tarifs, produits, stocks, assurances, plan comptable…) importés par un tableur .xlsx ou .csv, avec une vérification complète avant toute écriture.</td><td>3 et 4</td></tr>
+<tr><td><b>Documents particuliers</b> : liasse fiscale et classeur de référence (JSON), import de migration de la mère (CSV), modèles de rapports (JSON), enregistrements vocaux de la sonorisation (WAV).</td><td>5</td></tr>
+<tr><td><b>Base complète</b> : import d’un export portable chiffré (.sghx) dans un magasin neuf, puis mise en service.</td><td>7</td></tr>
+<tr><td><b>Clé de la clinique</b> : restauration de la clé sur un poste neuf.</td><td>7</td></tr>
+<tr><td rowspan="4"><b>Sortir</b></td><td><b>Tableaux</b> : export Excel (.xlsx) ou CSV de ce qu’un tableau affiche ; impression de la sélection.</td><td>6</td></tr>
+<tr><td><b>Documents</b> : aperçu et PDF, rapports, archive légale de clôture, modèles de rapports, pièces numérisées.</td><td>6</td></tr>
+<tr><td><b>Base complète</b> : export portable chiffré (.sghx), préparation d’une mise à jour, export de la base en JSON, sauvegarde de la clé.</td><td>7</td></tr>
+<tr><td><b>Sauvegardes</b> : sauvegarde locale, copie hors site chiffrée, ce qui part vers le relais.</td><td>8</td></tr>
+</tbody></table>
+
+<div class="encadre alerte"><span class="titre">Les trois règles à retenir</span><ul>
+<li><b>L’import n’écrit jamais sur la base en service à votre insu.</b> Un jeu d’import vérifie le fichier en entier avant d’écrire quoi que ce soit ; l’import d’une base complète écrit dans un magasin <b>neuf</b>, et la mise en service est un second geste, tracé.</li>
+<li><b>Ne jamais importer deux fois le même fichier.</b> Le logiciel refuse souvent le doublon (<code>LOT_DEJA_IMPORTE</code>, <code>DOUBLON_MAGASIN</code>), mais pas toujours : vérifiez l’historique des lots avant de recommencer.</li>
+<li><b>Toujours faire un export avant une mise à jour.</b> Une mise à jour ne s’installe d’ailleurs qu’avec une sauvegarde vérifiée et un export portable vérifié récents.</li>
+</ul></div>
+
+<div class="encadre info"><span class="titre">Comment lire les droits</span><p>Un rôle « peut importer » un jeu quand il peut <b>voir et modifier</b> l’écran de ce jeu dans la matrice des droits (écran <b>Rôles &amp; permissions</b>). Sans ce droit, le bouton <b>Importer</b> est <b>absent</b>, jamais grisé. Les rôles cités dans ce manuel sont ceux donnés <b>par défaut</b> ; l’administrateur système peut les modifier. Exporter et imprimer un tableau, exporter ou importer une base complète, lancer une mise à jour sont des <b>gestes réservés</b> qui se règlent aussi par rôle.</p></div>
+
+<h1 class="chap" id="je-veux"><span class="no">2.</span> Je veux… : écran et rôle</h1>
+<p class="chapo">Le tableau ci-dessous répond à la question « où dois-je cliquer ? ». Les chemins se lisent dans le ruban du poste (domaine ➔ module ➔ écran) ; la recherche globale (<b>Ctrl K</b>) retrouve chaque écran par son nom. Les 32 jeux d’import ont chacun leur ligne au tableau du chapitre 4.</p>
+<table class="tableau">
+<thead><tr><th style="width:30%">Je veux…</th><th>Écran</th><th style="width:26%">Rôle (par défaut)</th></tr></thead>
+<tbody>
+<tr><td>Reprendre un fichier de données (patients, produits, tarifs…)</td><td>Le bouton <b>Importer</b> de l’écran concerné, ou <b>Système ➔ Importation de données</b></td><td>Selon le jeu (chapitre 4)</td></tr>
+<tr><td>Voir ce qui a été importé, annuler un lot</td><td>Système ➔ Importation de données ➔ <b>Historique des lots</b></td><td>Chacun voit ses lots ; qui arbitre les lots (administrateur système, Direction) voit et annule tous les lots</td></tr>
+<tr><td>Régler la taille maximale d’un fichier d’import</td><td>Importation de données ➔ <b>Taille des fichiers</b></td><td>Ceux qui arbitrent les lots</td></tr>
+<tr><td>Importer la liasse fiscale ou le classeur de référence</td><td>Finances ➔ Comptabilité SYSCOHADA ➔ <b>Import de la liasse fiscale</b></td><td>Comptable, Direction, Administrateur (geste réservé)</td></tr>
+<tr><td>Importer un inventaire de migration sur la mère</td><td>Poste mère ➔ Cycle de vie ➔ <b>Import de migration</b></td><td>Détenteur du geste « administrer le système »</td></tr>
+<tr><td>Importer ou exporter un modèle de rapport</td><td>Administration ➔ Rapports &amp; Impression ➔ <b>Générateur de rapports</b>, carte « Modèles enregistrés »</td><td>Détenteur du geste d’éditer les modèles de rapports</td></tr>
+<tr><td>Importer un enregistrement vocal (WAV)</td><td>Système ➔ Configuration Clinique ➔ <b>Sonorisation</b></td><td>Administrateur système, Direction</td></tr>
+<tr><td>Exporter un tableau en Excel ou CSV</td><td>Le bouton <b>Exporter</b> (ou <b>Exporter la sélection</b>) de tout tableau</td><td>Qui lit le tableau, sauf décision contraire (geste « exporter »)</td></tr>
+<tr><td>Imprimer ou enregistrer en PDF la sélection d’un tableau</td><td><b>Imprimer la sélection</b>, puis <b>Enregistrer en PDF</b></td><td>Qui lit le tableau, sauf décision contraire (geste « imprimer »)</td></tr>
+<tr><td>Exporter toute la base (fichier .sghx chiffré)</td><td>Système ➔ Configuration Clinique ➔ <b>Export, import et mise à jour</b></td><td>Administrateur système, Direction (geste réservé)</td></tr>
+<tr><td>Importer une base complète, la mettre en service</td><td>Même écran, carte <b>Importer une base</b></td><td>Administrateur système, Direction (geste réservé)</td></tr>
+<tr><td>Préparer une mise à jour du logiciel</td><td>Même écran, carte <b>Préparer la mise à jour</b> ; sur la mère : Poste mère ➔ Cycle de vie ➔ <b>Mises à jour et compatibilité</b></td><td>Administrateur système, Direction</td></tr>
+<tr><td>Restaurer la clé de la clinique sur un poste neuf</td><td>Poste mère ➔ Sécurité et continuité ➔ <b>Restaurer la clé de la clinique</b></td><td>Administrateur système, Direction</td></tr>
+<tr><td>Faire ou télécharger une sauvegarde</td><td>Système ➔ Sécurité &amp; Utilisateurs ➔ <b>Sauvegardes &amp; restauration</b></td><td>Administrateur système, Direction</td></tr>
+<tr><td>Régler la copie hors site</td><td>Même écran, carte <b>Sauvegarde hors site</b> (sur la mère)</td><td>Administrateur système, Direction</td></tr>
+<tr><td>Télécharger l’archive légale d’un exercice clos</td><td>Finances ➔ Comptabilité SYSCOHADA ➔ <b>Exercices &amp; clôtures</b></td><td>Selon l’écran (comptabilité)</td></tr>
+<tr><td>Exporter les statistiques RH</td><td>Pilotage ➔ <b>Statistiques RH</b>, bouton <b>Exporter</b></td><td>Détenteur du geste « statistiques RH » et du droit d’exporter</td></tr>
+<tr><td>Remplacer un poste fileul en panne</td><td>Poste mère ➔ Exploitation de la synchronisation ➔ <b>Reprise d’un poste</b></td><td>Administrateur système, Direction</td></tr>
+</tbody></table>
+
+<h1 class="chap" id="importer"><span class="no">3.</span> Importer un jeu de données</h1>
+<p class="chapo">Un jeu d’import reprend un ensemble de données déjà existantes (un répertoire papier, un catalogue, une liste de fournisseurs) sans ressaisie. Tous les jeux suivent la même procédure en trois étapes. Seuls changent le modèle de fichier et les contrôles propres à chaque jeu (chapitre 4).</p>
+
+<h2 id="imp-ou">3.1 Où ouvrir l’import</h2>
+<ul>
+<li><b>Depuis l’écran concerné</b> : le bouton <b>Importer</b> figure dans l’en-tête de l’écran (répertoire des patients, personnel, référentiel produits, plan comptable…). Si le tableau est vide, il propose aussi <b>Importer</b> au milieu de la page. Une fenêtre s’ouvre par-dessus l’écran.</li>
+<li><b>Depuis le module Importation de données</b> : <b>Système ➔ Importation de données ➔ Jeux d’import et historique des lots</b>. La page propose une carte par jeu que votre rôle peut importer, un onglet <b>Taille des fichiers</b> et l’<b>Historique des lots</b>. Chaque jeu y a aussi son écran, avec ses demandes envoyées à la mère et son historique.</li>
+</ul>
+<figure class="capture" data-capture="captures/cfg-143-import-accueil">
+  <figcaption>La page <b>Importation de données</b> : une carte par jeu, les compteurs de lots, l’historique.</figcaption>
+</figure>
+
+<h2 id="imp-etapes">3.2 Les trois étapes</h2>
+<div class="tache">
+<p class="but">Vous importez un fichier de données en vérifiant tout avant d’écrire.</p>
+<p class="prerequis">le droit d’importer le jeu (chapitre 4) ; un fichier .xlsx ou .csv rempli sur le modèle du jeu.</p>
+<ol class="etapes">
+  <li><b>Étape 1, Modèle.</b> Lisez ce que le jeu reprend. Cliquez sur <b>Télécharger le modèle (.xlsx)</b> ou sur <b>Modèle CSV</b> et choisissez où l’enregistrer. Le classeur porte trois feuilles : <b>Données</b> (les colonnes à remplir, avec une ligne d’exemple), <b>Instructions</b> (le sens de chaque colonne) et <b>Listes</b> (les valeurs permises). Remplissez la feuille <b>Données</b> sans changer les en-têtes ; la ligne d’exemple n’est <b>pas</b> importée. Cliquez sur <b>Passer à la vérification</b>.</li>
+  <li><b>Étape 2, Vérification.</b> Cliquez sur <b>Choisir le fichier (.xlsx ou .csv)</b>. Le logiciel lit le fichier en entier, ligne par ligne, et n’écrit rien. Il affiche le nombre de lignes lues, valides, avertissements et refus, puis chaque constat avec sa ligne, sa colonne, son motif et le geste pour le corriger.</li>
+  <li><b>Étape 3, Import.</b> Si la vérification est conforme, cliquez sur <b>Continuer vers l’import</b>, puis sur <b>Importer (n lignes)</b>. Toutes les lignes sont écrites en un seul geste, <b>ou aucune</b>. La fenêtre confirme : « Lot IMP-AAAA-NNN appliqué », avec le nombre de fiches écrites. Cliquez sur <b>Fermer</b>.</li>
+</ol>
+<figure class="capture" data-capture="captures/ie-01-assistant-modele" data-recadrage="250,40,940,780" data-cibles='[{"cle":"import-modele-xlsx","de":"gauche","long":60,"num":1}]'>
+  <figcaption>Étape 1 : le modèle à télécharger, puis le passage à la vérification.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/ie-02-verification-refus" data-recadrage="250,40,940,1000">
+  <figcaption>Étape 2 : un fichier refusé. Deux lignes fautives sont nommées (ligne 3 : prénom absent ; ligne 4 : sexe « Z » non permis). Rien n’a été écrit.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/ie-03-verification-conforme" data-recadrage="250,40,940,900" data-cibles='[{"cle":"import-vers-import","de":"gauche","long":60,"num":1}]'>
+  <figcaption>Étape 2 : un fichier conforme. Les colonnes facultatives absentes sont signalées sans bloquer.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/ie-04-import-fait" data-recadrage="250,40,1190,300">
+  <figcaption>Étape 3 : le lot est appliqué ; les trois patients du fichier fictif sont dans le répertoire.</figcaption>
+</figure>
+</div>
+<div class="encadre info"><span class="titre">Le répertoire des patients : la colonne « Code patient »</span><p>La <b>première colonne</b> du modèle des patients est <b>Code patient</b>, facultative. Remplie, elle garde le code du registre papier, tel quel, après deux contrôles : la forme <code>sigle/numéro/AA</code> (le sigle de la clinique, le rang, l’année sur deux chiffres) et l’unicité (le même rang et la même année ne servent qu’une fois). Refus nommés : <code>CODE_PATIENT_FORME</code>, <code>CODE_PATIENT_SIGLE</code>, <code>CODE_PATIENT_ANNEE_FUTURE</code>, <code>CODE_PATIENT_DEJA_ATTRIBUE</code>, <code>CODE_PATIENT_DOUBLON_FICHIER</code> ; avertissement <code>CODE_PATIENT_ANNEE_OUVERTURE</code> quand l’année du code n’est pas celle de l’ouverture du dossier. Vide, la case reçoit un code de la série des dossiers, qui reprend <b>après le plus grand rang importé</b> de l’année. Un fichier sans la colonne est accepté (<code>COLONNE_ABSENTE</code>, simple avertissement). À confirmer par la Direction et l’accueil : seul le sigle actuel est accepté ; l’unicité se juge sur le rang et l’année, tous sigles confondus.</p></div>
+
+<h2 id="imp-formats">3.3 Le fichier attendu</h2>
+<table class="tableau">
+<thead><tr><th style="width:26%">Point</th><th>Règle</th></tr></thead>
+<tbody>
+<tr><td>Formats</td><td><b>.xlsx</b> (la feuille « Données » est lue, à défaut la première) ou <b>.csv</b> (UTF-8, séparateur détecté, première ligne = en-têtes). Un fichier illisible est refusé : <code>FORMAT_FICHIER</code>.</td></tr>
+<tr><td>En-têtes</td><td>Ceux du modèle. Une colonne obligatoire absente refuse le fichier (<code>COLONNE_MANQUANTE</code>) ; une colonne facultative absente est signalée sans bloquer (<code>COLONNE_ABSENTE</code>) ; une colonne inconnue est ignorée avec un avertissement (<code>COLONNE_IGNOREE</code>).</td></tr>
+<tr><td>Valeurs</td><td>Chaque colonne a un type (texte, entier, décimal, date, liste, tarif), parfois des bornes et une longueur maximale. Une cellule fautive donne un refus nommé sur sa ligne et sa colonne : valeur obligatoire absente (<code>CHAMP_OBLIGATOIRE</code>), valeur hors liste (<code>VALEUR_HORS_LISTE</code>), type invalide (<code>TYPE_INVALIDE</code>), hors bornes (<code>HORS_BORNES</code>), trop long (<code>TROP_LONG</code>). Dates au format AAAA-MM-JJ.</td></tr>
+<tr><td>Fichier vide</td><td>Aucune ligne de données : <code>FICHIER_VIDE</code> (« Remplacez la ligne d’exemple par vos données »).</td></tr>
+<tr><td>Taille</td><td>Chaque jeu a une borne : 512 Ko pour les jeux courts, 1 Mo pour les référentiels, 2 Mo pour le répertoire des patients (valeurs d’attente, réglables). Au-delà : <code>FICHIER_TROP_GROS</code>, le fichier n’est pas lu. Scindez-le en plusieurs lots.</td></tr>
+<tr><td>Doublons</td><td>Deux lignes identiques dans le fichier : <code>DOUBLON_FICHIER</code>. Une ligne dont la fiche existe déjà : <code>DOUBLON_MAGASIN</code>, sauf si la case <b>Ignorer les existants</b> est cochée (permise seulement pour les jeux qui l’autorisent, chapitre 4 ; sinon <code>IGNORER_INTERDIT</code>). Les lignes ignorées sont listées, jamais modifiées.</td></tr>
+<tr><td>Colonnes réservées</td><td>Une colonne réservée à un droit (le salaire de base du personnel) est absente du modèle de ceux qui n’ont pas ce droit ; si le fichier la porte quand même : <code>COLONNE_RESERVEE</code>.</td></tr>
+</tbody></table>
+<div class="encadre info"><span class="titre">Chaque refus se lit en une phrase</span><p>Un refus donne toujours le <b>code</b>, le <b>motif</b> et le <b>geste</b> pour le corriger. Au-delà de 40 constats, la fenêtre invite à télécharger le <b>Rapport d’erreurs (.xlsx)</b>, qui les liste tous, avec un résumé.</p></div>
+
+<h2 id="imp-apres">3.4 Après l’import : lot, historique, annulation</h2>
+<ul>
+<li><b>Chaque fichier devient un lot</b> (référence IMP-AAAA-NNN), y compris un fichier <b>refusé</b> : il est consigné, rien n’est écrit. Le journal d’audit retient le jeu, le fichier, le nombre de lignes et l’auteur, jamais le contenu.</li>
+<li>L’onglet <b>Historique des lots</b> (page Importation de données) liste le lot, le jeu, le fichier, la date, les lignes, les avertissements, les lignes ignorées, qui a validé et l’état : <b>Appliqué</b>, <b>Refusé, rien écrit</b> ou <b>Annulé</b>. Vous voyez vos propres lots ; qui arbitre les lots les voit tous.</li>
+<li><b>Annuler un lot appliqué</b> : bouton d’annulation sur sa ligne, motif facultatif, confirmation. Les fiches du lot sont <b>archivées</b>, jamais supprimées ; les fiches que le lot avait modifiées reprennent leur valeur d’avant. Le droit d’annuler un lot est celui de l’écran <b>Jeux d’import et historique des lots</b>.</li>
+<li>Refus d’annulation nommés : <code>LOT_NON_APPLIQUE</code> (seul un lot appliqué s’annule), <code>DROIT_IMPORT_REFUSE</code> (votre profil ne détient pas le droit d’annuler), une dépendance (un acte s’appuie déjà sur les fiches du lot), <code>ARCHIVAGE_REFUSE</code> (exercice clos ou fiche verrouillée : rien n’est annulé à moitié).</li>
+</ul>
+<figure class="capture" data-capture="captures/ie-05-historique-lots" data-recadrage="0,420,1440,400">
+  <figcaption>L’historique des lots : un lot appliqué (avec son bouton d’annulation), un fichier refusé, un lot annulé.</figcaption>
+</figure>
+
+<h2 id="imp-taille">3.5 Régler la taille maximale d’un fichier</h2>
+<p>Onglet <b>Taille des fichiers</b> de la page Importation de données (réservé à ceux qui arbitrent les lots) : un tableau donne, par jeu, la borne en Ko et son origine ; <b>Régler la borne</b> en fixe une autre.</p>
+<figure class="capture" data-capture="captures/ie-06-taille-fichiers" data-recadrage="0,420,1440,760">
+  <figcaption>Les bornes de taille, jeu par jeu.</figcaption>
+</figure>
+
+<h2 id="imp-fileul">3.6 Depuis un poste fileul</h2>
+<p>Un poste fileul rattaché à la mère ne décide pas seul de tout : certains jeux se <b>déposent</b> à la mère sous forme de demande, qui les rejoue et les applique (les fiches sont écrites chez vous, marquées en attente, la mère décide). Les règles :</p>
+<ul>
+<li>Le <b>personnel</b> voyage en demande chiffrée, seulement si l’auteur a le droit paie (<code>DROIT_PAIE_REQUIS</code>, jugé avant toute écriture).</li>
+<li>Les <b>jeux restreints</b> (données nominatives, comptabilité, stock vivant : patients, soldes d’ouverture, courriers, couvertures, budgets, immobilisations, prix d’achat, grille salariale) ne partent jamais en demande : <code>JEU_NON_DEMANDABLE</code> au fileul, <code>JEU_RESTREINT</code> à la mère pour une demande forgée.</li>
+<li>Le <b>référentiel produits</b> se dépose en un seul bloc : la mère applique tout ou refuse tout (<code>DOUBLON_MAGASIN</code>, <code>RESULTAT_DIFFERENT</code> si son état a changé entre-temps).</li>
+<li>Le <b>stock détail initial</b> et le <b>bon de transfert</b> s’écrivent directement et voyagent par le journal, sous l’identité de leur contenu : le même fichier importé deux fois est ignoré (<code>LOT_DEJA_IMPORTE</code>).</li>
+<li>Tant que la mère n’a pas statué, la demande peut être annulée ; la carte <b>Demandes envoyées à la mère</b> de l’écran du jeu montre son état et le verdict nommé.</li>
+</ul>
+
+<h1 class="chap" id="catalogue"><span class="no">4.</span> Les 32 jeux d’import, un par un</h1>
+<p class="chapo">Pour chaque jeu : à quoi il sert, où cliquer, qui a le droit par défaut, les colonnes du modèle (obligatoires en gras) et les particularités. Cette fiche est engendrée du moteur d’import lui-même : elle ne peut pas dire autre chose que le logiciel.</p>
+<!-- INCLURE ch-catalogue-jeux.html -->
+
+<h2 id="recap-jeux">4.1 Récapitulatif des 32 jeux</h2>
+<p>Un jeu importable depuis plusieurs écrans est cité avec son écran principal ; tous les jeux sont aussi sous Système ➔ Importation de données.</p>
+<!-- INCLURE ch-recap-jeux.html -->
+
+<h1 class="chap" id="autres-imports"><span class="no">5.</span> Les autres importations</h1>
+<p class="chapo">Quatre importations ne passent pas par l’assistant en trois étapes : elles ont leur écran et leur propre format.</p>
+
+<h2 id="liasse">5.1 La liasse fiscale et le classeur de référence (JSON)</h2>
+<div class="tache">
+<p class="but">Vous faites citer à l’écran des états financiers la liasse réellement déposée à l’administration, et le classeur de l’exercice de référence.</p>
+<p class="prerequis">le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » (Comptable, Direction et Administrateur par défaut). Sur un fileul, la demande est transmise à la mère.</p>
+<p class="chemin">Finances ➔ Comptabilité SYSCOHADA ➔ Import de la liasse fiscale</p>
+<ol class="etapes">
+  <li>Saisissez le <b>Fichier (JSON)</b> ou cliquez sur <b>Parcourir</b>. Le document doit être au format JSON, tel que remis.</li>
+  <li>Cliquez sur <b>Vérifier le fichier (sans rien écrire)</b> : une note donne le genre (liasse ou classeur), l’exercice et le nombre de lignes de chaque formulaire.</li>
+  <li>Contrôlez la <b>Date de dépôt</b> (AAAA-MM-JJ) et la <b>Source</b>, puis cliquez sur <b>Importer ce document</b>.</li>
+</ol>
+<figure class="capture" data-capture="captures/195-liasse-verifiee" data-recadrage="0,520,1440,520" data-cibles='[{"cle":"liasse:importer","de":"droite","long":60,"num":1}]'>
+  <figcaption>Un document vérifié, prêt à être importé.</figcaption>
+</figure>
+<p>Une version nouvelle s’<b>ajoute</b>, rien n’est écrasé : la plus récente fait foi, la précédente devient « Antérieure ». Une version peut s’archiver (motif obligatoire), sur la mère. Refus nommés : <code>FICHIER_VIDE</code>, <code>JSON_ILLISIBLE</code>, <code>GENRE_INDETERMINE</code> (ni liasse ni classeur), <code>CLE_MANQUANTE</code> / <code>CLE_INCONNUE</code> / <code>TYPE_INVALIDE</code> (le refus donne l’endroit fautif), <code>IFU_INVALIDE</code>, date de dépôt invalide, <code>SOURCE_ABSENTE</code>, totaux incohérents, <code>GESTE_RESERVE</code>. Sur un fileul, la demande reste « en attente » jusqu’à la réponse de la mère.</p>
+</div>
+
+<h2 id="migration">5.2 L’import de migration de la mère (CSV)</h2>
+<p><b>Poste mère ➔ Cycle de vie ➔ Import de migration</b>, réservé au détenteur du geste « administrer le système ». Il reprend un <b>inventaire de stock (Grand Stock)</b> depuis un fichier CSV (séparateur point-virgule, première ligne = en-têtes ; colonnes <code>reference; designation; quantite; pr_unitaire; categorie</code>, unité facultative). Cliquez sur <b>Importer un fichier</b>, saisissez le chemin du fichier, cliquez sur <b>Analyser</b> : le fichier est analysé en entier ; une ligne fautive refuse <b>tout</b> le fichier (numéro de ligne, colonne, valeur, motif) et il est consigné comme lot refusé. Un fichier accepté se valide par <b>Valider et importer</b> : le lot s’écrit d’un seul geste, avec la source et le validateur sur chaque fiche. Un article importé s’archive, il ne se supprime pas. Un prix de revient nul signale un article non valorisé, jamais valorisé d’office.</p>
+
+<h2 id="rap-modeles">5.3 Les modèles de rapports (JSON)</h2>
+<p><b>Administration ➔ Rapports &amp; Impression ➔ Générateur de rapports</b>, carte <b>Modèles enregistrés</b>, bouton <b>Importer</b> (réservé au détenteur du geste d’éditer les modèles). Le fichier est un modèle exporté auparavant au format JSON. Un fichier illisible ou un modèle refusé donne un refus nommé (code, motif, geste) ; un modèle accepté s’ajoute à la liste et son nom s’affiche dans la confirmation. L’export de chaque modèle est au chapitre 6.</p>
+<figure class="capture" data-capture="captures/ie-10-modeles-rapports" data-recadrage="0,100,1440,900" data-cibles='[{"cle":"rap:modele:importer","de":"bas","long":60,"num":1},{"cle":"rap:telecharger","de":"gauche","long":60,"num":2}]'>
+  <figcaption>Le générateur de rapports : 1 importer un modèle ; 2 télécharger le PDF d’un rapport.</figcaption>
+</figure>
+
+<h2 id="wav">5.4 Un enregistrement vocal pour la sonorisation (WAV)</h2>
+<p><b>Système ➔ Configuration Clinique ➔ Sonorisation</b> (administrateur système et Direction). Chaque annonce vocale a sa ligne : <b>Écouter</b> la joue ; <b>Importer un enregistrement (WAV)</b> la remplace par une voix humaine propre à <b>ce poste</b> (la voix enregistrée prend le pas sur la voix livrée) ; <b>Rétablir la voix livrée</b> revient à la synthèse neuronale livrée. Un enregistrement refusé est dit avec son code et son geste. Les réglages de sonorisation sont propres au poste : ils ne se synchronisent jamais.</p>
+<figure class="capture" data-capture="captures/ie-09-sonorisation" data-recadrage="0,100,1440,1000">
+  <figcaption>L’écran <b>Sonorisation</b> : écouter, importer un enregistrement, rétablir la voix livrée.</figcaption>
+</figure>
+<div class="encadre info"><span class="titre">Grille salariale et types de pièces</span><p>Ce sont des jeux d’import ordinaires (chapitre 4), au droit particulier : la grille salariale n’est importable que par un rôle qui détient le geste « Importer la grille salariale » <b>et</b> qui peut modifier l’écran d’importation du personnel (par défaut : l’administrateur système et la Direction) ; le texte en vigueur d’un type de pièce exige en plus le geste de régler les modèles de certificats.</p></div>
+
+<h1 class="chap" id="exporter"><span class="no">6.</span> Exporter et imprimer</h1>
+
+<h2 id="exp-tableau">6.1 Exporter un tableau en Excel ou en CSV</h2>
+<div class="tache">
+<p class="but">Vous enregistrez le contenu d’un tableau dans un fichier que vous ouvrez avec un tableur.</p>
+<p class="prerequis">le geste « exporter les lignes d’un tableau » : sans décision contraire, qui peut lire le tableau peut l’exporter.</p>
+<ol class="etapes">
+  <li>Cliquez sur <b>Exporter</b> (tout le tableau) ou cochez des lignes puis cliquez sur <b>Exporter la sélection</b>. La fenêtre <b>Exporter les données</b> s’ouvre.</li>
+  <li>Choisissez la portée : <b>La sélection</b>, <b>Tout exporter, filtre et recherche en force</b> (proposé d’office quand un filtre est actif) ou <b>Tout exporter, sans le filtre ni la recherche</b>. Le nombre de lignes est indiqué à droite.</li>
+  <li>Cliquez sur <b>Excel (.xlsx)</b> ou sur <b>CSV</b>. Le fichier est écrit sans autre question et un message en donne le chemin.</li>
+</ol>
+<figure class="capture" data-capture="captures/18-export" data-recadrage="240,0,960,560" data-cibles='[{"bouton":"Excel (.xlsx)","de":"bas","long":60}]'>
+  <figcaption>La fenêtre <b>Exporter les données</b>.</figcaption>
+</figure>
+<ul>
+<li><b>Où va le fichier</b> : le dossier Téléchargements de l’utilisateur Windows (à défaut le dossier temporaire du système). Son nom est <code>nom-du-tableau-AAAA-MM-JJ.xlsx</code>, avec <code>-selection</code> pour une sélection.</li>
+<li><b>Ce qu’il contient</b> : les colonnes affichées (menu <b>Colonnes</b>) et les lignes que l’écran montre. Un montant ou une quantité sort en vrai nombre, une date en vraie date. Un champ sensible que votre profil ne peut pas lire sort remplacé par la mention de masquage. Le CSV est en UTF-8 avec marque d’ordre des octets, séparateur point-virgule.</li>
+<li><b>Volume</b> : aucune limite par défaut. Si la clinique en fixe une, un export au-delà est refusé (<code>EXPORT_TROP_VOLUMINEUX</code>) et les boutons restent éteints ; la limite se règle sous un geste réservé. Au-delà du seuil de progression, un compteur s’affiche avec <b>Annuler l’export</b> : aucun fichier n’est alors écrit.</li>
+<li><b>Autres refus</b> : <code>EXPORT_RESERVE</code> (le droit a été retiré à votre profil) ; <code>EXPORT_SANS_COLONNE</code> (aucune colonne affichée).</li>
+<li><b>Journal</b> : chaque export est enregistré (qui, quel écran, combien de lignes, avec ou sans filtre), jamais le contenu.</li>
+</ul>
+<div class="encadre attention"><span class="titre">Attention</span><p>Un fichier exporté sort du logiciel : il n’est plus protégé par les droits. Ne le copiez pas sur une clé ou un téléphone personnel s’il contient des données de patients. Un export ne part jamais vers un téléphone de la clinique.</p></div>
+</div>
+
+<h2 id="exp-imprimer">6.2 Imprimer la sélection et enregistrer en PDF</h2>
+<p>Cochez des lignes et cliquez sur <b>Imprimer la sélection</b> (geste « imprimer depuis un tableau », distinct de l’export). Quand chaque ligne a sa propre pièce (facture, bon, fiche), la fenêtre propose <b>Une pièce par ligne</b>. Dans l’aperçu, <b>Enregistrer en PDF</b> écrit le fichier (<b>Enregistrer les n PDF</b> pour plusieurs pièces). Le nombre de pièces d’une impression est limité par un réglage de la clinique (<code>IMPRESSION_TROP_D_ETATS</code>). Toute pièce imprimée porte l’en-tête officiel de la clinique, la date, l’utilisateur et une référence unique.</p>
+<figure class="capture" data-capture="captures/19b-imprimer-selection" data-recadrage="280,40,880,740" data-cibles='[{"bouton":"Enregistrer en PDF","de":"haut","long":60}]'>
+  <figcaption>L’aperçu d’impression avec <b>Enregistrer en PDF</b>.</figcaption>
+</figure>
+
+<h2 id="exp-autres">6.3 Les autres sorties de documents</h2>
+<table class="tableau">
+<thead><tr><th style="width:28%">Sortie</th><th>Où, qui, format</th></tr></thead>
+<tbody>
+<tr><td>Rapport PDF</td><td><b>Générateur de rapports</b> : <b>Prévisualiser et imprimer</b> ou <b>Télécharger le PDF</b>. Le rapport reprend l’en-tête et le pied de page officiels. Les éditions sont comptées dans l’historique (« Exports PDF »).</td></tr>
+<tr><td>Modèle de rapport</td><td>Dans la carte <b>Modèles enregistrés</b> : autres actions d’un modèle ➔ export en <b>JSON</b> (réimportable), <b>HTML</b> ou <b>texte</b>. Un export annulé n’écrit aucun fichier.</td></tr>
+<tr><td>Archive légale d’un exercice clos</td><td><b>Exercices &amp; clôtures</b> : fenêtre « Archive légale de l’exercice », bouton <b>Télécharger</b> par fichier. L’empreinte SHA-256 du fichier est recalculée avant chaque téléchargement ; un fichier altéré est refusé. L’archive est immuable.</td></tr>
+<tr><td>Statistiques RH</td><td><b>Pilotage ➔ Statistiques RH</b>, bouton <b>Exporter</b> (droit « statistiques RH » et droit d’exporter).</td></tr>
+<tr><td>Pièces numérisées</td><td>Le panneau des documents numérisés propose <b>Télécharger</b> (la version courante) ou <b>Télécharger cette version</b> (une version antérieure).</td></tr>
+<tr><td>Journal des sauvegardes</td><td><b>Exporter le journal des sauvegardes</b> ouvre l’aperçu d’une pièce imprimable (<b>Enregistrer en PDF</b>), pas un fichier de données.</td></tr>
+<tr><td>Export des données en JSON</td><td><b>Système ➔ Configuration Clinique ➔ Paramètres système</b>, carte « Maintenance », bouton <b>Exporter les données</b> : écrit toutes les collections dans un fichier <code>sigh-cbg-donnees-AAAA-MM-JJ.json</code> dans le dossier personnel de l’utilisateur. Ce fichier est <b>en clair</b> : ne pas le diffuser. Ce n’est pas une sauvegarde (le chapitre 7 décrit le vrai export portable).</td></tr>
+<tr><td>Clé de chiffrement du poste</td><td>Même carte, <b>Sauvegarder la clé de chiffrement</b> (visible quand le poste en détient une) : exporte la clé <b>chiffrée par une phrase de passe</b> (12 caractères au moins, à confirmer) dans un fichier <code>sigh-cle-AAAA-MM-JJ.cle</code> du dossier personnel. À ranger au coffre avec les sauvegardes.</td></tr>
+</tbody></table>
+
+<h1 class="chap" id="base"><span class="no">7.</span> Exporter et importer la base complète</h1>
+<p class="chapo">L’export portable est le fichier qui permet de changer de machine, de passer à une nouvelle version et de revenir en arrière. C’est un fichier unique <b>.sghx</b>, chiffré par la clé de la clinique, avec un manifeste lisible sans clé. Il se fait sur la mère comme sur un fileul. Écran : <b>Système ➔ Configuration Clinique ➔ Export, import et mise à jour</b>.</p>
+
+<h2 id="base-exporter">7.1 Exporter la base complète</h2>
+<div class="tache">
+<p class="but">Vous produisez un export portable chiffré et relu.</p>
+<p class="prerequis">le geste réservé « Exporter la base complète » (Administrateur système et Direction par défaut).</p>
+<ol class="etapes">
+  <li>Lisez le <b>Dossier de destination</b>. Par défaut : <code>Documents\SIGH-CBG\exports</code> de l’utilisateur ; <b>Parcourir</b> permet d’en choisir un autre. Si ce dossier ne peut pas être créé, le poste retombe sur le dossier <code>exports</code> de ses données.</li>
+  <li>Cliquez sur <b>Exporter la base complète</b>.</li>
+  <li>Lisez la note : « Export écrit : chemin… Relu et vérifié (déchiffrement et empreinte contrôlés) ». Le fichier se nomme <code>sigh-export-CBG-AAAAMMJJ-HHMMSS.sghx</code>. Si la note dit que le fichier n’a pas pu être relu, il n’est <b>pas vérifié</b> : recommencez.</li>
+  <li>Rangez le fichier <b>hors de la machine</b> (clé USB, autre poste) : un export qui reste sur le disque que l’on va réinstaller ne protège de rien.</li>
+</ol>
+<figure class="capture" data-capture="captures/113-export-fait" data-recadrage="0,100,1440,700" data-cibles='[{"cle":"base:exporter","de":"droite","long":60}]'>
+  <figcaption>Un export écrit, relu et vérifié.</figcaption>
+</figure>
+<table class="tableau">
+<thead><tr><th style="width:22%">Poste</th><th>Ce qui voyage dans le fichier</th></tr></thead>
+<tbody>
+<tr><td>Tous</td><td>Toutes les collections du magasin (archivées comprises). Le manifeste en clair donne : version du logiciel et du schéma, date, clinique, compteurs par ensemble, empreinte, empreinte courte de la clé.</td></tr>
+<tr><td>Mère</td><td>En plus, le journal de synchronisation de la clinique (opérations, fiches confirmées, appareils, plages). Si le service de la mère n’est pas en marche : <code>CONTENU_INCOMPLET</code>, l’export est refusé plutôt qu’incomplet.</td></tr>
+<tr><td>Fileul</td><td>En plus, sa file de saisies non encore confirmées par la mère, ses plages de numéros et l’étiquette du poste.</td></tr>
+<tr><td><b>Ne voyage jamais</b></td><td>La <b>clé de la clinique</b> (sans elle, l’export ne s’ouvre pas) ; les <b>mots de passe</b> (hachés compris : ils se redéfinissent sur le poste d’arrivée) ; les jetons de liens publics d’enquête ; les codes d’appairage non utilisés ; le mot de passe de la messagerie ; les fichiers numérisés (ils ont leur propre copie).</td></tr>
+</tbody></table>
+<p>Refus à l’export : <code>GESTE_RESERVE</code> (votre rôle n’a pas le droit), <code>CLE_ABSENTE</code> (la clé n’est pas disponible sur ce poste : sans elle un export ne se chiffre ni ne s’ouvre).</p>
+</div>
+
+<h2 id="base-importer">7.2 Importer une base et la mettre en service</h2>
+<div class="tache">
+<p class="but">Vous reprenez un export sur un poste neuf ou après une panne.</p>
+<p class="prerequis">le geste réservé « Importer une base depuis un export portable » ; la clé de la clinique sur ce poste (sinon restaurez-la d’abord, 7.4). La carte <b>Importer une base</b> n’existe que pour le détenteur du geste.</p>
+<ol class="etapes">
+  <li>Dans <b>Fichier d’export (.sghx)</b>, saisissez le chemin du fichier ou cliquez sur <b>Parcourir</b>.</li>
+  <li>Cliquez sur <b>Vérifier le fichier (sans rien écrire)</b> : la note « Fichier vérifié » résume le manifeste.</li>
+  <li>Cliquez sur <b>Importer dans un magasin neuf</b>. Le rapport donne le dossier neuf, le nombre de fiches, le schéma et les migrations jouées, et rappelle que <b>la base en service n’a pas été touchée</b>.</li>
+  <li>Saisissez le <b>Motif de la mise en service</b> (au journal ; 10 caractères au moins) et cliquez sur <b>Programmer la mise en service</b>.</li>
+  <li><b>Redémarrez le poste.</b> Au démarrage suivant, l’ancien magasin est <b>renommé</b> (jamais supprimé) et la base importée prend sa place. Un échec de l’échange laisse le poste sur sa base d’avant et l’écrit.</li>
+</ol>
+<p>Les contrôles se font avant toute écriture, dans cet ordre : format, version des données, clinique, rôle de la source, cible neuve, puis clé, authentification et empreinte. Chaque refus est nommé :</p>
+<table class="tableau">
+<thead><tr><th style="width:36%">Code</th><th>Sens et geste</th></tr></thead>
+<tbody>
+<tr><td><code>FICHIER_ILLISIBLE</code>, <code>FICHIER_INCONNU</code>, <code>MANIFESTE_ILLISIBLE</code></td><td>Le fichier est introuvable, n’est pas un export complet ou a un manifeste invalide. Choisissez un fichier produit par « Exporter la base complète ».</td></tr>
+<tr><td><code>FORMAT_PLUS_RECENT</code>, <code>SCHEMA_PLUS_RECENT</code></td><td>Le fichier vient d’une version plus récente du logiciel : mettez le logiciel à jour d’abord.</td></tr>
+<tr><td><code>AUTRE_CLINIQUE</code></td><td>Le fichier vient d’une autre clinique.</td></tr>
+<tr><td><code>FILEUL_VERS_MERE</code>, <code>CONTENU_INCOMPLET</code></td><td>Un export de fileul ne s’importe pas comme mère ; un fichier sans le journal de la mère ne peut pas servir de base à une mère.</td></tr>
+<tr><td><code>CIBLE_EXISTE</code></td><td>Le dossier cible n’est pas neuf.</td></tr>
+<tr><td><code>CLE_ABSENTE</code>, <code>CLE_INCORRECTE</code></td><td>La clé de la clinique manque ou n’est pas celle du fichier : restaurez-la d’abord (7.4).</td></tr>
+<tr><td><code>FICHIER_ALTERE</code>, <code>MANIFESTE_ALTERE</code>, <code>EMPREINTE_DIFFERENTE</code></td><td>Le fichier a été modifié ; le manifeste en clair ne recoupe pas sa copie chiffrée ; le contenu ne reproduit pas l’empreinte.</td></tr>
+<tr><td><code>COPIE_PREALABLE_ECHOUEE</code></td><td>Fileul rattaché : la copie préalable vérifiée de son magasin a échoué ; rien n’est importé.</td></tr>
+<tr><td><code>MOTIF_OBLIGATOIRE</code>, <code>BASE_IMPORTEE_ABSENTE</code>, <code>MISE_EN_SERVICE_SANS_COPIE</code></td><td>Motif trop court ; dossier de la base importée introuvable (refaites l’import dans un dossier neuf) ; pas de copie vérifiée récente avant de remplacer la base en service (faites d’abord « Exporter la base complète »).</td></tr>
+</tbody></table>
+<table class="tableau">
+<thead><tr><th style="width:28%">Poste qui importe</th><th>Ce qui se passe</th></tr></thead>
+<tbody>
+<tr><td>Mère</td><td>Le journal est rejoué dans une base neuve et la clé de la clinique y est remise. Les fileuls continuent avec leur jeton, sans se réappairer.</td></tr>
+<tr><td>Fileul rattaché</td><td>Il fait d’abord une <b>copie préalable vérifiée</b> de son magasin. La mère reste l’autorité : il se resynchronise ensuite. Un export de mère n’est qu’un point de départ. Si le fichier est plus ancien que sa dernière synchronisation, l’écran avertit sans bloquer et liste les saisies postérieures, qui restent dans la file (jamais écrasées).</td></tr>
+<tr><td>Fileul neuf (reprise d’un autre poste)</td><td>La file de l’export est reprise à la mise en service : aucune saisie perdue, aucun doublon. Le poste s’appaire ensuite avec un code de reprise (7.5).</td></tr>
+</tbody></table>
+<figure class="capture" data-capture="captures/112-base-portable" data-recadrage="0,100,1440,1070" data-cibles='[{"cle":"base:exporter","de":"droite","long":60,"num":1},{"cle":"maj:preparer","de":"droite","long":90,"num":2}]'>
+  <figcaption>L’écran <b>Export, import et mise à jour</b> : 1 exporter la base complète ; 2 préparer la mise à jour.</figcaption>
+</figure>
+<div class="encadre alerte"><span class="titre">Pièges</span><ul>
+<li><b>Les mots de passe ne voyagent pas</b> : après une mise en service sur un poste neuf, prévoyez de réinitialiser les comptes.</li>
+<li><b>La clé de la clinique ne voyage pas</b> : un export sans la clé est inutilisable. Gardez la copie papier sous scellé.</li>
+<li>Ne reprenez pas un export d’une <b>autre clinique</b> (<code>AUTRE_CLINIQUE</code>) ni d’une version plus récente.</li>
+<li>Ne programmez pas deux mises en service avec le même fichier : l’ancien magasin est renommé à chaque fois.</li>
+</ul></div>
+</div>
+
+<h2 id="base-maj">7.3 Préparer une mise à jour du logiciel</h2>
+<div class="tache">
+<p class="but">Vous obtenez l’autorisation d’installer une nouvelle version, qui change parfois la forme des données.</p>
+<p class="prerequis">le geste « Exporter la base complète » pour préparer ; le geste « Lancer une mise à jour du logiciel » pour le parcours guidé.</p>
+<ol class="etapes">
+  <li>Sur le poste à mettre à jour, ouvrez <b>Export, import et mise à jour</b> (sur la mère : <b>Poste mère ➔ Cycle de vie ➔ Mises à jour et compatibilité</b>).</li>
+  <li>Cliquez sur <b>Préparer la mise à jour</b>. Sur la mère, le logiciel fait la sauvegarde chiffrée de la base et la relit, puis fait l’export portable et le relit. Sur un fileul, l’export portable tient lieu de sauvegarde.</li>
+  <li>Si les deux preuves sont vérifiées et récentes (24 heures par défaut, réglable), la note verte « Mise à jour AUTORISÉE » apparaît. L’autorisation ne vaut que quelques heures (4 par défaut) et pour <b>une seule</b> mise à jour.</li>
+  <li>Installez la nouvelle version <b>par-dessus l’ancienne</b>. Sans autorisation valable, l’installateur refuse (« Mise à jour BLOQUÉE », <code>AUTORISATION_ABSENTE</code>, <code>AUTORISATION_EXPIREE</code> ou <code>AUTORISATION_ILLISIBLE</code>).</li>
+</ol>
+<p>Refus de la préparation : <code>SAUVEGARDE_ABSENTE</code>, <code>SAUVEGARDE_TROP_ANCIENNE</code>, <code>SAUVEGARDE_NON_VERIFIEE</code>, <code>EXPORT_ABSENT</code>, <code>EXPORT_TROP_ANCIEN</code>, <code>EXPORT_NON_VERIFIE</code>. En cas de force majeure, le geste réservé de <b>lever le blocage</b> exige un motif d’au moins 10 caractères, écrit au journal avec l’auteur et la date.</p>
+<p>Le <b>parcours guidé « Mise à jour du logiciel »</b> (même écran) enchaîne : copie vérifiée récente, export portable chiffré, migration du format des données (lancée explicitement, jamais au démarrage), contrôle, puis, si besoin, <b>retour arrière</b> (« Restaurer la copie vérifiée ») qui restaure dans un dossier neuf. La mère se met à jour d’abord ; l’écart de version toléré entre la mère et un fileul est contrôlé (refus 426, la file du fileul est gardée).</p>
+<div class="encadre attention"><span class="titre">Ne jamais désinstaller pour mettre à jour</span><p>La désinstallation efface les données locales. Les données vivent hors du dossier du programme : réinstaller l’ancienne version les retrouve telles quelles si l’installation échoue.</p></div>
+</div>
+
+<h2 id="base-cle">7.4 Restaurer la clé de la clinique sur un poste neuf</h2>
+<p><b>Poste mère ➔ Sécurité et continuité ➔ Restaurer la clé de la clinique</b> (Administrateur système et Direction). Sans la clé, les sauvegardes, les exports portables et le relais sont irrécupérables. Choisissez la source : texte de la copie papier (64 caractères hexadécimaux ou Base64) ou fichier de sauvegarde de clé (.cle) avec sa phrase de passe ; saisissez l’<b>empreinte</b> notée sur le scellé (8 caractères au moins) ; cliquez sur <b>Contrôler l’empreinte et restaurer la clé</b>. La clé n’est acceptée que si elle reproduit l’empreinte (<code>EMPREINTE_ABSENTE</code>, <code>EMPREINTE_ILLISIBLE</code>, <code>EMPREINTE_DIFFERENTE</code> sinon).</p>
+<figure class="capture" data-capture="captures/114-cle-restauration" data-recadrage="0,100,1440,640" data-cibles='[{"cle":"cle:restaurer","de":"droite","long":60}]'>
+  <figcaption>La restauration de la clé de la clinique.</figcaption>
+</figure>
+
+<h2 id="base-reprise">7.5 Remplacer un poste fileul : le code de reprise</h2>
+<p>Quand un fileul change de machine, la mère passe au poste neuf les plages de numéros et les baux de stock de l’ancien, puis révoque l’ancien poste. Sur le poste neuf, importez d’abord l’export de l’ancien poste s’il existe (7.2) : sa file est reprise. Sur la mère : <b>Poste mère ➔ Exploitation de la synchronisation ➔ Reprise d’un poste</b>, <b>Générer un code de reprise</b> sur la ligne de l’ancien poste, noter le code (affiché une seule fois, avec sa durée de validité), puis le saisir sur le poste neuf dans <b>Rejoindre une clinique</b>. Le code n’est pas un fichier.</p>
+
+<h1 class="chap" id="sauvegardes"><span class="no">8.</span> Sauvegardes, copie hors site et relais</h1>
+
+<h2 id="sauv-locale">8.1 Sauvegarde locale</h2>
+<p><b>Système ➔ Sécurité &amp; Utilisateurs ➔ Sauvegardes &amp; restauration</b> : les indicateurs (sauvegardes conservées, dernière sauvegarde, échecs, volume moyen), <b>Générer une sauvegarde</b> ou <b>Lancer une sauvegarde manuelle</b> (droit d’écrire), l’icône <b>Télécharger</b> de chaque fichier (pour en faire une copie sur un support externe), <b>Tester une restauration</b> (relecture vérifiée, rien n’est restauré). Une sauvegarde qui reste sur le poste ne protège de rien : rangez une copie hors de la clinique. Sur la mère, la sauvegarde chiffrée est automatique ; la copie horaire des scans l’accompagne.</p>
+<figure class="capture" data-capture="captures/110-sauvegardes" data-recadrage="0,120,1440,1180" data-cibles='[{"bouton":"Lancer une sauvegarde manuelle","de":"bas","long":60,"num":1},{"bouton":"Tester une restauration","de":"bas","long":80,"num":2}]'>
+  <figcaption>L’écran <b>Sauvegardes &amp; restauration</b>.</figcaption>
+</figure>
+
+<h2 id="sauv-hors-site">8.2 La copie hors site chiffrée</h2>
+<p>Carte <b>Sauvegarde hors site</b> du même écran, sur la <b>mère</b> : <b>Régler la copie hors site</b> (activer, choisir la destination <b>relais</b> ou <b>dossier distant</b> monté, saisir le motif), <b>Copier le magasin maintenant</b>, <b>Copier les fichiers maintenant</b>, <b>Contrôler les copies</b>, <b>Restaurer une copie</b>. Elle est <b>désactivée par défaut</b>. Seuls l’administrateur système et la Direction la règlent et la restaurent (<code>REGLAGE_RESERVE</code>) ; un fileul lit le réglage sans le changer (<code>FILEUL_LECTURE_SEULE</code>). La copie part en blocs chiffrés : le relais ne reçoit que des blocs opaques. Refus nommés notables : <code>DESTINATION_ABSENTE</code>, <code>DOSSIER_ABSENT</code>, <code>RELAIS_NON_CONFIGURE</code>, <code>SAUVEGARDE_TROP_GROSSE</code>, <code>ESPACE_RELAIS_INSUFFISANT</code>, <code>MOTIF_REQUIS</code>. La restauration écrit toujours dans un dossier <b>neuf</b>, bloc par bloc, après confirmation par le nom du type de copie (<code>CONFIRMATION_REQUISE</code>, <code>CIBLE_ABSENTE</code>) ; un bloc altéré ou manquant est refusé et nommé.</p>
+
+<h2 id="relais">8.3 Ce qui part vers le relais</h2>
+<ul>
+<li><b>La synchronisation</b> des postes et des téléphones par le relais n’est pas un export que l’on déclenche : les échanges partent chiffrés, le relais ne voit que des enveloppes (il ne lit ni collection ni champ) et des indicateurs non nominatifs.</li>
+<li><b>L’export de la base du relais</b> se fait <b>sur le relais lui-même</b> (commande <code>relais:exporter</code> et écran « Sauvegarde du relais » du panneau web). L’écran correspondant du poste mère ne fait que le dire : son bouton <b>Exporter maintenant</b> répond par un refus qui renvoie au panneau web.</li>
+</ul>
+
+<h1 class="chap" id="refus"><span class="no">9.</span> Pièges, limites et ce qui n’existe pas</h1>
+<table class="tableau">
+<thead><tr><th style="width:30%">Constat</th><th>Ce qu’il faut savoir</th></tr></thead>
+<tbody>
+<tr><td><b>« Importer par module »</b> (Sauvegardes &amp; restauration)</td><td>Le bouton existe mais il n’importe <b>rien</b> : il répond « Import par module non porté sur le poste ». Reprendre une base entière passe par l’export portable et la mise en service (chapitre 7).</td></tr>
+<tr><td><b>« Restaurer »</b> une sauvegarde de cet écran</td><td>Sur le poste, l’opération est une <b>simulation</b> (« Restauration simulée avec succès », aucune donnée remplacée). Les vraies restaurations sont celles de la mère (copie hors site, clé) et l’import d’un export portable.</td></tr>
+<tr><td>Export du relais depuis le poste</td><td>Impossible : il se fait sur le relais (8.3).</td></tr>
+<tr><td>Import d’un dossier médical</td><td>N’existe pas : le jeu des patients ne reprend que l’identité administrative ; aucun renseignement médical ne s’importe.</td></tr>
+<tr><td>Export vers un téléphone</td><td>N’existe pas : un export s’écrit dans un fichier local du poste.</td></tr>
+<tr><td>Tableaux de saisie en cours</td><td>Les grilles de saisie en cours (un panier, des lignes en composition) n’ont ni cases ni bouton <b>Exporter</b>.</td></tr>
+<tr><td>Deux fois le même fichier</td><td>Refusé pour les jeux qui identifient leur lot par le contenu (stock détail, transferts) et par doublon de fiche ; pour les autres, l’historique des lots est votre garde-fou.</td></tr>
+<tr><td>Clé de la clinique</td><td>Un export ou une sauvegarde ne se rouvre qu’avec la clé de la même clinique.</td></tr>
+<tr><td>Version</td><td>Un export d’une version plus récente est refusé ; un export plus ancien subit la chaîne de migrations en écrivant dans un magasin neuf.</td></tr>
+</tbody></table>
+
+<div class="encadre bonne"><span class="titre">Avant une mise à jour : la liste de contrôle</span><ol>
+<li>Sauvegarde de la mère faite et relue.</li>
+<li>Export portable (.sghx) fait, relu et rangé hors de la machine.</li>
+<li>Clé de la clinique sous scellé, empreinte notée.</li>
+<li>« Préparer la mise à jour » : la note « AUTORISÉE » est affichée.</li>
+<li>Installation par-dessus l’ancienne version, jamais après désinstallation.</li>
+</ol></div>
+
+</main>
+</body>
+</html>

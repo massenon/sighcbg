@@ -190,6 +190,7 @@ int? joursDePeriodeRh(String du, String au) {
   required List<FichePlanning> planningActif,
   required RegimeRhResolu Function(String date) regimeALaDate,
   DroitsGestes? gestes,
+  List<FichePlanning> conges = const [],
 }) {
   ({RefusRh? refus, List<LigneApplicationRh> lignes}) non(RefusRh r) => (refus: r, lignes: const <LigneApplicationRh>[]);
   final r0 = peutPoserPlanningRh(role, gestes: gestes);
@@ -226,7 +227,7 @@ int? joursDePeriodeRh(String du, String au) {
       continue;
     }
     final regime = regimeALaDate(jour);
-    final refus = controlerVacationRh(agent: agent, planningActif: [...occupes, ...simules], regime: regime, date: jour, type: type);
+    final refus = controlerVacationRh(agent: agent, planningActif: [...occupes, ...simules], regime: regime, date: jour, type: type, conges: conges);
     if (refus != null) {
       lignes.add(LigneApplicationRh(jour, 'refuse', type, code: refus.code, versionId: v['id'] as String?, motif: refus.motif));
       continue;

@@ -23,7 +23,6 @@ class SourceFausse implements SourceReprise {
   final appels = <String>[];
   Object? panne;
   ErreurMere? refus;
-  int? validite = 900;
   List<Appareil> liste = [
     app('uuid-caisse-0001', 'Caisse', 'fileul', contact: _t0.subtract(const Duration(minutes: 4)), seq: 118),
     app('uuid-ancien-0002', 'Ancien labo', 'fileul', etat: 'revoque', contact: _t0.subtract(const Duration(days: 9)), seq: 3),
@@ -40,7 +39,7 @@ class SourceFausse implements SourceReprise {
   Future<CodeReprise> emettre({required String uuid, required String etiquette}) async {
     appels.add('$uuid|$etiquette');
     if (refus != null) throw refus!;
-    return CodeReprise(code: _secret, expireMs: _t0.add(const Duration(seconds: 900)).millisecondsSinceEpoch, validiteSecondes: validite);
+    return CodeReprise(code: _secret);
   }
 }
 
@@ -118,7 +117,7 @@ void main() {
     await toucher(t, find.byKey(const Key('rep:confirmer')));
     expect(src.appels, ['uuid-caisse-0001|Caisse'], reason: 'l’étiquette proposée est celle de l’ancien poste');
     expect(t.widget<SelectableText>(find.byKey(const Key('rep:code'))).data, _secret);
-    expect(t.widget<Text>(find.byKey(const Key('rep:validite'))).data, contains('valable 15 minutes'), reason: 'durée lue de la mère');
+    expect(t.widget<Text>(find.byKey(const Key('rep:validite'))).data, contains('jusqu’à son utilisation ou son annulation'), reason: 'aucune durée de validité');
     expect(find.byKey(const Key('rep:une-fois')), findsOneWidget);
     // journal : le geste est tracé SANS le code
     final audit = m.collection('audit').toutes;
@@ -134,16 +133,6 @@ void main() {
     expect(find.byKey(const Key('rep:code')), findsNothing);
     expect(find.byKey(const Key('rep:emis')), findsOneWidget);
     expect('${m.collection('audit').toutes}'.contains(_secret), isFalse);
-  });
-
-  testWidgets('sans durée annoncée par la mère, l’écran ne suppose rien', (t) async {
-    final src = SourceFausse()..validite = null;
-    await monter(t, src);
-    await toucher(t, find.byKey(const Key('rep:generer:uuid-caisse-0001')));
-    await toucher(t, find.byKey(const Key('rep:confirmer')));
-    final texte = t.widget<Text>(find.byKey(const Key('rep:validite'))).data!;
-    expect(texte, contains('n’est pas communiquée'));
-    expect(texte.contains('15'), isFalse);
   });
 
   testWidgets('chaque refus de la mère est nommé et lisible : poste inconnu, déjà repris, code expiré, accès administrateur', (t) async {

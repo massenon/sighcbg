@@ -18,12 +18,14 @@ void main() {
   final avantM = DonneesNavigation.adapterManifeste(Manifeste.depuisJson(avant));
   final matrice = DonneesNavigation.adapterMatrice(MatriceDroits.depuisJson(rbac));
   final roles = [for (final r in matrice.rolesBruts) '${r['id']}'];
-  const codes = DonneesNavigation.modulesServicesCliniques;
-  // Les rangées déplacées, par « code|libellé » : Spécialités et Médecine du travail (rangées secondaires de M2), puis M3 et M4 (capture de la Direction).
+  // 08/12/2026 : M4 a son propre ruban « Maternité » (étape 11 bis) ; 08/12/2026 au soir : « Spécialités » et « Médecine du travail » reviennent à « Soins ». Le ruban
+  // Hospitalisation ne porte plus que M3.
+  const codes = {'M3'};
+  // 08/12/2026 (nuit) : la rangée M3 est coupée en deux méga-menus, « Hospitalisation & surveillance » et « Bloc opératoire & anesthésie ».
   final cles = [
     for (final l in DonneesNavigation.rangeesServicesCliniques) '${DonneesNavigation.moduleRangeesServicesCliniques}|$l',
-    'M3|Hospitalisation',
-    'M4|Maternité, Naissances & Décès',
+    'M3|${DonneesNavigation.libelleRangeeHospitalisationSurveillance}',
+    'M3|${DonneesNavigation.libelleRangeeBlocAnesthesie}',
   ];
   String cle(RangeeRuban r) => '${r.code}|${r.label}';
 
@@ -41,13 +43,19 @@ void main() {
 
   test('les sections déplacées quittent « Soins » : domaine inséré après Soins, rangées et écrans déplacés, identifiants inchangés', () {
     final noms = apres.domaines.map((d) => d.nom).toList();
-    expect(noms.indexOf(nom), noms.indexOf('Soins') + 1);
+    // 08/12/2026 (nuit) : le ruban « Examens » s'intercale entre « Soins » et « Hospitalisation ».
+    expect(noms.indexOf(nom), noms.indexOf(DonneesNavigation.domaineRubanExamens) + 1);
+    expect(noms.indexOf(DonneesNavigation.domaineRubanExamens), noms.indexOf('Soins') + 1);
     final rangees = apres.rangees.where((r) => r.domaine == nom).toList();
     // L'ordre du méga-menu est celui de la capture : Spécialités, Médecine du travail, Hospitalisation, Maternité ; le Laboratoire reste dans Soins.
     expect([for (final r in rangees) '${r.code}|${r.label}'], cles);
     expect(apres.rangees.where((r) => r.domaine == 'Soins' && cles.contains('${r.code}|${r.label}')), isEmpty);
     // Soins ne garde que ce qui est au-dessus : Patients & Dossier médical, Consultations & prescriptions, Imagerie médicale ; rien d'orphelin.
-    expect(apres.rangees.where((r) => r.domaine == 'Soins').map((r) => r.label).toList(), ['Patients & Dossier médical', 'Consultations & prescriptions', 'Imagerie médicale', 'Laboratoire']);
+    expect(apres.rangees.where((r) => r.domaine == 'Soins').map((r) => r.label).toList(),
+        // 08/12/2026 (suite du lot 1, arbitré) : « Urgences & santé publique » après « Consultations & prescriptions ».
+        ['Patients & Dossier médical', 'Consultations & prescriptions', 'Urgences & santé publique', 'Spécialités', 'Médecine du travail']);
+    // 08/12/2026 (nuit, réorganisation arbitrée) : le Laboratoire d'abord.
+    expect(apres.rangees.where((r) => r.domaine == DonneesNavigation.domaineRubanExamens).map((r) => r.label).toList(), ['Laboratoire', 'Imagerie médicale']);
     expect(apres.rangees.where((r) => r.domaine == 'Soins' && !r.alias).map((r) => '${r.code}|${r.label}').toSet().intersection(cles.toSet()), isEmpty);
     // Mêmes écrans, dans le même ordre, avant et après ; seuls le domaine et le fil d'Ariane changent.
     for (final r in rangees) {
@@ -67,24 +75,36 @@ void main() {
   });
 
   test('les sections déplacées portent les écrans demandés par la Direction', () {
-    final labels = {for (final r in apres.rangees.where((r) => r.domaine == nom)) r.code: [for (final id in r.ecrans) apres.ecran(id)!.label]};
-    final mdt = apres.rangees.firstWhere((r) => r.domaine == nom && r.label == 'Médecine du travail');
-    expect([for (final id in mdt.ecrans) apres.ecran(id)!.label], ['Visites de médecine du travail', 'Entreprises clientes et salariés', 'Conventions de visites']);
-    expect(apres.rangees.firstWhere((r) => r.domaine == nom && r.label == 'Spécialités').ecrans, ['m2-specialites']);
+    final labels = <String, List<String>>{};
+    for (final r in apres.rangees.where((r) => r.domaine == nom || r.domaine == DonneesNavigation.domaineRubanMaternite)) {
+      labels.putIfAbsent(r.code, () => []).addAll([for (final id in r.ecrans) apres.ecran(id)!.label]);
+    }
+    // 08/12/2026 (nuit) : le bloc a son méga-menu.
+    expect([for (final id in apres.rangees.firstWhere((r) => r.label == DonneesNavigation.libelleRangeeBlocAnesthesie).ecrans) id],
+        ['m3-cpa', DonneesNavigation.ecranBlocProgrammation, 'm3-bloc-checklist', 'm3-cr-anesthesie', 'm3-bloc-cro', DonneesNavigation.ecranBlocDossier]);
+    // 08/12/2026 au soir : « Médecine du travail » et « Spécialités » sont au ruban Soins.
+    final mdt = apres.rangees.firstWhere((r) => r.domaine == 'Soins' && r.label == 'Médecine du travail');
+    // 08/12/2026 (nuit, réorganisation arbitrée) : l'ordre du document.
+    expect([for (final id in mdt.ecrans) apres.ecran(id)!.label], ['Conventions de visites', 'Entreprises clientes et salariés', 'Visites de médecine du travail']);
+    expect(apres.rangees.firstWhere((r) => r.domaine == 'Soins' && r.label == 'Spécialités').ecrans, ['m2-specialites']);
+    expect(apres.rangees.where((r) => r.domaine == nom && DonneesNavigation.rangeesRevenuesAuxSoins.contains(r.label)), isEmpty);
     expect(labels['M3'], containsAll(['Admissions', 'Feuille de température', 'Score de Glasgow']));
     // 24/11/2026 : 5 écrans (visites, sorties, sortie contre avis médical, plan des lits, chambres) passent au ruban Accueil (ruban_accueil_hospitalises_test.dart).
     expect(labels['M3']!.toSet().intersection({'Plan des lits', 'Chambres & lits', 'Sortie contre avis médical', 'Visites aux hospitalisés'}), isEmpty);
     expect(labels['M4'], containsAll(['Partogramme', 'Registre des naissances', 'Registre des décès']));
     // 23/11/2026 : + « Programmation du bloc », « Dossier opératoire » et « Mon service » (modules hospitaliers courants) : 20 écrans de la maquette + 3 écrans de la cible, moins les 5 écrans déplacés vers Accueil le 24/11/2026.
-    expect(labels['M3']!.length, 18);
+    // 08/12/2026 (lot 1) : + transmissions, évaluations infirmières, bilan hydrique & drains, transferts entre services.
+    expect(labels['M3']!.length, 22);
     expect(labels['M3'], containsAll(['Programmation du bloc', 'Dossier opératoire', 'Mon service (poste de soins)']));
-    expect(labels['M4']!.length, 14);
-    // Le Laboratoire (M5) reste dans « Soins » avec TOUS ses écrans (catalogue, banque de sang, donneurs…).
+    // 08/12/2026 : + 5 écrans de la spécification Maternité (demande d'imagerie, hospitalisation maternité, suites de couches, avortements, SAA), au ruban « Maternité ».
+    // 08/12/2026 (lot 1) : + tableau de la salle de naissance, vaccination du nouveau-né.
+    expect(labels['M4']!.length, 21);
+    // Le Laboratoire (M5) est au ruban « Examens » (08/12/2026, nuit) avec TOUS ses écrans (catalogue, banque de sang, donneurs…).
     expect(labels.containsKey('M5'), isFalse);
-    final labo = apres.rangees.firstWhere((r) => r.domaine == 'Soins' && r.code == 'M5');
+    final labo = apres.rangees.firstWhere((r) => r.domaine == DonneesNavigation.domaineRubanExamens && r.code == 'M5');
     expect(labo.ecrans, avantM.rangees.firstWhere((r) => r.code == 'M5').ecrans);
     expect(labo.ecrans, containsAll(['m5-demandes', 'm5-catalogue', 'm5-banque-sang', 'm5-donneurs']));
-    expect(apres.tousLesEcrans.where((e) => e.module == 'M5').every((e) => e.domaine == 'Soins'), isTrue);
+    expect(apres.tousLesEcrans.where((e) => e.module == 'M5' && !e.hub).every((e) => e.domaine == DonneesNavigation.domaineRubanExamens), isTrue);
   });
 
   test('RBAC : pour CHAQUE rôle, la visibilité des écrans déplacés est strictement la même qu\'avant ; le ruban n\'apparaît que s\'il en voit un', () {
@@ -144,26 +164,33 @@ void main() {
     }
     // Fil d'Ariane de la coque : Accueil > domaine de l'écran > module > écran.
     final e = apres.ecran('m3-admissions') ?? apres.tousLesEcrans.firstWhere((x) => x.module == 'M3' && !x.hub);
-    expect(['Accueil', e.domaine, e.moduleLabel, e.label].take(3), ['Accueil', nom, 'Hospitalisation']);
+    expect(['Accueil', e.domaine, e.moduleLabel, e.label].take(3), ['Accueil', nom, DonneesNavigation.libelleRangeeHospitalisationSurveillance]);
+    expect(apres.ecran('m3-cpa')!.moduleLabel, DonneesNavigation.libelleRangeeBlocAnesthesie);
   });
 
-  test('les spécialités engendrées par des fiches entrent dans la rangée « Spécialités » du nouveau ruban, jamais dans « Soins »', () {
+  test('les spécialités engendrées par des fiches entrent dans la rangée « Spécialités » du ruban Soins (08/12/2026 au soir), jamais dans Hospitalisation', () {
     final nav = DonneesNavigation.depuisDossier().avecSpecialites([
       {'code': 'cardiologie', 'libelle': 'Cardiologie', 'statut': 'actif'}
     ]);
     final ruban = nav.manifeste.ruban(nav.matrice, 'admin', estMere: false);
     final dans = {for (final d in ruban) d.nom: [for (final r in d.rangees.where((r) => r.label == 'Spécialités')) ...r.ecrans.map((e) => e.id)]};
-    expect(dans[nom], containsAll(['m2-specialites', 'spec-cardiologie']));
-    expect(dans['Soins'] ?? const [], isEmpty);
-    expect(nav.manifeste.ecran('spec-cardiologie')!.domaine, nom);
-    expect(nav.manifeste.rangees.where((r) => r.label == 'Spécialités' && r.domaine == 'Soins'), isEmpty, reason: 'aucune rangée orpheline dans Soins');
+    expect(dans['Soins'], containsAll(['m2-specialites', 'spec-cardiologie']));
+    expect(dans[nom] ?? const [], isEmpty);
+    expect(nav.manifeste.ecran('spec-cardiologie')!.domaine, 'Soins');
+    expect(nav.manifeste.rangees.where((r) => r.label == 'Spécialités' && r.domaine == nom), isEmpty, reason: 'aucune rangée orpheline dans Hospitalisation');
   });
 
   test('la matrice « Rôles & permissions » (rangées de module) et cfg-modules affichent le domaine du ruban adapté', () {
     final domaineDe = {for (final r in apres.rangees.where((r) => !r.alias)) '${r.code}|${r.label}': r.domaine};
-    expect(domaineDe['M3|Hospitalisation'], nom);
-    expect(domaineDe['M4|Maternité, Naissances & Décès'], nom);
-    expect(domaineDe['M5|Laboratoire'], 'Soins', reason: 'le Laboratoire reste dans Soins');
+    expect(domaineDe['M3|${DonneesNavigation.libelleRangeeHospitalisationSurveillance}'], nom);
+    expect(domaineDe['M3|${DonneesNavigation.libelleRangeeBlocAnesthesie}'], nom);
+    // 08/12/2026 (nuit) : la rangée principale de M4 s'appelle « Suivi & soins », la secondaire « Registres & comptes rendus ».
+    expect(domaineDe['M4|${DonneesNavigation.libelleRangeeMatSuivi}'], DonneesNavigation.domaineRubanMaternite);
+    expect(domaineDe['M4|${DonneesNavigation.libelleRangeeMatRegistres}'], DonneesNavigation.domaineRubanMaternite);
+    expect(domaineDe['M2|Spécialités'], 'Soins');
+    expect(domaineDe['M2|Médecine du travail'], 'Soins');
+    expect(domaineDe['M5|Laboratoire'], DonneesNavigation.domaineRubanExamens, reason: '08/12/2026 (nuit) : le Laboratoire est au ruban « Examens »');
+    expect(domaineDe['M2|Imagerie médicale'], DonneesNavigation.domaineRubanExamens);
     expect(domaineDe['M1|Patients & Dossier médical'], 'Soins');
   });
 }

@@ -17,7 +17,10 @@ import '../referentiels/versions_datees.dart' show isoJour, versionEnVigueur;
 import '../rh/planning_rh.dart' show regimeRhALaDate;
 import '../rh/rha_regles.dart' show rhaLibellesEnAttente;
 import '../rh/remuneration.dart' show LigneRemuneration, salairePourPaie;
+import '../comptabilite/aib_taux.dart' show aibControlerTaux, aibLireTaux;
+import '../comptabilite/cpd_bareme_aib.dart' show cpdCompteAibRetenu;
 import '../rh/anciennete.dart' show ancienneteAnnees;
+import '../configuration/cfg_regles_versionnees.dart' show plafondAvanceMoisGraine;
 import '../rh/double_paiement_prime.dart' show chevauchementsPrimeLignesRh, doublePaiementLigneRh;
 import '../rh/regime_individuel.dart' show honoraireRegimeMoisRh;
 import '../numerotation/numerotation.dart';
@@ -601,8 +604,13 @@ class PaiCalcul {
       this.chevauchementsPrimes = const [],
       this.vacationsEnAttente = const [],
       this.tauxApplique,
+      this.aib = 0,
+      this.aibTaux = 0,
       this.salaireSource = 'dossier_non_valide',
       this.salaireLigneId});
+
+  /// L'AIB RETENUE SUR LE SALAIRE (décision du 01/12/2026) : [aibTaux] % du brut après sanction, comprise dans [totalRetenues] ; 0 sans taux général réglé.
+  final num aib, aibTaux;
 
   /// LOT 2 RH : d'où vient le salaire de base : `ligne_validee` (ligne de rémunération validée en vigueur à la période, [salaireLigneId]) ou `dossier_non_valide` (repli : aucune ligne
   /// validée, salaire du dossier, à dire sur le bulletin).
@@ -760,7 +768,10 @@ PaiCalcul paiCalculer(PaiFiche employe, int annee, int mois, PaiEntrees e, DateT
   final its = paiCalculIts(brutApresSanction - cnssOuvriere, taux.baremeIts);
   // Les paramètres ORTB en vigueur au PREMIER JOUR de la période de paie (`calculer()` de la maquette passe cette date) : un bulletin de juin
   // calculé après un relèvement du seuil en août garde la télé due.
-  final detailOrtb = paiCalculOrtbALaDate(brut, mois, DateTime(annee, mois + 1, 1), obligations: e.obligationsFiscales, historique: e.historiqueObligations);
+  // Un agent EXONÉRÉ de la redevance (fiche de l'agent, geste de l'écran ORTB, Direction 06/12/2026) n'en porte aucune ligne.
+  final detailOrtb = employe['exonereOrtb'] == true
+      ? const PaiOrtb([])
+      : paiCalculOrtbALaDate(brut, mois, DateTime(annee, mois + 1, 1), obligations: e.obligationsFiscales, historique: e.historiqueObligations);
   final ortb = detailOrtb.montant;
 
   final avancesEnCours = e.avances.where(_actif).where((a) => a['employeId'] == id && a['statutAvance'] == 'en_cours').toList();
@@ -771,7 +782,8 @@ PaiCalcul paiCalculer(PaiFiche employe, int annee, int mois, PaiEntrees e, DateT
   final totalParticipations = _somme(participationsMois, 'montant');
 
   final pretsDetail = <PaiFiche>[
-    for (final pr in e.prets.where(_actif).where((x) => x['employeId'] == id))
+    // PRÊTS (Direction, 06/12/2026) : un prêt « à valider » par la Direction, refusé ou SUSPENDU ne retient rien ; une échéance REPORTÉE glisse au mois suivant (`paiEcheancier`).
+    for (final pr in e.prets.where(_actif).where((x) => x['employeId'] == id).where(paiPretRetenable))
       for (final ech in paiEcheancier(pr).where((x) => x.mois == moisRetenue))
         {
           'pretId': pr['id'],
@@ -786,7 +798,10 @@ PaiCalcul paiCalculer(PaiFiche employe, int annee, int mois, PaiEntrees e, DateT
   ];
   final totalPrets = _somme(pretsDetail, 'montant');
 
-  final totalRetenues = cnssOuvriere + its + ortb + totalAvances + totalParticipations + totalPrets;
+  // L'AIB SUR LE SALAIRE (décision du 01/12/2026) : au taux général en vigueur au premier jour de la période, sur le brut après sanction ; elle réduit le net.
+  final aibTaux = taux.aibSalaires;
+  final aib = aibTaux == 0 ? 0 : arrondiJs(brutApresSanction * aibTaux / 100);
+  final totalRetenues = cnssOuvriere + its + ortb + totalAvances + totalParticipations + totalPrets + aib;
   return PaiCalcul(
       employe: employe,
       periode: periode,
@@ -818,6 +833,8 @@ PaiCalcul paiCalculer(PaiFiche employe, int annee, int mois, PaiEntrees e, DateT
       participations: totalParticipations,
       participationsDetail: participationsMois,
       totalRetenues: totalRetenues,
+      aib: aib,
+      aibTaux: aibTaux,
       net: brutApresSanction - totalRetenues,
       coutEmployeur: brutApresSanction + cnssPatronale + vps,
       heuresSupMontant: heuresSupMontant,
@@ -908,6 +925,9 @@ PaiFiche paiBulletinDe(PaiCalcul c, String reference, {String? genereePar, Strin
       ],
       'prets': c.prets,
       'pretsDetail': c.pretsDetail,
+      // L'AIB sur le salaire : écrite seulement quand un taux s'applique (les bulletins sans AIB gardent leur forme).
+      if (c.aibTaux != 0) 'aibTaux': c.aibTaux,
+      if (c.aibTaux != 0) 'aib': c.aib,
       'totalRetenues': c.totalRetenues,
       'net': c.net,
       'coutEmployeur': c.coutEmployeur,
@@ -967,8 +987,9 @@ class PaiLigneEcriture {
 }
 
 /// Les lignes plates de la pièce de paie d'un lot, dans l'ordre de la maquette (débits puis crédits), sans les lignes nulles. Débit : rémunérations
-/// (brut après sanction), CNSS patronale, VPS. Crédit : net, participations retenues (à reverser), CNSS (deux parts), ITS, ORTB, VPS, avances, prêts.
-List<PaiLigneEcriture> paiLignesEcriturePaie(Iterable<PaiFiche> lot) {
+/// (brut après sanction), CNSS patronale, VPS. Crédit : net, participations retenues (à reverser), CNSS (deux parts), ITS, ORTB, VPS, AIB retenue sur les salaires
+/// (décision du 01/12/2026, au compte de l'AIB retenu [compteAibRetenu], lu aux Paramètres de l'AIB à la date de la pièce ; graine 4478), avances, prêts.
+List<PaiLigneEcriture> paiLignesEcriturePaie(Iterable<PaiFiche> lot, {String compteAibRetenu = cpdCompteAibRetenu}) {
   num tot(String k) => lot.fold<num>(0, (a, b) => a + _n(b[k]));
   final charge = tot('brut') - tot('sanction');
   final lignes = <PaiLigneEcriture>[
@@ -981,6 +1002,7 @@ List<PaiLigneEcriture> paiLignesEcriturePaie(Iterable<PaiFiche> lot) {
     PaiLigneEcriture(paiComptes['etat']!, false, tot('its'), 'ITS retenu'),
     PaiLigneEcriture(paiComptes['etat']!, false, tot('ortb'), 'Redevances ORTB retenues'),
     PaiLigneEcriture(paiComptes['etat']!, false, tot('vps'), 'VPS à reverser'),
+    PaiLigneEcriture(compteAibRetenu, false, tot('aib'), 'AIB retenue sur les salaires, à reverser'),
     PaiLigneEcriture(paiComptes['avances']!, false, tot('avances'), 'Remboursements d’avances sur salaire'),
     PaiLigneEcriture(paiComptes['avances']!, false, tot('prets'), 'Échéances de prêts retenues'),
   ];
@@ -1009,14 +1031,14 @@ class PaiPiece {
 /// pièce n'est pas équilibrée (l'écart est dit). Centre de coûts « direction » : aucun document ne donne la clé qui répartirait la masse salariale
 /// entre les six secteurs. [date] : `AAAA-MM-JJ`. [montantTexte] formate un montant pour le message de refus (la maquette emploie `C.money`).
 PaiPiece paiPieceDePaie(String periode, Iterable<PaiFiche> lot,
-    {required String date, required Iterable<PaiFiche> ecritures, required String Function(num) montantTexte}) {
+    {required String date, required Iterable<PaiFiche> ecritures, required String Function(num) montantTexte, String compteAibRetenu = cpdCompteAibRetenu}) {
   final pieceId = paiIdentifiantPiece(periode);
   final existante = ecritures.where(_actif).where((e) => e['pieceId'] == pieceId).firstOrNull;
   if (existante != null) {
     return PaiPiece(
         refus: 'La paie de $periode a déjà son écriture (${existante['numero']}). Archiver cette pièce avant de valider un second lot de la même période.');
   }
-  final lignes = paiLignesEcriturePaie(lot);
+  final lignes = paiLignesEcriturePaie(lot, compteAibRetenu: compteAibRetenu);
   final debit = lignes.where((l) => l.debit).fold<num>(0, (a, l) => a + l.montant);
   final credit = lignes.where((l) => !l.debit).fold<num>(0, (a, l) => a + l.montant);
   if (debit != credit) {
@@ -1042,7 +1064,8 @@ PaiPiece paiPieceDePaie(String periode, Iterable<PaiFiche> lot,
         'pieceId': pieceId,
         'pieceNumero': periode,
         'compte': l.compte,
-        'compteLibelle': cpaCompteLibelle(l.compte),
+        // La LIGNE de l'AIB (et non tout le compte) se nomme « AIB retenu » : depuis la validation du comptable (07/12/2026), l'AIB retenu et l'ITS partagent le 447000.
+        'compteLibelle': l.compte == compteAibRetenu && l.libelle.startsWith('AIB') ? 'AIB retenu (dette envers l’État)' : cpaCompteLibelle(l.compte),
         'debit': l.debit ? l.montant : 0,
         'credit': l.debit ? 0 : l.montant,
       }
@@ -1173,14 +1196,21 @@ PaiFiche paiHeuresSupTransform(PaiFiche v, PaiFiche? employe, {required String F
 }
 
 // --- avances sur salaire --------------------------------------------------------------------------------------------------------------------
-/// `beforeSave` de l'avance : au plus TROIS mois de salaire. Un refus se nomme ; `null` = accepté (pile au plafond compris).
-String? paiAvanceRefus(num montant, PaiFiche? employe) {
+/// `beforeSave` de l'avance : au plus [plafondMois] mois de salaire (paramètre daté `paie.plafondAvanceMoisSalaire`, décision du 06/12/2026 : 3 par défaut, lu par l'appelant ;
+/// absent : la graine du registre). Un refus se nomme ; `null` = accepté (pile au plafond compris).
+String? paiAvanceRefus(num montant, PaiFiche? employe, {int? plafondMois}) {
   if (employe == null) return null;
-  if (!paiAgentPaye(employe)) return 'Le salaire de base de l’agent n’est pas renseigné : le plafond de trois mois de salaire ne peut pas être vérifié.';
-  final plafond = _n(employe['salaireBase']) * 3;
-  if (montant > plafond) return 'Le montant de l’avance ne peut excéder trois mois de salaire (${money(plafond)}).';
+  final mois = plafondMois ?? plafondAvanceMoisGraine;
+  final dits = '${_moisEnLettres(mois)} mois de salaire';
+  if (!paiAgentPaye(employe)) return 'Le salaire de base de l’agent n’est pas renseigné : le plafond de $dits ne peut pas être vérifié.';
+  final plafond = _n(employe['salaireBase']) * mois;
+  if (montant > plafond) return 'Le montant de l’avance ne peut excéder $dits (${money(plafond)}).';
   return null;
 }
+
+/// Un nombre de mois en lettres (« trois »), en chiffres au-delà de douze.
+String _moisEnLettres(int n) =>
+    const ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'].elementAtOrNull(n) ?? '$n';
 
 /// `transform` de l'avance : la mensualité = montant / nombre de mensualités (arrondi), remboursé à 0, statut « en cours ».
 PaiFiche paiAvanceTransform(PaiFiche v, PaiFiche? employe, {required String Function() reference}) {
@@ -1219,15 +1249,27 @@ List<PaiEcheance> paiEcheancier(PaiFiche p) {
   final an = int.tryParse(premiere.length >= 4 ? premiere.substring(0, 4) : '') ?? 0;
   final mo = (int.tryParse(premiere.length >= 7 ? premiere.substring(5, 7) : '') ?? 0) - 1;
   final retenues = (p['retenues'] as List?)?.map((x) => '$x').toList() ?? const <String>[];
-  return [
-    for (var i = 0; i < n; i++)
-      () {
-        final d = DateTime(an, mo + 1 + i, 1);
-        final m = '${d.year}-${_p2(d.month)}';
-        return PaiEcheance(i + 1, m, i == n - 1 ? montant - base * (n - 1) : base, retenues.contains(m));
-      }()
-  ];
+  // REPORTS (Direction, 06/12/2026) : un mois reporté ne porte aucune échéance ; l'échéancier glisse d'autant (le total reste le montant accordé). Sans report : l'échéancier d'avant.
+  final reports = {for (final x in (p['reports'] as List? ?? const [])) '$x'};
+  final out = <PaiEcheance>[];
+  var decalage = 0;
+  for (var i = 0; i < n; i++) {
+    while (true) {
+      final d = DateTime(an, mo + 1 + i + decalage, 1);
+      final m = '${d.year}-${_p2(d.month)}';
+      if (reports.contains(m) && !retenues.contains(m) && decalage < 240) {
+        decalage++;
+        continue;
+      }
+      out.add(PaiEcheance(i + 1, m, i == n - 1 ? montant - base * (n - 1) : base, retenues.contains(m)));
+      break;
+    }
+  }
+  return out;
 }
+
+/// Un prêt RETIENT-il au bulletin ? Ni suspendu, ni « à valider » par la Direction, ni refusé. Un prêt d'avant la validation (aucun `statutPret`) se lit validé.
+bool paiPretRetenable(PaiFiche p) => p['suspendu'] != true && p['statutPret'] != 'a_valider' && p['statutPret'] != 'refuse';
 
 /// Le reste à recouvrer : la somme des échéances pas encore retenues.
 num paiSoldePret(PaiFiche p) => paiEcheancier(p).where((e) => !e.retenue).fold<num>(0, (a, e) => a + e.montant);
@@ -1284,8 +1326,8 @@ List<PaiLigneOrtbAgent> paiLignesOrtbAgents(Iterable<PaiFiche> personnel, int an
               radio: radio?.montantAnnuel ?? 0,
               tele: tele?.montantAnnuel ?? 0,
               totalAnnuel: d.montantAnnuel,
-              categorie: tele != null ? 'les_deux' : (radio != null ? 'radio' : 'aucune'),
-              categorieLabel: tele != null ? 'Radio + Télé' : (radio != null ? 'Radio seule' : 'Non redevable'),
+              categorie: p['exonereOrtb'] == true ? 'exonere' : (tele != null ? 'les_deux' : (radio != null ? 'radio' : 'aucune')),
+              categorieLabel: p['exonereOrtb'] == true ? 'Exonéré' : (tele != null ? 'Radio + Télé' : (radio != null ? 'Radio seule' : 'Non redevable')),
               duCeMois: d.montant,
               libelleDuCeMois: d.lignes.where((l) => l.du).map((l) => l.categorie).join(' + '),
               prelevee: d.lignes.where((l) => mois > l.mois).length,
@@ -1317,4 +1359,30 @@ List<int> paiEvolutionMasse(num base, [int n = 12]) {
   }
 
   return [for (var i = 0; i < n; i++) arrondiJs(base * (0.93 + rnd() * 0.14)).toInt()];
+}
+
+/// MODIFIER L'AIB D'UN BULLETIN (décision du 01/12/2026) : le taux général s'applique d'office à tous les agents ; sur UN bulletin encore À VALIDER, l'agent RH ou le comptable
+/// peut en saisir un autre (décimal permis, 0 = pas d'AIB). Rend les champs à réécrire (`aibTaux`, `aib`, `totalRetenues`, `net`, `aibModifie`) ou un refus nommé : un bulletin
+/// validé ne se réécrit jamais (`BULLETIN_FIGE`).
+({String? refus, Map<String, Object?>? maj}) paiModifierAibBulletin(Map<String, Object?> bulletin, Object? taux) {
+  if ('${bulletin['statutBulletin'] ?? ''}' != 'a_valider') {
+    return (refus: 'BULLETIN_FIGE : ce bulletin n’est plus à valider ; son AIB ne se modifie plus.', maj: null);
+  }
+  final refus = aibControlerTaux(taux);
+  if (refus != null) return (refus: refus, maj: null);
+  final t = aibLireTaux(taux)!;
+  num n(Object? v) => v is num ? v : (num.tryParse('${v ?? ''}') ?? 0);
+  final base = n(bulletin['brut']) - n(bulletin['sanction']);
+  final ancien = n(bulletin['aib']);
+  final nouveau = t == 0 ? 0 : arrondiJs(base * t / 100);
+  return (
+    refus: null,
+    maj: <String, Object?>{
+      'aibTaux': t,
+      'aib': nouveau,
+      'totalRetenues': n(bulletin['totalRetenues']) - ancien + nouveau,
+      'net': n(bulletin['net']) + ancien - nouveau,
+      'aibModifie': true,
+    }
+  );
 }

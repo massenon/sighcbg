@@ -88,7 +88,7 @@ void main() {
       expect(r.taux, isNull);
       expect(r.enAttente, hasLength(1));
       expect(r.motif, contains('1 %'));
-      expect(r.motif, contains('n\'est pas arrêté'));
+      expect(r.motif, contains('ancienne proposition sans effet'));
     });
 
     test('une version ARCHIVÉE est ignorée : le taux précédent reprend (la version n\'est pas supprimée)', () {

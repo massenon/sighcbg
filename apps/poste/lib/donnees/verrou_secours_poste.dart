@@ -4,6 +4,7 @@ import '../core/service_installation.dart';
 import '../core/service_parametres.dart';
 import 'gestes_magasin.dart';
 import 'magasin.dart';
+import 'surcharges_poste.dart';
 
 /// Le verrou d'un poste de secours au poste (lot ORG2, Direction, 11/11/2026, décision P3) : la colle entre les fonctions pures de `packages/domaine/lib/src/securite/
 /// verrou_secours.dart` (rejouées sur les vecteurs de la maquette) et le poste. Aucune règle ici : les bornes, les droits (administrateur et DAF seuls) et les refus nommés sont
@@ -22,14 +23,33 @@ class VerrouSecoursPoste {
   /// Ce poste est-il désigné poste de secours ?
   bool posteDeSecours() => ServiceInstallation.de(m).posteDeSecours;
 
-  /// Le délai de secours en force AUJOURD'HUI, en minutes (défaut : 5, valeur d'attente à valider).
-  int delaiSecours() => delaiVerrouSecoursMinutes(service.valeur(cleDelaiVerrouSecours, aujourdhui));
+  /// Le délai de secours de la CLINIQUE en force AUJOURD'HUI, en minutes (défaut : 5, valeur d'attente à valider).
+  int delaiSecoursClinique() => delaiVerrouSecoursMinutes(service.valeur(cleDelaiVerrouSecours, aujourdhui));
 
-  /// Le délai du poste ordinaire : l'inactivité de la politique de sécurité quand elle est écrite, sinon quinze minutes (CDCT 12.2).
-  int delaiOrdinaire() {
+  /// Le délai de secours EFFECTIF sur ce poste : la valeur propre de ce fileul (Direction, 01/12/2026, `SurchargesPoste`), sinon celle de la clinique.
+  int delaiSecours() {
+    final s = SurchargesPoste.valeur(m, cleDelaiVerrouSecours);
+    return s == null ? delaiSecoursClinique() : delaiVerrouSecoursMinutes(s);
+  }
+
+  /// Le délai du poste ordinaire de la CLINIQUE : l'inactivité de la politique de sécurité quand elle est écrite, sinon le paramètre (15 minutes semées, CDCT 12.2).
+  int delaiOrdinaireClinique() {
     final pol = m.collection('politiqueSecurite').actives.firstOrNull;
     return delaiVerrouOrdinaireMinutes(pol == null ? null : secPolitique(pol)['inactiviteMin'], reglage: service.valeur(cleDelaiVerrouOrdinaire, aujourdhui));
   }
+
+  /// La valeur propre de ce poste pour le délai ordinaire (minutes), `null` sans surcharge (et toujours sur la mère).
+  int? surchargeOrdinaire() {
+    final s = SurchargesPoste.valeur(m, cleDelaiVerrouOrdinaire);
+    return s == null ? null : seuilEntierDe(cleDelaiVerrouOrdinaire, s);
+  }
+
+  /// Le délai ordinaire EFFECTIF sur ce poste : la valeur propre de ce fileul, sinon celle de la clinique (politique de sécurité comprise).
+  int delaiOrdinaire() => surchargeOrdinaire() ?? delaiOrdinaireClinique();
+
+  /// Le délai à appliquer au verrou de la session ouverte quand la clinique annonce [clinique] (réglage de la politique de sécurité) : celui de secours sur un poste de secours, sinon la
+  /// valeur propre de ce poste si elle existe, sinon [clinique]. C'est ce que le verrou de la session suit (`RegistreSessions.appliquerDelaiVerrou`).
+  Duration delaiApplique(Duration clinique) => Duration(minutes: posteDeSecours() ? delaiSecours() : (surchargeOrdinaire() ?? clinique.inMinutes));
 
   /// Le délai de verrou EN FORCE sur ce poste, en minutes.
   int delaiPoste() => posteDeSecours() ? delaiSecours() : delaiOrdinaire();
@@ -42,7 +62,7 @@ class VerrouSecoursPoste {
   Map<String, Object?> definirDelai(Object? minutes, {String? motif}) {
     final refus = controlerReglageDelaiSecours(role: role, minutes: minutes, gestes: gestesDuMagasin(m));
     if (refus != null) return refus.toJson();
-    final avant = delaiSecours();
+    final avant = delaiSecoursClinique();
     final n = minutes is num ? minutes.toInt() : int.parse('$minutes'.trim());
     final r = service.regler(cleDelaiVerrouSecours, n, aujourdhui, motif: motif);
     if (!r.ok) return {'ok': false, 'code': r.refus!.code, 'motif': r.refus!.motif, 'geste': r.refus!.geste};

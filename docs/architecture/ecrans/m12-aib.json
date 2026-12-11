@@ -5,6 +5,6 @@
   "libelleManifeste": "Acompte sur impôt (AIB)",
   "acces": "ouvert",
   "titre": "Acompte sur impôt (AIB)",
-  "description": "Barème de l’AIB retenu à la source, versionné par date d’effet : ce qui est arrêté, ce qui ne l’est pas.",
-  "note": "Fiche rédigée pour le poste Baguidi (barème versionné par date d’effet) : l’écran m12-aib de la maquette de Baguidi porte la retenue sur factures fournisseurs, qui reste à brancher au poste."
+  "description": "Taux de l’AIB saisis par la clinique (salaires, prestations de service) et registres de l’AIB retenu et subi.",
+  "note": "Fiche rédigée pour le poste Baguidi. Décision du 01/12/2026 : plus de barème ; deux taux généraux datés (salaires, prestations de service), saisis, décimaux, modifiables à l’opération ; registres de la retenue et de l’AIB subi."
 }

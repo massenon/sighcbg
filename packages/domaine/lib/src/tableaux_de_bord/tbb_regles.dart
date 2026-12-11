@@ -1,6 +1,7 @@
 import '../format/format_fr.dart';
 import '../format/js.dart' show nombreOuZero;
 import '../maternite/mat_regles.dart';
+import '../comptabilite/cpc_bfr.dart' show cpcCreancesAssureurs;
 
 /// RÈGLES DE LECTURE DES TABLEAUX DE BORD « B » — dash-ambulancier, dash-aide-soignant, dash-echographiste, dash-surveillant, dash-assistant-comptable,
 /// dash-chirurgien, dash-anesthesiste, dash-aide-comptable, dash-maternite, dash-patient. Portées de `prototype_html/assets/js/modules/dashboards.js` et
@@ -300,13 +301,17 @@ TbbReleve tbbAssistantDirection(
     required Iterable<TbbFiche> echeances,
     required Iterable<TbbFiche> ecritures,
     required Iterable<TbbFiche> produits,
-    required DateTime auj}) {
+    required DateTime auj,
+    Iterable<TbbFiche>? meres}) {
   final fac = tbbActives(factures);
   final creances = [
     for (final f in fac)
       if (nombreOuZero(f['partAssurance']) > 0 && nombreOuZero(f['reliquat']) > 0) f
   ];
-  final montant = creances.fold<num>(0, (n, f) => n + nombreOuZero(f['partAssurance']));
+  // [meres] fourni (le poste, relevé du 07/12/2026) : le reste dû RÉEL des compagnies (règlements et rejets clôturés déduits) ; sans lui, les vecteurs de la maquette.
+  final num montant = meres != null
+      ? cpcCreancesAssureurs(factures: fac, meres: tbbActives(meres), auj: auj)
+      : creances.fold<num>(0, (n, f) => n + nombreOuZero(f['partAssurance']));
   final ech = [
     for (final e in tbbActives(echeances))
       if (!tbbVrai(e['paye']) && _t(e['echeance']).compareTo(iso(auj)) < 0) e

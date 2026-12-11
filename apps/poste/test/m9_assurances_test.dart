@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
@@ -15,12 +16,17 @@ void main() {
   group('m9-dashboard', () {
     cas('les huit indicateurs sont ceux de l’écran réel de la maquette', (t) async {
       await ouvrir(t, magasin(), 'm9-dashboard');
-      expect(kpis(t), [
+      // Les huit premiers indicateurs sont ceux de la maquette ; la rangée du tiers-payant (06/12/2026) les suit.
+      expect(kpis(t).take(8).toList(), [
         for (final k in lm(m9(ecrans['m9-dashboard'])['kpis'])) '${k['valeur']}'
       ]);
-      expect(kpis(t), [
+      expect(kpis(t).take(8).toList(), [
         '13', '70', '27', '43', '145', '1 733 134 FCFA', '1 733 134 FCFA', '84.1 %'
       ]);
+      // Quatre cartes au plus (Direction, 07/12/2026) : quatre cartes ; les quatre autres indicateurs de la maquette, les quatre du tiers-payant et le taux de rejet se lisent en
+      // ligne de synthèse, à la suite (13 indicateurs, rien de retiré).
+      expect(kpis(t).length, 13);
+      expect(find.byType(KpiSigh), findsNWidgets(4));
     });
 
     cas('l’alerte RG-09 compte les cartes expirées, et disparaît quand toutes sont valides',
@@ -55,7 +61,15 @@ void main() {
   group('m9-compagnies', () {
     cas('KPI, 13 compagnies, assurés et créances par ligne (valeurs de l’écran réel)', (t) async {
       await ouvrir(t, magasin(), 'm9-compagnies');
-      expect(kpis(t), ['13', '13', '70', '1 733 134 FCFA']);
+      // ADAPTÉ (décision de la Direction du 08/12/2026, Assurances) : quatre cartes « actifs / suspendus, assurés, encours global, créances échues » remplacent
+      // « compagnies, conventions actives, assurés couverts, créances totales » de la maquette (`_retiresParDecision` de la parité). Les compagnies (13) et les
+      // assurés (70) sont ceux de la maquette ; l'encours (créances ouvertes) ne dépasse pas les créances totales de la maquette, l'échu ne dépasse pas l'encours.
+      final k = kpis(t);
+      expect(k.length, 4);
+      expect(k.sublist(0, 2), ['13', '70']);
+      num montant(String s) => num.parse(s.replaceAll(RegExp(r'[^0-9]'), ''));
+      expect(montant(k[2]), lessThanOrEqualTo(1733134));
+      expect(montant(k[3]), lessThanOrEqualTo(montant(k[2])));
       expect(find.text('Toutes les compagnies'), findsWidgets);
       for (final c in cellulesVecteur(v, 'm9-compagnies')) {
         expect(find.text(c[2]), findsWidgets, reason: c[2]);
@@ -72,7 +86,9 @@ void main() {
       await saisir(t, 'code', 'TST');
       await saisir(t, 'nom', 'COMPAGNIE DE TEST');
       await saisir(t, 'email', 'test@exemple.bj');
-      await choisir(t, 'convention', 'Suspendue');
+      // La fenêtre est plus haute depuis la fiche complète (06/12/2026) : la liste déroulante sort du cadre de l'essai (1 100 px) ; la convention est posée par le contrôleur du formulaire.
+      t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur.poser('convention', 'Suspendue');
+      await t.pump();
       await saisir(t, 'contact', 'M. Test');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
       final cree = m.collection('assureurs').actives.first;
@@ -84,6 +100,19 @@ void main() {
       await toucher(t, find.text('Annuler').last);
       expect(m.collection('assureurs').actives.any((x) => x['code'] == 'TST'), isFalse);
       expect(m.collection('assureurs').toutes.any((x) => x['code'] == 'TST'), isTrue);
+    });
+
+    cas('« Modifier » : la convention vide s’affiche « Signée » comme dans la liste, et le code est verrouillé', (t) async {
+      final m = magasin();
+      final a = m.collection('assureurs').actives.first;
+      m.collection('assureurs').mettreAJour(a['id'], {'convention': null});
+      await ouvrir(t, m, 'm9-compagnies');
+      await toucher(t, find.byTooltip('Modifier').first);
+      final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+      expect('${ctl['convention']}', 'Signée');
+      final code = find.descendant(of: find.byKey(const Key('kit:champ:code')), matching: find.byType(TextField));
+      expect(t.widget<TextField>(code).readOnly, isTrue, reason: 'le code est l’identifiant référencé par les assurés et les factures');
+      expect(find.textContaining('Code (verrouillé'), findsWidgets);
     });
 
     cas('sans code ni raison sociale : refus, rien n’est écrit', (t) async {
@@ -153,8 +182,8 @@ void main() {
     });
 
     Future<void> changer(WidgetTester t, {int jour = 20, String police = 'NSIA/2026/9999'}) async {
-      await toucher(t, find.byTooltip('Mettre à jour la couverture').first);
-      expect(find.text('Mettre à jour la couverture'), findsWidgets);
+      await toucher(t, find.byTooltip('Changer d’assurance').first);
+      expect(find.text('Changer d’assurance'), findsWidgets);
       await dater(t, 'dateEffet', jour);
       await choisir(t, 'motif', 'Changement d’employeur');
       await choisir(t, 'assureur', 'NSIA — NSIA ASSURANCE');
@@ -163,7 +192,7 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer le changement'));
     }
 
-    cas('Mettre à jour la couverture : l’ancienne est CLOSE (jamais écrasée), la nouvelle ouverte, le tout daté', (t) async {
+    cas('Changer d’assurance : l’ancienne est CLOSE (jamais écrasée), la nouvelle ouverte, le tout daté', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm9-assures');
       final p = m.collection('patients').actives.firstWhere((x) => x['code'] == 'CBG/2/26');
@@ -181,7 +210,7 @@ void main() {
       expect(neuve['motif'], 'Changement d’employeur');
       // La bascule est datée du 20 : la fiche du dossier garde ce qui est en force AUJOURD'HUI (le 16).
       expect(m.collection('patients').parId(p['id'])!['assureur'], 'SUNU');
-      expect(find.text('Couverture mise à jour — l’historique conserve la précédente.'), findsOneWidget);
+      expect(find.text('Assurance changée — l’historique conserve la précédente.'), findsOneWidget);
     });
 
     cas('une date d’effet passée change la fiche du dossier tout de suite', (t) async {
@@ -206,7 +235,7 @@ void main() {
     cas('le motif obligatoire est présélectionné (première entrée de la liste), comme la liste native de la maquette', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm9-assures');
-      await toucher(t, find.byTooltip('Mettre à jour la couverture').first);
+      await toucher(t, find.byTooltip('Changer d’assurance').first);
       await dater(t, 'dateEffet', 20);
       await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer le changement'));
       final neuve = m.collection('couverturesAssurance').actives.firstWhere((x) => x['debut'] == '2026-08-20');
@@ -215,11 +244,11 @@ void main() {
 
     cas('droits : la mise à jour de la couverture est ABSENTE sans droit d’écrire (direction)', (t) async {
       await ouvrir(t, magasin(), 'm9-assures', role: 'direction');
-      expect(find.byTooltip('Mettre à jour la couverture'), findsNothing);
+      expect(find.byTooltip('Changer d’assurance'), findsNothing);
       expect(find.byTooltip('Attestation de prise en charge'), findsWidgets);
       await toucher(t, find.text('Vérifier la carte').first);
       await t.pumpAndSettle();
-      expect(find.text('Mettre à jour la couverture'), findsNothing);
+      expect(find.text('Changer d’assurance'), findsNothing);
       expect(find.text('Attestation'), findsOneWidget);
     });
 

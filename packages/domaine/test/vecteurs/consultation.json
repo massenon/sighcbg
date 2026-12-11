@@ -9737,7 +9737,6 @@
      "traitementEmblee": "",
      "conduite": "Repos",
      "orientation": "domicile",
-     "tarif": 3000,
      "medicaments": [
       {
        "produitId": "PRD0002",
@@ -10240,7 +10239,6 @@
      "traitementEmblee": "",
      "conduite": "Repos",
      "orientation": "hospitalisation",
-     "tarif": 3000,
      "medicaments": [
       {
        "produitId": "PRD0002",

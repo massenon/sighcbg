@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
 import 'cat_commun.dart';
+import 'labo_securite_poste.dart' show declarerOuvertureFlacon, filtresReactifsLabo;
 
 String _en(Object? v) => v == null ? '' : (v is num ? catNombreJs(v) : '$v');
 
@@ -159,6 +160,8 @@ class _EtatReactifs extends State<EcranReactifsLabo> {
               OptionChamp('sansSeuil', 'Sans seuil défini'),
             ],
             correspond: catNiveauCorrespond),
+        // Spécification Laboratoire (08/12/2026) : statut du flacon (fermé, ouvert, périmé — stabilité après ouverture dépassée comprise).
+        ...filtresReactifsLabo(c),
       ],
       colonnes: [
         ColonneTableau(
@@ -221,6 +224,17 @@ class _EtatReactifs extends State<EcranReactifsLabo> {
             valeur: catEtatReactif,
             texte: (p) => statutsMetier[catEtatReactif(p)]?.$1 ?? '',
             rendu: (_, p) => statutBadge(catEtatReactif(p))),
+        // L'ALERTE DE STABILITÉ (Spécification Laboratoire, 08/12/2026) : un flacon ouvert au-delà de sa stabilité est « Périmé », même si la boîte ne l'est pas.
+        ColonneTableau(
+            cle: 'statutFlacon',
+            libelle: 'Flacon',
+            valeur: (p) => laboStatutFlacon(p, iso(c.aujourdhui)),
+            texte: (p) => laboStatutsFlacon.firstWhere((s) => s.$1 == laboStatutFlacon(p, iso(c.aujourdhui))).$2,
+            rendu: (_, p) => switch (laboStatutFlacon(p, iso(c.aujourdhui))) {
+                  'perime' => const BadgeSigh('Périmé', ton: TonSigh.danger),
+                  'ouvert' => BadgeSigh('Ouvert le ${dateFR(DateTime.tryParse('${p['flaconOuvertLe']}') ?? c.aujourdhui)}', ton: TonSigh.info),
+                  _ => const Text('Fermé'),
+                }),
       ],
       actions: [
         if (c.droit.editer)
@@ -241,6 +255,12 @@ class _EtatReactifs extends State<EcranReactifsLabo> {
               icone: LucideIcons.pencil,
               libelle: 'Modifier',
               onPressed: () => _saisir(ctx, p)),
+        if (c.droit.editer && p['categorie'] == 'reactif')
+          BoutonIcone(
+              key: Key('reactif:ouvrir:${p['id']}'),
+              icone: LucideIcons.packageOpen,
+              libelle: 'Déclarer l’ouverture du flacon',
+              onPressed: () => declarerOuvertureFlacon(ctx, c, p)),
       ],
     );
   }
@@ -411,7 +431,7 @@ class _EtatReactifs extends State<EcranReactifsLabo> {
             signatures: const [
               Signature('Le Laborantin chef', qualite: PaiQualite.laborantin),
               Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock),
-              Signature('La Directrice Administrative',
+              Signature('La Direction',
                   qualite: PaiQualite.daf, mention: 'Validation'),
             ]));
   }

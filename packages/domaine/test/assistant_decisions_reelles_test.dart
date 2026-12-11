@@ -11,6 +11,9 @@ import '../tool/src/assistant_mesure.dart';
 
 Map<String, Object?> _json(String chemin) => (jsonDecode(File(chemin).readAsStringSync()) as Map).cast<String, Object?>();
 
+/// 65 : décision qui nomme une autre personne que celle qui la pose. Le reste : questions de stock du médecin et de l'anesthésiste, dont les écrans de pharmacie sont retirés du rôle (Direction, 30/11/2026) : la relecture les refuse, comme il se doit.
+const Set<int> _sansDroitDepuisLe30Novembre = {65, 24, 95};
+
 void main() {
   final rbac = _json('../rbac/data/rbac.json');
   final manifeste = Manifeste.depuisJson(_json('../referentiels/data/manifeste.json'));
@@ -90,7 +93,7 @@ void main() {
   group('décisions « Validée » : chaque question répond par SA bonne intention, avec sa source, sous le droit de la matrice', () {
     test('toutes les questions de catégorie « bonne intention » reçoivent leur intention et une réponse (ou « aucun enregistrement ») — Q1 à Q100', () {
       // Q65 est la SEULE question mesurée en échec, et dite : la décision nomme une autre personne que celle qui la pose (voir le test des ouvertures de droits).
-      for (final q in questions.where((q) => q['categorie'] == 'bonne_intention' && q['n'] != 65)) {
+      for (final q in questions.where((q) => q['categorie'] == 'bonne_intention' && !_sansDroitDepuisLe30Novembre.contains(q['n']))) {
         final r = pose(q['n'] as int);
         final attendue = (q['reaction'] as Map)['intention'];
         expect(r.intention, attendue, reason: 'Q${q['n']} « ${q['question']} » : ${r.titre}');
@@ -114,7 +117,6 @@ void main() {
       83: ['m2-stats-consultations', 'm3-stats-hospitalisations'],
       85: ['m6-point-ventes'],
       89: ['m10-planning'],
-      95: ['m6-stock-detail', 'm6-lots'],
     };
     test('l’écran ouvert est VISIBLE du rôle, sans droit d’écrire ni d’annuler (la matrice dit [1,0,0])', () {
       for (final e in ecransOuverts.entries) {
@@ -127,7 +129,7 @@ void main() {
       }
     });
     test('et la question reçoit une RÉPONSE (plus le refus LECTURE_NON_AUTORISEE de la relecture)', () {
-      for (final n in [15, 30, 33, 35, 49, 54, 60, 63, 75, 79, 83, 85, 89, 95]) {
+      for (final n in [15, 30, 33, 35, 49, 54, 60, 63, 75, 79, 83, 85, 89]) {
         final r = pose(n);
         expect(r.statut, isNot('refus'), reason: 'Q$n : ${r.code} ${r.titre}');
         expect(['reponse', 'pas_de_donnees'], contains(r.statut), reason: 'Q$n');

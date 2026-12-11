@@ -51,16 +51,24 @@ void main() {
     await ouvrir(t, m);
     final f = m.collection('factures').actives;
     num somme(String k) => f.fold<num>(0, (a, r) => a + ((r[k] as num?) ?? 0));
+    // Quatre cartes au plus (Direction, 07/12/2026) : les quatre premiers indicateurs sur leurs cartes, les trois autres dans la ligne de synthèse, dans le même ordre.
     final valeurs = [
       for (final w
           in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur'))))
-        w.data
+        w.data,
+      for (final s in t.widgetList<SyntheseSigh>(find.byType(SyntheseSigh)))
+        for (final e in s.elements) e.$2,
     ];
     expect(valeurs, [
       nombre(f.length),
-      money(somme('montantTTC')),
+      // Chiffre d'affaires : hors part prise en charge du personnel (Direction, 06/12/2026).
+      money(somme('montantTTC') - somme('partPersonnel')),
       money(somme('montantPaye')),
-      money(somme('reliquat'))
+      money(somme('reliquat')),
+      // Les totaux du filtre (Direction, 06/12/2026) : le montant total des pièces, la part des assureurs, la part des assurés.
+      money(somme('montantTTC')),
+      money(f.where((r) => r['assureur'] != null).fold<num>(0, (a, r) => a + ((r['partAssurance'] as num?) ?? 0))),
+      money(somme('partPatient')),
     ]);
   });
 
@@ -119,7 +127,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('kit:tiroir-panneau')), findsOneWidget);
     expect(find.text('Montant TTC'), findsOneWidget);
-    expect(find.text('Mode de règlement'), findsOneWidget);
+    expect(find.text('Mode de règlement'), findsWidgets, reason: 'la fiche, et l’axe du bandeau de filtres');
     expect(find.text('Archiver'), findsWidgets);
   });
 

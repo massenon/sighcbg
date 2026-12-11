@@ -357,12 +357,29 @@ class EcranRemunerationsAValider extends StatelessWidget with EcranMaquette {
               KpiSigh(libelle: 'En attente', valeur: nombre(lignes.length), icone: LucideIcons.hourglass, ton: TonSigh.attention),
               KpiSigh(libelle: 'Dont les miennes', valeur: nombre(lignes.where((l) => _memePersonne(l.auteur, moi)).length), icone: LucideIcons.userPen, ton: TonSigh.neutre),
               KpiSigh(libelle: 'Rétroactives', valeur: nombre(retro), icone: LucideIcons.history, ton: TonSigh.info),
+              // Indicateur du 11/12/2026 (`kpi_ecrans.dart` du domaine) : les lignes VALIDÉES ce mois-ci (date de validation) ; « — » sans aucune ligne de rémunération.
+              KpiSigh(
+                  libelle: 'Validées ce mois',
+                  valeur: kpiTexteNombre(kpiNombre(m.collection(colLignesRemuneration).toutes,
+                      champDate: 'dateValidation', periode: kpiMois(c.aujourdhui), champ: 'statut', valeurs: const [statutRemValidee])),
+                  icone: LucideIcons.circleCheck,
+                  ton: TonSigh.succes),
             ]),
             const SizedBox(height: 16),
             TableauSigh(
               key: const Key('rem:a-valider'),
               nomExport: 'propositions-remuneration',
               messageVide: 'Aucune proposition en attente.',
+              // « Voir » d'une notification (VD-17, 08/12/2026) : la notification ne nomme personne, ce filtre réduit la liste à la proposition qu'elle annonce.
+              filtres: [
+                FiltreTableau(
+                    nom: filtrePropositionRemuneration,
+                    libelle: 'Proposition',
+                    options: [
+                      for (final l in lignes) OptionChamp(l.id, '${m.collection('personnel').parId(l.agentId)?['nomComplet'] ?? l.agentId} — effet au ${_dateFr(l.dateEffet)}')
+                    ],
+                    correspond: (r, v) => r['id'] == v),
+              ],
               colonnes: [
                 const ColonneTableau(cle: 'agent', libelle: 'Agent'),
                 const ColonneTableau(cle: 'effet', libelle: 'Date d’effet', sansCoupure: true),

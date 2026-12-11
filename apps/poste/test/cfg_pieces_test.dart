@@ -110,7 +110,10 @@ void main() {
         expect(find.text('${k[0]}'), findsOneWidget, reason: '${k[0]}');
       }
       expect(find.text('Types de certificats — cliquer pour rédiger'), findsOneWidget);
-      expect(find.text('Registre des certificats délivrés'), findsOneWidget);
+      // Décision du 08/12/2026 : l'écran s'appelle lui-même « Registre des certificats délivrés » : le titre de la page (onglet, fil d'Ariane, en-tête)
+      // et celui du tableau portent le même texte.
+      expect(find.text('Registre des certificats délivrés'), findsAtLeastNWidgets(2));
+      expect(find.byKey(const Key('titre-page')), findsOneWidget);
       final types = m.collection('typesPiece').actives;
       expect(types, isNotEmpty);
       for (final ty in types) {

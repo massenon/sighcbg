@@ -1,0 +1,17 @@
+{
+ "id": "m13-evenements-indesirables",
+ "titre": "Événements indésirables",
+ "libelle": "Événements indésirables",
+ "domaine": "Administration",
+ "module": "M13",
+ "moduleLibelle": "Direction & secrétariat",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m13-evenements-indesirables"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 825
+}

@@ -4,7 +4,7 @@
  "libelle": "Programmation du bloc",
  "domaine": "Hospitalisation",
  "module": "M3",
- "moduleLibelle": "Hospitalisation",
+ "moduleLibelle": "Bloc opératoire & anesthésie",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 744
+ "dureeMs": 770
 }

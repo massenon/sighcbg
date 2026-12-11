@@ -5,6 +5,13 @@ library;
 
 import '../parametres/enumerations.dart';
 
+// Pharmacie & stocks du 06/12/2026 : les règles ajoutées (dotation interne, comptoir, double validation, quarantaine…) sont exportées d'ici, avec les
+// référentiels du stock : le fichier d'entrée du paquet n'est pas touché.
+export 'stock_v2.dart';
+export 'stock_v3.dart';
+// Pharmacie & Achats du 08/12/2026 : intégrité du code, valeur du stock unique au PAMP, prix de cession par catégorie, filtres avancés.
+export 'stock_v4.dart';
+
 class CategorieProduit {
   const CategorieProduit(this.id, this.label);
   final String id;

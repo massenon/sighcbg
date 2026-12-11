@@ -15,11 +15,18 @@ library;
 import '../format/format_fr.dart';
 import '../format/js.dart';
 import '../mecef/montants.dart';
+import '../mecef/etats.dart' show porteBlocFiscal;
 import '../tarifs/tarifs.dart' show tarJourDe;
 import 'valorisation.dart' show codeFactureEnAttenteDePrix, codePrixAValoriser, codePrixAssureADefinir, codeLigneSansMontant, ligneAValoriser, motifFactureEnAttenteDePrix, motifLigneSansMontant;
 import '../numerotation/numerotation.dart';
+import '../comptabilite/cpa_syscohada.dart' show CpaComptesSyscohada, cpaComptesTresorerieEnVigueur, cpaCompteTresorerieExplicite, cpaLignesCautionSortie, cpaReglageEnVigueur;
+import 'remises.dart' show champLibelleRemiseConventionnelle, champRemiseConventionnelle, cleComptaRemisesTraitement, remisesTraitementCompte, traitementRemisesDe;
 
-const compteCaisse = '571000';
+/// Le compte de caisse par défaut : « Caisse siège social » (571100), compte VALIDÉ par le comptable le 07/12/2026 (graine ; le compte du mode « espèces » se règle aux Paramètres).
+const compteCaisse = '571100';
+
+/// Le compte de la part assurée AVANT le référentiel SYSCOHADA du 07/12/2026 (qui en fait le compte des PATIENTS) : lu seulement pour reconnaître une créance d'assureur
+/// déjà constatée par une écriture ancienne. Une créance nouvelle va au compte de la compagnie EN VIGUEUR ([CpaComptesSyscohada.creanceCompagnie]), marquée `creanceAssureur`.
 const compteClientsAssurance = '411110';
 const comptePrestations = '706000';
 
@@ -85,6 +92,8 @@ ResultatEncaissement encaisser(
   int? aibParDefaut,
   int? longueurIfu,
   bool encaisserResteSansPrix = false,
+  String? compteCreanceCompagnie,
+  Object? comptesParMode,
 }) {
   if (facture['statutPaiement'] == 'soldee') {
     return ResultatEncaissement(
@@ -249,17 +258,11 @@ ResultatEncaissement encaisser(
   // Une ligne qui attend son prix laisse la pièce OUVERTE : jamais « soldée » (ni normalisée) avec une prestation qui n'a pas encore de montant.
   final enAttenteDePrix = lignesMaj.where((l) => l['statutPaiement'] != 'paye' && ligneAValoriser(l)).length;
   final solde = restantDu <= 0 && enAttenteDePrix == 0;
-  // La base MECeF naît de la fonction unique des montants : seule la part PATIENT des lignes réglées par ce versement s'ajoute (ni part assureur,
-  // ni remise). Une ligne que la fonction refuse (prix décimal d'une pièce ancienne) ne bloque pas l'encaissement : la base reste le total réglé,
-  // et c'est la NORMALISATION qui refuse en nommant la ligne.
-  double? baseVersement;
-  if (reglees.isNotEmpty) {
-    final mv = mecefMontants(lignes: [for (final l in reglees) ligneVersMecef(l)]);
-    if (mv.ok) baseVersement = mv.montants!.base.toDouble();
-  }
-  final baseMecef = baseVersement != null
-      ? _n(facture['montantPaye']) + baseVersement
-      : totalPaye;
+  // LA BASE MECeF EST LA FACTURE ENTIÈRE (Direction, 06/12/2026) : le total de la pièce, part de l'assureur comprise, hors part du personnel ([baseMecefDePiece]). Elle ne
+  // suit plus ce qui est encaissé. Une ligne que la fonction des montants refuse (prix décimal d'une pièce ancienne) ne bloque pas l'encaissement : c'est la NORMALISATION
+  // qui refuse en nommant la ligne. La facture complémentaire d'une double assurance (rang 2) n'a pas de base : elle ne se normalise pas.
+  final rang2 = _n(facture['rangAssurance']) == 2;
+  final baseMecef = rang2 ? 0.0 : baseMecefDePiece({...facture, 'lignes': lignesMaj}).toDouble();
   final modeRetenu = _vrai(mode) ? mode! : 'especes';
 
   final apres = <String, Object?>{
@@ -274,9 +277,11 @@ ResultatEncaissement encaisser(
     // TOUTE VENTE EST NORMALISÉE (Direction, 07/11/2026) : un encaissement ne dit jamais « normalisée » de lui-même. La pièce attend sa
     // normalisation (geste du registre fiscal, appareil de la caisse) : l'état « normalisée » n'existe qu'avec un numéro rendu par l'appareil.
     // MECeF fermé (bascule P0-5) : ni `statutMecef` ni `baseMecef` ni acheteur ne sont posés.
-    if (mecefActif) 'statutMecef': 'en_attente',
-    // Le point fiscal : seule la part réglée par le patient est normalisée (ni la part assureur, ni les remises).
-    if (mecefActif) 'baseMecef': baseMecef,
+    // Une facture complémentaire (rang 2) reste hors registre fiscal : son statut n'est pas touché.
+    // Une pièce DÉJÀ normalisée (facture à crédit, normalisée dès l'émission : 06/12/2026) garde son état fiscal : un encaissement ne le touche jamais.
+    if (mecefActif && !rang2 && !porteBlocFiscal(facture)) 'statutMecef': 'en_attente',
+    // Le point fiscal : la facture ENTIÈRE est normalisée (part patient et part assureur ; ni la part du personnel, ni les remises).
+    if (mecefActif && !porteBlocFiscal(facture)) 'baseMecef': baseMecef,
     if (mecefActif && acheteurSaisi != null) ...{
       'ifuClient': acheteurSaisi.ifu,
       'acheteurNom': acheteurSaisi.nom,
@@ -293,8 +298,11 @@ ResultatEncaissement encaisser(
     },
   };
 
+  // LE COMPTE DE TRÉSORERIE DU MODE (référentiel SYSCOHADA, 07/12/2026) : la ligne EXPRESSE du mode dans la correspondance en vigueur ([comptesParMode]) ; sans ligne
+  // propre, la caisse, comme avant.
+  final tresorerie = cpaCompteTresorerieExplicite(comptesParMode ?? cpaComptesTresorerieEnVigueur(), modeRetenu);
   final posees = paye > 0
-      ? ecritureEncaissement(apres, paye, aujourdhui, ecritures)
+      ? ecritureEncaissementSur(apres, paye.toDouble(), aujourdhui, ecritures, compteTresorerie: tresorerie, compteCreanceCompagnie: compteCreanceCompagnie)
       : <Map<String, Object?>>[];
   return ResultatEncaissement(
     facture: apres,
@@ -307,13 +315,15 @@ ResultatEncaissement encaisser(
   );
 }
 
-/// La créance sur l'assureur est-elle déjà constatée pour cette facture (une écriture 411 non archivée) ?
-bool creanceAssureurConstatee(
-        Map<String, Object?> facture, List<Map<String, Object?>> ecritures) =>
-    ecritures.any((e) =>
-        e['pieceId'] == facture['id'] &&
-        e['compte'] == compteClientsAssurance &&
-        e['statut'] != 'archive');
+/// La créance sur l'assureur est-elle déjà constatée pour cette facture : une écriture non archivée marquée `creanceAssureur`, ou portée au compte de la compagnie
+/// ([compteCompagnie], en vigueur si absent), ou à l'ancien compte de la part assurée ([compteClientsAssurance], écritures d'avant le 07/12/2026) ?
+bool creanceAssureurConstatee(Map<String, Object?> facture, List<Map<String, Object?>> ecritures, {String? compteCompagnie}) {
+  final compagnie = compteCompagnie ?? CpaComptesSyscohada.enVigueur().creanceCompagnie;
+  return ecritures.any((e) =>
+      e['pieceId'] == facture['id'] &&
+      e['statut'] != 'archive' &&
+      (e['creanceAssureur'] == true || e['compte'] == compagnie || e['compte'] == compteClientsAssurance));
+}
 
 /// Numéro de pièce de caisse : celui de la première écriture de la facture, sinon `CAI-AAAA-NNNNN` (rang suivant de l'année).
 String numeroPieceCaisse(Map<String, Object?> facture, String date,
@@ -335,12 +345,19 @@ List<Map<String, Object?>> ecritureEncaissement(
 
 /// L'écriture d'un versement sur le compte de TRÉSORERIE [compteTresorerie] (le compte du TYPE de versement choisi : caisse 571, banque, Mobile Money…). Sans compte, la
 /// caisse (571000) : le comportement d'avant les versements. Même contrôle d'équilibre (RG-10), même brouillon.
+///
+/// RÉFÉRENTIEL SYSCOHADA (07/12/2026, à valider par le comptable) : la part assurée est débitée au compte de la COMPAGNIE ([compteCreanceCompagnie], en vigueur si absent ;
+/// 411120 par défaut), marquée `creanceAssureur`. La facture de RÉGULARISATION née d'un rejet reporté sur le patient (`creanceTransferee`) n'est pas une vente : son
+/// encaissement solde la créance du PATIENT ([compteCreancePatient], 411110 par défaut) au lieu de créditer le produit.
 List<Map<String, Object?>> ecritureEncaissementSur(
     Map<String, Object?> facture, double montantRegle, String aujourdhui, List<Map<String, Object?>> ecritures,
-    {String? compteTresorerie, String? complementLibelle}) {
+    {String? compteTresorerie, String? complementLibelle, String? compteCreanceCompagnie, String? compteCreancePatient, bool caution = false}) {
+  final referentiel = CpaComptesSyscohada.enVigueur();
+  final compagnie = compteCreanceCompagnie ?? referentiel.creanceCompagnie;
+  final transferee = facture['creanceTransferee'] == true;
   // L'EN-TÊTE d'une facture porte `partAssurance` ; `partAssureur` n'existe que sur les LIGNES (E2260) : lire ce dernier sur l'en-tête donnait zéro,
   // et la créance de l'assureur (débit 411, crédit 706) n'entrait jamais au journal.
-  final partAssureur = creanceAssureurConstatee(facture, ecritures)
+  final partAssureur = transferee || creanceAssureurConstatee(facture, ecritures, compteCompagnie: compagnie)
       ? 0.0
       : _n(facture['partAssurance'] ?? facture['partAssureur']);
   final total = montantRegle + partAssureur;
@@ -360,7 +377,11 @@ List<Map<String, Object?>> ecritureEncaissementSur(
     'statut': 'brouillon',
   };
   final l = <Map<String, Object?>>[];
-  if (montantRegle > 0)
+  // LA CAUTION IMPUTÉE À LA SORTIE (arbitrage de clôture, 07/12/2026) : 4191 au débit, en déduction de la créance du patient (411110), qui est constatée sur la part réglée par
+  // la caution ; le produit de cette part est porté par ces lignes ([cpaLignesCautionSortie]), le reste de l'écriture est inchangé.
+  final parCaution = caution && montantRegle > 0 && !transferee;
+  if (parCaution) l.addAll(cpaLignesCautionSortie(montantRegle, comptePrestations: comptePrestations, base: base, comptes: referentiel));
+  if (montantRegle > 0 && !parCaution)
     l.add({
       ...base,
       'compte': (compteTresorerie == null || compteTresorerie.isEmpty) ? compteCaisse : compteTresorerie,
@@ -370,14 +391,35 @@ List<Map<String, Object?>> ecritureEncaissementSur(
   if (partAssureur > 0) {
     l.add({
       ...base,
-      'compte': compteClientsAssurance,
+      'compte': compagnie,
+      'creanceAssureur': true,
       'debit': partAssureur,
       'credit': 0.0,
       'libelle':
           '${base['libelle']} — part ${_vrai(facture['assureur']) ? facture['assureur'] : 'assureur'}'
     });
   }
-  l.add({...base, 'compte': comptePrestations, 'debit': 0.0, 'credit': total});
+  if (transferee) {
+    l.add({...base, 'compte': compteCreancePatient ?? referentiel.creancePatient, 'creancePatient': true, 'debit': 0.0, 'credit': total});
+  } else {
+    final produit = parCaution ? total - montantRegle : total;
+    if (produit > 0) l.add({...base, 'compte': comptePrestations, 'debit': 0.0, 'credit': produit});
+    // LA REMISE ACCORDÉE (Direction, 08/12/2026 ; compte et traitement à valider par le comptable) : au PREMIER encaissement de la pièce, débit du compte des rabais, remises et
+    // ristournes accordés et crédit du 706 pour le montant de la remise (le 706 porte alors le brut). En « déduction du 706 », rien de plus : le 706 porte le net. Équilibrée.
+    // LA REMISE CONVENTIONNELLE (VD-03, Direction, 08/12/2026) : comprise dans `montantRemises`, donc au même compte, mais en une paire de lignes À PART, libellée « remise
+    // conventionnelle » (adopté par la Direction, à contresigner par le comptable) : le comptable la distingue de la remise accordée au guichet.
+    final total709 = _n(facture['montantRemises']);
+    final conv = _n(facture[champRemiseConventionnelle]) > total709 ? total709 : _n(facture[champRemiseConventionnelle]);
+    final remise = total709 - conv;
+    final dejaRemise = ecritures.any((e) => e['pieceId'] == facture['id'] && e['remiseAccordee'] == true && e['statut'] != 'archive');
+    if (total709 > 0 && !dejaRemise && traitementRemisesDe(cpaReglageEnVigueur(cleComptaRemisesTraitement)) == remisesTraitementCompte) {
+      for (final (montant, quoi) in [(remise, 'remise accordée'), (conv, '${facture[champLibelleRemiseConventionnelle] ?? 'remise conventionnelle'}'.toLowerCase())]) {
+        if (montant <= 0) continue;
+        l.add({...base, 'compte': referentiel.remisesAccordees, 'remiseAccordee': true, 'debit': montant, 'credit': 0.0, 'libelle': '${base['libelle']} — $quoi'});
+        l.add({...base, 'compte': comptePrestations, 'remiseAccordee': true, 'debit': 0.0, 'credit': montant, 'libelle': '${base['libelle']} — $quoi'});
+      }
+    }
+  }
 
   final debit = l.fold(0.0, (n, x) => n + (x['debit']! as double));
   final credit = l.fold(0.0, (n, x) => n + (x['credit']! as double));

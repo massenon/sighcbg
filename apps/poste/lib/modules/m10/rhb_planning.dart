@@ -11,6 +11,8 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import 'rhb_circuit.dart';
 import 'rhb_commun.dart';
+import 'rhe_complements.dart' show rheTypesVacation;
+import 'rhf_complements.dart' show rhfCommandesPlanning;
 
 const _jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
@@ -168,7 +170,7 @@ class _EtatPlanning extends State<EcranPlanning> {
 
   @override
   Widget build(BuildContext context) => RhbEcoute(
-      collections: const ['planning', 'regimesTravail', 'regimesIndividuels', 'personnel', 'parametres'], construire: _corps);
+      collections: const ['planning', 'regimesTravail', 'regimesIndividuels', 'personnel', 'parametres', TypesVacation.collection, rh2ColPublications], construire: _corps);
 
   Widget _corps(BuildContext context, ContexteEcran c) {
     final p = rhbPlanningPoste(c);
@@ -177,8 +179,11 @@ class _EtatPlanning extends State<EcranPlanning> {
     final auj = planning.where((v) => v['date'] == iso(c.aujourdhui)).toList();
     final debut = _du!.valeur.isNotEmpty && DateTime.tryParse(_du!.valeur) != null ? DateTime.parse(_du!.valeur) : ajouterJours(c.aujourdhui, -3);
     final jours = [for (var i = 0; i < 7; i++) ajouterJours(debut, i)];
-    final agents = trierPar(
-        [for (final e in rhbActives(c, 'personnel')) if (_fonctionsGrille.contains(e['fonction']) && _agentRetenu(c, p, e)) e], (e) => e['nomComplet']);
+    // AGENT SORTI (Direction, 06/12/2026) : un agent sorti avant le premier jour affiché n'est plus proposé à la grille (filtre partagé) ; ses vacations restent au registre.
+    final agents = trierPar([
+      for (final e in rhbActives(c, 'personnel'))
+        if (_fonctionsGrille.contains(e['fonction']) && _agentRetenu(c, p, e) && !rh2AgentSorti(e, date: iso(jours.first))) e
+    ], (e) => e['nomComplet']);
     final retenues = [for (final v in planning) if (_vacationRetenue(c, p, v, personnel)) v];
     final modifiable = c.droit.editer && gestePeutEcran(c, gesteRhEncadrer);
     return rhbEspace([
@@ -207,7 +212,14 @@ class _EtatPlanning extends State<EcranPlanning> {
       CarteSigh(
           titre: 'Planning du ${dateFR(jours.first)} au ${dateFR(jours.last)}',
           sansRemplissage: true,
-          actions: [BoutonSigh(libelle: 'Imprimer le planning', icone: LucideIcons.printer, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _imprimer(context, c, agents, jours))],
+          actions: [
+            // LE RÉFÉRENTIEL DES TYPES DE VACATION (Direction, 06/12/2026) : réglable ici (la liste de départ reprend l'existant, plus matin, après-midi, nuit, astreinte).
+            if (c.droit.editer)
+              BoutonSigh(key: const Key('rhe:types-vacation-ouvrir'), libelle: 'Types de vacation', icone: LucideIcons.settings2, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => rheTypesVacation(context, c)),
+            BoutonSigh(libelle: 'Imprimer le planning', icone: LucideIcons.printer, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _imprimer(context, c, agents, jours)),
+            // DUPLIQUER LA SEMAINE et PUBLIER (Direction, 06/12/2026) : état de publication de la semaine affichée, puis les deux commandes (absentes sans le droit d'encadrer).
+            ...rhfCommandesPlanning(context, c, jours.first),
+          ],
           child: agents.isEmpty
               ? const VideSigh('Aucun agent ne correspond aux filtres.', indice: 'Effacer un filtre pour élargir la sélection.', icone: LucideIcons.users)
               : _Grille(agents: agents, jours: jours, contexte: context, p: p, modifiable: modifiable, retenue: (v) => _vacationRetenue(c, p, v, personnel))),
@@ -428,6 +440,9 @@ bool voitHonorairesPlanning(ContexteEcran c) => c.droit.editer || (c.donnees?.ma
 /// Le texte d'un montant d'honoraire que le profil ne lit pas : il le DIT, un champ vide se lirait comme une absence d'honoraire.
 const String honoraireReserve = 'montant réservé (droit de lire les primes)';
 
+/// La même mention, en petit sous un tiret, dans un compteur (Direction, 08/12/2026) : le tiret tient la place du montant, la raison se lit dessous.
+const String honoraireReserveCourt = 'réservé (droit de lire les primes)';
+
 List<String> _textesDerogations(List<String> derog,
         {List<String> vacations = const [],
         String? repos,
@@ -519,6 +534,13 @@ void affecter(BuildContext ctx, ContexteEcran c, Fiche e, DateTime jour, Fiche? 
                 onPressed: () {
                   final v = ctl.valider();
                   if (v == null) return;
+                  // CONGÉ VALIDÉ (Direction, 06/12/2026) : une vacation de TRAVAIL ne se pose pas sur un congé accordé ; le refus se nomme (PLANNING_CONGE_VALIDE).
+                  final conflit = rh2RefusVacationSurConge(
+                      employeId: e['id'], date: iso(jour), vacationDeTravail: (rhbTypePlanning(v['type'])?.duree ?? 0) > 0, conges: rhbActives(c, 'conges'));
+                  if (conflit != null) {
+                    rhbToastRefus(ctx, conflit.toJson());
+                    return;
+                  }
                   // Le contrôle d'incompatibilité vit au MOTEUR : une seule règle, quelle que soit la voie. La vacation porte le régime sous lequel elle est posée.
                   final r = p.poserVacation(employeId: e['id'], date: iso(jour), type: '${v['type']}', observation: v['observation'] as String?, existantId: existant?['id']);
                   if (r['ok'] != true) {
@@ -714,7 +736,7 @@ class _Individuels extends StatelessWidget {
   void _deroger(BuildContext ctx, ContexteEcran c, Fiche? agent) {
     final ctl = ControleurFormulaire([
       ChampDef(nom: 'employeId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
-        for (final e in rhbPersonnelTrie(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
+        for (final e in rhbPersonnelProposable(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
       ]),
       const ChampDef(nom: 'dateEffet', libelle: 'Date d’effet', type: TypeChamp.date, requis: true),
       const ChampDef(nom: 'retourCategorie', libelle: 'Revenir au régime de la catégorie (retire la dérogation)', type: TypeChamp.case_, col: ColChamp.plein),

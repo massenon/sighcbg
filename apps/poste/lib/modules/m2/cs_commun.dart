@@ -10,6 +10,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart' show gestePeutEcran;
+import 'praticiens_commun.dart';
 
 /// La consultation (M2, zone 2) : ce que partagent le registre des consultations, les dossiers, la fiche, les ordonnances, les prescriptions
 /// et la salle de soins. Toute la décision vit dans `packages/domaine/lib/src/consultation/`, rejouée sur les vecteurs des écrans réels.
@@ -29,6 +30,10 @@ class CsNav {
 
   /// L'écran où revenir après l'enregistrement.
   static String retour = 'm2-dossiers-consultation';
+
+  /// LA PRÉSÉLECTION DU PATIENT (Direction, 07/12/2026) : le dossier du patient d'où l'on ouvre l'ordonnance (consultation de spécialité, visite, sortie d'hospitalisation) ; lu une
+  /// seule fois par « Nouvelle ordonnance », puis effacé. `null` : le prescripteur choisit le patient.
+  static String? patientCode;
 
   static void vider() {
     dossierId = null;
@@ -101,17 +106,11 @@ List<OptionChamp> optionsPatientsCs(Magasin m) => [
         OptionChamp('${p['code']}', '${p['code']} — ${p['nom']} ${p['prenom']}')
     ];
 
-List<OptionChamp> optionsMedecinsCs(Magasin m) => [
-      for (final e in m.collection('personnel').actives)
-        if (e['fonction'] == 'medecin')
-          OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
-    ];
+/// Les médecins (valeur = nom) : soignants habilités ET personnel saisi en RH, la fonction lue de la table des capacités (`praticiens_commun.dart`, 06/12/2026).
+List<OptionChamp> optionsMedecinsCs(Magasin m) => optionsPraticiensParNom(m, praticienEstMedecin, personnelDabord: true);
 
-List<OptionChamp> optionsPraticiensCs(Magasin m) => [
-      for (final e in m.collection('personnel').actives)
-        if (['medecin', 'sage_femme', 'chirurgien'].contains(e['fonction']))
-          OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
-    ];
+/// Qui consulte (valeur = nom) : toute fonction qui prescrit (médecin, sage-femme, chirurgien — lu de la table des capacités).
+List<OptionChamp> optionsPraticiensCs(Magasin m) => optionsPraticiensParNom(m, praticienPrescrit, personnelDabord: true);
 
 List<OptionChamp> optionsMedicamentsCs(Magasin m) => [
       for (final p in m.collection('produits').actives)
@@ -123,6 +122,8 @@ List<OptionChamp> optionsMedicamentsCs(Magasin m) => [
 /// Les analyses proposées à la prescription : le MODÈLE (désignation, catégorie) du catalogue, le PRIX du référentiel (version en vigueur à [aujourdhui]).
 List<OptionChamp> optionsAnalysesCs(Magasin m, [DateTime? aujourdhui]) => [
       for (final a in TarifsPoste.analyses(m, aujourdhui: aujourdhui ?? DateTime.now()))
+        // Une analyse SUSPENDUE pour rupture de réactif est absente de la prescription (Spécification Laboratoire, 08/12/2026).
+        if (a['suspendue'] != true)
         OptionChamp('${a['code']}',
             '${a['designation']} — ${a['categorie']} · ${money(a['prix'], avecDevise: false)}')
     ];
@@ -536,6 +537,8 @@ PieceA4 pieceOrdonnance(ContexteEcran c, Fiche r) {
   final meds = [for (final l in (r['medicaments'] as List? ?? const [])) (l as Map).cast<String, Object?>()];
   final ana = [for (final l in (r['analyses'] as List? ?? const [])) (l as Map).cast<String, Object?>()];
   final act = [for (final l in (r['actes'] as List? ?? const [])) (l as Map).cast<String, Object?>()];
+  // LES LIGNES LIBRES (Direction, 08/12/2026) : imprimées, marquées « à la charge du patient », sans prix (jamais facturées).
+  final libres = [for (final l in (r['medicamentsLibres'] as List? ?? const [])) (l as Map).cast<String, Object?>()];
   return PieceA4(
     titre: 'Ordonnance médicale',
     sousTitre: '${r['numero']}',
@@ -548,7 +551,7 @@ PieceA4 pieceOrdonnance(ContexteEcran c, Fiche r) {
       ('Date', texteDateCs(r['date'])),
       ('Prescripteur', '${r['medecin']}'),
       ('Diagnostic', vrai(r['diagnostic']) ? '${r['diagnostic']}' : '—'),
-      ('Règlement', r['statutPaiement'] == 'soldee' ? 'Réglée' : 'En attente'),
+      ('Règlement', r['statutPaiement'] == 'soldee' ? 'Réglée' : (r['statutPaiement'] == 'sans_objet' ? 'Sans objet' : 'En attente')),
     ],
     blocs: [
       if (meds.isNotEmpty)
@@ -571,6 +574,15 @@ PieceA4 pieceOrdonnance(ContexteEcran c, Fiche r) {
               valeur: (l) => l['prixAValoriser'] == true && l['total'] == null ? libellePrixAValoriser : money(l['total'], avecDevise: false),
               somme: (l) => nombreOuZero(l['total'])),
         ], lignes: meds)),
+      if (libres.isNotEmpty) ...[
+        if (meds.isNotEmpty) const BlocTexte('Médicaments à la charge du patient', gras: true),
+        BlocTableau(TableauEtat(colonnes: [
+          ColonneEtat(libelle: 'Désignation', valeur: (l) => '${csLibelleLigneLibre(l)} ($csMentionChargePatient)'),
+          ColonneEtat(libelle: 'Posologie', valeur: (l) => l['posologie']),
+          ColonneEtat(libelle: 'Durée', valeur: (l) => l['duree']),
+          ColonneEtat(libelle: 'Quantité', droite: true, valeur: (l) => l['quantite']),
+        ], lignes: libres)),
+      ],
       if (ana.isNotEmpty) ...[
         const BlocTexte('Analyses demandées', gras: true),
         BlocTableau(TableauEtat(colonnes: [
@@ -598,11 +610,11 @@ PieceA4 pieceOrdonnance(ContexteEcran c, Fiche r) {
               somme: (l) => nombreOuZero(l['prix'])),
         ], lignes: act)),
       ],
-      if (meds.isEmpty && ana.isEmpty && act.isEmpty)
+      if (meds.isEmpty && ana.isEmpty && act.isEmpty && libres.isEmpty)
         const BlocTexte('Cette ordonnance ne porte aucune ligne.', italique: true),
     ],
     signatures: [
-      Signature('Le Médecin prescripteur', nom: '${r['medecin']}', mention: 'Signature et cachet'),
+      Signature('Le Médecin prescripteur', nom: '${r['medecin']}', mention: mentionSignatureOrdre(c, r['medecin'], id: r['medecinId'])),
       const Signature('Le Pharmacien', mention: 'Dispensation', qualite: PaiQualite.pharmacien),
     ],
   );
@@ -667,7 +679,7 @@ PieceA4 pieceBulletin(ContexteEcran c, Fiche r) {
           italique: true),
     ],
     signatures: [
-      Signature('Le Médecin prescripteur', nom: '${r['medecin']}', mention: 'Signature et cachet'),
+      Signature('Le Médecin prescripteur', nom: '${r['medecin']}', mention: mentionSignatureOrdre(c, r['medecin'], id: r['medecinId'])),
       const Signature('Le Préleveur', mention: 'Heure de prélèvement'),
     ],
   );
@@ -675,19 +687,33 @@ PieceA4 pieceBulletin(ContexteEcran c, Fiche r) {
 
 Object? _ou(Object? a, Object? b) => vrai(a) ? a : b;
 
+/// La mention sous la signature d'un praticien : « Signature et cachet », suivie du N° d'inscription à l'Ordre LU sur sa fiche de soignant (`numeroOrdreDe`, par
+/// identifiant puis par nom). Aucun numéro supposé : sans fiche ou sans numéro, la mention reste seule.
+String mentionSignatureOrdre(ContexteEcran c, Object? nom, {Object? id}) {
+  final n = numeroOrdreDe(c.magasin.collection('soignants').toutes, id: id, nom: nom == null ? null : '$nom');
+  return n == null ? 'Signature et cachet' : 'Signature et cachet — N° d’Ordre : $n';
+}
+
 Future<void> imprimerOrdonnance(BuildContext ctx, Fiche r) =>
     afficherApercu(ctx, pieceOrdonnance(ContexteEcran.of(ctx), r));
 Future<void> imprimerBulletin(BuildContext ctx, Fiche r) =>
     afficherApercu(ctx, pieceBulletin(ContexteEcran.of(ctx), r));
 
 /// Le dossier de consultation imprimé.
-Future<void> imprimerDossier(BuildContext ctx, Fiche d) {
-  final c = ContexteEcran.of(ctx);
+Future<void> imprimerDossier(BuildContext ctx, Fiche d) => afficherApercu(ctx, pieceDossier(ContexteEcran.of(ctx), d));
+
+/// LE RAPPORT MÉDICAL DE CONSULTATION (Direction, 28/11/2026) : tout ce que la consultation a produit, sur une seule pièce : le dossier (anamnèse, antécédents, examen
+/// clinique, constantes) ET le diagnostic retenu, les examens demandés avec leurs résultats, le traitement et les actes prescrits, l'orientation et le prochain rendez-vous.
+Future<void> imprimerRapportMedicalConsultation(BuildContext ctx, Fiche d) =>
+    afficherApercu(ctx, pieceDossier(ContexteEcran.of(ctx), d, rapport: true));
+
+/// La pièce du dossier de consultation ; `rapport` : le rapport médical complet (diagnostic, examens et résultats, traitement, actes, orientation).
+PieceA4 pieceDossier(ContexteEcran c, Fiche d, {bool rapport = false}) {
   final cv = csConstantesDuDossier(d)?.valeurs ?? const <String, Object?>{};
   final blocs = <BlocPiece>[];
-  void titre(String t) => blocs.add(BlocTexte(t.toUpperCase(), gras: true));
+  void titre(String t) => blocs.add(BlocTexte(t.toUpperCase(), gras: true, solidaire: true));
   void rub(String t, Object? v) {
-    blocs.add(BlocTexte('$t :', gras: true));
+    blocs.add(BlocTexte('$t :', gras: true, solidaire: true));
     blocs.add(BlocTexte(vrai(v) ? '$v' : '—'));
   }
 
@@ -722,6 +748,7 @@ Future<void> imprimerDossier(BuildContext ctx, Fiche d) {
   for (final x in examenObstetricalLisible((d['examenObstetrical'] as Map?)?.cast())) {
     rub(x.$1, x.$2);
   }
+  if (rapport) blocs.addAll(_sectionsRapportMedical(c, d));
   final constantes = [
     if (cv['temperature'] != null) 'T° ${cv['temperature']}',
     if (vrai(cv['tension'])) 'TA ${cv['tension']}',
@@ -729,10 +756,8 @@ Future<void> imprimerDossier(BuildContext ctx, Fiche d) {
     if (cv['spo2'] != null) 'SpO₂ ${cv['spo2']}',
     if (cv['imc'] != null) 'IMC ${cv['imc']}',
   ].join('   ');
-  return afficherApercu(
-      ctx,
-      PieceA4(
-        titre: 'DOSSIER DE CONSULTATION',
+  return PieceA4(
+        titre: rapport ? 'RAPPORT MÉDICAL DE CONSULTATION' : 'DOSSIER DE CONSULTATION',
         sousTitre: '${_ou(d['reference'], d['id'])} — ${d['patient']}',
         reference: _ref(c),
         utilisateur: acteur(c).nom,
@@ -751,5 +776,92 @@ Future<void> imprimerDossier(BuildContext ctx, Fiche d) {
         signatures: [
           Signature('Le praticien', nom: '${d['soignant'] ?? ''}', mention: 'Signature et cachet')
         ],
-      ));
+      );
+}
+
+/// Les sections propres au rapport médical : diagnostic, examens demandés et résultats, traitement, actes, orientation. Elles lisent ce qui est ENREGISTRÉ (dossier,
+/// ordonnances du dossier, résultats du laboratoire, fiches de consultation) : le papier dit ce qui est dans le logiciel, rien n'est complété à la main.
+List<BlocPiece> _sectionsRapportMedical(ContexteEcran c, Fiche d) {
+  final m = c.magasin;
+  final blocs = <BlocPiece>[];
+  void titre(String t) => blocs.add(BlocTexte(t.toUpperCase(), gras: true, solidaire: true));
+  void rub(String t, Object? v) {
+    blocs.add(BlocTexte('$t :', gras: true, solidaire: true));
+    blocs.add(BlocTexte(vrai(v) ? '$v' : '—'));
+  }
+
+  List<Fiche> lignes(Object? v) => [for (final l in (v as List? ?? const [])) if (l is Map) l.cast<String, Object?>()];
+  final ids = {for (final i in (d['ordonnanceIds'] as List? ?? const [])) '$i'};
+  final ordonnances = [for (final o in m.collection('ordonnances').actives) if (ids.contains('${o['id']}')) o];
+  final fichesIds = {for (final i in (d['fichesIds'] as List? ?? const [])) '$i'};
+  final fiches = [for (final f in m.collection('consultations').actives) if (fichesIds.contains('${f['id']}')) f];
+
+  // Diagnostic : le retenu, puis les pathologies codées retenues.
+  titre('Diagnostic');
+  rub('Diagnostic retenu', d['diagnosticRetenu']);
+  final codes = [for (final x in (d['pathologiesRetenues'] as List? ?? const [])) '$x'];
+  if (codes.isNotEmpty) {
+    final libelles = [
+      for (final code in codes) m.collection('pathologies').actives.where((p) => p['code'] == code).map((p) => '${p['libelle']}').firstOrNull ?? code
+    ];
+    rub('Pathologies retenues', libelles.join(' ; '));
+  }
+
+  // Examens complémentaires : chaque analyse demandée avec son résultat, chaque imagerie avec sa modalité.
+  final analyses = [for (final o in ordonnances) for (final a in lignes(o['analyses'])) (o, a)];
+  final imageries = [for (final o in ordonnances) ...lignes(o['imagerie'])];
+  if (analyses.isNotEmpty || imageries.isNotEmpty) {
+    titre('Examens complémentaires');
+    if (analyses.isNotEmpty) {
+      final demandes = m.collection('demandesAnalyses').actives;
+      blocs.add(BlocTableau(TableauEtat(colonnes: [
+        ColonneEtat(libelle: 'Analyse demandée', valeur: (l) => l['analyse']),
+        ColonneEtat(libelle: 'Résultat et conclusion', valeur: (l) => vrai(l['conclusion']) ? '${l['resultat']} — Conclusion : ${l['conclusion']}' : l['resultat']),
+      ], lignes: [
+        for (final (o, a) in analyses)
+          () {
+            final r = demandes.where((x) => x['ordonnanceId'] == o['id'] && (x['codeAnalyse'] == a['code'] || x['analyseCode'] == a['code'])).firstOrNull;
+            return <String, Object?>{
+              'analyse': a['designation'],
+              'resultat': vrai(r?['resultat']) ? r!['resultat'] : 'Résultat en attente',
+              'conclusion': r?['conclusion'] ?? '',
+            };
+          }()
+      ])));
+    }
+    if (imageries.isNotEmpty) {
+      blocs.add(BlocTableau(TableauEtat(colonnes: [
+        ColonneEtat(libelle: 'Imagerie demandée', valeur: (l) => l['examen']),
+        ColonneEtat(libelle: 'Modalité', valeur: (l) => l['modalite']),
+      ], lignes: imageries)));
+    }
+  }
+
+  // Traitement et actes prescrits.
+  final meds = [for (final o in ordonnances) ...lignes(o['medicaments'])];
+  if (meds.isNotEmpty) {
+    titre('Traitement prescrit');
+    blocs.add(BlocTableau(TableauEtat(colonnes: [
+      ColonneEtat(libelle: 'Désignation', valeur: (l) => l['produit']),
+      ColonneEtat(libelle: 'Posologie', valeur: (l) => l['posologie']),
+      ColonneEtat(libelle: 'Quantité', droite: true, valeur: (l) => '${l['quantite']} ${l['unite'] ?? ''}'.trim()),
+    ], lignes: meds)));
+  }
+  final actes = [for (final o in ordonnances) ...lignes(o['actes'])];
+  if (actes.isNotEmpty) {
+    titre('Actes prescrits');
+    blocs.add(BlocTableau(TableauEtat(colonnes: [
+      ColonneEtat(libelle: 'Acte', valeur: (l) => l['libelle']),
+      ColonneEtat(libelle: 'Secteur', valeur: (l) => l['secteur']),
+    ], lignes: actes)));
+  }
+
+  // Orientation et suite : la dernière fiche de consultation du dossier.
+  String quand(Fiche f) => '${f['date'] ?? f['dateHeure'] ?? ''}';
+  final derniere = fiches.isEmpty ? null : (fiches..sort((a, b) => quand(a).compareTo(quand(b)))).last;
+  titre('Orientation et suite');
+  final orient = derniere == null ? null : (vrai(derniere['orientationLabel']) ? derniere['orientationLabel'] : derniere['orientation']);
+  rub('Orientation', vrai(orient) ? orient : d['orientation']);
+  if (derniere != null && vrai(derniere['prochainRdv'])) rub('Prochain rendez-vous', texteDateCs(derniere['prochainRdv']));
+  return blocs;
 }

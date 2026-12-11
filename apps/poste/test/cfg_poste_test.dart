@@ -32,7 +32,7 @@ void main() {
     if (find.text('Mode de ce poste').evaluate().isEmpty) await ouvrirPoste(t);
     expect(find.text('Mère'), findsOneWidget);
     expect(find.text('En marche'), findsOneWidget);
-    expect(find.text('Les modules du groupe Poste mère sont maintenant disponibles pour l’administrateur et la DAF.'), findsOneWidget);
+    expect(find.text('Les modules du groupe Poste mère sont maintenant disponibles pour l’administrateur et la Direction.'), findsOneWidget);
     expect(find.byKey(const Key('activer')), findsNothing);
     await t.pump(const Duration(seconds: 10));
   });

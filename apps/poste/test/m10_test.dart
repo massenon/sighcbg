@@ -5,6 +5,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
+import 'aide_kpis.dart';
 import 'aide_polices.dart';
 import 'm10_aide.dart';
 
@@ -50,9 +51,11 @@ void main() {
       for (final k in ['sexe', 'categorie', 'dateEmbauche', 'salaireBase', 'cnss']) {
         expect('${ctl[k] ?? ''}', '', reason: 'aucune valeur inventée pour $k à la création');
       }
-      expect('${ctl['fonction']}', '${defauts['fonction']}', reason: 'défaut fonction');
+      // Écart voulu (26/11/2026) : la fonction par défaut est la première des fonctions de la clinique (les fonctions sont administrables), plus celle de la maquette.
+      expect('${ctl['fonction']}', FonctionsClinique.en().first.key, reason: 'défaut fonction');
       // Écart voulu (24/11/2026) : le service par défaut est le premier de l'organisation de la clinique (plus la liste D.SERVICES de la maquette).
-      expect('${ctl['service']}', ServicesClinique.libelles().first, reason: 'défaut service');
+      // Décision du 05/12/2026 : aucun service arbitraire n'est présélectionné (le champ est vide et obligatoire), un agent « Médecin » ne tombe plus à « Accueil ».
+      expect('${ctl['service'] ?? ''}', '', reason: 'service non présélectionné');
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('Le formulaire comporte des erreurs.'), findsWidgets);
@@ -62,11 +65,41 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       expect(col.toutes.length, n0 + 1);
       // Le numéro CNSS laissé vide est MARQUÉ « à renseigner » : le seul écart avec la fiche de la maquette.
-      fichesEgales(col.toutes.first, obj(obj(p['creation'])['creee'])['fiche'] as M, ignores: {'cnssProvisoire'});
+      fichesEgales(col.toutes.first, obj(obj(p['creation'])['creee'])['fiche'] as M, ignores: {'cnssProvisoire', 'numeroOrdre'});
       expect(col.toutes.first['cnssProvisoire'], true);
       expect(col.toutes.first['categorieProvisoire'], isNot(true), reason: 'catégorie saisie : aucune attente');
       expect(find.text('Nouvel agent créé.'), findsWidgets, reason: 'le message de la maquette');
       kpisIdentiques(t, obj(obj(p['creation'])['apres'])['kpis']);
+      await t.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('création : matricule et numéro d’ordre proposés (prochain numéro libre, archivés compris), modifiables ; un doublon est refusé avec un message nommé', (t) async {
+      final m = poste({});
+      await ouvrir(t, m, 'm10-personnel');
+      final col = m.collection('personnel');
+      await cliquer(t, find.widgetWithText(BoutonSigh, 'Nouveau').first);
+      final ctl = formulaire(t);
+      final attendu = prochainMatriculePersonnel([for (final a in col.toutes) a['matricule']], sigle: IdentiteClinique.sigle);
+      expect(attendu, matches(RegExp('^${RegExp.escape(IdentiteClinique.sigle)}/PERS/[0-9]{4}\$')), reason: 'SIGLE/PERS/NNNN, le sigle vient de l’identité');
+      // Les trois bandeaux d’aide sont retirés (03/12/2026) : la valeur proposée suffit.
+      for (final texte in ['Proposé : le prochain numéro d’ordre libre', 'Proposé : le prochain numéro libre', 'Facultatif : laissée vide, la catégorie']) {
+        expect(find.textContaining(texte), findsNothing, reason: texte);
+      }
+      expect('${ctl['matricule']}', attendu, reason: 'matricule proposé');
+      expect(col.toutes.any((a) => '${a['matricule']}' == attendu), false, reason: 'jamais un numéro déjà pris');
+      expect('${ctl['numeroOrdre']}', prochainNumeroAgent([for (final a in col.toutes) a['numeroOrdre']]), reason: 'numéro d’ordre proposé');
+      // Modifiable : une valeur saisie remplace la proposition ; un matricule déjà attribué est refusé.
+      final pris = '${col.toutes.first['matricule']}';
+      final n0 = col.toutes.length;
+      poser(t, {'matricule': pris, 'nom': 'DOUBLON', 'prenom': 'Test', 'fonction': 'infirmier', 'service': 'Soins infirmiers', 'poste': 'Infirmière', ..._saisieAgent(obj(obj(p['creation'])['defauts'])), 'salaireBase': '120000'});
+      await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.textContaining('MATRICULE_DEJA_ATTRIBUE'), findsWidgets);
+      expect(col.toutes.length, n0, reason: 'refus : rien n’est écrit');
+      poser(t, {'matricule': attendu});
+      await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(col.toutes.length, n0 + 1);
       await t.pump(const Duration(seconds: 10));
     });
 
@@ -89,7 +122,7 @@ void main() {
       await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
       await t.pump(const Duration(milliseconds: 400));
       final f = col.toutes.firstWhere((x) => x['matricule'] == '99');
-      fichesEgales(f, obj(obj(obj(p['modification'])['enregistre'])['fiche']), ignores: {'cnssProvisoire'});
+      fichesEgales(f, obj(obj(obj(p['modification'])['enregistre'])['fiche']), ignores: {'cnssProvisoire', 'numeroOrdre'});
       expect(f['nomComplet'], 'AGORO Routoun-Marie');
       await archiverLigne(t, 'Départ');
       expect(col.toutes.firstWhere((x) => x['matricule'] == '99')['statut'], 'archive');
@@ -414,13 +447,13 @@ void main() {
   group('m10-fiches-poste', () {
     final f = obj(v['fichesPoste']);
 
-    testWidgets('KPI, note « à rédiger », ordre (tri par intitulé), états Rédigée / À rédiger identiques à la maquette', (t) async {
+    testWidgets('KPI, note « à rédiger », ordre (tri par intitulé), états Validée / À rédiger identiques à la maquette', (t) async {
       final m = poste({'fichesPoste': jeu('fichesPoste')});
       await ouvrir(t, m, 'm10-fiches-poste');
       kpisIdentiques(t, obj(f['ecran'])['kpis']);
       ordreIdentique(t, (obj(f['ecran'])['tableaux'] as List).first, max: 12);
-      expect(find.textContaining('Seules deux fiches proviennent d’un document remis par la clinique'), findsOneWidget);
-      expect(find.text('Rédigée'), findsWidgets);
+      expect(find.textContaining('Chaque poste de l’organigramme a sa fiche'), findsOneWidget);
+      expect(find.text('Validée'), findsWidgets);
       expect(find.text('À rédiger'), findsWidgets);
       expect(find.text('Nouvelle fiche de poste'), findsWidgets);
       // l'ordre des commandes de ligne de la maquette : imprimer, consulter, modifier, archiver
@@ -483,7 +516,10 @@ void main() {
       await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
       await t.pump(const Duration(milliseconds: 400));
       final comptable = col.toutes.firstWhere((x) => x['intitule'] == 'Comptable');
-      fichesEgales(comptable, obj(obj(obj(f['modification'])['enregistre'])['fiche']), ignores: {'id'});
+      // La description de poste suit désormais le document remis (Direction, 29/11/2026) : la fiche enregistrée porte les valeurs saisies, plus l'ancien rangement de la maquette.
+      expect(comptable['resume'], 'Tenir les livres.');
+      expect(comptable['archivage'], '999/CBG');
+      expect(comptable['intitule'], 'Comptable');
       // archivage
       await chercher(t, 'Responsable qualité');
       await archiverLigne(t, 'Doublon');
@@ -500,7 +536,7 @@ void main() {
       await chercher(t, 'Infirmier Général');
       await cliquer(t, find.byTooltip('Imprimer la fiche de poste').first);
       expect(find.text('DESCRIPTION DE POSTE'), findsWidgets);
-      for (final x in ['I — Identification du poste', 'II — Missions, activités et tâches', 'III — Relations fonctionnelles et environnement de travail', 'IV — Compétences et qualifications requises', 'Mission 1 : Contrôler le personnel']) {
+      for (final x in ['I-   IDENTIFICATION DU POSTE', 'II-   MISSIONS, ACTIVITÉS ET TÂCHES', 'III-   RELATIONS FONCTIONNELLES ET ENVIRONNEMENT DE TRAVAIL', 'IV-   COMPÉTENCES ET QUALIFICATIONS REQUISES', 'Mission 1 : ']) {
         expect(find.textContaining(x), findsWidgets, reason: x);
       }
       await t.pump(const Duration(seconds: 10));
@@ -728,7 +764,7 @@ void main() {
       final m = poste({'planning': jeu('planning')});
       await ouvrir(t, m, 'm10-dashboard', horloge: aout);
       kpisIdentiques(t, obj(obj(v['dashboardAout'])['ecran'])['kpis']);
-      expect(int.parse(t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == 'De garde aujourd’hui')).valeur), greaterThan(0));
+      expect(int.parse(carteOuSynthese(t, 'De garde aujourd’hui').valeur), greaterThan(0));
       await t.pump(const Duration(seconds: 10));
     });
   });

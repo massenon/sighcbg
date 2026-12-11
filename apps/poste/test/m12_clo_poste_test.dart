@@ -20,7 +20,7 @@ Future<void> ouvrir(WidgetTester t, Magasin m, String ecran, {String role = 'adm
 void poserANouveaux2026(Magasin m) {
   final col = m.collection('ecritures');
   for (final l in [
-    {'compte': '571000', 'debit': 250000, 'credit': 0},
+    {'compte': '571100', 'debit': 250000, 'credit': 0},
     {'compte': '101100', 'debit': 0, 'credit': 250000},
   ]) {
     col.inserer({
@@ -56,12 +56,12 @@ void main() {
       final m = magasinComplet();
       poserANouveaux2026(m);
       await ouvrir(t, m, 'm12-grand-livre');
-      await choisirM14(t, 'compte', '571000 — Caisse');
+      await choisirM14(t, 'compte', '571100 — Caisse siège social');
       final actives = m.collection('ecritures').actives;
-      final o = cpcOuvertureCompte(m.collection('exercices').toutes, actives, 2026, '571000');
+      final o = cpcOuvertureCompte(m.collection('exercices').toutes, actives, 2026, '571100');
       expect(o.statut, CpcStatutOuverture.ecrite);
       expect(o.solde, 250000);
-      final clo = cpcClotureCompte(o, actives, 2026, '571000');
+      final clo = cpcClotureCompte(o, actives, 2026, '571100');
       expect(find.text(money(250000)), findsWidgets);
       expect(find.text('Écrit (à-nouveaux validés)'), findsOneWidget);
       expect(find.text(money(clo.solde!)), findsWidgets);
@@ -75,7 +75,7 @@ void main() {
       final col = m.collection('ecritures');
       for (final j in ['AN', 'CL']) {
         expect(
-            () => col.inserer({'numero': '$j-2026-00099', 'date': '2026-05-01', 'journal': j, 'compte': '571000', 'debit': 10, 'credit': 0, 'statut': 'brouillon', 'origine': 'Saisie manuelle'}),
+            () => col.inserer({'numero': '$j-2026-00099', 'date': '2026-05-01', 'journal': j, 'compte': '571100', 'debit': 10, 'credit': 0, 'statut': 'brouillon', 'origine': 'Saisie manuelle'}),
             throwsA(isA<EcritureRefusee>().having((e) => e.motif, 'motif', contains('réservé au moteur'))),
             reason: j);
       }

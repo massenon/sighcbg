@@ -10,6 +10,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/service_validations_deposees.dart';
+import '../visa_service_commande.dart';
 import 'rha_commun.dart' show porteePersonnelDe;
 
 /// Les briques communes des cinq écrans du planning individuel, du circuit de validation et des propositions (lots L4 à L6, Direction, 09/11/2026) : la
@@ -73,12 +74,16 @@ String rhbLibelleEtape(ContexteEcran c, Object? etape) {
 /// Les commandes de validation d'une pièce : ABSENTES si le rôle courant n'est pas l'étape attendue du circuit (jamais grisées). [apres] : rafraîchissement
 /// de l'écran après le geste (les écrans écoutent déjà leurs collections : il sert surtout aux écrans qui ne le font pas).
 List<Widget> rhbCommandesValidation(BuildContext ctx, ContexteEcran c, String nom, Fiche r, {VoidCallback? apres}) {
+  // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : « Viser » n'apparaît qu'au chef du service de la pièce, visa actif ; il ne dépend pas du droit de trancher.
+  final enCours = etatValidationRh(nom, r) != 'valide' && etatValidationRh(nom, r) != 'refuse';
+  final viser = enCours ? commandeViserService(ctx, c, nom, r, apres: apres) : null;
   final p = rhbPlanningPoste(c);
   final peut = p.peutTrancher(nom, r);
-  if (peut.refus != null) return const [];
+  if (peut.refus != null) return [if (viser != null) viser];
   final def = rhbDefPiece(nom);
   final etape = rhbLibelleEtape(c, peut.etape);
   return [
+    if (viser != null) viser,
     BoutonIcone(
         icone: LucideIcons.check,
         libelle: 'Valider $def',

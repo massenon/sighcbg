@@ -109,7 +109,7 @@ class _EcranAppairageState extends State<EcranAppairage> {
       appBar: AppBar(title: Text(widget.reappairage ? '${IdentiteClinique.logiciel}, réappairage' : '${IdentiteClinique.logiciel}, appairage')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         if (widget.reappairage) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('$mobMessageReappairage.', key: const Key('reappairage-titre'), style: const TextStyle(fontWeight: FontWeight.w700))),
-        const Text('Demandez un code à la mère (DAF / administrateur) : il ne sert qu’une fois. Le profil du téléphone et la fonction du soignant sont fixés par ce code : ils ne se choisissent pas ici.'),
+        const Text('Demandez un code à la mère (Direction / administrateur) : il ne sert qu’une fois. Le profil du téléphone et la fonction du soignant sont fixés par ce code : ils ne se choisissent pas ici.'),
         const SizedBox(height: 12),
         TextField(
             key: const Key('texte-qr'),

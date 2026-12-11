@@ -80,10 +80,12 @@ List<(String, String)> kpis(WidgetTester t) {
 
 /// Ouvre la liste du champ [champ] et y choisit [cible] (la cherche d'abord : le panneau ne construit que les lignes visibles).
 Future<void> choisir(WidgetTester t, String champ, String cible) async {
+  // La galerie porte désormais sa barre de filtres (Direction, 06/12/2026 : patient, modalité, examen, date, réalisateur) : un champ du même nom peut exister derrière la
+  // modale. Le champ visé est celui de la modale, la DERNIÈRE occurrence de la clé.
   await toucher(
       t,
       find.descendant(
-          of: find.byKey(Key('kit:champ:$champ')), matching: find.byType(InkWell)).first);
+          of: find.byKey(Key('kit:champ:$champ')).last, matching: find.byType(InkWell)).first);
   if (find.text(cible).evaluate().isEmpty) {
     await t.enterText(find.byType(TextField).last, cible);
     await t.pump(const Duration(milliseconds: 200));
@@ -209,6 +211,12 @@ void main() {
       expect(m.collection('resultatsImagerie').parId('C1')!['statut'], 'brouillon');
       expect(m.collection('demandesImagerie').parId('D1')!['statut'], 'executee');
       m.collection('resultatsImagerie').mettreAJour('C1', {'conclusion': 'Examen sans particularité.'});
+      // ADAPTÉ (décision de la Direction du 09/12/2026, K2) : conclu mais NON signé, le rendu est refusé en le nommant ; signé par le radiologue, il passe.
+      await toucher(t, find.text('Rendre'));
+      expect(find.text('Un compte rendu se rend au prescripteur une fois signé par le radiologue.'), findsOneWidget);
+      expect(m.collection('resultatsImagerie').parId('C1')!['statut'], 'brouillon');
+      await t.pump(const Duration(seconds: 11));
+      m.collection('resultatsImagerie').mettreAJour('C1', {'signeLe': '2026-08-20T10:00:00', 'signePar': 'Radiologue d’essai'});
       await toucher(t, find.text('Rendre'));
       expect(find.text('Rendre le compte rendu au prescripteur ?'), findsOneWidget);
       expect(find.text('Le compte rendu IMG-0100 sera transmis à Dr TEST. Une correction ultérieure devra être signalée comme telle.'), findsOneWidget);
@@ -218,7 +226,8 @@ void main() {
       expect(m.collection('demandesImagerie').parId('D1')!['statut'], 'validee');
       final n = m.collection('notifications').actives.first;
       expect(n['type'], 'imagerie_rendue');
-      expect(n['libelle'], 'Compte rendu d’imagerie rendu — ALI Sochasi');
+      // ADAPTÉ (décision du 09/12, J4) : la notification dit le nombre seul, jamais le patient.
+      expect(n['libelle'], '1 compte rendu d’imagerie rendu');
       expect(find.text('Compte rendu rendu au prescripteur.'), findsOneWidget);
       expect(find.text('Rendre'), findsNothing, reason: 'la demande est validée : plus de commande d\'écriture');
     });

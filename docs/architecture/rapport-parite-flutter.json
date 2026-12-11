@@ -1,23 +1,28 @@
 {
  "_doc": "ENGENDRÉ par apps/poste/test/parite_ecrans_test.dart — ne pas éditer. Parité N1 (contenu) des écrans Flutter portés contre la maquette.",
- "ecrans_du_manifeste": 402,
+ "ecrans_du_manifeste": 452,
  "ecrans_portes": 393,
  "ecrans": [
   {
    "id": "adm-enquetes",
    "mesure": true,
    "attendus": 19,
-   "presents": 19,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 18,
+   "taux": 0.947,
+   "manquants": [
+    "modèles en attente de validation"
+   ]
   },
   {
    "id": "adm-satisfaction",
    "mesure": true,
    "attendus": 8,
-   "presents": 8,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 6,
+   "taux": 0.75,
+   "manquants": [
+    "recommanderaient la clinique",
+    "avec commentaire libre"
+   ]
   },
   {
    "id": "adm-validations",
@@ -124,9 +129,17 @@
    "id": "cfg-entetes",
    "mesure": true,
    "attendus": 9,
-   "presents": 9,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 2,
+   "taux": 0.222,
+   "manquants": [
+    "l’unique identité légale imprimée sur tous les états de la clinique.",
+    "ifu imprimé",
+    "rccm imprimé",
+    "version en force",
+    "états alimentés",
+    "paramètres fiscaux et validation",
+    "identité légale imprimée sur chaque état"
+   ]
   },
   {
    "id": "cfg-fiches-aide",
@@ -211,10 +224,13 @@
   {
    "id": "cfg-regles",
    "mesure": true,
-   "attendus": 35,
-   "presents": 35,
-   "taux": 1.0,
-   "manquants": []
+   "attendus": 34,
+   "presents": 32,
+   "taux": 0.941,
+   "manquants": [
+    "objet",
+    "moteur piloté"
+   ]
   },
   {
    "id": "cfg-smtp",
@@ -236,9 +252,13 @@
    "id": "cfg-tarifs",
    "mesure": true,
    "attendus": 25,
-   "presents": 25,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 22,
+   "taux": 0.88,
+   "manquants": [
+    "famille",
+    "secteur",
+    "en vigueur depuis"
+   ]
   },
   {
    "id": "cfg-types-piece",
@@ -262,9 +282,11 @@
    "id": "contact-editeur",
    "mesure": true,
    "attendus": 16,
-   "presents": 16,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 15,
+   "taux": 0.938,
+   "manquants": [
+    "m2 — rdv, visites & consultations"
+   ]
   },
   {
    "id": "dash-admin",
@@ -277,8 +299,8 @@
   {
    "id": "dash-admin-agent",
    "mesure": true,
-   "attendus": 13,
-   "presents": 13,
+   "attendus": 12,
+   "presents": 12,
    "taux": 1.0,
    "manquants": []
   },
@@ -398,9 +420,11 @@
    "id": "dash-maternite",
    "mesure": true,
    "attendus": 35,
-   "presents": 35,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 34,
+   "taux": 0.971,
+   "manquants": [
+    "tableau de bord — maternité"
+   ]
   },
   {
    "id": "dash-medecin",
@@ -412,11 +436,8 @@
   },
   {
    "id": "dash-patient",
-   "mesure": true,
-   "attendus": 11,
-   "presents": 11,
-   "taux": 1.0,
-   "manquants": []
+   "mesure": false,
+   "raison": "retiré de la navigation par décision de la Direction (07/12/2026)"
   },
   {
    "id": "dash-pharmacien",
@@ -437,16 +458,16 @@
   {
    "id": "dash-responsable-assurance",
    "mesure": true,
-   "attendus": 10,
-   "presents": 10,
+   "attendus": 18,
+   "presents": 18,
    "taux": 1.0,
    "manquants": []
   },
   {
    "id": "dash-responsable-radiologie",
    "mesure": true,
-   "attendus": 10,
-   "presents": 10,
+   "attendus": 16,
+   "presents": 16,
    "taux": 1.0,
    "manquants": []
   },
@@ -462,9 +483,12 @@
    "id": "dash-sage-femme",
    "mesure": true,
    "attendus": 10,
-   "presents": 10,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 8,
+   "taux": 0.8,
+   "manquants": [
+    "travail en cours, termes proches, grossesses à risque et activité de la maternité — sans finance.",
+    "ce que votre profil ne voit pas"
+   ]
   },
   {
    "id": "dash-stock",
@@ -525,9 +549,11 @@
    "id": "hub-cfg",
    "mesure": true,
    "attendus": 2,
-   "presents": 2,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 1,
+   "taux": 0.5,
+   "manquants": [
+    "tous les écrans du module cfg — configuration clinique."
+   ]
   },
   {
    "id": "hub-dash",
@@ -565,9 +591,11 @@
    "id": "hub-m10",
    "mesure": true,
    "attendus": 2,
-   "presents": 2,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 1,
+   "taux": 0.5,
+   "manquants": [
+    "tous les écrans du module m10 — ressources humaines."
+   ]
   },
   {
    "id": "hub-m11",
@@ -581,17 +609,21 @@
    "id": "hub-m12",
    "mesure": true,
    "attendus": 2,
-   "presents": 2,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 1,
+   "taux": 0.5,
+   "manquants": [
+    "tous les écrans du module m12 — comptabilité syscohada."
+   ]
   },
   {
    "id": "hub-m13",
    "mesure": true,
    "attendus": 2,
-   "presents": 2,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 1,
+   "taux": 0.5,
+   "manquants": [
+    "tous les écrans du module m13 — administration & ambulance."
+   ]
   },
   {
    "id": "hub-m14",
@@ -613,17 +645,21 @@
    "id": "hub-m3",
    "mesure": true,
    "attendus": 2,
-   "presents": 2,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 1,
+   "taux": 0.5,
+   "manquants": [
+    "tous les écrans du module m3 — hospitalisation."
+   ]
   },
   {
    "id": "hub-m4",
    "mesure": true,
    "attendus": 2,
-   "presents": 2,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 1,
+   "taux": 0.5,
+   "manquants": [
+    "tous les écrans du module m4 — maternité, naissances & décès."
+   ]
   },
   {
    "id": "hub-m5",
@@ -653,9 +689,11 @@
    "id": "hub-m8",
    "mesure": true,
    "attendus": 2,
-   "presents": 2,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 1,
+   "taux": 0.5,
+   "manquants": [
+    "tous les écrans du module m8 — facturation & caisse."
+   ]
   },
   {
    "id": "hub-m9",
@@ -709,10 +747,9 @@
    "id": "imp-accueil",
    "mesure": true,
    "attendus": 18,
-   "presents": 16,
-   "taux": 0.889,
+   "presents": 17,
+   "taux": 0.944,
    "manquants": [
-    "ouvrir",
     "importation du catalogue des actes"
    ]
   },
@@ -738,9 +775,11 @@
    "id": "imp-assureurs",
    "mesure": true,
    "attendus": 19,
-   "presents": 19,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 18,
+   "taux": 0.947,
+   "manquants": [
+    "compagnies d’assurance : code, raison sociale, contacts, état de la convention."
+   ]
   },
   {
    "id": "imp-budgets",
@@ -778,9 +817,11 @@
    "id": "imp-couvertures-assurance",
    "mesure": true,
    "attendus": 19,
-   "presents": 19,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 18,
+   "taux": 0.947,
+   "manquants": [
+    "changement de couverture d’un assuré à une date d’effet : compagnie, police, motif, expiration de la carte. la couverture en cours est close la veille."
+   ]
   },
   {
    "id": "imp-emplacements",
@@ -999,9 +1040,15 @@
    "id": "m1-patient-nouveau",
    "mesure": true,
    "attendus": 27,
-   "presents": 26,
-   "taux": 0.963,
+   "presents": 20,
+   "taux": 0.741,
    "manquants": [
+    "identité, coordonnées, âge déclaré à défaut de date de naissance et couverture d’assurance — le premier acte du parcours.",
+    "compagnie d’assurance",
+    "numéro de police",
+    "taux de prise en charge (%)",
+    "expiration de la carte",
+    "identité, coordonnées et couverture",
     "ce que l’ouverture engage"
    ]
   },
@@ -1051,9 +1098,11 @@
    "id": "m10-badges",
    "mesure": true,
    "attendus": 22,
-   "presents": 22,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 21,
+   "taux": 0.955,
+   "manquants": [
+    "retirés (perte, départ)"
+   ]
   },
   {
    "id": "m10-badges-impression",
@@ -1106,8 +1155,8 @@
   {
    "id": "m10-dashboard",
    "mesure": true,
-   "attendus": 22,
-   "presents": 22,
+   "attendus": 21,
+   "presents": 21,
    "taux": 1.0,
    "manquants": []
   },
@@ -1187,9 +1236,11 @@
    "id": "m10-presences",
    "mesure": true,
    "attendus": 32,
-   "presents": 32,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 31,
+   "taux": 0.969,
+   "manquants": [
+    "pointages comptés"
+   ]
   },
   {
    "id": "m10-prestataires",
@@ -1259,9 +1310,24 @@
    "id": "m11-avances",
    "mesure": true,
    "attendus": 21,
-   "presents": 21,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 7,
+   "taux": 0.333,
+   "manquants": [
+    "octroi et suivi du remboursement des avances, avec retenue automatique sur le bulletin.",
+    "avances accordées",
+    "montant total accordé",
+    "restant dû",
+    "retenues mensuelles",
+    "toutes les avances",
+    "archivés",
+    "n°",
+    "date",
+    "mat.",
+    "motif",
+    "montant accordé",
+    "mensualités",
+    "retenue mensuelle"
+   ]
   },
   {
    "id": "m11-bulletins",
@@ -1283,9 +1349,11 @@
    "id": "m11-cotisations",
    "mesure": true,
    "attendus": 30,
-   "presents": 30,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 29,
+   "taux": 0.967,
+   "manquants": [
+    "masse salariale brute"
+   ]
   },
   {
    "id": "m11-dashboard",
@@ -1363,9 +1431,12 @@
    "id": "m12-baseline-2025",
    "mesure": true,
    "attendus": 26,
-   "presents": 26,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 24,
+   "taux": 0.923,
+   "manquants": [
+    "baseline financière 2025",
+    "compte de résultat réel de l’exercice 2025, servant de référence de comparaison à l’exercice courant."
+   ]
   },
   {
    "id": "m12-bfr",
@@ -1571,9 +1642,12 @@
    "id": "m13-plan-annuel",
    "mesure": true,
    "attendus": 15,
-   "presents": 15,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 13,
+   "taux": 0.867,
+   "manquants": [
+    "budget prévu",
+    "budget réalisé"
+   ]
   },
   {
    "id": "m13-repertoire-ambulances",
@@ -1619,17 +1693,21 @@
    "id": "m14-securite-utilisateurs",
    "mesure": true,
    "attendus": 20,
-   "presents": 20,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 19,
+   "taux": 0.95,
+   "manquants": [
+    "sessions ouvertes"
+   ]
   },
   {
    "id": "m14-sessions",
    "mesure": true,
    "attendus": 24,
-   "presents": 24,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 23,
+   "taux": 0.958,
+   "manquants": [
+    "délai de verrouillage"
+   ]
   },
   {
    "id": "m14-soignants",
@@ -1683,9 +1761,11 @@
    "id": "m2-consultation-fiche",
    "mesure": true,
    "attendus": 31,
-   "presents": 31,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 30,
+   "taux": 0.968,
+   "manquants": [
+    "rappels de facturation"
+   ]
   },
   {
    "id": "m2-consultations",
@@ -1835,9 +1915,12 @@
    "id": "m2-ordonnance-nouvelle",
    "mesure": true,
    "attendus": 21,
-   "presents": 21,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 19,
+   "taux": 0.905,
+   "manquants": [
+    "annuler",
+    "rappels de facturation"
+   ]
   },
   {
    "id": "m2-ordonnances",
@@ -1859,9 +1942,19 @@
    "id": "m2-prescriptions",
    "mesure": true,
    "attendus": 20,
-   "presents": 20,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 11,
+   "taux": 0.55,
+   "manquants": [
+    "registre unique des prescriptions d’ordonnance et de soins, quelle qu’en soit l’origine.",
+    "prescriptions de soins",
+    "en attente de règlement",
+    "toutes",
+    "en cours",
+    "type",
+    "origine",
+    "destinataire",
+    "nouvelle prescription de soins"
+   ]
   },
   {
    "id": "m2-registre-appels",
@@ -1899,9 +1992,11 @@
    "id": "m2-stats-consultations",
    "mesure": true,
    "attendus": 13,
-   "presents": 13,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 12,
+   "taux": 0.923,
+   "manquants": [
+    "rendez-vous planifiés, non encore honorés"
+   ]
   },
   {
    "id": "m2-stats-echographie",
@@ -2387,9 +2482,10 @@
    "id": "m6-import-grand-stock",
    "mesure": true,
    "attendus": 38,
-   "presents": 37,
-   "taux": 0.974,
+   "presents": 36,
+   "taux": 0.947,
    "manquants": [
+    "valorisés par la clinique",
     "lot de migration"
    ]
   },
@@ -2405,9 +2501,14 @@
    "id": "m6-inventaire-feuille",
    "mesure": true,
    "attendus": 17,
-   "presents": 16,
-   "taux": 0.941,
+   "presents": 11,
+   "taux": 0.647,
    "manquants": [
+    "articles inventoriés",
+    "écarts constatés",
+    "valeur des écarts",
+    "valeur",
+    "écarts constatés",
     "ce que la validation écrit"
    ]
   },
@@ -2503,17 +2604,22 @@
    "id": "m7-besoins",
    "mesure": true,
    "attendus": 14,
-   "presents": 14,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 12,
+   "taux": 0.857,
+   "manquants": [
+    "en attente d’arbitrage daf",
+    "arbitrage & validation daf"
+   ]
   },
   {
    "id": "m7-commandes",
    "mesure": true,
    "attendus": 19,
-   "presents": 19,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 18,
+   "taux": 0.947,
+   "manquants": [
+    "commandes fournisseurs, validation par la directrice administrative et transmission."
+   ]
   },
   {
    "id": "m7-ecarts",
@@ -2575,9 +2681,12 @@
    "id": "m8-caisse",
    "mesure": true,
    "attendus": 24,
-   "presents": 24,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 22,
+   "taux": 0.917,
+   "manquants": [
+    "pièces de la journée — reçus et reliquats",
+    "détail des factures du #/#/#"
+   ]
   },
   {
    "id": "m8-dashboard",
@@ -2591,12 +2700,16 @@
    "id": "m8-facturation",
    "mesure": true,
    "attendus": 28,
-   "presents": 25,
-   "taux": 0.893,
+   "presents": 21,
+   "taux": 0.75,
    "manquants": [
+    "motif de remise",
     "ifu de l’acheteur",
     "nom de l’acheteur",
-    "taux d’aib"
+    "taux d’aib",
+    "facture pro-forma",
+    "ticket de caisse",
+    "rappels"
    ]
   },
   {
@@ -2675,9 +2788,13 @@
    "id": "m9-compagnies",
    "mesure": true,
    "attendus": 20,
-   "presents": 20,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 17,
+   "taux": 0.85,
+   "manquants": [
+    "conventions actives",
+    "assurés couverts",
+    "créances totales"
+   ]
   },
   {
    "id": "m9-conventions",
@@ -2747,49 +2864,81 @@
    "id": "mecef-avoirs",
    "mesure": true,
    "attendus": 10,
-   "presents": 10,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 9,
+   "taux": 0.9,
+   "manquants": [
+    "tva régularisée"
+   ]
   },
   {
    "id": "mecef-config",
    "mesure": true,
    "attendus": 26,
-   "presents": 26,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 22,
+   "taux": 0.846,
+   "manquants": [
+    "mode de transmission",
+    "délai avant nouvelle tentative (minutes)",
+    "archivage automatique des factures transmises",
+    "contrôles automatiques à l’émission"
+   ]
   },
   {
    "id": "mecef-dashboard",
    "mesure": true,
    "attendus": 15,
-   "presents": 15,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 10,
+   "taux": 0.667,
+   "manquants": [
+    "factures émises aujourd’hui",
+    "factures refusées",
+    "aib collecté",
+    "dernière synchronisation",
+    "recettes déclarées et tva (# mois)"
+   ]
   },
   {
    "id": "mecef-factures",
    "mesure": true,
    "attendus": 17,
-   "presents": 17,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 14,
+   "taux": 0.824,
+   "manquants": [
+    "nature",
+    "montant ht",
+    "montant ttc"
+   ]
   },
   {
    "id": "mecef-journal",
    "mesure": true,
    "attendus": 17,
-   "presents": 17,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 7,
+   "taux": 0.412,
+   "manquants": [
+    "réussies",
+    "échouées",
+    "réémissions",
+    "horodatage",
+    "identifiant mecef",
+    "client",
+    "montant",
+    "opération",
+    "code de retour",
+    "statut"
+   ]
   },
   {
    "id": "mecef-transmission",
    "mesure": true,
    "attendus": 21,
-   "presents": 21,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 18,
+   "taux": 0.857,
+   "manquants": [
+    "taux de réussite",
+    "tva",
+    "synchroniser maintenant"
+   ]
   },
   {
    "id": "mere-a-traiter",
@@ -2962,9 +3111,12 @@
    "id": "mere-reseau",
    "mesure": true,
    "attendus": 9,
-   "presents": 9,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 7,
+   "taux": 0.778,
+   "manquants": [
+    "adresse locale",
+    "tester depuis un poste"
+   ]
   },
   {
    "id": "mere-sauvegardes",
@@ -3010,9 +3162,11 @@
    "id": "parametres-hub",
    "mesure": true,
    "attendus": 5,
-   "presents": 5,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 4,
+   "taux": 0.8,
+   "manquants": [
+    "configuration clinique # écran(s)"
+   ]
   },
   {
    "id": "plan-du-site",
@@ -3047,9 +3201,13 @@
    "id": "rapports-historique",
    "mesure": true,
    "attendus": 18,
-   "presents": 18,
-   "taux": 1.0,
-   "manquants": []
+   "presents": 15,
+   "taux": 0.833,
+   "manquants": [
+    "réf. document",
+    "état édité",
+    "généré par"
+   ]
   },
   {
    "id": "rls-alertes",
@@ -3078,8 +3236,8 @@
   {
    "id": "rls-codes",
    "mesure": true,
-   "attendus": 10,
-   "presents": 10,
+   "attendus": 8,
+   "presents": 8,
    "taux": 1.0,
    "manquants": []
   },

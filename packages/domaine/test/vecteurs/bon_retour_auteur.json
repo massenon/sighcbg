@@ -1,0 +1,10 @@
+{
+  "_source": "VD-18 (Direction, 08/12/2026, nuit) : celui qui propose un bon de remboursement ne peut jamais le valider lui-même, quel que soit son rôle, Direction comprise. Refus nommé BON_VALIDEUR_EST_AUTEUR. Refuser son propre bon reste permis (rien n'est décaissé). Noms d'essai fictifs.",
+  "cas": [
+    {"nom": "la Direction a proposé le bon : elle ne le valide pas", "proposePar": "Agent d’essai A", "valideur": "Agent d’essai A", "role": "direction", "motifCode": "erreur_facturation", "refuser": false, "attendu": "BON_VALIDEUR_EST_AUTEUR"},
+    {"nom": "même personne, casse et espaces différents : refusé", "proposePar": "Agent d’essai A", "valideur": "  agent d’essai a ", "role": "direction", "motifCode": "erreur_facturation", "refuser": false, "attendu": "BON_VALIDEUR_EST_AUTEUR"},
+    {"nom": "une autre personne habilitée valide : admis", "proposePar": "Agent d’essai A", "valideur": "Agent d’essai B", "role": "direction", "motifCode": "erreur_facturation", "refuser": false, "attendu": null},
+    {"nom": "l’auteur REFUSE son propre bon (motivé) : admis, rien n’est décaissé", "proposePar": "Agent d’essai A", "valideur": "Agent d’essai A", "role": "direction", "motifCode": "erreur_facturation", "refuser": true, "motifRefus": "Bon saisi par erreur", "attendu": null},
+    {"nom": "un bon sans auteur n’est à personne : la règle des gestes s’applique seule", "proposePar": "", "valideur": "Agent d’essai B", "role": "direction", "motifCode": "erreur_facturation", "refuser": false, "attendu": null}
+  ]
+}

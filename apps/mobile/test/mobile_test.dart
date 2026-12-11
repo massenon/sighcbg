@@ -7,6 +7,9 @@ import 'aide_mobile.dart';
 
 void main() {
   testWidgets('appairage : champs obligatoires, puis l\'accueil du profil que le CODE porte (la réception de secours)', (t) async {
+    t.view.physicalSize = const Size(800, 2600); // le formulaire d’appairage porte le champ du QR : l’écran d’essai doit le contenir en entier
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final m = FauxMoteur(profilDuCode: ProfilMobile.receptionSecours);
     await t.pumpWidget(SighMobile(moteur: m));
     await t.tap(find.byKey(const Key('appairer')));
@@ -28,6 +31,9 @@ void main() {
   });
 
   testWidgets('appairage soignant : l\'agent est obligatoire, la fonction est celle du code, jamais une saisie', (t) async {
+    t.view.physicalSize = const Size(800, 2600); // le formulaire d’appairage porte le champ du QR : l’écran d’essai doit le contenir en entier
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final m = FauxMoteur(fonction: 'infirmier');
     await t.pumpWidget(SighMobile(moteur: m));
     await t.enterText(find.byKey(const Key('code')), 'abcd2345');

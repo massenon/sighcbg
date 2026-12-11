@@ -58,7 +58,8 @@ void main() {
       expect(v.contains(e), isFalse, reason: 'fermé : $e');
     }
     // RG-13 : aucun écran de caisse, comptabilité, paie, RH (hors écrans universels), stock, paramétrage, administration du système, mère ou relais.
-    const universels = {'m10-mes', 'm10-propositions-planning', 'm7-besoins', 'm10-planning'};
+    // « Paramètres de ce poste » (01/12/2026) : ouvert à tout profil, comme « Mon espace ».
+    const universels = {'m10-mes', 'm10-propositions-planning', 'm7-besoins', 'm10-planning', 'cfg-parametres-poste'};
     for (final e in v.difference(universels)) {
       final mod = donnees.manifeste.ecran(e)?.module ?? '';
       expect(['M4', 'M6', 'M7', 'M8', 'M9', 'MECEF', 'M10', 'M11', 'M12', 'M14', 'CFG', 'IMP', 'MERE', 'RLS', 'GED', 'RAP'].contains(mod), isFalse, reason: 'hors périmètre : $e ($mod)');
@@ -93,7 +94,7 @@ void main() {
     expect(rbo['fictif'], isNull);
     for (final f in Directory('assets/donnees/jeu').listSync().whereType<File>()) {
       final nom = f.uri.pathSegments.last;
-      if (['rbac.json', 'rolesBase.json', 'postes.json'].contains(nom)) continue;
+      if (['rbac.json', 'rolesBase.json', 'postes.json', 'secteurs.json'].contains(nom)) continue; // un service porte le rôle de son responsable (rattachement, 26/11/2026), jamais une personne
       expect(f.readAsStringSync().contains(r), isFalse, reason: '$nom : aucune personne, aucun compte, aucune affectation créés d’office');
     }
   });
@@ -132,7 +133,8 @@ void main() {
         expect(find.text(a.libelle), findsOneWidget, reason: a.libelle);
       }
     }
-    for (final l in ['Programmées cette semaine', 'En cours', 'Check-listes incomplètes', 'Consentements non signés', 'Comptes rendus à relire']) {
+    // Direction, 01/12/2026 : quatre cartes KPI ; « Comptes rendus à relire » n'est plus affichée.
+    for (final l in ['Programmées cette semaine', 'En cours', 'Check-listes incomplètes', 'Consentements non signés']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
     expect(find.textContaining('FCFA'), findsNothing);

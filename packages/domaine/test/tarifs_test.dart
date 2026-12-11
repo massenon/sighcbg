@@ -128,6 +128,11 @@ void main() {
       final v = version1('MG01', 5000);
       expect(tarGardeVersion('modifier', {...v, 'prixNonAssure': 1}, v), isNotNull, reason: 'le prix ne bouge pas');
       expect(tarGardeVersion('modifier', {...v, 'statut': 'retire'}, v), isNotNull, reason: 'une version valide ne se retire pas');
+      // RG-02, ZÉRO DÉCALAGE : seule la version posée au PAMP par une réception se retire, quand la réception est annulée ; son prix ne bouge pas.
+      final pamp = {...v, 'pampReception': true};
+      expect(tarGardeVersion('modifier', {...pamp, 'statut': 'retire', 'motifDecision': 'Réception annulée'}, pamp), isNull);
+      expect(tarGardeVersion('modifier', {...pamp, 'statut': 'retire', 'prixNonAssure': 1}, pamp), isNotNull);
+      expect(tarGardeVersion('modifier', {...pamp, 'statut': 'refuse'}, pamp), isNotNull);
       expect(tarGardeVersion('archiver', {...v, 'statut': 'archive'}, v), isNotNull);
       expect(tarGardeVersion('inserer', {...v}, v), isNotNull, reason: 'une insertion ne réécrit pas une version');
       final propose = {...v, 'id': 'MG01@a-dater@2', 'version': 2, 'statut': 'propose'};

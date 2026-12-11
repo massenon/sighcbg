@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart' show valCollectionValidations;
 
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 
@@ -278,7 +279,7 @@ class _CrudStockState extends State<CrudStock> {
       lignes: lignes,
       filtres: archive ? const [] : widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: !archive,
+      selectionnable: !archive || peutSuppressionDefinitive(c),
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
@@ -304,9 +305,11 @@ class _CrudStockState extends State<CrudStock> {
         if (!archive && widget.validation != null)
           if (ValidationPoste(c).boutonMasse(ctx, widget.validation!, lignes) case final b?) b,
       ],
-      actionsGroupe: archive || !c.droit.annuler
-          ? null
-          : (context, sel, effacer) => [
+      actionsGroupe: archive
+          ? actionsGroupeSuppressionDefinitive(ctx, c, widget.collection)
+          : !c.droit.annuler
+              ? null
+              : (context, sel, effacer) => [
                 BoutonSigh(
                     libelle: 'Archiver',
                     icone: LucideIcons.archive,
@@ -328,6 +331,7 @@ class _CrudStockState extends State<CrudStock> {
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.',
                           type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, widget.collection, f),
             ]
           : [
               BoutonIcone(

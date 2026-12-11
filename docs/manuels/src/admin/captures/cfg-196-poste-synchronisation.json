@@ -14,18 +14,18 @@
   {
    "libelle": "Tarifs et prix",
    "rect": [
-    794.9,
+    768.5,
     141.0,
     141.3,
     38.0
    ]
   },
   {
-   "libelle": "Catalogue tarifaire",
+   "libelle": "Fiche acte / prestation",
    "rect": [
-    944.2,
+    917.8,
     141.0,
-    182.6,
+    209.0,
     38.0
    ]
   },
@@ -46,6 +46,12 @@
    1440.0,
    1300.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -61,7 +67,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -83,61 +89,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -151,73 +175,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.1,
+   849.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.1,
+   904.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   833.8,
+   1032.1,
    60.0,
-   114.8,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1122.8,
+   60.0,
+   133.8,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.7,
+  "raccourci-Assistant": [
+   1360.9,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.8,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.1,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -257,9 +299,9 @@
    17.0
   ],
   "fil-lien:2": [
-   166.5,
+   207.4,
    116.0,
-   132.1,
+   52.8,
    17.0
   ],
   "titre-page": [
@@ -291,25 +333,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -318,7 +378,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -327,7 +387,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0

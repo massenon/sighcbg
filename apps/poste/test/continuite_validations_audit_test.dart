@@ -38,9 +38,12 @@ void main() {
       'planning': 'A', 'propositionsPlanning': 'A', 'conges': 'A', 'missions': 'A',
       // CIRCUITS D'ACHAT (16/11/2026) : le bon de besoins et la commande ont rejoint le pont ; l'arbitrage et la validation DA se déposent (genre `circuit_achat`) — preuve : `circuit_achats_sync_test.dart`
       'besoins': 'A', 'commandes': 'A',
-      // locale au poste : la validation ne traverse pas les postes tant que la collection ne rejoint pas le pont
-      'facturesFournisseurs': 'L', 'bulletins': 'L', 'depenses': 'L', 'clotures': 'L',
-      'demandesAnalyses': 'L', 'resultatsImagerie': 'L', 'demandesImagerie': 'L', 'pieces': 'L', 'documents': 'L', 'badges': 'L', 'seuilsDelta': 'L', 'cpa': 'L', 'crAnesthesie': 'L',
+      // PASSE D'INTÉGRATION (07/12/2026, relevé du module Configuration) : demandes d'analyses et d'imagerie, badges ont rejoint le pont (`cfbActiviteSynchroniseeVague2`).
+      'demandesAnalyses': 'A', 'demandesImagerie': 'A', 'badges': 'A',
+      // TOUT SYNCHRONISER (décision de l'utilisateur du 10/12/2026) : ces collections, locales jusque-là, ont rejoint le pont (`syncV3Fiches`, `tout_synchroniser.dart`) : la validation
+      // s'écrit à n'importe quel poste et voyage, champ à champ.
+      'facturesFournisseurs': 'A', 'bulletins': 'A', 'depenses': 'A', 'clotures': 'A',
+      'resultatsImagerie': 'A', 'pieces': 'A', 'documents': 'A', 'seuilsDelta': 'A', 'cpa': 'A', 'crAnesthesie': 'A',
     };
     for (final e in attendu.entries) {
       expect(classe(e.key), e.value, reason: e.key);

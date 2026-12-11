@@ -10,7 +10,10 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'ag_circuit_vue.dart';
+import 'ag_tarif.dart';
 import 'img_commun.dart' show styleMono, tonImagerie;
+import 'praticiens_commun.dart';
 
 /// Accueil M2 (agenda, rendez-vous, files) : ce que partagent les écrans. Les règles vivent dans `packages/domaine/lib/src/consultation/ag_*.dart`,
 /// rejouées sur des vecteurs tirés des écrans réels ; ici, ce que l'agent VOIT.
@@ -36,10 +39,11 @@ List<OptionChamp> optionsPatientsAg(ContexteEcran c) => [
         OptionChamp('${p['code']}', '${p['code']} — ${p['nom']} ${p['prenom']}')
     ];
 
-List<Fiche> medecinsAg(ContexteEcran c) => [
-      for (final e in c.magasin.collection('personnel').actives)
-        if (e['fonction'] == 'medecin') e
-    ];
+/// Les médecins : soignants habilités ET personnel saisi en RH, la fonction lue de la table des capacités (`praticiens_commun.dart`, 06/12/2026).
+List<Fiche> medecinsAg(ContexteEcran c) => [for (final e in praticiens(c.magasin, personnelDabord: true)) if (praticienEstMedecin(e)) e];
+
+/// Qui intervient à domicile : médecin, infirmier, sage-femme (Direction, 06/12/2026).
+List<OptionChamp> optionsIntervenantsDomicileAg(ContexteEcran c) => optionsPraticiensParNom(c.magasin, praticienDomicile, avecPoste: true, personnelDabord: true);
 
 List<OptionChamp> optionsMedecinsAg(ContexteEcran c) =>
     [for (final m in medecinsAg(c)) OptionChamp('${m['nomComplet']}')];
@@ -108,15 +112,17 @@ List<ChampDef> champsRendezVousAg(ContexteEcran c) => [
           nom: 'date',
           libelle: 'Date et heure',
           type: TypeChamp.dateHeure,
-          requis: true),
-      const ChampDef(nom: 'motif', libelle: 'Motif', requis: true, col: ColChamp.plein),
+          requis: true, col: ColChamp.demi),
+      // Date et heure, et motif sur UNE rangée (Direction, 01/12/2026).
+          const ChampDef(nom: 'motif', libelle: 'Motif', requis: true, col: ColChamp.demi),
       const ChampDef(
           nom: 'diagnostic',
           libelle: 'Diagnostic',
           type: TypeChamp.textarea,
           lignes: 2,
           col: ColChamp.plein),
-      const ChampDef(nom: 'tarif', libelle: 'Tarif (FCFA)', type: TypeChamp.nombre),
+      // Le tarif se choisit au référentiel tarifaire, il ne se saisit plus (06/12/2026).
+      champTarifAg(c),
       const ChampDef(
           nom: 'statut',
           libelle: 'Statut',
@@ -212,10 +218,10 @@ Future<void> formulaireRendezVousAg(BuildContext ecran, {Fiche? record}) {
       collection: 'consultations',
       entite: 'rendez-vous',
       champs: () => champsRendezVousAg(c),
-      initial: const {'statut': 'planifiee', 'type': 'Consultation', 'tarif': '3000'},
+      initial: const {'statut': 'planifiee', 'type': 'Consultation'},
       record: record,
       avant: agValiderVenue,
-      transformer: (v, rec) => agCompleterVenue(v,
+      transformer: (v, rec) => agCompleterVenue(avecTarifAg(c, v, rec),
           record: rec,
           patients: patientsAg(c),
           existantes: m.collection('consultations').toutes));
@@ -333,6 +339,8 @@ Widget detailRendezVousAg(BuildContext ecran, Fiche r) {
   final p = patientsAg(c).where((x) => x['id'] == r['patientId']).firstOrNull;
   final d = agDate(r['date']);
   final suites = <Widget>[
+    // Le circuit du patient (06/12/2026) : arrivée → constantes → médecin → caisse. Absents quand ils n'ont pas d'objet.
+    ...boutonsCircuitAg(ecran, r),
     if (c.droit.editer && r['statut'] != 'terminee')
       BoutonSigh(
           libelle: 'Marquer honoré',
@@ -397,7 +405,9 @@ Widget detailRendezVousAg(BuildContext ecran, Fiche r) {
       ('Praticien', '${r['medecin'] ?? ''}'),
       ('Type', '${r['type'] ?? ''}'),
       ('Statut', statutBadge(r['statut'])),
-      ('Tarif', money(r['tarif'] ?? 0)),
+      if (ticketDuRendezVousAg(c, r) case final t?) ('File d’attente', Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [Text('${t['numero']}', style: styleMono), badgeEtapeAg(etapeTicketAg(c, t))])),
+      ('Facturation', badgeFacturationAg(c, r)),
+      ('Tarif', texteTarifAg(r)),
     ]),
     for (final n in agNotesDetail(r, c.aujourdhui)) ...[
       const SizedBox(height: 16),
@@ -450,7 +460,9 @@ Future<void> imprimerConsultationAg(BuildContext ecran, Fiche r) {
         blocs: [
           BlocTexte('Motif de consultation : ${agVrai(r['motif']) ? r['motif'] : '—'}'),
           BlocTexte('Diagnostic retenu : ${agVrai(r['diagnostic']) ? r['diagnostic'] : '—'}'),
-          const BlocTexte(
+          // Le compte rendu rédigé (intervention à domicile, document mis en forme depuis le 08/12/2026) s'imprime avec sa mise en forme ; un ancien texte brut, tel quel.
+          if (agVrai(r['compteRendu'])) ...[const BlocTexte('Compte rendu :', gras: true), blocTexteOuRiche(r, 'compteRendu')],
+          if (!agVrai(r['compteRendu'])) const BlocTexte(
               'Observations et conduite à tenir — (Espace réservé à la rédaction manuscrite ou à la saisie)',
               italique: true),
         ],
@@ -485,8 +497,9 @@ Future<void> passageSansRendezVousAg(BuildContext ecran) {
     const ChampDef.section('Le passage'),
     const ChampDef(
         nom: 'date', libelle: 'Heure d’arrivée', type: TypeChamp.dateHeure, requis: true),
+    // Sur une rangée (Direction, 01/12/2026).
     const ChampDef(
-        nom: 'motif', libelle: 'Motif du passage', requis: true, col: ColChamp.plein),
+        nom: 'motif', libelle: 'Motif du passage', requis: true, col: ColChamp.demi),
     const ChampDef(
         nom: 'type',
         libelle: 'Nature',
@@ -506,8 +519,7 @@ Future<void> passageSansRendezVousAg(BuildContext ecran) {
         type: TypeChamp.select,
         options: optionsMedecinsAg(c)),
     const ChampDef(nom: 'priorite', libelle: 'Passage prioritaire', type: TypeChamp.case_),
-    const ChampDef(
-        nom: 'tarif', libelle: 'Tarif de la consultation (FCFA)', type: TypeChamp.nombre),
+    champTarifAg(c, libelle: 'Tarif de la consultation (référentiel tarifaire)'),
   ];
   final ctl = ControleurFormulaire(liste, {'date': agIsoLocal(c.aujourdhui)});
   return afficherModale<void>(ecran,
@@ -529,7 +541,7 @@ Future<void> passageSansRendezVousAg(BuildContext ecran) {
                         type: TypeToast.erreur);
                     return;
                   }
-                  final v = collecterAg(liste, brut);
+                  final v = avecTarifAg(c, collecterAg(liste, brut));
                   final refus = agValiderVenue(v);
                   if (refus != null) {
                     ToastsSigh.afficher(ecran, refus, type: TypeToast.erreur);

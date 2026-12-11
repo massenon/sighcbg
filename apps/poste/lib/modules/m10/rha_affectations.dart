@@ -333,6 +333,18 @@ class EcranAffectations extends StatelessWidget with EcranMaquette {
       child: TableauSigh(
         key: const Key('aff:registre'),
         nomExport: 'affectations',
+        // L'archivage de la sélection passe par le MÊME moteur que la commande de ligne (AffectationsPoste.archiver) : mêmes gardes, mêmes refus nommés ; une affectation archivée n'est plus au registre courant.
+        archivage: ArchivageLot(
+            droit: d.cloturer,
+            entite: 'affectation',
+            refuser: (f) => (f['_a'] as Affectation).archivee
+                ? const RefusArchivage(code: 'AFFECTATION_DEJA_ARCHIVEE', motif: 'Cette affectation est déjà archivée.', geste: 'Aucun : elle ne compte déjà plus.')
+                : null,
+            archiver: (f, motif) {
+              final r = AffectationsPoste(m).archiver(peut: d.cloturer, lignee: (f['_a'] as Affectation).lignee, motif: motif, auteur: _auteur(c));
+              if (!r.ok) throw RefusArchivageLigne(RefusArchivage(code: r.refus!.code, motif: r.refus!.motif, geste: r.refus!.geste));
+              return null;
+            }),
         triInitial: 'debut',
         sensInitial: 'desc',
         actions: actions,

@@ -14,6 +14,7 @@ library;
 import 'cpc_echeances.dart';
 import 'cpd_bareme_aib.dart';
 import 'cpd_parametres_aib.dart';
+import 'aib_taux.dart';
 import '../referentiels/versions_datees.dart';
 
 /// Le compte fournisseur de la GRAINE (débité par la retenue) : la valeur d'amorçage de la rubrique `comptes`, jamais lue par un moteur du poste.
@@ -99,6 +100,25 @@ CpdRetenueAib cpdCalculerRetenueAib(Iterable<CpdFiche> bareme, String situation,
       baseMotif: baseMotif,
       bareme: baremeChoisi,
       dateEffet: isoJour(r.version!['dateEffet'] ?? date));
+}
+
+/// LA RETENUE AU TAUX SAISI (décision du 01/12/2026) : plus de barème ni de situation ; l'agent saisit le taux (proposé d'office : le taux général des prestations de service,
+/// `aib.tauxPrestations`), décimal permis. Refus nommés : taux illisible ou hors de 0 à 100, taux nul (une retenue nulle ne se constate pas), base nulle ou négative.
+CpdRetenueAib cpdRetenueAibAuTauxSaisi({required Object? taux, required num base, required DateTime date, String? baseSource, String? baseMotif}) {
+  if (base <= 0) throw const RefusRetenueAib('La base de la retenue doit être positive.');
+  final refus = aibControlerTaux(taux);
+  if (refus != null) throw RefusRetenueAib(refus);
+  final t = aibLireTaux(taux)!;
+  if (t == 0) throw const RefusRetenueAib('AIB_TAUX_NUL : un taux de 0 % ne retient rien — saisir le taux de l’AIB de cette prestation.');
+  return CpdRetenueAib(
+      situation: 'prestation_service',
+      taux: t,
+      base: base,
+      montant: aibMontant(base, t),
+      motif: 'Taux saisi à l’opération : ${aibLibelleTaux(t)}.',
+      baseSource: baseSource,
+      baseMotif: baseMotif,
+      dateEffet: isoJour(date));
 }
 
 /// La date de reversement : le 10 du mois suivant la retenue, reporté au jour ouvrable suivant.

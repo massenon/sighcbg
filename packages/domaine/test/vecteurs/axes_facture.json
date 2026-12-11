@@ -1,0 +1,91 @@
+{
+  "source": "Règle de lecture du registre des factures (Direction, 06/12/2026) : service d'une ligne, caissier d'un versement, axes et totaux. Données fictives.",
+  "referentiels": {
+    "actes": [
+      {"code": "MG01", "libelle": "Consultation généraliste", "secteur": "Médecine générale", "statut": "actif"},
+      {"code": "CH07", "libelle": "Pansement simple", "secteur": "Soins et observation", "statut": "actif"},
+      {"code": "ZZ99", "libelle": "Acte retiré", "secteur": "Ancien secteur", "statut": "archive"}
+    ],
+    "naturesFacture": [
+      {"libelle": "Maternité", "secteur": "Gynéco-obstétrique", "statut": "actif"}
+    ],
+    "consultations": [
+      {"id": "CON1", "specialiteLibelle": "Médecine du travail"}
+    ],
+    "admissions": [
+      {"id": "ADM1", "factureId": "F-SEJ", "service": "Pédiatrie"}
+    ],
+    "sessionsCaisse": [
+      {"id": "SES1", "nomUtilisateur": "Agent de la session"}
+    ],
+    "versements": [
+      {"id": "V1", "factureId": "F1", "sens": "versement", "montant": 3000, "type": "especes", "date": "2026-12-01", "encaissePar": "Caissier Un", "caissier": "Autre nom", "statut": "actif"},
+      {"id": "V2", "factureId": "F1", "sens": "versement", "montant": 2000, "type": "mobile_money", "date": "2026-12-02", "caissier": "Caissier Deux", "statut": "actif"},
+      {"id": "V3", "factureId": "F2", "sens": "versement", "montant": 1000, "type": "tpe", "date": "2026-12-02", "sessionId": "SES1", "statut": "actif"},
+      {"id": "V4", "factureId": "F3", "sens": "versement", "montant": 1000, "type": "especes", "date": "2026-12-02", "statut": "actif"},
+      {"id": "V5", "factureId": "F4", "sens": "versement", "montant": 500, "type": "especes", "date": "2026-12-02", "encaissePar": "Caissier Annulé", "statut": "actif"},
+      {"id": "V6", "factureId": "F4", "sens": "contrepassation", "annule": "V5", "montant": 500, "type": "especes", "date": "2026-12-03", "caissier": "Comptable", "statut": "actif"}
+    ]
+  },
+  "services": [
+    {"nom": "la ligne porte son service posé à l'émission", "ligne": {"serviceLigne": "Cardiologie", "secteur": "Médecine générale", "categorie": "consultation"}, "facture": {}, "attendu": "Cardiologie"},
+    {"nom": "la ligne porte le secteur de son article", "ligne": {"secteur": "Imagerie médicale", "categorie": "imagerie"}, "facture": {}, "attendu": "Imagerie médicale"},
+    {"nom": "une analyse relève du laboratoire", "ligne": {"categorie": "analyse", "designation": "NFS complète"}, "facture": {}, "attendu": "Laboratoire"},
+    {"nom": "une ligne née d'une demande d'analyse relève du laboratoire", "ligne": {"demandeId": "DA1", "categorie": "autre"}, "facture": {}, "attendu": "Laboratoire"},
+    {"nom": "un médicament relève de la pharmacie", "ligne": {"nature": "medicament", "categorie": "vitamine", "designation": "Vitamine C"}, "facture": {}, "attendu": "Pharmacie"},
+    {"nom": "un produit du stock relève de la pharmacie", "ligne": {"produitId": "PRD1", "categorie": "medicament"}, "facture": {}, "attendu": "Pharmacie"},
+    {"nom": "un consommable relève de la pharmacie", "ligne": {"nature": "consommable", "categorie": "consommable"}, "facture": {}, "attendu": "Pharmacie"},
+    {"nom": "un examen d'imagerie relève de l'imagerie", "ligne": {"categorie": "imagerie", "designation": "Échographie pelvienne"}, "facture": {}, "attendu": "Imagerie médicale"},
+    {"nom": "une journée d'hospitalisation prend le service du séjour (admission de la pièce)", "ligne": {"nature": "hospitalisation", "categorie": "hospitalisation"}, "facture": {"id": "F9", "admissionId": "ADM1"}, "attendu": "Pédiatrie"},
+    {"nom": "une journée d'hospitalisation prend le service du séjour (séjour qui cite la facture)", "ligne": {"categorie": "hospitalisation"}, "facture": {"id": "F-SEJ"}, "attendu": "Pédiatrie"},
+    {"nom": "une hospitalisation sans séjour connu : le secteur de recette", "ligne": {"categorie": "hospitalisation"}, "facture": {"id": "F0"}, "attendu": "Hospitalisation et soins"},
+    {"nom": "un acte prend le secteur du catalogue par son code", "ligne": {"acteCode": "MG01", "categorie": "consultation", "designation": "Autre libellé"}, "facture": {"consultationId": "CON1"}, "attendu": "Médecine générale"},
+    {"nom": "un acte prend le secteur du catalogue par son libellé (sans casse ni accents)", "ligne": {"categorie": "soin", "designation": "PANSEMENT SIMPLE"}, "facture": {}, "attendu": "Soins et observation"},
+    {"nom": "un acte archivé du catalogue ne décide de rien", "ligne": {"acteCode": "ZZ99", "categorie": "soin", "designation": "Acte retiré"}, "facture": {}, "attendu": ""},
+    {"nom": "sans acte au catalogue : la spécialité de la consultation d'origine", "ligne": {"categorie": "medecine_travail", "designation": "Visite d'embauche"}, "facture": {"consultationId": "CON1"}, "attendu": "Médecine du travail"},
+    {"nom": "sans consultation : le secteur de la nature de la facture", "ligne": {"categorie": "maternite", "designation": "Suivi"}, "facture": {"type": "Maternité"}, "attendu": "Gynéco-obstétrique"},
+    {"nom": "à défaut : le secteur de recette de la catégorie", "ligne": {"categorie": "consultation", "designation": "Consultation libre"}, "facture": {"type": "Inconnue"}, "attendu": "Consultation"},
+    {"nom": "rien ne le dit : non renseigné, jamais deviné", "ligne": {"categorie": "autre", "designation": "Divers"}, "facture": {"type": "Inconnue"}, "attendu": ""}
+  ],
+  "caissiers": [
+    {"nom": "encaissePar d'abord, puis l'auteur de la pièce de caisse", "facture": {"id": "F1", "montantPaye": 5000}, "attendu": ["Caissier Un", "Caissier Deux"]},
+    {"nom": "ancien versement : l'auteur de la session de caisse", "facture": {"id": "F2", "montantPaye": 1000}, "attendu": ["Agent de la session"]},
+    {"nom": "ancien versement sans auteur connu : non renseigné", "facture": {"id": "F3", "montantPaye": 1000}, "attendu": ["~"]},
+    {"nom": "un versement contre-passé ne compte plus ; la pièce se relit par ses lignes", "facture": {"id": "F4", "montantPaye": 0}, "attendu": []},
+    {"nom": "facture d'avant les versements : les lignes réglées et le dernier règlement", "facture": {"id": "F5", "montantPaye": 900, "lignes": [{"payePar": "Ancien Caissier"}, {"payePar": "Ancien Caissier"}], "dernierReglement": {"encaissePar": "Second Caissier"}}, "attendu": ["Ancien Caissier", "Second Caissier"]},
+    {"nom": "facture réglée sans aucun auteur : non renseigné", "facture": {"id": "F6", "montantPaye": 900}, "attendu": ["~"]},
+    {"nom": "facture impayée : aucun caissier", "facture": {"id": "F7", "montantPaye": 0}, "attendu": []}
+  ],
+  "axes": [
+    {"nom": "assurance, soldée, normalisée", "facture": {"assureur": "CIE", "statutPaiement": "soldee", "statutMecef": "valide"}, "typeVente": "assurance", "statut": "soldee", "fiscal": "normalisee"},
+    {"nom": "comptant, partielle, en attente", "facture": {"statutPaiement": "partielle", "statutMecef": "en_attente"}, "typeVente": "comptant", "statut": "partielle", "fiscal": "en_attente"},
+    {"nom": "pièce refusée par le dispositif : toujours en attente de normalisation", "facture": {"statutPaiement": "impayee", "statutMecef": "rejete"}, "typeVente": "comptant", "statut": "impayee", "fiscal": "en_attente"},
+    {"nom": "pièce émise MECeF fermé : facture simple", "facture": {"statutPaiement": "soldee"}, "typeVente": "comptant", "statut": "soldee", "fiscal": "simple"},
+    {"nom": "pro-forma : facture simple", "facture": {"proforma": true, "statutMecef": "en_attente", "statutPaiement": "impayee"}, "typeVente": "comptant", "statut": "impayee", "fiscal": "simple"},
+    {"nom": "pièce contre-passée par un avoir", "facture": {"statutPaiement": "soldee", "statutMecef": "valide", "avoirIds": ["AV1"], "montantAvoirs": 1000}, "typeVente": "comptant", "statut": "avoir", "fiscal": "normalisee"},
+    {"nom": "sans statut écrit : lu sur les montants", "facture": {"montantPaye": 500, "reliquat": 500}, "typeVente": "comptant", "statut": "partielle", "fiscal": "simple"}
+  ],
+  "registre": [
+    {"id": "F1", "date": "2026-12-01", "patient": "Essai Bêta", "patientCode": "PAT/1/26", "assureur": "CIE", "type": "Consultation", "montantTTC": 29700, "partAssurance": 23760, "partPatient": 5940, "montantPaye": 5000, "reliquat": 940, "statutPaiement": "partielle", "statutMecef": "valide", "lignes": [{"categorie": "consultation", "acteCode": "MG01"}, {"categorie": "analyse"}]},
+    {"id": "F2", "date": "2026-12-02T09:30:00.000Z", "patient": "Essai Gamma", "patientCode": "PAT/2/26", "type": "Pharmacie", "montantTTC": 1000, "partAssurance": 0, "partPatient": 1000, "montantPaye": 1000, "reliquat": 0, "statutPaiement": "soldee", "statutMecef": "en_attente", "lignes": [{"nature": "medicament", "categorie": "medicament", "produitId": "PRD1"}]},
+    {"id": "F7", "date": "2026-11-15", "patient": "Essai Bêta Junior", "patientCode": "PAT/7/26", "type": "Consultation", "montantTTC": 2000, "partPatient": 2000, "montantPaye": 0, "reliquat": 2000, "statutPaiement": "impayee", "lignes": [{"categorie": "autre"}]}
+  ],
+  "filtres": [
+    {"nom": "aucun filtre : tout le registre", "filtre": {}, "attendu": ["F1", "F2", "F7"], "totaux": {"nombre": 3, "montantTotal": 32700, "partAssureur": 23760, "partAssure": 8940, "encaisse": 6000, "reste": 2940}},
+    {"nom": "période", "filtre": {"du": "2026-12-01", "au": "2026-12-02"}, "attendu": ["F1", "F2"], "totaux": {"nombre": 2, "montantTotal": 30700, "partAssureur": 23760, "partAssure": 6940, "encaisse": 6000, "reste": 940}},
+    {"nom": "patient par son nom, sans casse ni accents", "filtre": {"patient": "BETA"}, "attendu": ["F1", "F7"]},
+    {"nom": "patient par son dossier", "filtre": {"patient": "PAT/2"}, "attendu": ["F2"]},
+    {"nom": "une compagnie", "filtre": {"assureur": "CIE"}, "attendu": ["F1"]},
+    {"nom": "les particuliers", "filtre": {"assureur": "-"}, "attendu": ["F2", "F7"]},
+    {"nom": "type de vente", "filtre": {"typeVente": "assurance"}, "attendu": ["F1"]},
+    {"nom": "statut du règlement", "filtre": {"statut": "impayee"}, "attendu": ["F7"]},
+    {"nom": "statut fiscal : facture simple", "filtre": {"fiscal": "simple"}, "attendu": ["F7"]},
+    {"nom": "mode de règlement (un des versements)", "filtre": {"mode": "mobile_money"}, "attendu": ["F1"]},
+    {"nom": "caissier", "filtre": {"caissier": "Agent de la session"}, "attendu": ["F2"]},
+    {"nom": "service (une des lignes)", "filtre": {"service": "Laboratoire"}, "attendu": ["F1"]},
+    {"nom": "service non renseigné", "filtre": {"service": "~"}, "attendu": ["F7"]},
+    {"nom": "type de prestation", "filtre": {"prestation": "medicament"}, "attendu": ["F2"]},
+    {"nom": "axes combinés", "filtre": {"du": "2026-12-01", "typeVente": "comptant", "service": "Pharmacie", "caissier": "Agent de la session", "statut": "soldee"}, "attendu": ["F2"], "totaux": {"nombre": 1, "montantTotal": 1000, "partAssureur": 0, "partAssure": 1000, "encaisse": 1000, "reste": 0}},
+    {"nom": "axes combinés sans résultat", "filtre": {"assureur": "CIE", "statut": "impayee"}, "attendu": [], "totaux": {"nombre": 0, "montantTotal": 0, "partAssureur": 0, "partAssure": 0, "encaisse": 0, "reste": 0}}
+  ]
+}

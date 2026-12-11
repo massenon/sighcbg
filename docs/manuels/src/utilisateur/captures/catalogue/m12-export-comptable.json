@@ -1,0 +1,17 @@
+{
+ "id": "m12-export-comptable",
+ "titre": "Export comptable",
+ "libelle": "Export comptable",
+ "domaine": "Compta",
+ "module": "M12",
+ "moduleLibelle": "États & clôtures",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m12-export-comptable"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 780
+}

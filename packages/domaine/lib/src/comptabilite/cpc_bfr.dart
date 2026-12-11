@@ -1,8 +1,9 @@
 /// BESOIN EN FONDS DE ROULEMENT ET COÛT À L'ACTIVITÉ (M12, `m12-bfr`, `m12-cout-activite`) — port de `PR.bfr` (`parcours.js`, vague 64) et de
 /// `m12-comptabilite.js`, rejoués sur `test/vecteurs/bfr.json` tiré du moteur et des écrans réels de la maquette.
 ///
-/// LE BFR N'INVENTE RIEN : il agrège trois composantes déjà tenues ailleurs — créances (la MÊME définition que la balance âgée de M9 : part assureur des
-/// factures assurées + restes à charge), stocks (valorisés selon la méthode que la Direction a choisie) et dettes fournisseurs (M7). BFR = créances +
+/// LE BFR N'INVENTE RIEN : il agrège trois composantes déjà tenues ailleurs — créances (la MÊME définition que la balance âgée de M9 : les LIGNES OUVERTES
+/// des compagnies, c'est-à-dire le reste dû RÉEL, règlements et rejets clôturés déduits, `assLignesOuvertes` — plus les restes à charge), stocks (valorisés
+/// au PAMP, prix d'achat moyen pondéré, RG-02 : jamais au prix de vente, relevé du 07/12/2026) et dettes fournisseurs (M7). BFR = créances +
 /// stocks − dettes. UN COMPOSANT NON AMORCÉ SE DIT (`incomplet`) : un BFR amputé de ses dettes est SURESTIMÉ, et un chiffre faux qui a l'air juste est pire
 /// qu'une case vide. L'encours se lit À UNE DATE, le flux SUR UNE PÉRIODE.
 ///
@@ -15,7 +16,9 @@ import 'dart:convert';
 import '../format/format_fr.dart';
 import '../parametres/parametres_clinique.dart' show seuilSeme;
 import '../format/js.dart';
+import '../caisse/prise_en_charge_personnel.dart';
 import '../achats/factures_fournisseurs.dart' show detteFournisseurOuverte;
+import '../assurances/ass_suivi.dart' show assLignesOuvertes;
 import 'cpa_referentiels.dart' show CpaFiche;
 import '../format/recherche.dart' show trierPar;
 import '../stock/points.dart' show MethodeValorisation, groupePrestation, valeurUnitaire;
@@ -98,21 +101,29 @@ class CpcBfr {
 
 bool _dettePayee(CpaFiche x) => !detteFournisseurOuverte(x);
 
-/// `PR.bfr({fin, jours})` : les trois composantes et leur somme algébrique. [factures], [produits] et [facturesFournisseurs] sont les fiches ACTIVES.
+/// Ce que les compagnies doivent ENCORE (relevé du 07/12/2026) : la somme des lignes ouvertes de M9 — sur un relevé validé, le réclamé moins les règlements et
+/// les rejets clôturés (reportés sur le patient ou passés en perte) ; pour une facture qu'aucun relevé validé ne réclame, sa part assurance moins la part d'un
+/// avoir. Une facture du personnel (M10) n'est jamais une créance sur une compagnie. [meres] : les factures à la compagnie (actives).
+double cpcCreancesAssureurs({required Iterable<CpaFiche> factures, Iterable<CpaFiche> meres = const [], required DateTime auj}) =>
+    assLignesOuvertes(factures: factures, meres: meres, assureurs: const [], auj: auj).fold(0.0, (a, l) => a + _n(l['montant']));
+
+/// `PR.bfr({fin, jours})` : les trois composantes et leur somme algébrique. [factures], [produits], [facturesFournisseurs] et [meres] (factures à la
+/// compagnie, M9) sont les fiches ACTIVES. Le stock se lit au PAMP ([methode] ne sert qu'à rejouer les vecteurs de la maquette).
 CpcBfr cpcBfr({
   required Iterable<CpaFiche> factures,
   required Iterable<CpaFiche> produits,
   required Iterable<CpaFiche> facturesFournisseurs,
   required DateTime auj,
+  Iterable<CpaFiche> meres = const [],
   Object? fin,
   int? jours,
-  MethodeValorisation methode = MethodeValorisation.prixVente,
+  MethodeValorisation methode = MethodeValorisation.cump,
 }) {
   final f = cpcFenetre(fin: fin, jours: jours, auj: auj);
   final manquants = <String>[];
-  // 1 — EN-COURS CLIENTS : la part assureur suit la définition de la balance âgée de M9, au mot près.
+  // 1 — EN-COURS CLIENTS : le reste dû RÉEL des compagnies, la définition de la balance âgée de M9 au mot près.
   final assurees = [for (final x in factures) if (_vrai(x['assureur'])) x];
-  final creancesAssureurs = _som(assurees, 'partAssurance');
+  final creancesAssureurs = cpcCreancesAssureurs(factures: factures, meres: meres, auj: auj);
   final restes = factures
       .where((x) => x['statutPaiement'] != 'soldee')
       .fold(0.0, (a, x) => a + (_n(x['reliquat']) > 0 ? _n(x['reliquat']) : 0));
@@ -123,7 +134,7 @@ CpcBfr cpcBfr({
   if (facturesFournisseurs.isEmpty) manquants.add('les factures fournisseurs');
   final dues = [for (final x in facturesFournisseurs) if (!_dettePayee(x)) x];
   final dettes = _som(dues, 'montantFacture');
-  final caPeriode = _som([for (final x in factures) if (_dansFenetre(x['date'], f)) x], 'montantTTC');
+  final caPeriode = chiffreAffairesImpute([for (final x in factures) if (_dansFenetre(x['date'], f)) x]);
   final creances = creancesAssureurs + restes;
   return CpcBfr(
     arrete: f.fin,
@@ -151,10 +162,13 @@ class CpcAlerteRecouvrement {
 
 /// `PR.alertesRecouvrement({fin})` : consommé par le moteur de notifications, qui ROUTE sans décider du seuil — celui-ci vit dans `objectifsPilotage`, où la
 /// Direction le règle.
+/// [meres] fourni (le poste) : l'alerte lit les LIGNES OUVERTES de M9 (reste dû réel, règlements et rejets clôturés déduits — relevé du 07/12/2026) ; sans
+/// [meres] (les vecteurs de la maquette), la part assureur brute des factures.
 List<CpcAlerteRecouvrement> cpcAlertesRecouvrement({
   required Iterable<CpaFiche> factures,
   required Iterable<CpaFiche> objectifs,
   required DateTime auj,
+  Iterable<CpaFiche>? meres,
   Object? fin,
 }) {
   final f = cpcFenetre(fin: fin, auj: auj);
@@ -163,12 +177,18 @@ List<CpcAlerteRecouvrement> cpcAlertesRecouvrement({
   if (o == null) return const [];
   final seuil = _n(o['cible']);
   final par = <String, ({double montant, int nb, int jours})>{};
-  for (final x in factures) {
-    if (!_vrai(x['assureur']) || !(_n(x['partAssurance']) > 0)) continue;
+  final ouvertes = meres == null
+      ? [
+          for (final x in factures)
+            if (_vrai(x['assureur']) && _n(x['partAssurance']) > 0) {'compagnieCode': x['assureur'], 'date': x['date'], 'montant': x['partAssurance']}
+        ]
+      : assLignesOuvertes(factures: factures, meres: meres, assureurs: const [], auj: auj);
+  for (final x in ouvertes) {
     final j = cpcJoursEntre(x['date'], f.fin);
     if (j <= seuil) continue;
-    final e = par['${x['assureur']}'] ?? (montant: 0.0, nb: 0, jours: 0);
-    par['${x['assureur']}'] = (montant: e.montant + _n(x['partAssurance']), nb: e.nb + 1, jours: j > e.jours ? j : e.jours);
+    final k = '${x['compagnieCode']}';
+    final e = par[k] ?? (montant: 0.0, nb: 0, jours: 0);
+    par[k] = (montant: e.montant + _n(x['montant']), nb: e.nb + 1, jours: j > e.jours ? j : e.jours);
   }
   final l = [for (final k in par.keys) CpcAlerteRecouvrement(seuil, k, par[k]!.montant, par[k]!.nb, par[k]!.jours)];
   return trierPar(l, (e) => e.montant, descendant: true);
@@ -176,9 +196,9 @@ List<CpcAlerteRecouvrement> cpcAlertesRecouvrement({
 
 /// Les quatre lignes du tableau « Ce que le cycle finance » (et de la pièce imprimée) : la dette se DÉDUIT.
 List<CpaFiche> cpcLignesBfr(CpcBfr b) => [
-      {'quoi': 'Part assureur des factures', 'ou': 'M9 — Créances assureurs', 'montant': b.creancesAssureurs},
+      {'quoi': 'Reste dû des compagnies (règlements et rejets clôturés déduits)', 'ou': 'M9 — Créances assureurs', 'montant': b.creancesAssureurs},
       {'quoi': 'Restes à charge non soldés', 'ou': 'M8 — Factures', 'montant': b.restesACharge},
-      {'quoi': 'Stock détenu', 'ou': 'M6 — Point de stock', 'montant': b.stocks},
+      {'quoi': 'Stock détenu, au PAMP', 'ou': 'M6 — Point de stock', 'montant': b.stocks},
       {'quoi': 'Dettes fournisseurs (à déduire)', 'ou': 'M7 — Factures fournisseurs', 'montant': -b.dettes},
     ];
 
@@ -211,6 +231,14 @@ const List<String> cpcSortiesStock = ['sortie', 'perte', 'casse', 'peremption'];
 /// Le calcul de l'écran « Coût à l'activité » : la recette par groupe (les lignes de facture, comme partout ailleurs : c'est la seule façon de comparer
 /// deux écrans) face aux sorties de stock de la période valorisées au CUMP et rattachées au groupe par la CATÉGORIE de l'article — un pansement sorti
 /// pèse sur l'hospitalisation, un réactif sur le laboratoire. [du] et [au] : dates ISO (vides = pas de borne).
+/// Le groupe de prestation (centre de coût d'exploitation) auquel une sortie de stock de [produit] s'impute : les médicaments à la pharmacie, les réactifs et
+/// consommables de laboratoire au laboratoire, tout autre consommable à l'hospitalisation et aux soins. Une seule règle, lue par le calcul ET par le filtre de l'écran.
+String cpcGroupeDeSortie(CpaFiche produit) => produit['categorie'] == 'medicament'
+    ? 'pharmacie'
+    : (produit['categorie'] == 'reactif' || produit['categorie'] == 'conso_labo')
+        ? 'laboratoire'
+        : 'hospitalisation';
+
 CpcCoutActivite cpcCoutActivite({
   required Iterable<CpaFiche> factures,
   required Iterable<CpaFiche> mouvements,
@@ -244,11 +272,7 @@ CpcCoutActivite cpcCoutActivite({
     if (p == null) continue;
     final pu = _vrai(p['cump']) ? _n(p['cump']) : _n(p['prixAchat']);
     final valeur = _n(m['quantite']) * pu;
-    final cle = p['categorie'] == 'medicament'
-        ? 'pharmacie'
-        : (p['categorie'] == 'reactif' || p['categorie'] == 'conso_labo')
-            ? 'laboratoire'
-            : 'hospitalisation';
+    final cle = cpcGroupeDeSortie(p);
     final e = recettes[cle];
     if (e == null) {
       horsGroupe += valeur;

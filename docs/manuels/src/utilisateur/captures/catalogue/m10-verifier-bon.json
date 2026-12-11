@@ -1,0 +1,17 @@
+{
+ "id": "m10-verifier-bon",
+ "titre": "Vérifier un bon",
+ "libelle": "Vérifier un bon",
+ "domaine": "Assurance",
+ "module": "M10",
+ "moduleLibelle": "Assurance du personnel",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m10-verifier-bon"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 799
+}

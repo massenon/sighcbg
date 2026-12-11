@@ -74,12 +74,13 @@ void main() {
   tearDown(ToastsSigh.viderPourTests);
 
   test('écart voulu (24/11/2026) : « Propositions à valider » et « Grille salariale » dans la rangée « Affectations et carrière », droits de lecture du « Personnel » ; l’import de la grille réservé au geste', () {
+    // 08/12/2026 (nuit, réorganisation arbitrée, écart voulu daté) : « Affectations et carrière » est intégré dans « Personnel & carrière ».
     final rangee = donnees.manifeste.rangeeDe(DonneesNavigation.ecranAffectations)!;
-    expect(rangee.label, DonneesNavigation.libelleRangeeAffectations);
+    expect(rangee.label, 'Personnel & carrière');
     for (final id in [DonneesNavigation.ecranRemunerationsAValider, DonneesNavigation.ecranGrilleSalariale]) {
       final e = donnees.manifeste.ecran(id)!;
       expect(e.domaine, DonneesNavigation.domaineRubanRh);
-      expect(donnees.manifeste.rangeeDe(id)!.label, DonneesNavigation.libelleRangeeAffectations);
+      expect(donnees.manifeste.rangeeDe(id)!.label, 'Personnel & carrière');
       for (final r in donnees.matrice.rolesBruts.map((r) => '${r['id']}')) {
         expect(donnees.matrice.peutVoir(r, id), donnees.matrice.peutVoir(r, 'm10-personnel'), reason: '$id, $r');
       }
@@ -149,7 +150,7 @@ void main() {
     await capturer(t, 'rh-lot4-fiche-remuneration-masquee');
     await t.tap(onglet('Informations'));
     await attendre(t);
-    expect(find.textContaining('Information réservée'), findsWidgets);
+    expect(find.textContaining('Information restreinte'), findsWidgets);
     await monter(t, m, role: role, ecran: 'm10-contrats');
     expect(find.text('Masqué'), findsWidgets, reason: 'défaut du PRD corrigé : le salaire du contrat ne s’affiche plus sans le droit');
     expect(find.text('250 000'), findsNothing);

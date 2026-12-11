@@ -1,0 +1,26 @@
+/* Manuel de configuration mère et fileuls : feuille commune + fenêtres PowerShell et pages de l'installateur. */
+figure.terminal { margin: 0.9em 0 1.2em; break-inside: avoid; }
+figure.terminal .fenetre { background: #012456; color: #f2f2f2; border-radius: 6px; padding: 0; overflow: hidden; border: 1px solid #0a1b3d; }
+figure.terminal .barre { background: #dfe3ea; color: #1b1f27; font: 600 9pt 'Manuel Sans', Arial, sans-serif; padding: 4px 10px; }
+figure.terminal pre { margin: 0; padding: 10px 14px; background: transparent; color: #f2f2f2; border: 0; font: 9.2pt/1.45 'LiberationMono', 'Consolas', monospace; white-space: pre-wrap; }
+figure.terminal .ok { color: #7ee787; }
+figure.terminal figcaption { font-size: 8.5pt; color: var(--gris-600); margin-top: 4px; }
+figure.assistant { margin: 0.9em 0 1.2em; break-inside: avoid; }
+figure.assistant .fenetre { border: 1px solid #8a94a6; border-radius: 4px; background: #fff; max-width: 150mm; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+figure.assistant .tete { background: #fff; padding: 10px 14px; border-bottom: 1px solid #c9ced8; }
+figure.assistant .tete b { display: block; font-size: 10pt; }
+figure.assistant .tete span { font-size: 8.5pt; color: #444; }
+figure.assistant .corps { padding: 12px 14px; background: #f0f0f0; font-size: 8.5pt; }
+figure.assistant .corps p { margin: 0 0 8px; }
+figure.assistant .champ { display: block; margin: 6px 0 2px; }
+figure.assistant .saisie { border: 1px solid #7a7a7a; background: #fff; padding: 3px 6px; font-size: 8.5pt; min-height: 15px; }
+figure.assistant .choix { margin: 5px 0; }
+figure.assistant .pied { padding: 8px 14px; background: #f0f0f0; border-top: 1px solid #c9ced8; text-align: right; }
+figure.assistant .pied span { display: inline-block; border: 1px solid #7a7a7a; background: #e1e1e1; padding: 2px 16px; margin-left: 6px; font-size: 8.5pt; }
+figure.assistant figcaption { font-size: 8.5pt; color: var(--gris-600); margin-top: 4px; }
+
+/* Fiches de jeux d'import (catalogue engendré) */
+.jeu { break-inside: avoid-page; margin: 0 0 10px; }
+.jeu h4 { margin: 10px 0 4px; font-size: 11pt; color: var(--sante, #0b3d6e); }
+table.jeu-fiche th { width: 20%; text-align: left; vertical-align: top; background: #f1f5f9; }
+table.jeu-fiche td ul { margin: 0; padding-left: 16px; }

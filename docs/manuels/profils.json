@@ -165,6 +165,52 @@
       "domaineRuban": "Hospitalisation"
     },
     {
+      "id": "directeur-medical",
+      "titre": "Directeur Médical",
+      "fichier": "Manuel-Directeur-Medical-SIGH-CBG.pdf",
+      "roles": [
+        "dm"
+      ],
+      "resume": "Validations médicales, tableaux de l’activité médicale, maladies à déclaration obligatoire, contrôle qualité du laboratoire, comptes rendus, événements indésirables, consultation.",
+      "accueil": "dash-direction",
+      "domaineRuban": "Pilotage"
+    },
+    {
+      "id": "da",
+      "titre": "Direction",
+      "couverture": "Direction — administration et finances",
+      "sousTitre": "SIGH-CBG — guide de l’agent, profil Direction (administration et finances)",
+      "fichier": "Manuel-Direction-Administration-Finances-SIGH-CBG.pdf",
+      "roles": [
+        "da"
+      ],
+      "resume": "Validations, caisse et facturation, achats et stock, assurances, comptabilité, ressources humaines et paie, plan annuel, réglages de la clinique.",
+      "accueil": "dash-direction",
+      "domaineRuban": "Pilotage"
+    },
+    {
+      "id": "secretaire",
+      "titre": "Secrétaire Administratif",
+      "fichier": "Manuel-Secretaire-Administratif-SIGH-CBG.pdf",
+      "roles": [
+        "agentadmin"
+      ],
+      "resume": "Courrier, notes de service, réunions, plan annuel, gestion documentaire, enquêtes de satisfaction.",
+      "accueil": "dash-admin-agent",
+      "domaineRuban": "Administration"
+    },
+    {
+      "id": "infirmier-hospitalisation",
+      "titre": "Infirmier — Hospitalisation",
+      "fichier": "Manuel-Infirmier-Hospitalisation-SIGH-CBG.pdf",
+      "roles": [
+        "infirmier"
+      ],
+      "resume": "Admissions et lits, poste de soins, constantes, soins et administrations, transmissions, évaluations, bilan hydrique, transferts et sorties.",
+      "accueil": "dash-infirmier",
+      "domaineRuban": "Hospitalisation"
+    },
+    {
       "id": "general",
       "general": true,
       "titre": "Accueil",

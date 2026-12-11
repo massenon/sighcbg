@@ -7,8 +7,12 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../dash/tbb_patient.dart' show imprimerSituationPatient;
 import '../m5/res_commun.dart' show profilLabo;
+import '../m9/assures.dart' show majCouverture, tableHistorique;
 import 'commun_m1.dart';
+import 'fiche_impression.dart' show imprimerCartePatient, imprimerDossierComplet;
+import 'fiche_photo.dart';
 
 List<Fiche> _tri(List<Fiche> l, String cle) =>
     trierPar(l, (f) => f[cle], descendant: true);
@@ -67,6 +71,9 @@ class FichePatient extends StatefulWidget {
 
 class _FichePatientState extends State<FichePatient> {
   String _courante = 'admin';
+
+  /// Les types d'épisode retenus par le filtre de l'historique (vide : tous).
+  final Set<String> _filtreHistorique = {};
 
   Fiche get p => widget.patient;
 
@@ -162,7 +169,17 @@ class _FichePatientState extends State<FichePatient> {
               ('Adresse', a.lire(p, 'adresse')),
               ('Consentement aux SMS', a.masquerSi('coordonnees', smsLibelleConsentement(p))),
               ('Personne à prévenir', a.lire(p, 'personneAPrevenir')),
-              ('Groupe sanguin', a.lire(p, 'groupeSanguin')),
+              ('Téléphone de la personne à prévenir', a.masquerSi('coordonnees', _t(p['telephonePersonneAPrevenir']))),
+              ('Profession', a.masquerSi('identite_detaillee', _t(p['profession']))),
+              ('Groupe sanguin et rhésus', a.lire(p, 'groupeSanguin')),
+              (
+                'Photographie',
+                a.masquerSi(
+                    'identite_detaillee',
+                    photoPatient(c.magasin, p) == null
+                        ? 'Aucune — la déposer à « Documents numérisés », type « $patTypeDocumentPhoto »'
+                        : 'Déposée (document numérisé « $patTypeDocumentPhoto »)')
+              ),
               ('Dossier créé le', dateFrM1(p['dateCreation'])),
             ])
       ),
@@ -196,6 +213,18 @@ class _FichePatientState extends State<FichePatient> {
               ], _tri(specialisees, 'date').take(15).toList())
       ),
       (
+        id: 'synthese',
+        label: 'Synthèse médicale',
+        badge: null,
+        rendu: () => _synthese(c, a, consultations, admissions)
+      ),
+      (
+        id: 'historique',
+        label: 'Historique',
+        badge: null,
+        rendu: () => _historique(c, a)
+      ),
+      (
         id: 'antecedents',
         label: 'Antécédents & allergies',
         badge: null,
@@ -218,6 +247,7 @@ class _FichePatientState extends State<FichePatient> {
                     : const BadgeSigh('Aucune allergie connue', ton: TonSigh.succes)
               ),
               ('Traitement en cours', a.masquerSi('allergies_traitements', _t(p['traitementEnCours']))),
+              ('Maladies chroniques', a.masquerSi('antecedents', patMaladiesChroniques(p).isEmpty ? '—' : patMaladiesChroniques(p).join(' ; '))),
               ('Groupe sanguin', a.masquerSi('groupe_serologies', _t(p['groupeSanguin']))),
             ])
       ),
@@ -529,16 +559,48 @@ class _FichePatientState extends State<FichePatient> {
         id: 'assurance',
         label: 'Assurance',
         badge: null,
-        rendu: () => !patVrai(p['assureur'])
-            ? vide('Ce patient n’est couvert par aucune assurance.', LucideIcons.shieldOff)
-            : DescListeSigh([
-                ('Compagnie', _t(p['assureurNom'], '${p['assureur']}')),
-                ('Numéro de police', p['numeroPolice']),
-                ('Taux de prise en charge', '${p['tauxPriseEnCharge']} %'),
-                ('Expiration de la carte', dateFrM1(p['carteExpiration'])),
-                ('Validité',
-                    valide ? const BadgeSigh('Carte valide', ton: TonSigh.succes) : const BadgeSigh('Carte expirée', ton: TonSigh.danger)),
-              ])
+        rendu: () => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _couverturePersonnel(c),
+              if (assCouvertureEnCours(p['id'], couvertures) case final cv?) ...[
+                DescListeSigh([
+                  (
+                    'Qualité',
+                    assEstAyantDroit(cv)
+                        ? 'Ayant droit de ${_t(cv['adherentNom'])}${patVrai(cv['adherentCode']) ? ' (${cv['adherentCode']})' : ''} — ${assLibelleLienParente(cv['lienParente']).toLowerCase()}'
+                        : 'Titulaire (adhérent principal)'
+                  ),
+                ]),
+                const SizedBox(height: 12),
+              ],
+              !patVrai(p['assureur'])
+                  ? vide('Ce patient n’est couvert par aucune assurance.', LucideIcons.shieldOff)
+                  : DescListeSigh([
+                      ('Compagnie', _t(p['assureurNom'], '${p['assureur']}')),
+                      ('Numéro de police', p['numeroPolice']),
+                      ('Taux de prise en charge', '${p['tauxPriseEnCharge']} %'),
+                      ('Expiration de la carte', dateFrM1(p['carteExpiration'])),
+                      ('Validité',
+                          valide ? const BadgeSigh('Carte valide', ton: TonSigh.succes) : const BadgeSigh('Carte expirée', ton: TonSigh.danger)),
+                    ]),
+              // « CHANGER D'ASSURANCE » À L'ACCUEIL (Direction, 06/12/2026) : le même geste qu'à « Assurés & cartes » ; il clôt la couverture en cours et en ouvre une nouvelle, sans rien
+              // écraser. Commande d'écriture : absente sans le droit d'écrire sur le dossier.
+              if (c.droit.editer) ...[
+                const SizedBox(height: 12),
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: BoutonSigh(
+                        key: const Key('m1:changer-assurance'),
+                        libelle: 'Changer d’assurance',
+                        icone: LucideIcons.idCard,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () => majCouverture(context, p))),
+              ],
+              // L'historique des couvertures : chaque facture garde celle de la date du soin.
+              if (couvertures.any((x) => x['patientId'] == p['id'])) ...[
+                const SizedBox(height: 12),
+                tableHistorique(c, p),
+              ],
+            ])
       ),
       (
         id: 'audit',
@@ -594,17 +656,14 @@ class _FichePatientState extends State<FichePatient> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: JetonsShell.navy50, borderRadius: BorderRadius.circular(8)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(color: JetonsShell.navy900, shape: BoxShape.circle),
-                child: Text(initiales('${p['nom']} ${p['prenom']}'),
-                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600))),
+            PhotoPatient(p, initiales: initiales('${p['nom']} ${p['prenom']}'), lisible: a.peut('identite_detaillee')),
             const SizedBox(width: 12),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${p['nom']} ${p['prenom']}', style: styleM1(p: FontWeight.w600, c: JetonsShell.slate900)),
+              Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text('${p['nom']} ${p['prenom']}', style: styleM1(p: FontWeight.w600, c: JetonsShell.slate900)),
+                if (assDettePatient(p['id'], factures).factures.isNotEmpty) const BadgeSigh('Débiteur', key: Key('patient:debiteur'), ton: TonSigh.danger),
+              ]),
               Text('${p['code']}', style: monoM1.copyWith(color: JetonsShell.navy700)),
               Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -621,7 +680,38 @@ class _FichePatientState extends State<FichePatient> {
         if (x['patientId'] == p['id']) x
     ];
     final gauche = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _bandeau(a),
+      const SizedBox(height: 16),
       identite,
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        BoutonSigh(
+            key: const Key('m1:imprimer-carte'),
+            libelle: 'Imprimer la carte patient',
+            icone: LucideIcons.idCard,
+            taille: TailleBouton.sm,
+            variante: VarianteBouton.secondaire,
+            onPressed: () => imprimerCartePatient(context, p)),
+        BoutonSigh(
+            key: const Key('m1:imprimer-dossier'),
+            libelle: 'Imprimer le dossier complet',
+            icone: LucideIcons.printer,
+            taille: TailleBouton.sm,
+            variante: VarianteBouton.secondaire,
+            onPressed: () => imprimerDossierComplet(context, p)),
+        // L'ÉTAT « SITUATION DU PATIENT » (Direction, 07/12/2026) : l'Espace patient étant retiré de la navigation, la fiche patient est le seul point d'impression de cet état.
+        BoutonSigh(
+            key: const Key('m1:imprimer-situation'),
+            libelle: 'Imprimer la situation du patient',
+            icone: LucideIcons.fileText,
+            taille: TailleBouton.sm,
+            variante: VarianteBouton.secondaire,
+            onPressed: () => imprimerSituationPatient(context, ContexteEcran.of(context), p)),
+      ]),
+      if (assAlerteDebiteur(p['id'], factures) != null) ...[
+        const SizedBox(height: 16),
+        NoteSigh(assAlerteDebiteur(p['id'], factures)!, key: const Key('patient:alerte-debiteur'), ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
+      ],
       if (a.peut('couverture_assurance') && histCouv.length > 1) ...[
         const SizedBox(height: 16),
         NoteSigh(
@@ -634,13 +724,6 @@ class _FichePatientState extends State<FichePatient> {
             'Carte d’assurance expirée le ${dateFrM1(p['carteExpiration'])}. La facturation est intégrale au patient tant que la carte n’est pas renouvelée.',
             ton: TonSigh.danger,
             icone: LucideIcons.shieldAlert),
-      ],
-      if (a.peut('allergies_traitements') && patListe(p['allergies']).isNotEmpty) ...[
-        const SizedBox(height: 16),
-        NoteSigh(
-            'Allergie(s) déclarée(s) : ${patTexteListe(p['allergies'])}. Vérifier toute prescription et toute dispensation avant délivrance.',
-            ton: TonSigh.attention,
-            icone: LucideIcons.triangleAlert),
       ],
       const SizedBox(height: 16),
       a.peut('notes_consultation') ? _carteDossier(context, c, a) : const CarteSigh(titre: 'Dossier de consultation', child: MentionReservee('notes_consultation')),
@@ -698,6 +781,161 @@ class _FichePatientState extends State<FichePatient> {
       }
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [menu, const SizedBox(height: 16), gauche]);
     });
+  }
+
+  /// LE BANDEAU ROUGE PERMANENT (Direction, 06/12/2026) : allergies, groupe sanguin et rhésus, maladies chroniques — lus du dossier, en tête de la fiche, quel que
+  /// soit l'onglet. Un dossier sans rien à signaler le DIT (le bandeau ne disparaît pas) ; ce que le profil ne peut pas lire est remplacé par la mention réservée.
+  Widget _bandeau(AccesSensible a) {
+    final b = patBandeau(p);
+    final morceaux = <String>[
+      if (!a.peut('allergies_traitements'))
+        'Allergies : information réservée'
+      else
+        b.allergies.isEmpty ? 'Aucune allergie connue' : 'ALLERGIES : ${b.allergies.join(', ')}',
+      if (a.peut('groupe_serologies')) 'Groupe sanguin : ${b.groupeSanguin ?? 'non renseigné'}',
+      if (!a.peut('antecedents'))
+        'Maladies chroniques : information réservée'
+      else
+        b.chroniques.isEmpty ? 'Aucune maladie chronique déclarée' : 'Maladies chroniques : ${b.chroniques.join(', ')}',
+    ];
+    final alerte = a.peut('allergies_traitements') && b.allergies.isNotEmpty || a.peut('antecedents') && b.chroniques.isNotEmpty;
+    return Semantics(
+        container: true,
+        label: 'Bandeau d’alerte du patient',
+        child: Container(
+            key: const Key('m1:bandeau-alerte'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+                color: alerte ? JetonsShell.danger700 : JetonsShell.danger50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: JetonsShell.danger300)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(LucideIcons.triangleAlert, size: 18, color: alerte ? Colors.white : JetonsShell.danger700),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text(morceaux.join('  ·  '),
+                      style: TextStyle(color: alerte ? Colors.white : JetonsShell.danger700, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600))),
+            ])));
+  }
+
+  /// La couverture du PERSONNEL (M10) : le dossier de l'agent lui-même, ou celui d'un ayant droit rattaché à un agent. Lecture seule ; la gestion est à l'écran M10.
+  Widget _couverturePersonnel(ContexteEcran c) {
+    final m = c.magasin;
+    Fiche? agent;
+    String? lien;
+    if (patVrai(p['personnelId'])) {
+      agent = m.collection('personnel').parId(p['personnelId']);
+      lien = 'Agent de la clinique (titulaire)';
+    } else {
+      final membre = m.collection(colAyantsDroitPersonnel).actives.where((x) => x['patientId'] == p['id']).firstOrNull;
+      if (membre != null) {
+        agent = m.collection('personnel').parId(membre['agentId']);
+        lien = 'Ayant droit${patVrai(membre['lien']) ? ' (${membre['lien']})' : ''}';
+      }
+    }
+    if (lien == null) return const SizedBox.shrink();
+    final bons = [
+      for (final b in m.collection(colBonsPersonnel).actives)
+        if (b['patientId'] == p['id']) b
+    ];
+    return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: NoteSigh(
+            'Prise en charge du personnel (M10) — $lien${agent == null ? '' : ' : ${_t(agent['nomComplet'] ?? '${agent['nom'] ?? ''} ${agent['prenom'] ?? ''}')}${patVrai(agent['matricule']) ? ' (${agent['matricule']})' : ''}'}. ${bons.length} bon(s) de prise en charge émis pour ce dossier.',
+            key: const Key('m1:couverture-m10'),
+            icone: LucideIcons.idCard));
+  }
+
+  /// LA SYNTHÈSE MÉDICALE : ce qu'un médecin lit d'abord — dernières constantes, dernier diagnostic, hospitalisation en cours, traitement, antécédents.
+  Widget _synthese(ContexteEcran c, AccesSensible a, List<Fiche> consultations, List<Fiche> admissions) {
+    final constantes = trierPar([
+      for (final r in c.magasin.collection('constantes').actives)
+        if (r['patientId'] == p['id'] || r['patientCode'] == p['code']) r
+    ], (r) => r['dateHeure'], descendant: true);
+    final cst = constantes.firstOrNull;
+    final derniere = _tri(consultations, 'date').firstOrNull;
+    final enCours = admissions.where((x) => x['statut'] == 'en_cours').firstOrNull;
+    return DescListeSigh([
+      (
+        'Dernières constantes',
+        cst == null
+            ? 'Aucun relevé'
+            : '${dateHeureM1(cst['dateHeure'])} — ${[
+                if (cst['temperature'] != null) '${cst['temperature']} °C',
+                if (hosTensionAffichee(cst) case final t?) 'TA $t',
+                if (cst['pouls'] != null) 'pouls ${cst['pouls']}',
+                if (cst['spo2'] != null) 'SpO₂ ${cst['spo2']} %',
+                if (cst['glycemie'] != null) 'glycémie ${cst['glycemie']} g/L',
+                if (cst['poids'] != null) '${cst['poids']} kg',
+              ].join(' · ')}'
+      ),
+      (
+        'Dernier diagnostic',
+        a.texteSi(
+            'diagnostic_pathologie',
+            derniere == null
+                ? 'Aucune consultation'
+                : '${dateFrM1(derniere['date'])} — ${[_t(derniere['diagnosticCode'], ''), _t(derniere['diagnostic'], '')].where((e) => e.isNotEmpty).join(' ')}')
+      ),
+      ('Hospitalisation en cours', enCours == null ? 'Non' : 'Depuis le ${dateFrM1(enCours['dateEntree'])} — chambre ${_t(enCours['chambre'], '?')}, lit ${_t(enCours['lit'], '?')}'),
+      ('Traitement en cours', a.masquerSi('allergies_traitements', _t(p['traitementEnCours']))),
+      ('Antécédents', a.masquerSi('antecedents', patListe(p['antecedents']).isEmpty ? '—' : patListe(p['antecedents']).join(' ; '))),
+      ('Maladies chroniques', a.masquerSi('antecedents', patMaladiesChroniques(p).isEmpty ? '—' : patMaladiesChroniques(p).join(' ; '))),
+    ]);
+  }
+
+  /// L'HISTORIQUE FILTRABLE : consultations, hospitalisations, laboratoire, imagerie, certificats, références et contre-références, en une chronologie. Un type
+  /// dont la catégorie sensible est refusée au profil n'est ni listé ni proposé au filtre (il est annoncé).
+  Widget _historique(ContexteEcran c, AccesSensible a) {
+    final m = c.magasin;
+    const categorie = {
+      'consultation': 'notes_consultation',
+      'hospitalisation': 'hospitalisation_soins',
+      'laboratoire': 'resultats_analyses',
+      'imagerie': 'resultats_analyses',
+      'certificat': 'notes_consultation',
+      'reference': 'notes_consultation',
+    };
+    final permis = {for (final t in patRubriquesHistorique) if (a.peut(categorie[t.$1]!)) t.$1};
+    final types = _filtreHistorique.isEmpty ? permis : _filtreHistorique.intersection(permis);
+    final h = patHistorique(
+        patient: p,
+        consultations: m.collection('consultations').actives,
+        admissions: m.collection('admissions').actives,
+        analyses: m.collection('demandesAnalyses').actives,
+        imageries: m.collection('demandesImagerie').actives,
+        pieces: m.collection('pieces').actives,
+        references: m.collection('fichesReference').actives,
+        contreReferences: m.collection('contreReferences').actives,
+        types: types);
+    final libelles = {for (final t in patRubriquesHistorique) t.$1: t.$2};
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final t in patRubriquesHistorique)
+          if (permis.contains(t.$1))
+            FilterChip(
+                key: Key('m1:historique:${t.$1}'),
+                label: Text(t.$2),
+                selected: _filtreHistorique.contains(t.$1),
+                onSelected: (v) => setState(() => v ? _filtreHistorique.add(t.$1) : _filtreHistorique.remove(t.$1))),
+      ]),
+      if (permis.length < patRubriquesHistorique.length) ...[
+        const SizedBox(height: 8),
+        const NoteSigh('Certains types d’épisode sont hors de votre périmètre : ils ne sont pas listés.', ton: TonSigh.attention, icone: LucideIcons.shieldAlert),
+      ],
+      const SizedBox(height: 12),
+      h.isEmpty
+          ? const VideSigh('Aucun épisode pour ce filtre.', icone: LucideIcons.history)
+          : MiniTableauSigh(colonnes: [
+              ColonneMini('Date', (x) => dateFrM1(x['date'])),
+              ColonneMini('Type', (x) => '', rendu: (x) => BadgeSigh('${libelles[x['type']]}', ton: TonSigh.navy)),
+              ColonneMini('Épisode', (x) => '${x['libelle']}'),
+              ColonneMini('Détail', (x) => '${x['detail']}'),
+              ColonneMini('Référence', (x) => '${x['reference']}${patVrai(x['lien']) ? ' ↔ ${x['lien']}' : ''}'),
+            ], lignes: [
+              for (final e in h.take(60)) {'date': e.date, 'type': e.type, 'libelle': e.libelle, 'detail': e.detail, 'reference': e.reference, 'lien': e.lien}
+            ]),
+    ]);
   }
 
   Widget _jalon(String titre, String detail, String date, Color couleur) => Padding(
@@ -818,7 +1056,7 @@ class _FichePatientState extends State<FichePatient> {
   /// L'onglet « Imagerie médicale » : une VUE des demandes et des comptes rendus, jamais une saisie. Le contenu d'un compte rendu obéit aux droits.
   Widget _ongletImagerie(BuildContext context, ContexteEcran c, List<Fiche> demandes, List<Fiche> crs, SessionLabo session) {
     if (demandes.isEmpty && crs.isEmpty) {
-      return const VideSigh('Aucun examen d’imagerie médicale pour ce patient.', icone: LucideIcons.scanLine);
+      return const CorpsVideSigh('Aucun examen d’imagerie médicale pour ce patient.', icone: LucideIcons.scanLine);
     }
     final lignes = <Fiche>[];
     final lies = <Object?>{};

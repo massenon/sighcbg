@@ -48,6 +48,43 @@ void main() {
     });
   });
 
+  group('03/12/2026 : l’état d’une étape suit sa règle, et un code émis n’est pas un appareil appairé', () {
+    test('étape 4 : « 0 appareil appairé · 1 code en attente » ne la fait pas ; un appareil réellement appairé la fait', () async {
+      final (_, s) = await poste(etat: EtatInstallation(creeLe: auj, etapes: const {'mere': 'faite'}));
+      s.compterAppareils = () async => 0;
+      s.compterCodesEnAttente = () async => 1;
+      await s.detecter();
+      expect(s.appareilsAppaires, 0);
+      expect(s.codesEnAttente, 1);
+      expect(s.etatEtape('appairages'), EtapeEtat.aFaire, reason: 'un code émis et pas encore saisi n’est pas un appareil appairé');
+      s.compterAppareils = () async => 1;
+      await s.detecter();
+      expect(s.etatEtape('appairages'), EtapeEtat.faite);
+      expect(s.etat.etat('appairages'), EtapeEtat.faite, reason: 'la détection range le constat');
+    });
+
+    test('une étape dont la règle est vraie est « Faite » sans attendre un tour de détection, et le compteur la compte', () async {
+      final (m, s) = await poste(etat: EtatInstallation(creeLe: auj, etapes: const {'mere': 'faite'}));
+      m.collection('utilisateurs').inserer({'id': 'USR901', 'statut': 'actif', 'identifiant': 'a.second', 'nomComplet': 'SECOND Admin', 'role': 'admin'});
+      await ServiceIdentifiants.de(m).definir('USR000', bon, par: 'test', doitChanger: false, maintenant: auj);
+      await ServiceIdentifiants.de(m).definir('USR901', bon, par: 'test', doitChanger: false, maintenant: auj);
+      expect(s.etat.etat('comptes'), EtapeEtat.aFaire, reason: 'rien n’a encore été rangé');
+      expect(s.etatEtape('comptes'), EtapeEtat.faite);
+      expect(s.nombreFaites, 2, reason: 'la mère et les comptes');
+    });
+
+    test('deux détections simultanées ne s’écrasent pas (étape rangée une fois)', () async {
+      final (_, s) = await poste(etat: EtatInstallation(creeLe: auj, etapes: const {'mere': 'faite'}));
+      s.compterAppareils = () async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        return 2;
+      };
+      await Future.wait([s.detecter(), s.detecter(), s.detecter()]);
+      expect(s.etat.etat('appairages'), EtapeEtat.faite);
+      expect(s.etat.etat('mere'), EtapeEtat.faite);
+    });
+  });
+
   group('l’assistant se met à jour tout seul (essai piloté du 25/11/2026)', () {
     test('une configuration enregistrée, modale FERMÉE : la ligne et l’étape se recalculent sans geste, la barre est prévenue', () async {
       final (m, s) = await poste(etat: EtatInstallation(creeLe: auj.subtract(const Duration(hours: 1)), etapes: const {'mere': 'faite'}));

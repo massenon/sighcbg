@@ -1,0 +1,81 @@
+{
+  "_source": "Décision de l'utilisateur du 10/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : extraction LOCALE des champs d'une facture fournisseur depuis le texte lu par Tesseract, pour préremplir la « Nouvelle dépense ». Vecteurs écrits À LA MAIN : textes OCR FICTIFS de factures béninoises types (fournisseurs, IFU, numéros et montants inventés, aucune entreprise réelle). Un champ non trouvé reste vide ; un montant douteux n'est jamais deviné.",
+  "fournisseurs": [
+    {"id": "F-ALPHA", "nom": "Établissements Alpha Fournitures", "ifu": "3201900000011", "statut": "actif"},
+    {"id": "F-BETA", "nom": "Comptoir Bêta Médical", "ifu": "", "statut": "actif"},
+    {"id": "F-GAMMA", "nom": "Gamma Services Techniques", "ifu": "1201800000022", "statut": "actif"},
+    {"id": "F-ARCH", "nom": "Ancien Fournisseur Archivé", "ifu": "3201900000099", "statut": "archive"}
+  ],
+  "ifusExclus": ["3202500000033"],
+  "cas": [
+    {
+      "nom": "facture normalisée : IFU, n°, date, HT + TVA = TTC, lignes justes, IFU du client écarté",
+      "texte": "ETABLISSEMENTS ALPHA FOURNITURES\nIFU : 3201900000011   RCCM : RB/XXX/00 B 0000\nTél : +229 01 00 00 00 00\nFACTURE NORMALISÉE N° FV-2026-0145\nDate : 14/11/2026\nClient : la clinique   IFU client : 3202500000033\nDésignation Qté PU Montant\nRame papier A4 10 3 500 35 000\nCartouche encre noire 2 12 500 25 000\nTotal HT : 60 000\nTVA 18 % : 10 800\nTotal TTC : 70 800 F CFA\nArrêtée la présente facture à la somme de soixante-dix mille huit cents francs CFA",
+      "attendu": {"date": "2026-11-14", "fournisseurId": "F-ALPHA", "ifu": "3201900000011", "numero": "FV-2026-0145", "ttc": 70800, "ht": 60000, "tva": 10800,
+        "lignes": [{"libelle": "Rame papier A4", "quantite": 10, "prixUnitaire": 3500, "montant": 35000}, {"libelle": "Cartouche encre noire", "quantite": 2, "prixUnitaire": 12500, "montant": 25000}],
+        "douteux": []}
+    },
+    {
+      "nom": "facture sans taxe : « TOTAL » seul, date en lettres, fournisseur reconnu par son nom",
+      "texte": "Comptoir Bêta Médical\nVente de consommables médicaux\nLe 3 novembre 2026\nFacture n° 2611/087\nGants d'examen boîte 100 5 4 000 20 000\nCompresses stériles 20 750 15 000\nTOTAL 35 000 FCFA",
+      "attendu": {"date": "2026-11-03", "fournisseurId": "F-BETA", "ifu": null, "numero": "2611/087", "ttc": 35000, "ht": null, "tva": null,
+        "lignes": [{"libelle": "Gants d'examen boîte 100", "quantite": 5, "prixUnitaire": 4000, "montant": 20000}, {"libelle": "Compresses stériles", "quantite": 20, "prixUnitaire": 750, "montant": 15000}],
+        "douteux": []}
+    },
+    {
+      "nom": "montant mal lu (lettre O au milieu des chiffres) : le TTC reste vide, jamais deviné",
+      "texte": "GAMMA SERVICES TECHNIQUES\nN° IFU 1201800000022\nFacture N°: GST-0098\nDate de facturation : 02/12/2026\nMaintenance groupe électrogène\nTotal TTC : 1 25O 000 F CFA",
+      "attendu": {"date": "2026-12-02", "fournisseurId": "F-GAMMA", "ifu": "1201800000022", "numero": "GST-0098", "ttc": null, "ht": null, "tva": null, "lignes": [],
+        "douteux": ["MONTANT_ILLISIBLE"]}
+    },
+    {
+      "nom": "HT + TVA ≠ TTC : aucun des trois montants n'est retenu",
+      "texte": "Établissements Alpha Fournitures\nIFU 3201900000011\nFacture n° FV-2026-0201\nDate : 05/12/2026\nTotal HT 100 000\nTVA 18% 18 000\nNet à payer 128 000",
+      "attendu": {"date": "2026-12-05", "fournisseurId": "F-ALPHA", "ifu": "3201900000011", "numero": "FV-2026-0201", "ttc": null, "ht": null, "tva": null, "lignes": [],
+        "douteux": ["MONTANTS_INCOHERENTS"]}
+    },
+    {
+      "nom": "date de facture et date d'échéance : l'échéance n'est pas la date de la facture",
+      "texte": "Facture N° 554\nDate : 20/11/2026\nDate d'échéance : 20/12/2026\nPrestation de nettoyage des locaux\nMontant TTC : 150.000",
+      "attendu": {"date": "2026-11-20", "fournisseurId": null, "ifu": null, "numero": "554", "ttc": 150000, "ht": null, "tva": null, "lignes": [], "douteux": []}
+    },
+    {
+      "nom": "treize chiffres sans libellé IFU (téléphone) et IFU du client seul : aucun IFU retenu",
+      "texte": "Atelier de reliure\nContact 229 01 97 00 00 01\nFacturé à : la clinique, IFU 3202500000033\nFacture N° R-12\n12/10/2026\nTotal : 18 000",
+      "attendu": {"date": "2026-10-12", "fournisseurId": null, "ifu": null, "numero": "R-12", "ttc": 18000, "ht": null, "tva": null, "lignes": [], "douteux": []}
+    },
+    {
+      "nom": "deux montants à payer différents : le TTC reste vide",
+      "texte": "Gamma Services Techniques\nFacture N° GST-0101 du 01/12/2026\nTotal TTC : 236 000\nNet à payer : 200 000",
+      "attendu": {"date": "2026-12-01", "fournisseurId": "F-GAMMA", "ifu": null, "numero": "GST-0101", "ttc": null, "ht": null, "tva": null, "lignes": [],
+        "douteux": ["VALEURS_DIVERGENTES"]}
+    },
+    {
+      "nom": "deux dates sans libellé : la date reste vide",
+      "texte": "Reçu 0042\n01/11/2026 livré 04/11/2026\nTotal 9 500",
+      "attendu": {"date": null, "fournisseurId": null, "ifu": null, "numero": null, "ttc": 9500, "ht": null, "tva": null, "lignes": [], "douteux": ["DATES_MULTIPLES"]}
+    },
+    {
+      "nom": "lignes qui ne font pas le total : elles restent à saisir",
+      "texte": "Comptoir Bêta Médical\nFacture n° 2611/120\nDate : 28/11/2026\nSeringues 5 ml 100 50 5 000\nTOTAL 12 000",
+      "attendu": {"date": "2026-11-28", "fournisseurId": "F-BETA", "ifu": null, "numero": "2611/120", "ttc": 12000, "ht": null, "tva": null, "lignes": [],
+        "douteux": ["LIGNES_INCOMPLETES"]}
+    },
+    {
+      "nom": "fournisseur archivé jamais proposé ; montants à décimales",
+      "texte": "ANCIEN FOURNISSEUR ARCHIVÉ\nIFU : 3201900000099\nFacture n° AF-7\nDate : 30/09/2026\nTotal HT : 10 000,00\nTVA : 1 800,00\nTotal TTC : 11 800,00",
+      "attendu": {"date": "2026-09-30", "fournisseurId": null, "ifu": "3201900000099", "numero": "AF-7", "ttc": 11800, "ht": 10000, "tva": 1800, "lignes": [], "douteux": []}
+    },
+    {
+      "nom": "texte illisible : rien n'est trouvé, rien n'est inventé",
+      "texte": "~~ ### ii1l ,,, \n ..: ;;",
+      "attendu": {"date": null, "fournisseurId": null, "ifu": null, "numero": null, "ttc": null, "ht": null, "tva": null, "lignes": [], "douteux": []}
+    }
+  ],
+  "corrections": [
+    {"nom": "rien de corrigé", "lu": {"date": "2026-11-14", "numero": "FV-2026-0145", "ttc": 70800}, "enregistre": {"date": "2026-11-14", "numero": "fv-2026-0145", "ttc": "70 800"}, "attendu": []},
+    {"nom": "montant et fournisseur corrigés", "lu": {"ttc": 70800, "fournisseurId": "F-ALPHA"}, "enregistre": {"ttc": 70000, "fournisseurId": "F-BETA"}, "attendu": ["fournisseur", "ttc"]},
+    {"nom": "champ lu puis vidé", "lu": {"ifu": "3201900000011"}, "enregistre": {"ifu": ""}, "attendu": ["ifu"]},
+    {"nom": "champ non lu puis saisi : pas une correction", "lu": {"ifu": null}, "enregistre": {"ifu": "3201900000011"}, "attendu": []}
+  ]
+}

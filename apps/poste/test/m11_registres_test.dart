@@ -163,7 +163,8 @@ void main() {
           reason: 'validePar est l’agent connecté, plus un nom écrit en dur');
       expect(col.actives.where((b) => b['periode'] == 'Octobre 2026').every((b) => b['statutBulletin'] == 'a_valider'), true, reason: 'l’autre lot reste à valider');
       expect(find.text('Paie de Mai 2026 validée par $agent.'), findsOneWidget);
-      expect(find.textContaining('44 bulletin(s) autorisé(s) à la diffusion ; écriture SAL-2026-00128 posée en brouillon ; '), findsOneWidget);
+      expect(find.textContaining('44 bulletin(s) verrouillé(s) et autorisé(s) à la diffusion ; écriture SAL-2026-00128 posée en brouillon (débit = crédit = '), findsOneWidget);
+      expect(mai.every((b) => b['verrouille'] == true), true, reason: 'paie v2 : la validation VERROUILLE les bulletins');
       expect(find.textContaining('retenue(s) imputée(s).'), findsOneWidget, reason: 'E1174 : la validation écrit les retenues');
       expect(find.text('Valider le lot'), findsOneWidget, reason: 'le lot validé n’offre plus la commande');
       expect(find.text('Diffuser'), findsOneWidget, reason: 'le lot validé offre la diffusion');
@@ -174,15 +175,16 @@ void main() {
       final attendues = lm(mm(mm(mm(paie['validation'])['ecart'])['inserts'])['ecritures']);
       // E1175 : les nets négatifs du jeu ayant été neutralisés pour que le lot soit validable, les MONTANTS ne sont plus ceux de la maquette ; la structure
       // (numéro, compte, libellé, statut, centre) l'est, et l'équilibre est vérifié ci-dessous.
+      // PAIE V2 (06/12/2026) : les lignes de CRÉDIT sont celles de la maquette ; les DÉBITS (rémunérations, CNSS patronale, VPS) sont VENTILÉS par service (libellé « — service »,
+      // centre analytique du service), leur somme par compte restant celle de la pièce.
       String cle(Map<String, Object?> f) => '${f['numero']}|${f['compte']}|${f['libelle']}|${f['statut']}|${f['centreCout']}';
-      expect({for (final f in posees) cle(f)}, {for (final a in attendues) cle(a)});
+      bool debit(Map<String, Object?> f) => nombreOuZero(f['debit']) > 0;
+      expect({for (final f in posees.where((f) => !debit(f))) cle(f)}, {for (final a in attendues.where((a) => !debit(a))) cle(a)});
+      expect({for (final f in posees.where(debit)) f['compte']}, {for (final a in attendues.where(debit)) a['compte']});
+      expect(posees.where(debit).every((f) => '${f['libelle']}'.contains(' — ') && '${f['service']}'.isNotEmpty), true, reason: 'ventilation analytique par service');
       expect(posees.fold<num>(0, (a, f) => a + nombreOuZero(f['debit'])), posees.fold<num>(0, (a, f) => a + nombreOuZero(f['credit'])), reason: 'RG-10');
-      // « Annuler » du message : l'état d'avant revient, l'écriture sort du journal (archivée, jamais supprimée)
-      await toucher(t, find.text('Annuler').last);
-      expect(col.actives.where((b) => b['periode'] == 'Mai 2026').every((b) => b['statutBulletin'] == 'a_valider'), true);
-      expect(m.collection('ecritures').actives.where((e) => e['pieceId'] == 'PAIE-Mai 2026'), isEmpty);
-      expect(m.collection('ecritures').toutes.where((e) => e['pieceId'] == 'PAIE-Mai 2026').length, attendues.length, reason: 'rien n’est supprimé');
-      expect(col.actives.length, 88, reason: 'rien n’est supprimé');
+      // VERROUILLAGE DÉFINITIF : le message de validation n'offre plus « Annuler ».
+      expect(find.text('Annuler'), findsNothing);
     });
 
     cas('A2 : celui qui a généré ne valide pas (refus nommé, rien d’écrit) ; un lot déséquilibré est refusé avant toute écriture ; un second lot de la même période aussi', (t) async {
@@ -279,7 +281,8 @@ void main() {
       await ouvrir(t, m, 'm11-validation', role: 'direction');
       expect(find.text('Valider le lot'), findsNWidgets(2), reason: 'la validation de la paie est le geste de la Direction : signer n’est pas saisir, l’écran lui est accordé nommément');
       await ouvrir(t, m, 'm11-validation', role: 'comptable');
-      expect(find.text('Valider le lot'), findsNothing, reason: 'A2 : le comptable génère, il ne valide pas (écran en lecture sur sa fiche RBAC)');
+      // ÉCART VOULU (Direction, 07/12/2026, droits du comptable) : le comptable VALIDE la paie ; la règle A2 (« il génère, il ne valide pas ») est levée par cette décision.
+      expect(find.text('Valider le lot'), findsNWidgets(2), reason: 'décision du 07/12/2026 : validation de la paie ouverte au comptable');
       expect(find.byTooltip('Journal de paie'), findsWidgets, reason: 'il lit le lot et imprime le journal');
       await ouvrir(t, m, 'm11-calcul', role: 'comptable');
       expect(find.text('Générer les bulletins'), findsOneWidget, reason: 'le comptable garde la génération des bulletins');
@@ -417,7 +420,8 @@ void main() {
       expect(textes(t), contains('La mensualité de remboursement est automatiquement retenue sur le bulletin de paie tant que l’avance n’est pas soldée.'));
     });
 
-    cas('plus de trois mois de salaire : REFUS nommé, rien n’est écrit ; pile au plafond : accepté, mensualité arrondie', (t) async {
+    // PAIE V2 (Direction, 06/12/2026) : le refus porte d'abord sur le NET ACQUIS du mois (plus strict que les trois mois de salaire, gardés au domaine).
+    cas('au-delà du net acquis : REFUS nommé, rien n’est écrit ; sous le net : acceptée, mensualité arrondie', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm11-avances');
       final av = mm(g['avances']);
@@ -431,15 +435,15 @@ void main() {
       final n0 = m.collection('avances').actives.length;
       await toucher(t, find.text('Créer'));
       await t.pumpAndSettle();
-      expect(textes(t), contains((a['toasts'] as List).single));
+      expect(textes(t).any((x) => x.contains('AVANCE_SUPERIEURE_AU_NET')), true);
       expect(find.text('Créer'), findsOneWidget, reason: 'la fenêtre reste ouverte sur un refus');
       expect(m.collection('avances').actives.length, n0);
-      await saisir(t, 'montant', '${(a['salaireBase'] as num) * 3}');
+      await saisir(t, 'montant', '10000');
       await toucher(t, find.text('Créer'));
       await t.pumpAndSettle();
       final f = m.collection('avances').actives.first;
-      memeFiche(f, inserts(av['creationPlafond'], 'avances').single, 'avance au plafond');
-      expect(f['mensualite'], 40714);
+      expect(f['montant'], 10000);
+      expect(f['mensualite'], 1429);
       expect(f['rembourse'], 0);
       expect(f['reference'], 'AVS-0013', reason: 'la série suit le registre (E680)');
     });
@@ -483,10 +487,11 @@ void main() {
       expect(tt.any((x) => x.startsWith('Il est accordé à AKIAFADJO Yelia, matricule 9')), true);
       expect(tt.any((x) => x.contains('jusqu’à apurement complet.')), true);
       // Une signature à qualité porte l'intitulé du poste de l'organigramme (à défaut, celui de la maquette) ; les autres gardent leur intitulé.
-      final qualites = {'Le Comptable': PaiQualite.comptable, 'La Directrice Administrative': PaiQualite.daf};
+      final qualites = {'Le Comptable': PaiQualite.comptable};
       final m = magasin();
       for (final s in lm(piece['signatures'])) {
-        final role = '${s['role']}';
+        // La direction administrative signe « La Direction » (27/11/2026) : l'intitulé de la maquette n'est plus imprimé.
+        final role = '${s['role']}' == 'La Directrice Administrative' ? 'La Direction' : '${s['role']}';
         final q = qualites[role];
         expect(tt, contains(q == null ? role : intituleSigne(m, q, role)), reason: role);
       }

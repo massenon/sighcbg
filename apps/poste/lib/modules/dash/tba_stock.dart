@@ -34,9 +34,10 @@ class EcranDashStock extends StatelessWidget with EcranMaquette {
           alerte: d.alertes.isEmpty ? null : BandeauAlertesTba(d.alertes),
           premier: d.premier,
           rapides: [
-            tbaAccesRapides(c, const [
+            tbaAccesRapides(c, [
               ('m7-besoins', 'clipboard-list', 'Bons d’expression de besoins', 'Quantité demandée / accordée'),
-              ('m7-commandes', 'truck', 'Bons de commande', 'Validation Direction requise'),
+              // Le rôle qui valide : libellé réglable (point E, 09/12/2026).
+              ('m7-commandes', 'truck', 'Bons de commande', 'Validation ${LibellesRoles.libelle(roleArbitreBesoins)} requise'),
               ('m6-inventaire', 'clipboard-check', 'Inventaire', 'Écarts physique / théorique'),
               ('m6-pertes', 'trash-2', 'Pertes et casses', 'Valorisation comptable'),
             ]),
@@ -44,6 +45,33 @@ class EcranDashStock extends StatelessWidget with EcranMaquette {
           ],
           kpis: d.kpis,
           sections: [
+            // Relevé du 07/12/2026 : les lots qui périment dans le PRÉAVIS en vigueur (paramètre `stock.delaiPreavisPeremptionJours`, jamais une constante),
+            // du plus proche au plus lointain, avec les jours restants.
+            () {
+              final preavis = preavisPeremption(c.magasin, c.aujourdhui);
+              final jour = DateTime(c.aujourdhui.year, c.aujourdhui.month, c.aujourdhui.day);
+              int? reste(Map<String, Object?> l) {
+                final d = DateTime.tryParse('${l['datePeremption'] ?? ''}');
+                return d == null ? null : d.difference(jour).inDays;
+              }
+
+              final proches = [
+                for (final l in lotsAvecStatutAJour(c.magasin, c.aujourdhui))
+                  if (l['statut'] != 'archive' && nombreOuZero(l['quantiteRestante']) > 0 && (reste(l) ?? -1) >= 0 && reste(l)! <= preavis) l
+              ]..sort((a, b) => reste(a)!.compareTo(reste(b)!));
+              return tbaCarte(
+                  'Lots à péremption proche (sous $preavis jours)',
+                  proches.isEmpty
+                      ? const VideSigh('Aucun lot ne périme dans le préavis en vigueur.')
+                      : tbaMiniTableau([
+                          ColonneMini('Produit', (l) => '${l['produit'] ?? ''}'),
+                          ColonneMini('Lot', (l) => '${l['numeroLot'] ?? ''}'),
+                          ColonneMini('Péremption', (l) => tbaDate(l['datePeremption'])),
+                          ColonneMini('Jours restants', (l) => '${reste(l)} j', droite: true),
+                          ColonneMini('Quantité', (l) => '${l['quantiteRestante'] ?? ''}', droite: true),
+                        ], proches),
+                  actions: [tbaLien(c, 'm6-lots', 'Lots & péremptions', 'arrow-right')]);
+            }(),
             tbaCarte(
                 'Derniers mouvements',
                 tbaMiniTableau([
@@ -86,14 +114,14 @@ const _parcours = [
         ecran: 'm6-point-ventes', detail: 'Les états portent les trois parts : assureur, personnel pris en charge, remises.'),
     EtapeTba('Point du stock valorisé',
         ecran: 'm6-point-stock', detail: 'Restant, reçu, entré, sorti — au magasin et à la pharmacie, avec leur montant.'),
-    EtapeTba('Remettre à la Direction', poste: 'DAF'),
+    EtapeTba('Remettre à la Direction', poste: 'Direction'),
   ]),
   ParcoursTba('Réapprovisionner', 'package-x', 'Voir les alertes', 'Un article est passé sous son seuil.', [
     EtapeTba('Lire les alertes de rupture',
         ecran: 'm6-alertes', detail: 'Une sortie qui fait passer sous le seuil ouvre la tâche AU MOMENT où elle a lieu.'),
     EtapeTba('Établir le bon d’expression de besoins',
         ecran: 'm7-besoins', detail: 'Quantité demandée et quantité accordée sont deux colonnes distinctes.'),
-    EtapeTba('Faire valider par la Direction', poste: 'DAF', detail: 'Une commande de stock se valide par la Direction.'),
+    EtapeTba('Faire valider par la Direction', poste: 'Direction', detail: 'Une commande de stock se valide par la Direction.'),
     EtapeTba('Passer commande', ecran: 'm7-commandes'),
     EtapeTba('Réceptionner et mettre à jour le CUMP', ecran: 'm7-receptions'),
   ]),
@@ -110,6 +138,6 @@ const _parcours = [
   ParcoursTba('Inventaire', 'clipboard-list', 'Inventorier', 'Comptage périodique.', [
     EtapeTba('Saisir le comptage', ecran: 'm6-inventaire'),
     EtapeTba('Expliquer les écarts', ecran: 'm6-inventaire'),
-    EtapeTba('La Direction valide', poste: 'DAF'),
+    EtapeTba('La Direction valide', poste: 'Direction'),
   ]),
 ];

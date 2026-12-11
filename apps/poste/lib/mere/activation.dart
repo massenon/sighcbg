@@ -249,8 +249,17 @@ class ActivationMere {
 
   Future<ParametresPoste> parametres() async {
     final p = await stockage.lire();
-    if (p != null) return p;
-    final neuf = ParametresPoste(uuidPoste: uuid7());
+    if (p != null) {
+      // LA MIGRATION UNIQUE DU ZOOM (Direction, 08/12/2026) : un poste installé avant la décision est ramené à 90 % une seule fois ; le drapeau rangé ici protège ensuite le choix de l'utilisateur.
+      if (!p.zoomGraineAppliquee) {
+        final migre = p.avec(zoom: zoomAffichageGraine, zoomGraineAppliquee: true);
+        await stockage.ecrire(migre);
+        return migre;
+      }
+      return p;
+    }
+    // Un poste NEUF reçoit la taille d'affichage par défaut (90 %, Direction, 08/12/2026) ; un fichier déjà écrit garde le réglage choisi.
+    final neuf = ParametresPoste(uuidPoste: uuid7(), zoom: zoomAffichageGraine);
     await stockage.ecrire(neuf);
     return neuf;
   }

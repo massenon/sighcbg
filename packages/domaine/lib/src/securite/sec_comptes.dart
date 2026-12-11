@@ -106,17 +106,36 @@ FicheSec? secQualite(Object? code) {
 /// `D.SECTEURS_SOINS` (salle de soins, hospitalisation, maternité) — le référentiel de la consultation, qui est le même.
 List<FicheSec> get secSecteursSoins => csSecteursSoins;
 
-/// Le libellé d'un secteur, ou son code s'il est inconnu.
-String secLibelleSecteurSoins(Object? code) {
-  for (final s in csSecteursSoins) {
+/// Les SECTEURS D'EXERCICE proposés à l'habilitation d'un soignant (retour de la Direction, 02/12/2026) : les trois secteurs de soins du référentiel
+/// ([secSecteursSoins]) PLUS les spécialités de la clinique ([specialites] : la collection `specialites`, administrable, fiches actives seulement). Un code
+/// de spécialité qui reprendrait un secteur de soins n'est pas doublé. La liste des secteurs de soins reste, elle, celle de la consultation (destinataire d'une prescription).
+List<FicheSec> secSecteursExercice(Iterable<Map<String, Object?>> specialites) {
+  final codes = {for (final s in secSecteursSoins) '${s['code']}'};
+  return [
+    ...secSecteursSoins,
+    for (final sp in specialites)
+      if ('${sp['statut'] ?? 'actif'}' == 'actif' && '${sp['code'] ?? ''}'.isNotEmpty && '${sp['libelle'] ?? ''}'.isNotEmpty && codes.add('${sp['code']}'))
+        {'code': '${sp['code']}', 'label': '${sp['libelle']}', 'icone': 'stethoscope'},
+  ];
+}
+
+/// Un soignant est-il habilité à exercer dans [secteur] ? Sans secteur renseigné (champ facultatif, 02/12/2026), il l'est dans TOUS : l'absence de secteur n'écarte jamais un soignant.
+bool secSoignantHabiliteAuSecteur(Map<String, Object?> soignant, Object? secteur) {
+  final l = (soignant['secteurs'] as List?) ?? const [];
+  return l.isEmpty || l.map((e) => '$e').contains('$secteur');
+}
+
+/// Le libellé d'un secteur, ou son code s'il est inconnu. [specialites] : les fiches de spécialités (y compris archivées, pour relire une habilitation ancienne).
+String secLibelleSecteurSoins(Object? code, {Iterable<Map<String, Object?>> specialites = const []}) {
+  for (final s in secSecteursExercice(specialites.map((x) => {...x, 'statut': 'actif'}))) {
     if (s['code'] == code) return '${s['label']}';
   }
   return '$code';
 }
 
 /// Colonne « Secteurs » : les libellés séparés par « · », ou « — ».
-String secSecteursEnTexte(Object? secteurs) {
-  final l = (secteurs as List? ?? const []).map(secLibelleSecteurSoins).toList();
+String secSecteursEnTexte(Object? secteurs, {Iterable<Map<String, Object?>> specialites = const []}) {
+  final l = (secteurs as List? ?? const []).map((c) => secLibelleSecteurSoins(c, specialites: specialites)).toList();
   return l.isEmpty ? '—' : l.join(' · ');
 }
 

@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Nouvelle pièce",
+   "libelle": "Répertoire des patients",
    "rect": [
-    824.3,
+    821.8,
     141.0,
-    156.7,
+    215.1,
     38.0
    ]
   },
   {
-   "libelle": "Répertoire des patients",
+   "libelle": "Patient externe",
    "rect": [
-    988.9,
+    1044.9,
     141.0,
-    215.1,
+    159.1,
     38.0
    ]
   },
@@ -38,8 +38,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    369.0,
-    447.0,
+    940.3,
+    481.0,
     102.3,
     30.0
    ]
@@ -47,57 +47,28 @@
   {
    "libelle": "Exporter",
    "rect": [
-    479.3,
-    447.0,
+    1050.6,
+    481.0,
     97.1,
     30.0
    ]
   },
   {
-   "libelle": "Délivrer une pièce",
-   "rect": [
-    584.4,
-    448.0,
-    152.6,
-    28.0
-   ]
-  },
-  {
-   "libelle": "Corriger (nouveau certificat)",
+   "libelle": "Enregistrer en PDF",
    "icone": true,
    "rect": [
-    1247.0,
-    559.0,
+    1167.0,
+    597.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Reste dû — ouvrir la caisse",
+   "libelle": "Constater la signature",
    "icone": true,
    "rect": [
-    1287.0,
-    559.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    559.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer l’état",
-   "icone": true,
-   "rect": [
-    1367.0,
-    559.0,
+    1207.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -107,7 +78,7 @@
    "icone": true,
    "rect": [
     1247.0,
-    620.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -117,7 +88,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    620.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -127,7 +98,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    620.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -137,7 +108,27 @@
    "icone": true,
    "rect": [
     1367.0,
-    620.0,
+    597.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer en PDF",
+   "icone": true,
+   "rect": [
+    1167.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Constater la signature",
+   "icone": true,
+   "rect": [
+    1207.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -147,7 +138,7 @@
    "icone": true,
    "rect": [
     1247.0,
-    681.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -157,7 +148,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    681.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -167,7 +158,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    681.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -177,7 +168,87 @@
    "icone": true,
    "rect": [
     1367.0,
-    681.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer en PDF",
+   "icone": true,
+   "rect": [
+    1167.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Constater la signature",
+   "icone": true,
+   "rect": [
+    1207.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Corriger (nouveau certificat)",
+   "icone": true,
+   "rect": [
+    1247.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Reste dû — ouvrir la caisse",
+   "icone": true,
+   "rect": [
+    1287.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1367.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer en PDF",
+   "icone": true,
+   "rect": [
+    1207.0,
+    804.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Constater la signature",
+   "icone": true,
+   "rect": [
+    1247.0,
+    804.0,
     36.0,
     36.0
    ]
@@ -187,7 +258,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    742.0,
+    804.0,
     36.0,
     36.0
    ]
@@ -197,7 +268,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    742.0,
+    804.0,
     36.0,
     36.0
    ]
@@ -207,7 +278,27 @@
    "icone": true,
    "rect": [
     1367.0,
-    742.0,
+    804.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer en PDF",
+   "icone": true,
+   "rect": [
+    1207.0,
+    873.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Constater la signature",
+   "icone": true,
+   "rect": [
+    1247.0,
+    873.0,
     36.0,
     36.0
    ]
@@ -217,7 +308,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    803.0,
+    873.0,
     36.0,
     36.0
    ]
@@ -227,7 +318,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    803.0,
+    873.0,
     36.0,
     36.0
    ]
@@ -237,37 +328,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    803.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Corriger (nouveau certificat)",
-   "icone": true,
-   "rect": [
-    1287.0,
-    864.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    864.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer l’état",
-   "icone": true,
-   "rect": [
-    1367.0,
-    864.0,
+    873.0,
     36.0,
     36.0
    ]
@@ -277,7 +338,7 @@
    "case": true,
    "rect": [
     37.0,
-    569.0,
+    607.0,
     16.0,
     16.0
    ]
@@ -287,7 +348,7 @@
    "case": true,
    "rect": [
     37.0,
-    630.0,
+    676.0,
     16.0,
     16.0
    ]
@@ -297,7 +358,7 @@
    "case": true,
    "rect": [
     37.0,
-    691.0,
+    745.0,
     16.0,
     16.0
    ]
@@ -307,7 +368,7 @@
    "case": true,
    "rect": [
     37.0,
-    752.0,
+    814.0,
     16.0,
     16.0
    ]
@@ -317,17 +378,7 @@
    "case": true,
    "rect": [
     37.0,
-    813.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    874.0,
+    883.0,
     16.0,
     16.0
    ]
@@ -335,6 +386,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -355,7 +412,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -377,55 +434,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   1032.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1072.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1116.7,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1222.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1247.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1262.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1308.0,
    0.0,
    120.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1354.0,
    14.5,
    52.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1354.0,
    28.5,
    44.7,
    13.0
@@ -439,61 +508,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.8,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.9,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.2,
+   255.9,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.2,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.1,
+   481.5,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   489.3,
+   583.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.3,
+   638.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.9,
+   765.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   845.1,
+  "raccourci-Assistant": [
+   869.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   946.2,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1085.5,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -544,12 +613,6 @@
    259.4,
    28.0
   ],
-  "heros:m1-pieces:nouveau": [
-   824.3,
-   141.0,
-   156.7,
-   38.0
-  ],
   "kit:kpi": [
    24.0,
    233.0,
@@ -580,105 +643,111 @@
    36.0,
    36.0
   ],
+  "pieces:aucun-type": [
+   24.0,
+   355.0,
+   1392.0,
+   34.0
+  ],
+  "kit:note": [
+   24.0,
+   355.0,
+   1392.0,
+   34.0
+  ],
   "kit:onglets-barre": [
    24.0,
-   371.0,
+   405.0,
    1392.0,
    43.0
   ],
   "kit:onglet:toutes:actif": [
    24.0,
-   371.0,
+   405.0,
    180.1,
    42.0
   ],
   "kit:onglet:clinique": [
    204.1,
-   371.0,
+   405.0,
    211.2,
    42.0
   ],
   "kit:onglet:externes": [
    415.4,
-   371.0,
+   405.0,
    173.4,
    42.0
   ],
   "kit:onglet:archives": [
    588.8,
-   371.0,
+   405.0,
    113.5,
    42.0
   ],
   "kit:tableau": [
    24.0,
-   430.0,
+   464.0,
    1392.0,
-   905.0
+   1001.0
   ],
   "kit:tableau-barre": [
    25.0,
-   431.0,
+   465.0,
    1390.0,
    63.0
   ],
   "kit:tableau-recherche": [
    41.0,
-   443.0,
+   477.0,
    320.0,
    38.0
   ],
   "kit:tableau-table": [
    25.0,
-   494.0,
+   528.0,
    1390.0,
-   785.0
+   881.0
   ],
   "kit:tableau-entete": [
    65.0,
-   502.0,
-   206.6,
+   536.0,
+   116.2,
    37.0
   ],
   "kit:tableau-ligne": [
-   1231.0,
-   549.0,
-   184.0,
+   1151.0,
+   587.0,
+   264.0,
    57.0
   ],
   "piece-corriger:PCE00049": [
    1247.0,
-   559.0,
+   597.0,
    36.0,
    36.0
   ],
   "piece-corriger:PCE00048": [
    1247.0,
-   620.0,
+   666.0,
    36.0,
    36.0
   ],
   "piece-corriger:PCE00047": [
    1247.0,
-   681.0,
+   735.0,
    36.0,
    36.0
   ],
   "piece-corriger:PCE00046": [
    1287.0,
-   742.0,
+   804.0,
    36.0,
    36.0
   ],
   "piece-corriger:PCE00045": [
    1287.0,
-   803.0,
-   36.0,
-   36.0
-  ],
-  "piece-corriger:PCE00044": [
-   1287.0,
-   864.0,
+   873.0,
    36.0,
    36.0
   ],
@@ -699,25 +768,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    1032.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1072.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1116.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1222.0,
     10.0,
     36.0,
     36.0
@@ -726,7 +804,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1262.0,
     10.0,
     36.0,
     36.0
@@ -735,7 +813,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1308.0,
     0.0,
     120.0,
     56.0
@@ -751,37 +829,19 @@
    ]
   },
   {
-   "message": "Corriger (nouveau certificat)",
+   "message": "Enregistrer en PDF",
    "rect": [
-    1247.0,
-    559.0,
+    1167.0,
+    597.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Reste dû — ouvrir la caisse",
+   "message": "Constater la signature",
    "rect": [
-    1287.0,
-    559.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    559.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer l’état",
-   "rect": [
-    1367.0,
-    559.0,
+    1207.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -790,7 +850,7 @@
    "message": "Corriger (nouveau certificat)",
    "rect": [
     1247.0,
-    620.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -799,7 +859,7 @@
    "message": "Reste dû — ouvrir la caisse",
    "rect": [
     1287.0,
-    620.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -808,7 +868,7 @@
    "message": "Consulter",
    "rect": [
     1327.0,
-    620.0,
+    597.0,
     36.0,
     36.0
    ]
@@ -817,7 +877,25 @@
    "message": "Imprimer l’état",
    "rect": [
     1367.0,
-    620.0,
+    597.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer en PDF",
+   "rect": [
+    1167.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Constater la signature",
+   "rect": [
+    1207.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -826,7 +904,7 @@
    "message": "Corriger (nouveau certificat)",
    "rect": [
     1247.0,
-    681.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -835,7 +913,7 @@
    "message": "Reste dû — ouvrir la caisse",
    "rect": [
     1287.0,
-    681.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -844,7 +922,7 @@
    "message": "Consulter",
    "rect": [
     1327.0,
-    681.0,
+    666.0,
     36.0,
     36.0
    ]
@@ -853,7 +931,79 @@
    "message": "Imprimer l’état",
    "rect": [
     1367.0,
-    681.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer en PDF",
+   "rect": [
+    1167.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Constater la signature",
+   "rect": [
+    1207.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Corriger (nouveau certificat)",
+   "rect": [
+    1247.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Reste dû — ouvrir la caisse",
+   "rect": [
+    1287.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1367.0,
+    735.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer en PDF",
+   "rect": [
+    1207.0,
+    804.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Constater la signature",
+   "rect": [
+    1247.0,
+    804.0,
     36.0,
     36.0
    ]
@@ -862,7 +1012,7 @@
    "message": "Corriger (nouveau certificat)",
    "rect": [
     1287.0,
-    742.0,
+    804.0,
     36.0,
     36.0
    ]
@@ -871,7 +1021,7 @@
    "message": "Consulter",
    "rect": [
     1327.0,
-    742.0,
+    804.0,
     36.0,
     36.0
    ]
@@ -880,7 +1030,25 @@
    "message": "Imprimer l’état",
    "rect": [
     1367.0,
-    742.0,
+    804.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer en PDF",
+   "rect": [
+    1207.0,
+    873.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Constater la signature",
+   "rect": [
+    1247.0,
+    873.0,
     36.0,
     36.0
    ]
@@ -889,7 +1057,7 @@
    "message": "Corriger (nouveau certificat)",
    "rect": [
     1287.0,
-    803.0,
+    873.0,
     36.0,
     36.0
    ]
@@ -898,7 +1066,7 @@
    "message": "Consulter",
    "rect": [
     1327.0,
-    803.0,
+    873.0,
     36.0,
     36.0
    ]
@@ -907,34 +1075,7 @@
    "message": "Imprimer l’état",
    "rect": [
     1367.0,
-    803.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Corriger (nouveau certificat)",
-   "rect": [
-    1287.0,
-    864.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    864.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer l’état",
-   "rect": [
-    1367.0,
-    864.0,
+    873.0,
     36.0,
     36.0
    ]

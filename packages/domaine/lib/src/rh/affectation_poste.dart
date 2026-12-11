@@ -52,10 +52,10 @@ class RefusAffectation {
   String toString() => '$code : $motif';
 }
 
-DateTime _jour(DateTime d) {
-  final u = d.toUtc();
-  return DateTime.utc(u.year, u.month, u.day);
-}
+/// Le jour calendaire d'une date, porté à minuit UTC pour être comparable. Les composantes sont lues TELLES QUELLES : une date seule (« 2026-01-01 », lue
+/// en heure locale par `DateTime.parse`) reste le 1er janvier, et l'horloge locale du poste donne le jour du mur. Ramener d'abord en UTC (`toUtc()`) faisait
+/// reculer d'un jour toute date saisie sur un poste à l'est de Greenwich (Bénin, UTC+1).
+DateTime _jour(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
 String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 

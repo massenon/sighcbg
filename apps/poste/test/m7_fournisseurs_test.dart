@@ -149,8 +149,10 @@ void main() {
       await toucher(t, find.text('Habilité pour les retours de produits périmés'));
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
       final cree = m.collection('fournisseurs').actives.first;
+      // Les champs de la maquette sont écrits comme la maquette les écrit ; l'identité fiscale et bancaire du 06/12/2026 s'y AJOUTE (vide tant qu'elle n'est pas saisie).
       memes(cree, (c['sortie']! as Map)['nouvelle'], 'fournisseur',
-          ignorer: {'id'});
+          ignorer: {'id', 'ifu', 'rccm', 'adresse', 'courriel', 'banque', 'rib', 'delaiReglement', 'assujettiAib', 'statutFournisseur'});
+      expect([cree['ifu'], cree['rccm'], cree['assujettiAib'], cree['statutFournisseur'], cree['delaiReglement']], ['', '', false, 'actif', null]);
       expect(find.text('Nouveau fournisseur créé.'), findsOneWidget);
       expect(find.text('${s['code']}'), findsWidgets,
           reason: 'la référence est citée sous le message');
@@ -318,7 +320,7 @@ void main() {
       expect(find.text('${jeu['noteTexte']}'), findsOneWidget);
     });
 
-    cas('les en-têtes et les règlements sont ceux de la maquette ; pas de commande « Nouveau »',
+    cas('les en-têtes et les règlements sont ceux de la maquette ; la facture se saisit par « Nouvelle facture » (06/12/2026)',
         (t) async {
       await ouvrir(t, magasin(), 'm7-factures-fournisseurs');
       final textes = textesVisibles(t);
@@ -327,6 +329,10 @@ void main() {
             reason: 'en-tête $h');
       }
       expect(find.text('Nouveau'), findsNothing);
+      expect(find.text('Nouvelle facture'), findsOneWidget);
+      for (final h in ['Net à payer', 'Reste à payer', 'Comptabilité']) {
+        expect(textes.any((x) => x.contains(normaliser(h))), isTrue, reason: 'en-tête $h');
+      }
       expect(find.text('Payée'), findsWidgets);
       expect(find.text('Impayée'), findsWidgets);
     });

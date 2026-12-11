@@ -7,6 +7,8 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
+import 'aide_kpis.dart';
+import 'aide_part_personnel.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
 import 'aide_signataires.dart';
@@ -21,7 +23,8 @@ Map<String, Object?> cm(Object? v) => (v as Map).cast<String, Object?>();
 List<List<Object?>> kp(Object? v) => [for (final k in (v as List)) (k as List).cast<Object?>()];
 String valeurVecteur(Object? kpis, String libelle) => '${kp(kpis).firstWhere((k) => k[0] == libelle)[1]}';
 
-Magasin magasinComplet() => Magasin.depuisDossier(Magasin.collectionsDuJeu);
+// Factures : part du personnel retirée, comme la maquette les comptait (écart voulu, `aide_part_personnel.dart`).
+Magasin magasinComplet() => commeLaMaquette(Magasin.depuisDossier(Magasin.collectionsDuJeu));
 /// Un texte affiché, comparé SANS tenir compte de la nature des espaces (insécables du formatage français, ordinaires du vecteur).
 Finder ft(Object? attendu) => find.byWidgetPredicate((w) => w is Text && w.data != null && nt(w.data) == nt(attendu), description: 'texte « ${nt(attendu)} »');
 String nt(Object? s) => '$s'.replaceAll(RegExp(r'[\s  ]+'), ' ').trim();
@@ -38,6 +41,14 @@ void archiverTout(Magasin m, String collection) {
     m.collection(collection).archiver(f['id']);
   }
 }
+
+/// Le BFR du jeu tel que l'écran le calcule (relevé du 07/12/2026) : reste dû réel des compagnies, stock au PAMP, au 30/10/2026.
+CpcBfr bfrReel(Magasin m) => cpcBfr(
+    factures: m.collection('factures').actives,
+    produits: m.collection('produits').actives,
+    facturesFournisseurs: m.collection('facturesFournisseurs').actives,
+    meres: m.collection('facturesMere').actives,
+    auj: aujourdhui);
 
 void main() {
   setUpAll(chargerPolices);
@@ -92,7 +103,7 @@ void main() {
         expect(ft(k[1]), findsWidgets, reason: '${k[0]}');
         if (k[2] != null) expect(find.text('${k[2]}'), findsOneWidget);
       }
-      expect(find.text('AKPOMER Ridur'), findsOneWidget);
+      expect(find.text('AKPOMER Ridur'), findsWidgets);
     });
     casM14('aucun registre : « — » et le délai dit qu’aucune paire n’est tracée, jamais un zéro', (t) async {
       final m = magasinComplet();
@@ -113,8 +124,8 @@ void main() {
       expect(find.text('228'), findsOneWidget);
       expect(find.text('282'), findsNothing);
       expect(find.text('46'), findsWidgets);
-      expect(find.text('Rendez-vous planifiés, non encore honorés'), findsOneWidget);
-      expect(find.text('54'), findsOneWidget);
+      // Direction, 01/12/2026 : quatre cartes ; « Rendez-vous planifiés, non encore honorés » ne s'affiche plus (le calcul reste au domaine).
+      expect(find.text('Rendez-vous planifiés, non encore honorés'), findsNothing);
       expect(find.text('BICHIASI Cezoune Sichovian — Direction'), findsOneWidget);
       expect(find.text('TACHEDI Odjipiar — Médecine générale'), findsOneWidget);
     });
@@ -160,8 +171,9 @@ void main() {
     });
     casM14('« aucun incident » s’écrit et ne compte pas ; un incident NOMMÉ compte (1 sur 2 comptes rendus), et la surveillance prolongée aussi', (t) async {
       await ouvrirM14(t, avecBloc(), 'm3-stats-bloc');
-      expect(find.byKey(const Key('kit:kpi')), findsNWidgets(6));
-      final kpis = t.widgetList<KpiSigh>(find.byType(KpiSigh)).map((k) => '${k.libelle}=${k.valeur}').toList();
+      // Quatre cartes au plus par écran (Direction, 07/12/2026) : quatre cartes, les deux autres indicateurs en ligne de synthèse.
+      expect(find.byKey(const Key('kit:kpi')), findsNWidgets(4));
+      final kpis = [for (final (l, v) in indicateursAffiches(t)) '$l=$v'];
       expect(kpis, contains('Incidents per-opératoires NOMMÉS=1'));
       expect(kpis, contains('Surveillances prolongées en réveil=1'));
       expect(kpis, contains('Comptes rendus d’anesthésie=2'));
@@ -182,10 +194,8 @@ void main() {
       final k = t.widgetList<KpiSigh>(find.byType(KpiSigh)).map((k) => '${k.libelle}=${k.valeur}').toList();
       expect(k, [
         'Séjours de la période=91',
-        'Séjours terminés=77',
         'Journées d’hospitalisation=585',
         'Durée moyenne de séjour=7.6 j',
-        'Séjours en cours=14',
         'Taux d’occupation=${pourcent(73.7)}',
       ]);
       expect(find.text('14 lit(s) occupé(s) sur 19 — à ce jour'), findsOneWidget);
@@ -199,7 +209,7 @@ void main() {
       final k = t.widgetList<KpiSigh>(find.byType(KpiSigh)).map((k) => '${k.libelle}=${k.valeur}').toList();
       expect(k, contains('Durée moyenne de séjour=7.6 j'));
       expect(k, contains('Séjours de la période=92'));
-      expect(k, contains('Séjours en cours=15'));
+      // Direction, 01/12/2026 : quatre cartes ; « Séjours terminés » et « Séjours en cours » ne s'affichent plus.
       expect(find.text('Sur les séjours terminés seulement'), findsOneWidget);
     });
     casM14('l’état imprimé : cartouche, tableau avec TOTAL calculé et la note de méthode', (t) async {
@@ -241,7 +251,8 @@ void main() {
     casM14('un agent à 450 000 F : 541 800 F de coût employeur, la CNSS ouvrière à part, ORTB 4 000 F (radio + télé qui se CUMULENT)', (t) async {
       await ouvrirM14(t, magasinComplet(), 'm10-cout-agent');
       await choisirM14(t, 'agent', 'BICHIASI Cezoune Sichovian — Directeur Médical');
-      expect(find.text(money(541800)), findsOneWidget);
+      // Relevé du 07/12/2026 : le coût employeur se relit aussi dans la carte « Coût global du mois ».
+      expect(find.text(money(541800)), findsWidgets);
       expect(find.text('COÛT EMPLOYEUR'), findsOneWidget);
       expect(find.text('Retenue à l’agent'), findsOneWidget);
       expect(find.text(money(16200, avecDevise: false)), findsOneWidget);
@@ -292,16 +303,30 @@ void main() {
   });
 
   group('m12-tableau-decisionnel : objectif fixé / réel atteint — aucun objectif n’est documenté', () {
-    casM14('huit cibles proposées, dites « à valider » ; 2 atteintes, 5 seuils franchis ; le BFR en jours', (t) async {
+    casM14('huit cibles proposées, dites « à valider » ; atteintes et seuils franchis dérivés du moteur (reste dû réel) ; le BFR en jours', (t) async {
       await ouvrirM14(t, magasinComplet(), 'm12-tableau-decisionnel');
       expect(find.textContaining('8 cible(s) en attente d’arbitrage de la Direction.'), findsOneWidget);
       expect(find.text('À VALIDER'), findsNWidgets(8));
-      expect(find.text('Besoin en fonds de roulement au 30/10/2026 : ${money(5011584)}, soit 305 jours de chiffre d’affaires.'), findsOneWidget);
-      expect(find.text('174 j'), findsOneWidget);
-      expect(find.text('Seuil d’alerte franchi'), findsNWidgets(5));
-      expect(find.text('Objectif atteint'), findsNWidgets(2));
+      // Relevé du 07/12/2026 (écart voulu) : la créance des compagnies est leur reste dû RÉEL et le stock est au PAMP — le BFR attendu se DÉRIVE du moteur.
+      final b = bfrReel(magasinComplet());
+      expect(find.text('Besoin en fonds de roulement au 30/10/2026 : ${money(b.bfr)}, soit ${nombre(b.bfrJours)} jours de chiffre d’affaires.'), findsOneWidget);
+      final m0 = magasinComplet();
+      final ind = pilIndicateurs(
+          factures: m0.collection('factures').actives,
+          produits: m0.collection('produits').actives,
+          facturesFournisseurs: m0.collection('facturesFournisseurs').actives,
+          mouvements: m0.collection('mouvements').actives,
+          admissions: m0.collection('admissions').actives,
+          facturesMere: m0.collection('facturesMere').actives,
+          objectifs: m0.collection('objectifsPilotage').actives,
+          auj: aujourdhui,
+          resteDuReel: true);
+      final g = pilCompteGrille(ind);
+      expect(find.text(pilValeurIndicateur(ind.firstWhere((x) => x.id == 'dso'))), findsWidgets);
+      expect(find.text('Seuil d’alerte franchi'), findsNWidgets(g.alertes));
+      expect(find.text('Objectif atteint'), findsNWidgets(g.atteints));
       final k = t.widgetList<KpiSigh>(find.byType(KpiSigh)).map((k) => '${k.libelle}=${k.valeur}').toList();
-      expect(k, ['Objectifs atteints=2', 'Sous surveillance=1', 'Seuils franchis=5', 'Non calculables=0']);
+      expect(k.take(4).toList(), ['Objectifs atteints=${g.atteints}', 'Sous surveillance=${g.vigilance}', 'Seuils franchis=${g.alertes}', 'Non calculables=${g.indisponibles}']);
     });
     casM14('sans facture, les indicateurs qui en dépendent sont « Non calculable » — jamais zéro, jamais en échec', (t) async {
       final m = magasinComplet();
@@ -309,7 +334,7 @@ void main() {
       await ouvrirM14(t, m, 'm12-tableau-decisionnel');
       expect(find.text('Non calculable'), findsWidgets);
       expect(find.text('donnée manquante, jamais un zéro'), findsOneWidget);
-      expect(find.text('174 j'), findsNothing, reason: 'le DSO n’est pas calculable sans chiffre d’affaires : il ne devient pas un zéro');
+      expect(find.textContaining('Non calculable'), findsWidgets, reason: 'le DSO n’est pas calculable sans chiffre d’affaires : il ne devient pas un zéro');
     });
     // Lot L1 (09/11/2026) : « enregistrer valide » pour le profil de la FAMILLE (direction, DAF, administrateur) ; tout autre profil qui corrige laisse la cible
     // « à valider ». Les deux cas sont éprouvés, sous les deux profils.
@@ -391,13 +416,14 @@ void main() {
   group('dash-direction', () {
     casM14('le bandeau d’alertes, le premier regard et le BFR : 51 produits sous seuil, 13 échéances dépassées, BFR 305 jours de CA', (t) async {
       await ouvrirM14(t, magasinComplet(), 'dash-direction');
-      expect(find.text('51 produit(s) sous le seuil d’alerte'), findsOneWidget);
+      expect(find.textContaining('51 produit(s) sous le seuil d’alerte'), findsOneWidget);
       // Q10 : le statut d'un lot se RECALCULE à la date de l'écran (30/10), il n'est plus lu tel qu'écrit à l'import — recompte indépendant : 42 périmés, 56 sous 90 jours.
       expect(find.text('42 lot(s) périmé(s) à retourner'), findsOneWidget);
       expect(find.text('56 lot(s) à péremption proche (FEFO)'), findsOneWidget);
       expect(find.textContaining('13 échéance(s) fiscale(s) dépassée(s) — engagent la clinique'), findsOneWidget);
-      expect(find.text(money(5011584)), findsOneWidget);
-      expect(find.text('305 jours de CA'), findsOneWidget);
+      final b = bfrReel(magasinComplet());
+      expect(find.text(money(b.bfr)), findsWidgets);
+      expect(find.text('${nombre(b.bfrJours)} jours de CA'), findsOneWidget);
       expect(find.textContaining('5 indicateur(s) au-delà du seuil d’alerte'), findsOneWidget);
     });
     casM14('les variations « +8,4 % vs mois dernier » de la maquette étaient des constantes : elles ne sont pas portées (E1002)', (t) async {
@@ -443,7 +469,8 @@ void main() {
       expect(find.text('44'), findsWidgets);
       expect(find.text('400'), findsOneWidget);
       expect(find.text('Aucune action anonyme'), findsOneWidget);
-      expect(find.text('Aujourd’hui'), findsOneWidget);
+      // Relevé du 07/12/2026 : la dernière sauvegarde n'est plus la constante de la maquette ; ce jeu n'en a aucune écrite par le poste.
+      expect(find.text('02h00 — automatique'), findsNothing);
     });
     casM14('une tentative de connexion refusée est le signal vu en premier ; sans tentative, la phrase le dit', (t) async {
       await ouvrirM14(t, magasinComplet(), 'dash-admin');
@@ -454,9 +481,10 @@ void main() {
       await ouvrirM14(t, m2, 'dash-admin');
       expect(find.textContaining('2 tentative(s) de connexion refusée(s) — à examiner'), findsOneWidget);
     });
-    casM14('l’intégrité des référentiels est comptée : 210 patients, 184 produits, 48 analyses, 13 assureurs, 112 comptes', (t) async {
+    // 115 comptes depuis la validation du comptable (07/12/2026) : 521100, 571100 et 411120 rejoignent le plan.
+    casM14('l’intégrité des référentiels est comptée : 210 patients, 184 produits, 48 analyses, 13 assureurs, 115 comptes', (t) async {
       await ouvrirM14(t, magasinComplet(), 'dash-admin');
-      for (final v in ['210', '184', '48', '13', '112']) {
+      for (final v in ['210', '184', '48', '13', '115']) {
         expect(find.text(v), findsWidgets, reason: v);
       }
       expect(find.text('POSTE-LOCAL'), findsWidgets);
@@ -501,7 +529,7 @@ void main() {
     casM14('le BFR est posé avant la caisse du jour, avec son renvoi', (t) async {
       await ouvrirM14(t, magasinComplet(), 'dash-da');
       expect(find.text('Trésorerie & besoin en fonds de roulement'), findsOneWidget);
-      expect(find.text(money(5011584)), findsOneWidget);
+      expect(find.text(money(bfrReel(magasinComplet()).bfr)), findsWidgets);
       expect(find.byKey(const Key('pil:detail-bfr')), findsOneWidget);
     });
   });

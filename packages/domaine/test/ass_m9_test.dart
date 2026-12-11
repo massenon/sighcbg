@@ -485,14 +485,16 @@ void main() {
       final em = lm(m(m(m(e['emission'])['ecart'])['inserts'])['facturesMere']).single;
       const cles = ['etat', 'montantRegle', 'reliquat', 'dateReglement', 'referenceReglement'];
       final p = m(lm(m(m(m(e['reglementPartiel'])['ecart'])['modifs'])['facturesMere']).single['patch']);
-      final r1 = assReglerMere(em, date: '2026-08-20', montant: 1000, reference: 'VIR-001');
+      // ÉCART VOULU (référentiel SYSCOHADA, 07/12/2026) : la maquette crédite l'ancien compte de la part assurée (411110) ; le rejeu le lui passe, le défaut est vérifié ailleurs.
+      final r1 = assReglerMere(em, date: '2026-08-20', montant: 1000, reference: 'VIR-001', compteCreance: compteClientsAssurance);
       for (final k in cles.where(p.containsKey)) {
         expect(r1.patch[k], p[k], reason: k);
       }
       expect(r1.solde, isFalse);
       final ecr1 = lm(m(m(m(e['reglementPartiel'])['ecart'])['inserts'])['ecritures']);
       expect(ecr1.length, 2);
-      expect([for (final x in r1.ecritures) '${x['compte']}'].toSet(), {for (final x in ecr1) '${x['compte']}'});
+      // Comptes validés par le comptable (07/12/2026) : la banque des vecteurs (521000) est la banque en vigueur (521100).
+      expect([for (final x in r1.ecritures) '${x['compte']}'].toSet(), {for (final x in ecr1) x['compte'] == '521000' ? cpaCompteBanqueRemiseGraine : '${x['compte']}'});
       // Le second règlement s'AJOUTE au premier : 1 000 + (réclamé - 1 000) solde la pièce.
       final s2 = m(lm(m(m(m(e['reglementSolde'])['ecart'])['modifs'])['facturesMere']).single['patch']);
       final mere1 = {...em, ...r1.patch};
@@ -531,7 +533,9 @@ void main() {
               date: '${params['date']}',
               montant: params['montant'] as num,
               reference: '${params['reference']}',
-              ecritures: ecritures);
+              ecritures: ecritures,
+              // Écart voulu (référentiel SYSCOHADA, 07/12/2026) : le rejeu de la maquette garde l'ancien compte de la part assurée.
+              compteCreance: compteClientsAssurance);
           expect(erreur, isNull, reason: '${c['nom']} : la maquette a refusé');
           mere = {...mere, ...r.patch};
           ecritures.addAll(r.ecritures);
@@ -550,7 +554,10 @@ void main() {
           }
           // Deux écritures plates, équilibrées (RG-10), mêmes comptes, mêmes numéros et libellés que la maquette.
           // L'ordre de lecture du magasin (insertion en tête) n'est pas une règle comptable : comparées par compte.
-          final ae = lm(c['ecritures'])..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
+          // Comptes validés par le comptable (07/12/2026) : la banque des vecteurs (521000) est la banque en vigueur (521100).
+          final ae = [
+            for (final x in lm(c['ecritures'])) {...x, if (x['compte'] == '521000') 'compte': cpaCompteBanqueRemiseGraine}
+          ]..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
           final oe = [...r.ecritures]..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
           expect(oe.length, ae.length);
           for (var i = 0; i < ae.length; i++) {

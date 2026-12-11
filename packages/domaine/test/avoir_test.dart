@@ -67,7 +67,10 @@ void main() {
       memes(r.avoir, attendu['avoir'], 'avoir');
       // Les écritures : même contenu (l'ordre de lecture du magasin n'est pas une règle), pièce = l'avoir.
       final obtenues = [...r.ecritures]..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
-      final attendues = liste(attendu['ecritures'])..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
+      // Comptes validés par le comptable (07/12/2026) : la caisse des vecteurs (571000) est la caisse en vigueur (`compteCaisse`).
+      final attendues = [
+        for (final x in liste(attendu['ecritures'])) {...x, if (x['compte'] == '571000') 'compte': compteCaisse}
+      ]..sort((a, b) => '${a['compte']}'.compareTo('${b['compte']}'));
       memes(obtenues, attendues, 'ecritures', ignorer: const {'pieceId'});
       expect(obtenues.every((x) => x['pieceId'] == 'AVR-TEST'), isTrue);
       // RG-10 : l'équilibre est construit.

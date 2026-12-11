@@ -174,7 +174,7 @@ void main() {
     await _toucher(t, find.byKey(const Key('rep:confirmer')));
     _actualisations.value++;
     await t.pump();
-    emission.complete(const CodeReprise(code: 'REPR2345', validiteSecondes: 900));
+    emission.complete(const CodeReprise(code: 'REPR2345'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('rep:code')), findsOneWidget, reason: 'le code de reprise est affiché même si l’écran a été rafraîchi pendant l’émission');

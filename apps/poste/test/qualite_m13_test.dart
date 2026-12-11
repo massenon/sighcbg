@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, qualGenererJeton;
+import 'package:sigh_poste/core/config_clinique.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/satisfaction_poste.dart';
 import 'package:sigh_poste/impression/apercu.dart';
@@ -78,6 +79,8 @@ void main() {
         ];
         await ouvrir(t, magasinQualite(enquetes: [e], reponses: reps), 'adm-satisfaction');
         for (final k in liste(c['kpis'])) {
+          // Direction, 01/12/2026 : quatre cartes ; « Recommanderaient la clinique » et « Avec commentaire libre » ne s'affichent plus.
+          if (const ['Recommanderaient la clinique', 'Avec commentaire libre'].contains(k['label'])) continue;
           expect(sp(kpi(t, '${k['label']}')), sp(k['valeur']), reason: '${k['label']}');
         }
         final g = c['graphique'];
@@ -145,7 +148,8 @@ void main() {
 
     cas('le jeu du poste : parité N1', (t) async {
       await ouvrir(t, magasinQualite(), 'adm-satisfaction');
-      await parite(t, 'adm-satisfaction');
+      // Direction, 01/12/2026 : quatre cartes ; ces deux cartes de la maquette quittent l'écran.
+      await parite(t, 'adm-satisfaction', retires: {'recommanderaient la clinique', 'avec commentaire libre'});
     });
   });
 
@@ -231,18 +235,23 @@ void main() {
       for (final k in liste(c['kpis'])) {
         // Le libellé a été reformulé au lot L1 (« Modèles en attente de validation ») ; le vecteur de la maquette porte l'ancien.
         final libelle = k['label'] == 'Modèles à valider' ? 'Modèles en attente de validation' : '${k['label']}';
+        // Direction, 01/12/2026 : quatre cartes ; « Modèles en attente de validation » n'est plus affichée.
+        if (libelle == 'Modèles en attente de validation') continue;
         expect(sp(kpi(t, libelle)), sp(k['valeur']), reason: libelle);
       }
       expect(find.text('Modèles (1)'), findsOneWidget);
       expect(find.text('Liens de partage (0)'), findsOneWidget);
       final tab = t.widget<TableauSigh>(find.byType(TableauSigh));
-      expect([for (final x in tab.colonnes) x.libelle], (c['entetes'] as List).cast<String>().where((x) => x != 'Actions').toList());
+      // Vague 3 (Direction, 06/12/2026) : trois colonnes ajoutées EN FIN de ligne (service, campagne, score moyen) ; celles de la maquette gardent leur ordre.
+      expect([for (final x in tab.colonnes) x.libelle], [...(c['entetes'] as List).cast<String>().where((x) => x != 'Actions'), 'Service', 'Campagne', 'Score moyen']);
       final ligne = cellules(tab, t.state<TableauSighState>(find.byType(TableauSigh)).lignesFiltrees.first);
       final attendu = ((c['lignes'] as List).first as List).cast<String>();
       expect([for (final x in ligne.take(3)) sp(x)], [for (final x in attendu.take(3)) sp(x)]);
       // Le statut est l'état LU du moteur de validation commun : « Validé » porte désormais le rôle et la date de la validation (`K.badgeValidation`).
-      expect(sp(ligne[3]), startsWith('Validé('));
-      await parite(t, 'adm-enquetes');
+      // ADAPTÉ (décision de la Direction du 09/12/2026, K4) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA ».
+      expect(sp(ligne[3]), startsWith('Validépar'));
+      // Direction, 01/12/2026 : quatre cartes ; « Modèles en attente de validation » (« Modèles à valider » à la maquette) quitte l'écran.
+      await parite(t, 'adm-enquetes', retires: {'modèles en attente de validation', 'modèles à valider'});
     });
 
     cas('Recueillir : le formulaire NAÎT du modèle, une question ajoutée au modèle paraît à la saisie suivante', (t) async {
@@ -323,7 +332,7 @@ void main() {
       expect(q['options'], ['Accueil', 'Caisse', 'Labo']);
       expect(q['type'], 'choix');
       expect(find.text('Modèle créé.'), findsOneWidget);
-      expect(kpi(t, 'Modèles en attente de validation'), '1');
+      // Direction, 01/12/2026 : la carte « Modèles en attente de validation » est retirée (le modèle reste « à valider » dans le tableau).
     });
 
     cas('Partager : un jeton de 24 caractères, jamais l’identifiant, avec son QR ; Révoquer ferme la porte sans rien effacer', (t) async {
@@ -345,23 +354,15 @@ void main() {
       expect(j['revoqueLe'], isNull);
       expect(j['enqueteId'], enquete(m)['id']);
       expect(find.text('Lien de partage'), findsOneWidget);
-      expect(find.byKey(const Key('qual:qr')), findsOneWidget);
-      final champ = t.widget<TextField>(find.byKey(const Key('qual:adresse')));
-      final adresse = champ.controller!.text;
-      expect(adresse, contains('/enquete-publique.php?jeton=${j['jeton']}'));
-      expect(adresse, isNot(contains('${j['enqueteId']}')), reason: 'l’adresse ne porte JAMAIS l’identifiant de l’enquête');
+      // AUCUN relais rattaché : ni adresse ni QR fabriqués (l'ancienne adresse « serveur-clinique » n'existe plus) ; le refus se nomme, avec son geste.
+      expect(find.byKey(const Key('qual:qr')), findsNothing);
+      expect(find.byKey(const Key('qual:adresse')), findsNothing);
+      expect(find.textContaining('serveur-clinique'), findsNothing);
+      expect(find.textContaining('En exploitation'), findsNothing);
+      expect(find.textContaining('RELAIS_NON_RATTACHE'), findsOneWidget);
+      expect(find.textContaining('Geste : rattacher le relais'), findsOneWidget);
       expect(find.text('Ouvert'), findsOneWidget);
       expect(kpi(t, 'Liens ouverts'), '1');
-      // Copier l'adresse.
-      String? copie;
-      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') copie = (call.arguments as Map)['text'] as String?;
-        return null;
-      });
-      addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-      await toucher(t, find.widgetWithText(BoutonSigh, 'Copier l’adresse'));
-      expect(copie, adresse);
-      expect(find.text('Adresse copiée.'), findsOneWidget);
       await t.sendKeyEvent(LogicalKeyboardKey.escape);
       await t.pump(const Duration(milliseconds: 400));
       await toucher(t, find.text('Liens de partage (1)'));
@@ -513,6 +514,50 @@ void main() {
       m.collection('jetonsEnquete').mettreAJour('J-ouvertanonyme2222222222222', {'revoqueLe': '2026-08-16'});
       await monterPublique(t, m, 'ouvertanonyme2222222222222');
       expect(find.byKey(const Key('qual:lien-invalide')), findsOneWidget);
+    });
+
+    cas('Partager SANS relais rattaché : un lien « par le relais » est refusé en le nommant, aucune fiche n’est créée', (t) async {
+      final m = magasinQualite();
+      await ouvrir(t, m, 'adm-enquetes');
+      await toucher(t, find.byTooltip('Partager à un tiers'));
+      await choisir(t, 'usage', 'Sur Internet, par le relais — depuis chez soi (anonyme, chiffré)');
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Ouvrir le lien'));
+      expect(m.collection('jetonsEnquete').actives, isEmpty);
+      expect(find.textContaining('RELAIS_NON_RATTACHE'), findsOneWidget);
+      expect(find.textContaining('Geste : rattacher le relais'), findsOneWidget);
+    });
+
+    cas('Partager AVEC un relais rattaché : le lien anonyme part au relais (même pour la salle d’attente), son adresse est celle du relais, jamais « serveur-clinique »', (t) async {
+      final avant = ConfigCliniquePoste.valeur.value;
+      ConfigCliniquePoste.valeur.value = const ConfigClinique(relais: 'https://relais.exemple.bj');
+      addTearDown(() => ConfigCliniquePoste.valeur.value = avant);
+      final m = magasinQualite();
+      await ouvrir(t, m, 'adm-enquetes');
+      await toucher(t, find.byTooltip('Partager à un tiers'));
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Ouvrir le lien'));
+      var j = m.collection('jetonsEnquete').actives.single;
+      expect(j['usage'], 'relais', reason: 'avec un relais rattaché, c’est le choix par défaut');
+      expect(j['enLigne'], isTrue);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      // Un usage « salle » anonyme est aussi publié au relais : c'est la seule adresse qu'un patient joint depuis son téléphone.
+      await toucher(t, find.byTooltip('Partager à un tiers'));
+      await choisir(t, 'usage', 'Dans la clinique — QR affiché ou imprimé');
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Ouvrir le lien'));
+      j = m.collection('jetonsEnquete').actives.firstWhere((x) => x['usage'] == 'salle');
+      expect(j['enLigne'], isTrue);
+      expect(j['anonyme'], true);
+      expect(find.text('Lien en ligne'), findsOneWidget);
+      // La mère écrit `lienPublic` (adresse du relais + chemin public réel + jeton) : c'est lui, et lui seul, que le poste montre et que le QR encode.
+      for (final x in m.collection('jetonsEnquete').actives) {
+        m.collection('jetonsEnquete').mettreAJour(x['id'], {'lienPublic': 'https://relais.exemple.bj/satisfaction/${x['jeton']}', 'publieLe': '2026-08-16'});
+      }
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await toucher(t, find.text('Liens de partage (2)'));
+      await toucher(t, find.byTooltip('Afficher le lien et le QR').first);
+      final champ = t.widget<TextField>(find.byKey(const Key('qual:adresse-en-ligne')));
+      expect(champ.controller!.text, startsWith('https://relais.exemple.bj/satisfaction/'));
+      expect(champ.controller!.text, isNot(contains('serveur-clinique')));
+      expect(find.byKey(const Key('qual:qr')), findsOneWidget);
     });
 
     cas('le jeton tiré : 24 caractères, alphabet sans l, 1, o, 0', (t) async {

@@ -105,7 +105,7 @@ void main() {
         final circuit = compteCircuit(bons);
         // Écart voulu (Direction, 25/11/2026, images 187 et 188) : « Validation DA » de la maquette s'écrit « Validation Direction » à l'écran ; le compte est celui du vecteur.
         expect([for (final (e, n) in circuit) [e.libelle, n]],
-            [for (final x in (c['circuit'] as List)) [('${(x as List)[0]}').replaceAll('Validation DA', 'Validation Direction'), x[1]]]);
+            [for (final x in (c['circuit'] as List)) [('${(x as List)[0]}').replaceAll('Validation DA', 'Validation ${LibellesRoles.libelle(roleArbitreBesoins)}'), x[1]]]); // libellé réglable (point E, 09/12/2026)
       });
     }
     test('un profil qui n\'achète ni n\'arbitre ne voit que ses demandes', () {

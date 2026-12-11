@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show DroitsGestes, gestesOrigine, gesteSystemeAdministrer;
 
+import '../core/affichage_poste.dart';
 import '../core/donnees_navigation.dart';
 import '../core/icones.dart';
 import '../core/jetons_shell.dart';
 import '../kit/bouton.dart';
 import '../kit/modale.dart';
 import 'recherche_globale.dart' show ecranOuvertAuRole;
+import 'reglage_affichage.dart';
 
 /// Les actions rapides OUVERTES à un rôle (`SIGH.app.actionsRapides`) : la liste du manifeste, filtrée par les droits : un raccourci vers un écran interdit
 /// promet une porte fermée.
@@ -84,6 +86,7 @@ Future<void> ouvrirMenuProfil(
   VoidCallback? verrouiller,
   required VoidCallback deconnecter,
   DroitsGestes? gestes,
+  AffichagePoste? affichage,
 }) {
   void fermer() => Navigator.of(context, rootNavigator: true).pop();
   // Un lien vers un écran fermé au profil promet une porte fermée : il est absent. Les écrans d'accès (aide, contact) ne relèvent pas de la matrice.
@@ -97,6 +100,8 @@ Future<void> ouvrirMenuProfil(
   final liens = [
     ('Paramètres système', (gestes ?? gestesOrigine()).peut(role, gesteSystemeAdministrer) ? 'cfg-systeme' : 'parametres-hub', LucideIcons.settings),
     ('Mon compte', 'cfg-compte', LucideIcons.userCog),
+    // « Mon espace » quitte le ruban et s'ouvre ici (RD-N42, Direction, nuit du 08 au 09/12/2026, `DonneesNavigation.ecransMenuProfil`).
+    ('Mon espace', 'm10-mes', LucideIcons.userRound),
     // « CHANGER MON MOT DE PASSE » (Direction, 24/11/2026) : tout agent connecté change son mot de passe (l'actuel est demandé), y compris sur un poste attribué ; l'écran est
     // l'écran d'accès de réinitialisation, ouvert à tous les profils (« Mon compte » n'est ouvert qu'à certains rôles).
     ('Changer mon mot de passe', 'auth-reset', LucideIcons.keyRound),
@@ -152,6 +157,15 @@ Future<void> ouvrirMenuProfil(
                         ),
                       ),
                 ])),
+        // L'AFFICHAGE DE CE POSTE (Direction, 01/12/2026) : tout utilisateur connecté, sur la mère comme sur un fileul, règle ici la taille de l'interface et le thème.
+        if (affichage != null) ...[
+          const SizedBox(height: 16),
+          Container(
+              key: const Key('profil:affichage'),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(border: Border.all(color: JetonsShell.slate200), borderRadius: BorderRadius.circular(8)),
+              child: ReglageAffichage(affichage: affichage)),
+        ],
       ]),
       pied: (f) => [
             // Sans session (poste ouvert d'office sous un rôle), il n'y a rien à verrouiller : la commande est ABSENTE, non grisée.

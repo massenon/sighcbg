@@ -11,6 +11,7 @@ import '../../impression/piece.dart';
 import '../../impression/feuilles.dart' show mm;
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/logo_clinique.dart' show LogoClinique;
 import '../../impression/pdf.dart' show PolicesPdf;
 import '../m13/qual_qr.dart';
 import 'rhc_badge_pdf.dart';
@@ -97,7 +98,7 @@ class CarteBadgeSigh extends StatelessWidget {
   Widget _recto(double h) {
     final z = modele.zones;
     final photo = rhcPhoto(badge['photo']);
-    final charge = rhcBadgeQR(badge);
+    final charge = rh2ChargeBadge(rhcBadgeQR(badge), badge['jeton'], octetsMax: rhcQrOctetsMax);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
         height: mm(11),
@@ -108,7 +109,8 @@ class CarteBadgeSigh extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
-              child: Image.asset('assets/img/logo.jpeg', fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+              // LE LOGO DE L'IDENTITÉ (Direction, 06/12/2026) : celui de l'en-tête des pièces ; aucun logo quand l'identité n'en déclare pas.
+              child: IdentiteClinique.logo.trim().isEmpty ? const SizedBox.shrink() : Image.asset(LogoClinique.assetImpression, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
           const SizedBox(width: 6),
           Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -41,11 +41,12 @@ void main() {
     expect(r.encaissement!.facture['reliquat'], 0);
     expect(r.encaissement!.facture['modePaiement'], modeMixte);
     expect(r.encaissement!.lignesReglees, ['L1', 'L2']);
-    expect(r.versements.map((v) => v['compteTresorerie']), [compteTresorerieAttente, compteCaisse]);
+    // Référentiel SYSCOHADA (07/12/2026, à valider par le comptable) : le Mobile Money MTN va au sous-compte de monnaie électronique de l'opérateur (correspondance par défaut).
+    expect(r.versements.map((v) => v['compteTresorerie']), ['552100', compteCaisse]);
     expect(r.versements.first['modaliteLibelle'], 'MTN');
     expect(r.versements.map((v) => v['numero']).toSet().length, 2, reason: 'deux numéros distincts');
     // Une écriture par versement : débit du compte du type, crédit 706 du même montant, équilibrée, brouillon.
-    expect(som(r.ecritures, compteTresorerieAttente, 'debit'), 5000);
+    expect(som(r.ecritures, '552100', 'debit'), 5000);
     expect(som(r.ecritures, compteCaisse, 'debit'), 3000);
     expect(som(r.ecritures, comptePrestations, 'credit'), 8000);
     expect(r.ecritures.fold(0.0, (a, x) => a + (x['debit']! as num)), r.ecritures.fold(0.0, (a, x) => a + (x['credit']! as num)));
@@ -56,8 +57,9 @@ void main() {
   test('la part de l\'assureur (411) n\'est constatée qu\'au PREMIER versement, une seule fois', () {
     final r = regler(facture(partAssurance: 2000), [momo, cash], lignes: ['L1', 'L2']);
     expect(r.refus, isNull);
-    expect(som(r.ecritures, '411110', 'debit'), 2000);
-    expect(r.ecritures.where((x) => x['compte'] == '411110').length, 1);
+    // Référentiel SYSCOHADA (07/12/2026) : la part assurée va à la créance de la COMPAGNIE (411120 par défaut), marquée.
+    expect(som(r.ecritures, cpaCompteCreanceCompagnieGraine, 'debit'), 2000);
+    expect(r.ecritures.where((x) => x['compte'] == cpaCompteCreanceCompagnieGraine && x['creanceAssureur'] == true).length, 1);
     expect(som(r.ecritures, comptePrestations, 'credit'), 10000);
     expect(r.ecritures.fold(0.0, (a, x) => a + (x['debit']! as num)), r.ecritures.fold(0.0, (a, x) => a + (x['credit']! as num)));
   });
@@ -127,8 +129,8 @@ void main() {
     expect(som(c.ecritures, '521100', 'debit'), 8000);
     expect(avec('cheque').refusCode, codeVersementReferenceExigee);
     expect(avec('virement').refusCode, codeVersementTypeInconnu);
-    // Les valeurs d'attente sont marquées à confirmer.
-    expect(typesVersementEnService(const []).every((t) => t.aConfirmer), isTrue);
+    // Validées par la Direction le 01/12/2026 : plus rien n'est « à confirmer ».
+    expect(typesVersementEnService(const []).every((t) => !t.aConfirmer), isTrue);
     expect(modalitesVersementEnService(const [], type: 'mobile_money').map((m) => m.libelle), ['MTN', 'Moov', 'Celtiis']);
   });
 
@@ -165,7 +167,7 @@ void main() {
       expect(c.facture['reliquat'], 8000);
       expect(c.facture['statutPaiement'], 'impayee');
       expect(c.lignesRouvertes, ['L1', 'L2']);
-      expect(som(c.ecritures, compteTresorerieAttente, 'credit'), 5000);
+      expect(som(c.ecritures, '552100', 'credit'), 5000, reason: 'la contre-passation reprend le compte du versement');
       expect(som(c.ecritures, compteCaisse, 'credit'), 3000);
       expect(som(c.ecritures, comptePrestations, 'debit'), 8000);
       // Après contre-passation, la facture se lit sans versement en vigueur (la contre-passation compte, jamais une suppression).
@@ -185,8 +187,8 @@ void main() {
     final f = {...facture(), 'montantPaye': 3000, 'reliquat': 5000};
     final v = versementALEmission(f, type: 'tpe', aujourdhui: auj, maintenant: maint, utilisateur: 'caissier1')!;
     expect(v.versement['montant'], 3000);
-    expect(v.versement['compteTresorerie'], compteTresorerieAttente);
-    expect(som(v.ecritures, compteTresorerieAttente, 'debit'), 3000);
+    expect(v.versement['compteTresorerie'], '515000', reason: 'TPE : cartes de crédit à encaisser (référentiel SYSCOHADA, à valider par le comptable)');
+    expect(som(v.ecritures, '515000', 'debit'), 3000);
     expect(som(v.ecritures, comptePrestations, 'credit'), 3000);
     expect(versementALEmission(facture(), type: 'tpe', aujourdhui: auj, maintenant: maint), isNull, reason: 'rien réglé');
     expect(versementALEmission(f, type: 'cheque_maison', aujourdhui: auj, maintenant: maint), isNull, reason: 'type inconnu : ancienne voie');
@@ -201,7 +203,8 @@ void main() {
       {'num': '706000', 'libelle': 'Prestations', 'classe': '7'},
       {'num': '521900', 'libelle': 'Compte archivé', 'classe': '5', 'statut': 'archive'},
     ];
-    final tpe = typesVersementSemence().firstWhere((t) => t['code'] == 'tpe');
+    // Une fiche d'un poste installé AVANT la validation du 01/12/2026 (encore « à confirmer ») : le mécanisme de confirmation reste valable pour elle.
+    final tpe = {...typesVersementSemence().firstWhere((t) => t['code'] == 'tpe'), 'aConfirmer': true};
     final maintenant = DateTime(2026, 11, 21, 9, 30);
     ResultatConfirmationVersement confirmer(Map<String, Object?>? fiche,
             {bool type = true, String motif = 'Relevé de la banque du 20/11/2026', String? compte = '521100', String role = 'admin'}) =>
@@ -224,7 +227,7 @@ void main() {
       expect(p['confirmeLe'], '2026-11-21T09:30:00.000');
       expect(p['compteTresorerie'], '521100');
       final h = (p['confirmations'] as List).single as Map;
-      expect(h['compteAvant'], '521000');
+      expect(h['compteAvant'], '515000');
       expect(h['compteApres'], '521100');
       // La fiche confirmée se lit « Confirmé », et ses lectures par le domaine ne la disent plus à confirmer.
       final apres = {...tpe, ...p};
@@ -237,7 +240,7 @@ void main() {
     });
 
     test('une modalité (opérateur) se confirme sans compte de trésorerie', () {
-      final mtn = modalitesVersementSemence().first;
+      final mtn = {...modalitesVersementSemence().first, 'aConfirmer': true};
       final r = confirmer(mtn, type: false, compte: null);
       expect(r.ok, isTrue);
       expect(r.patch!['aConfirmer'], false);
@@ -260,8 +263,8 @@ void main() {
     });
 
     test('l\'avertissement dit ce qui reste à confirmer, et se tait quand tout est confirmé', () {
-      final types = typesVersementSemence();
-      final mods = modalitesVersementSemence();
+      final types = [for (final t in typesVersementSemence()) {...t, 'aConfirmer': true}];
+      final mods = [for (final m in modalitesVersementSemence()) {...m, 'aConfirmer': true}];
       final a = avertissementAConfirmer(types, mods)!;
       expect(a, contains('TPE (carte bancaire)'));
       expect(a, contains('Celtiis'));

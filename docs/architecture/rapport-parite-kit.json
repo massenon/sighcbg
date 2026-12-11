@@ -350,7 +350,7 @@
  "visuel": {
   "seuil": 0.12,
   "ecart_pixels": {
-   "boutons": 0.0318,
+   "boutons": 0.0316,
    "carte": 0.01,
    "kpi": 0.0185,
    "note": 0.0205,

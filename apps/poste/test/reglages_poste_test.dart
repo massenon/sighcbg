@@ -52,7 +52,9 @@ ControleurPoste controleur(
       config: const ConfigPoste(mode: ModePoste.fileul, role: 'admin'));
 }
 
-Future<void> monter(WidgetTester t, ControleurPoste c, {Size taille = const Size(1800, 1400), SourceEtatSync? etat}) async {
+// 08/12/2026 : les rubans Caisse, Compta, Assurance, Maternité et Dotations allongent la rangée d'onglets (liste construite à la demande) : la fenêtre d'essai est assez
+// large pour que tous les onglets, « Système » et « Poste mère » compris, soient construits.
+Future<void> monter(WidgetTester t, ControleurPoste c, {Size taille = const Size(3200, 1400), SourceEtatSync? etat}) async {
   t.view.physicalSize = taille;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.resetPhysicalSize);
@@ -64,12 +66,37 @@ Future<void> monter(WidgetTester t, ControleurPoste c, {Size taille = const Size
   await t.pump();
 }
 
-/// « Système » → « Ce poste (mode fileul / mère) » : le geste de l'agent dans le ruban.
+/// « Réseau & Poste » → « Ce poste (mode fileul / mère) » : le geste de l'agent dans le ruban.
+/// ADAPTÉ (décision de la Direction du 08/12/2026, nuit, « Rubans par parcours ») : « Ce poste » quitte « Système » pour le ruban « Réseau & Poste » (nom technique
+/// `DonneesNavigation.domaineRubanPosteMere`, seul méga-menu visible sur un fileul).
 Future<void> ouvrirPoste(WidgetTester t) async {
-  await t.tap(find.byKey(const Key('domaine-Système')));
+  const ruban = Key('domaine-${DonneesNavigation.domaineRubanPosteMere}');
+  await t.scrollUntilVisible(find.byKey(ruban), 200, scrollable: find.descendant(of: find.byKey(const Key('onglets-domaines')), matching: find.byType(Scrollable)));
+  await t.ensureVisible(find.byKey(ruban));
+  await t.pump();
+  await t.tap(find.byKey(ruban));
+  await t.pump();
+  // Le panneau du ruban est borné (360 px) et défile : sur la MÈRE, ses rangées repoussent « Ce poste » sous le pli ; l'agent fait défiler jusqu'à la pastille.
+  await t.ensureVisible(find.byKey(const Key('pastille-cfg-poste')));
   await t.pump();
   await t.tap(find.byKey(const Key('pastille-cfg-poste')));
   await t.pumpAndSettle();
+}
+
+/// ADAPTÉ (décisions de la Direction du 08/12/2026, nuit, et du 09/12/2026 « Fileul ») : un FILEUL voit le ruban « Réseau & Poste » (nom technique « Poste mère »)
+/// avec le SEUL méga-menu « Ce poste » ; les modules de la mère (`mere-…`) n'y sont jamais. Le panneau est refermé après la lecture.
+Future<void> sansModulesMere(WidgetTester t) async {
+  final ruban = find.byKey(const Key('domaine-${DonneesNavigation.domaineRubanPosteMere}'));
+  if (ruban.evaluate().isEmpty) return;
+  await t.ensureVisible(ruban);
+  await t.tap(ruban);
+  await t.pump();
+  expect(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('pastille-mere-')), findsNothing,
+      reason: 'aucun module de la mère sur un fileul');
+  if (find.byKey(const Key('panneau-ruban')).evaluate().isNotEmpty) {
+    await t.tap(ruban);
+    await t.pump();
+  }
 }
 
 Future<void> remplir(WidgetTester t) async {
@@ -84,7 +111,7 @@ void main() {
       (t) async {
     final c = controleur();
     await monter(t, c);
-    expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
+    await sansModulesMere(t);
     await ouvrirPoste(t);
     expect(find.text('Ce poste est un poste fileul'), findsOneWidget);
     await remplir(t);
@@ -107,7 +134,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Serveur DAF'), findsOneWidget);
     expect(find.text('SIGH — Gestion hospitalière'), findsOneWidget);
-    expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
+    await sansModulesMere(t);
     expect(find.byKey(const Key('remplacer')), findsOneWidget,
         reason: 'la reprise explicite n\'est proposée qu\'après ce refus');
   });
@@ -196,7 +223,7 @@ void main() {
     await t.tap(find.byKey(const Key('desactiver')));
     await t.pumpAndSettle();
     expect(find.text('SIGH — Gestion hospitalière'), findsOneWidget);
-    expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
+    await sansModulesMere(t);
   });
 
   testWidgets(
@@ -212,7 +239,8 @@ void main() {
     await monter(t, c);
     expect(find.byKey(const Key('domaine-Système')), findsNothing,
         reason: 'le caissier n\'a pas « Ce poste »');
-    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
+    // Le ruban « Finances » s'appelle « Caisse » (Direction, 08/12/2026).
+    expect(find.byKey(const Key('domaine-Caisse')), findsOneWidget);
   });
 
   /// L'écran seul (sans la coque) à une largeur donnée.

@@ -1,0 +1,17 @@
+{
+ "id": "imp-ambulances",
+ "titre": "Importation du répertoire des ambulances",
+ "libelle": "Importation du répertoire des ambulances",
+ "domaine": "Système",
+ "module": "IMP",
+ "moduleLibelle": "Importation de données",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "imp-ambulances"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 734
+}

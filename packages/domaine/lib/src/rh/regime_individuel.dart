@@ -214,8 +214,15 @@ List<JourPlanningRh> calendrierAgentRh({
   required String au,
 }) {
   final out = <JourPlanningRh>[];
-  var d = DateTime.parse(du);
-  final fin = DateTime.parse(au);
+  // Les deux bornes sont des jours CALENDAIRES portés à minuit UTC, comme le pas de la boucle : `DateTime.parse('2026-11-22')` seul est un minuit LOCAL,
+  // antérieur d'une heure au minuit UTC du même jour sur un poste en UTC+1, et la boucle perdait alors le dernier jour.
+  DateTime jour(String t) {
+    final x = DateTime.parse(t);
+    return DateTime.utc(x.year, x.month, x.day);
+  }
+
+  var d = jour(du);
+  final fin = jour(au);
   while (!d.isAfter(fin)) {
     final iso = _iso(d);
     final r = regimeDe(iso);

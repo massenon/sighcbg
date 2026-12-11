@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show cpaCompteCreanceCompagnieGraine;
 
 import '../tool/generer_jeu_baguidi.dart';
 
@@ -25,7 +26,8 @@ void main() {
 
   test('patients : 120 codes CBG/n/26 uniques, noms uniques, aucun nom réel, téléphones non composables', () {
     expect(patients.length, 120);
-    expect([for (final p in patients) p['code']], [for (var i = 1; i <= 120; i++) 'CBG/$i/26']);
+    // ADAPTÉ (décision de la Direction du 09/12/2026, formats de numérotation) : un dossier patient se numérote `<sigle>/001/26` (rang sur trois chiffres au moins).
+    expect([for (final p in patients) p['code']], [for (var i = 1; i <= 120; i++) 'CBG/${'$i'.padLeft(3, '0')}/26']);
     expect(patients.map((p) => '${p['nom']} ${p['prenom']}').toSet().length, 120);
     const reserves = ['BAGUIDI', 'SOKOU', 'SANOUSSI', 'ZI${'ME'}', 'MABOUDOU', 'TOUNGOUH', 'IDOHOU', 'AKONDE'];
     for (final p in patients) {
@@ -161,7 +163,8 @@ void main() {
       expect(apres.every((f) => n(f['partAssurance']) == 0 && n(f['partPatient']) == n(f['montantTTC'])), isTrue);
     }
     // Celle qui expire le 30/09 est aussi venue AVANT : la pièce d'alors est couverte à 70 %.
-    final avant = factures.where((f) => f['patientCode'] == 'CBG/34/26' && '${f['date']}'.compareTo('2026-09-30') <= 0 && n(f['partAssurance']) > 0);
+    // ADAPTÉ (formats de numérotation du 09/12/2026) : `CBG/034/26`.
+    final avant = factures.where((f) => f['patientCode'] == 'CBG/034/26' && '${f['date']}'.compareTo('2026-09-30') <= 0 && n(f['partAssurance']) > 0);
     expect(avant, isNotEmpty);
   });
 
@@ -182,12 +185,14 @@ void main() {
       expect(deb, cre, reason: 'pièce ${e.key}');
     }
     for (final f in factures.where((f) => n(f['partAssurance']) > 0)) {
-      final d411 = ecritures.where((e) => e['pieceId'] == f['id'] && e['compte'] == '411110').fold<num>(0, (s, e) => s + n(e['debit']));
+      // Référentiel SYSCOHADA (Direction, 07/12/2026, à valider par le comptable) : la part assurée va à la créance de la COMPAGNIE.
+      final d411 = ecritures.where((e) => e['pieceId'] == f['id'] && e['compte'] == cpaCompteCreanceCompagnieGraine).fold<num>(0, (s, e) => s + n(e['debit']));
       expect(d411, n(f['partAssurance']), reason: '${f['numero']}');
     }
-    // Les encaissements : le débit de la caisse (571000) d'une pièce est ce que le patient a payé.
+    // Les encaissements : le débit de la TRÉSORERIE (classe 5 : caisse 571, ou le compte du mode — TPE 515, Mobile Money 552 — selon le référentiel SYSCOHADA du 07/12/2026) d'une
+    // pièce est ce que le patient a payé.
     for (final f in factures) {
-      final d571 = ecritures.where((e) => e['pieceId'] == f['id'] && e['compte'] == '571000').fold<num>(0, (s, e) => s + n(e['debit']));
+      final d571 = ecritures.where((e) => e['pieceId'] == f['id'] && '${e['compte']}'.startsWith('5')).fold<num>(0, (s, e) => s + n(e['debit']));
       expect(d571, n(f['montantPaye']), reason: '${f['numero']}');
     }
   });
@@ -212,7 +217,8 @@ void main() {
       expect(n(f['montantAvoirs']), n(a['montant']));
       expect((f['avoirIds'] as List).contains(a['id']), isTrue);
       final lignes = ecritures.where((e) => (a['ecritureIds'] as List).contains(e['id'])).toList();
-      expect(lignes.length, 2);
+      // Deux lignes, trois pour l'avoir d'une facture d'assuré (07/12/2026) : la créance de la compagnie (411120) et celle du patient sont réduites chacune pour sa part.
+      expect(lignes.length, f['partAssurance'] != null && n(f['partAssurance']) > 0 ? 3 : 2);
       expect(lignes.fold<num>(0, (s, e) => s + n(e['debit'])), lignes.fold<num>(0, (s, e) => s + n(e['credit'])));
     }
     final meres = c('facturesMere');

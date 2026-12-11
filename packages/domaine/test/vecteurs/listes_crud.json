@@ -1,0 +1,45 @@
+{
+  "_source": "L2 (Direction, 09/12/2026) : les listes réglables se gèrent par un vrai CRUD (ajouter, modifier le libellé, réordonner, archiver, restaurer), versionné par date comme les autres paramètres. Un élément archivé est marqué « ~ » dans le réglage : il n'est plus proposé, il se lit toujours sur les fiches. Libellés d'ESSAI.",
+  "lecture": [
+    {"texte": "Box 1; ~Box 2; Salle A", "elements": [
+      {"code": "Box 1", "libelle": "Box 1", "archive": false},
+      {"code": "Box 2", "libelle": "Box 2", "archive": true},
+      {"code": "Salle A", "libelle": "Salle A", "archive": false}
+    ]},
+    {"texte": "normale=Normale; ~urgente=Urgente|danger; ; normale=Doublon", "elements": [
+      {"code": "normale", "libelle": "Normale", "archive": false},
+      {"code": "urgente", "libelle": "Urgente", "ton": "danger", "archive": true}
+    ]}
+  ],
+  "operations": [
+    {"nom": "ajouter à une liste simple", "texte": "Box 1; Box 2", "op": "ajouter", "libelle": "Box 3", "attendu": "Box 1; Box 2; Box 3"},
+    {"nom": "ajouter à une liste codée : un code est engendré du libellé", "texte": "normale=Normale; urgente=Urgente", "op": "ajouter", "libelle": "Très urgente", "attendu": "normale=Normale; urgente=Urgente; tres_urgente=Très urgente"},
+    {"nom": "ajouter : le code engendré est unique", "texte": "autre=Divers; ~x=Autre chose", "op": "ajouter", "libelle": "Autre", "attendu": "autre=Divers; ~x=Autre chose; autre_2=Autre"},
+    {"nom": "ajouter un doublon (casse et accents indifférents)", "texte": "Box 1; Salle à part", "op": "ajouter", "libelle": "salle a PART", "refus": "LISTE_DOUBLON"},
+    {"nom": "ajouter un élément qui existe archivé : le restaurer", "texte": "Box 1; ~Box 2", "op": "ajouter", "libelle": "Box 2", "refus": "LISTE_DOUBLON_ARCHIVE"},
+    {"nom": "ajouter un libellé vide", "texte": "Box 1", "op": "ajouter", "libelle": "  ", "refus": "LISTE_LIBELLE_VIDE"},
+    {"nom": "ajouter un libellé qui casserait la liste", "texte": "Box 1", "op": "ajouter", "libelle": "Box 2; Box 3", "refus": "LISTE_LIBELLE_INTERDIT"},
+    {"nom": "renommer dans une liste codée : le code est gardé", "texte": "normale=Normale; urgente=Urgente", "op": "renommer", "cle": "urgente", "libelle": "Urgence vitale", "attendu": "normale=Normale; urgente=Urgence vitale"},
+    {"nom": "renommer dans une liste simple : le texte change", "texte": "Box 1; Box 2", "op": "renommer", "cle": "Box 2", "libelle": "Box B", "attendu": "Box 1; Box B"},
+    {"nom": "renommer garde le ton et l'archivage", "texte": "a=Un|danger; ~b=Deux", "op": "renommer", "cle": "b", "libelle": "Deux bis", "attendu": "a=Un|danger; ~b=Deux bis"},
+    {"nom": "renommer en un libellé déjà pris", "texte": "Box 1; Box 2", "op": "renommer", "cle": "Box 2", "libelle": "Box 1", "refus": "LISTE_DOUBLON"},
+    {"nom": "renommer sans changer", "texte": "Box 1; Box 2", "op": "renommer", "cle": "Box 2", "libelle": "Box 2", "refus": "LISTE_LIBELLE_INCHANGE"},
+    {"nom": "renommer un élément inconnu", "texte": "Box 1", "op": "renommer", "cle": "Box 9", "libelle": "X", "refus": "LISTE_ELEMENT_INCONNU"},
+    {"nom": "monter un élément", "texte": "A; B; C", "op": "deplacer", "cle": "C", "pas": -1, "attendu": "A; C; B"},
+    {"nom": "descendre un élément", "texte": "A; ~B; C", "op": "deplacer", "cle": "A", "pas": 1, "attendu": "~B; A; C"},
+    {"nom": "monter le premier", "texte": "A; B", "op": "deplacer", "cle": "A", "pas": -1, "refus": "LISTE_DEPLACEMENT_IMPOSSIBLE"},
+    {"nom": "descendre le dernier", "texte": "A; B", "op": "deplacer", "cle": "B", "pas": 1, "refus": "LISTE_DEPLACEMENT_IMPOSSIBLE"},
+    {"nom": "archiver : l'élément reste, marqué", "texte": "normale=Normale; urgente=Urgente", "op": "archiver", "cle": "urgente", "attendu": "normale=Normale; ~urgente=Urgente"},
+    {"nom": "archiver deux fois", "texte": "A; ~B", "op": "archiver", "cle": "B", "refus": "LISTE_DEJA_ARCHIVE"},
+    {"nom": "archiver le dernier élément actif d'une liste qui ne peut pas être vide", "texte": "A; ~B", "op": "archiver", "cle": "A", "refus": "LISTE_DERNIER_ELEMENT"},
+    {"nom": "archiver le dernier partenaire (liste qui peut être vide)", "texte": "Partenaire d'essai", "op": "archiver", "cle": "Partenaire d'essai", "peutEtreVide": true, "attendu": "~Partenaire d'essai"},
+    {"nom": "restaurer", "texte": "A; ~B", "op": "restaurer", "cle": "B", "attendu": "A; B"},
+    {"nom": "restaurer un élément actif", "texte": "A; B", "op": "restaurer", "cle": "B", "refus": "LISTE_NON_ARCHIVE"}
+  ],
+  "lectureReglage": {
+    "cle": "listes.m6.urgencesDemandeService",
+    "version": "normale=Normale; ~urgente=Urgente; vitale=Urgence vitale",
+    "proposes": ["normale", "vitale"],
+    "libelleArchive": {"code": "urgente", "libelle": "Urgente"}
+  }
+}

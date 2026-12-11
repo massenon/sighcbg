@@ -9,7 +9,13 @@ import '../core/jetons_shell.dart';
 /// `errorBuilder` rendait une boîte vide, et rien ne disait que le fichier n'avait pas été lu). En cas d'échec, le monogramme du sigle de la clinique prend la place et
 /// la cause est écrite dans la console.
 class LogoClinique extends StatelessWidget {
-  const LogoClinique({super.key, this.largeur = 48, this.hauteur = 48, this.fondSombre = false});
+  const LogoClinique({super.key, this.largeur = 48, this.hauteur = 48, this.fondSombre = false, this.impression = false});
+
+  /// Le logo du papier (en-tête des impressions) : le VRAI logo en couleurs, le même qu'à l'écran (retour de la Direction du 01/12/2026 : la version monochrome n'est plus utilisée).
+  static const assetImpression = 'assets/img/logo.png';
+
+  /// Vrai : le widget charge le logo d'impression (le même fichier que l'écran).
+  final bool impression;
 
   /// Chemin de l'asset (testé : il doit figurer dans les assets déclarés et se décoder).
   static const asset = 'assets/img/logo.png';
@@ -21,7 +27,7 @@ class LogoClinique extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-        asset,
+        impression ? assetImpression : asset,
         key: const Key('logo-clinique'),
         width: largeur,
         height: hauteur,

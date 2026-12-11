@@ -2,9 +2,9 @@
  "id": "cfg-types-piece",
  "titre": "Types de pièces certifiantes",
  "libelle": "Types de pièces certifiantes",
- "domaine": "Système",
+ "domaine": "Accueil",
  "module": "CFG",
- "moduleLibelle": "Configuration Clinique",
+ "moduleLibelle": "Tarification & information patient",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 759
+ "dureeMs": 771
 }

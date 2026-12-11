@@ -23,7 +23,8 @@ ClientMere clientVide() => ClientMere(
 
 Future<void> monter(WidgetTester t,
     {required ConfigPoste config, ClientMere? client}) async {
-  t.view.physicalSize = const Size(1600, 1000);
+  // 08/12/2026 (nuit) : 14 rubans ; à 1 600 px la barre déborde (Pilotage hors de la vue, décision de la Direction attendue), la largeur de référence est 1 800 px.
+  t.view.physicalSize = const Size(1800, 1000);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.resetPhysicalSize);
   await t
@@ -62,12 +63,19 @@ void main() {
     for (final d in [
       'Accueil',
       'Soins',
+      DonneesNavigation.domaineRubanExamens,
       DonneesNavigation.nomRubanServicesCliniquesParDefaut,
+      DonneesNavigation.domaineRubanMaternite,
       'Logistique',
-      'Finances',
+      // 08/12/2026 : « Finances » devient « Caisse », suivi de « Compta » et « Assurance ».
+      'Caisse',
+      'Compta',
+      'Assurance',
       'RH',
       'Administration',
       'Système',
+      // « Ce poste » au ruban « Poste mère » (affiché « Réseau & Poste »), visible sur un fileul (08/12/2026, nuit).
+      DonneesNavigation.domaineRubanPosteMere,
       'Pilotage'
     ]) {
       expect(find.byKey(Key('domaine-$d')), findsOneWidget, reason: d);
@@ -88,20 +96,18 @@ void main() {
   });
 
   testWidgets(
-      'l\'ouverture se fait sur la page d\'accueil DU RÔLE, et les raccourcis permanents sont là',
+      'l\'ouverture se fait sur la page d\'accueil DU RÔLE ; les raccourcis « Patients », « Consultations », « Pharmacie », « Facturation » ont quitté le ruban (08/12/2026)',
       (t) async {
     await monter(t,
         config: const ConfigPoste(mode: ModePoste.fileul, role: 'admin'));
     expect(find.byKey(const Key('pastille-dash-admin')), findsNothing, reason: 'panneau replié à l\'ouverture');
     for (final r in ['Patients', 'Consultations', 'Pharmacie', 'Facturation']) {
-      expect(find.byKey(Key('raccourci-$r')), findsOneWidget, reason: r);
+      expect(find.byKey(Key('raccourci-$r')), findsNothing, reason: r);
     }
-    await t.tap(find.byKey(const Key('raccourci-Pharmacie')));
+    // La pharmacie reste atteinte par son ruban (Logistique) : ils faisaient doublon.
+    await t.tap(find.byKey(const Key('domaine-Logistique')));
     await t.pump();
-    // La page d'accueil du module est PORTÉE (E1741) : une carte par écran du module, plus la coque « à convertir ».
-    expect(find.byKey(const Key('hub')), findsOneWidget);
-    expect(find.byKey(const Key('ecran-a-porter')), findsNothing);
-    expect(find.byKey(const Key('hub-carte:m6-produits')), findsOneWidget);
+    expect(find.byKey(const Key('pastille-m6-produits')), findsOneWidget);
   });
 
   testWidgets(
@@ -109,7 +115,13 @@ void main() {
       (t) async {
     await monter(t,
         config: const ConfigPoste(mode: ModePoste.fileul, role: 'admin'));
-    expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
+    // 08/12/2026 (nuit, réorganisation arbitrée, écart voulu daté) : le ruban « Poste mère » (affiché « Réseau & Poste ») paraît sur un fileul avec le seul méga-menu
+    // « Ce poste » ; la console de la mère et le relais n'y sont jamais.
+    expect(find.byKey(const Key('domaine-Poste mère')), findsOneWidget);
+    await t.tap(find.byKey(const Key('domaine-Poste mère')));
+    await t.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('pastille-mere-supervision')), findsNothing);
+    expect(find.byKey(const Key('pastille-cfg-poste')), findsOneWidget);
     expect(find.text('SIGH — Gestion hospitalière'), findsOneWidget);
   });
 
@@ -141,7 +153,8 @@ void main() {
         client: clientVide());
     expect(find.byKey(const Key('domaine-Système')), findsNothing);
     expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
-    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
+    // « Finances » est devenu « Caisse » (08/12/2026).
+    expect(find.byKey(const Key('domaine-Caisse')), findsOneWidget);
   });
 
   testWidgets(
@@ -174,7 +187,8 @@ void main() {
       (t) async {
     await monter(t,
         config: const ConfigPoste(mode: ModePoste.fileul, role: 'admin'));
-    await ouvrir(t, 'Système', 'cfg-poste');
+    // 08/12/2026 (nuit) : « Ce poste » est au ruban « Poste mère » (affiché « Réseau & Poste »), y compris sur un fileul.
+    await ouvrir(t, 'Poste mère', 'cfg-poste');
     expect(find.byKey(const Key('panneau-ruban')), findsNothing);
     await t.tap(find.byKey(const Key('ruban-bascule')));
     await t.pump();

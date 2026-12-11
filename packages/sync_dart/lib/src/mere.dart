@@ -12,10 +12,12 @@ import 'dart:math';
 import 'package:crypto/crypto.dart' as cr show sha256;
 import 'package:cryptography/cryptography.dart' show Argon2id;
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show AccParametresHachage, rhCollectionsActivite, rhAffectationRefusDroit, rhAffectationDecider, rhChampRoleAuteur, hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtCodeExpire, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusValidite, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, schemaCleMeta, schemaDonneesCourant, cleValiditeCodeAppairage, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser;
+    show AccParametresHachage, rhColSecretsBadges, cfbConfigurationMereVague2, cfbActiviteSynchroniseeVague2, cfbActiviteSynchroniseeAjoutSeul, rhCollectionsActivite, rhAffectationRefusDroit, rhAffectationDecider, rhChampRoleAuteur, hosCollectionsFusion, appEvtPremiereConnexion, uaCollectionComptes, uaCollectionEmpreintes, UaFicheCompte, uaComptesDuPoste, uaRefusEmpreinteDuPoste, appEvtCodeEmis, appEvtCodeModifie, appEvtCodeAnnule, appEvtAppareilAppaire, appEvtAppareilModifie, appEvtAppareilRevoque, appEvtEchec, appRefusMotif, appLibelleEvenement, hosDecider, hosRefusDroit, champRoleAuteur, DroitsOperation, IdentiteClinique, mobProfilDirection, cfbFichesDuJeuConservees, cfbEstFicheDuJeuConservee, mrbCleFenetreReinit, mereCleDelaiSauvegardeQuotidienne, demandesImportCollection, refusDemandeImportDuFileul, Parametres, RefusMobile, cfbEssentielles, cfbMotifArchivageJeuDemo, codePatient, anneeCreationDossier, lireCodePatient, mobMotifFonctionNonHabilitee, mobPeutPrescrire, mobRefusAffectation, mobRefusFonctionPiece, parCollectionParametres, parCollectionUsages, reCodePatient, DocErreur, valCollectionValidations, collectionsCircuitAchat, champEtatCircuit, refusCircuitAchat, colFichesAide, colDocumentsFiscaux, refusEcritureFicheAide, ptaCollections, ptaCollectionActions, ptaCollectionPlans, ptaPlanVersion, refusPlanTravail, refusActionPta, planningCollectionsSync, refusPlanningRh, facturesTiersCollectionsSync, refusEcritureFactureTiers, tiersNumeroProvisoire, tiersNumeroDefinitifDe, tiersRefusRejeu, commandeReferenceProvisoire, commandeAnneeProvisoire, commandeRangMinimalDefinitif, commandeReferenceDefinitive, collectionsIdentiteContenu, gestionReferenceProvisoire, gestionReferenceDefinitiveDe, PlageNumeros, rattacherPlagesAnciennes, refusChevauchementPlage, debutProchainePlage, plagesCarnetsControles, refusNumeroHorsPlage, schemaCleMeta, schemaDonneesCourant, appEvtCodeRetire, cleDelaiReponseRelais, seuilEntierA, DroitsGestes, gesteValiderADistance, gesteConsulterTableauMobile, decisionSigneeDeposeeControler, decisionSigneeNormaliserDepot, decisionRefusPublicationSuspendue, refusRejeuSessionCloturee, mereCleSauvegardeScansMinutes, mobGenresService, mobRefusPublicationSuspendue, mobRefusServiceNonAffecte, mobDepotServiceControler, mobPeutExecuterService, mobDepotServiceNormaliser, syncV3Fiches, syncV3AjoutSeul, syncV3ConfigurationMere, syncV3JamaisMobile, registresNumerotes, registreNumerosDefinitifs, registreNumerosEnDoublon, mecefColSecrets, carnetsRegistres, registreRangMaximal, registreRangsNonUtilises, colRangsNonUtilises, idRangNonUtilise, anneeRegistre;
 
+import 'canal_local.dart';
 import 'commun.dart';
 import 'console_exploitation.dart';
+import 'contact_editeur_mere.dart';
 import 'depot.dart';
 import 'export_portable.dart' show gardeSchemaDepot, extraireMere;
 import 'maj_mere.dart';
@@ -33,6 +35,10 @@ import 'synchro_sante.dart';
 /// R référentiel (la mère seule écrit).
 final familles = <String, String>{
   ...familleDeBase,
+  // LA PASSE D'INTÉGRATION DE LA VAGUE 2 (07/12/2026) : les collections d'activité des chantiers du 06/12 et du 07/12 sont des fiches descriptives (famille A, champ à champ, dans les deux
+  // sens) ; sans cette ligne, la mère les refusait `collection_inconnue`. Jamais vers un téléphone (exclusion ci-dessous). Liste du domaine : `cfbActiviteSynchroniseeVague2`.
+  for (final n in cfbActiviteSynchroniseeVague2) n: 'A',
+  for (final n in cfbActiviteSynchroniseeAjoutSeul) n: 'B',
   // La CONFIGURATION de la clinique (PRD-POSTE-premiere-installation) : référentiels, droits, comptes. Famille R : la mère seule écrit, les postes fileuls la reprennent.
   for (final n in collectionsConfigurationPoste) n: 'R',
   // L0 : les paramètres versionnés par date (une fiche = une version immuable, la mère seule écrit) et leurs usages par les pièces (ajout seul, écrits par les postes).
@@ -42,14 +48,29 @@ final familles = <String, String>{
   // ligne, la première fiche refusée (`collection_inconnue`) arrêtait la publication (`pousser` s'interrompt à la première erreur) et rien de ce qui suit, prix compris,
   // n'atteignait les fileuls (lot T6).
   valCollectionValidations: 'R',
+  // La clé de signature des badges (Direction, 06/12/2026) : la mère seule l'écrit (elle la tire au premier badge) ; les postes desktop la reçoivent, jamais un téléphone.
+  rhColSecretsBadges: 'R',
+  // La configuration du 07/12/2026 (catégories BI-RADS, validations des paramètres) : la mère seule l'écrit, les postes desktop la reçoivent, jamais un téléphone.
+  for (final n in cfbConfigurationMereVague2) n: 'R',
+  // TOUT SYNCHRONISER (décision de l'utilisateur du 10/12/2026) : les collections que le poste écrivait sans qu'aucune table les déclare (maternité, soins et urgences, laboratoire,
+  // banque de sang, bloc, pharmacie et achats, comptabilité, paie…). Une seule liste, au domaine (`tout_synchroniser.dart`) : fiches descriptives (A, fusion champ à champ, conflit
+  // consigné ; les registres numérotés reçoivent ici leur rang définitif), journal fiscal en ajout seul (B), référentiels de configuration (R, la mère seule écrit). Jamais vers un
+  // téléphone (`syncV3JamaisMobile`).
+  for (final n in syncV3Fiches) n: 'A',
+  for (final n in syncV3AjoutSeul) n: 'B',
+  for (final n in syncV3ConfigurationMere) n: 'R',
 };
 const familleDeBase = <String, String>{
   'patients': 'A', 'rendezvous': 'A',
-  // L'ACTIVITÉ que le pont du poste synchronise (E2130) : des fiches descriptives, sans invariant entre fiches. Factures, stock, écritures et lits en restent
-  // exclus tant que leurs règles de fusion (numérotation, RG-03, unicité du lit) ne sont pas posées.
+  // L'ACTIVITÉ que le pont du poste synchronise (E2130). Factures, avoirs, écritures, stock (lots, mouvements, variations `deltasCompteurs`) et admissions VOYAGENT, avec leurs
+  // règles de fusion propres (numérotation et doublons marqués, RG-03 par les variations et la réserve de chaque poste, unicité du lit marquée `litEnConflit`) : plus bas et dans
+  // `fusion_activite.dart` du poste. (Commentaire corrigé le 10/12/2026 : il disait encore qu'ils n'en faisaient pas partie.)
   // Les fiches des SCANS (courriers M13, documents du dossier patient M1) et leur registre par empreinte : des fiches descriptives. Le FICHIER ne voyage pas ici : il reste
   // chez la mère et un fileul le lit par `/sync/fichier/*` (blocs scellés).
   'courriers': 'A', 'documentsPatient': 'A', 'fichiers': 'A',
+  // Les DOCUMENTS COMPTABLES NUMÉRISÉS (Direction, 01/12/2026) : fiches de scan des pièces de la clinique (factures, chèques, relevés…), même régime que les courriers ; jamais vers un téléphone
+  // (`collectionsDocumentsJamaisMobile`).
+  'documentsComptables': 'A',
   // Les ÉLÉMENTS DE RÉFÉRENCE enrichissables (Direction, 23/11/2026) : allergies, antécédents, natures de visite : des fiches descriptives (A), partagées par tous les postes. Aucune donnée nominative.
   'elementsReference': 'A',
   // Lot OCR-C : les LECTURES du texte des scans (versions de texte lu par machine et CORRECTIONS signées d'une personne) sont des lignes de journal : ajout seul, identité commune
@@ -172,7 +193,8 @@ final Set<String> collectionsConfigurationPoste = {...cfbEssentielles, 'utilisat
 /// Ce qu'un MOBILE ne reçoit JAMAIS : les hachés des mots de passe (`identifiants`). Le téléphone reçoit toute la configuration de la clinique (référentiels,
 /// droits, modules, comptes sans secret : Direction, 03/11/2026) mais il ne vérifie pas les mots de passe du poste, il a son code PIN ; un téléphone perdu ne
 /// doit pas emporter les empreintes de tous les comptes (RG-13). La rémunération du personnel n'est publiée à personne.
-final Set<String> collectionsPosteSeulement = {'identifiants', 'demandesImport', 'lecturesOcr', 'reglagesOcr', 'validationsDeposees', 'jetonsEnquete', 'reponsesEnquetes'};
+// `secretsRh` : la clé de signature des badges (Direction, 06/12/2026) — configuration de la mère diffusée aux postes desktop, JAMAIS vers un téléphone.
+final Set<String> collectionsPosteSeulement = {rhColSecretsBadges, ...cfbConfigurationMereVague2, 'identifiants', 'demandesImport', 'lecturesOcr', 'reglagesOcr', 'validationsDeposees', 'jetonsEnquete', 'reponsesEnquetes'};
 
 /// Décision du 13/11/2026 : le journal des demandes d'import (lignes en clair jusqu'au verdict) est RÉSERVÉ à la mère et au poste AUTEUR. Un fileul ne reçoit ni ne modifie la demande d'un autre.
 /// L'auteur est l'appareil de l'opération `creer` (authentifié par le jeton), jamais un champ de la fiche qu'un fileul pourrait falsifier.
@@ -180,6 +202,11 @@ const _sqlDemandesDuPoste = " AND NOT (collection='demandesImport' AND fiche NOT
 
 /// Le PRIX ne part JAMAIS vers un téléphone (lot T6, RG-13) : ni le référentiel (`tarifs`, `versionsTarif`), ni les demandes d'un fileul (`propositionsTarif`) avec leurs
 /// refus et leurs motifs. Aucun lecteur de prix n'existe à `apps/mobile` ; l'exclusion est posée ici, au chemin de lecture du mobile, comme celle des hachés.
+/// LES SECRETS DE LA CLINIQUE (10/12/2026) : la clé de signature des badges (`secretsRh`) et le jeton e-MECeF (`secretsEmecef`). Ils ne descendent JAMAIS vers un téléphone, quelle que
+/// soit la liste de configuration qui les porte (garde EXPLICITE, en plus de `collectionsPosteSeulement`) : au chemin de lecture du mobile (`tirerPour`) et à la diffusion par le relais
+/// (`Pont.diffuser`, même si une portée les désignait). Preuve : `secrets_jamais_mobile_test.dart`.
+final Set<String> collectionsSecretsJamaisMobile = {rhColSecretsBadges, mecefColSecrets};
+
 const Set<String> collectionsPrixJamaisMobile = {'tarifs', 'versionsTarif', 'propositionsTarif', 'besoins', 'commandes'}; // besoins et commandes portent le prix d'achat des lignes (16/11/2026)
 
 /// Les PRESTATAIRES externes (tarif par acte = rémunération, IFU) voyagent de la mère aux postes fileuls (décision du 14/11/2026, jeu d'import « direct et demande ») mais ne partent
@@ -223,8 +250,8 @@ final Set<String> collectionsFacturesTiersJamaisMobile = {...facturesTiersCollec
 /// 23/11/2026 (BE 12) : l'avoir d'une facture à un tiers est écrit dans la collection UNIQUE `avoirs` et porte l'IFU et le nom d'une entreprise (nominatif, RG-13) ; aucun écran du téléphone ne lit un avoir : la
 /// collection `avoirs` entière ne part plus vers un téléphone.
 /// 17/11/2026 : les fiches d'aide de l'assistant (aucun écran du mobile ne les lit) et les documents fiscaux déposés (liasse, classeur : donnée financière, réservée aux profils comptables, RG-13)
-/// ne partent JAMAIS vers un téléphone.
-const Set<String> collectionsDocumentsJamaisMobile = {colFichesAide, colDocumentsFiscaux};
+/// ne partent JAMAIS vers un téléphone. 01/12/2026 : les documents comptables numérisés (pièces de la clinique, montants, tiers) non plus.
+const Set<String> collectionsDocumentsJamaisMobile = {colFichesAide, colDocumentsFiscaux, 'documentsComptables'};
 const _clinique = IdentiteClinique.confirmationReinit;
 const _deriveMaxMs = 2 * 60 * 1000;
 const autorise = <String, Set<String>>{
@@ -269,7 +296,7 @@ const _ddl = '''
   CREATE TABLE IF NOT EXISTS resultats (id TEXT PRIMARY KEY, corps TEXT);
   CREATE TABLE IF NOT EXISTS fiches (collection TEXT, id TEXT, data TEXT, fieldseq TEXT, archive INTEGER, PRIMARY KEY (collection, id));
   CREATE TABLE IF NOT EXISTS appareils (uuid TEXT PRIMARY KEY, etiquette TEXT, role TEXT, etat TEXT, jeton_hash TEXT, jeton_expire BIGINT,
-    renouv_hash TEXT, dernier_contact BIGINT, dernier_seq BIGINT DEFAULT 0, derive_ms BIGINT DEFAULT 0, profil TEXT, fonction TEXT, appaire_le BIGINT);
+    renouv_hash TEXT, dernier_contact BIGINT, dernier_seq BIGINT DEFAULT 0, derive_ms BIGINT DEFAULT 0, profil TEXT, fonction TEXT, appaire_le BIGINT, dernier_releve BIGINT);
   CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, etiquette TEXT, role TEXT, expire BIGINT, utilise INTEGER DEFAULT 0, profil TEXT, fonction TEXT);
   CREATE TABLE IF NOT EXISTS conflits (id {AUTO}, collection TEXT, fiche TEXT, champ TEXT, a TEXT, b TEXT, appareil TEXT, etat TEXT DEFAULT 'ouvert', decision TEXT);
   CREATE TABLE IF NOT EXISTS plages (appareil TEXT, nom TEXT, debut BIGINT, fin BIGINT);
@@ -347,7 +374,6 @@ class ConfigMere {
     required this.port,
     required this.dbChemin,
     this.admin = 'admin-banc',
-    this.codeTtl,
     this.delaiReponseRelaisMs,
     this.jetonTtl = 24 * 3600 * 1000,
     this.relais = '',
@@ -401,10 +427,6 @@ class ConfigMere {
   /// Chemin SQLite, `:memory:` ou `postgres://utilisateur:mot_de_passe@hôte:port/base`.
   final String dbChemin;
   final String admin;
-
-  /// SURCHARGE de lancement (`--code-ttl`, en millisecondes) de la durée de validité d'un code d'appairage : un banc d'essai qui éprouve l'expiration en quelques centaines de millisecondes.
-  /// `null` (production) : la durée est le RÉGLAGE de la mère [cleValiditeCodeAppairage], daté et borné, lu à chaque émission (voir `Mere.validiteCodeMs`) ; jamais une valeur écrite ici.
-  final int? codeTtl;
 
   /// SURCHARGE du délai d'attente d'une réponse du relais (millisecondes) ; `null` : le réglage daté `relais.delaiReponseMs` de la mère, relu en service (voir `Mere.delaiRelaisMs`).
   final int? delaiReponseRelaisMs;
@@ -482,11 +504,16 @@ class Mere {
     try {
       await base.exec('ALTER TABLE appareils ADD COLUMN appaire_le BIGINT');
     } catch (_) {/* déjà présente */}
+    // Le dernier dépôt RELEVÉ au relais pour un appareil (signe de vie par le relais), distinct de `dernier_contact` (appel DIRECT authentifié à la mère, P1) : un
+    // téléphone ne parle qu'au relais, son `dernier_contact` reste vide. Une base d'avant la reçoit vide.
+    try {
+      await base.exec('ALTER TABLE appareils ADD COLUMN dernier_releve BIGINT');
+    } catch (_) {/* déjà présente */}
     // APPAIRAGE ATTRIBUÉ (Direction, 24/11/2026) : un code = un utilisateur système + un profil ; le code a une RÉFÉRENCE (jamais le code lui-même à l'écran), peut être annulé
     // (archivé, RG-14) ; l'appareil garde l'utilisateur, la version datée de son profil, la version de son format de données, la date et le motif de sa révocation.
     for (final (t, c, ty) in const [
       ('codes', 'ref', 'TEXT'), ('codes', 'utilisateur', 'TEXT'), ('codes', 'utilisateur_libelle', 'TEXT'), ('codes', 'annule', 'INTEGER DEFAULT 0'), ('codes', 'motif', 'TEXT'),
-      ('codes', 'cree_le', 'BIGINT'), ('codes', 'expire_note', 'INTEGER DEFAULT 0'), ('codes', 'appareil', 'TEXT'), ('codes', 'par', 'TEXT'),
+      ('codes', 'cree_le', 'BIGINT'), ('codes', 'masque', 'INTEGER DEFAULT 0'), ('codes', 'expire_note', 'INTEGER DEFAULT 0'), ('codes', 'appareil', 'TEXT'), ('codes', 'par', 'TEXT'),
       ('appareils', 'utilisateur', 'TEXT'), ('appareils', 'utilisateur_libelle', 'TEXT'), ('appareils', 'version', 'TEXT'), ('appareils', 'profil_version', 'BIGINT'),
       ('appareils', 'revoque_le', 'BIGINT'), ('appareils', 'motif_revocation', 'TEXT'), ('appareils', 'code_ref', 'TEXT'),
       // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : la date de sa PREMIÈRE connexion sur l'appareil et « mot de passe défini » (oui/non), jamais le secret.
@@ -589,20 +616,11 @@ class Mere {
     await evenement('info', 'appairage', '${appLibelleEvenement(type)} : ${t(etiquette) ?? appareil ?? ''}${t(utilisateurLibelle) == null ? '' : ' (${t(utilisateurLibelle)})'}');
   }
 
-  /// Les codes émis, non utilisés, non annulés et ÉCHUS depuis le dernier passage : un événement « code expiré » chacun, une seule fois.
-  Future<void> noterCodesExpires() async {
-    final echus = await base.select('SELECT * FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND COALESCE(expire_note,0)=0 AND expire<?', [maintenantMs()]);
-    for (final c in echus) {
-      await base.exec('UPDATE codes SET expire_note=1 WHERE code=?', [c['code']]);
-      await journalAppairage(appEvtCodeExpire, ref: c['ref'] as String?, etiquette: c['etiquette'], role: c['role'], utilisateur: c['utilisateur'], utilisateurLibelle: c['utilisateur_libelle'], profil: c['profil']);
-    }
-  }
-
   /// Un utilisateur système n'a qu'UN appairage actif (appareil non révoqué ou code en attente). [sauf] : la référence d'un code ou l'uuid d'un appareil à ignorer (modification).
   Future<void> refuserSiUtilisateurDejaAppaire(String? utilisateur, {String? sauf}) async {
     if (utilisateur == null || utilisateur.isEmpty) return;
     final app = await base.select("SELECT uuid FROM appareils WHERE utilisateur=? AND etat<>'revoque'", [utilisateur]);
-    final codes = await base.select('SELECT ref FROM codes WHERE utilisateur=? AND utilise=0 AND COALESCE(annule,0)=0 AND expire>?', [utilisateur, maintenantMs()]);
+    final codes = await base.select('SELECT ref FROM codes WHERE utilisateur=? AND utilise=0 AND COALESCE(annule,0)=0', [utilisateur]);
     if (app.any((a) => a['uuid'] != sauf) || codes.any((c) => c['ref'] != sauf)) {
       throw Err(409, 'utilisateur_deja_appaire', 'Cet utilisateur système a déjà un appairage actif ou un code en attente.',
           {'geste': 'Révoquer son appareil ou annuler son code, puis émettre le nouveau code'});
@@ -659,10 +677,8 @@ class Mere {
   /// connexion »). La mère tire un code, en garde l'EMPREINTE Argon2id (paramètres de production, sel aléatoire : jamais le code), remet « première connexion » et « mot de passe défini » à zéro,
   /// journalise (RG-12, sans secret : la cloche le dit) et rend le code UNE fois, à l'écran de la console. Le poste reçoit l'empreinte à son prochain tirage (`poste.code_premiere_connexion`) :
   /// le nouvel utilisateur s'y connecte avec le code, puis définit son mot de passe ; le code est consommé (usage unique) ; l'empreinte est effacée à la mère à la première connexion.
-  Future<({String code, int expire})> emettreCodeReattribution(String uuid, {required String utilisateur, String? libelle, Object? etiquette, Object? profil, Object? par, int? validiteMs}) async {
+  Future<({String code})> emettreCodeReattribution(String uuid, {required String utilisateur, String? libelle, Object? etiquette, Object? profil, Object? par}) async {
     final code = codeAppairage();
-    final ttl = validiteMs ?? await validiteChoisieMs(const {});
-    final expire = maintenantMs() + ttl;
     final sel = List<int>.generate(16, (_) => Random.secure().nextInt(256));
     const p = AccParametresHachage.production;
     final cle = await Argon2id(parallelism: p.parallelisme, memory: p.memoireKio, iterations: p.iterations, hashLength: p.longueur).deriveKeyFromPassword(password: code, nonce: sel);
@@ -676,12 +692,11 @@ class Mere {
       'parallelisme': p.parallelisme,
       'longueur': p.longueur,
       'poseLe': DateTime.fromMillisecondsSinceEpoch(maintenantMs(), isUtc: true).toIso8601String(),
-      'expire': expire,
     };
     await base.exec('UPDATE appareils SET code_reattribution=?, premiere_connexion=NULL, mdp_defini=0 WHERE uuid=?', [jsonEncode(fiche), uuid]);
     await journalAppairage(appEvtCodeEmis,
         ref: '${fiche['ref']}', appareil: uuid, etiquette: etiquette, role: 'fileul', utilisateur: utilisateur, utilisateurLibelle: libelle, profil: profil, par: par, motif: 'réattribution du poste : code de première connexion du nouvel utilisateur');
-    return (code: code, expire: expire);
+    return (code: code);
   }
 
   /// L'IDENTITÉ ATTRIBUÉE qu'un téléphone affiche (nom, rôle, agent rattaché, fonction), lue de la fiche du compte à la mère ; `null` : téléphone non attribué. Jamais d'empreinte.
@@ -699,15 +714,6 @@ class Mere {
       'fonction': ?v(d['fonction']),
       'libelle': ?v(libelle),
     };
-  }
-
-  /// La durée de validité d'un code : celle choisie à l'émission (bornée par la définition du réglage), sinon le réglage de la clinique.
-  Future<int> validiteChoisieMs(Map<String, Object?> b) async {
-    final v = b['validite_min'];
-    final r = appRefusValidite(v);
-    if (r != null) throw Err(422, r.code, r.motif, {'geste': r.geste});
-    if (v == null || '$v'.trim().isEmpty) return validiteCodeMs();
-    return (num.parse('$v'.trim())).toInt() * 60 * 1000;
   }
 
   /// RG-01 — LA SÉRIE DES CODES DE DOSSIER EST ANNUELLE (lot 0, E3830) : un compteur PAR ANNÉE, `next_patient_<AAAA>`. Une année qui n'a pas encore de
@@ -772,6 +778,13 @@ class Mere {
         var debut = await base.metaInt(cle);
         if (debut < 1) debut = debutProchainePlage(await attribuees(), nom: '$nom', annee: an);
         if (minimum > debut) debut = minimum;
+        // UNE PLAGE DE SECOURS D'UN REGISTRE (10/12/2026) commence au-dessus de tout rang que la mère a déjà donné cette année (un numéro ne se réattribue jamais).
+        final cReg = an == null ? null : carnetsRegistres['$nom'];
+        if (cReg != null && an != null) {
+          final fiches = [for (final x in await base.select('SELECT data FROM fiches WHERE collection=?', [cReg.collection])) (jsonDecode(x['data'] as String) as Map).cast<String, Object?>()];
+          final m = registreRangMaximal(cReg.regle, fiches, annee: an) + 1;
+          if (m > debut) debut = m;
+        }
         final fin = debut + taille - 1;
         await verifier(debut, fin, an);
         await base.poserMeta(cle, fin + 1);
@@ -966,6 +979,26 @@ class Mere {
     }
 
     // A, C et R : fusion par champ
+    // LES NUMÉROS DES BONS M10 ET DES FACTURES À LA COMPAGNIE (raccord du 07/12/2026), comme les codes de dossier : un numéro DÉFINITIF venu d'un fileul doit appartenir à une plage
+    // réservée à CE poste, et n'être porté par aucune autre fiche. Sinon : refus nommé (`numero_hors_plage`, `doublon_numero`), et le conflit est consigné pour la synchronisation.
+    final carnetControle = plagesCarnetsControles[collection];
+    if (carnetControle != null &&
+        app.role != 'mere' &&
+        (type == 'creer' || type == 'modifier') &&
+        champsOp.containsKey(carnetControle.champ) &&
+        !(f != null && enJson(f.data[carnetControle.champ]) == enJson(champsOp[carnetControle.champ]))) {
+      final autres = <Object?>[
+        for (final r in await base.select('SELECT id, data FROM fiches WHERE collection=?', [collection]))
+          if (r['id'] != ficheId) (jsonDecode(r['data'] as String) as Map)[carnetControle.champ]
+      ];
+      final hors = refusNumeroHorsPlage(collection, champsOp[carnetControle.champ],
+          appareil: app.uuid, plages: [for (final p in await base.select('SELECT appareil, nom, debut, fin, annee FROM plages')) PlageNumeros.depuis(p)!], numerosDesAutresFiches: autres);
+      if (hors != null) {
+        await base.exec('INSERT INTO conflits(collection,fiche,champ,a,b,appareil) VALUES(?,?,?,?,?,?)',
+            [collection, ficheId, hors.code, enJson(champsOp[carnetControle.champ]), enJson(app.uuid), app.uuid]);
+        return refus(hors.code, hors.motif, hors.geste);
+      }
+    }
     if (type == 'creer') {
       // REJEU IDEMPOTENT : le jeu d'origine existe à l'identique sur tous les postes (mère comprise, mêmes identifiants). Deux postes qui le créent avant de s'être parlé font UNE fiche :
       // la seconde création, STRICTEMENT identique à ce que la mère détient (chaque champ proposé y est déjà, fiche non archivée), est acceptée sans effet. Un contenu qui diffère reste refusé.
@@ -1057,6 +1090,31 @@ class Mere {
           champNumero = 'reference';
         }
       }
+      // LES REGISTRES NUMÉROTÉS (décision de l'utilisateur du 10/12/2026 : naissances, avortements, SONU, accouchements, décès) : un poste rattaché écrit un numéro PROVISOIRE ; la MÈRE
+      // attribue ici le rang DÉFINITIF (le plus grand de l'année, archives comprises, + 1 : séquentiel, sans trou, jamais réattribué) et le poste l'adopte par le flux. Un numéro
+      // définitif venu d'un poste qui en double un autre n'est jamais renuméroté en silence : la fiche est gardée, le doublon est CONSIGNÉ (`conflits`). Règles : `tout_synchroniser.dart`.
+      Map<String, Object?>? numeros;
+      if (registresNumerotes.containsKey(collection)) {
+        final existantes = <Map<String, Object?>>[
+          for (final r in await base.select('SELECT id, data FROM fiches WHERE collection=?', [collection]))
+            if (r['id'] != ficheId) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()
+        ];
+        // Les PLAGES DE SECOURS des postes (10/12/2026) : un rang réservé à un poste n'est jamais donné par la mère.
+        final plagesR = [for (final p in await base.select('SELECT appareil, nom, debut, fin, annee FROM plages')) PlageNumeros.depuis(p)!];
+        final defs = registreNumerosDefinitifs(collection, champs, existantes,
+            maintenant: DateTime.fromMillisecondsSinceEpoch(nb(op['hlc']).toInt() == 0 ? maintenantMs() : nb(op['hlc']).toInt()), plagesReservees: plagesR);
+        if (defs.isNotEmpty) {
+          champs.addAll(defs);
+          numeros = defs;
+          final premier = registresNumerotes[collection]!.firstWhere((r) => defs.containsKey(r.champ)).champ;
+          numero = '${defs[premier]}';
+          champNumero = premier;
+        }
+        for (final e in registreNumerosEnDoublon(collection, champs, existantes).entries) {
+          await base.exec('INSERT INTO conflits(collection,fiche,champ,a,b,appareil) VALUES(?,?,?,?,?,?)', [collection, ficheId, 'doublon_numero', enJson(e.value), enJson(e.key), app.uuid]);
+          await evenement('alerte', 'synchronisation', 'Numéro de registre en double : ${e.value} (« $collection », champ ${e.key}) — fiche $ficheId gardée, conflit consigné.');
+        }
+      }
       String? doublon;
       if (collection == 'patients' && champs['nom'] != null && '${champs['nom']}'.isNotEmpty && champs['naissance'] != null && '${champs['naissance']}'.isNotEmpty) {
         final nomK = '${champs['nom']}'.trim().toLowerCase();
@@ -1074,7 +1132,7 @@ class Mere {
         await base.exec('INSERT INTO conflits(collection,fiche,champ,a,b,appareil) VALUES(?,?,?,?,?,?)',
             [collection, ficheId, 'doublon_possible', enJson(doublon), enJson(ficheId), app.uuid]);
       }
-      return {'id': id, 'statut': 'acceptee', 'seq': seq, 'numero': ?numero, 'champNumero': ?champNumero, 'doublon_possible': ?doublon};
+      return {'id': id, 'statut': 'acceptee', 'seq': seq, 'numero': ?numero, 'champNumero': ?champNumero, 'numeros': ?numeros, 'doublon_possible': ?doublon};
     }
     if (f == null) return refus('fiche_inconnue', 'Fiche inconnue : $ficheId', 'Rafraîchir le poste');
     if (type == 'archiver' || type == 'restaurer') {
@@ -1119,8 +1177,142 @@ class Mere {
   }
 
   // --- authentification ---------------------------------------------------------------------------
+  /// LES EN-TÊTES D'UNE REQUÊTE DU CANAL LOCAL CHIFFRÉ (10/12/2026) : le jeton et le format des données voyagent DANS l'enveloppe ; pour une telle requête, seuls ceux-là comptent
+  /// (un en-tête clair joint à l'enveloppe est ignoré).
+  final Expando<Map<String, String?>> _entetesCanal = Expando<Map<String, String?>>('entetesCanal');
+
+  /// L'en-tête [nom] d'une requête : celui de l'enveloppe pour une requête du canal, sinon celui de HTTP.
+  String? entete(HttpRequest req, String nom) {
+    final c = _entetesCanal[req];
+    return c != null ? c[nom] : req.headers.value(nom);
+  }
+
+  /// OUVRE une enveloppe du canal local : mode `jeton` (appareil appairé : clé dérivée de l'empreinte de son jeton, gardée par la mère) ou `code` (appairage : clé dérivée du code,
+  /// essayée sur les seuls codes de poste ouverts). Refus nommés, sans rien révéler : `enveloppe_invalide`, `appareil_inconnu`, `enveloppe_illisible`, `code_invalide`.
+  Future<({Map<String, Object?> charge, Enveloppes env, String id, String appareil, bool modeCode})> ouvrirCanalLocal(Map<String, Object?> b) async {
+    final id = '${b['id'] ?? ''}', appareil = '${b['appareil'] ?? ''}';
+    if (id.isEmpty || appareil.isEmpty || b['dir'] != dirLocalVersMere || b['nonce'] is! String || b['ct'] is! String || '${b['ct']}'.length > 64 * 1024 * 1024) {
+      throw Err(400, 'enveloppe_invalide', 'Enveloppe du canal local mal formée.', {'geste': 'Mettre à jour ce poste (la même version que la mère)'});
+    }
+    Future<Map<String, Object?>?> essayer(Enveloppes env) async {
+      try {
+        return await env.dechiffrer(b);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    if (b['mode'] == 'code') {
+      final codes = await verrou.executer(() async => [
+            for (final r in await base.select("SELECT code FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND (pour_appareil IS NULL OR pour_appareil='' OR pour_appareil=?)", [appareil]))
+              '${r['code']}'
+          ]);
+      // Puis les codes récemment consommés ou annulés : l'appairage rend alors son refus NOMMÉ (`code_utilise`, `code_annule`), chiffré, comme avant.
+      final recents = await verrou.executer(() async => [
+            for (final r in await base.select('SELECT code FROM codes WHERE NOT (utilise=0 AND COALESCE(annule,0)=0) ORDER BY ref DESC LIMIT 20')) '${r['code']}'
+          ]);
+      for (final code in [...codes, ...recents]) {
+        final env = Enveloppes(await cleCanalDuCode(code, appareil));
+        final charge = await essayer(env);
+        if (charge != null) return (charge: charge, env: env, id: id, appareil: appareil, modeCode: true);
+      }
+      await verrou.executer(() => journalAppairage(appEvtEchec, role: 'fileul', motifCode: 'code_invalide'));
+      throw Err(403, 'code_invalide', 'Code d’appairage inconnu.', {'geste': 'Demander un nouveau code à la console de la mère'});
+    }
+    final r = await verrou.executer(() => base.select('SELECT jeton_hash FROM appareils WHERE uuid=?', [appareil]));
+    if (r.isEmpty || '${r.first['jeton_hash'] ?? ''}'.isEmpty) throw Err(401, 'appareil_inconnu', 'Appareil inconnu de la mère.', {'geste': 'Appairer ce poste'});
+    final env = Enveloppes(cleCanalDuJetonHash('${r.first['jeton_hash']}'));
+    final charge = await essayer(env);
+    if (charge == null) {
+      throw Err(401, 'enveloppe_illisible', 'L’enveloppe du canal local ne s’ouvre pas avec la clé de cet appareil (jeton remplacé ?).', {'geste': 'Réappairer ce poste si le refus persiste'});
+    }
+    return (charge: charge, env: env, id: id, appareil: appareil, modeCode: false);
+  }
+
+  /// V-SEC-1012-PURGE (décision de l'utilisateur du 10/12/2026) : les lignes du JOURNAL D'OPÉRATIONS (et l'état courant `fiches`) qui portent encore un secret de configuration EN CLAIR
+  /// (`secretsEmecef.jeton`, `secretsRh.cle`, publiés avant le chiffrement des secrets) sont RÉÉCRITES chiffrées : même `seq`, même identifiant, le champ clair vidé, la valeur rangée
+  /// dans `valeurChiffree` (AES-256-GCM, clé de la clinique, données authentifiées `secret|collection|fiche` : le format que lit le poste). Rien n'est supprimé (RG-14) ; chaque
+  /// réécriture est dite au journal technique. Idempotent (une ligne déjà chiffrée n'est plus touchée) ; SQLite comme PostgreSQL (SQL commun). Appelée sous le verrou.
+  Future<int> purgerSecretsEnClair() async {
+    const clairs = {'secretsEmecef': 'jeton', 'secretsRh': 'cle'};
+    var n = 0;
+    final seqs = <Object?>[];
+    Future<Map<String, Object?>> chiffre(String collection, String fiche, Map<String, Object?> champs, String clair) async {
+      final v = '${champs[clair] ?? ''}'.trim();
+      final o = await pont.env.chiffrerOctets(utf8.encode(v), 'secret|$collection|$fiche');
+      return {...champs, clair: null, 'valeurChiffree': base64.encode(o), 'cle_de': 'clinique'};
+    }
+
+    for (final e in clairs.entries) {
+      for (final r in await base.select('SELECT seq, fiche, champs FROM operations WHERE collection=?', [e.key])) {
+        final champs = (jsonDecode('${r['champs'] ?? '{}'}') as Map).cast<String, Object?>();
+        if ('${champs[e.value] ?? ''}'.trim().isEmpty) continue;
+        await base.exec('UPDATE operations SET champs=? WHERE seq=?', [enJson(await chiffre(e.key, '${r['fiche']}', champs, e.value)), r['seq']]);
+        seqs.add(r['seq']);
+        n++;
+      }
+      for (final r in await base.select('SELECT id, data, fieldseq FROM fiches WHERE collection=?', [e.key])) {
+        final data = (jsonDecode('${r['data'] ?? '{}'}') as Map).cast<String, Object?>();
+        if ('${data[e.value] ?? ''}'.trim().isEmpty) continue;
+        final fs = (jsonDecode('${r['fieldseq'] ?? '{}'}') as Map).cast<String, Object?>();
+        final s0 = fs[e.value];
+        await base.exec('UPDATE fiches SET data=?, fieldseq=? WHERE collection=? AND id=?',
+            [enJson(await chiffre(e.key, '${r['id']}', data, e.value)), enJson({...fs, 'valeurChiffree': s0, 'cle_de': s0}), e.key, r['id']]);
+        n++;
+      }
+    }
+    if (n > 0) {
+      await evenement('info', 'securite', 'Secrets rechiffrés dans le journal d’opérations (lignes seq ${seqs.join(', ')}) et l’état courant : $n réécriture(s), même seq, rien de supprimé (RG-14).');
+    }
+    await base.poserMeta('purge_secrets_v1', maintenantMs());
+    return n;
+  }
+
+  /// LES RANGS NON UTILISÉS DES PLAGES DE SECOURS DES REGISTRES (décision de l'utilisateur du 10/12/2026) : pour chaque plage d'un registre de l'année [annee] (sans année : toutes les
+  /// années RÉVOLUES, dont plus aucun rang ne servira), chaque rang qu'aucune fiche ne porte est inscrit au registre (`rangsNonUtilises`, famille A, identité déterministe : une seule
+  /// inscription par rang), avec son motif. Le registre a donc des trous JUSTIFIÉS, jamais de doublon. Rend le nombre d'inscriptions nouvelles.
+  Future<int> cloreRangsNonUtilises({int? annee}) async {
+    final anneeCourante = DateTime.fromMillisecondsSinceEpoch(maintenantMs()).year;
+    final (plages, fichesParCol, postes) = await verrou.executer(() async {
+      final p = [for (final x in await base.select('SELECT appareil, nom, debut, fin, annee FROM plages')) PlageNumeros.depuis(x)!];
+      final f = <String, List<Map<String, Object?>>>{};
+      for (final c in {for (final v in carnetsRegistres.values) v.collection}) {
+        f[c] = [for (final x in await base.select('SELECT data FROM fiches WHERE collection=?', [c])) (jsonDecode(x['data'] as String) as Map).cast<String, Object?>()];
+      }
+      final noms = {for (final x in await base.select('SELECT uuid, etiquette FROM appareils')) '${x['uuid']}': '${x['etiquette'] ?? x['uuid']}'};
+      return (p, f, noms);
+    });
+    var n = 0;
+    final carnets = carnetsRegistres;
+    final annees = {for (final p in plages) if (carnets.containsKey(p.nom) && p.annee != null && (annee == null ? p.annee! < anneeCourante : p.annee == annee)) p.annee!};
+    for (final a in annees) {
+      for (final c in {for (final v in carnets.values) v.collection}) {
+        final fiches = [for (final f in fichesParCol[c] ?? const <Map<String, Object?>>[]) if (anneeRegistre(carnets.values.firstWhere((v) => v.collection == c).regle, f, repli: a) == a) f];
+        for (final t in registreRangsNonUtilises([for (final p in plages) if (carnets[p.nom]?.collection == c) p], fiches, annee: a, nomPoste: (u) => postes[u] ?? u)) {
+          final id = idRangNonUtilise(t.carnet, t.annee, t.rang);
+          if (await verrou.executer(() => lire(colRangsNonUtilises, id)) != null) continue;
+          final r = await verrou.executer(() => traiter({
+                'id': 'op-$id',
+                'collection': colRangsNonUtilises,
+                'fiche': id,
+                'type': 'creer',
+                'hlc': maintenantMs(),
+                'champs': {
+                  'collection': t.collection, 'champ': t.champ, 'carnet': t.carnet, 'annee': t.annee, 'rang': t.rang, 'numero': t.numero, 'appareil': t.appareil,
+                  'poste': postes[t.appareil] ?? t.appareil, 'motif': t.motif, 'statut': 'actif', 'inscritLe': DateTime.fromMillisecondsSinceEpoch(maintenantMs()).toIso8601String(),
+                },
+                'vu': <String, Object?>{},
+              }, Appareil('mere', 'mere')));
+          if (r['statut'] == 'acceptee') n++;
+        }
+      }
+    }
+    if (n > 0) evenementAsync('info', 'registres', '$n rang(s) non utilisé(s) des plages de secours inscrit(s) au registre (trous justifiés).');
+    return n;
+  }
+
   Future<Appareil> auth(HttpRequest req) async {
-    final m = RegExp(r'^Bearer ([^.]+)\.(.+)$').firstMatch(req.headers.value('authorization') ?? '');
+    final m = RegExp(r'^Bearer ([^.]+)\.(.+)$').firstMatch(entete(req, 'authorization') ?? '');
     if (m == null) throw Err(401, 'jeton_invalide', 'Jeton absent.');
     final r = await base.select('SELECT * FROM appareils WHERE uuid=?', [m.group(1)]);
     if (r.isEmpty) throw Err(401, 'jeton_invalide', 'Appareil inconnu.');
@@ -1132,10 +1324,10 @@ class Mere {
     // Le CHEMIN du dernier échange d'un poste (décision du 24/11/2026 : réseau local d'abord, relais en secours) : affiché au tableau des appareils.
     if (a['role'] == 'fileul' && await base.meta('chemin:${a['uuid']}') != 'local') await base.poserMeta('chemin:${a['uuid']}', 'local');
     // La VERSION que l'appareil annonce (format de ses données) : la colonne « Version » du tableau des appareils (24/11/2026).
-    final schema = req.headers.value('x-sigh-schema');
+    final schema = entete(req, 'x-sigh-schema');
     if (schema != null && schema.isNotEmpty) await base.exec('UPDATE appareils SET version=? WHERE uuid=?', ['format $schema', a['uuid']]);
     // ÉCART DE VERSION (BG 2 et BG 5, 23/11/2026) : un fileul dont le format des données s'écarte de celui de la mère de plus que la tolérance reçoit l'erreur 426 nommée ; il garde sa file.
-    if (a['role'] == 'fileul') await controlerEcartFileul(base, '${a['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
+    if (a['role'] == 'fileul') await controlerEcartFileul(base, '${a['uuid']}', entete(req, 'x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
     return Appareil(a['uuid'] as String, a['role'] as String, a['profil'] as String?, a['fonction'] as String?, a['service'] as String?, a['utilisateur'] as String?);
   }
 
@@ -1154,6 +1346,17 @@ class Mere {
         return demanderSynchroFileuls(this);
     }
     throw Err(404, 'commande_inconnue', 'Cette commande de synchronisation n’existe pas.');
+  }
+
+  /// Contact de l'éditeur (11/12/2026) : le poste de la mère (secret d'administration) ou un fileul (jeton d'appareil, canal local chiffré) ; un téléphone n'y a pas droit.
+  Future<Map<String, Object?>> _contactEditeur(String cle, HttpRequest req, Map<String, Object?> b) async {
+    if (cle == 'POST /admin/contact-editeur') {
+      adminOk(req);
+    } else {
+      final app = await verrou.executer(() => auth(req));
+      if (app.role != 'fileul') throw Err(403, 'poste_requis', 'Seul un poste écrit à l’éditeur depuis le logiciel.', {'geste': 'Utiliser un poste'});
+    }
+    return relayerContactEditeur(this, b);
   }
 
   void adminOk(HttpRequest req) {
@@ -1442,14 +1645,12 @@ class Mere {
         // APPAIRAGE ATTRIBUÉ (24/11/2026) : le code est attribué à un utilisateur système (un seul appairage actif par utilisateur) ; sa durée peut être choisie dans les bornes du réglage.
         final att = attributionDe(b);
         await refuserSiUtilisateurDejaAppaire(att.utilisateur);
-        final ttl = await validiteChoisieMs(b);
-        final expire = maintenantMs() + ttl;
         final ref = uuid7();
-        await base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,reprise,service,ref,utilisateur,utilisateur_libelle,cree_le,par) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
-            [code, b['etiquette'] ?? '', roleCode, expire, aff.profil, aff.fonction, reprise, aff.service, ref, att.utilisateur, att.libelle, maintenantMs(), b['par']]);
+        await base.exec('INSERT INTO codes(code,etiquette,role,profil,fonction,reprise,service,ref,utilisateur,utilisateur_libelle,cree_le,par) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+            [code, b['etiquette'] ?? '', roleCode, aff.profil, aff.fonction, reprise, aff.service, ref, att.utilisateur, att.libelle, maintenantMs(), b['par']]);
         await journalAppairage(appEvtCodeEmis, ref: ref, etiquette: b['etiquette'], role: roleCode, utilisateur: att.utilisateur, utilisateurLibelle: att.libelle, profil: aff.profil, par: b['par']);
-        // La DURÉE DE VALIDITÉ est le RÉGLAGE de la mère (daté, borné), jamais une valeur écrite dans la console : elle est rendue avec le code.
-        return {'code': code, 'ref': ref, 'expire': expire, 'validite_s': ttl ~/ 1000};
+        // Un code d'appairage n'a PAS de durée de validité (Direction, 03/12/2026) : usage unique, annulable, régénérable.
+        return {'code': code, 'ref': ref};
       case 'POST /appairage':
         final r = await base.select('SELECT * FROM codes WHERE code=?', ['${b['code'] ?? ''}']);
         // Un ÉCHEC d'appairage est nommé ET journalisé (sans le code saisi) : la cloche des gestionnaires de l'appairage le dit.
@@ -1461,12 +1662,11 @@ class Mere {
         final c = r.first;
         if (((c['annule'] ?? 0) as int) != 0) await echec('code_annule', 'Ce code a été annulé sur la mère.', c);
         if ((c['utilise'] as int) != 0) await echec('code_utilise', 'Ce code a déjà servi (usage unique).', c);
-        if (maintenantMs() > (c['expire'] as int)) await echec('code_expire', 'Ce code a expiré.', c);
         // Un code émis à l'APPROBATION d'une demande d'accès ne sert qu'au poste qui a déposé la demande (24/11/2026) : saisi ailleurs, il est inconnu.
         final pour = '${c['pour_appareil'] ?? ''}';
         if (pour.isNotEmpty && pour != '${b['uuid'] ?? ''}') await echec('code_invalide', 'Code d’appairage inconnu.', c);
         // Un fileul NEUF d'un format trop récent (la mère n'est pas encore migrée) est refusé AVANT que le code ne se consume : 426 nommé (BG 5).
-        if (c['role'] == 'fileul') await controlerEcartFileul(base, '${b['uuid']}', req.headers.value('x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
+        if (c['role'] == 'fileul') await controlerEcartFileul(base, '${b['uuid']}', entete(req, 'x-sigh-schema'), DateTime.fromMillisecondsSinceEpoch(maintenantMs()));
         // Un poste ne se reprend qu'UNE fois : deux codes de reprise émis pour le même poste, le second à passer est refusé AVANT de se consumer.
         final aReprendre = c['reprise'] as String?;
         if (aReprendre != null && aReprendre.isNotEmpty) await refuserSiDejaRepris(aReprendre);
@@ -1475,7 +1675,7 @@ class Mere {
         // poste les reçoit à son appairage puis à chaque tirage (une modification lui parvient sans nouvel appairage).
         await base.exec('INSERT INTO appareils(uuid,etiquette,role,etat,appaire_le,profil,utilisateur,utilisateur_libelle,profil_version,code_ref,version) VALUES(?,?,?,?,?,?,?,?,?,?,?)', [
           b['uuid'], c['etiquette'], c['role'], 'actif', maintenantMs(), c['profil'], c['utilisateur'], c['utilisateur_libelle'], maintenantMs(), c['ref'],
-          req.headers.value('x-sigh-schema') == null ? null : 'format ${req.headers.value('x-sigh-schema')}'
+          entete(req, 'x-sigh-schema') == null ? null : 'format ${entete(req, 'x-sigh-schema')}'
         ]);
         await journalAppairage(appEvtAppareilAppaire,
             ref: c['ref'] as String?, appareil: '${b['uuid']}', etiquette: c['etiquette'], role: c['role'], utilisateur: c['utilisateur'], utilisateurLibelle: c['utilisateur_libelle'], profil: c['profil']);
@@ -1497,7 +1697,10 @@ class Mere {
           ...await emettreJetons(b['uuid'] as String),
           if (c['profil'] != null) 'profil': c['profil'],
           if (c['utilisateur'] != null) 'utilisateur': c['utilisateur'],
-          if (reprisePassee != null) 'reprise': reprisePassee
+          if (reprisePassee != null) 'reprise': reprisePassee,
+          // LE CANAL LOCAL CHIFFRÉ (10/12/2026) : le poste reçoit, DANS l'enveloppe de son appairage, la clé de la clinique (secrets de configuration, scans). Jamais en clair : cette route
+          // n'existe plus hors du canal.
+          if (_entetesCanal[req] != null && c['role'] == 'fileul') 'cle_clinique': cleCliniqueHex(pont.cleBase64)
         };
       case 'POST /renouveler':
         final m = RegExp(r'^([^.]+)\.(.+)$').firstMatch('${b['renouvellement'] ?? ''}');
@@ -1540,7 +1743,7 @@ class Mere {
         // d'opérations visibles et que le curseur du téléphone avance toujours.
         // L0 : les paramètres ne passent JAMAIS par ce chemin pour un mobile ; la liste blanche lui est publiée par le pont (`Pont.diffuser`), qui la contrôle fiche par fiche.
 
-        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsCarriereRhJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsBlocJamaisMobile, ...collectionsRapportsModelesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, ...collectionsHospitalisationJamaisMobile, parCollectionParametres] : const <String>[];
+        final exclues = app.role == 'mobile' ? [...collectionsPosteSeulement, ...cfbActiviteSynchroniseeVague2, ...cfbActiviteSynchroniseeAjoutSeul, ...collectionsPrixJamaisMobile, ...collectionsRemunerationJamaisMobile, ...collectionsCarriereRhJamaisMobile, ...collectionsAssuranceJamaisMobile, ...collectionsFinanceJamaisMobile, ...collectionsPlanTravailJamaisMobile, ...collectionsPlanningJamaisMobile, ...collectionsPlanningPersoJamaisMobile, ...collectionsInstantanesJamaisMobile, ...collectionsBlocJamaisMobile, ...collectionsRapportsModelesJamaisMobile, ...collectionsFacturesTiersJamaisMobile, ...collectionsDocumentsJamaisMobile, ...collectionsHospitalisationJamaisMobile, ...syncV3JamaisMobile, ...collectionsSecretsJamaisMobile, parCollectionParametres] : const <String>[];
         final filtre = exclues.isEmpty ? '' : ' AND collection NOT IN (${List.filled(exclues.length, '?').join(',')})';
         // Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère, jamais appelée ici par un fileul, garde tout) : le filtre est dans la requête.
         final reserve = (app.role == 'mere' ? '' : _sqlDemandesDuPoste) + (app.role == 'mobile' ? sqlPrescriptionsDesMobilesSeules : '');
@@ -1568,7 +1771,7 @@ class Mere {
           poste = {'profil': p['profil'], 'utilisateur': p['utilisateur'], 'profil_version': p['profil_version']};
           // RÉATTRIBUTION (24/11/2026) : l'EMPREINTE du code de première connexion du nouvel utilisateur (jamais le code), tant qu'elle n'a pas servi et n'a pas expiré.
           final cr = p['code_reattribution'] == null ? null : (jsonDecode('${p['code_reattribution']}') as Map).cast<String, Object?>();
-          if (cr != null && cr['utilisateurId'] == p['utilisateur'] && nb(cr['expire']) > maintenantMs()) poste['code_premiere_connexion'] = cr;
+          if (cr != null && cr['utilisateurId'] == p['utilisateur']) poste['code_premiere_connexion'] = cr;
           if (instantane) {
             final cp = await comptesDuPoste(app);
             final connue = viaRelais ? await base.meta('comptes_v:${app.uuid}') : q['comptes'];
@@ -1583,8 +1786,16 @@ class Mere {
     }
   }
 
+  /// À instant égal, « [a] est postérieur à [b] » : l'ordre d'insertion (`rowid`) en SQLite ; PostgreSQL n'a pas de `rowid` (la requête échouait et rendait
+  /// `/admin/etat` inutilisable, banc PostgreSQL du 10/12/2026) : le code, unique, départage de façon déterministe.
+  String _ordreInsertion(String a, String b) => base.dialecte == 'pg' ? '$a.code>$b.code' : '$a.rowid>$b.rowid';
+
   Future<Object?> routeSuite(String cle, HttpRequest req, Map<String, Object?> b, Map<String, String> q) async {
     switch (cle) {
+      // LES RANGS NON UTILISÉS DES PLAGES DE SECOURS (10/12/2026) : inscrits au registre (trous justifiés). Sans année : les années révolues ; avec : cette année (clôture demandée).
+      case 'POST /admin/registres/clore':
+        adminOk(req);
+        return {'inscrits': await cloreRangsNonUtilises(annee: b['annee'] is num ? (b['annee'] as num).toInt() : null)};
       case 'POST /admin/plage':
         // La MÈRE, poste qui crée aussi des dossiers, prend ses numéros dans le même carnet que les fileuls : jamais deux plages qui se chevauchent.
         adminOk(req);
@@ -1592,6 +1803,12 @@ class Mere {
       case 'POST /sync/bail':
         final app3 = await auth(req);
         return base.tx(() => accorderBail(app3.uuid, '${b['article']}', b['qte']));
+      // LA CLÉ DE LA CLINIQUE d'un poste appairé avant le canal chiffré (10/12/2026) : rendue UNE fois qu'il la demande, et seulement dans le canal (jamais en clair).
+      case 'GET /sync/cle-clinique':
+        final appCle = await auth(req);
+        if (appCle.role != 'fileul') throw Err(403, 'poste_requis', 'Seul un poste fileul reçoit la clé de la clinique.', {'geste': 'Appairer ce poste comme poste fileul'});
+        if (_entetesCanal[req] == null) throw Err(426, codeEnveloppeRequise, 'La clé de la clinique ne voyage que dans le canal chiffré.', {'geste': 'Mettre à jour ce poste (même version que la mère)'});
+        return {'cle_clinique': cleCliniqueHex(pont.cleBase64)};
       case 'POST /sync/ack-resync':
         final app4 = await auth(req);
         await base.exec('INSERT INTO acks(marque,appareil) VALUES(?,?) ON CONFLICT DO NOTHING', ['${b['marque']}', app4.uuid]);
@@ -1650,7 +1867,7 @@ class Mere {
         await base.exec('UPDATE appareils SET etiquette=?, utilisateur=?, utilisateur_libelle=?, profil=?, profil_version=? WHERE uuid=?', [etiq, util, utilLib, profil, versionProfil, b['uuid']]);
         // RÉATTRIBUTION D'UN POSTE FILEUL (Direction, 24/11/2026) : un NOUVEL utilisateur reçoit un code à usage unique, rendu une seule fois ; l'ancien n'est plus reconnu au prochain échange du poste.
         // Le code est émis AVANT la ligne « appareil modifié » du journal (qui reste la dernière du geste).
-        ({String code, int expire})? reattrib;
+        ({String code})? reattrib;
         if (a1['role'] == 'fileul' && util != null && util.isNotEmpty && util != a1['utilisateur']) {
           reattrib = await emettreCodeReattribution('${b['uuid']}', utilisateur: util, libelle: utilLib, etiquette: etiq, profil: profil, par: b['par']);
         } else if (a1['role'] == 'fileul' && util != a1['utilisateur']) {
@@ -1659,7 +1876,23 @@ class Mere {
         await journalAppairage(appEvtAppareilModifie, appareil: '${b['uuid']}', etiquette: etiq, role: a1['role'], utilisateur: util, utilisateurLibelle: utilLib, profil: profil, par: b['par']);
         // Un TÉLÉPHONE dont l'utilisateur attribué change reçoit sa nouvelle identité (nom, rôle, agent) par un message chiffré : il la signe et l'affiche sans nouvel appairage.
         if (a1['role'] == 'mobile' && util != a1['utilisateur']) await pont.publier('${b['uuid']}', {'type': 'attribution', 'utilisateur': await identiteAttribuee(util, utilLib)});
-        return {'ok': true, 'profil_version': versionProfil, if (reattrib != null) 'code': reattrib.code, if (reattrib != null) 'expire': reattrib.expire};
+        return {'ok': true, 'profil_version': versionProfil, if (reattrib != null) 'code': reattrib.code};
+      case 'POST /admin/code/retirer':
+        // RETIRER DE LA LISTE un code clos (expiré ou annulé), avec motif (Direction, 26/11/2026) : jamais de suppression physique (RG-14), le code reste au registre et au journal d'appairage.
+        adminOk(req);
+        final cx = await base.select('SELECT * FROM codes WHERE ref=?', ['${b['ref'] ?? ''}']);
+        if (cx.isEmpty) throw Err(404, 'code_inconnu', 'Code d’appairage inconnu de la mère.', {'geste': 'Actualiser le tableau'});
+        final c1 = cx.first;
+        if ((c1['utilise'] as int) != 0) throw Err(409, 'code_utilise', 'Ce code a déjà servi : il fait partie de l’appairage de l’appareil.', {'geste': 'Actualiser le tableau'});
+        if (((c1['annule'] ?? 0) as int) == 0) {
+          throw Err(409, 'code_ouvert', 'Ce code est encore valable : l’annuler avant de le retirer de la liste.', {'geste': 'Annuler le code'});
+        }
+        final rmr = appRefusMotif('${b['motif'] ?? ''}');
+        if (rmr != null) throw Err(422, rmr.code, rmr.motif, {'geste': rmr.geste});
+        await base.exec('UPDATE codes SET masque=1 WHERE ref=?', [b['ref']]);
+        await journalAppairage(appEvtCodeRetire,
+            ref: '${b['ref']}', etiquette: c1['etiquette'], role: c1['role'], utilisateur: c1['utilisateur'], utilisateurLibelle: c1['utilisateur_libelle'], profil: c1['profil'], par: b['par'], motif: '${b['motif']}'.trim());
+        return {'ok': true};
       case 'POST /admin/code/modifier':
       case 'POST /admin/code/annuler':
         adminOk(req);
@@ -1676,7 +1909,6 @@ class Mere {
               ref: '${b['ref']}', etiquette: c0['etiquette'], role: c0['role'], utilisateur: c0['utilisateur'], utilisateurLibelle: c0['utilisateur_libelle'], profil: c0['profil'], par: b['par'], motif: '${b['motif']}');
           return {'ok': true};
         }
-        if (maintenantMs() > (c0['expire'] as int)) throw Err(409, 'code_expire', 'Ce code a expiré : le régénérer.', {'geste': 'Régénérer le code'});
         final etiqC = b.containsKey('etiquette') ? '${b['etiquette'] ?? ''}'.trim() : '${c0['etiquette'] ?? ''}';
         if (etiqC.isEmpty) throw Err(422, 'nom_requis', 'Le nom de l’appareil est obligatoire.', {'geste': 'Saisir le nom'});
         var utilC = c0['utilisateur'] as String?, libC = c0['utilisateur_libelle'] as String?;
@@ -1692,7 +1924,6 @@ class Mere {
         return {'ok': true};
       case 'GET /admin/appairage/journal':
         adminOk(req);
-        await noterCodesExpires();
         final depuisJ = int.tryParse(q['depuis'] ?? '') ?? 0;
         return {
           'evenements': (await base.select('SELECT * FROM appairage_journal WHERE id>? ORDER BY id LIMIT 200', [depuisJ])).toList(),
@@ -1766,7 +1997,7 @@ class Mere {
           'epoch': await base.metaInt('epoch'),
           'seq_max': await seqMax(),
           'appareils': (await base.select(
-                  'SELECT uuid,etiquette,role,etat,dernier_contact,dernier_seq,derive_ms,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,version,profil_version,revoque_le,motif_revocation,premiere_connexion,mdp_defini FROM appareils'))
+                  'SELECT uuid,etiquette,role,etat,dernier_contact,dernier_releve,dernier_seq,derive_ms,profil,fonction,appaire_le,service,utilisateur,utilisateur_libelle,version,profil_version,revoque_le,motif_revocation,premiere_connexion,mdp_defini FROM appareils'))
               .toList(),
           // ADR-0010 : les appareils « À réappairer » après un changement de relais, et le relais en vigueur.
           'a_reappairer': [for (final r in await base.select("SELECT k FROM meta WHERE k LIKE 'a_reappairer:%' AND v='1'")) '${r['k']}'.substring('a_reappairer:'.length)],
@@ -1784,13 +2015,16 @@ class Mere {
           'chemins': {for (final r in await base.select("SELECT k, v FROM meta WHERE k LIKE 'chemin:%'")) '${r['k']}'.substring('chemin:'.length): '${r['v']}'},
           // Les codes ÉMIS et pas encore saisis (jamais le code lui-même, seulement sa RÉFÉRENCE) : le tableau des appareils montre « Code émis » dès l'émission.
           'codes': (await base.select(
-                  'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 AND expire>? ORDER BY expire DESC',
-                  [maintenantMs()]))
+                  'SELECT ref,etiquette,role,profil,fonction,service,cree_le,utilisateur,utilisateur_libelle FROM codes WHERE utilise=0 AND COALESCE(annule,0)=0 ORDER BY cree_le DESC'))
               .toList(),
-          // Les codes jamais utilisés et EXPIRÉS ou ANNULÉS (RG-14 : ils restent au registre) ; les 100 derniers.
+          // Les codes jamais utilisés et EXPIRÉS ou ANNULÉS (RG-14 : ils restent au registre et au journal d'appairage) ; les 100 derniers. Un code clos n'est LISTÉ que s'il est le dernier de son
+          // utilisateur : chaque « Régénérer » laissait une ligne de plus (doublons constatés à la clinique, 26/11/2026) ; un utilisateur déjà appairé (ou qui a un code ouvert) n'en montre plus aucun.
           'codes_clos': (await base.select(
-                  'SELECT ref,etiquette,role,profil,fonction,service,expire,cree_le,utilisateur,utilisateur_libelle,COALESCE(annule,0) AS annule,motif FROM codes WHERE utilise=0 AND (COALESCE(annule,0)=1 OR expire<=?) ORDER BY expire DESC LIMIT 100',
-                  [maintenantMs()]))
+                  'SELECT c.ref,c.etiquette,c.role,c.profil,c.fonction,c.service,c.cree_le,c.utilisateur,c.utilisateur_libelle,COALESCE(c.annule,0) AS annule,c.motif FROM codes c '
+                  'WHERE c.utilise=0 AND COALESCE(c.masque,0)=0 AND COALESCE(c.annule,0)=1 '
+                  "AND (COALESCE(c.utilisateur,'')='' OR NOT EXISTS (SELECT 1 FROM codes d WHERE d.utilisateur=c.utilisateur AND d.code<>c.code AND "
+                  '(d.utilise=1 OR COALESCE(d.annule,0)=0 OR COALESCE(d.cree_le,0)>COALESCE(c.cree_le,0) OR (COALESCE(d.cree_le,0)=COALESCE(c.cree_le,0) AND ${_ordreInsertion('d', 'c')})))) '
+                  'ORDER BY c.cree_le DESC LIMIT 100'))
               .toList(),
           'derives': (await base.select('SELECT uuid FROM appareils WHERE derive_ms>?', [_deriveMaxMs])).map((x) => x['uuid']).toList(),
           'conflits_ouverts': (await base.select("SELECT COUNT(*) AS n FROM conflits WHERE etat='ouvert'")).first['n'],
@@ -2188,6 +2422,9 @@ class Mere {
           return (200, await _recevoirFichier(app.uuid, corps, scelle: true));
         case 'GET /sync/fichier/bloc':
           return (200, await _servirFichier(app.uuid, q, scelle: true));
+        // Contact de l'éditeur (11/12/2026) : la demande d'un poste qui ne joint la mère que par le relais, remise au relais par la mère (secret + signature).
+        case 'POST /sync/contact-editeur':
+          return (200, await relayerContactEditeur(this, corps));
       }
       return (404, {'code': 'demande_inconnue', 'motif': 'Demande de fichier inconnue : $methode ${u.path}.', 'geste': 'Mettre à jour le poste.'});
     } on Err catch (e) {
@@ -2325,20 +2562,6 @@ class Mere {
     return chiffre.path;
   }
 
-  /// La DURÉE DE VALIDITÉ d'un code d'appairage, en millisecondes : le RÉGLAGE de la mère [cleValiditeCodeAppairage] en vigueur AUJOURD'HUI (version datée la plus récente dont la date d'effet est
-  /// passée ; hors bornes ou illisible : la valeur d'attente de la définition, jamais zéro), relu dans SA base à chaque émission. La surcharge de lancement `cfg.codeTtl` l'emporte (bancs).
-  Future<int> validiteCodeMs() async {
-    final surcharge = cfg.codeTtl;
-    if (surcharge != null) return surcharge;
-    final fiches = [
-      for (final r in await base.select('SELECT data FROM fiches WHERE collection=?', [parCollectionParametres]))
-        (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()
-    ];
-    final j = DateTime.fromMillisecondsSinceEpoch(maintenantMs());
-    final jour = '${j.year.toString().padLeft(4, '0')}-${j.month.toString().padLeft(2, '0')}-${j.day.toString().padLeft(2, '0')}';
-    return seuilEntierA(fiches, cleValiditeCodeAppairage, jour) * 60 * 1000;
-  }
-
   /// Relit le réglage daté `relais.delaiReponseMs` (version en vigueur aujourd'hui ; hors bornes : la valeur d'attente). La surcharge de lancement l'emporte.
   Future<void> relireDelaiRelais() async {
     if (cfg.delaiReponseRelaisMs != null) return;
@@ -2357,17 +2580,16 @@ class Mere {
     if (!pont.actif) throw Err(409, 'relais_non_configure', 'La mère n’a pas de relais configuré : ce poste reste sur le réseau local.', {'geste': 'Renseigner l’adresse du relais web à l’activation de la mère'});
     final code = codeAppairage();
     final cle = base64.encode(List<int>.generate(32, (_) => _hasard.nextInt(256)));
-    final validite = await verrou.executer(() async {
+    await verrou.executer(() async {
       final app = await auth(req);
       if (app.role != 'fileul') throw Err(403, 'poste_requis', 'Seul un poste fileul reçoit des lettres de créance du relais.', {'geste': 'Appairer ce poste comme poste fileul'});
       await base.poserMeta('cle_relais:${app.uuid}', cle);
       await base.poserMeta('cle_relais_prec:${app.uuid}', '');
       await base.poserMeta('cle_bascule_n:${app.uuid}', 0);
       await base.poserMeta('a_reappairer:${app.uuid}', 0);
-      return validiteChoisieMs(const {});
     });
     try {
-      await pont.declarerCode(sha256hex(code), profil: 'poste', expireLe: maintenantMs() + validite);
+      await pont.declarerCode(sha256hex(code), profil: 'poste');
     } on Err catch (e) {
       throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code de liaison (${e.code}).', {'geste': 'Vérifier le secret de la mère et l’adresse du relais'});
     } catch (_) {
@@ -2394,12 +2616,11 @@ class Mere {
       if (c['role'] != 'fileul') throw Err(409, 'code_pas_poste', 'Ce code est celui d’un téléphone : il s’appaire déjà par le relais.', {'geste': 'Générer un code de poste'});
       if (((c['annule'] ?? 0) as int) != 0) throw Err(409, 'code_annule', 'Ce code a été annulé.', {'geste': 'Générer un nouveau code de poste'});
       if ((c['utilise'] as int) != 0) throw Err(409, 'code_utilise', 'Ce code a déjà servi.', {'geste': 'Générer un nouveau code de poste'});
-      if (maintenantMs() > (c['expire'] as int)) throw Err(409, 'code_expire', 'Ce code a expiré.', {'geste': 'Générer un nouveau code de poste'});
       await base.poserMeta('cle_code:$ref', cle);
       return c;
     });
     try {
-      await pont.declarerCode(sha256hex('${c['code']}'), profil: 'poste', expireLe: c['expire'] as int);
+      await pont.declarerCode(sha256hex('${c['code']}'), profil: 'poste');
     } on Err catch (e) {
       await verrou.executer(() => base.exec('DELETE FROM meta WHERE k=?', ['cle_code:$ref']));
       throw Err(503, 'relais_refuse_code', 'Le relais a refusé le code (${e.code}) : ce poste ne peut pas encore s’appairer par le relais.', {'geste': 'Vérifier le secret de la mère et l’adresse du relais'});
@@ -2407,7 +2628,7 @@ class Mere {
       await verrou.executer(() => base.exec('DELETE FROM meta WHERE k=?', ['cle_code:$ref']));
       throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : la clé d’appairage n’a pas été émise.', {'geste': 'Vérifier la connexion Internet de la mère, puis recommencer'});
     }
-    return {'ref': ref, 'cle': cle, 'adresse': adresseRelais, 'expire': c['expire']};
+    return {'ref': ref, 'cle': cle, 'adresse': adresseRelais};
   }
 
   /// L'ADRESSE DU RELAIS EN VIGUEUR : celle du lancement, sauf si « Changer de relais » en a posé une autre (ADR-0010). Le secret de la mère auprès de ce relais va avec.
@@ -2509,17 +2730,15 @@ class Mere {
     final code = codeAppairage();
     final aff = affectationMobile(b);
     final att = attributionDe(b);
-    final ttl = await validiteChoisieMs(b);
-    final expire = maintenantMs() + ttl;
     final ref = uuid7();
     await verrou.executer(() async {
       await refuserSiUtilisateurDejaAppaire(att.utilisateur);
-      await base.exec('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,service,ref,utilisateur,utilisateur_libelle,cree_le,par) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
-          [code, b['etiquette'] ?? '', 'mobile', expire, aff.profil, aff.fonction, aff.service, ref, att.utilisateur, att.libelle, maintenantMs(), b['par']]);
+      await base.exec('INSERT INTO codes(code,etiquette,role,profil,fonction,service,ref,utilisateur,utilisateur_libelle,cree_le,par) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+          [code, b['etiquette'] ?? '', 'mobile', aff.profil, aff.fonction, aff.service, ref, att.utilisateur, att.libelle, maintenantMs(), b['par']]);
     });
     // Le relais ne reçoit que l'empreinte ET, comme étiquette d'affichage (jamais une autorité), le profil et la fonction du code.
     try {
-      await pont.declarerCode(sha256hex(code), profil: aff.profil, fonction: aff.fonction, expireLe: expire);
+      await pont.declarerCode(sha256hex(code), profil: aff.profil, fonction: aff.fonction);
     } catch (e) {
       // Un code que le relais ne connaît pas ne peut appairer personne : il est RETIRÉ et le refus est nommé (avant, l'erreur remontait brute et le code restait émis, jamais appairable).
       // RG-14 : le code jamais émis est ANNULÉ (il reste au registre), jamais effacé ; aucun téléphone ne peut l'utiliser.
@@ -2535,13 +2754,24 @@ class Mere {
       throw Err(503, 'relais_injoignable', 'Le relais ne répond pas : le code n’a pas été émis, aucun téléphone ne pourrait l’utiliser.', {'geste': 'Vérifier l’adresse du relais et la connexion Internet de ce poste, puis générer un nouveau code'});
     }
     await verrou.executer(() => journalAppairage(appEvtCodeEmis, ref: ref, etiquette: b['etiquette'], role: 'mobile', utilisateur: att.utilisateur, utilisateurLibelle: att.libelle, profil: aff.profil, par: b['par']));
-    // Comme pour un poste : la durée de validité est celle de la mère, rendue avec le code (l'écran ne l'écrit jamais).
-    return {'code': code, 'ref': ref, 'cle': pont.cleBase64, 'profil': aff.profil, 'fonction': aff.fonction, 'service': aff.service, 'expire': expire, 'validite_s': ttl ~/ 1000};
+    return {'code': code, 'ref': ref, 'cle': pont.cleBase64, 'profil': aff.profil, 'fonction': aff.fonction, 'service': aff.service};
   }
 
   Future<void> demarrer() async {
     _serveur = await HttpServer.bind(cfg.ecouteReseau ? InternetAddress.anyIPv4 : InternetAddress.loopbackIPv4, cfg.port);
     pont.demarrer();
+    // V-SEC-1012-PURGE (10/12/2026) : les anciennes lignes du journal qui portent un secret en clair sont rechiffrées, une fois, de façon rejouable ; puis les rangs non utilisés des
+    // plages de secours des années révolues sont inscrits au registre.
+    try {
+      await verrou.executer(purgerSecretsEnClair);
+    } catch (e) {
+      evenementAsync('erreur', 'securite', 'Rechiffrement des secrets du journal impossible : $e');
+    }
+    try {
+      await cloreRangsNonUtilises();
+    } catch (e) {
+      evenementAsync('erreur', 'registres', 'Inscription des rangs non utilisés impossible : $e');
+    }
     horsSite.demarrer();
     // Sauvegarde quotidienne : toutes les 5 minutes on regarde si l'heure est venue et si la dernière date de plus de `mere.delaiSauvegardeQuotidienneHeures` (réglage daté, 20 h d'attente).
     _sauvegardeur = Timer.periodic(const Duration(minutes: 5), (_) async {
@@ -2556,13 +2786,35 @@ class Mere {
     // Copie locale des scans : on regarde chaque minute si la période réglée est écoulée (la copie est incrémentale : elle ne coûte presque rien tant que rien ne change).
     _sauvegardeurScans = Timer.periodic(const Duration(minutes: 1), (_) => unawaited(copierScansSiDu()));
     _relectureDelaiRelais = Timer.periodic(const Duration(minutes: 1), (_) => unawaited(verrou.executer(relireDelaiRelais).catchError((Object _) {})));
+    // ROBUSTESSE (10/12/2026) : la lecture du corps est DANS le `try` (un client qui coupe pendant l'envoi reçoit un refus nommé, la mère continue) ; et la zone du serveur
+    // garde toute erreur imprévue d'une requête (`onError`) au lieu de laisser tomber le processus.
     _serveur!.listen((req) async {
-      final b = await corpsJson(req);
-      final q = req.uri.queryParameters;
+      var q = req.uri.queryParameters;
       int statut = 200;
       Object? out;
+      // LE CANAL LOCAL CHIFFRÉ (10/12/2026) : une requête de poste arrive DANS une enveloppe (`POST /sync/local`) ; elle est ouverte ici, traitée comme avant, et sa réponse repart
+      // dans une enveloppe de même identifiant. Une route de poste reçue EN CLAIR est refusée en nommant (`enveloppe_requise`).
+      ({Enveloppes env, String id, String appareil})? canal;
       try {
-        final cle = '${req.method} ${req.uri.path}';
+        var b = await corpsJson(req);
+        var chemin = req.uri.path;
+        var methode = req.method;
+        if (req.method == 'POST' && chemin == cheminCanalLocal) {
+          final o = await ouvrirCanalLocal(b);
+          canal = (env: o.env, id: o.id, appareil: o.appareil);
+          final uri = Uri.parse('${o.charge['c'] ?? ''}');
+          if (!cheminExigeEnveloppe(uri.path)) throw Err(403, 'route_hors_canal', 'Cette route ne passe pas par le canal des postes.', {'geste': 'Aucun'});
+          _entetesCanal[req] = {'authorization': o.charge['j'] == null ? null : 'Bearer ${o.charge['j']}', 'x-sigh-schema': o.charge['s'] == null ? null : '${o.charge['s']}'};
+          chemin = uri.path;
+          methode = '${o.charge['m'] ?? 'GET'}';
+          q = uri.queryParameters;
+          b = o.charge['b'] is Map ? (o.charge['b'] as Map).cast<String, Object?>() : <String, Object?>{};
+          if (o.modeCode && chemin != '/appairage') throw Err(403, 'route_hors_canal', 'Le code d’appairage n’ouvre que l’appairage.', {'geste': 'Aucun'});
+        } else if (cheminExigeEnveloppe(chemin)) {
+          throw Err(426, codeEnveloppeRequise, 'Ce poste parle à la mère EN CLAIR sur le réseau local : depuis le 10/12/2026 la mère n’accepte plus que le canal chiffré.',
+              {'geste': 'Mettre à jour ce poste (la même version que la mère)'});
+        }
+        final cle = '$methode $chemin';
         out = cle == 'POST /admin/code-mobile'
             ? await codeMobile(req, b)
             : cle == 'POST /admin/relais/changer'
@@ -2572,14 +2824,16 @@ class Mere {
 
             : cle == 'POST /admin/code-relais'
                 ? await codeRelaisPoste(req, b) // réseau (relais) : jamais sous le verrou de la base
+            : cle == 'POST /admin/contact-editeur' || cle == 'POST /sync/contact-editeur'
+                ? await _contactEditeur(cle, req, b) // réseau (relais) : jamais sous le verrou de la base
 
-            : req.uri.path == '/acces' || req.uri.path.startsWith('/acces/') || req.uri.path.startsWith('/admin/acces/')
+            : chemin == '/acces' || chemin.startsWith('/acces/') || chemin.startsWith('/admin/acces/')
                 ? await acces.route(cle, req, b, q) // chiffrement hors verrou ; la base sous le verrou, dans la route
-            : req.uri.path.startsWith('/admin/synchro/')
+            : chemin.startsWith('/admin/synchro/')
                 ? await routeSynchroBarre(cle, req) // réseau (relais) : jamais sous le verrou de la base
-            : req.uri.path.startsWith('/admin/horssite/')
+            : chemin.startsWith('/admin/horssite/')
                 ? await routeHorsSite(cle, req, b, q) // réseau et disque : jamais sous le verrou de la base
-                : req.uri.path.startsWith('/admin/satisfaction/')
+                : chemin.startsWith('/admin/satisfaction/')
                     ? await pont.satisfaction.route(cle, req, b) // réseau (relais) : jamais sous le verrou de la base
                     : await verrou.executer(() => route(cle, req, b, q));
       } on Err catch (e) {
@@ -2590,10 +2844,20 @@ class Mere {
         out = {'code': 'erreur_interne', 'motif': '$e', 'pile': '$s'.split('\n').take(3).join(' | ')};
         evenementAsync('erreur', 'requete', '${req.method} ${req.uri.path} : $e');
       }
+      // La réponse d'une requête du canal repart CHIFFRÉE (même identifiant, sens « vers le poste ») : son statut voyage dans l'enveloppe.
+      if (canal != null) {
+        try {
+          out = await canal.env.chiffrer({'statut': statut, 'corps': out}, id: canal.id, appareil: canal.appareil, dir: dirLocalVersPoste, n: 0);
+          statut = 200;
+        } catch (e) {
+          statut = 500;
+          out = {'code': 'erreur_interne', 'motif': 'Réponse du canal impossible à chiffrer.'};
+        }
+      }
       try {
         await repondre(req, statut, out);
       } catch (_) {/* le client est parti */}
-    });
+    }, onError: (Object e) => evenementAsync('erreur', 'requete', 'Erreur du serveur HTTP (requête abandonnée) : $e'));
     annoncerPret(_serveur!.port);
   }
 

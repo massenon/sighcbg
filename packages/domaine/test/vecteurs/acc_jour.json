@@ -1,0 +1,83 @@
+{
+  "_source": "Accueil › Accueil du jour : Venues du jour et Tri à l'arrivée (Direction, 08/12/2026, nuit ; LOTS-ECRANS-2026-12-08.md). Vecteurs écrits à la main ; données d'ESSAI fictives, aucun nom réel. Instants locaux (sans fuseau). Grille de tri : liste d'attente, à valider par le médecin chef.",
+  "jour": "2026-12-08",
+  "tickets": [
+    {"id": "K1", "patientId": "P1", "patientCode": "ESSAI/1/26", "arriveeLe": "2026-12-08T08:00:00", "etape": "constantes", "etat": "attente", "poste": "consultation"},
+    {"id": "K2", "patientId": "P2", "patientCode": "ESSAI/2/26", "arriveeLe": "2026-12-08T08:05:00", "etape": "constantes", "etat": "attente", "poste": "consultation"},
+    {"id": "K3", "patientId": "P3", "patientCode": "ESSAI/3/26", "arriveeLe": "2026-12-08T08:10:00", "etape": "consultation", "etat": "servi", "poste": "consultation"},
+    {"id": "K4", "patientId": "P4", "patientCode": "ESSAI/4/26", "arriveeLe": "2026-12-08T08:15:00", "etape": "clos", "etat": "servi", "poste": "consultation"},
+    {"id": "K5", "patientId": "P5", "patientCode": "ESSAI/5/26", "arriveeLe": "2026-12-08T08:20:00", "etape": "clos", "etat": "servi", "poste": "consultation"},
+    {"id": "K6", "patientId": "P6", "patientCode": "ESSAI/6/26", "arriveeLe": "2026-12-08T08:25:00", "etat": "clos", "poste": "laboratoire"},
+    {"id": "K7", "patientId": "P7", "patientCode": "ESSAI/7/26", "arriveeLe": "2026-12-08T08:30:00", "etat": "servi", "poste": "laboratoire"},
+    {"id": "K8", "patientId": "P8", "patientCode": "ESSAI/8/26", "arriveeLe": "2026-12-08T08:35:00", "etat": "attente", "poste": "caisse"},
+    {"id": "K9", "patientId": "P9", "patientCode": "ESSAI/9/26", "arriveeLe": "2026-12-07T08:35:00", "etat": "attente", "poste": "caisse"},
+    {"id": "K10", "patientId": "P10", "patientCode": "ESSAI/10/26", "arriveeLe": "2026-12-08T08:40:00", "etat": "attente", "poste": "caisse", "statut": "archive"}
+  ],
+  "constantes": [
+    {"id": "C1", "patientId": "P1", "dateHeure": "2026-12-08T08:10"},
+    {"id": "C2", "patientId": "P2", "dateHeure": "2026-12-08T07:00"}
+  ],
+  "taches": [
+    {"id": "T1", "type": "encaissement", "statut": "en_attente", "patientId": "P4", "creeLe": "2026-12-08T09:00:00"},
+    {"id": "T2", "type": "encaissement", "statut": "fait", "patientId": "P6", "creeLe": "2026-12-08T09:00:00"}
+  ],
+  "demandes": [
+    {"id": "D1", "patientId": "P5", "dateHeure": "2026-12-08T09:00:00", "etatAnalyse": "en_cours"},
+    {"id": "D2", "patientId": "P6", "dateHeure": "2026-12-08T09:00:00", "etatAnalyse": "valide"},
+    {"id": "D3", "patientId": "P4", "dateHeure": "2026-12-07T09:00:00", "statut": "en_attente"}
+  ],
+  "couvertures": [
+    {"id": "CV1", "patientId": "P1", "statut": "active"},
+    {"id": "CV2", "patientId": "P2", "statut": "resiliee"},
+    {"id": "CV3", "patientId": "P3", "dateFin": "2026-12-01"},
+    {"id": "CV4", "patientId": "P4", "dateDebut": "2026-12-09"},
+    {"id": "CV5", "patientId": "P5", "dateDebut": "2026-01-01", "dateFin": "2026-12-31"}
+  ],
+  "venues": [
+    {"id": "K1", "etape": "arrive", "assure": true, "heure": "08:00"},
+    {"id": "K2", "etape": "constantes", "assure": false, "heure": "08:05"},
+    {"id": "K3", "etape": "consultation", "assure": false, "heure": "08:10"},
+    {"id": "K4", "etape": "caisse", "assure": false, "heure": "08:15"},
+    {"id": "K5", "etape": "examen", "assure": true, "heure": "08:20"},
+    {"id": "K6", "etape": "sorti", "assure": false, "heure": "08:25"},
+    {"id": "K7", "etape": "consultation", "assure": false, "heure": "08:30"},
+    {"id": "K8", "etape": "arrive", "assure": false, "heure": "08:35"}
+  ],
+  "grille": {"vitaux": ["Inconscience", "Hémorragie abondante"], "urgents": ["Douleur intense", "Grossesse avec saignement ou contractions"]},
+  "priorites": [
+    {"signes": [], "attendu": "non_urgent"},
+    {"signes": ["Douleur intense"], "attendu": "urgent"},
+    {"signes": ["Douleur intense", " Inconscience "], "attendu": "urgence_vitale"},
+    {"signes": ["Signe hors grille"], "attendu": "non_urgent"}
+  ],
+  "orientations": [
+    {"priorite": "urgence_vitale", "grossesse": true, "attendu": "urgences"},
+    {"priorite": "urgent", "grossesse": true, "attendu": "maternite"},
+    {"priorite": "urgent", "grossesse": false, "attendu": "urgences"},
+    {"priorite": "non_urgent", "grossesse": false, "attendu": "file"}
+  ],
+  "refusTri": [
+    {"nom": "sans motif", "motif": " ", "priorite": "urgent", "grille": "urgent", "orientation": "", "justification": "", "code": "TRI_MOTIF_REQUIS"},
+    {"nom": "priorité inconnue", "motif": "Chute", "priorite": "rouge", "grille": "urgent", "orientation": "", "justification": "", "code": "TRI_PRIORITE_INCONNUE"},
+    {"nom": "orientation inconnue", "motif": "Chute", "priorite": "urgent", "grille": "urgent", "orientation": "pharmacie", "justification": "", "code": "TRI_ORIENTATION_INCONNUE"},
+    {"nom": "priorité abaissée sans justification", "motif": "Chute", "priorite": "non_urgent", "grille": "urgent", "orientation": "file", "justification": "", "code": "TRI_PRIORITE_ABAISSEE"},
+    {"nom": "priorité abaissée justifiée", "motif": "Chute", "priorite": "non_urgent", "grille": "urgent", "orientation": "file", "justification": "Douleur calmée", "code": null},
+    {"nom": "priorité relevée sans justification", "motif": "Chute", "priorite": "urgence_vitale", "grille": "urgent", "orientation": "urgences", "justification": "", "code": null}
+  ],
+  "refusOrienter": [
+    {"nom": "déjà orientée", "tri": {"statut": "oriente"}, "orientation": "file", "code": "TRI_DEJA_ORIENTE"},
+    {"nom": "orientation inconnue", "tri": {"statut": "en_attente"}, "orientation": "x", "code": "TRI_ORIENTATION_INCONNUE"},
+    {"nom": "orientation valable", "tri": {"statut": "en_attente"}, "orientation": "maternite", "code": null}
+  ],
+  "reevaluation": {
+    "maintenant": "2026-12-08T10:00:00",
+    "minutes": 30,
+    "cas": [
+      {"nom": "tri récent", "tri": {"dateHeure": "2026-12-08T09:45:00", "priorite": "urgent", "statut": "en_attente"}, "due": false, "priorite": "urgent"},
+      {"nom": "tri ancien", "tri": {"dateHeure": "2026-12-08T09:00:00", "priorite": "urgent", "statut": "en_attente"}, "due": true, "priorite": "urgent"},
+      {"nom": "réévalué récemment", "tri": {"dateHeure": "2026-12-08T09:00:00", "priorite": "urgent", "statut": "en_attente", "reevaluations": [{"dateHeure": "2026-12-08T09:50:00", "priorite": "urgence_vitale"}]}, "due": false, "priorite": "urgence_vitale"},
+      {"nom": "orienté", "tri": {"dateHeure": "2026-12-08T08:00:00", "priorite": "non_urgent", "statut": "oriente"}, "due": false, "priorite": "non_urgent"},
+      {"nom": "archivé", "tri": {"dateHeure": "2026-12-08T08:00:00", "priorite": "non_urgent", "statut": "archive"}, "due": false, "priorite": "non_urgent"}
+    ]
+  }
+}

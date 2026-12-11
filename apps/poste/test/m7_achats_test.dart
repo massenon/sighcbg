@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show commandeIdContenu, commandeReferenceProvisoire, gesteValiderAchats, money;
+import 'package:sigh_domaine/sigh_domaine.dart' show commandeIdContenu, commandeReferenceProvisoire, gesteValiderAchats, money, LibellesRoles, roleArbitreBesoins;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/service_installation.dart';
@@ -13,6 +13,9 @@ import 'aide_polices.dart';
 /// Achats (M7) : les règles sont rejouées sur des vecteurs de la maquette (`packages/domaine/test/achats_test.dart`) ; ici, l'ÉCRAN — ce que l'agent
 /// voit, ce qui est écrit, refusé, annulable, et ce qui est ABSENT faute de droit.
 final donnees = DonneesNavigation.depuisDossier();
+
+/// La commande de validation nomme le rôle qui valide par son libellé RÉGLABLE (point E, 09/12/2026).
+String get _valider => 'Valider (${LibellesRoles.libelle(roleArbitreBesoins)})';
 final aujourdhui = DateTime(2026, 10, 30);
 num n(Object? v) => v is num ? v : (num.tryParse('${v ?? ''}') ?? 0);
 
@@ -105,6 +108,15 @@ Fiche poserBon(Magasin m, String ref, String etape,
       ],
       'montantEstime': 6500,
     }, prefixe: 'BES').fiche;
+
+/// Saisit le lot et la péremption des [nb] premières lignes de la réception (obligatoires pour toute quantité acceptée, 06/12/2026).
+Future<void> saisirLots(WidgetTester t, int nb) async {
+  for (var i = 0; i < nb; i++) {
+    await t.enterText(find.byKey(Key('lot:$i')), 'LOT-T$i');
+    await t.enterText(find.byKey(Key('peremption:$i')), '31/12/2028');
+  }
+  await t.pump();
+}
 
 /// La livraison que le registre montre en tête (tri par date décroissante).
 Fiche enTete(Iterable<Fiche> l) =>
@@ -250,21 +262,32 @@ void main() {
       expect(find.byTooltip('Modifier'), findsWidgets);
       await onglet(t, 'achats');
       expect(find.byTooltip('Valider le besoin'), findsNothing);
-      expect(find.byTooltip('Transformer en bon de commande'), findsWidgets);
+      expect(find.byTooltip('Convertir en bon de commande'), findsWidgets);
     });
   });
 
   group('besoins : les gestes de l\'achat', () {
-    cas('transformer en commande passe le bon en préparation et ouvre les commandes', (t) async {
+    // 06/12/2026 : « Convertir en bon de commande » EN UN CLIC (l'ancien geste ouvrait l'écran des commandes, la commande restait à saisir).
+    cas('convertir en bon de commande, en un clic : la commande naît en attente de validation Direction, le besoin passe en préparation et porte sa référence', (t) async {
       final m = magasin();
       poserBon(m, 'BEB-TEST-6', 'accorde');
+      final avant = m.collection('commandes').actives.length;
       await ouvrir(t, m, 'm7-besoins', role: 'stock');
       await onglet(t, 'achats');
-      await toucher(t, find.byTooltip('Transformer en bon de commande').first);
-      expect(find.textContaining('La commande devra être validée par la Directrice Administrative'), findsWidgets);
-      await toucher(t, bouton('Ouvrir les commandes'));
-      expect(bon(m, 'BEB-TEST-6')['etape'], 'prepare');
-      expect(bon(m, 'BEB-TEST-6')['preparePar'], isNotNull);
+      await toucher(t, find.byTooltip('Convertir en bon de commande').first);
+      final b = bon(m, 'BEB-TEST-6');
+      expect(b['etape'], 'prepare');
+      expect(b['preparePar'], isNotNull);
+      expect(m.collection('commandes').actives.length, avant + 1);
+      final cmd = m.collection('commandes').actives.firstWhere((c) => c['besoinRef'] == 'BEB-TEST-6');
+      // La quantité commandée est la quantité ACCORDÉE (8), au prix d'achat du besoin ; le fournisseur est celui que l'article nomme au référentiel.
+      expect([cmd['statutCommande'], cmd['origine'], cmd['fournisseur'], cmd['montant'], cmd['valideePar']], ['attente_validation', 'besoin', 'CAME', 8 * 650, isNull]);
+      expect(b['commandeRef'], cmd['reference']);
+      expect(find.textContaining('converti en bon de commande'), findsOneWidget);
+      // Annuler défait les deux écritures.
+      await toucher(t, find.text('Annuler').last);
+      expect(bon(m, 'BEB-TEST-6')['etape'], 'accorde');
+      expect(m.collection('commandes').actives.length, avant);
     });
 
     cas('distribuer sort le bon du circuit d\'achat (issue « distribué »)', (t) async {
@@ -382,8 +405,8 @@ void main() {
       final m = magasin();
       commande(m, 'BC-TEST-1', 'attente_validation');
       await ouvrir(t, m, 'm7-commandes', role: 'da');
-      expect(find.textContaining('en attente de validation par la Directrice Administrative'), findsOneWidget);
-      await toucher(t, find.byTooltip('Valider (Direction)').first);
+      expect(find.textContaining('en attente de validation par la Direction'), findsOneWidget);
+      await toucher(t, find.byTooltip(_valider).first);
       expect(find.text('Valider la commande BC-TEST-1 ?'), findsOneWidget);
       await toucher(t, bouton('Valider la commande'));
       final c = m.collection('commandes').toutes.firstWhere((x) => x['reference'] == 'BC-TEST-1');
@@ -402,7 +425,7 @@ void main() {
       commande(m, 'BC-TEST-2', 'attente_validation');
       await ouvrir(t, m, 'm7-commandes', role: 'comptable');
       expect(find.text('BC-TEST-2'), findsOneWidget);
-      expect(find.byTooltip('Valider (Direction)'), findsNothing);
+      expect(find.byTooltip(_valider), findsNothing);
       expect(find.byTooltip('Modifier'), findsNothing);
       expect(bouton('Nouvelle commande'), findsNothing);
       expect(find.byTooltip('Consulter'), findsWidgets);
@@ -416,7 +439,7 @@ void main() {
       poserBon(m, 'BEB-TEST-ADM', 'validation_da');
       await ouvrir(t, m, 'm7-commandes', role: 'admin');
       expect(find.text('BC-TEST-ADM'), findsOneWidget);
-      expect(find.byTooltip('Valider (Direction)'), findsNothing);
+      expect(find.byTooltip(_valider), findsNothing);
       await ouvrir(t, m, 'm7-besoins', role: 'admin');
       expect(ong('arbitrage'), findsNothing);
       expect(ong('tous'), findsOneWidget, reason: 'il garde le registre : seul le geste lui est retiré');
@@ -433,13 +456,13 @@ void main() {
         rbac.mettreAJour(fiche['id'], {'droitsGestes': {...((fiche['droitsGestes'] as Map?) ?? const {}), gesteValiderAchats: true}});
       }
       await ouvrir(t, m, 'm7-commandes', role: 'admin');
-      expect(find.byTooltip('Valider (Direction)'), findsWidgets, reason: 'accordé par décision');
+      expect(find.byTooltip(_valider), findsWidgets, reason: 'accordé par décision');
       await ouvrir(t, m, 'm7-besoins', role: 'admin');
       expect(ong('arbitrage'), findsOneWidget);
       // Retiré à la DAF : elle ne valide plus (la décision l'emporte sur l'origine).
       rbac.inserer({'role': 'da', 'statut': 'actif', 'droitsGestes': {gesteValiderAchats: false}});
       await ouvrir(t, m, 'm7-commandes', role: 'da');
-      expect(find.byTooltip('Valider (Direction)'), findsNothing);
+      expect(find.byTooltip(_valider), findsNothing);
     });
 
     cas('une commande créée porte la série BC-2026 à la suite de l\'existante et son montant est la somme de ses lignes',
@@ -562,9 +585,17 @@ void main() {
       expect(find.byKey(const Key('ecart:0')), findsOneWidget);
       expect((t.widget(find.byKey(const Key('ecart:0'))) as Text).data, contains('5'));
       expect((t.widget(find.byKey(const Key('ecart:1'))) as Text).data, '0');
+      // 06/12/2026 : le lot, la péremption et le prix d'achat sont OBLIGATOIRES pour toute quantité acceptée (le prix est proposé au prix de la commande).
+      final lotsAvant = m.collection('lots').actives.length;
+      await toucher(t, bouton('Valider la réception'));
+      expect(find.textContaining('le numéro de lot est obligatoire'), findsOneWidget);
+      expect(m.collection('lots').actives.length, lotsAvant);
+      await saisirLots(t, 2);
       await toucher(t, bouton('Valider la réception'));
       final bl = m.collection('livraisons').actives.first;
-      expect(bl['reference'], '26LNA00099');
+      // Le bon porte SA référence interne (série des bons de livraison) et le numéro du bon du fournisseur.
+      expect('${bl['reference']}', startsWith('BL-'));
+      expect(bl['numeroBLFournisseur'], '26LNA00099');
       expect(bl['commandeRef'], 'BC-TEST-REC');
       expect(bl['statutReception'], 'ecart');
       expect(bl['controlePar'], ['METIAVI Zobo', 'DATU Amachim']);
@@ -581,11 +612,15 @@ void main() {
       expect(m.collection('mouvements').actives.length, mouvementsAvant + 2);
       final mv = m.collection('mouvements').actives.first;
       expect(mv['type'], 'entree');
-      expect(mv['justificatif'], 'Bon de livraison 26LNA00099');
-      expect(m.collection('commandes').toutes.firstWhere((x) => x['reference'] == 'BC-TEST-REC')['statutCommande'], 'livree');
-      expect(find.text('Réception enregistrée — 1 écart(s) constaté(s).'), findsOneWidget);
-      // La commande a quitté la file de réception.
-      expect(find.text('BC-TEST-REC'), findsNothing);
+      expect(mv['justificatif'], 'Bon de livraison ${bl['reference']}');
+      expect('${mv['lot']}', startsWith('LOT-T'));
+      expect(m.collection('lots').actives.length, lotsAvant + 2);
+      // Les 5 manquants ouvrent UN écart ; la commande est PARTIELLEMENT livrée : elle reste dans la file, son reliquat se réceptionnera par un autre bon.
+      final ecarts = (bl['ecarts'] as List).cast<Map>();
+      expect([ecarts.single['type'], ecarts.single['quantite'], ecarts.single['valeur'], ecarts.single['statutEcart']], ['manquant', 5, 5 * 650, 'ouvert']);
+      expect(m.collection('commandes').toutes.firstWhere((x) => x['reference'] == 'BC-TEST-REC')['statutCommande'], 'partielle');
+      expect(find.text('Réception ${bl['reference']} enregistrée — 22 unité(s) en stock, 1 écart(s) ouvert(s).'), findsOneWidget);
+      expect(find.text('BC-TEST-REC'), findsOneWidget);
     });
 
     cas('annuler la réception restitue les stocks, retire le bordereau et les mouvements, rend la commande réceptionnable',
@@ -599,10 +634,14 @@ void main() {
       final mvAvant = m.collection('mouvements').actives.length;
       final blAvant = m.collection('livraisons').actives.length;
       await ouvrirReception(t, m);
+      final lotsAvant = m.collection('lots').actives.length;
       await ecrire(t, 'referenceBL', '26LNA00100');
+      await saisirLots(t, 2);
       await toucher(t, bouton('Valider la réception'));
       expect(m.collection('livraisons').actives.length, blAvant + 1);
+      expect(m.collection('commandes').toutes.firstWhere((x) => x['reference'] == 'BC-TEST-REC')['statutCommande'], 'livree');
       await toucher(t, find.text('Annuler').last);
+      expect(m.collection('lots').actives.length, lotsAvant);
       for (final id in ['PRD0001', 'PRD0002']) {
         final p = m.collection('produits').parId(id)!;
         for (final k in ['stockGros', 'stock', 'cump']) {

@@ -11,6 +11,7 @@ import '../../core/service_installation.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../mere/activation.dart' show ActivationRefusee;
+import 'ins_validations.dart';
 
 /// LA MODALE « CONFIGURATIONS À FAIRE AVANT L'UTILISATION » (PRD-POSTE-premiere-installation, EF-INST-03 à 07, PLAN étapes 6 à 8). Elle s'ouvre toute seule sur le
 /// tableau de bord de l'administrateur après l'installation, se rouvre par la pastille de la barre, et ne se rouvre plus seule une fois l'assistant clos.
@@ -99,8 +100,12 @@ class _EtatCorps extends State<_Corps> {
       };
 
   /// Une étape : titre, état, motif de verrou s'il y en a un, contenu. Verrouillée = visible, atténuée, non cliquable, avec son motif.
-  Widget _etape(BuildContext c, String id, String explication, List<Widget> actions) {
+  /// [annexe] : un bloc rangé DANS l'étape, sous ses actions, mais qui garde son propre comportement (ni atténué ni masqué par le verrou de l'étape) :
+  /// le bloc « Validations » dans « 2. Configurer la clinique » (Direction, 09/12/2026).
+  Widget _etape(BuildContext c, String id, String explication, List<Widget> actions, {Widget? annexe}) {
     final verrou = e.motifVerrou(id);
+    // Mère seulement REPORTÉE : l'étape 2 reste ouverte, avec un bandeau qui dit que rien n'est diffusé avant l'activation (décision de l'utilisateur du 10/12/2026).
+    final avertissement = verrou == null ? e.avertissement(id) : null;
     final rang = etapesInstallation.indexOf(id) + 1;
     return Container(
         key: Key('ins:etape-$id'),
@@ -110,19 +115,26 @@ class _EtatCorps extends State<_Corps> {
             color: verrou == null ? Colors.white : JetonsShell.slate50,
             border: Border.all(color: JetonsShell.slate200),
             borderRadius: BorderRadius.circular(8)),
-        child: Opacity(
-            opacity: verrou == null ? 1 : 0.6,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Text('$rang. ${libellesEtapesInstallation[id]}',
-                    style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
-                const Spacer(),
-                _pastille(e.etat(id)),
-              ]),
-              const SizedBox(height: 4),
-              Text(verrou ?? explication, key: Key('ins:motif-$id'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)),
-              if (verrou == null && actions.isNotEmpty) ...[const SizedBox(height: 12), Wrap(spacing: 8, runSpacing: 8, children: actions)],
-            ])));
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Opacity(
+              opacity: verrou == null ? 1 : 0.6,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Text('$rang. ${libellesEtapesInstallation[id]}',
+                      style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
+                  const Spacer(),
+                  _pastille(service.etatEtape(id)),
+                ]),
+                const SizedBox(height: 4),
+                Text(verrou ?? explication, key: Key('ins:motif-$id'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)),
+                if (avertissement != null) ...[
+                  const SizedBox(height: 8),
+                  NoteSigh(avertissement, key: Key('ins:avertissement-$id'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+                ],
+                if (verrou == null && actions.isNotEmpty) ...[const SizedBox(height: 12), Wrap(spacing: 8, runSpacing: 8, children: actions)],
+              ])),
+          if (annexe != null) ...[const SizedBox(height: 12), annexe],
+        ]));
   }
 
   Widget _lien(String id, String libelle) {
@@ -171,7 +183,7 @@ class _EtatCorps extends State<_Corps> {
     final admins = service.administrateursActifs();
     final cloture = e.phase == PhaseInstallation.cloturee;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('${e.nombreFaites} étape(s) faite(s) sur ${etapesInstallation.length}',
+      Text('${service.nombreFaites} étape(s) faite(s) sur ${etapesInstallation.length}',
           key: const Key('ins:progression'), style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
       const SizedBox(height: 12),
       _etape(context, 'mere',
@@ -188,18 +200,27 @@ class _EtatCorps extends State<_Corps> {
       _etape(context, 'configurations',
           'Réglez la clinique sur ce poste : chaque réglage part vers le relais et les autres postes. Une configuration est détectée dès qu’elle est enregistrée ; un écran qui n’a rien à changer se marque « Rien à changer ». L’étape se termine toute seule.', [
         for (final (id, libelle) in ecransConfigurationsInstallation) _ligneConfiguration(id, libelle, lignes[id] ?? (ecrit: false, verifie: false)),
-      ]),
+      ],
+          // VALIDATIONS (Direction, 08/12/2026 ; rangé dans l'étape 2 le 09/12/2026) : les écrans où une valeur se valide ou se contresigne ; sans effet sur la
+          // clôture ni sur l'état de l'étape, et visible même étape verrouillée (comme lorsqu'il était hors des étapes).
+          // Repliable (10/12/2026) : le choix replié / déplié est mémorisé sur CE poste (état d'installation local, jamais synchronisé).
+          annexe: SectionValidations(
+              magasin: magasin, ouvert: ouvert, aller: aller, dansEtape: true, depliee: e.validationsDepliees, surBascule: (v) => unawaited(service.poserValidationsDepliees(v)))),
       _etape(context, 'comptes',
           'Créez les comptes des agents (identifiant, rôle) et donnez-leur un mot de passe. Un SECOND administrateur est obligatoire pour clore l’assistant : $admins sur ${ServiceInstallation.administrateursRequis} pour l’instant. L’étape se termine toute seule dès que le second administrateur existe.',
           [_lien('m14-utilisateurs', 'Comptes utilisateurs')]),
       _etape(context, 'appairages',
           estMere
-              ? 'Émettez un code d’appairage (usage unique, durée de validité réglée par la clinique et annoncée par la mère à l’émission) pour chaque poste fileul et chaque mobile. Un poste fileul qui s’appaire reprend les configurations : il n’a rien à refaire.'
+              ? 'Émettez un code d’appairage (usage unique) pour chaque poste fileul et chaque mobile, puis saisissez-le sur le poste ou le mobile : un appareil n’est appairé qu’une fois son code utilisé. Un poste fileul qui s’appaire reprend les configurations : il n’a rien à refaire.'
               : 'L’appairage des postes et des mobiles se fait depuis la mère : activez-la d’abord (étape 1).',
           [
             if (estMere) _lien(ecranAppairages, 'Appareils et appairage'),
-            Text(service.appareilsAppaires == null ? 'Appairages non relevés.' : '${service.appareilsAppaires} appareil(s) appairé(s).',
-                key: const Key('ins:appareils'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12)),
+            Text(
+                service.appareilsAppaires == null
+                    ? 'Appairages non relevés.'
+                    : '${service.appareilsAppaires} appareil(s) appairé(s)${(service.codesEnAttente ?? 0) > 0 ? ' · ${service.codesEnAttente} code(s) en attente d’utilisation (à saisir sur le poste ou le mobile)' : ''}.',
+                key: const Key('ins:appareils'),
+                style: const TextStyle(color: JetonsShell.slate600, fontSize: 12)),
           ]),
       const SizedBox(height: 4),
       if (cloture)
@@ -227,7 +248,11 @@ class _EtatCorps extends State<_Corps> {
   void _modaleActivation(BuildContext context) {
     // ADRESSE DU RELAIS PRÉREMPLIE (Direction, 25/11/2026) : la graine de l'installation la propose si le poste n'a encore AUCUNE adresse de relais réglée
     // (ni config-clinique.json, ni activation) ; champ modifiable, rien n'est écrit avant « Activer ».
-    final relaisPropose = GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: ConfigCliniquePoste.valeur.value.relais);
+    // Une adresse DÉJÀ réglée (installateur /RELAIS=…, config-clinique.json) préremplit elle-même le champ (essai local du 02/12/2026 : le champ restait vide) ; sinon, la graine.
+    final dejaRegle = ConfigCliniquePoste.valeur.value.relais.trim();
+    final relaisPropose = dejaRegle.isNotEmpty
+        ? (dejaRegle.toLowerCase().startsWith('https://') ? dejaRegle.substring(8) : dejaRegle)
+        : GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: '');
     final f = ControleurFormulaire(const [
       ChampDef(
           nom: 'relais',

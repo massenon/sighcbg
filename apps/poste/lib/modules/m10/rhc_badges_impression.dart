@@ -10,6 +10,8 @@ import 'rhb_commun.dart';
 import 'rhc_badge_carte.dart';
 import 'rhc_badges.dart';
 import 'rhc_commun.dart';
+import 'rhe_commun.dart' show rheRefus;
+import 'rhf_dossier.dart' show RhfLotsBadges, rhfEnregistrerLotImprime;
 
 /// `m10-badges-impression` — « Planche d'impression des badges » : pour les cliniques SANS imprimante à cartes, dix badges sur une feuille A4 avec des repères de
 /// découpe. Un badge RETIRÉ n'est jamais proposé : réimprimer une carte retirée la remettrait en circulation. Le pied normalisé (date, utilisateur, identifiant) va sur la
@@ -22,7 +24,7 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
   @override
   String get description => 'Sélection multiple puis pose sur feuille A4 avec repères de découpe, ou impression carte par carte.';
   @override
-  Widget build(BuildContext context) => RhbEcoute(collections: const ['badges', 'modelesBadge', 'personnel'], construire: _corps);
+  Widget build(BuildContext context) => RhbEcoute(collections: const ['badges', 'modelesBadge', 'personnel', rh2ColLotsBadges], construire: _corps);
 
   Widget _corps(BuildContext context, ContexteEcran c) {
     final rows = trierPar([for (final b in rhbActives(c, 'badges')) if (rhcEtatBadge(b['etat']).actif) b], (b) => b['agent']);
@@ -60,6 +62,8 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
               onPressed: () => afficherApercuBadge(context, c, badge: b, modele: rhcModeleDe(c, b), agent: rhaAgentPar(c.magasin, b['personnelId']))),
         ],
       ),
+      // PLANCHE PRÉPARÉE et LOTS IMPRIMÉS (Direction, 06/12/2026) : chaque planche imprimée est enregistrée (badges, date, auteur).
+      RhfLotsBadges(imprimerPlanche: (ctx, badges) => _planche(ctx, c, badges)),
       rhcSource('Registre des badges — seuls les badges en cours de validité sont proposés.'),
     ]);
   }
@@ -69,6 +73,9 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
       ToastsSigh.afficher(ctx, 'Sélectionner au moins un badge.', type: TypeToast.attention);
       return;
     }
+    // LE LOT IMPRIMÉ s'enregistre (badges, date, auteur) ; un badge retiré ou perdu refuse le lot entier, nommé.
+    final refus = rhfEnregistrerLotImprime(c, selection);
+    if (refus != null) return rheRefus(ctx, refus);
     final modeles = rhbActives(c, 'modelesBadge');
     // Le gabarit est celui du PREMIER badge sélectionné, à défaut le modèle par défaut.
     final modele = rhcModeleNormalise(c.magasin.collection('modelesBadge').parId(selection.first['modeleId']) ?? rhcModeleParDefaut(modeles), modeles);

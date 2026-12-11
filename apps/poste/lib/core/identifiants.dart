@@ -166,7 +166,7 @@ class ServiceIdentifiants {
       _ecrireTentative(id, AccDecision(AccIssue.refuse, compte: decision.compte, message: d.message, motif: d.motif), maintenant, poste);
       return ResultatConnexion(decision: d, motifJournal: accMotifSansIdentifiant);
     }
-    final fin = accVerrouJusqua(f, maintenant);
+    final fin = _verrouActif(maintenant) ? accVerrouJusqua(f, maintenant) : null;
     if (fin != null) {
       final d = AccDecision(AccIssue.refuse, compte: decision.compte, message: accMessageVerrou(fin), motif: accMotifCompteVerrouille);
       _ecrireTentative(id, d, maintenant, poste);
@@ -176,7 +176,7 @@ class ServiceIdentifiants {
     if (!bon) {
       final r = accApresEchec(f, maintenant, dureeVerrou: Duration(minutes: seuilClinique(_magasin, cleDureeVerrouCompte, maintenant)));
       _col.mettreAJour(cle, r.patch);
-      _magasin.collection('utilisateurs').mettreAJour(cle, {'echecs': ((compte['echecs'] is num ? compte['echecs'] as num : 0).toInt()) + 1});
+      if (_verrouActif(maintenant)) _magasin.collection('utilisateurs').mettreAJour(cle, {'echecs': ((compte['echecs'] is num ? compte['echecs'] as num : 0).toInt()) + 1});
       final DateTime? fin2 = r.verrouille ? DateTime.parse('${r.patch['verrouJusqua']}') : null;
       final d = AccDecision(AccIssue.refuse,
           compte: decision.compte,
@@ -315,13 +315,16 @@ class ServiceIdentifiants {
 
   /// Le chemin du code d'appairage à la connexion : `null` quand le chemin ordinaire s'applique (poste partagé, autre compte, code absent, saisie qui n'est pas le code alors
   /// qu'un mot de passe existe) ; sinon la décision à rendre (première connexion, ou refus nommé écrit dans `tentativesConnexion`).
+  /// Le verrou après échecs est-il en vigueur ? Non quand la durée réglée est 0 : un verrou posé avant ce réglage est alors ignoré.
+  bool _verrouActif(DateTime maintenant) => seuilClinique(_magasin, cleDureeVerrouCompte, maintenant) > 0;
+
   Future<ResultatConnexion?> _premiereConnexion(
       {required Map<String, Object?> compte, required String cle, required String identifiant, required String saisie, required AccDecision decision, required DateTime maintenant, required String poste}) async {
     final attribue = UtilisateurPosteCourant.valeur.value;
     if (attribue == null || attribue != cle) return null;
     final fc = _codes.parId(_idCode(cle));
     if (fc == null) return null;
-    final fin = accVerrouJusqua(fc, maintenant);
+    final fin = _verrouActif(maintenant) ? accVerrouJusqua(fc, maintenant) : null;
     if (fin != null && fc['consommeLe'] == null) {
       final d = AccDecision(AccIssue.refuse, compte: decision.compte, message: accMessageVerrou(fin), motif: accMotifCompteVerrouille);
       _ecrireTentative(identifiant, d, maintenant, poste);

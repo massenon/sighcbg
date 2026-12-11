@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Pharmacie interne — urgences",
+   "libelle": "Tableau de bord stock",
    "rect": [
-    666.9,
+    799.2,
     141.0,
-    267.1,
+    207.7,
     38.0
    ]
   },
   {
-   "libelle": "Pharmacie externe — voie orale",
+   "libelle": "Stock gros (magasin)",
    "rect": [
-    942.0,
+    1014.9,
     141.0,
-    274.1,
+    201.2,
     38.0
    ]
   },
@@ -79,6 +79,12 @@
    1440.0,
    1100.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -94,7 +100,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -116,61 +122,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   808.4,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   848.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   892.4,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.8,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1157.2,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1182.2,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1197.2,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1217.2,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1243.2,
    0.0,
    184.8,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1289.2,
    14.5,
    116.8,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1289.2,
    28.5,
    101.1,
    13.0
@@ -184,73 +208,79 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
+   60.0,
+   102.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   583.7,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   850.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   905.8,
    60.0,
    127.2,
    36.0
   ],
-  "domaine-Finances": [
-   489.8,
-   60.0,
-   116.4,
-   36.0
-  ],
-  "domaine-RH": [
-   606.2,
-   60.0,
-   74.0,
-   36.0
-  ],
-  "domaine-Administration": [
-   680.2,
-   60.0,
-   154.7,
-   36.0
-  ],
   "domaine-Pilotage": [
-   834.8,
+   1033.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   962.0,
+  "raccourci-Assistant": [
+   1137.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1063.1,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1202.4,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1320.2,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -323,7 +353,7 @@
    24.0,
    351.0,
    1392.0,
-   1223.0
+   1373.0
   ],
   "kit:carte-entete": [
    25.0,
@@ -373,23 +403,23 @@
    119.1,
    42.0
   ],
-  "kit:onglet:lots": [
+  "kit:onglet:tarification": [
    164.1,
+   577.0,
+   106.4,
+   42.0
+  ],
+  "kit:onglet:lots": [
+   270.5,
    577.0,
    131.5,
    42.0
   ],
   "kit:onglet:mouvements": [
-   295.6,
+   402.0,
    577.0,
    142.1,
    42.0
-  ],
-  "fiche-produit-allergenes": [
-   45.0,
-   1031.0,
-   581.5,
-   20.0
   ],
   "pied-legal": [
    0.0,
@@ -408,34 +438,52 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
+    808.4,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    928.2,
+    848.4,
     10.0,
     36.0,
     36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    892.4,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.8,
+    15.5,
+    97.4,
+    25.0
    ]
   },
   {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1157.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "5 alerte(s) en attente",
+   "message": "6 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1197.2,
     10.0,
     36.0,
     36.0
@@ -444,7 +492,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1243.2,
     0.0,
     184.8,
     56.0

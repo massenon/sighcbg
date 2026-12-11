@@ -421,7 +421,9 @@ void main() {
       final lignes = (f(c['tableau'])['lignes'] as List).map((x) => (x as List).cast<String>()).toList();
       for (var i = 0; i < tri.length; i++) {
         final d = secHorodatage(tri[i]['dateHeure'])!;
-        expect(lignes[i][0], '${dateHeure(d)}${secIlYA(d, maintenant)}');
+        // La cellule du vecteur est l'heure du MUR de la maquette, qui tournait en UTC : l'instant y est donc rendu en UTC. Sur un poste en UTC+1,
+        // `secHorodatage` le relit (à juste titre) à l'heure locale, une heure plus tard ; c'est le même instant.
+        expect(lignes[i][0], '${dateHeure(d.toUtc())}${secIlYA(d, maintenant)}');
         expect(lignes[i][1], tri[i]['utilisateur']);
         expect(lignes[i][7], tri[i]['succes'] == false ? 'Échec' : 'Succès');
       }
@@ -552,6 +554,18 @@ void main() {
       expect([c.total, c.prescripteurs, c.executants, c.cumul], [4, 2, 2, 1]);
       expect(secSecteursEnTexte(['salle_soins', 'maternite']), 'Salle de soins · Maternité');
       expect(secSecteursEnTexte(const []), '—');
+    });
+
+    test('secteurs d’exercice : les trois secteurs de soins PLUS les spécialités actives de la clinique (02/12/2026)', () {
+      final sp = <Map<String, Object?>>[
+        {'code': 'cardiologie', 'libelle': 'Cardiologie', 'statut': 'actif'},
+        {'code': 'maternite', 'libelle': 'Maternité (doublon)', 'statut': 'actif'},
+        {'code': 'ancienne', 'libelle': 'Ancienne', 'statut': 'archive'},
+      ];
+      final l = secSecteursExercice(sp);
+      expect([for (final x in l) x['code']], ['salle_soins', 'hospitalisation', 'maternite', 'cardiologie']);
+      expect(secSecteursSoins.length, 3, reason: 'la liste des secteurs de soins (destinataires des prescriptions) ne bouge pas');
+      expect(secSecteursEnTexte(['cardiologie', 'ancienne'], specialites: sp), 'Cardiologie · Ancienne');
     });
   });
 

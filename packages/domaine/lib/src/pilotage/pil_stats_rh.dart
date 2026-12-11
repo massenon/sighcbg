@@ -335,7 +335,7 @@ StatsRh statsRhCalculer(EntreeStatsRh e) {
   final seuil = e.seuil < ventSeuilPetitEffectif ? ventSeuilPetitEffectif : e.seuil;
   StatsRh refuse(RefusRh r) => StatsRh(dateReference: e.dateReference, du: e.du, au: e.au, seuil: seuil, refus: r);
   if (!e.droitStatistiques) {
-    return refuse(const RefusRh('DROIT_STATISTIQUES_REQUIS', 'Les statistiques RH sont réservées à la Direction, à la DAF, à la RH et à l’administrateur.',
+    return refuse(const RefusRh('DROIT_STATISTIQUES_REQUIS', 'Les statistiques RH sont réservées à la Direction, à la RH et à l’administrateur.',
         'Demandez à l’administrateur d’accorder le droit « Statistiques RH » à votre rôle.'));
   }
   final ref = _date(e.dateReference), du = _date(e.du), au = _date(e.au);

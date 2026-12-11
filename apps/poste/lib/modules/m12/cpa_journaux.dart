@@ -28,6 +28,8 @@ class EcranJournaux extends StatelessWidget with EcranMaquette {
   static Fiche _ligne(CpaLigneJournal j) => {
         'id': j.code,
         'code': j.code,
+        // RÉFÉRENTIEL SYSCOHADA (07/12/2026) : le code technique est gardé (les pièces le portent) ; le code DOCUMENTÉ vient de la correspondance réglée aux Paramètres.
+        'codeDocumente': cpaCodeJournalDocumente(j.code),
         'libelle': j.libelle,
         'contrepartie': j.contrepartie,
         'nb': j.nb,
@@ -112,7 +114,8 @@ class EcranJournaux extends StatelessWidget with EcranMaquette {
           // Lot CLO (16/11/2026, § 6, points c et e) : l'état de l'exercice affiché, et les journaux réservés au moteur.
           BandeauExercice(
               annee: exerciceChoisi(c),
-              precision: 'Les journaux CL (clôture) et AN (à-nouveaux) sont réservés au moteur : seuls les gestes de clôture et d’ouverture les écrivent, ils ne se saisissent pas.'),
+              precision:
+                  'Les journaux CL (clôture) et AN (à-nouveaux) sont réservés au moteur : seuls les gestes de clôture et d’ouverture les écrivent, ils ne se saisissent pas. Codes documentés (VE, AC, CA, BQ, OD, AN) : correspondance réglée aux Paramètres (« Codes de journal documentés »), à valider par le comptable. Une écriture validée est intangible : elle se corrige par contre-passation.'),
           const SizedBox(height: 16),
           KpiGrilleSigh(kpis: [
             KpiSigh(libelle: 'Journaux ouverts', valeur: nombre(lignes.length), icone: LucideIcons.book),
@@ -145,6 +148,11 @@ class EcranJournaux extends StatelessWidget with EcranMaquette {
                   libelle: 'Code',
                   sansCoupure: true,
                   rendu: (_, j) => Text('${j['code']}', style: mono.copyWith(color: JetonsShell.navy800, fontWeight: FontWeight.w600))),
+              ColonneTableau(
+                  cle: 'codeDocumente',
+                  libelle: 'Code documenté (à valider)',
+                  sansCoupure: true,
+                  rendu: (_, j) => Text('${j['codeDocumente']}', style: mono)),
               const ColonneTableau(cle: 'libelle', libelle: 'Intitulé'),
               ColonneTableau(
                   cle: 'contrepartie',

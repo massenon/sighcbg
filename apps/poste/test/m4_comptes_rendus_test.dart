@@ -11,6 +11,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 
 /// `m4-comptes-rendus` : trois pièces aux rubriques propres, formulaire engendré depuis la déclaration, rejoués sur la maquette.
 typedef M = Map<String, Object?>;
@@ -19,7 +20,7 @@ List<M> liste(Object? o) => [for (final x in (o as List)) obj(x)];
 
 final donnees = DonneesNavigation.depuisDossier();
 final cr = obj(obj(jsonDecode(File('../../packages/domaine/test/vecteurs/mat_lectures.json').readAsStringSync()))['comptesRendus']);
-final auj = DateTime(2026, 8, 16, 12);
+final auj = instantMaquette(2026, 8, 16, 12);
 
 String s(Object? v) => '${v ?? ''}'.replaceAll(RegExp(r'[\s  ]'), '');
 
@@ -58,13 +59,15 @@ void main() {
     for (final k in liste(cr['kpis'])) {
       expect(s(t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == '${k['label']}')).valeur), s(k['valeur']), reason: '${k['label']}');
     }
-    expect(find.textContaining('NON COUVERTS par les assurances'), findsOneWidget);
+    // Direction, 01/12/2026 : le bandeau « Les actes de planification familiale … sont NON COUVERTS par les assurances » est supprimé.
+    expect(find.textContaining('NON COUVERTS par les assurances'), findsNothing);
     for (final o in liste(cr['parOnglet'])) {
       await onglet(t, '${o['onglet']}'.replaceAll(RegExp(r'\d+$'), ''));
       final tab = t.state<TableauSighState>(find.byType(TableauSigh).first);
       expect(tab.lignesFiltrees.length, o['nb'], reason: '${o['onglet']}');
       final cols = t.widget<TableauSigh>(find.byType(TableauSigh).first).colonnes;
-      expect(s(cols.map((c) => c.enTexte(tab.lignesFiltrees.first)).join()), s((o['page1'] as List).first.sublist(0, 4).join()), reason: 'première ligne ${o['onglet']}');
+      // la date de la pièce (`creeLe`) est un instant : dite à l'heure locale du poste (fuseau_aide.dart)
+      expect(s(cols.map((c) => c.enTexte(tab.lignesFiltrees.first)).join()), s(murLocal((o['page1'] as List).first.sublist(0, 4).join())), reason: 'première ligne ${o['onglet']}');
       if (o['note'] != null) expect(find.textContaining('TOUS non couverts'), findsOneWidget);
     }
   });

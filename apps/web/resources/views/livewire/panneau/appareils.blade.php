@@ -7,7 +7,7 @@
             <p class="vide">Aucun appareil appairé.</p>
         @else
             <div class="table-wrap" tabindex="0"><table>
-                <thead><tr><th>Appareil</th><th>Fonction</th><th>Identifiant</th><th>État</th><th>Dernier contact</th><th>Dernière relève</th><th class="num">Rang relevé</th><th class="num">Accusé par la mère</th><th class="num">En attente</th><th class="num">Octets en attente</th><th></th></tr></thead>
+                <thead><tr><th>Appareil</th><th>Fonction</th><th>Identifiant</th><th>État</th><th>Dernier contact</th><th>Dernière relève</th><th class="num">Rang relevé</th><th class="num">Accusé par la mère</th><th class="num">En attente</th><th class="num">Octets en attente</th><th class="col-action"></th></tr></thead>
                 <tbody>
                 @foreach($lignes as $l)
                     <tr wire:key="{{ $l->uuid }}">
@@ -21,7 +21,7 @@
                         <td class="num">{{ $l->accuse_mere }}</td>
                         <td class="num">{{ (int) $l->boite }}</td>
                         <td class="num">{{ $l->attente_octets }}</td>
-                        <td>@if($l->etat === 'actif')<button class="btn danger" wire:click="revoquer('{{ $l->uuid }}')" wire:confirm="Révoquer cet appareil ? Il ne pourra plus ni déposer ni relever.">Révoquer</button>@endif</td>
+                        <td class="col-action">@if($l->etat === 'actif')<button class="btn danger" wire:click="revoquer('{{ $l->uuid }}')" wire:confirm="Révoquer cet appareil ? Il ne pourra plus ni déposer ni relever.">Révoquer</button>@endif</td>
                     </tr>
                 @endforeach
                 </tbody>

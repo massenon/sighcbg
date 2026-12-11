@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../shell/contexte_ecran.dart';
 
 /// `SIGH.kit.crud()` AVEC son formulaire de création et d'édition (`openForm`), tel que `m7-fournisseurs` l'emploie. Le `CrudSigh` du kit n'a
@@ -34,9 +35,17 @@ class CrudFormulaireSigh extends StatefulWidget {
     this.taillePage = 12,
     this.prefixeId = 'ID',
     this.valeursCreation = const {},
+    this.champsEdition,
+    this.defautsEdition = const {},
     this.provenance,
     this.sigle,
   });
+
+  /// Les champs du formulaire de MODIFICATION quand ils diffèrent de ceux de la création (un identifiant référencé ailleurs se fige : champ en lecture seule). Absent : [champs].
+  final List<ChampDef>? champsEdition;
+
+  /// Les valeurs affichées à la modification quand la fiche n'en porte pas (la liste et le formulaire disent alors la même chose).
+  final Map<String, Object?> defautsEdition;
 
   /// Le champ du sigle ou du code court unique : la règle [sigleUnique] du domaine s'applique à l'enregistrement.
   final SigleUnique? sigle;
@@ -98,6 +107,8 @@ class _CrudFormulaireSighState extends State<CrudFormulaireSigh> {
       record: record,
       prefixeId: widget.prefixeId,
       valeursCreation: widget.valeursCreation,
+      champsEdition: widget.champsEdition,
+      defautsEdition: widget.defautsEdition,
       sigle: widget.sigle,
       identifiant: _identifiant);
 
@@ -201,7 +212,7 @@ class _CrudFormulaireSighState extends State<CrudFormulaireSigh> {
       lignes: lignes,
       filtres: widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: !archive,
+      selectionnable: !archive || peutSuppressionDefinitive(c),
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
@@ -224,7 +235,7 @@ class _CrudFormulaireSighState extends State<CrudFormulaireSigh> {
       // « Imprimer la sélection » : celle du tableau commun (geste réservé, journal) ; la pièce de sélection propre à l'écran est conservée (E3503).
       imprimerSelectionTableau: (_, sel) => _imprimerSelection(ctx, sel),
       actionsGroupe: archive
-          ? null
+          ? actionsGroupeSuppressionDefinitive(ctx, c, widget.collection)
           : (context, sel, effacer) => [
                 if (c.droit.annuler)
                   BoutonSigh(
@@ -248,6 +259,7 @@ class _CrudFormulaireSighState extends State<CrudFormulaireSigh> {
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.',
                           type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, widget.collection, f),
             ]
           : [
               BoutonIcone(
@@ -342,12 +354,15 @@ void ouvrirFormulaireFiche(
   Map<String, Object?> valeursCreation = const {},
   bool detailMessage = true,
   SigleUnique? sigle,
+  List<ChampDef>? champsEdition,
+  Map<String, Object?> defautsEdition = const {},
 }) {
   final edition = record != null;
-  final controleur = ControleurFormulaire(champs, {
+  final controleur = ControleurFormulaire(edition ? (champsEdition ?? champs) : champs, {
     if (edition)
-      for (final c in champs)
-        if (c.nom.isNotEmpty) c.nom: _versChamp(c, record[c.nom])
+      for (final c in champsEdition ?? champs)
+        if (c.nom.isNotEmpty)
+          c.nom: _versChamp(c, record[c.nom] == null || record[c.nom] == '' ? (defautsEdition[c.nom] ?? record[c.nom]) : record[c.nom])
     else
       ...valeursCreation,
   });

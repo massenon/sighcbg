@@ -62,6 +62,7 @@ class BarreSuperieure extends StatelessWidget {
       this.surInstallation,
       this.selecteurExercice,
       this.decisionsMere,
+      this.boutonCaisse,
       this.demandesAcces,
       this.surDemandesAcces});
   final ConfigPoste config;
@@ -91,6 +92,9 @@ class BarreSuperieure extends StatelessWidget {
 
   /// AI (16/11/2026) : la pastille « N décisions en attente de la mère » (validations, demandes de prix, demandes d'import), absente à zéro.
   final Widget? decisionsMere;
+
+  /// Le bouton « Ouvrir la caisse » / « Clôturer la caisse » (Direction, 30/11/2026), posé par la coque aux profils qui tiennent une caisse.
+  final Widget? boutonCaisse;
 
   /// Le nombre de demandes d'accès en attente (poste mère, 24/11/2026) : un bouton (icône et pastille) ouvre l'écran « Demandes d'accès ». La coque ne le pose qu'à qui détient le
   /// geste « Gérer l'appairage » ; il est absent quand aucune demande n'attend (une commande interdite ou sans objet est absente, pas grisée).
@@ -223,6 +227,7 @@ class BarreSuperieure extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 6),
                       child: _Outil(cle: 'barre-installation', icone: LucideIcons.listChecks, info: 'Configurations à faire avant l’utilisation', surTap: surInstallation))
                   : const SizedBox.shrink()),
+        if (boutonCaisse != null) boutonCaisse!,
         if (decisionsMere != null) decisionsMere!,
         if (demandesAcces != null && surDemandesAcces != null)
           ValueListenableBuilder<int>(
@@ -437,6 +442,41 @@ class _Outil extends StatelessWidget {
                   if (libelle != null) ...[const SizedBox(width: 8), Text(libelle!, style: const TextStyle(color: JetonsShell.navy100, fontSize: 14))],
                 ]),
               ),
+            ),
+          ),
+        ),
+      );
+}
+
+
+/// Le bouton de caisse de la barre : une pastille avec cadenas et libellé ; ambre quand la caisse est fermée (à ouvrir), claire quand elle est ouverte (à clôturer).
+class BoutonCaisseBarre extends StatelessWidget {
+  const BoutonCaisseBarre({super.key, required this.ouverte, required this.surTap});
+  final bool ouverte;
+  final VoidCallback surTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Tooltip(
+          message: ouverte ? 'Clôturer ma caisse' : 'Ouvrir ma caisse',
+          child: InkWell(
+            key: const Key('barre-caisse'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: surTap,
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                  color: ouverte ? Colors.white.withValues(alpha: 0.08) : JetonsShell.warning500,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: ouverte ? JetonsShell.navy200 : JetonsShell.warning500)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(ouverte ? LucideIcons.lock : LucideIcons.lockOpen, size: 16, color: ouverte ? Colors.white : JetonsShell.navy950),
+                const SizedBox(width: 8),
+                Text(ouverte ? 'Clôturer la caisse' : 'Ouvrir la caisse',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ouverte ? Colors.white : JetonsShell.navy950)),
+              ]),
             ),
           ),
         ),

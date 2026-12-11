@@ -1,16 +1,20 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/icones.dart';
+import '../../core/version_poste.dart';
+import '../../documents/panneau_scan.dart';
 import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_autonome.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/config_smtp.dart';
+import '../../sync/contact_editeur.dart';
 import '../../sync/file_courriels.dart';
-import '../../sync/service_smtp.dart';
 import 'acc_gabarit.dart';
 
 /// Écrans de support (module SUP, hors ruban : atteints par le menu profil et la recherche globale) — `support.js` — et `plan-du-site` (autonome).
@@ -81,9 +85,16 @@ class EcranAide extends StatelessWidget with EcranMaquette {
       final apropos = CarteSigh(
           titre: 'À propos',
           child: Column(children: [
+            // 11/12/2026 : version et date de construction posées par la construction (pubspec), éditeur et maîtrise d'œuvre lus aux réglages `support.*` (graine privée de
+            // l'éditeur), modules du manifeste. Une ligne vide (associé, maîtrise d'œuvre non saisis) n'apparaît pas.
             for (final l in [
-              ('Version', '${accEditeur['version']}'),
+              ('Logiciel', IdentiteClinique.logiciel),
+              ('Version', versionPoste),
+              ('Construction', accDateConstructionLisible(dateConstructionPoste)),
+              ('Modules', '${nombre(chiffres.modules)} modules, ${nombre(chiffres.ecrans)} écrans'),
               ('Éditeur', '${accEditeur['auteur']}'.isEmpty ? accEditeurAttendu : '${accEditeur['auteur']}'),
+              if (accEditeurAdditionnel.isNotEmpty) ('Éditeur associé', accEditeurAdditionnel),
+              if (accMaitriseOeuvre.nom.isNotEmpty) ('Maîtrise d’œuvre', accMaitriseOeuvre.nom),
               ('Établissement', IdentiteClinique.nom),
               ('IFU', IdentiteClinique.ifu),
               ('RCCM', IdentiteClinique.rccm),
@@ -98,6 +109,38 @@ class EcranAide extends StatelessWidget with EcranMaquette {
                         child: Text(l.$2,
                             textAlign: TextAlign.right,
                             style: const TextStyle(color: JetonsShell.slate800, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500))),
+                  ])),
+            const SizedBox(height: 10),
+            const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(accLicenceLogiciel, key: Key('apropos:licence'), style: TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12))),
+            const SizedBox(height: 4),
+            const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(accLicencesComposants, style: TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12))),
+            const SizedBox(height: 8),
+            Align(
+                alignment: Alignment.centerLeft,
+                child: BoutonSigh(
+                    key: const Key('apropos:licences'),
+                    libelle: 'Voir les licences',
+                    icone: LucideIcons.scrollText,
+                    taille: TailleBouton.sm,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => showLicensePage(context: context, applicationName: IdentiteClinique.logiciel, applicationVersion: versionPoste))),
+            const SizedBox(height: 14),
+            const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Nouveautés de la version',
+                    style: TextStyle(color: JetonsShell.slate900, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600))),
+            const SizedBox(height: 6),
+            for (final n in accNouveautes)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('•', style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(n, style: const TextStyle(color: JetonsShell.slate700, fontSize: 12, height: 16 / 12))),
                   ])),
           ]));
       final colonnes = k.maxWidth >= 1280 ? 3 : (k.maxWidth >= 640 ? 2 : 1);
@@ -227,38 +270,9 @@ class EcranContactEditeur extends StatefulWidget with EcranMaquette {
 class _EtatContact extends State<EcranContactEditeur> {
   ControleurFormulaire? _message;
   ControleurFormulaire? _bug;
-  String? _capture;
 
-  // « Envoyer aussi par courriel à l'éditeur » : un choix PAR formulaire, coché d'emblée SEULEMENT si la messagerie est configurée ET testée avec succès.
-  bool? _courrielMessage, _courrielBug;
-  String? get _dossierSmtp => EtatSmtpPoste.dossier;
-  bool get _messagerieConfiguree => _dossierSmtp != null && ServiceSmtp.configure(_dossierSmtp!);
-  bool get _messagerieTestee => _dossierSmtp != null && ServiceSmtp.testeOk(_dossierSmtp!) == true;
-  bool _veutCourriel(bool? choix) => _messagerieConfiguree && (choix ?? _messagerieTestee);
-
-  Widget _choixCourriel(bool? choix, void Function(bool) change, String cle) {
-    if (!_messagerieConfiguree) {
-      return Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(accNoteSansMessagerie, key: Key('support:sans-messagerie:$cle'), style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)));
-    }
-    final coche = _veutCourriel(choix);
-    return Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          InkWell(
-              key: Key('support:courriel:$cle'),
-              onTap: () => change(!coche),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(coche ? LucideIcons.squareCheck : LucideIcons.square, size: 18, color: JetonsShell.slate700),
-                const SizedBox(width: 8),
-                const Text('Envoyer aussi par courriel à l’éditeur', style: TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)),
-              ])),
-          if (!_messagerieTestee)
-            const Padding(
-                padding: EdgeInsets.only(top: 4), child: Text(accNoteMessagerieNonTestee, style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12))),
-        ]));
-  }
+  /// La pièce jointe choisie (sélecteur de fichier du système, le même que celui des scans : `SelecteursScan`), contrôlée par le domaine avant d'être retenue.
+  ScanChoisi? _piece;
 
   @override
   void dispose() {
@@ -267,50 +281,125 @@ class _EtatContact extends State<EcranContactEditeur> {
     super.dispose();
   }
 
-  Future<void> _enregistrer(ContexteEcran c, Map<String, Object?> donnees, {required bool courriel}) async {
+  /// « Joindre une capture d'écran » : la boîte de sélection du système (PDF, JPEG, PNG), puis le contrôle du domaine (format lu sur les octets, extension, 2 Mio). Un refus se nomme.
+  Future<void> _choisirPiece() async {
+    final ScanChoisi? ch;
+    try {
+      ch = await SelecteursScan.choisir(docFamilleCourrier);
+    } catch (e) {
+      if (mounted) ToastsSigh.afficher(context, 'Le sélecteur de fichier n’a pas pu s’ouvrir.', type: TypeToast.erreur, detail: '$e');
+      return;
+    }
+    if (ch == null || !mounted) return;
+    final refus = accControlerPieceJointe(ch.octets, ch.nom);
+    if (refus != null) {
+      annoncerRefus(context, refus);
+      return;
+    }
+    setState(() => _piece = ch);
+  }
+
+  /// Enregistre la demande (registre `support`, journalisé), puis la met dans la FILE DES DEMANDES À L'ÉDITEUR (écrite sur disque avant tout essai) et tente l'envoi tout de
+  /// suite : envoyée, en attente (hors ligne, relais ou messagerie indisponibles : elle repartira seule), ou refusée avec le motif.
+  Future<void> _enregistrer(ContexteEcran c, Map<String, Object?> donnees, {ScanChoisi? piece}) async {
     final col = c.magasin.collection('support');
     final reference = accReferenceSupport(c.aujourdhui.year, col.toutes.map((f) => f['reference']));
+    final mime = piece == null ? null : accMimePiece(piece.octets);
+    final file = EtatContactEditeur.file;
     final r = col.inserer({
       'reference': reference,
       'date': iso(c.aujourdhui),
       'auteur': acteur(c).nom,
       'etat': 'envoyee',
       ...donnees,
+      'courriel': file == null ? 'non' : 'relais',
+      if (piece != null) 'pieceJointe': {'nom': piece.nom, 'mime': mime, 'taille': piece.octets.length},
     });
     final type = '${donnees['type']}';
-    if (!courriel) {
+    if (file == null) {
+      // Aucun dossier de données (poste d'essai) : la demande est enregistrée, rien ne part, et l'écran le dit.
       ToastsSigh.afficher(context, accToastDemande(type), type: TypeToast.succes, detail: accDetailDemande(reference), annuler: r.annuler);
       return;
     }
-    final texte = '${donnees['description'] ?? ''}${donnees['etapes'] != null ? '\n\nÉtapes pour reproduire :\n${donnees['etapes']}' : ''}'
-        '\n\nRéférence : $reference${donnees['module'] != null ? '\nModule : ${donnees['module']}' : ''}';
-    // Le courriel entre dans la FILE D'ENVOI du poste (écrite sur disque avant tout essai) : un serveur injoignable ne perd rien, l'envoi est repris (1 min, 5 min,
-    // 30 min, 2 h, 12 h). Le premier essai part tout de suite ; son issue décide du message affiché.
-    final file = EtatSmtpPoste.file;
-    // L'adresse de l'éditeur est un réglage de la clinique (E4704) : non renseigné, le message est enregistré mais NE PART PAS, et l'écran le dit.
-    final destinataire = accEditeurAdresseMessage;
-    if (destinataire == null) {
-      col.mettreAJour(r.fiche['id'], {'courriel': 'echec'});
-      ToastsSigh.afficher(context, accToastCourrielNonParti, type: TypeToast.attention, detail: 'Adresse de l’éditeur non renseignée (réglage « Contact de l’éditeur »). Référence $reference.');
+    final id = 'c${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}-$reference'.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '-');
+    final charge = accChargeContact(
+      id: id.length > 64 ? id.substring(0, 64) : id,
+      reference: reference,
+      type: type,
+      objet: '${donnees['objet']}',
+      description: '${donnees['description'] ?? ''}',
+      etapes: donnees['etapes'] as String?,
+      module: donnees['module'] as String?,
+      auteur: acteur(c).nom,
+      clinique: IdentiteClinique.nom,
+      logiciel: IdentiteClinique.logiciel,
+      version: versionPoste,
+      poste: c.magasin.etiquettePoste.isEmpty ? 'poste' : c.magasin.etiquettePoste,
+      date: iso(c.aujourdhui),
+    )..remove('piece');
+    final MessageCourriel m;
+    try {
+      m = file.ajouter(
+          destinataire: 'editeur',
+          sujet: '${donnees['objet']}',
+          corps: jsonEncode(charge),
+          reference: reference,
+          immediat: false,
+          piece: piece == null ? null : {'nom': piece.nom, 'mime': mime, 'taille': piece.octets.length, 'b64': base64.encode(piece.octets)});
+    } on StateError catch (e) {
+      col.mettreAJour(r.fiche['id'], {'transmission': 'refusee'});
+      ToastsSigh.afficher(context, accToastContactRefuse, type: TypeToast.erreur, detail: '${e.message} Référence $reference.');
       return;
     }
-    if (file == null) {
-      col.mettreAJour(r.fiche['id'], {'courriel': 'echec'});
-      ToastsSigh.afficher(context, accToastCourrielNonParti, type: TypeToast.attention, detail: 'Messagerie non configurée. Référence $reference.');
-      return;
-    }
-    // L'essai d'envoi est IMMÉDIAT et l'écran attend son issue ; la fiche est rattachée au message AVANT l'essai, pour afficher « Envoi en cours » pendant.
-    final m = file.ajouter(destinataire: destinataire, sujet: '[${IdentiteClinique.logiciel}] ${donnees['objet']}', corps: texte, reference: reference, immediat: false);
-    col.mettreAJour(r.fiche['id'], {'courriel': 'file', 'courrielId': m.id});
+    col.mettreAJour(r.fiche['id'], {'contactId': m.id, 'transmission': 'en_attente'});
     await file.essayer(m.id);
     if (!mounted) return;
     final etat = file.message(m.id);
-    if (etat?.etat == 'parti') {
-      ToastsSigh.afficher(context, accToastCourrielParti(type), type: TypeToast.succes, detail: accDetailCourrielParti(reference));
-    } else {
-      ToastsSigh.afficher(context, accToastCourrielEnFile,
-          type: TypeToast.attention, detail: '${etat?.detailEchec ?? 'Premier essai en échec.'} ${accLibelleProchainEssai(etat)} Référence $reference.');
+    switch (etat?.etat) {
+      case 'parti':
+        col.mettreAJour(r.fiche['id'], {'transmission': 'envoyee'});
+        ToastsSigh.afficher(context, accToastContactEnvoye(type), type: TypeToast.succes, detail: accDetailCourrielParti(reference));
+      case 'echec_definitif':
+        col.mettreAJour(r.fiche['id'], {'transmission': 'refusee'});
+        ToastsSigh.afficher(context, accToastContactRefuse, type: TypeToast.erreur, detail: '${etat?.detailEchec ?? ''} Référence $reference.'.trim());
+      default:
+        ToastsSigh.afficher(context, accToastContactEnAttente,
+            type: TypeToast.attention, detail: '${etat?.detailEchec ?? 'Premier essai en échec.'} ${accLibelleProchainEssai(etat)} Référence $reference.');
     }
+  }
+
+  /// La cellule « Envoi » d'une demande partie par le relais : envoyée, en attente (motif et heure du prochain essai), refusée (motif, « Renvoyer »).
+  Widget _celluleEnvoi(Map<String, Object?> r, FileCourriels? smtp, FileCourriels? contacts) {
+    if (r['contactId'] == null) return _celluleCourriel(r, smtp);
+    final cle = Key('support:envoi:${r['reference']}');
+    final m = contacts?.message('${r['contactId']}');
+    if (m == null) {
+      return switch (r['transmission']) {
+        'envoyee' => BadgeSigh(accTransmissionEnvoyee, key: cle, ton: TonSigh.succes),
+        'refusee' => BadgeSigh(accTransmissionRefusee, key: cle, ton: TonSigh.danger),
+        _ => BadgeSigh(accTransmissionEnAttente, key: cle, ton: TonSigh.attention),
+      };
+    }
+    switch (m.etat) {
+      case 'parti':
+        return BadgeSigh(accTransmissionEnvoyee, key: cle, ton: TonSigh.succes);
+      case 'echec_definitif':
+        return Row(mainAxisSize: MainAxisSize.min, children: [
+          Tooltip(message: m.detailEchec ?? '', child: BadgeSigh(accTransmissionRefusee, key: cle, ton: TonSigh.danger)),
+          const SizedBox(width: 8),
+          BoutonSigh(key: Key('support:renvoyer:${m.id}'), libelle: 'Renvoyer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => contacts!.renvoyer(m.id)),
+        ]);
+      default:
+        return Tooltip(message: '${m.detailEchec ?? ''} ${accLibelleProchainEssai(m)}'.trim(), child: BadgeSigh(accTransmissionEnAttente, key: cle, ton: TonSigh.attention));
+    }
+  }
+
+  /// Le libellé texte de la colonne « Envoi » (tri, export).
+  String _libelleEnvoi(Map<String, Object?> r, FileCourriels? smtp, FileCourriels? contacts) {
+    if (r['contactId'] == null) return accLibelleCourriel(r, smtp);
+    final m = contacts?.message('${r['contactId']}');
+    if (m != null) return EtatContactEditeur.libelle(m);
+    return switch (r['transmission']) { 'envoyee' => accTransmissionEnvoyee, 'refusee' => accTransmissionRefusee, _ => accTransmissionEnAttente };
   }
 
   /// La cellule « Courriel » : l'état RÉEL du message dans la file (en file avec l'heure du prochain essai, en cours, parti, échec définitif avec « Renvoyer »).
@@ -341,6 +430,7 @@ class _EtatContact extends State<EcranContactEditeur> {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final file = EtatSmtpPoste.file;
+    final contacts = EtatContactEditeur.file;
     final manifeste = _manifesteDe(context);
     final options = accOptionsModules(manifeste);
     _message ??= ControleurFormulaire([
@@ -386,7 +476,6 @@ class _EtatContact extends State<EcranContactEditeur> {
           titre: 'Envoyer un message',
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             FormulaireSigh(controleur: _message!),
-            _choixCourriel(_courrielMessage, (v) => setState(() => _courrielMessage = v), 'message'),
             const SizedBox(height: 12),
             Align(
                 alignment: Alignment.centerRight,
@@ -400,8 +489,7 @@ class _EtatContact extends State<EcranContactEditeur> {
                         ToastsSigh.afficher(context, refus, type: TypeToast.erreur);
                         return;
                       }
-                      final courriel = _veutCourriel(_courrielMessage);
-                      _enregistrer(c, accDemandeMessage('${v['objet']}', '${v['message']}', courriel: courriel), courriel: courriel);
+                      _enregistrer(c, accDemandeMessage('${v['objet']}', '${v['message']}'));
                       v.poser('objet', '');
                       v.poser('message', '');
                     })),
@@ -422,18 +510,28 @@ class _EtatContact extends State<EcranContactEditeur> {
                   const SizedBox(height: 8),
                   Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     BoutonSigh(
+                        key: const Key('support:joindre'),
                         libelle: 'Joindre une capture d’écran',
                         icone: LucideIcons.imagePlus,
                         taille: TailleBouton.sm,
                         variante: VarianteBouton.secondaire,
-                        // Le poste n'embarque aucun sélecteur de fichier : le nom de la capture se saisit à la main (dans la description).
-                        onPressed: () => ToastsSigh.afficher(context, 'Aucun sélecteur de fichier sur ce poste.',
-                            type: TypeToast.info, detail: 'Décrire l’écran dans la description : la capture n’est pas jointe à la demande.')),
-                    Text(_capture == null ? 'Aucune capture jointe.' : 'Pièce jointe : $_capture',
-                        style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+                        // La boîte de sélection du système (le sélecteur des scans), puis le contrôle du domaine : PDF, JPEG ou PNG, 2 Mio au plus (à valider).
+                        onPressed: _choisirPiece),
+                    Text(_piece == null ? 'Aucune capture jointe.' : 'Pièce jointe : ${_piece!.nom} (${docPoids(_piece!.octets.length)})',
+                        key: const Key('support:piece'), style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+                    if (_piece != null)
+                      BoutonSigh(
+                          key: const Key('support:retirer-piece'),
+                          libelle: 'Retirer',
+                          icone: LucideIcons.x,
+                          taille: TailleBouton.sm,
+                          variante: VarianteBouton.secondaire,
+                          onPressed: () => setState(() => _piece = null)),
                   ]),
+                  const SizedBox(height: 4),
+                  Text('PDF, JPEG ou PNG, jusqu’à ${docPoids(accContactPieceOctetsMax)} (valeur proposée, à valider).',
+                      style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
                 ])),
-            _choixCourriel(_courrielBug, (v) => setState(() => _courrielBug = v), 'anomalie'),
             const SizedBox(height: 12),
             Align(
                 alignment: Alignment.centerRight,
@@ -450,16 +548,16 @@ class _EtatContact extends State<EcranContactEditeur> {
                         return;
                       }
                       final etapes = '${v['etapes']}'.trim().isEmpty ? null : '${v['etapes']}';
-                      final courriel = _veutCourriel(_courrielBug);
-                      _enregistrer(c, accDemandeAnomalie(code, '${v['description']}', etapes, _capture, courriel: courriel), courriel: courriel);
+                      final piece = _piece;
+                      _enregistrer(c, accDemandeAnomalie(code, '${v['description']}', etapes, piece?.nom), piece: piece);
                       v.poser('description', '');
                       v.poser('etapes', '');
-                      setState(() => _capture = null);
+                      setState(() => _piece = null);
                     })),
           ])),
       const SizedBox(height: 16),
       ListenableBuilder(
-          listenable: file == null ? col : Listenable.merge([col, file]),
+          listenable: Listenable.merge([col, if (file != null) file, if (contacts != null) contacts]),
           builder: (context, _) {
             final lignes = [...col.actives]..sort((a, b) => '${b['reference']}'.compareTo('${a['reference']}'));
             if (lignes.isEmpty) return const SizedBox.shrink();
@@ -473,7 +571,8 @@ class _EtatContact extends State<EcranContactEditeur> {
                       rendu: (r) => r['type'] == 'anomalie' ? const BadgeSigh('Anomalie', ton: TonSigh.danger) : const BadgeSigh('Message', ton: TonSigh.info)),
                   ColonneMini('Objet', (r) => '${r['objet']}'),
                   ColonneMini('Module', (r) => r['module'] == null ? '—' : '${r['module']}'),
-                  ColonneMini('Courriel', (r) => accLibelleCourriel(r, file), rendu: (r) => FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _celluleCourriel(r, file))),
+                  ColonneMini('Envoi', (r) => _libelleEnvoi(r, file, contacts),
+                      rendu: (r) => FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _celluleEnvoi(r, file, contacts))),
                 ], lignes: lignes.take(10).toList()));
           }),
     ]);
@@ -531,8 +630,7 @@ class _EtatContact extends State<EcranContactEditeur> {
             BoutonSigh(libelle: 'Consulter l’aide & la FAQ', icone: LucideIcons.lifeBuoy, onPressed: () => c.aller('aide-apropos')),
           ])),
       const SizedBox(height: 16),
-      const NoteSigh(
-          'Les demandes envoyées depuis cet écran sont enregistrées et journalisées comme toute autre opération : elles restent consultables sous les formulaires. Un courriel n’est envoyé que si la messagerie du poste est configurée.'),
+      const NoteSigh(accNoteContactRelais),
     ]);
     return LayoutBuilder(builder: (context, k) {
       if (k.maxWidth < 1024) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [principal, const SizedBox(height: 16), lateral]);

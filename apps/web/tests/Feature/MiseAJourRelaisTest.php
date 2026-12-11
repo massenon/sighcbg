@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Relais\ExportRefuse;
 use App\Relais\Exporteur;
+use App\Relais\ExportRefuse;
 use App\Relais\Relecture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

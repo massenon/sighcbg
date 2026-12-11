@@ -1,0 +1,33 @@
+{
+  "_source": "Décision de l'utilisateur du 10/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : le taux de prise en charge se modifie LIBREMENT ligne par ligne à la caisse (0 à 100 %, décimales permises), sans validation, tracé ; le barème n'est pas modifié ; le plafond de la garantie continue de s'appliquer. Vecteurs écrits À LA MAIN ; patients, compagnies et montants d'ESSAI (fictifs).",
+  "entree": {
+    "patient": {"id": "P1", "nom": "ESSAI", "prenom": "Un", "code": "ESSAI/1/26", "assureur": "AAA", "souscripteurId": "S1", "carteExpiration": "2027-12-31"},
+    "couvertures": [],
+    "souscripteurs": [{"id": "S1", "nom": "Souscripteur Un", "assureur": "AAA", "police": "POL-1"}],
+    "garanties": [
+      {"id": "G1", "souscripteurId": "S1", "assureur": "AAA", "categorie": "analyse", "libelle": "Analyses", "taux": 80, "plafond": null},
+      {"id": "G2", "souscripteurId": "S1", "assureur": "AAA", "categorie": "consultation", "libelle": "Consultations", "taux": 70, "plafond": 6000, "unitePlafond": "acte"}
+    ],
+    "date": "2026-12-10"
+  },
+  "cas": [
+    {"nom": "sans saisie : le taux du barème", "ligne": {"libelle": "NFS", "categorie": "analyse", "montant": 10000}, "attendu": {"taux": 80, "tauxSaisi": null, "partAssureur": 8000, "partPatient": 2000}},
+    {"nom": "taux saisi plus bas", "ligne": {"libelle": "NFS", "categorie": "analyse", "montant": 10000, "tauxSaisi": 50}, "attendu": {"taux": 50, "tauxSaisi": 50, "tauxBareme": 80, "partAssureur": 5000, "partPatient": 5000}},
+    {"nom": "taux saisi décimal (texte à virgule)", "ligne": {"libelle": "NFS", "categorie": "analyse", "montant": 10000, "tauxSaisi": "72,5"}, "attendu": {"taux": 72.5, "tauxSaisi": 72.5, "tauxBareme": 80, "partAssureur": 7250, "partPatient": 2750}},
+    {"nom": "taux saisi à 100 %", "ligne": {"libelle": "NFS", "categorie": "analyse", "montant": 10000, "tauxSaisi": 100}, "attendu": {"taux": 100, "tauxSaisi": 100, "tauxBareme": 80, "partAssureur": 10000, "partPatient": 0}},
+    {"nom": "taux saisi à 0 % : l'assureur ne prend rien", "ligne": {"libelle": "NFS", "categorie": "analyse", "montant": 10000, "tauxSaisi": 0}, "attendu": {"taux": 0, "tauxSaisi": 0, "tauxBareme": 80, "partAssureur": 0, "partPatient": 10000}},
+    {"nom": "le plafond de la garantie s'applique toujours", "ligne": {"libelle": "Consultation spécialiste", "categorie": "consultation", "montant": 10000, "quantite": 1, "tauxSaisi": 90}, "attendu": {"taux": 90, "tauxSaisi": 90, "tauxBareme": 70, "partAssureur": 6000, "partPatient": 4000}},
+    {"nom": "taux hors bornes ignoré : le barème s'applique", "ligne": {"libelle": "NFS", "categorie": "analyse", "montant": 10000, "tauxSaisi": 120}, "attendu": {"taux": 80, "tauxSaisi": null, "partAssureur": 8000, "partPatient": 2000}},
+    {"nom": "catégorie sans garantie : le taux saisi s'applique, sans plafond", "ligne": {"libelle": "Kinésithérapie", "categorie": "soin", "montant": 8000, "tauxSaisi": 25}, "attendu": {"taux": 25, "tauxSaisi": 25, "tauxBareme": 0, "partAssureur": 2000, "partPatient": 6000}}
+  ],
+  "refus": [
+    {"saisie": "", "code": null},
+    {"saisie": "0", "code": null},
+    {"saisie": "100", "code": null},
+    {"saisie": "33,33", "code": null},
+    {"saisie": "12.5 %", "code": null},
+    {"saisie": "-1", "code": "TAUX_SAISI_INVALIDE"},
+    {"saisie": "100,01", "code": "TAUX_SAISI_INVALIDE"},
+    {"saisie": "abc", "code": "TAUX_SAISI_INVALIDE"}
+  ]
+}

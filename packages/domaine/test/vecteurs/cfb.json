@@ -73,13 +73,6 @@
     "statut": "Intégré — partiel"
    },
    {
-    "document": "Compte de résultat mensuel 2025",
-    "devient": "Baseline financière de comparaison",
-    "module": "M12 / M14",
-    "ecran": "m12-etats-financiers",
-    "statut": "À importer"
-   },
-   {
     "document": "Planning de travail des médecins",
     "devient": "Moteur de planning (garde 24h)",
     "module": "M10",
@@ -675,7 +668,7 @@
    ],
    [
     "da",
-    "Directrice de l’Administration et des Finances (DAF)",
+    "Direction Administrative",
     false
    ],
    [
@@ -1675,7 +1668,7 @@
    "kpis": [
     {
      "libelle": "Documents sources",
-     "valeur": "15",
+     "valeur": "14",
      "indice": null
     },
     {
@@ -1685,7 +1678,7 @@
     },
     {
      "libelle": "À importer",
-     "valeur": "1",
+     "valeur": "0",
      "indice": null
     },
     {
@@ -1841,13 +1834,6 @@
        "M12",
        "Ouvrir",
        "Intégré — partiel"
-      ],
-      [
-       "Compte de résultat mensuel 2025",
-       "Baseline financière de comparaison",
-       "M12 / M14",
-       "Ouvrir",
-       "À importer"
       ],
       [
        "Planning de travail des médecins",
@@ -2035,7 +2021,7 @@
    "cartouche": [
     [
      "Documents sources",
-     "15"
+     "14"
     ],
     [
      "Règles de gestion",
@@ -2129,12 +2115,6 @@
        "Plan comptable + journaux",
        "M12",
        "Intégré — partiel"
-      ],
-      [
-       "Compte de résultat mensuel 2025",
-       "Baseline financière de comparaison",
-       "M12 / M14",
-       "À importer"
       ],
       [
        "Planning de travail des médecins",
@@ -6704,7 +6684,7 @@
      "M12",
      "DASH"
     ],
-    "poste": "Directrice de l’Administration et des Finances (DAF)",
+    "poste": "Direction Administrative",
     "mfa": true
    },
    "medecin": {
@@ -6719,7 +6699,6 @@
      "M3",
      "M4",
      "M5",
-     "M6",
      "RAP",
      "PIL",
      "DASH"

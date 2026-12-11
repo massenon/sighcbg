@@ -101,4 +101,15 @@ void main() {
       expect(m.peutVoir('medecin', e), isTrue);
     }
   });
+
+  test('avecAnnulationPourQuiEdite : qui édite archive aussi ; qui lit reste en lecture ; un rôle sans l’écran ne le reçoit pas', () {
+    final d = m.avecDroitDeriveDeModeles('essai-derive', ['m12-ecritures']).avecAnnulationPourQuiEdite('essai-derive');
+    for (final role in m.roles) {
+      final avant = m.droit(role, 'm12-ecritures');
+      final apres = d.droit(role, 'essai-derive');
+      expect(apres.voir, avant.voir, reason: role);
+      expect(apres.editer, avant.editer, reason: role);
+      expect(apres.annuler, avant.editer || avant.annuler, reason: role);
+    }
+  });
 }

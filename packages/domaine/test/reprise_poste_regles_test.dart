@@ -24,26 +24,6 @@ void main() {
     expect(repEtiquetteProposee(poste('u1', '  Réception  ')), 'Réception');
   });
 
-  test('la durée de validité vient de la mère, jamais supposée', () {
-    expect(repDureeLisible(900), '15 minutes');
-    expect(repDureeLisible(60), '1 minute');
-    expect(repDureeLisible(3600), '1 heure');
-    expect(repDureeLisible(7200), '2 heures');
-    expect(repDureeLisible(90), '90 secondes');
-    expect(repDureeLisible(150), '3 minutes', reason: 'arrondie à la minute supérieure : on ne promet jamais plus que ce que la mère accorde');
-    expect(repDureeLisible(null), isNull);
-    expect(repDureeLisible(0), isNull);
-    expect(repDureeLisible(-5), isNull);
-  });
-
-  test('compte à rebours : jamais négatif', () {
-    expect(repTempsRestant(10000, 4000), const Duration(milliseconds: 6000));
-    expect(repTempsRestant(10000, 12000), Duration.zero);
-    expect(repCompteARebours(const Duration(seconds: 725)), '12 min 05 s');
-    expect(repCompteARebours(const Duration(seconds: -3)), '0 min 00 s');
-    expect(repCompteARebours(const Duration(seconds: 3720)), '1 h 02 min');
-  });
-
   test('chaque refus nommé de la reprise a un motif lisible ET un geste ; le code de la mère est repris tel quel', () {
     for (final c in ['appareil_inconnu', 'deja_repris', 'code_expire', 'code_utilise', 'code_invalide', 'admin_requis', 'acces_refuse', 'mere_injoignable']) {
       final r = repRefus(c);
@@ -88,11 +68,10 @@ void main() {
     expect(t, contains('révoqué'));
   });
 
-  test('le journal de l’émission porte QUI est repris et jusqu’à quand, jamais le code', () {
-    final j = repJournalEmission(uuidAncien: 'u1', etiquetteAncien: 'Réception', expireMs: 1000, validiteSecondes: 900);
-    expect(j.keys.toSet(), {'poste', 'etiquette', 'expire', 'validite_s'});
+  test('le journal de l’émission porte QUI est repris, jamais le code ni une échéance', () {
+    final j = repJournalEmission(uuidAncien: 'u1', etiquetteAncien: 'Réception');
+    expect(j.keys.toSet(), {'poste', 'etiquette'});
     expect(j.containsKey('code'), isFalse);
-    expect(repJournalEmission(uuidAncien: 'u1', etiquetteAncien: 'R').keys.toSet(), {'poste', 'etiquette'});
   });
 
   test('le geste réservé : origine à l’administrateur et à la DAF, réglable en fiche de rôle', () {
@@ -104,5 +83,12 @@ void main() {
     expect(DroitsGestes(fiches: const []).peut('inconnu', gesteRepriseEmettre), isFalse);
     expect(DroitsGestes(fiches: [fiche(g.rolesDefaut.first, {gesteRepriseEmettre: false})]).peut(g.rolesDefaut.first, gesteRepriseEmettre), isFalse, reason: 'une fiche le retire');
     expect(DroitsGestes(fiches: [fiche('role-cree', {gesteRepriseEmettre: true})]).peut('role-cree', gesteRepriseEmettre), isTrue, reason: 'une fiche l’accorde');
+  });
+
+  test('03/12/2026 : pas d’expiration pour l’appairage, la phrase dit l’usage unique sans échéance', () {
+    final p = repPhraseValiditeCode();
+    expect(p, contains('usage unique'));
+    expect(p.toLowerCase(), isNot(contains('expire')));
+    expect(definitionDeParametre('mere.validiteCodeAppairageMinutes'), isNull);
   });
 }

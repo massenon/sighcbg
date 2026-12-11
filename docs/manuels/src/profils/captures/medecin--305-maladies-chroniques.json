@@ -1,0 +1,1040 @@
+{
+ "nom": "medecin--305-maladies-chroniques",
+ "ecran": "m2-maladies-chroniques",
+ "role": "medecin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Inscrire un patient",
+   "rect": [
+    906.5,
+    141.0,
+    177.8,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Venues du jour",
+   "rect": [
+    1092.4,
+    141.0,
+    157.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Accueil du jour",
+   "rect": [
+    1258.2,
+    141.0,
+    157.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    45.0,
+    462.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    231.0,
+    462.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    340.1,
+    462.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    686.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    686.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1167.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir le dossier",
+   "icone": true,
+   "rect": [
+    1207.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Planifier la visite",
+   "icone": true,
+   "rect": [
+    1247.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sortir du suivi (motif)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la fiche de suivi",
+   "icone": true,
+   "rect": [
+    1327.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1167.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir le dossier",
+   "icone": true,
+   "rect": [
+    1207.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Planifier la visite",
+   "icone": true,
+   "rect": [
+    1247.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sortir du suivi (motif)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la fiche de suivi",
+   "icone": true,
+   "rect": [
+    1327.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1167.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir le dossier",
+   "icone": true,
+   "rect": [
+    1207.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Planifier la visite",
+   "icone": true,
+   "rect": [
+    1247.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sortir du suivi (motif)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la fiche de suivi",
+   "icone": true,
+   "rect": [
+    1327.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    790.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    847.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    904.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   1032.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1072.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1116.7,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1222.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1247.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1262.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1308.0,
+   0.0,
+   120.0,
+   56.0
+  ],
+  "nom-courant": [
+   1354.0,
+   14.5,
+   52.0,
+   14.0
+  ],
+  "role-courant": [
+   1354.0,
+   28.5,
+   44.7,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.8,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.9,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.9,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.2,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.5,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-RH": [
+   583.3,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   638.2,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   765.4,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   869.8,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m2-maladies-chroniques|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   148.1,
+   116.0,
+   159.0,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   318.9,
+   28.0
+  ],
+  "chroniques:inscrire": [
+   906.5,
+   141.0,
+   177.8,
+   36.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   50.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   298.0,
+   1390.0,
+   214.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:maladie": [
+   1066.5,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:perdu": [
+   45.0,
+   390.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:echeance": [
+   385.5,
+   390.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:medecinAffiche": [
+   726.0,
+   390.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:etatAffiche": [
+   1066.5,
+   390.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   45.0,
+   462.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:maladies-chroniques": [
+   231.0,
+   462.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:maladies-chroniques": [
+   340.1,
+   462.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   529.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   546.0,
+   35.9,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   566.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   546.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   637.0,
+   1392.0,
+   16.0
+  ],
+  "liste:maladies-chroniques": [
+   24.0,
+   669.0,
+   1392.0,
+   314.0
+  ],
+  "kit:tableau": [
+   24.0,
+   669.0,
+   1392.0,
+   314.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   670.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   682.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   733.0,
+   1390.0,
+   208.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   733.0,
+   181.0,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1151.0,
+   770.0,
+   264.0,
+   57.0
+  ],
+  "chroniques:voir:CHR-DEMO-3": [
+   1167.0,
+   780.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:dossier:CHR-DEMO-3": [
+   1207.0,
+   780.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:planifier:CHR-DEMO-3": [
+   1247.0,
+   780.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:sortir:CHR-DEMO-3": [
+   1287.0,
+   780.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:imprimer:CHR-DEMO-3": [
+   1327.0,
+   780.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:archiver:CHR-DEMO-3": [
+   1367.0,
+   780.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:voir:CHR-DEMO-1": [
+   1167.0,
+   837.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:dossier:CHR-DEMO-1": [
+   1207.0,
+   837.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:planifier:CHR-DEMO-1": [
+   1247.0,
+   837.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:sortir:CHR-DEMO-1": [
+   1287.0,
+   837.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:imprimer:CHR-DEMO-1": [
+   1327.0,
+   837.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:archiver:CHR-DEMO-1": [
+   1367.0,
+   837.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:voir:CHR-DEMO-2": [
+   1167.0,
+   894.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:dossier:CHR-DEMO-2": [
+   1207.0,
+   894.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:planifier:CHR-DEMO-2": [
+   1247.0,
+   894.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:sortir:CHR-DEMO-2": [
+   1287.0,
+   894.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:imprimer:CHR-DEMO-2": [
+   1327.0,
+   894.0,
+   36.0,
+   36.0
+  ],
+  "chroniques:archiver:CHR-DEMO-2": [
+   1367.0,
+   894.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   941.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    1032.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1072.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1116.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1222.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1262.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1308.0,
+    0.0,
+    120.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1167.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir le dossier",
+   "rect": [
+    1207.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Planifier la visite",
+   "rect": [
+    1247.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Sortir du suivi (motif)",
+   "rect": [
+    1287.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la fiche de suivi",
+   "rect": [
+    1327.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    780.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1167.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir le dossier",
+   "rect": [
+    1207.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Planifier la visite",
+   "rect": [
+    1247.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Sortir du suivi (motif)",
+   "rect": [
+    1287.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la fiche de suivi",
+   "rect": [
+    1327.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    837.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1167.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir le dossier",
+   "rect": [
+    1207.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Planifier la visite",
+   "rect": [
+    1247.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Sortir du suivi (motif)",
+   "rect": [
+    1287.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la fiche de suivi",
+   "rect": [
+    1327.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    894.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

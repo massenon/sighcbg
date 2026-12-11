@@ -1,7 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_selector/file_selector.dart' as fs;
+
+import '../../kit/export_tableau.dart' show choisirFichierTelechargement;
 
 /// Les ÉCHANGES DE FICHIERS des modèles de rapports (export JSON / HTML / texte, import JSON) : INJECTABLES (aucun test ne dépend d'une fenêtre système). Un refus d'écriture LÈVE : l'appelant le dit à
 /// l'écran, jamais en silence. Aucun accès réseau : tout est local.
@@ -11,7 +12,8 @@ class FichiersModeles {
   /// L'agent choisit le fichier JSON d'un modèle ; rend son contenu, ou `null` s'il annule.
   static Future<String?> Function() choisir = choisirNatif;
 
-  /// L'agent choisit l'emplacement ; rend le chemin écrit, ou `null` s'il annule. [extension] : `json`, `html` ou `txt`.
+  /// « Enregistrer sous » ouvert sur « Téléchargements » : l'agent choisit le dossier et le nom (Direction, 06/12/2026) ; rend le chemin écrit, ou `null` s'il annule.
+  /// [extension] : `json`, `html` ou `txt`.
   static Future<String?> Function(String nom, String contenu, String extension) enregistrer = enregistrerNatif;
 
   static void reinitialiser() {
@@ -26,11 +28,10 @@ class FichiersModeles {
   }
 
   static Future<String?> enregistrerNatif(String nom, String contenu, String extension) async {
-    final lieu = await fs.getSaveLocation(
-        suggestedName: '$nom.$extension',
-        acceptedTypeGroups: [fs.XTypeGroup(label: switch (extension) { 'json' => 'Modèle de rapport (JSON)', 'html' => 'Page HTML', _ => 'Texte' }, extensions: [extension])]);
-    if (lieu == null) return null;
-    await File(lieu.path).writeAsString(contenu, encoding: utf8);
-    return lieu.path;
+    final f = await choisirFichierTelechargement(nom, extension: extension,
+        libelle: switch (extension) { 'json' => 'Modèle de rapport (JSON)', 'html' => 'Page HTML', _ => 'Texte' });
+    if (f == null) return null;
+    await f.writeAsString(contenu, encoding: utf8);
+    return f.path;
   }
 }

@@ -13,6 +13,7 @@ import '../../shell/contexte_ecran.dart';
 import '../m6/flux_commun.dart' show SourceFlux;
 import '../m6/stock_crud.dart';
 import 'cat_commun.dart';
+import 'labo_securite_poste.dart' show analyseSuspendue, filtresCatalogueLabo, laboRealisations;
 
 List<String> get _delais => ListesReference.valeurs('listes.m5.delaisRendu');
 
@@ -70,7 +71,7 @@ class EcranCatalogueAnalyses extends StatelessWidget with EcranMaquette {
             ],
             signatures: const [
               Signature('Le Laborantin chef', qualite: PaiQualite.laborantin),
-              Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+              Signature('La Direction', qualite: PaiQualite.daf),
             ]));
   }
 
@@ -79,7 +80,9 @@ class EcranCatalogueAnalyses extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final col = collectionAnalyses(c.magasin);
     // Les listes de filtre et de formulaire viennent du RÉFÉRENTIEL des analyses (`D.ANALYSES`), triées comme la maquette.
-    final ref = c.magasin.referentiel('analyses');
+    // Sur un poste installé le référentiel statique est vidé (24/11/2026) : les listes se lisent alors sur le catalogue livré lui-même (06/12/2026), sinon elles étaient muettes.
+    final statique = c.magasin.referentiel('analyses');
+    final ref = statique.isNotEmpty ? statique : col.toutes;
     final categories = catValeursDistinctes(ref, 'categorie');
     final echantillons = catValeursDistinctes(ref, 'echantillon');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -136,6 +139,8 @@ class EcranCatalogueAnalyses extends StatelessWidget with EcranMaquette {
               nom: 'echantillon',
               libelle: 'Échantillon',
               options: [for (final x in echantillons) OptionChamp(x)]),
+          // Spécification Laboratoire (08/12/2026) : sous-traitance, statut (actif ou suspendu pour rupture de réactif).
+          ...filtresCatalogueLabo(),
         ],
         kpis: (ctx, rows) {
           final k = catKpisCatalogue([for (final a in rows) {...a, 'prix': _prixDe(c, a)}]);
@@ -184,6 +189,15 @@ class EcranCatalogueAnalyses extends StatelessWidget with EcranMaquette {
               libelle: 'Délai de rendu',
               type: TypeChamp.select,
               options: [for (final x in _delais) OptionChamp(x)]),
+          // Spécification Laboratoire (08/12/2026) : réalisation sur place ou sous-traitée ; SUSPENSION pour rupture de réactif (l'analyse disparaît des listes de
+          // prescription et de l'accueil tant qu'elle est suspendue ; motif obligatoire).
+          ChampDef(
+              nom: 'realisation',
+              libelle: 'Réalisation',
+              type: TypeChamp.select,
+              options: [for (final x in laboRealisations) OptionChamp(x.$1, x.$2)]),
+          const ChampDef(nom: 'suspendue', libelle: 'Suspendue (rupture de réactif)', type: TypeChamp.case_),
+          const ChampDef(nom: 'motifSuspension', libelle: 'Motif de la suspension', col: ColChamp.plein, aide: 'Obligatoire quand l’analyse est suspendue.'),
           // Le TARIF n'est plus saisi ici : il se propose à « Tarifs et prix » (Oui ou Non, date d'effet) ; cet écran garde la désignation, la catégorie, l'échantillon et le délai.
         ],
         valeursInitiales: () => {},
@@ -194,6 +208,9 @@ class EcranCatalogueAnalyses extends StatelessWidget with EcranMaquette {
           return ouverts.isEmpty ? null : 'sans prix, non facturable : la Direction est prévenue (« Tarifs et prix », onglet Sans prix)';
         },
         transformer: (_, v) => catTransformAnalyse(v),
+        refuser: (v) => analyseSuspendue(v) && '${v['motifSuspension'] ?? ''}'.trim().isEmpty
+            ? 'SUSPENSION_SANS_MOTIF : une analyse suspendue porte son motif (rupture de réactif, panne d’automate…).'
+            : null,
         detail: (ctx, a) => DescListeSigh([
           ('N°', '${a['n'] ?? ''}'),
           ('Code', Text('${a['code'] ?? ''}', style: monoCode)),
@@ -203,6 +220,8 @@ class EcranCatalogueAnalyses extends StatelessWidget with EcranMaquette {
           ('Tarif', _tarif(c, a)),
           ('Statut', statutBadge(a['statut'])),
           ('Délai de rendu', '${a['delai'] ?? ''}'),
+          ('Réalisation', a['realisation'] == 'sous_traitee' ? 'Sous-traitée à un laboratoire externe' : 'Sur place'),
+          if (analyseSuspendue(a)) ('Suspendue', BadgeSigh('Suspendue : ${a['motifSuspension'] ?? ''}', ton: TonSigh.danger)),
         ]),
         titreDetail: (a) => '${a['designation'] ?? ''}',
         sousTitreDetail: (a) => '${a['code'] ?? ''}',

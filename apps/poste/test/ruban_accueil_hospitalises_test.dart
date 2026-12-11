@@ -41,7 +41,8 @@ void main() {
     final r = m.rangees.firstWhere((r) => r.domaine == accueil && r.label == rangee);
     expect(r.ecrans, deplaces);
     expect([for (final id in r.ecrans) m.ecran(id)!.label],
-        ['Visites aux hospitalisés', 'Sorties d’hospitalisation', 'Sortie contre avis médical', 'Plan des lits', 'Chambres & lits']);
+        // 08/12/2026 (nuit, réorganisation arbitrée) : les lits d'abord.
+        ['Plan des lits', 'Chambres & lits', 'Visites aux hospitalisés', 'Sorties d’hospitalisation', 'Sortie contre avis médical']);
     for (final id in deplaces) {
       final e = m.ecran(id)!;
       expect([e.domaine, e.moduleLabel, e.module], [accueil, rangee, 'M3'], reason: id);
@@ -108,7 +109,8 @@ void main() {
 
   test('(c) le ruban Hospitalisation garde ses autres écrans et reste visible pour qui en ouvre au moins un ; qui n\'a QUE les écrans déplacés les retrouve par Accueil', () {
     final restants = [for (final r in m.rangees.where((r) => r.domaine == hospit)) ...r.ecrans];
-    expect(restants, containsAll(['m3-admissions', 'm3-observation', 'm3-feuille-temperature', 'm3-soins', 'm3-administrations', 'm4-partogramme']));
+    // 08/12/2026 : M4 (partogramme compris) a son propre ruban « Maternité » ; le ruban Hospitalisation garde M3.
+    expect(restants, containsAll(['m3-admissions', 'm3-observation', 'm3-feuille-temperature', 'm3-soins', 'm3-administrations']));
     var soloAccueil = 0;
     for (final role in roles) {
       final ruban = m.ruban(matrice, role, estMere: false);
@@ -137,7 +139,8 @@ void main() {
     expect(['Accueil', e.domaine, e.moduleLabel, e.label].sublist(1), [accueil, rangee, 'Plan des lits']);
     // Les écrans restants gardent leur fil d'Ariane Hospitalisation.
     final a = m.ecran('m3-admissions')!;
-    expect([a.domaine, a.moduleLabel], [hospit, 'Hospitalisation']);
+    // 08/12/2026 (nuit) : la rangée principale de M3 s'appelle « Hospitalisation & surveillance ».
+    expect([a.domaine, a.moduleLabel], [hospit, DonneesNavigation.libelleRangeeHospitalisationSurveillance]);
     // Les raccourcis permanents ne dépendent pas de ce déplacement.
     for (final role in roles) {
       expect(m.raccourcis(m.ruban(matrice, role, estMere: false)).length, lessThanOrEqualTo(8), reason: role);

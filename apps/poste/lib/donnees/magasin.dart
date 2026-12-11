@@ -6,13 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sigh_domaine/sigh_domaine.dart' show collectionInstantanesStock;
 import 'package:sigh_domaine/sigh_domaine.dart' as dom show metaMigree;
-import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne, typeAvoirFactureTiers, tiersCollectionsAPrefixe, natureFactureConsommablesSemence, blocCollectionsAPrefixe;
+import 'package:sigh_domaine/sigh_domaine.dart' as d show colAvoirsTiersAncienne, typeAvoirFactureTiers, tiersCollectionsAPrefixe, natureFactureConsommablesSemence, blocCollectionsAPrefixe, cmGardeEcriture;
 import 'tiers_poste.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, cfbMotifArchivageJeuDemo;
-import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, motifArchivageTypeOperateur, MigrationTypesOperateurs;
-import 'package:sigh_domaine/sigh_domaine.dart' show Agent, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta, ErreurSchemaDonnees, refusMigrationALancer, blocGardeConsentement, blocGardeTexteConsentement, blocGardeIntervention;
+import 'package:sigh_domaine/sigh_domaine.dart' show ServicesClinique, FonctionsClinique, TypesVacation, cfbMotifArchivageJeuDemo;
+import 'package:sigh_domaine/sigh_domaine.dart' as vers show colModalitesVersement, colTypesVersement, migrerTypesOperateurs, migrerModalitesSansType, motifArchivageModaliteSansType, motifArchivageTypeOperateur, MigrationTypesOperateurs, versementsSemesAValider, sourceValidationVersements;
+import 'package:sigh_domaine/sigh_domaine.dart' show Agent, cfaModelesSemesAReformuler, cfaModelesSemesAValider, cfaCorrectionModeleSeme, ElementsReference, colElementsReference, colVersements, gardeVersement, colRapprochementsVersement, gardeRapprochement, DocumentsFiscaux, colDocumentsFiscaux, gardeFicheAide, AssMigrationGaranties, RapportMigrationConstantes, assGardeGarantie, assFactureSousGrille, assMigrerGaranties, hosMigrerConstantes, cpaDoublonsDuPlan, cpcGardeArchives, cpcGardeClotures, cpcGardeEcritures, cpcGardeJournalReserve, cpaGardeEcritureValidee, gardePresenceValideeRh, gardeRegimeIndividuelRh, gardePlanningPersonnaliseRh, gardeSeuil, tarChampsPrixLecture, tarGardeLecture, tarGardeProduitRg02, tarGardeVersion, cpcGardeBudgets, ptaCollectionActions, ptaCollectionPlans, ptaGardeAction, ptaGardePlan, planningCollectionsSync, DroitsGestes, ContenuDonnees, migrerDonnees, schemaCleMeta, ErreurSchemaDonnees, refusMigrationALancer, blocGardeConsentement, blocGardeTexteConsentement, blocGardeIntervention;
 
-import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour, colModelesCertificat, patGardePiece, patGardeModele;
+import 'package:sigh_domaine/sigh_domaine.dart' show colMouvementsCaisse, gardeMouvementCaisse, colSessionsCaisse, colBonsRetour, colModelesCertificat, patGardePiece, patGardeModele, stkGardeMouvement;
 import 'package:sigh_domaine/sigh_domaine.dart' show colModelesRapports, gardeModeleRapport;
 import 'package:sigh_domaine/sigh_domaine.dart' show colAffectations, colLignesRemuneration, colGrillesSalariales, collectionsRhCarriere, gardeAffectationRh, gardeLigneRemunerationRh, gardeGrilleSalarialeRh;
 
@@ -159,9 +159,15 @@ class CollectionMagasin extends ChangeNotifier {
 
   static bool estArchivee(Fiche f) => f['statut'] == 'archive';
 
+  /// SUPPRIMÉE DÉFINITIVEMENT (Direction, 29/11/2026) : la « pierre tombale » d'une fiche archivée que l'administrateur a supprimée. Elle ne garde que son identité (`id`, `idSync`, `_creeLe`) et les marques
+  /// de la suppression (date, auteur, motif) : toutes les données ont été effacées. Elle reste dans la collection pour VOYAGER par la synchronisation (sans elle, un autre poste rendrait la fiche à
+  /// la mère) et pour ne jamais réattribuer son identifiant ; aucune liste, aucun compteur ni aucune recherche ne la voit ([actives], [archivees], [toutes], [parId]).
+  static const statutSupprime = 'supprime';
+  static bool estSupprimee(Fiche f) => f['statut'] == statutSupprime;
+
   List<Fiche> get actives => [
         for (final f in _fiches)
-          if (!estArchivee(f)) f
+          if (!estArchivee(f) && !estSupprimee(f)) f
       ];
   /// Une fiche archivée par la MISE EN PRODUCTION (archivage du jeu de démonstration) : elle n'est plus une donnée de la clinique, elle ne se lit que dans la Corbeille de « Système ».
   static bool archiveeParLeJeu(Fiche f) => estArchivee(f) && f['_motifArchivage'] == cfbMotifArchivageJeuDemo;
@@ -178,8 +184,15 @@ class CollectionMagasin extends ChangeNotifier {
         for (final f in _fiches)
           if (estArchivee(f)) f
       ];
-  List<Fiche> get toutes => List.unmodifiable(_fiches);
-  Fiche? parId(Object? id) => _fiches.where((f) => f['id'] == id).firstOrNull;
+  /// Toutes les fiches que les écrans peuvent voir : les pierres tombales des suppressions définitives n'en font pas partie.
+  List<Fiche> get toutes => List.unmodifiable([
+        for (final f in _fiches)
+          if (!estSupprimee(f)) f
+      ]);
+
+  /// Toutes les fiches, pierres tombales comprises : RÉSERVÉ à la persistance, à l'export portable et au pont de synchronisation, qui doivent porter une suppression définitive aux autres postes.
+  List<Fiche> get toutesAvecSupprimees => List.unmodifiable(_fiches);
+  Fiche? parId(Object? id) => _fiches.where((f) => f['id'] == id && !estSupprimee(f)).firstOrNull;
 
   /// Plafonne le tampon : seules les `max` fiches les plus RÉCENTES (en tête) sont gardées (réservé au journal d'audit, dont le plafond est celui de la maquette).
   void plafonner(int max) {
@@ -263,6 +276,37 @@ class CollectionMagasin extends ChangeNotifier {
     return (archivees: n, brouillons: b);
   }
 
+  /// SUPPRIME DÉFINITIVEMENT des fiches ARCHIVÉES (Direction, 29/11/2026) : jamais une fiche active. Chaque fiche est remplacée par sa pierre tombale (voir [estSupprimee]) : ses données sont EFFACÉES, seules
+  /// l'identité et les marques (`_supprimeLe`, `_supprimePar`, `_motifSuppression`) restent. Le journal (RG-12) garde le motif et l'auteur, jamais les valeurs effacées. Les gardes de la collection ne
+  /// jouent pas : le domaine a déjà contrôlé le geste de bout en bout (droit, motif, sauvegarde, références). Rend le nombre de fiches supprimées ; une fiche non archivée est ignorée.
+  int supprimerDefinitivement(Iterable<Object?> ids, {required String motif, required String par, required DateTime quand}) {
+    var n = 0;
+    for (final id in ids.toList()) {
+      final i = _fiches.indexWhere((x) => x['id'] == id);
+      if (i < 0) continue;
+      final f = _fiches[i];
+      if (!estArchivee(f)) continue;
+      final ref = _ref(f);
+      // Chaque champ de la fiche est mis à `null` (et non retiré) : la synchronisation fusionne champ par champ, un champ absent resterait à sa dernière valeur chez les autres postes ; le `null` EFFACE partout.
+      final tombale = <String, Object?>{
+        for (final k in f.keys)
+          if (k != 'id' && k != 'idSync' && k != champCreation) k: null,
+        'id': f['id'],
+        if ('${f['idSync'] ?? ''}'.isNotEmpty) 'idSync': f['idSync'],
+        if ('${f[champCreation] ?? ''}'.isNotEmpty) champCreation: f[champCreation],
+        'statut': statutSupprime,
+        '_supprimeLe': quand.toUtc().toIso8601String(),
+        '_supprimePar': par,
+        '_motifSuppression': motif.trim(),
+      };
+      _fiches[i] = tombale;
+      journal?.call('Suppression définitive', module, entite ?? nom, ref, {'statut': 'archive'}, {'statut': statutSupprime, 'motif': motif.trim()});
+      n++;
+    }
+    if (n > 0) notifyListeners();
+    return n;
+  }
+
   void restaurer(Object? id) {
     final f = parId(id);
     if (f == null || !estArchivee(f)) return;
@@ -296,6 +340,10 @@ class Magasin {
     if (jeux.containsKey(colDocumentsFiscaux)) DocumentsFiscaux.brancher(() => collection(colDocumentsFiscaux).toutes);
     // LES SERVICES de la clinique (champs « Service » de tous les écrans) : l'organisation (`secteurs`) et les spécialités actives de CE magasin, sans liste écrite dans le code.
     ServicesClinique.brancher(() => collection('secteurs').actives, () => collection('specialites').actives);
+    // LES FONCTIONS des agents : la semence du domaine, complétée par la collection `fonctions` (onglet « Fonctions » de l'Organisation).
+    FonctionsClinique.brancher(() => collection('fonctions').toutes);
+    // LES TYPES DE VACATION (RH, Direction, 06/12/2026) : la graine du domaine, complétée par la collection `typesVacation` (référentiel réglable depuis le planning).
+    TypesVacation.brancher(() => collection(TypesVacation.collection).toutes);
   }
 
   /// Le jeu d'origine tel que livré (jamais modifié : les collections en tiennent des COPIES) et son index par identifiant, construit à la demande.
@@ -366,7 +414,7 @@ class Magasin {
   void epurerJeuxDeDepart(Map<String, List<Fiche>> Function(Map<String, List<Fiche>>) epurer, Iterable<String> noms) {
     // Magasin déjà lu (tests, outils) : l'épuration passe par les collections ouvertes, comme avant.
     if (_c.isNotEmpty) {
-      final epure = epurer({for (final n in noms) n: collection(n).toutes});
+      final epure = epurer({for (final n in noms) n: collection(n).toutesAvecSupprimees});
       epure.forEach((n, l) => collection(n).remplacerContenu(l));
       return;
     }
@@ -460,7 +508,7 @@ class Magasin {
   /// Une COPIE de toutes les collections (fiches complètes, archivées comprises, RG-14) : le contenu de l'export portable. Les collections déjà rangées en mémoire passent par leur
   /// fiche courante ; la lecture n'en crée aucune de vide sans besoin.
   Map<String, List<Map<String, Object?>>> exporterCollections() => {
-        for (final n in nomsCollections) n: [for (final f in collection(n).toutes) Map<String, Object?>.from(f)]
+        for (final n in nomsCollections) n: [for (final f in collection(n).toutesAvecSupprimees) Map<String, Object?>.from(f)]
       };
 
   /// La méta PERSISTÉE du magasin (schéma, journal des migrations, empreinte du jeu), vide si la persistance n'est pas branchée.
@@ -521,7 +569,7 @@ class Magasin {
         final col = _c[n];
         if (col == null) continue;
         try {
-          await p.ecrire(n, col.toutes);
+          await p.ecrire(n, col.toutesAvecSupprimees);
         } catch (e) {
           // Une écriture qui échoue est REPROGRAMMÉE, jamais perdue en silence ; la coque la dit par [erreurPersistance].
           echec = true;
@@ -574,6 +622,8 @@ class Magasin {
     'reglementsTiers': 'M9',
     'lettragesTiers': 'M9',
     'dispensations': 'M6',
+    'dotations': 'M6',
+    'ventesComptoir': 'M6',
     'emplacements': 'M6',
     'inventaires': 'M6',
     'comptagesInventaire': 'M6',
@@ -606,6 +656,8 @@ class Magasin {
     'materiel': 'M13',
     'contreReferences': 'M1',
     'documentsPatient': 'M1',
+    // Les documents comptables numérisés (Direction, 01/12/2026, `m12-documents-numerises`) : métadonnées des pièces scannées (le fichier vit chez la mère, comme les scans du dossier patient).
+    'documentsComptables': 'M12',
     'fichiers': 'M1',
     // Lots OCR-prep et OCR-C : les versions du texte des scans (lecture machine, correction signée), leur file locale, le réglage décidé à la mère.
     'lecturesOcr': 'M1',
@@ -619,6 +671,7 @@ class Magasin {
     'pieces': 'M1',
     'modelesCertificat': 'CFG',
     'secteurs': 'CFG',
+    'fonctions': 'CFG',
     'postes': 'CFG',
     'analyses': 'M5',
     'typesPiece': 'CFG',
@@ -657,6 +710,35 @@ class Magasin {
     'registreSONU': 'M4',
     'soinsCuratifsMaternite': 'M4',
     'suiviMaternite': 'M4',
+    // Spécification Maternité (08/12/2026) : suites de couches, avortements, soins après avortement, demandes d'imagerie de la maternité.
+    'suitesCouches': 'M4',
+    'avortements': 'M4',
+    'soinsApresAvortement': 'M4',
+    'demandesImagerieMaternite': 'M4',
+    // Lot 1 des écrans (Direction, 08/12/2026) : vaccination du nouveau-né, tri à l'arrivée, soins infirmiers, transferts entre services.
+    'vaccinationsNouveauNe': 'M4',
+    'trisArrivee': 'M2',
+    'transmissionsInfirmieres': 'M3',
+    'evaluationsInfirmieres': 'M3',
+    'bilansHydriques': 'M3',
+    'transfertsServices': 'M3',
+    // Suite du lot 1 des écrans (Direction, 08/12/2026) : urgences et santé publique, contrôle qualité et sous-traitance du laboratoire. Les comptes rendus
+    // d'imagerie restent dans `resultatsImagerie` (aucun second registre).
+    'passagesUrgences': 'M2',
+    'declarationsMdo': 'M2',
+    'vaccinations': 'M2',
+    'suivisChroniques': 'M2',
+    'controlesQualiteLabo': 'M5',
+    'bordereauxSousTraitance': 'M5',
+    // Lot 2 des écrans (Direction, 08/12/2026) : retours fournisseurs, kits d'urgence, rappels de lots, justifications du rapprochement MECeF, clôtures mensuelles,
+    // historique des exports comptables, événements indésirables. Les demandes des services restent dans `dotations`, les accords préalables dans `bonsPriseEnCharge`.
+    'retoursFournisseurs': 'M7',
+    'kitsUrgence': 'M6',
+    'rappelsLots': 'M6',
+    'justificationsMecef': 'M12',
+    'cloturesMensuelles': 'M12',
+    'exportsComptables': 'M12',
+    'evenementsIndesirables': 'M13',
     'chambres': 'M3',
     'lits': 'M3',
     'rendezvous': 'M2',
@@ -685,6 +767,43 @@ class Magasin {
     'presences': 'M10',
     'evaluations': 'M10',
     'assurancesPersonnel': 'M10',
+    // Assurance du personnel (M10, Direction, 06/12/2026) : droits des agents, ayants droit, bons de prise en charge (non fiscalisés).
+    'droitsAssurancePersonnel': 'M10',
+    'ayantsDroitPersonnel': 'M10',
+    'bonsPersonnel': 'M10',
+    // Passe d'intégration de la vague 2 (07/12/2026) : les collections nées des chantiers du 06/12 et du 07/12, rattachées à leur module au journal.
+    'publicationsPlanning': 'M10',
+    'lotsPrimes': 'M10',
+    'primesVariables': 'M10',
+    'lotsBadges': 'M10',
+    'piecesPersonnel': 'M10',
+    'plagesBloquees': 'M2',
+    'notesService': 'M13',
+    'reclamations': 'M13',
+    'favorisEtats': 'RAP',
+    'reglagesEtats': 'RAP',
+    // Dotations & action sociale (Direction, 08/12/2026) : donateurs, enveloppes de don, prises en charge sociales, campagnes gratuites (rangée secondaire du module M8).
+    'donateurs': 'M8',
+    'enveloppesDotation': 'M8',
+    'prisesEnChargeSociales': 'M8',
+    'campagnesGratuites': 'M8',
+    'modelesRequetes': 'RAP',
+    'bonsPriseEnCharge': 'M9',
+    'guichetsCaisse': 'M8',
+    'plafondsDecaissementCaisse': 'M8',
+    'demandesRemboursement': 'M8',
+    'journalFiscal': 'MECEF',
+    // Ressources humaines, écrans hybrides et compléments (Direction, 06/12/2026).
+    'typesVacation': 'M10',
+    'sanctionsDisciplinaires': 'M10',
+    'evenementsCarriere': 'M10',
+    'formationsPersonnel': 'M10',
+    'operationsHygiene': 'M10',
+    'joursFeries': 'M10',
+    'droitsConges': 'M10',
+    'avenantsContrat': 'M10',
+    'campagnesEvaluation': 'M10',
+    'vacationsPrestataires': 'M10',
     'grillePrimes': 'M10',
     'historiquePrimes': 'M10',
     'beneficiairesPrimes': 'M10',
@@ -834,6 +953,47 @@ class Magasin {
             {'archives': mig.aArchiver, 'operateursCrees': [for (final f in mig.modalitesACreer) f['libelle']], 'motif': vers.motifArchivageTypeOperateur});
       }
     }
+    // 02/12/2026 (Direction) : « tout valider » les modèles de messages. Un poste déjà amorcé porte encore les modèles SEMÉS « à valider » : ils sont validés une fois, à l'ouverture de la collection
+    // (trace sur la fiche et au journal) ; un modèle dont le texte a été réécrit garde son état. Idempotent : un modèle validé n'est plus retenu.
+    if (neuve && nom == 'modelesMessage') {
+      // 02/12/2026 (Direction) : le canal SMS est proposé pour les six modèles. Un poste déjà amorcé porte encore les textes d'origine (« santé », « résultat », « reliquat dû ») : ils sont reformulés une
+      // fois, de façon neutre ; un texte que la clinique a réécrit n'est jamais touché. Idempotent.
+      final reformules = cfaModelesSemesAReformuler(col.toutes);
+      for (final e in reformules.entries) {
+        col.mettreAJour(e.key, {'texte': e.value}, journaliser: false);
+      }
+      if (reformules.isNotEmpty) journaliser('Migration', 'CFG', 'Modèle de message', 'texte neutre pour le SMS', null, {'reformules': reformules.keys.toList(), 'motif': 'Canal SMS proposé pour tous les modèles ; texte rendu neutre (ADR-0009).'});
+      final ids = cfaModelesSemesAValider(col.toutes);
+      for (final f in col.toutes.where((f) => ids.contains('${f['id']}')).toList()) {
+        col.mettreAJour('${f['id']}', cfaCorrectionModeleSeme(f, horloge()), journaliser: false);
+      }
+      if (ids.isNotEmpty) journaliser('Migration', 'CFG', 'Modèle de message', 'validation de la Direction', null, {'valides': ids, 'motif': 'Modèles de messages proposés validés.'});
+    }
+    // 02/12/2026 (Direction) : l'écran « Opérateurs GSM » était VIDE sur un poste dont la collection portait d'anciennes modalités sans type. Elles sont archivées (RG-14, motif nommé) et MTN, Moov,
+    // Celtiis (validés) sont créés sous « Mobile Money », une fois, à l'ouverture de la collection. Idempotent ; une collection vide ou déjà typée n'est pas touchée.
+    if (neuve && nom == vers.colModalitesVersement) {
+      final mig = vers.migrerModalitesSansType(col.toutes);
+      if (mig.aFait) {
+        for (final id in mig.aArchiver) {
+          col.mettreAJour(id, {'motifArchivage': vers.motifArchivageModaliteSansType, 'archiveLe': horloge().toIso8601String()}, journaliser: false);
+          col.archiver(id);
+        }
+        for (final f in mig.modalitesACreer) {
+          col.inserer(f);
+        }
+        journaliser('Migration', 'CFG', 'Modalité de versement', 'opérateurs Mobile Money', null,
+            {'archives': mig.aArchiver, 'operateursCrees': [for (final f in mig.modalitesACreer) f['libelle']], 'motif': vers.motifArchivageModaliteSansType});
+      }
+    }
+    // 01/12/2026 (Direction) : « je valide » Espèces, TPE, Mobile Money et MTN, Moov, Celtiis. Un poste déjà installé porte encore ces fiches SEMÉES « à confirmer » : elles sont validées une fois,
+    // à l'ouverture de la collection (auteur, motif et date tracés sur la fiche et au journal) ; une fiche créée par la clinique garde son statut. Idempotent.
+    if (neuve && (nom == vers.colTypesVersement || nom == vers.colModalitesVersement)) {
+      final ids = vers.versementsSemesAValider(col.toutes);
+      for (final id in ids) {
+        col.mettreAJour(id, {'aConfirmer': false, 'confirmePar': 'Direction', 'confirmeMotif': vers.sourceValidationVersements, 'confirmeLe': horloge().toIso8601String()}, journaliser: false);
+      }
+      if (ids.isNotEmpty) journaliser('Migration', 'CFG', nom == vers.colTypesVersement ? 'Type de versement' : 'Modalité de versement', 'validation de la Direction', null, {'valides': ids, 'motif': vers.sourceValidationVersements});
+    }
     return col;
   }
 
@@ -872,8 +1032,18 @@ class Magasin {
         if (nom == colRapprochementsVersement) c.garder(gardeRapprochement);
         // La caisse par sessions (23/11/2026) : un mouvement de caisse (remboursement, alimentation) est une ligne de journal, ajout seul.
         if (nom == colMouvementsCaisse) c.garder(gardeMouvementCaisse);
-        // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant.
-        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || d.blocCollectionsAPrefixe.contains(nom) || nom == colModelesRapports || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
+        // LE JOURNAL DES MOUVEMENTS DE STOCK EST INALTÉRABLE (Direction, 06/12/2026) : son contenu ne se modifie pas, il ne s'archive pas ; seul le « Annuler » du geste qui vient d'écrire un
+        // mouvement sur ce poste le défait (les fiches insérées ici sont reconnues par identité). Une erreur se corrige par un mouvement inverse tracé (`stkCorrigerMouvement`).
+        if (nom == 'mouvements') {
+          final ici = Set<Fiche>.identity();
+          c.garder((op, f) {
+            if (op == 'inserer') ici.add(f);
+            return stkGardeMouvement(op, f, c.parId(f['id']), annulationDuGeste: op == 'archiver' && ici.contains(f));
+          });
+        }
+        // Les fiches d'aide (17/11/2026) portent, comme le planning, l'étiquette du poste dans leur identifiant. Les documents comptables numérisés aussi (01/12/2026) : deux postes hors ligne
+        // n'écrivent jamais la même fiche.
+        if (planningCollectionsSync.contains(nom) || nom == 'fichesAide' || nom == 'documentsComptables' || nom == colVersements || nom == colRapprochementsVersement || d.tiersCollectionsAPrefixe.contains(nom) || d.blocCollectionsAPrefixe.contains(nom) || nom == colModelesRapports || nom == colSessionsCaisse || nom == colMouvementsCaisse || nom == colBonsRetour) c.prefixePoste = () => etiquettePoste;
         // LES FACTURES À UN TIERS (23/11/2026) : une pièce émise née des lignes ne se réécrit jamais ; une version de tiers, un règlement reçu et un lettrage non plus (nouvelle version datée, avoir, délettrage motivé).
         // LA PROGRAMMATION DU BLOC (23/11/2026) : une intervention terminée ou annulée ne se réécrit pas ; un consentement signé non plus (seule la révocation motivée se pose).
         if (nom == 'interventionsBloc') c.garder((op, f) => blocGardeIntervention(op, f, c.parId(f['id'])));
@@ -893,6 +1063,12 @@ class Magasin {
           // Lot CLO (décision du 16/11/2026, § 6) : les journaux CL et AN sont RÉSERVÉS AU MOTEUR — seuls les gestes de clôture et d'ouverture les écrivent, quelle que
           // soit la voie (saisie, import, script) : la garde est sur la collection, la liste des journaux de la saisie ne fait que ne pas les proposer.
           c.garder(cpcGardeJournalReserve);
+          // Référentiel SYSCOHADA (Direction, 07/12/2026 ; AUDCIF art. 19-20) : une écriture VALIDÉE est intangible — ni archivage, ni changement de compte, montant, date,
+          // journal, libellé ou statut ; la correction passe par la contre-passation. La garde est au moteur (l'écran n'offre déjà pas ces commandes).
+          c.garder((op, f) => cpaGardeEcritureValidee(op, f, c.parId(f['id'])));
+          // CLÔTURE MENSUELLE (lot 2 des écrans, Direction, 08/12/2026) : un mois CLOS ferme la saisie de ses écritures (insertion, archivage, champs comptables, statut) ;
+          // le lettrage reste ouvert. Tenu au moteur ; la garde relit les clôtures à chaque écriture.
+          c.garder((op, f) => d.cmGardeEcriture(op, f, c.parId(f['id']), collection('cloturesMensuelles').toutes));
         }
         // Un budget d'un exercice CLÔTURÉ est en lecture seule, d'où que l'écriture vienne (écran, importation) : la garde est au moteur, l'écran la subit comme le fichier.
         if (nom == 'budgets') c.garder((op, f) => cpcGardeBudgets(collection('exercices').toutes, f['exercice']));
@@ -1097,6 +1273,7 @@ class Magasin {
     'fichesReference',
     'pieces',
     'secteurs',
+    'fonctions',
     'postes',
     'analyses',
     'typesPiece',

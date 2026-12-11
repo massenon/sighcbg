@@ -91,6 +91,12 @@ List<List<Object?>> adapter(String jeu, List<List<Object?>> lignes) {
   ];
 }
 
+/// Écart voulu (Direction, 08/12/2026) : les modèles suivent les fiches d'aujourd'hui. Les colonnes AJOUTÉES depuis la maquette (fiche complète de la compagnie, identité du
+/// fournisseur, champs du personnel…) sont DÉRIVÉES du jeu (celles que la maquette ne déclare pas) ; elles sont toutes FACULTATIVES, donc un fichier de la maquette, qui ne
+/// les porte pas, s'importe encore : seul s'ajoute l'avertissement COLONNE_ABSENTE qui les nomme.
+Set<String> colonnesAjoutees(JeuImport j, Map<String, Object?>? modele) =>
+    modele == null ? const {} : {for (final c in j.colonnes) if (!(modele['cles'] as List).contains(c.cle) && !(j.id == 'patients' && c.cle == 'code')) c.cle};
+
 /// Le profil des vecteurs de la maquette a le droit paie : la colonne réservée « Salaire de base » est accordée.
 OptionsImport optionsDe(JeuImport j) => OptionsImport(colonnesAccordees: j.colonnesReservees);
 
@@ -115,8 +121,17 @@ void main() {
         expect(a.accepte, attendu['accepte'], reason: 'accepté');
         expect(a.nbLignes, attendu['nbLignes'], reason: 'lignes lues');
         memes(a.compte.versJson(), attendu['compte'], '${c['id']}.compte');
+        final ajoutees = {
+          for (final c in jeu.colonnes)
+            if (colonnesAjoutees(jeu, (V['modeles'] as Map)[jeu.id] as Map<String, Object?>?).contains(c.cle)) c.label
+        };
+        // Les colonnes ajoutées depuis la maquette sont facultatives : absentes d'un fichier d'avant, elles sont seulement nommées (avertissement), jamais un refus.
+        for (final p in a.problemes.where((p) => p.code == 'COLONNE_ABSENTE' && ajoutees.contains(p.colonne))) {
+          expect(p.niveau, importAvertissement);
+        }
         final obtenus = [
-          for (final p in a.problemes) {'n': p.n, 'colonne': p.colonne, 'code': p.code, 'niveau': p.niveau, 'valeur': texteDe(p.valeur)}
+          for (final p in a.problemes)
+            if (!(p.code == 'COLONNE_ABSENTE' && ajoutees.contains(p.colonne))) {'n': p.n, 'colonne': p.colonne, 'code': p.code, 'niveau': p.niveau, 'valeur': texteDe(p.valeur)}
         ];
         var problemesAttendus = attendu['problemes'];
         if (jeu.id == 'patients') {
@@ -154,19 +169,30 @@ void main() {
         expect(jeu.ecran, m['ecran']);
         // Écart voulu du 23/11/2026 (Direction) : plus de validation manuelle d'un jeu ; le catalogue des analyses est « supporte » (la maquette disait « proposition »).
         expect(jeu.statut, jeu.id == 'analyses' ? 'supporte' : m['statut']);
-        expect(jeu.cibles, m['cibles']);
+        // Écart voulu (Direction, 08/12/2026) : le catalogue des analyses s'importe dans la collection de la fiche du catalogue (`analyses`), plus `examensLabo`.
+        expect(jeu.cibles, jeu.id == 'analyses' ? ['analyses'] : m['cibles']);
         expect(jeu.fichierModele, m['fichier']);
         // Décisions du 11/11/2026 : le modèle du répertoire patients ne porte plus ni le code (RG-01 : généré) ni le groupe sanguin.
         final retires = jeu.id == 'patients' ? {'code', 'groupeSanguin'} : <String>{};
         List<T> sans<T>(List<T> l) => [for (var i = 0; i < l.length; i++) if (!retires.contains((m['cles'] as List)[i])) l[i]];
-        expect([for (final c in jeu.colonnes) c.label], sans((m['entetes'] as List).cast<String>()));
-        expect([for (final c in jeu.colonnes) c.cle], sans((m['cles'] as List).cast<String>()));
-        expect([for (final c in jeu.colonnes) c.obligatoire], sans((m['obligatoires'] as List).cast<bool>()));
-        expect([for (final c in jeu.colonnes) c.type], sans((m['types'] as List).cast<String>()));
+        // Écart voulu (08/12/2026) : les colonnes ajoutées depuis la maquette, toutes facultatives, sont retirées de la comparaison.
+        final ajoutees = colonnesAjoutees(jeu, m);
+        final anciennes = [for (final c in jeu.colonnes) if (!ajoutees.contains(c.cle)) c];
+        for (final c in jeu.colonnes.where((c) => ajoutees.contains(c.cle))) {
+          expect(c.obligatoire, isFalse, reason: '${c.label} : une colonne ajoutée est facultative (un fichier d’avant s’importe encore)');
+        }
+        expect([for (final c in anciennes) c.label], sans((m['entetes'] as List).cast<String>()));
+        expect([for (final c in anciennes) c.cle], sans((m['cles'] as List).cast<String>()));
+        expect([for (final c in anciennes) c.obligatoire], sans((m['obligatoires'] as List).cast<bool>()));
+        expect([for (final c in anciennes) c.type], sans((m['types'] as List).cast<String>()));
         // Le modèle d'un profil qui a le droit paie porte la colonne réservée ; celui des autres ne la porte pas.
         final mod = modeleImport(jeu, MagasinMemoire(magasinInitial), colonnesAccordees: jeu.colonnesReservees);
         expect(mod.donnees.length, 2);
-        expect([for (final x in mod.donnees.first) '$x'], sans((m['entetes'] as List).cast<String>()));
+        // Le modèle porte exactement les colonnes du jeu (celles de la fiche d'aujourd'hui).
+        expect([for (final x in mod.donnees.first) '$x'], [for (final c in jeu.colonnes) c.label]);
+        final garde = [for (var i = 0; i < jeu.colonnes.length; i++) if (!ajoutees.contains(jeu.colonnes[i].cle)) i];
+        List<Object?> filtre(List<Object?> l) => [for (final i in garde) if (i < l.length) l[i] else ''];
+        expect([for (final x in filtre(mod.donnees.first)) '$x'], sans((m['entetes'] as List).cast<String>()));
         // Un classeur ne garde pas les cellules vides de queue : on compare sans elles.
         List<String> sansQueue(Iterable<Object?> l) {
           final t = [for (final x in l) texteDe(x)];
@@ -176,9 +202,16 @@ void main() {
           return t;
         }
 
-        expect(sansQueue(mod.donnees[1]), sansQueue([for (final x in sans(m['exemple'] as List)) '$x']));
-        expect(mod.instructions.length, (m['instructions'] as int) - retires.length);
-        expect([for (final x in mod.listes.first) '$x'], [for (final x in (m['listes'] as List)) if (!(jeu.id == 'patients' && x == 'Groupe sanguin')) x]);
+        // Écart voulu (Direction, 08/12/2026) : l'exemple du plan comptable est le compte de caisse validé, 571100 (la maquette dit 571000).
+        expect(sansQueue(filtre(mod.donnees[1])), sansQueue([for (final x in sans(m['exemple'] as List)) jeu.id == 'plan-comptable' && '$x' == '571000' ? '571100' : '$x']));
+        expect(mod.instructions.length, (m['instructions'] as int) - retires.length + ajoutees.length);
+        final listesAjoutees = {for (final c in jeu.colonnes) if (ajoutees.contains(c.cle) && c.type == 'liste') c.label};
+        final listesMaquette = [for (final x in (m['listes'] as List)) if (!(jeu.id == 'patients' && x == 'Groupe sanguin')) x];
+        final listesPoste = [for (final x in mod.listes.first) if (!listesAjoutees.contains('$x')) '$x'];
+        // Un jeu sans liste dans la maquette (« Aucune liste pour ce jeu ») en porte désormais une, ajoutée : il ne reste alors rien de la maquette à comparer.
+        expect(listesPoste, listesPoste.isEmpty && listesAjoutees.isNotEmpty ? <String>[] : listesMaquette,
+            reason: 'feuille Listes');
+        if (listesPoste.isEmpty && listesAjoutees.isNotEmpty) expect(listesMaquette, anyOf(isEmpty, ['Aucune liste pour ce jeu']));
       });
     }
     test('Grand Stock : la ligne d\'exemple, restée telle quelle, est un fichier vide', () {
@@ -278,6 +311,24 @@ void main() {
           }
         }
         final attenduFiches = jsonDecode(jsonEncode(app['fiches'])) as Map<String, Object?>;
+        // Écart voulu (Direction, 08/12/2026) : l'examen importé est la fiche du catalogue (`analyses` : catégorie en clair), plus l'entrée `examensLabo` de la maquette.
+        if (jeu.id == 'analyses') {
+          final libelles = {for (final s in importSectionsLabo) s[0]: s[1]};
+          attenduFiches['analyses'] = [
+            for (final f in (attenduFiches.remove('examensLabo') as List).cast<Map>())
+              {
+                for (final e in f.entries)
+                  if (!const {'section', 'sectionResultat', 'sectionBulletin', 'documente'}.contains(e.key)) '${e.key}': e.value,
+                'categorie': libelles[f['section']] ?? f['section'],
+              }
+          ];
+        }
+        // Écart voulu (08/12/2026) : la fiche fournisseur lit le RIB sous `rib` ; l'import l'écrit à côté de l'ancien `compte`.
+        if (jeu.id == 'fournisseurs') {
+          for (final f in (attenduFiches['fournisseurs'] as List).cast<Map>()) {
+            if (f['compte'] != null) f['rib'] = f['compte'];
+          }
+        }
         if (jeu.id == 'patients') {
           for (final f in (attenduFiches['patients'] as List).cast<Map>()) {
             f.remove('code');

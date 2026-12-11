@@ -78,6 +78,11 @@ class _EcranProfilEmployeState extends State<EcranProfilEmploye> {
                 child: Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.end, children: [
               ConstrainedBox(constraints: const BoxConstraints(maxWidth: 512, minWidth: 280), child: FormulaireSigh(controleur: _ctl!)),
               BoutonSigh(libelle: 'Retour à la liste', icone: LucideIcons.arrowLeft, variante: VarianteBouton.secondaire, onPressed: () => c.aller('m10-personnel')),
+              // NAVIGATION précédent / suivant (Direction, 06/12/2026) : dans l'ordre des matricules, celui de la liste ; la commande est absente au bout de la liste.
+              if (courant != null && agents.indexOf(courant) > 0)
+                BoutonSigh(key: const Key('rhe:agent-precedent'), libelle: 'Précédent', icone: LucideIcons.chevronLeft, variante: VarianteBouton.secondaire, onPressed: () => _ctl!.poser('agent', '${agents[agents.indexOf(courant!) - 1]['id']}')),
+              if (courant != null && agents.indexOf(courant) < agents.length - 1)
+                BoutonSigh(key: const Key('rhe:agent-suivant'), libelle: 'Suivant', icone: LucideIcons.chevronRight, variante: VarianteBouton.secondaire, onPressed: () => _ctl!.poser('agent', '${agents[agents.indexOf(courant!) + 1]['id']}')),
             ])),
             const SizedBox(height: 16),
             CarteSigh(

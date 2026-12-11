@@ -26,7 +26,7 @@ import 'acc_session.dart';
 /// après trois échecs, chaque tentative est écrite dans `tentativesConnexion` (RG-12), la politique de mot de passe est appliquée. Ce que le poste ne fait
 /// pas encore, et que l'écran du double facteur dit : le second facteur (aucun secret partagé à comparer).
 const String noteConnexion =
-    'Après $accEchecsAvantVerrou tentatives infructueuses, le compte est verrouillé 15 minutes. Toute tentative, réussie ou refusée, est journalisée.';
+    'Toute tentative de connexion, réussie ou refusée, est journalisée.';
 
 /// La note de sécurité de la connexion : une information, non un avertissement de simulation.
 Widget _noteSecurite(String texte) => KeyedSubtree(key: const Key('acces:securite'), child: NoteSigh(texte, icone: LucideIcons.shieldCheck));
@@ -96,12 +96,10 @@ void ouvrirSessionAcces(ContexteAutonome x, AccCompte c) {
     // UN POSTE DE SECOURS SE VERROUILLE PLUS VITE (lot ORG2, P3) : le délai de secours (5 minutes par défaut, réglage en base, à valider) l'emporte sur la politique de
     // sécurité quand CE poste est désigné de secours ; le poste ordinaire garde la politique.
     final secours = VerrouSecoursPoste(m, auteur: () => c.nom, role: c.role);
-    reg.appliquerDelaiVerrou = (d) => s.verrou.delai = secours.posteDeSecours() ? Duration(minutes: secours.delaiSecours()) : d;
-    // Le délai d'inactivité de la politique de sécurité, quand l'administrateur l'a réglée.
-    final pol = m.collection('politiqueSecurite').actives.firstOrNull;
-    s.verrou.delai = Duration(minutes: secours.delaiOrdinaire());
-    if (pol != null) s.verrou.delai = Duration(minutes: secPolitique(pol)['inactiviteMin']!);
-    if (secours.posteDeSecours()) s.verrou.delai = Duration(minutes: secours.delaiSecours());
+    // La VALEUR PROPRE de ce poste (Direction, 01/12/2026, « Paramètres de ce poste ») prime sur celle de la clinique, pour le délai ordinaire comme pour celui de secours.
+    reg.appliquerDelaiVerrou = (d) => s.verrou.delai = secours.delaiApplique(d);
+    // Le délai d'inactivité de la politique de sécurité quand l'administrateur l'a réglée, sinon le paramètre de la clinique ; la valeur propre de ce poste d'abord.
+    s.verrou.delai = Duration(minutes: secours.delaiPoste());
   } else {
     x.aller(x.donnees?.matrice.accueil(c.role) ?? 'plan-du-site');
   }
@@ -705,8 +703,9 @@ class _EtatVerrou extends State<EcranVerrou> {
           poste: 'Écran verrouillé');
       if (!mounted) return;
       if (!r.accepte) {
-        // Après N mots de passe erronés au verrou (paramètre `securite.echecsDeverrouillageAvantDeconnexion`), déconnexion COMPLÈTE : retour à l'écran de connexion.
-        if (++_echecsVerrou >= seuilClinique(x.magasin, cleEchecsDeverrouillage, x.maintenant)) {
+        // Après N mots de passe erronés au verrou (paramètre `securite.echecsDeverrouillageAvantDeconnexion`), déconnexion COMPLÈTE ; 0 (défaut depuis le 01/12/2026) : jamais.
+        final seuil = seuilClinique(x.magasin, cleEchecsDeverrouillage, x.maintenant);
+        if (seuil > 0 && ++_echecsVerrou >= seuil) {
           x.magasin.journaliser('Déconnexion après échecs au verrou', 'M14', 'Session', c.identifiant, null, {'echecs': _echecsVerrou});
           _autreCompte();
           return;

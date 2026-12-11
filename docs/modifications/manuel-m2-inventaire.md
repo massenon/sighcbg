@@ -29,7 +29,7 @@ Colonne « Captures du chapitre » : les fichiers `docs/manuels/src/admin/captur
 | `cfg-regles` | Règles métier versionnées | non | aucune | 100-regles-metier |
 | `cfg-fiscalite` | Paramètres fiscaux (IFU / RCCM) | 8.1, 8.2, 9.1 | admin-11, 12, 31 | 79-fiscalite-complete, 80-fiscalite-identite-valider, 81-fiscalite-identite-validee, 82-fiscalite-numerotation-modifier, 83-fiscalite-numerotation-refus |
 | `cfg-comptabilite` | Paramètres comptables & obligations | 9.6, 9.8 | admin-27, 32 | 84-comptabilite-complete, 85-comptabilite-taux-confirmer, 86-comptabilite-taux-refus, 87-comptabilite-taux-version |
-| `cfg-validations-aib` | Validations de l’AIB | 9.7 (barème seulement) | admin-28 | 88-aib-synthese, 89-aib-bareme-arreter, 90-aib-bareme-refus, 91-aib-bareme-arrete, 92-aib-base, 93-aib-base-valider, 94-aib-ifu, 95-aib-comptes, 96-aib-comptes-valider, 97-aib-echeance, 98-aib-echeance-modifier, 99-aib-direction-lecture |
+| `cfg-validations-aib` | Validations de l’AIB | 9.7 (barème seulement) | admin-28 | 88-aib-synthese, 89-aib-taux-ecran, 90-aib-taux-prestations, 91-aib-taux-salaires, 92-aib-base, 93-aib-base-valider, 94-aib-ifu (synthèse : l’onglet « Branchement IFU » est retiré le 01/12/2026), 95-aib-comptes, 96-aib-comptes-valider, 97-aib-echeance, 98-aib-echeance-modifier, 99-aib-direction-lecture |
 | `cfg-notifications` | Notifications | non | aucune | 101-notifications-ecran, 102-notifications-son |
 | `cfg-fiches-aide` | Fiches d’aide de l’assistant | 5.13 | admin-49, 50 | 103-fiches-aide-liste, 104-fiches-aide-redaction |
 | `cfg-compte` | Mon compte | non | aucune | 105-compte-ecran |
@@ -37,6 +37,8 @@ Colonne « Captures du chapitre » : les fichiers `docs/manuels/src/admin/captur
 | `cfg-systeme` | Paramètres système | 6, 12.1 | admin-06, 07, 08 | 109-systeme-installation, 110-systeme-corbeille, 111-systeme-primes, 112-systeme-bareme-ns131, 113-systeme-jeux-test, 114-systeme-autoriser, 115-systeme-autorise, 116-systeme-archiver, 117-systeme-archiver-refus, 118-systeme-archive-fait, 119-systeme-supprimer, 120-systeme-supprimer-refus, 121-systeme-supprimer-rempli, 122-systeme-relais, 123-systeme-scans, 124-systeme-parametres, 125-systeme-parametre-regler |
 | `cfg-poste` | Ce poste (mode fileul / mère) | 2.2 | aucune | 126-poste-ce-poste |
 | `cfg-pair` | Échanges entre postes (mode pair) | non | aucune | 127-pair-echanges |
+| `cfg-parametres-poste` | Paramètres de ce poste (fileul, ajouté le 01/12/2026) | non | aucune | 207-parametres-poste-fileul (en fin de liste : aucun numéro ne bouge) |
+| `cfg-sonorisation` | Sonorisation (annonces vocales de ce poste, ajouté le 02/12/2026) | non | aucune | 208-sonorisation-ecran (en fin de liste : aucun numéro ne bouge) |
 | `cfg-smtp` | Messagerie (SMTP) | 8.4 | admin-43 | 128-messagerie-smtp |
 | `cfg-base-portable` | Export, import et mise à jour | 11.5 à 11.9 | admin-38, 39 | 129-base-export-import, 130-base-export-fait |
 | `cfg-synchronisation` | Synchronisation (santé de la synchronisation du poste, 23/11/2026) | non | aucune | 196-poste-synchronisation |
@@ -92,6 +94,10 @@ Colonne « Captures du chapitre » : les fichiers `docs/manuels/src/admin/captur
 | `imp-tarifs-produits` | Importation des prix d’achat | non | aucune | 168-import-tarifs-produits |
 | `imp-grille-salariale` | Importation de la grille salariale | non | aucune | 204-import-grille-salariale |
 | `imp-types-piece` | Importation des types de pièces certifiantes | non | aucune | 207-import-types-piece |
+| `imp-ambulances` | Importation du répertoire des ambulances (ajouté le 07/12/2026) | non | aucune | 209-import-ambulances (en fin de liste : aucun numéro ne bouge) |
+| `imp-birads` | Importation des catégories BI-RADS (Configuration v2, ajouté le 07/12/2026) | non | aucune | 210-import-birads (en fin de liste : aucun numéro ne bouge) |
+| `imp-pathologies` | Importation du référentiel des pathologies (CIM-10) (rangée « Importation » depuis le 07/12/2026) | non | aucune | 211-import-pathologies (en fin de liste) |
+| `imp-tranches-age` | Importation des tranches d’âge du ministère (rangée « Importation » depuis le 07/12/2026) | non | aucune | 212-import-tranches-age (en fin de liste) |
 
 ### Page de cartes « Paramètres système » et écrans autonomes d'accès et d'aide
 
@@ -112,6 +118,6 @@ Colonne « Captures du chapitre » : les fichiers `docs/manuels/src/admin/captur
 
 ## Bilan
 
-- Écrans inventoriés : 75 ; captures du chapitre : 179 fichiers PNG ; écrans sans capture : 0.
+- Écrans inventoriés : 76 ; captures du chapitre : 179 fichiers PNG ; écrans sans capture : 0.
 - Déjà couvert par le manuel actuel : rôles et gestes (5.5 à 5.10), utilisateurs (5.1 à 5.4), paramètres (6), modules (7), identité et numérotation (8), taux et barème AIB (9.6 à 9.8), export, import et mise à jour (11.5 à 11.9), mise en production (12), journal d'audit (13.1). Ce chapitre les REPREND avec des captures de chaque étape.
 - Manquait au manuel actuel : Tarifs et prix (tarifer, proposer, valider un prix provisoire, valider en lot), Catalogue tarifaire en quatre composantes, Catalogue de l'imagerie, Types de pièces certifiantes et « Tarifer », Rappels et messages, Certificats médicaux, Opérateurs GSM, Centres de coûts, Règles métier versionnées, Validations de l'AIB (quatre étapes et échéance), Notifications, Échanges entre postes (mode pair), Ce poste, Tarifs de consultation, Importation de données (26 écrans), liste unique de services, suppression physique du jeu de démonstration (second profil, sauvegarde chiffrée).

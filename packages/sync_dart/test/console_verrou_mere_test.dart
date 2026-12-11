@@ -19,18 +19,25 @@ void main() {
 
   setUp(() async {
     relais = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    unawaited(relais.forEach((req) async {
-      await req.drain<void>();
-      req.response.headers.contentType = ContentType.json;
-      req.response.write('{"ok":true}');
-      await req.response.close();
-    }));
+    // ARRÊT PROPRE (10/12/2026, même course que `appairage_crud_mere`) : une requête de la mère en vol quand le relais d'essai s'arrête est gardée ICI, requête par requête.
+    relais.listen((req) async {
+      try {
+        await req.drain<void>();
+        req.response.headers.contentType = ContentType.json;
+        req.response.write('{"ok":true}');
+        await req.response.close();
+      } catch (_) {/* relais d'essai arrêté pendant la requête */}
+    }, onError: (Object _) {});
     m = await Mere.creer(ConfigMere(port: 0, dbChemin: ':memory:', admin: admin, relais: 'http://127.0.0.1:${relais.port}', secretRelais: 's3cr3t'));
     await m.demarrer();
   });
   tearDown(() async {
     await m.arreter();
-    await relais.close(force: true);
+    try {
+      await relais.close().timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      await relais.close(force: true);
+    }
   });
 
   Future<int> appel(String methode, String chemin, [Map<String, Object?>? corps]) async {

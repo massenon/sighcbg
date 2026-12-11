@@ -5,7 +5,7 @@
  "libelleManifeste": "Codes d’appairage",
  "acces": "ouvert",
  "titre": "Codes d’appairage",
- "description": "Codes à usage unique créés par la mère : ils expirent, ne servent qu’une fois, ne sont jamais conservés en clair.",
+ "description": "Codes à usage unique créés par la mère : ils ne servent qu’une fois (sans limite de durée), ne sont jamais conservés en clair.",
  "fil": [
   "Accueil",
   "Relais en ligne",
@@ -23,8 +23,7 @@
  "onglets": [],
  "kpis": [
   "Codes valides",
-  "Utilisés (30 j)",
-  "Expirés"
+  "Utilisés (30 j)"
  ],
  "cartes": [
   "Codes"
@@ -33,12 +32,11 @@
   [
    "Empreinte",
    "Créé",
-   "Expire",
    "État"
   ]
  ],
  "commandes": [],
  "champs": [],
  "nbTableaux": 1,
- "nbKpis": 3
+ "nbKpis": 2
 }

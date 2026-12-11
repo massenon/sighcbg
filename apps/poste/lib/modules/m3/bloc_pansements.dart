@@ -50,10 +50,7 @@ class EcranBonsPansements extends StatelessWidget with EcranMaquette {
             requis: true,
             col: ColChamp.plein,
             options: optionsPatientsBloc(m)),
-        ChampDef(nom: 'medecin', libelle: 'Prescripteur', type: TypeChamp.select, requis: true, options: [
-          for (final x in m.collection('soignants').actives)
-            if (x['prescrit'] == true) OptionChamp('${x['nomComplet']}', '${x['nomComplet']} — ${x['poste']}'),
-        ]),
+        ChampDef(nom: 'medecin', libelle: 'Prescripteur', type: TypeChamp.select, requis: true, options: optionsPrescripteursBlocNom(m)),
         ChampDef(nom: 'acteCode', libelle: 'Type de pansement', type: TypeChamp.select, requis: true, options: [
           for (final a in actesPansement(m)) OptionChamp('${a['code']}', '${a['libelle']}'),
         ]),
@@ -104,6 +101,18 @@ class EcranBonsPansements extends StatelessWidget with EcranMaquette {
                     }
                     final v = convertirSaisie(defs, brut);
                     final n = blocNombreSeances(v['seances']);
+                    // INT-HOS-01 (Direction, 07/12/2026) : un patient HOSPITALISÉ ne paie pas son pansement au comptant ; les séances entrent au PANIER DU SÉJOUR (feuille de soins,
+                    // planifiées, imputées à la facture de sortie quand elles sont réalisées). Aucune facture isolée n'est émise.
+                    final sejour = admissionEnCoursDe(m, v['patientCode']);
+                    if (sejour != null) {
+                      final r = imputerAuSejour(c, sejour, v, n);
+                      fermer();
+                      ToastsSigh.afficher(ctx, 'Bon $r : $n séance(s) imputée(s) au séjour ${sejour['reference'] ?? sejour['id']}.',
+                          type: TypeToast.succes,
+                          duree: const Duration(seconds: 8),
+                          detail: 'Aucun paiement comptant : les séances s’exécutent à la feuille de soins et se facturent à la sortie.');
+                      return;
+                    }
                     final ResultatPrescription res;
                     try {
                       res = emettre(c, v, n);
@@ -120,6 +129,44 @@ class EcranBonsPansements extends StatelessWidget with EcranMaquette {
                     imprimerBon(ctx, res.ordonnance);
                   }),
             ]);
+  }
+
+  /// L'admission EN COURS du patient [patientCode], ou `null` (patient ambulatoire : le bon passe par la caisse, séance par séance).
+  static Fiche? admissionEnCoursDe(Magasin m, Object? patientCode) =>
+      hosEnCours(m.collection('admissions').actives).where((a) => '${a['patientCode']}' == '$patientCode' && '$patientCode'.isNotEmpty).firstOrNull;
+
+  /// IMPUTE le bon au séjour : une ligne de la feuille de soins par séance (planifiée, code de la prestation tarifée, admission), toutes sous la même référence de bon.
+  /// Rend la référence du bon. Le journal porte le geste.
+  static String imputerAuSejour(ContexteEcran c, Fiche sejour, Map<String, Object?> v, int n) {
+    final m = c.magasin;
+    final col = m.collection('soins');
+    // La référence du bon suit le SÉJOUR (« H00012-PANS-2 ») : ce n'est pas une pièce certifiante, elle regroupe les séances d'un même bon.
+    final deja = {for (final s in col.toutes) if ('${s['admissionId']}' == '${sejour['id']}' && '${s['bonReference'] ?? ''}'.isNotEmpty) '${s['bonReference']}'};
+    final ref = '${sejour['reference'] ?? sejour['id']}-PANS-${deja.length + 1}';
+    final acte = actesPansement(m, c.aujourdhui).where((a) => '${a['code']}' == '${v['acteCode']}').firstOrNull;
+    for (var i = 0; i < n; i++) {
+      col.inserer({
+        'statut': 'actif',
+        'admissionId': sejour['id'],
+        'patientId': sejour['patientId'],
+        'patient': sejour['patient'],
+        'patientCode': sejour['patientCode'],
+        'lit': sejour['lit'],
+        'date': iso(c.aujourdhui),
+        'heure': '08:00',
+        'acte': '${acte?['libelle'] ?? 'Pansement'} — séance ${i + 1}/$n',
+        'codePrestation': v['acteCode'],
+        'etat': 'planifie',
+        'prescripteur': v['medecin'],
+        'observations': v['indication'],
+        'origine': 'bon_pansement',
+        'bonReference': ref,
+        '_creePar': acteur(c).nom,
+        '_creeLe': c.aujourdhui.toIso8601String(),
+      }, prefixe: 'SOI');
+    }
+    m.journaliser('Bon de pansement imputé au séjour', 'M3', 'Admission', '${sejour['reference'] ?? sejour['id']}', null, {'bon': ref, 'seances': n, 'acte': v['acteCode']});
+    return ref;
   }
 
   static void imprimerBon(BuildContext ctx, Fiche o) {

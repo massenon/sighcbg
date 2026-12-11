@@ -2,9 +2,9 @@
  "id": "m8-factures-tiers",
  "titre": "Factures à un tiers",
  "libelle": "Factures à un tiers",
- "domaine": "Finances",
+ "domaine": "Caisse",
  "module": "M8",
- "moduleLibelle": "Facturation & Caisse",
+ "moduleLibelle": "Facturation",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 801
+ "dureeMs": 1114
 }

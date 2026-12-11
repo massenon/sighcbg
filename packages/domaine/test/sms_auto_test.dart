@@ -195,7 +195,7 @@ void main() {
       expect(smsControler(numero: r.numero!, texte: r.texte!), isNull);
     });
 
-    test('les vœux : modèle neutre, la date du jour ; le modèle « santé » de la maquette est sauté', () {
+    test('les vœux : modèle neutre, la date du jour ; un modèle qui dirait « santé » (ancien texte de la maquette) est sauté', () {
       final maquette = [
         for (final m in cfaModelesProposes) {'occasion': m.$1, 'libelle': m.$2, 'texte': m.$3, 'actif': true}
       ];
@@ -203,17 +203,25 @@ void main() {
       expect(r.ok, isTrue, reason: '${r.refus}');
       expect(r.texte, contains('anniversaire'));
       expect(r.texte, isNot(contains('santé')));
-      // avec les seuls modèles de la maquette : aucun n'est proposable pour l'anniversaire, refus nommé
-      expect(prep(cand(patient('P1'), occasion: smsOccasionAnniversaire), maquette).refus?.code, smsAutoModeleAbsent);
+      // les modèles de la maquette sont désormais neutres : ils servent seuls
+      expect(prep(cand(patient('P1'), occasion: smsOccasionAnniversaire), maquette).ok, isTrue);
+      // un ancien texte qui disait « santé » n'est pas proposable : refus nommé
+      final ancien = [
+        {'occasion': 'anniversaire', 'libelle': 'Anniversaire', 'texte': 'Bonjour {{nom}}, joyeux anniversaire et une excellente santé.', 'actif': true}
+      ];
+      expect(prep(cand(patient('P1'), occasion: smsOccasionAnniversaire), ancien).refus?.code, smsAutoModeleAbsent);
     });
 
-    test('les modèles « Résultat disponible » et « Rappel de règlement » ne servent jamais, même seuls', () {
+    test('les modèles « Résultat disponible » et « Rappel de règlement » sont neutres : ils servent à leur occasion seulement, jamais à un autre rappel', () {
       final seuls = [
         for (final m in cfaModelesProposes)
           if (m.$1 == 'resultat' || m.$1 == 'echeance') {'occasion': m.$1, 'libelle': m.$2, 'texte': m.$3, 'actif': true}
       ];
       expect(smsAutoModele('rdv', seuls), isNull);
       expect(smsAutoModele('anniversaire', seuls), isNull);
+      for (final m in seuls) {
+        expect(smsModeleProposable(occasion: m['occasion'], texte: '${m['texte']}'), isTrue);
+      }
     });
 
     test('sans consentement, rien ne part : non renseigné, refusé et sans dossier sont trois refus nommés', () {

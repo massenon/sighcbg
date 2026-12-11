@@ -183,6 +183,12 @@ class _EtatCloture extends State<EcranCloture> {
                       return;
                     }
                     // ATOMICITÉ : une insertion refusée par le journal défait tout ce qui a été posé, l'exercice reste en clôture.
+                    // RG-10 (06/12/2026) : la pièce de clôture et celle des à-nouveaux sont contrôlées AVANT d'être écrites ; un déséquilibre refuse tout.
+                    final desequilibre = cpaRefusEquilibreAuto([...r.lignesCL, ...r.lignesAN], origine: 'Écriture de clôture');
+                    if (desequilibre != null) {
+                      ToastsSigh.afficher(ctx, 'Clôture refusée.', type: TypeToast.erreur, detail: desequilibre.message);
+                      return;
+                    }
                     final annulations = <VoidCallback>[];
                     try {
                       for (final l in [...r.lignesCL, ...r.lignesAN]) {
@@ -268,6 +274,11 @@ class _EtatCloture extends State<EcranCloture> {
                       ToastsSigh.afficher(ctx, 'Réouverture refusée.', type: TypeToast.erreur, detail: r.motif);
                       return;
                     }
+                    final desequilibre = cpaRefusEquilibreAuto(r.lignes, origine: 'Contre-passation de clôture');
+                    if (desequilibre != null) {
+                      ToastsSigh.afficher(ctx, 'Réouverture refusée.', type: TypeToast.erreur, detail: desequilibre.message);
+                      return;
+                    }
                     final annulations = <VoidCallback>[];
                     try {
                       for (final l in r.lignes) {
@@ -344,6 +355,10 @@ class _EtatCloture extends State<EcranCloture> {
       return;
     }
     final chemin = await ImpressionPoste.enregistrerTexte('${r.fichier!['contenu']}', nom);
+    if (chemin == null) {
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Téléchargement annulé : aucun fichier n’a été écrit.', type: TypeToast.info);
+      return;
+    }
     if (ctx.mounted) ToastsSigh.afficher(ctx, 'Fichier vérifié et enregistré.', type: TypeToast.succes, detail: '$nom : empreinte conforme · $chemin');
   }
 
@@ -661,7 +676,8 @@ class _EtatCloture extends State<EcranCloture> {
       for (final e in toutes)
         if ('${e['compte']}' == compte && cpaAnnee(e['date']) == annee && e['statut'] == 'validee') e
     ];
-    final droit = c.droit.editer;
+    // K5 (Direction, 09/12/2026) : lettrer et dé-lettrer exigent le geste réservé `compta_lettrer` dans TOUS les écrans (la fiche de rôle peut l'accorder).
+    final droit = c.droit.editer && gestePeutEcran(c, gesteComptaLettrer);
     final exos = c.magasin.collection('exercices').toutes;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       note,

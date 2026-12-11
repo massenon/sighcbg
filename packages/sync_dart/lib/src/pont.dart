@@ -194,8 +194,8 @@ class Pont {
   int _dernierOk = 0;
 
   // --- côté administration ------------------------------------------------------------------------------
-  Future<void> declarerCode(String hash, {String? profil, String? fonction, int? expireLe}) async {
-    await rel('POST', '/mere/code', {'hash': hash, if (profil != null) 'profil': profil, if (fonction != null) 'fonction': fonction, if (expireLe != null) 'expire_le': expireLe});
+  Future<void> declarerCode(String hash, {String? profil, String? fonction}) async {
+    await rel('POST', '/mere/code', {'hash': hash, if (profil != null) 'profil': profil, if (fonction != null) 'fonction': fonction});
   }
 
   void revoquerAuRelais(String uuid) {
@@ -370,6 +370,8 @@ class Pont {
           if (ops.isEmpty) continue;
           final siennes = <Map<String, Object?>>[];
           for (final o in ops) {
+            // Les SECRETS de la clinique (clé des badges, jeton e-MECeF) ne partent JAMAIS vers un téléphone, même si une portée les désignait (10/12/2026).
+            if (collectionsSecretsJamaisMobile.contains(o['collection'])) continue;
             final champs = jsonDecode(o['champs'] as String);
             if (collectionsDroits.contains(o['collection'])) {
               siennes.add({...o, 'champs': champs});
@@ -412,7 +414,7 @@ class Pont {
         return;
       }
       final annule = c != null && ((c['annule'] ?? 0) as int) != 0;
-      if (c == null || c['role'] != 'mobile' || annule || (c['utilise'] as int) != 0 || maintenantMs() > (c['expire'] as int)) {
+      if (c == null || c['role'] != 'mobile' || annule || (c['utilise'] as int) != 0) {
         alerter({'type': 'appareil_inconnu', 'appareil': uuid});
         await base.poserMeta('bloque:$uuid', 'inconnu');
         // L'ÉCHEC est nommé au journal d'appairage (sans le code) : la cloche des gestionnaires le dit (24/11/2026).
@@ -420,9 +422,7 @@ class Pont {
             ? 'code_invalide'
             : annule
                 ? 'code_annule'
-                : (c['utilise'] as int) != 0
-                    ? 'code_utilise'
-                    : 'code_expire';
+                : 'code_utilise';
         await mere.journalAppairage(appEvtEchec, ref: c?['ref'] as String?, etiquette: c?['etiquette'], role: 'mobile', utilisateurLibelle: c?['utilisateur_libelle'], motifCode: motif);
         return;
       }
@@ -489,7 +489,6 @@ class Pont {
     }
     if (((c['annule'] ?? 0) as int) != 0) return refuser('code_annule', 'Ce code a été annulé sur la mère.');
     if ((c['utilise'] as int) != 0) return refuser('code_utilise', 'Ce code a déjà servi (usage unique).');
-    if (maintenantMs() > (c['expire'] as int)) return refuser('code_expire', 'Ce code a expiré.');
     // Un code émis à l'APPROBATION d'une demande d'accès (déposée en réseau local ou par le relais) ne sert qu'au poste qui l'a déposée : présenté par un autre, il est inconnu.
     final pour = '${c['pour_appareil'] ?? ''}';
     if (pour.isNotEmpty && pour != uuid) return refuser('code_invalide', 'Code d’appairage inconnu.');
@@ -701,8 +700,11 @@ class Pont {
         await _sous(() => base.tx(() async {
               await traiterEnveloppe(uuid, p, cleCode: origine);
               await base.poserMeta('recu_n:$uuid', n);
-              // Un dépôt du téléphone est un signe de vie : l'écran « Synchronisation » le juge sur ce dernier contact.
-              await base.exec('UPDATE appareils SET dernier_contact=? WHERE uuid=?', [maintenantMs(), uuid]);
+              // Un dépôt relevé est un signe de vie (`dernier_releve`) : l'écran « Synchronisation » juge un téléphone sur lui. Le `dernier_contact` est le contact DIRECT
+              // (appel authentifié à la mère, P1) : un téléphone ne parle qu'au relais, il n'en a jamais (SYNC-R10). Un poste fileul qui passe par le relais (ADR-0010)
+              // synchronise bel et bien avec la mère : son dernier contact suit, comme avant.
+              final t = maintenantMs();
+              await base.exec("UPDATE appareils SET dernier_releve=?, dernier_contact=CASE WHEN role='mobile' THEN dernier_contact ELSE ? END WHERE uuid=?", [t, t, uuid]);
             }));
       }
     }

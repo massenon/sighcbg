@@ -68,7 +68,7 @@ void main() {
   });
 
   group('ouverture du dossier patient : allergies et antécédents en saisie libre, quartier libre', () {
-    cas('les champs ne sont pas bloquants : saisie libre acceptée, aide sans phrase de blocage, quartier en texte libre avec suggestions', (t) async {
+    cas('les champs ne sont pas bloquants : saisie libre acceptée, aide sans phrase de blocage, quartier en texte libre, sans pastilles de suggestions (01/12/2026)', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm1-patient-nouveau');
       final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).first).controleur;
@@ -81,7 +81,7 @@ void main() {
       expect(all.options.map((o) => o.valeur), isNot(contains('Aucune allergie connue')));
       final q = ctl.champs.firstWhere((c) => c.nom == 'quartier');
       expect(q.type, TypeChamp.texte, reason: 'jamais une liste imposée');
-      expect(q.suggestions, containsAll(['Akpakpa', 'Zongo']), reason: 'suggestions tirées du répertoire, jamais écrites dans le code');
+      expect(q.suggestions, isEmpty, reason: 'plus de pastilles de quartiers sous le champ (Direction, 01/12/2026)');
     });
 
     cas('un dossier s’ouvre avec un quartier hors de toute liste et une allergie absente de la liste ; la nouvelle allergie enrichit le référentiel', (t) async {

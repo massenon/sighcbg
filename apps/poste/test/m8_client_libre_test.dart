@@ -6,7 +6,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'aide_polices.dart';
 import 'm8_facturation_test.dart' as f;
 
-/// Le CLIENT LIBRE : une vente au comptoir sans dossier patient. Ni code CBG consommé, ni patient créé, ni couverture ; la pièce porte le nom et le
+/// Le CLIENT LIBRE : une vente au comptoir sans dossier patient. Ni code patient consommé, ni patient créé, ni couverture ; la pièce porte le nom et le
 /// téléphone s'ils sont donnés ; une hospitalisation exige un dossier.
 void main() {
   setUpAll(chargerPolices);

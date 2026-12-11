@@ -1,8 +1,11 @@
+import '../fiches/blocs_fiche.dart' show ouvrirFiche;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../../core/donnees_navigation.dart';
 import '../../core/jetons_shell.dart';
+import '../../impression/apercu.dart' show afficherApercu, telechargerPdf;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../kit/kit.dart';
@@ -10,6 +13,7 @@ import '../../shell/contexte_ecran.dart';
 import 'cs_commun.dart';
 import 'cs_dossiers.dart' show chaineParcours;
 import 'cs_fiche.dart' show EditeurMedicamentsCs, EditeurMedicamentsCsState;
+import 'cs_modale.dart';
 
 const _plein = ColChamp.plein;
 
@@ -71,8 +75,10 @@ class EcranOrdonnances extends StatelessWidget with EcranMaquette {
   Widget _corps(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('ordonnances');
+    // L'état de DÉLIVRANCE est LU des lignes servies par la pharmacie (`etatDispensation`, la règle de la dispensation), jamais saisi ici.
     return ListenableBuilder(
-        listenable: col, builder: (ctx, _) => _Registre(c: c, ecran: ctx, rows: col.actives));
+        listenable: col,
+        builder: (ctx, _) => _Registre(c: c, ecran: ctx, rows: [for (final r in col.actives) {...r, 'etatDelivrance': etatDispensation(r)}]));
   }
 }
 
@@ -134,6 +140,7 @@ class _Registre extends StatelessWidget {
           texteDateCs(r['date']),
           TonSigh.info
         ),
+      if (r['statutPaiement'] != 'sans_objet')
       (
         r['statutPaiement'] == 'soldee'
             ? 'Encaissement validé par la caisse'
@@ -169,6 +176,8 @@ class _Registre extends StatelessWidget {
             ('Diagnostic', vrai(r['diagnostic']) ? r['diagnostic'] : '—'),
             ('Date', texteDateCs(r['date'])),
             ('Facture', facture != null ? facture['numero'] : '—'),
+            ('Délivrance', libelleDispensation(etatDispensation(r))),
+            if (vrai(r['transmisPharmacieLe'])) ('Transmise à la pharmacie', '${texteDateCs(r['transmisPharmacieLe'])} — ${r['transmisPharmaciePar'] ?? ''}'),
           ]),
           if (meds.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -181,6 +190,17 @@ class _Registre extends StatelessWidget {
                   ColonneMini('Quantité', (l) => '${l['quantite']} ${l['unite'] ?? ''}'.trim(), droite: true),
                   ColonneMini('Montant', (l) => l['prixAValoriser'] == true && l['total'] == null ? libellePrixAValoriser : money(l['total'], avecDevise: false), droite: true),
                 ], lignes: meds)),
+          ],
+          if (_lignes(r['medicamentsLibres']).isNotEmpty) ...[
+            const SizedBox(height: 16),
+            CarteSigh(
+                titre: 'Lignes libres ($csMentionChargePatient)',
+                sansRemplissage: true,
+                child: MiniTableauSigh(colonnes: [
+                  ColonneMini('Médicament', (l) => csLibelleLigneLibre(l)),
+                  ColonneMini('Posologie', (l) => '${l['posologie'] ?? ''}'),
+                  ColonneMini('Quantité', (l) => '${l['quantite'] ?? ''}', droite: true),
+                ], lignes: _lignes(r['medicamentsLibres']))),
           ],
           if (ana.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -217,6 +237,29 @@ class _Registre extends StatelessWidget {
           CarteSigh(titre: 'Suivi inter-modules', child: chaineParcours(etapes)),
         ]),
         pied: (fermer) => [
+              if (peutTransmettreOrdonnance(c, r))
+                BoutonSigh(
+                    libelle: 'Transmettre à la pharmacie',
+                    icone: LucideIcons.send,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () {
+                      fermer();
+                      transmettreOrdonnancePharmacie(ecran, c, r);
+                    }),
+              if (patientPersonnelM10(m, r) && (c.ouvre?.call(DonneesNavigation.ecranAssuranceBons) ?? false))
+                BoutonSigh(
+                    libelle: 'Bon M10 (personnel)',
+                    icone: LucideIcons.idCard,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () {
+                      fermer();
+                      c.aller(DonneesNavigation.ecranAssuranceBons);
+                    }),
+              BoutonSigh(
+                  libelle: 'Enregistrer en PDF',
+                  icone: LucideIcons.fileDown,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => telechargerPdf(ecran, pieceOrdonnance(c, r))),
               BoutonSigh(
                   libelle: 'Imprimer l’ordonnance',
                   icone: LucideIcons.printer,
@@ -263,10 +306,10 @@ class _Registre extends StatelessWidget {
         sensInitial: 'desc',
         nomExport: 'ordonnances',
         filtres: const [
-          FiltreTableau(nom: 'statutDispensation', libelle: 'Dispensation', options: [
-            OptionChamp('en_attente', 'À délivrer'),
+          FiltreTableau(nom: 'etatDelivrance', libelle: 'Délivrance', options: [
+            OptionChamp('en_attente', 'Non délivrée'),
             OptionChamp('partielle', 'Partiellement délivrée'),
-            OptionChamp('servie', 'Servie'),
+            OptionChamp('servie', 'Délivrée'),
             OptionChamp('sans_objet', 'Sans médicament')
           ]),
           FiltreTableau(nom: 'statutPaiement', libelle: 'Règlement', options: [
@@ -299,16 +342,20 @@ class _Registre extends StatelessWidget {
               libelle: 'Contenu',
               valeur: (r) =>
                   _lignes(r['medicaments']).length +
+                  _lignes(r['medicamentsLibres']).length +
                   _lignes(r['analyses']).length +
                   _lignes(r['actes']).length,
               texte: (r) => [
                     if (_lignes(r['medicaments']).isNotEmpty) '${_lignes(r['medicaments']).length} médic.',
+                    if (_lignes(r['medicamentsLibres']).isNotEmpty) '${_lignes(r['medicamentsLibres']).length} libre(s)',
                     if (_lignes(r['analyses']).isNotEmpty) '${_lignes(r['analyses']).length} analyse(s)',
                     if (_lignes(r['actes']).isNotEmpty) '${_lignes(r['actes']).length} acte(s)',
                   ].join(' '),
               rendu: (_, r) => Wrap(spacing: 4, runSpacing: 4, children: [
                     if (_lignes(r['medicaments']).isNotEmpty)
                       BadgeSigh('${_lignes(r['medicaments']).length} médic.', ton: TonSigh.info),
+                    if (_lignes(r['medicamentsLibres']).isNotEmpty)
+                      BadgeSigh('${_lignes(r['medicamentsLibres']).length} libre(s)', ton: TonSigh.neutre),
                     if (_lignes(r['analyses']).isNotEmpty)
                       BadgeSigh('${_lignes(r['analyses']).length} analyse(s)', ton: TonSigh.navy),
                     if (_lignes(r['actes']).isNotEmpty)
@@ -322,23 +369,21 @@ class _Registre extends StatelessWidget {
           ColonneTableau(
               cle: 'statutPaiement',
               libelle: 'Caisse',
-              texte: (r) => r['statutPaiement'] == 'soldee' ? 'Réglée' : 'À encaisser',
+              // Lignes libres seules (08/12/2026) : rien à encaisser, la caisse dit « — ».
+              texte: (r) => r['statutPaiement'] == 'soldee' ? 'Réglée' : (r['statutPaiement'] == 'sans_objet' ? '—' : 'À encaisser'),
               rendu: (_, r) => r['statutPaiement'] == 'soldee'
                   ? const BadgeSigh('Réglée', ton: TonSigh.succes)
-                  : const BadgeSigh('À encaisser', ton: TonSigh.attention)),
+                  : (r['statutPaiement'] == 'sans_objet' ? const BadgeSigh('—', ton: TonSigh.neutre) : const BadgeSigh('À encaisser', ton: TonSigh.attention))),
           ColonneTableau(
-              cle: 'statutDispensation',
+              cle: 'etatDelivrance',
               libelle: 'Pharmacie',
-              texte: (r) => switch (r['statutDispensation']) {
-                    'servie' => 'Servie',
-                    'partielle' => 'Partiellement délivrée',
-                    'en_attente' => 'À délivrer',
-                    _ => '—'
-                  },
-              rendu: (_, r) => switch (r['statutDispensation']) {
-                    'servie' => const BadgeSigh('Servie', ton: TonSigh.succes),
-                    'partielle' => const BadgeSigh('Partiellement délivrée', ton: TonSigh.info),
-                    'en_attente' => const BadgeSigh('À délivrer', ton: TonSigh.attention),
+              texte: (r) => r['etatDelivrance'] == 'sans_objet' ? '—' : libelleDispensation(r['etatDelivrance']),
+              rendu: (_, r) => switch (r['etatDelivrance']) {
+                    'servie' => BadgeSigh(libelleDispensation('servie'), ton: TonSigh.succes),
+                    'partielle' => BadgeSigh(libelleDispensation('partielle'), ton: TonSigh.info),
+                    'en_attente' => BadgeSigh(
+                        vrai(r['transmisPharmacieLe']) ? '${libelleDispensation('en_attente')} — transmise' : libelleDispensation('en_attente'),
+                        ton: TonSigh.attention),
                     _ => const BadgeSigh('—', ton: TonSigh.neutre),
                   }),
         ],
@@ -357,6 +402,20 @@ class _Registre extends StatelessWidget {
               libelle: 'Imprimer',
               onPressed: () => imprimerOrdonnance(ecran, r)),
           BoutonIcone(
+              icone: LucideIcons.fileDown,
+              libelle: 'Enregistrer en PDF',
+              onPressed: () => telechargerPdf(ecran, pieceOrdonnance(c, r))),
+          if (peutTransmettreOrdonnance(c, r))
+            BoutonIcone(
+                icone: LucideIcons.send,
+                libelle: 'Transmettre à la pharmacie',
+                onPressed: () => transmettreOrdonnancePharmacie(ecran, c, r)),
+          if (vrai(r['factureId']))
+            BoutonIcone(
+                icone: LucideIcons.receiptText,
+                libelle: 'Éditer la facture',
+                onPressed: () => ouvrirFiche(c, TypeFiche.facture, r['factureId'], 'm8-facture-fiche')),
+          BoutonIcone(
               icone: LucideIcons.eye,
               libelle: 'Suivre le parcours',
               onPressed: () => _suivre(r)),
@@ -364,6 +423,58 @@ class _Registre extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// Le patient de l'ordonnance relève-t-il de l'assurance du PERSONNEL (M10) ? Son dossier porte un `personnelId` (l'agent) ou il est ayant droit déclaré.
+bool patientPersonnelM10(Magasin m, Fiche r) {
+  final p = m.collection('patients').actives.where((x) => (vrai(r['patientId']) && x['id'] == r['patientId']) || (vrai(r['patientCode']) && x['code'] == r['patientCode'])).firstOrNull;
+  if (p == null) return false;
+  if (vrai(p['personnelId'])) return true;
+  return m.collection(colAyantsDroitPersonnel).actives.any((a) => a['patientId'] == p['id']);
+}
+
+/// « Transmettre à la pharmacie » n'existe que pour qui édite, sur une ordonnance qui porte des médicaments ET n'est pas entièrement délivrée.
+bool peutTransmettreOrdonnance(ContexteEcran c, Fiche r) {
+  if (!c.droit.editer) return false;
+  final e = etatDispensation(r);
+  return e == 'en_attente' || e == 'partielle';
+}
+
+/// TRANSMETTRE L'ORDONNANCE À LA PHARMACIE : la dispensation elle-même reste le geste de la pharmacie (registre `m6-dispensation`, moteur de délivrance, sortie FEFO,
+/// lignes réglées seulement) ; ce geste l'en AVISE (notification aux éditeurs de l'écran de dispensation) et écrit sur l'ordonnance qui l'a transmise et quand (journalisé).
+/// Refus nommés : ordonnance déjà délivrée, sans médicament.
+void transmettreOrdonnancePharmacie(BuildContext ecran, ContexteEcran c, Fiche r) {
+  final e = etatDispensation(r);
+  if (e == 'servie' || e == 'sans_objet') {
+    final motif = e == 'servie'
+        ? 'Ordonnance déjà délivrée : il n’y a plus rien à transmettre. [ORDONNANCE_DELIVREE]'
+        : 'Ordonnance sans médicament : la pharmacie n’a rien à servir. [ORDONNANCE_SANS_MEDICAMENT]';
+    ToastsSigh.afficher(ecran, motif, type: TypeToast.erreur);
+    return;
+  }
+  final m = c.magasin;
+  final maintenant = c.aujourdhui.toIso8601String();
+  final par = acteur(c).nom;
+  final reglee = r['statutPaiement'] == 'soldee';
+  m.collection('ordonnances').mettreAJour(r['id'], {'transmisPharmacieLe': maintenant, 'transmisPharmaciePar': par});
+  m.collection('notifications').inserer({
+    'type': 'ordonnance_a_dispenser',
+    'poste': posteEditeursEcran('m6-dispensation'),
+    'destinataire': null,
+    // F5 (Direction, 09/12/2026) : le nombre seul, ni patient, ni prescripteur, ni agent ; « Voir » ouvre la dispensation filtrée « À délivrer ».
+    'libelle': notifCompte(1, 'ordonnance à servir', 'ordonnances à servir'),
+    'detail': 'Ordonnance ${r['numero']} : ${_lignes(r['medicaments']).length} médicament(s). '
+        '${reglee ? 'Réglée à la caisse.' : 'Seules les lignes réglées à la caisse se délivrent.'}',
+    'filtreLien': {'nom': 'etat', 'valeur': 'a_delivrer'},
+    'priorite': vrai(r['urgent']) ? 'haute' : 'normale',
+    'reference': '${r['numero']}',
+    'ecran': 'm6-dispensation',
+    'lue': false,
+    'creeLe': maintenant,
+    'statut': 'actif',
+  }, prefixe: 'NOT');
+  m.journaliser('Transmission à la pharmacie', 'M2', 'Ordonnance', '${r['numero']}', null, {'transmisPharmacieLe': maintenant, 'par': par});
+  ToastsSigh.afficher(ecran, 'Ordonnance ${r['numero']} transmise à la pharmacie${reglee ? '' : ' (lignes réglées seulement à la délivrance)'}.', type: TypeToast.succes);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -384,7 +495,8 @@ class EcranOrdonnanceNouvelle extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'La prescription passe par le moteur du parcours : elle engendre l’ordonnance, les demandes d’analyses, la facture et les files d’attente des postes concernés. Les tâches d’aval naissent bloquées — l’encaissement seul les libère.';
+      // 08/12/2026 (Direction) : la phrase sur les tâches d'aval bloquées n'est plus affichée ; la règle reste appliquée par le moteur (`csPrescrire`).
+      'La prescription passe par le moteur du parcours : elle engendre l’ordonnance, les demandes d’analyses, la facture et les files d’attente des postes concernés.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -406,6 +518,9 @@ class EcranOrdonnanceNouvelle extends StatefulWidget with EcranMaquette {
 class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
   static _EtatOrdonnanceNouvelle? _courant;
   bool _pret = false;
+
+  /// Les alertes d'allergie LEVÉES par le prescripteur pour l'ordonnance en cours (motif tracé) ; `null` : aucune levée.
+  List<Fiche>? _allergiesLevees;
   late ControleurFormulaire _entete, _complements;
   final _editeur = GlobalKey<EditeurMedicamentsCsState>();
   String _retour = 'm2-ordonnances';
@@ -451,15 +566,18 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
       const ChampDef(
           nom: 'date',
           libelle: 'Date et heure',
-          requis: true,
-          indicatif: 'AAAA-MM-JJThh:mm'),
+          type: TypeChamp.dateHeure,
+          requis: true),
       const ChampDef(nom: 'diagnostic', libelle: 'Diagnostic', col: _plein),
       const ChampDef(
           nom: 'urgent', libelle: 'Prescription urgente', type: TypeChamp.case_),
     ], {
       'date':
           '${iso(d)}T${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}',
+      // Le patient de l'écran d'origine, présélectionné s'il est au répertoire (`CsNav.patientCode`, lu une seule fois).
+      if (CsNav.patientCode != null && optionsPatientsCs(m).any((o) => o.valeur == CsNav.patientCode)) 'patientCode': CsNav.patientCode,
     });
+    CsNav.patientCode = null;
     _complements = ControleurFormulaire([
       ChampDef(
           nom: 'analyses',
@@ -512,9 +630,10 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
     if (v == null) return;
     final comp = _complements.valider() ?? const <String, Object?>{};
     final med = _editeur.currentState?.collecter() ?? const <Map<String, Object?>>[];
+    final libres = csLignesLibres(_editeur.currentState?.collecterLibres() ?? const <Map<String, Object?>>[]);
     final analyses = [for (final x in (comp['analyses'] as List? ?? const [])) '$x'];
     final actes = [for (final x in (comp['actes'] as List? ?? const [])) '$x'];
-    if (med.isEmpty && analyses.isEmpty && actes.isEmpty) {
+    if (med.isEmpty && libres.isEmpty && analyses.isEmpty && actes.isEmpty) {
       ToastsSigh.afficher(context, 'Une ordonnance doit porter au moins un médicament, une analyse ou un acte.',
           type: TypeToast.attention);
       return;
@@ -525,6 +644,168 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
           type: TypeToast.erreur);
       return;
     }
+    // CONTRÔLE D'ALLERGIE (Direction, 06/12/2026) : un médicament qui correspond à une allergie du dossier BLOQUE l'ordonnance. La levée appartient au prescripteur seul,
+    // avec un motif, et s'écrit sur l'ordonnance (`patControleAllergie` / `patLeverAlerteAllergie`).
+    final patient = c.magasin.collection('patients').actives.where((p) => p['code'] == v['patientCode']).firstOrNull;
+    final alertes = patControleAllergies(patient, [
+      for (final l in med)
+        if (c.magasin.collection('produits').parId(l['produitId']) case final pr?) pr,
+      // Une LIGNE LIBRE n'a pas de fiche produit : le contrôle porte sur le texte saisi (nom, forme, dosage), sans DCI ni classe connues.
+      for (final l in libres) {'designation': csLibelleLigneLibre(l)},
+    ]);
+    if (alertes.isNotEmpty && _allergiesLevees == null) {
+      _alerteAllergie(c, '${v['medecin'] ?? ''}', alertes);
+      return;
+    }
+    final levees = alertes.isEmpty ? null : _allergiesLevees;
+    _allergiesLevees = null;
+    // LE RÉCAPITULATIF AVANT TRANSMISSION (Direction, 08/12/2026) : rien ne part tant que le prescripteur n'a pas confirmé dans la fenêtre.
+    _recapitulatif(c, v, date, med, libres, analyses, actes, levees);
+  }
+
+  /// La fenêtre de récapitulatif : patient, prescripteur, date, lignes, examens, ce qui part en caisse / pharmacie / laboratoire. « Annuler » ferme la fenêtre et revient au
+  /// formulaire sans rien perdre (Direction, 08/12/2026 ; il abandonnait l'ordonnance, ce qui devient « Abandonner l'ordonnance » du formulaire) ; « Imprimer » montre
+  /// l'ordonnance (PDF « Enregistrer sous ») ; « Confirmer et transmettre » seul transmet.
+  void _recapitulatif(ContexteEcran c, Map<String, Object?> v, DateTime date, List<Map<String, Object?>> med, List<Map<String, Object?>> libres, List<String> analyses,
+      List<String> actes, List<Fiche>? levees) {
+    final m = c.magasin;
+    final patient = m.collection('patients').actives.where((p) => p['code'] == v['patientCode']).firstOrNull;
+    final lignesMed = [
+      for (final l in med)
+        () {
+          final pr = m.collection('produits').parId(l['produitId']);
+          final pu = pr == null ? null : (pr['prixAchat'] is num && (pr['prixAchat'] as num) > 0 ? pr['prixAchat'] as num : null);
+          final q = nombreOuZero(l['quantite']);
+          return <String, Object?>{
+            ...l,
+            'produit': pr?['designation'] ?? l['produitId'],
+            'unite': pr?['unite'] ?? '',
+            'prix': pu,
+            'total': pu == null ? null : pu * q,
+            if (pu == null) 'prixAValoriser': true,
+          };
+        }()
+    ];
+    final lignesAna = [
+      for (final code in analyses)
+        {
+          'code': code,
+          'designation': TarifsPoste.analyses(m, aujourdhui: c.aujourdhui).where((a) => a['code'] == code).firstOrNull?['designation'] ?? code,
+          'prix': TarifsPoste.prixAnalyse(m, code, aujourdhui: c.aujourdhui),
+        }
+    ];
+    final lignesAct = [
+      for (final code in actes)
+        {
+          'code': code,
+          'libelle': optionsActesCs(m, c.aujourdhui).where((o) => o.valeur == code).firstOrNull?.libelle ?? code,
+          'prix': TarifsPoste.prixActe(m, code, aujourdhui: c.aujourdhui),
+        }
+    ];
+    final brouillon = <String, Object?>{
+      'numero': 'Projet — non transmise',
+      'date': date.toUtc().toIso8601String(),
+      'patientCode': v['patientCode'],
+      'patient': patient == null ? '${v['patientCode']}' : '${patient['nom']} ${patient['prenom']}',
+      'medecin': v['medecin'],
+      'diagnostic': v['diagnostic'],
+      'medicaments': lignesMed,
+      'medicamentsLibres': libres,
+      'analyses': lignesAna,
+      'actes': lignesAct,
+      'statutPaiement': (med.isEmpty && analyses.isEmpty && actes.isEmpty) ? 'sans_objet' : 'impayee',
+    };
+    final envois = [
+      if (med.isNotEmpty || analyses.isNotEmpty || actes.isNotEmpty) ('Caisse', 'une facture globale : ${_total(c)}'),
+      if (med.isNotEmpty) ('Pharmacie', '${med.length} médicament(s) du catalogue, délivré(s) après encaissement'),
+      if (analyses.isNotEmpty) ('Laboratoire', '${analyses.length} analyse(s), prélevée(s) après encaissement'),
+      if (actes.isNotEmpty) ('Soins', '${actes.length} acte(s), exécuté(s) après encaissement'),
+      if (libres.isNotEmpty) ('Lignes libres', '${libres.length} ligne(s) $csMentionChargePatient : imprimée(s), ni facturée(s), ni délivrée(s)'),
+    ];
+    const petit = TextStyle(color: JetonsShell.slate500, fontSize: 11);
+    afficherModale<void>(context,
+        titre: 'Récapitulatif de l’ordonnance',
+        sousTitre: 'Vérifier avant de transmettre : rien ne part sans confirmation.',
+        taille: TailleModale.lg,
+        fermetureParFond: false,
+        corps: Column(key: const Key('ord:recap'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          DescListeSigh([
+            ('Patient', '${brouillon['patient']} — ${v['patientCode']}'),
+            ('Prescripteur', '${v['medecin'] ?? '—'}'),
+            ('Date', texteDateCs(brouillon['date'])),
+            if (vrai(v['diagnostic'])) ('Diagnostic', '${v['diagnostic']}'),
+            if (v['urgent'] == true) ('Priorité', 'Urgente'),
+          ]),
+          if (lignesMed.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            CarteSigh(
+                titre: 'Médicaments du catalogue',
+                sansRemplissage: true,
+                child: MiniTableauSigh(colonnes: [
+                  ColonneMini('Produit', (l) => '${l['produit']}'),
+                  ColonneMini('Quantité', (l) => '${l['quantite']} ${l['unite'] ?? ''}'.trim(), droite: true),
+                  ColonneMini('Posologie', (l) => '${l['posologie'] ?? ''}'),
+                  ColonneMini('Durée', (l) => '${l['duree'] ?? ''}'),
+                ], lignes: lignesMed)),
+          ],
+          if (libres.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            CarteSigh(
+                titre: 'Lignes libres',
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final l in libres)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Column(key: const Key('ord:recap-libre'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(
+                            [csLibelleLigneLibre(l), if (vrai(l['quantite'])) 'quantité ${l['quantite']}', if (vrai(l['posologie'])) '${l['posologie']}', if (vrai(l['duree'])) '${l['duree']}']
+                                .join(' · '),
+                            style: const TextStyle(color: JetonsShell.slate800, fontSize: 14)),
+                        const Text(csMentionChargePatient, style: petit),
+                      ]),
+                    ),
+                  const Text('Contrôle d’allergie des lignes libres : sur le nom saisi seulement (DCI et classe inconnues).', style: petit),
+                ])),
+          ],
+          if (lignesAna.isNotEmpty || lignesAct.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            CarteSigh(
+                titre: 'Examens et actes',
+                sansRemplissage: true,
+                child: MiniTableauSigh(colonnes: [
+                  ColonneMini('Prescription', (l) => '${l['designation'] ?? l['libelle']}'),
+                  ColonneMini('Nature', (l) => l['designation'] != null ? 'Analyse' : 'Acte'),
+                ], lignes: [...lignesAna, ...lignesAct])),
+          ],
+          const SizedBox(height: 16),
+          CarteSigh(titre: 'Ce qui part à la confirmation', child: DescListeSigh(envois)),
+          if (levees != null) ...[
+            const SizedBox(height: 8),
+            const Text('Alerte d’allergie levée par le prescripteur : le motif sera tracé sur l’ordonnance.', style: petit),
+          ],
+        ]),
+        pied: (fermer) => [
+              // « Annuler » ramène au formulaire, rien n'est perdu ni transmis (Direction, 08/12/2026) : il remplace « Modifier », qui faisait la même chose.
+              BoutonSigh(libelle: 'Annuler', icone: LucideIcons.x, variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  libelle: 'Imprimer',
+                  icone: LucideIcons.printer,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => afficherApercu(context, pieceOrdonnance(c, brouillon))),
+              BoutonSigh(
+                  libelle: 'Confirmer et transmettre',
+                  icone: LucideIcons.send,
+                  onPressed: () {
+                    fermer();
+                    _transmettre(c, v, date, med, libres, analyses, actes, levees);
+                  }),
+            ]);
+  }
+
+  /// La TRANSMISSION, après confirmation : le moteur du parcours (`csPrescrire`) écrit l'ordonnance, la facture et les tâches d'aval.
+  void _transmettre(ContexteEcran c, Map<String, Object?> v, DateTime date, List<Map<String, Object?>> med, List<Map<String, Object?>> libres, List<String> analyses,
+      List<String> actes, List<Fiche>? levees) {
+    if (!mounted) return;
     final ResultatPrescription res;
     try {
       res = csPrescrire(
@@ -536,6 +817,7 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
             'date': date.toUtc().toIso8601String(),
             'urgent': v['urgent'] == true,
             'medicaments': med,
+            'lignesLibres': libres,
             'analyses': analyses,
             'actes': actes,
           },
@@ -544,7 +826,9 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
       ToastsSigh.afficher(context, 'Prescription impossible : ${e.message}', type: TypeToast.erreur);
       return;
     }
+    if (levees != null) c.magasin.collection('ordonnances').mettreAJour(res.ordonnance['id'], {'allergiesLevees': levees});
     final envois = [
+      if (levees != null) 'alerte d’allergie levée par le prescripteur (motif tracé)',
       if (res.refus.isNotEmpty)
         // 16/11/2026 : une analyse ou un acte sans prix en vigueur n'est jamais écrit à 0 ; il est refusé en le nommant, le reste de l'ordonnance passe.
         'NON PRESCRIT (tarif à valider) : ${res.refus.map((r) => r['libelle']).join(', ')}',
@@ -553,12 +837,41 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
         'prescrit au prix à valoriser : ${res.aValoriser.map((r) => r['produit']).join(', ')}',
       if (res.demandes.isNotEmpty) '${res.demandes.length} demande(s) au laboratoire',
       if (med.isNotEmpty) 'pharmacie informée',
-      'facture ${res.facture['numero']} en attente à la caisse',
+      if (libres.isNotEmpty) '${libres.length} ligne(s) libre(s) $csMentionChargePatient, ni facturée(s) ni délivrée(s)',
+      if (res.facture['numero'] != null) 'facture ${res.facture['numero']} en attente à la caisse',
     ];
     ToastsSigh.afficher(context, 'Ordonnance ${res.ordonnance['numero']} transmise.',
         type: res.refus.isEmpty && res.aValoriser.isEmpty ? TypeToast.succes : TypeToast.attention, detail: envois.join(' · '), duree: const Duration(seconds: 12));
     CsNav.vider();
     c.aller(_retour);
+  }
+
+  /// L'alerte bloquante : ce qui correspond, et la levée par le prescripteur (refusée à tout autre agent, et sans motif).
+  void _alerteAllergie(ContexteEcran c, String prescripteur, List<AlerteAllergie> alertes) {
+    modaleFormulaire(context,
+        titre: 'Alerte d’allergie — ordonnance bloquée',
+        sousTitre: 'Retirer le médicament de l’ordonnance, ou lever l’alerte : seul le prescripteur le peut, avec un motif.',
+        taille: TailleModale.md,
+        libelleOk: 'Lever l’alerte et prescrire',
+        avant: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final a in alertes) ...[
+            NoteSigh('${a.motif} (${a.code})', key: const Key('cs:alerte-allergie'), ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
+            const SizedBox(height: 8),
+          ],
+        ]),
+        champs: const [ChampDef(nom: 'motif', libelle: 'Motif de la levée (tracé sur l’ordonnance)', requis: true, col: ColChamp.plein)],
+        valider: (x) {
+          try {
+            _allergiesLevees = [
+              for (final a in alertes)
+                patLeverAlerteAllergie(a, prescripteur: prescripteur, auteur: acteur(c).nom, motif: '${x['motif'] ?? ''}', maintenant: c.aujourdhui)
+            ];
+          } on RefusLeveeAllergie catch (e) {
+            return e.message;
+          }
+          WidgetsBinding.instance.addPostFrameCallback((_) => valider());
+          return null;
+        });
   }
 
   @override
@@ -592,6 +905,7 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
                     key: _editeur,
                     magasin: c.magasin,
                     peutEditer: true,
+                    avecLigneLibre: true,
                     alChangement: () {
                       if (mounted) setState(() {});
                     })),
@@ -618,22 +932,7 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
               ('Laboratoire', 'Prélèvement autorisé une fois l’examen réglé (M5)', 'Étape 4', TonSigh.info),
               ('Résultats', 'Rendus au prescripteur après validation biologique', 'Étape 5', TonSigh.neutre),
             ])),
-            const SizedBox(height: 16),
-            const CarteSigh(
-                titre: 'Rappels de facturation',
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  NoteSigh('Les médicaments sont facturés au prix d’achat, sans marge.'),
-                  SizedBox(height: 12),
-                  NoteSigh(
-                      'Les tâches d’aval naissent bloquées : seul l’encaissement les libère, ligne par ligne.',
-                      ton: TonSigh.attention,
-                      icone: LucideIcons.lock),
-                  SizedBox(height: 12),
-                  NoteSigh(
-                      'La prise en charge ne s’applique que si la carte est valide à la date de facturation.',
-                      ton: TonSigh.attention,
-                      icone: LucideIcons.shieldAlert),
-                ])),
+            // La carte « Rappels de facturation » n'est plus affichée (Direction, 08/12/2026) : les règles demeurent.
           ]);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             LayoutBuilder(builder: (_, w) {
@@ -653,11 +952,20 @@ class _EtatOrdonnanceNouvelle extends State<EcranOrdonnanceNouvelle> {
               decoration: const BoxDecoration(
                   border: Border(top: BorderSide(color: JetonsShell.slate200))),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                // ABANDONNER L'ORDONNANCE (Direction, 08/12/2026) : un bouton à part, confirmé ; rien n'a été transmis, la saisie est perdue.
                 BoutonSigh(
-                    libelle: 'Annuler',
+                    key: const Key('ord:abandonner'),
+                    libelle: 'Abandonner l’ordonnance',
                     icone: LucideIcons.x,
                     variante: VarianteBouton.secondaire,
-                    onPressed: () {
+                    onPressed: () async {
+                      final ok = await confirmerSigh(context,
+                          titre: 'Abandonner l’ordonnance ?',
+                          message: 'Rien n’a été transmis : ni facture, ni demande, ni annonce à la pharmacie. La saisie en cours est perdue.',
+                          libelleOk: 'Abandonner',
+                          libelleAnnuler: 'Continuer la saisie',
+                          dangereux: true);
+                      if (!ok || !mounted) return;
                       CsNav.vider();
                       c.aller(_retour);
                     }),

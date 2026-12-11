@@ -60,7 +60,7 @@ final JeuImport jeuTypesPiece = JeuImport(
   colonnes: [
     _oblig('sigle', 'Sigle de référence', 'texte', longueurMax: 20, exemple: 'CRP', aide: 'Repris dans le numéro de la pièce. Un sigle partagé par deux pièces est accepté et signalé (collision).'),
     _oblig('libelle', 'Intitulé de la pièce', 'texte', longueurMax: 160, exemple: 'Certificat de repos'),
-    _oblig('direction', 'Direction émettrice', 'texte', longueurMax: 30, exemple: 'DG/DE', aide: 'Le segment du numéro de référence : DG/DE, DA, CN, DM/DA…'),
+    _oblig('direction', 'Direction émettrice', 'texte', longueurMax: 30, exemple: 'DG/DE', aide: 'Le segment du numéro de référence : DG/DE, DIR, CN, DM/DIR…'),
     _col('tarifCode', 'Code de grille (tarif)', 'texte', longueurMax: 40, exemple: 'CERT-REP', aide: 'La prestation de « Tarifs et prix » qui tarife la pièce. Vide : non tarifée.'),
     _col('trame', 'Trame (gabarit de texte)', 'liste', liste: (_) => [for (final t in patTramesProposees()) ValeurListe(t.$1, t.$2)], exemple: '', aide: 'Facultatif : les mentions saisies au cabinet (durée, terme…).'),
     _col('exigeSignataire', 'Exige un médecin signataire', 'liste', liste: _ouiNon, exemple: 'Oui', aide: 'Vide : Oui.'),

@@ -51,9 +51,18 @@ String _pad(int n, int l) => n.toString().padLeft(l, '0');
   return (
     numero: n,
     annee: annee,
-    reference: '${t.sigle} ${_pad(n, 3)}/${_pad(n, 3)}/${IdentiteClinique.sigle}/${t.direction}/$annee'
+    reference: '${t.sigle} ${_pad(n, 3)}/${_pad(n, 3)}/${IdentiteClinique.sigle}/${patSegmentDirection(t.direction)}/$annee'
   );
 }
+
+/// LE SEGMENT DE LA DIRECTION ÉMETTRICE dans le numéro d'une pièce NOUVELLE (Direction, 07/12/2026) : l'ancien sigle « DA » devient « DIR » (« DM/DA » → « DM/DIR »). Seuls les numéros
+/// FUTURS le portent : une pièce déjà émise garde la référence écrite sur elle (elle ne se réécrit jamais) ; les autres segments (DG/DE, CN…) ne changent pas.
+String patSegmentDirection(Object? direction) =>
+    '${direction ?? ''}'.trim().split('/').map((x) => x.trim() == patAncienSigleDirection ? patSigleDirection : x.trim()).join('/');
+
+/// L'ancien sigle de la direction émettrice (types de pièces d'origine) et celui des numéros futurs.
+const String patAncienSigleDirection = 'DA';
+const String patSigleDirection = 'DIR';
 
 /// Un patient est EXTERNE si son dossier le dit — jamais la pièce : la qualité appartient au dossier.
 bool patEstExterne(FichePat piece, Iterable<FichePat> patients) {
@@ -241,4 +250,20 @@ PatKpisPieces patKpisPieces(List<FichePat> rows, Iterable<FichePat> patients, It
   final externes = rows.where((r) => patEstExterne(r, patients)).length;
   return PatKpisPieces(rows.length, rows.length - externes, externes,
       rows.where((r) => r['annee'] == annee).length, regle, aEnc, sans);
+}
+
+/// LE STATUT DE SIGNATURE d'une pièce délivrée (Direction, 06/12/2026) : `sans_objet` (le type n'exige aucun signataire), `signee` (signature constatée : qui, quand),
+/// `a_signer`. La signature constatée ne touche à aucun champ figé de la pièce (`patChampsPieceFiges`).
+({String code, String label, String ton}) patStatutSignature(FichePat? piece) {
+  if (piece == null || piece['exigeSignataire'] == false) return (code: 'sans_objet', label: 'Sans signataire', ton: 'neutral');
+  if (patVrai(piece['signeeLe'])) return (code: 'signee', label: 'Signée', ton: 'success');
+  return (code: 'a_signer', label: 'À signer', ton: 'warning');
+}
+
+/// Ce qu'écrit « Constater la signature » : qui l'a constatée, quand. Refusé (code) si la pièce n'exige pas de signataire ou est déjà signée.
+({String? refus, FichePat? patch}) patConstaterSignature(FichePat piece, String agent, DateTime maintenant) {
+  final s = patStatutSignature(piece);
+  if (s.code == 'sans_objet') return (refus: 'SIGNATURE_SANS_OBJET : ce type de pièce n’exige aucun signataire.', patch: null);
+  if (s.code == 'signee') return (refus: 'SIGNATURE_DEJA_CONSTATEE : la signature a été constatée le ${piece['signeeLe']}.', patch: null);
+  return (refus: null, patch: {'signeeLe': maintenant.toUtc().toIso8601String(), 'signeePar': agent});
 }

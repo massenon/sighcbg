@@ -23,6 +23,7 @@ import 'rhb_sanctions.dart';
 import 'rhb_stats_gardes.dart';
 import 'rhb_stats_permanences.dart';
 import 'rhb_stats_presence.dart';
+import 'rhc_assurance_m10.dart';
 import 'rhc_assurance_personnel.dart';
 import 'rhc_badges.dart';
 import 'rhc_badges_impression.dart';
@@ -68,4 +69,11 @@ final Map<String, ConstruireEcran> ecransM10 = {
   // Module RH, lot 4 (24/11/2026) : « Propositions à valider » (rémunérations) et « Grille salariale », même rangée.
   DonneesNavigation.ecranRemunerationsAValider: (c, cfg) => const EcranRemunerationsAValider(),
   DonneesNavigation.ecranGrilleSalariale: (c, cfg) => const EcranGrilleSalariale(),
+  // Assurance du personnel (M10, Direction, 06/12/2026) : tableau de bord et suivi, répertoire, fiche agent et famille, émission et registre des bons (non fiscalisés).
+  // 08/12/2026 : le tableau de bord est FONDU dans « Assurance du personnel » ; son identifiant reste un alias de l'écran fusionné (`DonneesNavigation.ecransFusionnes`).
+  DonneesNavigation.ecranAssuranceTableau: (c, cfg) => const EcranAssurancePersonnel(),
+  DonneesNavigation.ecranAssuranceRepertoire: (c, cfg) => const EcranAssuranceRepertoire(),
+  DonneesNavigation.ecranAssuranceFiche: (c, cfg) => const EcranAssuranceFiche(),
+  DonneesNavigation.ecranAssuranceBons: (c, cfg) => const EcranAssuranceBons(),
+  DonneesNavigation.ecranAssuranceVerifierBon: (c, cfg) => const EcranVerifierBonM10(),
 };

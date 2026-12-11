@@ -9,29 +9,29 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Agenda",
+   "libelle": "Venues du jour",
    "rect": [
-    835.3,
+    940.2,
     141.0,
-    107.2,
+    157.9,
     38.0
    ]
   },
   {
-   "libelle": "Rendez-vous & visites",
+   "libelle": "Tri à l’arrivée",
    "rect": [
-    950.5,
+    1106.1,
     141.0,
-    207.6,
+    144.1,
     38.0
    ]
   },
   {
-   "libelle": "RDV, Visites & Consultations",
+   "libelle": "Accueil du jour",
    "rect": [
-    1166.1,
+    1258.2,
     141.0,
-    249.9,
+    157.8,
     38.0
    ]
   },
@@ -39,14 +39,38 @@
    "libelle": "Ouvrir les dossiers de consultation",
    "rect": [
     45.0,
-    649.0,
+    699.0,
     293.1,
     36.0
+   ]
+  },
+  {
+   "libelle": "Certificat / arrêt de travail",
+   "rect": [
+    978.3,
+    387.0,
+    200.4,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Proposer une hospitalisation",
+   "rect": [
+    978.3,
+    425.0,
+    216.3,
+    30.0
    ]
   }
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -67,7 +91,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -89,57 +113,69 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   924.6,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   964.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1008.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1114.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1139.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1154.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1200.0,
    0.0,
-   263.9,
+   228.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1246.0,
    14.5,
    160.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1246.0,
    28.5,
-   195.9,
+   160.0,
    13.0
   ],
   "onglets-domaines": [
@@ -151,55 +187,55 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.8,
    36.0
   ],
-  "domaine-Hospitalisation": [
-   206.2,
+  "domaine-Examens": [
+   162.9,
    60.0,
-   156.9,
+   93.0,
+   36.0
+  ],
+  "domaine-Maternité": [
+   255.9,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.1,
+   352.3,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   489.3,
+   454.0,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.3,
+   508.9,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.9,
+   636.2,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   845.1,
+  "raccourci-Assistant": [
+   740.6,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   946.2,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -256,53 +292,89 @@
    1392.0,
    50.0
   ],
+  "cs:bandeau-allergie": [
+   24.0,
+   317.0,
+   917.3,
+   34.0
+  ],
   "kit:carte-entete": [
    25.0,
-   318.0,
+   368.0,
    915.3,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   332.0,
+   382.0,
    875.3,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   367.0,
+   417.0,
    915.3,
    511.0
   ],
   "kit:formulaire": [
    45.0,
-   387.0,
+   437.0,
    875.3,
    168.0
   ],
   "kit:section": [
    45.0,
-   387.0,
+   437.0,
    875.3,
    16.0
   ],
   "kit:champ:patientCode": [
    45.0,
-   419.0,
+   469.0,
    875.3,
    60.0
   ],
   "kit:champ:medecin": [
    45.0,
-   495.0,
+   545.0,
    429.7,
    60.0
   ],
   "kit:champ:date": [
    490.7,
-   495.0,
+   545.0,
    429.7,
    60.0
+  ],
+  "cs:certificat": [
+   978.3,
+   387.0,
+   200.4,
+   30.0
+  ],
+  "cs:hospitalisation": [
+   978.3,
+   425.0,
+   216.3,
+   30.0
+  ],
+  "cs:soins": [
+   957.3,
+   674.0,
+   458.7,
+   291.0
+  ],
+  "kit:vide": [
+   978.3,
+   752.0,
+   416.7,
+   192.0
+  ],
+  "kit:vide-icone": [
+   1162.7,
+   808.0,
+   48.0,
+   48.0
   ],
   "pied-legal": [
    0.0,
@@ -321,25 +393,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    924.6,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    964.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1008.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1114.0,
     10.0,
     36.0,
     36.0
@@ -348,7 +429,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1154.0,
     10.0,
     36.0,
     36.0
@@ -357,9 +438,9 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1200.0,
     0.0,
-    263.9,
+    228.0,
     56.0
    ]
   },

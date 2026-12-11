@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Tableau de bord assurances",
+   "libelle": "Ajouter",
    "rect": [
-    708.1,
+    829.4,
     141.0,
-    249.5,
-    38.0
+    102.3,
+    36.0
    ]
   },
   {
-   "libelle": "Compagnies partenaires",
+   "libelle": "Tableau de bord assurances",
    "rect": [
-    965.6,
+    939.7,
     141.0,
-    223.6,
+    249.5,
     38.0
    ]
   },
@@ -38,8 +38,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    369.0,
-    516.0,
+    1191.6,
+    470.0,
     102.3,
     30.0
    ]
@@ -47,8 +47,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    479.3,
-    516.0,
+    1301.9,
+    470.0,
     97.1,
     30.0
    ]
@@ -57,7 +57,7 @@
    "libelle": "Vérifier la carte",
    "rect": [
     1184.8,
-    621.0,
+    567.0,
     138.2,
     30.0
    ]
@@ -66,7 +66,7 @@
    "libelle": "Vérifier la carte",
    "rect": [
     1184.8,
-    694.0,
+    664.0,
     138.2,
     30.0
    ]
@@ -75,7 +75,7 @@
    "libelle": "Vérifier la carte",
    "rect": [
     1184.8,
-    767.0,
+    761.0,
     138.2,
     30.0
    ]
@@ -84,17 +84,37 @@
    "libelle": "Vérifier la carte",
    "rect": [
     1184.8,
-    840.0,
+    858.0,
     138.2,
     30.0
    ]
   },
   {
-   "libelle": "Mettre à jour la couverture",
+   "libelle": "Changer d’assurance",
    "icone": true,
    "rect": [
     1327.0,
-    618.0,
+    564.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la couverture",
+   "icone": true,
+   "rect": [
+    1367.0,
+    564.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la couverture",
+   "icone": true,
+   "rect": [
+    1327.0,
+    604.0,
     36.0,
     36.0
    ]
@@ -104,87 +124,137 @@
    "icone": true,
    "rect": [
     1367.0,
-    618.0,
+    604.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Mettre à jour la couverture",
+   "libelle": "Changer d’assurance",
    "icone": true,
    "rect": [
     1327.0,
-    691.0,
+    661.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Attestation de prise en charge",
+   "libelle": "Modifier la couverture",
    "icone": true,
    "rect": [
     1367.0,
-    691.0,
+    661.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Mettre à jour la couverture",
+   "libelle": "Archiver la couverture",
    "icone": true,
    "rect": [
     1327.0,
-    764.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Attestation de prise en charge",
-   "icone": true,
-   "rect": [
-    1367.0,
-    764.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Mettre à jour la couverture",
-   "icone": true,
-   "rect": [
-    1327.0,
-    837.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Attestation de prise en charge",
-   "icone": true,
-   "rect": [
-    1367.0,
-    837.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    628.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
     701.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Attestation de prise en charge",
+   "icone": true,
+   "rect": [
+    1367.0,
+    701.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Changer d’assurance",
+   "icone": true,
+   "rect": [
+    1327.0,
+    758.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la couverture",
+   "icone": true,
+   "rect": [
+    1367.0,
+    758.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la couverture",
+   "icone": true,
+   "rect": [
+    1327.0,
+    798.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Attestation de prise en charge",
+   "icone": true,
+   "rect": [
+    1367.0,
+    798.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Changer d’assurance",
+   "icone": true,
+   "rect": [
+    1327.0,
+    855.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la couverture",
+   "icone": true,
+   "rect": [
+    1367.0,
+    855.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la couverture",
+   "icone": true,
+   "rect": [
+    1327.0,
+    895.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Attestation de prise en charge",
+   "icone": true,
+   "rect": [
+    1367.0,
+    895.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    594.0,
     16.0,
     16.0
    ]
@@ -194,7 +264,7 @@
    "case": true,
    "rect": [
     37.0,
-    774.0,
+    691.0,
     16.0,
     16.0
    ]
@@ -204,7 +274,17 @@
    "case": true,
    "rect": [
     37.0,
-    847.0,
+    788.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    885.0,
     16.0,
     16.0
    ]
@@ -212,6 +292,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -232,7 +318,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -254,63 +340,81 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   765.3,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   805.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   849.3,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1008.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1114.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1139.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1154.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1174.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1200.0,
    0.0,
-   254.2,
+   228.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1246.0,
    14.5,
    160.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1246.0,
    28.5,
-   186.2,
+   160.0,
    13.0
   ],
   "onglets-domaines": [
@@ -322,61 +426,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   117.2,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   104.0,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   532.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   587.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.7,
+   714.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   906.0,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1023.8,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -416,7 +520,7 @@
    17.0
   ],
   "fil-lien:2": [
-   168.7,
+   178.1,
    116.0,
    140.5,
    17.0
@@ -426,6 +530,12 @@
    141.0,
    172.6,
    28.0
+  ],
+  "assures:ajouter": [
+   829.4,
+   141.0,
+   102.3,
+   36.0
   ],
   "kit:note": [
    24.0,
@@ -467,37 +577,37 @@
    24.0,
    453.0,
    1392.0,
-   1298.0
+   1612.0
   ],
   "kit:tableau-barre": [
    25.0,
    454.0,
    1390.0,
-   109.0
+   63.0
   ],
   "kit:tableau-recherche": [
    161.8,
    466.0,
-   320.0,
+   199.6,
    38.0
   ],
   "kit:tableau-table": [
    25.0,
-   563.0,
+   517.0,
    1390.0,
-   1132.0
+   1492.0
   ],
   "kit:tableau-entete": [
    65.0,
-   563.0,
-   91.1,
+   517.0,
+   98.5,
    37.0
   ],
   "kit:tableau-ligne": [
-   1168.8,
-   608.0,
-   246.2,
-   57.0
+   1151.5,
+   554.0,
+   263.5,
+   97.0
   ],
   "pied-legal": [
    0.0,
@@ -516,25 +626,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    765.3,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    805.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    849.3,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1008.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1114.0,
     10.0,
     36.0,
     36.0
@@ -543,7 +671,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1154.0,
     10.0,
     36.0,
     36.0
@@ -552,9 +680,9 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1200.0,
     0.0,
-    254.2,
+    228.0,
     56.0
    ]
   },
@@ -570,35 +698,53 @@
   {
    "message": "Compagnie",
    "rect": [
-    489.8,
+    369.4,
     466.0,
-    320.0,
+    199.6,
     38.0
    ]
   },
   {
    "message": "Catégorie",
    "rect": [
-    817.8,
+    577.0,
     466.0,
-    320.0,
+    199.6,
     38.0
    ]
   },
   {
    "message": "Validité de la carte",
    "rect": [
-    41.0,
-    512.0,
-    320.0,
+    784.5,
+    466.0,
+    199.6,
     38.0
    ]
   },
   {
-   "message": "Mettre à jour la couverture",
+   "message": "Changer d’assurance",
    "rect": [
     1327.0,
-    618.0,
+    564.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la couverture",
+   "rect": [
+    1367.0,
+    564.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la couverture",
+   "rect": [
+    1327.0,
+    604.0,
     36.0,
     36.0
    ]
@@ -607,16 +753,34 @@
    "message": "Attestation de prise en charge",
    "rect": [
     1367.0,
-    618.0,
+    604.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Mettre à jour la couverture",
+   "message": "Changer d’assurance",
    "rect": [
     1327.0,
-    691.0,
+    661.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la couverture",
+   "rect": [
+    1367.0,
+    661.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la couverture",
+   "rect": [
+    1327.0,
+    701.0,
     36.0,
     36.0
    ]
@@ -625,16 +789,34 @@
    "message": "Attestation de prise en charge",
    "rect": [
     1367.0,
-    691.0,
+    701.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Mettre à jour la couverture",
+   "message": "Changer d’assurance",
    "rect": [
     1327.0,
-    764.0,
+    758.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la couverture",
+   "rect": [
+    1367.0,
+    758.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la couverture",
+   "rect": [
+    1327.0,
+    798.0,
     36.0,
     36.0
    ]
@@ -643,16 +825,34 @@
    "message": "Attestation de prise en charge",
    "rect": [
     1367.0,
-    764.0,
+    798.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Mettre à jour la couverture",
+   "message": "Changer d’assurance",
    "rect": [
     1327.0,
-    837.0,
+    855.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la couverture",
+   "rect": [
+    1367.0,
+    855.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la couverture",
+   "rect": [
+    1327.0,
+    895.0,
     36.0,
     36.0
    ]
@@ -661,7 +861,7 @@
    "message": "Attestation de prise en charge",
    "rect": [
     1367.0,
-    837.0,
+    895.0,
     36.0,
     36.0
    ]

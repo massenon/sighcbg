@@ -139,6 +139,26 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
         ok: 'Demande approuvée : le compte est créé, le poste se rattache à son prochain échange.');
   }
 
+  /// Le détail d'une demande d'accès : tout ce que la mère a reçu et la décision prise, sans rien modifier.
+  void _detail(BuildContext ctx, Map<String, Object?> l) {
+    final d = (l['_d'] as Map).cast<String, Object?>();
+    afficherModale<void>(ctx,
+        titre: 'Demande d’accès de ${l['nom']}',
+        taille: TailleModale.sm,
+        corps: DescListeSigh([
+          ('Nom', '${l['nom']}'),
+          ('Identifiant', '${l['identifiant']}'),
+          ('Rôle souhaité', '${l['roleTexte']}'),
+          ('Poste', '${l['poste']}'),
+          ('Provenance', '${l['provenance']}'),
+          ('Date', '${l['date']}'),
+          ('État', '${l['etatTexte']}'),
+          ('Décision', '${l['decision']}'.isEmpty ? null : '${l['decision']}'),
+          if (d['role_accorde'] != null) ('Rôle accordé', _libelleRole('${d['role_accorde']}')),
+        ]),
+        pied: (fermer) => [BoutonSigh(libelle: 'Fermer', variante: VarianteBouton.secondaire, onPressed: fermer)]);
+  }
+
   Future<void> _refuser(Map<String, Object?> d, {required bool bloquer}) async {
     final motif = await demanderMotifAppairage(context,
         titre: bloquer ? 'Bloquer l’expéditeur ?' : 'Refuser la demande ?',
@@ -162,7 +182,7 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
       grilleKpi([
         kpiMra('En attente', e == null ? null : enAttente, icone: LucideIcons.hourglass, ton: enAttente > 0 ? TonSigh.attention : TonSigh.succes),
         kpiMra('Demandes (200 dernières)', e == null ? null : demandes.length, icone: LucideIcons.inbox),
-        kpiMra('Validité d’une demande', validite == null ? null : '${validite ~/ 3600} h', icone: LucideIcons.timer, indice: 'réglage daté de la clinique'),
+        kpiMra('Validité d’une demande', validite == null ? null : (validite >= daSansExpirationHeures * 3600 ? 'Sans limite' : '${validite ~/ 3600} h'), icone: LucideIcons.timer, indice: 'réglage daté de la clinique'),
         KpiSigh(libelle: 'Empreinte de la clinique', valeur: empreinte.isEmpty ? nonDisponible : empreinte, icone: LucideIcons.fingerprint, indice: 'à saisir sur le poste qui demande'),
       ]),
       if (empreinte.isNotEmpty)
@@ -225,12 +245,13 @@ class _EtatDemandesAcces extends EtatEcranMra<EcranDemandesAcces> {
             messageVide: e == null ? 'Demandes $nonDisponible.' : 'Aucune demande d’accès.',
             indiceVide: e == null ? 'Le service de la mère ne répond pas.' : 'Un poste fileul dépose sa demande depuis « Rejoindre une clinique » ▸ « Demander l’accès ».',
             nomExport: 'demandes-acces',
-            actionsLigne: !_peutGerer
-                ? null
-                : (ctx, l) {
+            // « Détail » sur CHAQUE ligne (lecture, sans droit particulier) : une demande déjà décidée n'a plus de commande de décision, mais elle se relit en entier.
+            actionsLigne: (ctx, l) {
                     final d = (l['_d'] as Map).cast<String, Object?>();
-                    if (d['etat'] != daEtatEnAttente) return const [];
+                    final detail = BoutonIcone(key: Key('dac-detail-${d['id']}'), icone: LucideIcons.eye, libelle: 'Détail', onPressed: () => _detail(ctx, l));
+                    if (!_peutGerer || d['etat'] != daEtatEnAttente) return [detail];
                     return [
+                      detail,
                       BoutonSigh(
                           key: Key('dac-approuver-${d['id']}'),
                           libelle: 'Approuver',

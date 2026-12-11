@@ -1,0 +1,97 @@
+{
+  "_source": "Règles de cpc_etats_journal.dart (11/12/2026) : états de la liasse calculés depuis le journal quand aucune liasse n'est déposée. Écritures fictives.",
+  "premierExercice": [
+    {"nom": "défaut : ce n'est pas un premier exercice", "fiches": [], "date": "2026-06-01", "attendu": {"premier": false, "debut": null}},
+    {"nom": "réglé « oui » avec sa date de début", "date": "2026-06-01", "attendu": {"premier": true, "debut": "2026-01-01"},
+     "fiches": [
+       {"id": "pe-1", "cle": "comptabilite.premierExercice", "famille": "comptabilite", "type": "booleen", "valeur": true, "dateEffet": "2026-01-01", "version": 1, "statut": "actif"},
+       {"id": "pe-2", "cle": "comptabilite.premierExerciceDebut", "famille": "comptabilite", "type": "texte", "valeur": "2026-01-01", "dateEffet": "2026-01-01", "version": 1, "statut": "actif"}
+     ]},
+    {"nom": "avant la date d'effet du réglage : le défaut", "date": "2025-12-31", "attendu": {"premier": false, "debut": null},
+     "fiches": [
+       {"id": "pe-1", "cle": "comptabilite.premierExercice", "famille": "comptabilite", "type": "booleen", "valeur": true, "dateEffet": "2026-01-01", "version": 1, "statut": "actif"},
+       {"id": "pe-2", "cle": "comptabilite.premierExerciceDebut", "famille": "comptabilite", "type": "texte", "valeur": "2026-01-01", "dateEffet": "2026-01-01", "version": 1, "statut": "actif"}
+     ]},
+    {"nom": "une date de début illisible ne s'invente pas", "date": "2026-06-01", "attendu": {"premier": true, "debut": null},
+     "fiches": [
+       {"id": "pe-1", "cle": "comptabilite.premierExercice", "famille": "comptabilite", "type": "booleen", "valeur": true, "dateEffet": "2026-01-01", "version": 1, "statut": "actif"},
+       {"id": "pe-2", "cle": "comptabilite.premierExerciceDebut", "famille": "comptabilite", "type": "texte", "valeur": "2026-02-30", "dateEffet": "2026-01-01", "version": 1, "statut": "actif"}
+     ]}
+  ],
+  "controleTresorerie": [
+    {"nom": "concordant", "ouverture": 100, "cloture": 350, "variationFlux": 250, "attendu": {"variationSoldes": 250, "ecart": 0, "concordant": true}},
+    {"nom": "écart nommé", "ouverture": 0, "cloture": 500, "variationFlux": 450, "attendu": {"variationSoldes": 500, "ecart": 50, "concordant": false}},
+    {"nom": "écart sous l'unité : concordant", "ouverture": 10, "cloture": 20.4, "variationFlux": 10, "attendu": {"variationSoldes": 10.4, "ecart": 0.4, "concordant": true}}
+  ],
+  "bilanCalcule": [
+    {
+      "nom": "exercice ouvert : actif = passif + résultat en instance",
+      "actif": [
+        {"ref": "BB", "libelle": "Stocks", "comptes": ["31"]},
+        {"ref": "BS", "libelle": "Banques", "comptes": ["52"]},
+        {"ref": "BT", "libelle": "TRÉSORERIE-ACTIF", "t": "total", "comptes": ["5"]}
+      ],
+      "passif": [
+        {"ref": "CA", "libelle": "Capital", "comptes": ["101"]},
+        {"ref": "DJ", "libelle": "Fournisseurs", "comptes": ["401"]}
+      ],
+      "source": [
+        {"compte": "101000", "debit": 0, "credit": 1000},
+        {"compte": "521000", "debit": 1000, "credit": 0},
+        {"compte": "601000", "debit": 200, "credit": 0},
+        {"compte": "401000", "debit": 0, "credit": 200},
+        {"compte": "521000", "debit": 500, "credit": 0},
+        {"compte": "706000", "debit": 0, "credit": 500}
+      ],
+      "attendu": {"totalActif": 1500, "totalPassif": 1200, "resultatEnInstance": 300, "ecart": 0}
+    },
+    {
+      "nom": "journal vide : rien de calculable (jamais un zéro)",
+      "actif": [{"ref": "BS", "libelle": "Banques", "comptes": ["52"]}],
+      "passif": [{"ref": "CA", "libelle": "Capital", "comptes": ["101"]}],
+      "source": [],
+      "attendu": {"totalActif": null, "totalPassif": null, "resultatEnInstance": null, "ecart": null}
+    }
+  ],
+  "referenceJournal": [
+    {
+      "nom": "un exercice du journal, mois par mois (brouillon et autre exercice écartés)",
+      "annee": 2025,
+      "ecritures": [
+        {"date": "2025-01-15", "compte": "706100", "debit": 0, "credit": 1000, "statut": "validee", "journal": "VT"},
+        {"date": "2025-01-15", "compte": "521000", "debit": 1000, "credit": 0, "statut": "validee", "journal": "VT"},
+        {"date": "2025-03-02", "compte": "661000", "debit": 400, "credit": 0, "statut": "validee", "journal": "OD"},
+        {"date": "2025-03-02", "compte": "521000", "debit": 0, "credit": 400, "statut": "validee", "journal": "OD"},
+        {"date": "2025-04-01", "compte": "706100", "debit": 0, "credit": 999, "statut": "brouillon", "journal": "VT"},
+        {"date": "2024-06-01", "compte": "706100", "debit": 0, "credit": 7777, "statut": "validee", "journal": "VT"}
+      ],
+      "attendu": {
+        "chiffreAffaires": [1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "charges": [0, 0, 400, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "resultat": [1000, 0, -400, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "totalChiffreAffaires": 1000,
+        "totalCharges": 400,
+        "totalResultat": 600,
+        "nbLignes": 4,
+        "brouillons": 1
+      }
+    },
+    {
+      "nom": "aucun exercice au journal : non calculable",
+      "annee": 2023,
+      "ecritures": [{"date": "2025-01-15", "compte": "706100", "debit": 0, "credit": 1000, "statut": "validee", "journal": "VT"}],
+      "attendu": null
+    }
+  ],
+  "feuilletsSansLiasse": {
+    "nom": "sans liasse importée, les feuillets se calculent sur le gabarit du formulaire",
+    "annee": 2025,
+    "ecritures": [
+      {"date": "2025-01-15", "compte": "706100", "debit": 0, "credit": 1000, "statut": "validee", "journal": "VT"},
+      {"date": "2025-01-15", "compte": "521000", "debit": 1000, "credit": 0, "statut": "validee", "journal": "VT"},
+      {"date": "2025-03-02", "compte": "661000", "debit": 400, "credit": 0, "statut": "validee", "journal": "OD"},
+      {"date": "2025-03-02", "compte": "521000", "debit": 0, "credit": 400, "statut": "validee", "journal": "OD"}
+    ],
+    "attendu": {"XB": 1000, "XI": 600, "ZA": 0, "ZG": 600, "ZH": 600, "controle": {"ouverture": 0, "cloture": 600, "variationFlux": 600, "ecart": 0, "concordant": true}}
+  }
+}

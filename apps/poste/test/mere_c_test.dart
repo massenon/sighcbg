@@ -567,7 +567,7 @@ void main() {
       expect(find.text('Critique'), findsOneWidget);
       expect(find.text('À surveiller'), findsOneWidget);
       expect(find.text('Inconnue'), findsOneWidget);
-      expect(find.text('Admin, DAF'), findsNWidgets(3), reason: 'destinataires = rôles auxquels le manifeste ouvre l’écran');
+      expect(find.text('Admin, Dir. Admin.'), findsNWidgets(3), reason: 'destinataires = rôles auxquels le manifeste ouvre l’écran');
       expect(find.text('non disponible'), findsWidgets, reason: 'le moteur ne date pas l’ouverture');
     });
 

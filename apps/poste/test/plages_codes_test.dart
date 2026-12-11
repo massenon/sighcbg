@@ -19,13 +19,23 @@ void main() {
     m.collection('patients').inserer({'code': 'CBG/7/26', 'nom': 'A'}, prefixe: 'PAT');
     final s = PlagesCodes.de(m);
     expect(s.actif, isFalse);
-    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/8/26');
+    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/008/26', reason: 'format du 09/12/2026 : rang sur 3 chiffres au moins');
     s.obtenir = (taille, minimum, annee) async => (minimum, minimum + taille - 1);
     await s.recharger(maintenant: auj);
     expect(s.plages.single['debut'], 8, reason: 'la plage commence au-dessus des dossiers que le poste connaît');
-    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/8/26');
-    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/9/26', reason: 'un second guichet ne reçoit pas le même numéro');
+    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/008/26');
+    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/009/26', reason: 'un second guichet ne reçoit pas le même numéro');
     expect(s.restants, 48);
+  });
+
+  test('point F (09/12/2026) : un code GARDÉ par l’import du répertoire papier qui tombe dans la plage est sauté, jamais attribué deux fois', () async {
+    final m = poste();
+    final s = PlagesCodes.de(m)..obtenir = (taille, minimum, annee) async => (1, 50);
+    await s.recharger(maintenant: auj);
+    m.collection('patients').inserer({'code': 'CBG/001/26', 'nom': 'IMPORTE'}, prefixe: 'PAT');
+    m.collection('patients').inserer({'code': 'CBG/2/26', 'nom': 'IMPORTE'}, prefixe: 'PAT');
+    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/003/26');
+    expect(s.prochainCode(m.collection('patients').toutes, auj), 'CBG/004/26');
   });
 
   test('plage épuisée hors ligne : jamais de numéro inventé, un code PROVISOIRE ; la plage est conservée au magasin', () async {
@@ -78,7 +88,7 @@ void main() {
     enligne = true;
     await s.recharger(maintenant: lendemain);
     expect(demandes.last, (PlagesCodes.taillePlage, 1, 2027), reason: 'une plage de la série 2027, au-dessus des seuls dossiers de 2027 (aucun)');
-    expect(s.prochainCode(m.collection('patients').toutes, lendemain), 'CBG/1/27', reason: 'la série repart à 1');
+    expect(s.prochainCode(m.collection('patients').toutes, lendemain), 'CBG/001/27', reason: 'la série repart à 1');
     expect(s.restantsDe(2026), 48);
     expect(s.restantsDe(2027), 49);
     expect({for (final p in s.plages) p['id']}.length, 2, reason: 'deux plages de deux années ne s\'écrasent pas');
@@ -180,7 +190,7 @@ void main() {
       }
       expect(codeDe('VEILLE'), c1, reason: 'un code attribué ne change pas');
       expect(codeDe('LENDEMAIN'), endsWith('/27'), reason: 'la mère code à l\'année de création, pas à celle de la synchronisation');
-      if (DateTime.now().year != 2027) expect(codeDe('LENDEMAIN').split('/')[1], '1', reason: 'la série 2027 repart à 1');
+      if (DateTime.now().year != 2027) expect(int.parse(codeDe('LENDEMAIN').split('/')[1]), 1, reason: 'la série 2027 repart à 1 (écrit « 001 » depuis le 09/12/2026)');
     } finally {
       pf.arreter();
       try {

@@ -14,6 +14,7 @@ import 'package:sigh_poste/modules/m3/bloc_cro.dart';
 
 import 'aide_polices.dart';
 import 'aide_texte_riche.dart';
+import 'fuseau_aide.dart';
 import 'parite/extracteur.dart';
 
 /// Le bloc, l'anesthésie, la fiche de demande d'examen du service, les bons de pansement et les sorties (M3) : huit écrans. Les règles sont rejouées
@@ -24,7 +25,7 @@ final vecteurs = (jsonDecode(File('../../packages/domaine/test/vecteurs/bloc.jso
 Map<String, Object?> m_(Object? x) => (x as Map).cast<String, Object?>();
 List<Fiche> liste(Object? v) => [for (final x in (v as List)) (x as Map).cast<String, Object?>()];
 String _s(Object? v) => '${v ?? ''}'.replaceAll(RegExp(r'[\s  ]'), '');
-final aujourdhui = DateTime(2026, 8, 16, 10);
+final aujourdhui = instantMaquette(2026, 8, 16, 10);
 
 List<Fiche> jeuJson(String nom) => liste(jsonDecode(File('test/fixtures/jeu_reference/$nom.json').readAsStringSync()));
 
@@ -136,13 +137,14 @@ void comparerKpis(WidgetTester t, Object? attendus) {
   }
 }
 
-void comparerTableau(WidgetTester t, Object? attendu, {int colonnes = -1}) {
+/// [instants] : les « jj/mm/aaaa à HHhMM » attendus rendent des instants, dits à l'heure locale du poste (fuseau_aide.dart).
+void comparerTableau(WidgetTester t, Object? attendu, {int colonnes = -1, bool instants = false}) {
   final tab = t.widget<TableauSigh>(find.byType(TableauSigh).first);
   final vue = t.state<TableauSighState>(find.byType(TableauSigh).first).lignesFiltrees;
   final lignes = m_((attendu as List).single)['lignes'] as List;
   expect(vue.length, lignes.length);
   for (var i = 0; i < lignes.length; i++) {
-    final l = (lignes[i] as List).cast<String>();
+    final l = [for (final x in (lignes[i] as List).cast<String>()) instants ? murLocal(x) : x];
     final obtenu = cellules(tab, vue[i]);
 
     final n = colonnes < 0 ? obtenu.length : colonnes;
@@ -498,12 +500,12 @@ void main() {
       await ouvrir(t, base(), 'm3-bloc-checklist');
       final e = m_(c['ecran']);
       comparerKpis(t, e['kpis']);
-      comparerTableau(t, e['tableaux'], colonnes: 4);
+      comparerTableau(t, e['tableaux'], colonnes: 4, instants: true);
       expect(find.textContaining('arrêtées par les praticiens du bloc, validées'), findsOneWidget);
       expect(find.textContaining('le 01/09/2026'), findsWidgets);
       await parite(t, 'm3-bloc-checklist');
       await toucher(t, onglet('Check-liste de sortie'));
-      comparerTableau(t, m_(c['sortieOnglet'])['tableaux'], colonnes: 4);
+      comparerTableau(t, m_(c['sortieOnglet'])['tableaux'], colonnes: 4, instants: true);
     });
 
     cas('la liste de sortie est une AUTRE liste : neuf points, non les douze de l\'entrée', (t) async {

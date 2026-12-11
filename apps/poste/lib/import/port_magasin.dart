@@ -36,6 +36,7 @@ class PortMagasin extends PortImport {
     'personnel': 'EMP',
     'actes': 'ACT',
     'examensLabo': 'EXA',
+    'analyses': 'ANA',
     'fournisseurs': 'F',
     'assureurs': 'ASS',
     'souscripteurs': 'SOU',
@@ -53,8 +54,14 @@ class PortMagasin extends PortImport {
     collectionLots: 'LIM',
   };
 
+  /// Le catalogue des analyses (décision du 08/12/2026 : l'import écrit la collection de la fiche, `analyses`) : tant que la collection est vide, le poste le lit
+  /// au RÉFÉRENTIEL livré (comme l'écran, `collectionAnalyses`). L'import le lit donc de même, et l'amorce dans la collection avant sa première écriture : aucune
+  /// désignation du référentiel ne disparaît de l'écran quand la collection cesse d'être vide.
+  bool _analysesAuReferentiel(String collection) => collection == 'analyses' && magasin.collection('analyses').toutes.isEmpty;
+
   @override
-  List<FicheImport> toutes(String collection) => magasin.collection(collection).toutes;
+  List<FicheImport> toutes(String collection) =>
+      _analysesAuReferentiel(collection) ? magasin.referentiel('analyses') : magasin.collection(collection).toutes;
 
   @override
   String get jour {
@@ -81,6 +88,8 @@ class PortMagasin extends PortImport {
   @override
   FicheImport inserer(String collection, FicheImport fiche) {
     final col = magasin.collection(collection);
+    // Amorçage (pas un geste d'agent : rien au journal), comme l'écran le fait de `store.seed()`.
+    if (_analysesAuReferentiel(collection)) col.remplacerContenu(magasin.referentiel('analyses'));
     final r = _garde(collection, () => col.inserer({...fiche, 'id': fiche['id'] ?? _id(collection)}, prefixe: _prefixes[collection] ?? 'ID'));
     // L'auteur et la date de création accompagnent toute fiche : ils s'ajoutent sans repasser par le journal.
     r.fiche['_creePar'] = nomAgent;

@@ -49,7 +49,7 @@ class EcranAdministrations extends StatelessWidget with EcranMaquette {
       m.collection('administrations').actives.where((a) => a['secteur'] == secteur).toList();
 
   /// `PR.administrer` : le moteur du domaine rend un refus NOMMÉ ou la fiche à écrire ; la prescription se termine quand toutes ses lignes sont servies.
-  static HosAdministration administrer(Magasin m, Fiche ligne, Map<String, Object?> v, DateTime maintenant) {
+  static HosAdministration administrer(Magasin m, Fiche ligne, Map<String, Object?> v, DateTime maintenant, {Fiche? trace}) {
     final adm = m.collection('administrations');
     final pres = ligne['prescription'] as Fiche;
     final res = hosAdministrer(pres, adm.actives,
@@ -61,14 +61,27 @@ class EcranAdministrations extends StatelessWidget with EcranMaquette {
         dateHeure: maintenant,
         reference: numeroSuivant('soins.administrations', date: maintenant, existants: adm.toutes));
     if (res.ok) {
-      adm.inserer({'statut': 'actif', ...res.fiche!}, prefixe: 'ADM');
+      adm.inserer({'statut': 'actif', ...res.fiche!, ...?trace}, prefixe: 'ADM');
       if (res.termine) m.collection('prescriptions').mettreAJour(pres['id'], {'statut': 'termine'});
     }
     return res;
   }
 
+  /// INT-SOI-03 (Direction, 07/12/2026) : le CONTRÔLE D'ALLERGIE À L'ADMINISTRATION. La ligne prescrite (son produit au référentiel, sinon son libellé) est rapprochée des
+  /// allergies du dossier par la fonction du domaine (`patControleAllergie`) ; une alerte déjà levée à la prescription (trace `allergieLevee` sur la ligne) ne bloque plus.
+  static AlerteAllergie? alerteAllergie(Magasin m, Fiche r) {
+    final pres = r['prescription'] as Fiche;
+    final lignes = (pres['lignes'] as List?) ?? const [];
+    final i = r['ligneIndex'];
+    final ligne = i is int && i >= 0 && i < lignes.length && lignes[i] is Map ? (lignes[i] as Map).cast<String, Object?>() : <String, Object?>{'libelle': r['libelle']};
+    if (ligne['allergieLevee'] == true) return null;
+    final produit = '${ligne['produitId'] ?? ''}'.isEmpty ? null : m.collection('produits').parId(ligne['produitId']);
+    return patControleAllergie(m.collection('patients').parId(pres['patientId']), produit ?? {'designation': ligne['libelle'] ?? ligne['produit'] ?? r['libelle']});
+  }
+
   /// Public et statique (23/11/2026) : le poste de soins par service (`m3-poste-soins`) administre par CE dialogue, avec les mêmes refus nommés, sans le recopier.
   static void dialogueAdministrer(BuildContext ecran, ContexteEcran c, Fiche r) {
+    final alerte = alerteAllergie(c.magasin, r);
     final ctl = ControleurFormulaire([
       ChampDef(
           nom: 'executantId',
@@ -78,13 +91,25 @@ class EcranAdministrations extends StatelessWidget with EcranMaquette {
           col: ColChamp.plein,
           aide: 'Infirmiers et sages-femmes. Le médecin prescrit, il n’exécute pas les soins.',
           options: optionsSoignants(
-              c.magasin, (x) => x['execute'] == true && ((x['secteurs'] as List?) ?? const []).contains(secteur))),
+              c.magasin, (x) => x['execute'] == true && secSoignantHabiliteAuSecteur(x, secteur))),
       const ChampDef(nom: 'observation', libelle: 'Observation', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
+      if (alerte != null)
+        const ChampDef(
+            nom: 'leveeAllergie',
+            libelle: 'Levée de l’alerte d’allergie par le prescripteur (motif)',
+            type: TypeChamp.textarea,
+            lignes: 2,
+            col: ColChamp.plein,
+            aide: 'Seul le prescripteur, connecté sous son nom, lève l’alerte, avec un motif écrit : la levée est tracée sur l’administration et au journal.'),
     ]);
     afficherModale<void>(ecran,
             titre: 'Administrer — ${r['libelle']}',
             sousTitre: '${r['patient']} — passage ${r['rang']} sur ${r['total']}',
             corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (alerte != null) ...[
+                NoteSigh('${alerte.motif} ${alerte.geste} (${alerte.code})', key: const Key('administration:allergie'), ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
+                const SizedBox(height: 12),
+              ],
               NoteSigh('${r['motif']}', ton: TonSigh.info, icone: LucideIcons.route),
               const SizedBox(height: 12),
               FormulaireSigh(controleur: ctl),
@@ -100,11 +125,26 @@ class EcranAdministrations extends StatelessWidget with EcranMaquette {
                           ToastsSigh.afficher(ecran, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                           return;
                         }
+                        // L'alerte d'allergie BLOQUE : sans levée motivée par le prescripteur, rien ne s'écrit.
+                        Fiche? levee;
+                        if (alerte != null) {
+                          final pres = r['prescription'] as Fiche;
+                          try {
+                            levee = patLeverAlerteAllergie(alerte,
+                                prescripteur: '${pres['prescripteur'] ?? pres['medecin'] ?? ''}', auteur: acteur(c).nom, motif: '${v['leveeAllergie'] ?? ''}', maintenant: c.aujourdhui);
+                          } on RefusLeveeAllergie catch (e) {
+                            ToastsSigh.afficher(ecran, '${alerte.motif} ${e.motif}', type: TypeToast.erreur, detail: '${e.geste} (${e.code})', duree: const Duration(seconds: 10));
+                            return;
+                          }
+                        }
                         try {
-                          final res = administrer(c.magasin, r, v, c.aujourdhui);
+                          final res = administrer(c.magasin, r, v, c.aujourdhui, trace: levee);
                           if (!res.ok) {
                             ToastsSigh.afficher(ecran, '${res.motif}', type: TypeToast.erreur);
                             return;
+                          }
+                          if (levee != null) {
+                            c.magasin.journaliser('Levée d’une alerte d’allergie à l’administration', 'M3', 'Administration', '${res.fiche?['reference'] ?? ''}', null, levee);
                           }
                           fermer();
                           ToastsSigh.afficher(ecran, 'Administration n° ${res.rang} enregistrée.',

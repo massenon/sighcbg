@@ -35,8 +35,9 @@ class EcranBanques extends StatefulWidget with EcranMaquette {
 
 class _EtatBanques extends State<EcranBanques> {
   static List<ChampDef> _champs() => [
-        ChampDef(nom: 'banque', libelle: 'Établissement bancaire', requis: true, col: ColChamp.plein),
-        ChampDef(nom: 'intitule', libelle: 'Intitulé du compte', requis: true, col: ColChamp.plein),
+        // Sur une rangée (Direction, 01/12/2026).
+        ChampDef(nom: 'banque', libelle: 'Établissement bancaire', requis: true, col: ColChamp.demi),
+        ChampDef(nom: 'intitule', libelle: 'Intitulé du compte', requis: true, col: ColChamp.demi),
         ChampDef(nom: 'numeroCompte', libelle: 'Numéro de compte', requis: true),
         ChampDef(
             nom: 'compteComptable',
@@ -152,6 +153,7 @@ class _EtatBanques extends State<EcranBanques> {
             key: const ValueKey('comptes-bancaires'),
             titre: 'Comptes bancaires de la clinique',
             lignes: banques,
+            archivage: ArchivageLot(collection: c.magasin.collection('banques'), droit: c.droit.annuler, entite: 'compte bancaire'),
             nomExport: 'comptes-bancaires',
             taillePage: 10,
             messageVide: 'Aucun compte bancaire enregistré.',

@@ -34,6 +34,10 @@
    {
     "id": "immobilisation",
     "label": "Immobilisations"
+   },
+   {
+    "id": "autre",
+    "label": "Autre"
    }
   ],
   "typesMouvement": [

@@ -33,7 +33,8 @@ List<List<Object?>> fichierGaranties(List<Map<String, Object?>> lignes) => [
 
 void main() {
   test('BOUT EN BOUT, VRAIE MÈRE : garanties datées (direct et demande, mêmes identifiants, version remplacée gardée) ; couvertures (direct seul) qui voyagent comme les fiches patient ; rien vers un téléphone', () async {
-    const port = 19613;
+    // 10/12/2026 : 19613 était aussi pris par `demandes_import_prestataires_sync_test` (collision quand les deux tournent ensemble).
+    const port = 19614;
     final d = Directory.systemTemp.createTempSync('garanties-sync');
     addTearDown(() => supprimerTemp(d));
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
@@ -196,11 +197,13 @@ void main() {
 
       Future<Set<String>> recues(String role, Map<String, Object?> extra) async {
         final c = (await appel('POST', '/admin/code', corps: {'etiquette': role, 'role': role, ...extra}, entetes: {'x-admin': 'secret-test'}))['code'];
-        final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-$role', 'plateforme': 'test'});
+        // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+        final uuidCanal = 'dev-$role';
+        final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'POST', '/appairage', corps: {'code': c, 'uuid': uuidCanal, 'plateforme': 'test'}, code: '$c');
         final noms = <String>{};
         var depuis = 0;
         while (true) {
-          final pull = await appel('GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+          final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
           if (pull['ops'] == null) fail('pull de $role à $depuis : $pull');
           final ops = (pull['ops'] as List).cast<Map>();
           for (final o in ops) {

@@ -208,6 +208,21 @@ class _EtatCpa extends State<EcranCpa> {
             champs: (c, _) => EcranCpa.champs(c.magasin),
             avant: (c, v, _) => blocRefusCpa(v),
             transformer: EcranCpa.construire,
+            // Filtres avancés (Spécification Hospitalisation & Bloc, 08/12/2026) : ASA, décision, validité à ce jour (durée réglée : proposé, à valider par l'anesthésiste).
+            filtres: [
+              FiltreTableau(nom: 'asa', libelle: 'ASA', options: [for (final a in blocAsa) OptionChamp(a.id, 'ASA ${a.id}')]),
+              FiltreTableau(nom: 'conclusion', libelle: 'Décision', options: [for (final x in blocConclusionsCpa) OptionChamp(x, x)]),
+              FiltreTableau(
+                  nom: 'validite',
+                  libelle: 'Validité',
+                  options: const [OptionChamp('valable', 'Valable à ce jour'), OptionChamp('perimee', 'Trop ancienne')],
+                  correspond: (r, v) {
+                    final jours = hosSecuriteEntier(reglageTexteA(c.magasin.collection(parCollectionParametres).toutes, cleCpaValiditeJours, iso(c.aujourdhui)), cleCpaValiditeJours);
+                    final d = DateTime.tryParse('${r['date'] ?? ''}'.length >= 10 ? '${r['date']}'.substring(0, 10) : '');
+                    final perimee = d == null || c.aujourdhui.difference(d).inDays > jours;
+                    return v == 'perimee' ? perimee : !perimee;
+                  }),
+            ],
             detail: EcranCpa.detail,
             actionsSup: (ctx, r) => [
               BoutonIcone(
@@ -240,7 +255,7 @@ class _EtatCpa extends State<EcranCpa> {
                   rendu: (_, r) => BadgeSigh('${r['conclusion']}',
                       ton: r['conclusion'] == blocConclusionsCpa[0]
                           ? TonSigh.succes
-                          : (r['conclusion'] == blocConclusionsCpa[2] ? TonSigh.danger : TonSigh.attention))),
+                          : (r['conclusion'] == blocConclusionsCpa[2] || r['conclusion'] == blocConclusionsCpa[3] ? TonSigh.danger : TonSigh.attention))),
             ],
           ),
         ]);

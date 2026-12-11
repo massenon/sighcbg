@@ -29,6 +29,7 @@ class EnteteAttribue extends StatelessWidget {
 }
 
 Future<MobPinCompteur> _echec(CoffrePin coffre, DateTime maintenant) async {
+  if (!mobPinBlocageActif) return const MobPinCompteur();
   final c = await coffre.compteur();
   final essais = c.essais + 1;
   final n = essais >= mobPinEssaisMax
@@ -40,7 +41,7 @@ Future<MobPinCompteur> _echec(CoffrePin coffre, DateTime maintenant) async {
 
 String? _bloque(MobPinCompteur c, DateTime maintenant) {
   final b = c.bloqueJusquaMs;
-  if (b == null || b <= maintenant.millisecondsSinceEpoch) return null;
+  if (!mobPinBlocageActif || b == null || b <= maintenant.millisecondsSinceEpoch) return null;
   final s = ((b - maintenant.millisecondsSinceEpoch) / 1000).ceil();
   return 'Trop d’essais : réessayez dans $s s.';
 }

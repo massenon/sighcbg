@@ -1,0 +1,17 @@
+{
+ "id": "m5-sous-traitance",
+ "titre": "Analyses sous-traitées",
+ "libelle": "Analyses sous-traitées",
+ "domaine": "Examens",
+ "module": "M5",
+ "moduleLibelle": "Laboratoire",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m5-sous-traitance"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 713
+}

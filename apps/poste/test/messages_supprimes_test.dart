@@ -219,7 +219,9 @@ const _mentionNsPermise = <String>{
 final _directionDatee = RegExp(
     r'direction[^\n.;]{0,40}?(\d{1,2}/\d{1,2}/\d{4}|\d{1,2}(er)? (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) \d{4})',
     caseSensitive: false);
-final _logicielTiers = RegExp(r'\bsage\b(?!-femme)|\bsage[ _]100|IMPORT-SAGE', caseSensitive: false);
+// ÉCART VOULU (référentiel SYSCOHADA de la Direction, 07/12/2026) : l'export des écritures au gabarit « Sage Saari » est DEMANDÉ (gabarit paramétrable, à valider par le comptable) ;
+// il n'est pas l'ancien logiciel de l'inventaire (Sage 100, IMPORT-SAGE), qui reste interdit à l'écran.
+final _logicielTiers = RegExp(r'(?<!export-)\bsage\b(?!-femme|[ _-]saari)|\bsage[ _]100|IMPORT-SAGE', caseSensitive: false);
 
 void main() {
   test('aucun littéral de lib/ et du domaine ne cite une décision datée de la Direction ni le logiciel tiers de l’inventaire', () {

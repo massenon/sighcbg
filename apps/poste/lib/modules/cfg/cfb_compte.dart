@@ -173,6 +173,26 @@ class _EtatCompte extends State<EcranCompte> {
         builder: (ctx, snap) => snap.hasData ? badges(snap.data!) : const SizedBox(height: 24, child: Center(child: CircularProgressIndicator(strokeWidth: 2))));
   }
 
+  /// L'HISTORIQUE DES CONNEXIONS du compte (finitions du 07/12/2026) : registre des sessions, tentatives refusées et journal ; date, poste, réussite ou échec. Aucun mot de passe,
+  /// aucun jeton : seuls ces quatre champs sont lus (`historiqueConnexions` du domaine).
+  Widget _connexions(ContexteEcran c) {
+    final h = historiqueConnexions(
+        identifiant: _identifiant(c),
+        sessions: c.magasin.collection('sessionsUtilisateur').toutes,
+        tentatives: c.magasin.collection('tentativesConnexion').toutes,
+        audit: c.magasin.collection('audit').toutes);
+    return MiniTableauSigh(
+        colonnes: [
+          ColonneMini('Date', (l) => secHorodatage(l['date']) == null ? '${l['date']}' : '${dateFR(secHorodatage(l['date'])!)} ${'${l['date']}'.length >= 16 ? '${l['date']}'.substring(11, 16) : ''}'),
+          ColonneMini('Poste', (l) => '${l['poste']}'.isEmpty ? '—' : '${l['poste']}'),
+          ColonneMini('Issue', (l) => l['reussie'] == true ? 'Réussie' : 'Échec',
+              rendu: (l) => l['reussie'] == true ? const BadgeSigh('Réussie', ton: TonSigh.succes) : const BadgeSigh('Échec', ton: TonSigh.danger)),
+          ColonneMini('Motif', (l) => '${l['motif']}'.isEmpty ? '—' : '${l['motif']}'),
+        ],
+        lignes: [for (final x in h.take(20)) {'date': x.date, 'poste': x.poste, 'reussie': x.reussie, 'motif': x.motif}],
+        vide: 'Aucune connexion enregistrée sur ce poste pour ce compte.');
+  }
+
   Widget _chronologie(ContexteEcran c) {
     final lignes = [for (final a in c.magasin.collection('audit').toutes) if (a['utilisateur'] == _nom) a].take(6).toList();
     if (lignes.isEmpty) return const VideSigh('Aucun événement enregistré.', icone: LucideIcons.history);
@@ -196,7 +216,7 @@ class _EtatCompte extends State<EcranCompte> {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-        listenable: c.magasin.collection('audit'),
+        listenable: Listenable.merge([c.magasin.collection('audit'), c.magasin.collection('sessionsUtilisateur'), c.magasin.collection('tentativesConnexion')]),
         builder: (ctx, _) {
           final principal = cfaPile([
             CarteSigh(
@@ -217,11 +237,12 @@ class _EtatCompte extends State<EcranCompte> {
                 titre: 'Sécurité du compte',
                 child: cfaPile([
                   FormulaireSigh(controleur: _securite!),
-                  cfbNote('Politique en vigueur : 8 caractères minimum, majuscules, minuscules, chiffre et caractère spécial, renouvellement tous les 90 jours, verrouillage après trois tentatives infructueuses.'),
+                  cfbNote('Politique en vigueur : 8 caractères minimum, majuscules, minuscules, chiffre et caractère spécial, renouvellement tous les 90 jours. Un mot de passe mal saisi se ressaisit aussitôt : aucun verrouillage du compte.'),
                   Align(
                       alignment: Alignment.centerLeft,
                       child: BoutonSigh(libelle: 'Modifier le mot de passe', icone: LucideIcons.keyRound, onPressed: () => _modifierMotDePasse(ctx, c))),
                 ])),
+            CarteSigh(titre: 'Historique des connexions', sansRemplissage: true, child: _connexions(c)),
           ]);
           final lateral = cfaPile([
             CarteSigh(

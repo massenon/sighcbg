@@ -29,6 +29,8 @@ import '../numerotation/numerotation.dart';
 import '../parametres/enumerations.dart';
 import 'comptes_caisse.dart';
 import 'encaissement.dart';
+import '../comptabilite/cpa_v2.dart' show cpaCompteTresorerieAttente;
+import '../comptabilite/cpa_syscohada.dart' show cpaComptesTresorerieEnVigueur, cpaCompteTresorerieExplicite, CpaComptesSyscohada, cpaTypeCaution;
 
 const String colVersements = 'versements';
 const String colTypesVersement = 'typesVersement';
@@ -62,6 +64,10 @@ const String codeVersementMotifObligatoire = 'VERSEMENT_MOTIF_OBLIGATOIRE';
 const String codeVersementFactureNormalisee = 'VERSEMENT_FACTURE_NORMALISEE';
 const String codeVersementIntrouvable = 'VERSEMENT_INTROUVABLE';
 
+/// La caution d'hospitalisation déduite au règlement (10/12/2026) : plus que le disponible, ou sans dossier.
+const String codeCautionInsuffisante = 'CAUTION_INSUFFISANTE';
+const String codeCautionIndisponible = 'CAUTION_INDISPONIBLE';
+
 bool _faux(Object? v) => v == null || v == '' || v == 0 || v == false;
 double _n(Object? v) => nombreOuZero(v);
 
@@ -79,16 +85,35 @@ class TypeVersement {
 
 /// Une modalité (opérateur Mobile Money, banque…) rattachée à un type.
 class ModaliteVersement {
-  const ModaliteVersement({required this.id, required this.type, required this.libelle, this.aConfirmer = false});
+  const ModaliteVersement({required this.id, required this.type, required this.libelle, this.aConfirmer = false, this.compte});
   final String id;
   final String type;
   final String libelle;
   final bool aConfirmer;
+
+  /// Le compte de trésorerie propre à la modalité (sous-compte d'un opérateur, d'une banque), s'il est porté par sa fiche ; sinon `null`.
+  final String? compte;
 }
 
-/// Le compte de trésorerie d'attente des types qui ne sont pas la caisse : « Banque » du plan comptable. Le compte RÉEL (banque de la clinique, compte Mobile Money) est à confirmer
-/// par la Direction : il se règle sur la fiche du type, jamais ici.
-const String compteTresorerieAttente = '521000';
+/// Le compte des modes sans ligne propre dans la correspondance mode → compte : UNE seule valeur, celle de la comptabilité ([cpaCompteTresorerieAttente]). Gardé sous ce nom pour
+/// les appelants d'avant le référentiel SYSCOHADA (07/12/2026) ; le compte d'un type se lit à la correspondance ([compteDuType]), jamais ici.
+const String compteTresorerieAttente = cpaCompteTresorerieAttente;
+
+/// LE COMPTE D'UN TYPE (référentiel SYSCOHADA de la Direction, 07/12/2026, à valider par le comptable) : celui que porte la fiche du type (la clinique l'a réglé) ; sinon la
+/// ligne EXPRESSE du mode dans la correspondance mode → compte ([comptesParMode], en vigueur si absente) ; sinon la caisse.
+String compteDuType(Map<String, Object?> fiche, {Object? comptesParMode}) {
+  final f = '${fiche['compteTresorerie'] ?? ''}'.trim();
+  if (f.isNotEmpty) return f;
+  return cpaCompteTresorerieExplicite(comptesParMode ?? cpaComptesTresorerieEnVigueur(), fiche['code']) ?? compteCaisse;
+}
+
+/// LE COMPTE D'UN VERSEMENT : le compte de la fiche de la modalité ; sinon la ligne EXPRESSE de l'opérateur (MTN, Moov, Celtiis…) dans la correspondance mode → compte
+/// (un sous-compte de monnaie électronique par opérateur) ; sinon le compte du type.
+String compteDuVersement(TypeVersement t, ModaliteVersement? m, {Object? comptesParMode}) {
+  if (m == null) return t.compte;
+  if ((m.compte ?? '').trim().isNotEmpty) return m.compte!.trim();
+  return cpaCompteTresorerieExplicite(comptesParMode ?? cpaComptesTresorerieEnVigueur(), null, modalite: m.libelle) ?? t.compte;
+}
 
 /// Le code du type « Mobile Money » : le type qui porte les OPÉRATEURS GSM (MTN, Moov, Celtiis…) comme modalités. Un opérateur n'est jamais un type (Direction, 21/11/2026 : « un seul type
 /// Mobile Money »). C'est le code posé par la semence ; il ne se change pas après création (une pièce émise le porte).
@@ -97,20 +122,33 @@ const String codeTypeMobileMoney = 'mobile_money';
 /// Les types d'attente : les codes de `libelles.m8.modesPaiement` que le PATIENT règle en un seul geste (la prise en charge de l'assurance n'est pas un règlement du patient), avec UN SEUL type
 /// « Mobile Money » dont les opérateurs sont des modalités (Direction, 21/11/2026 : « comme on configure le logiciel pour une utilisation nouvelle »). Marqués « à confirmer par la Direction » :
 /// aucun document ne fixe ni la liste ni les comptes. Un code absent du réglage garde son code comme libellé.
-List<Map<String, Object?>> typesVersementSemence() => [
-      for (final (i, c) in const [('especes', compteCaisse), ('tpe', compteTresorerieAttente), (codeTypeMobileMoney, compteTresorerieAttente)].indexed)
+///
+/// RÉFÉRENTIEL SYSCOHADA (07/12/2026) : le compte semé de chaque type est celui de la correspondance mode → compte ([comptesParMode], en vigueur si absente : TPE 515, Mobile
+/// Money 552) ; un mode sans ligne propre garde le compte des modes sans ligne. La caisse reste la caisse.
+List<Map<String, Object?>> typesVersementSemence({Object? comptesParMode}) => [
+      for (final (i, code) in const ['especes', 'tpe', codeTypeMobileMoney].indexed)
         {
           'id': 'TV${(i + 1).toString().padLeft(2, '0')}',
-          'code': c.$1,
-          'libelle': enumModesPaiement.libelle(c.$1),
-          'compteTresorerie': c.$2,
-          'referenceExigee': c.$1 == codeTypeMobileMoney,
+          'code': code,
+          'libelle': enumModesPaiement.libelle(code),
+          'compteTresorerie': code == 'especes' ? compteCaisse : (cpaCompteTresorerieExplicite(comptesParMode ?? cpaComptesTresorerieEnVigueur(), code) ?? compteTresorerieAttente),
+          'referenceExigee': code == codeTypeMobileMoney,
           'actif': true,
           'ordre': i + 1,
-          'aConfirmer': true,
-          'source': 'Valeur d’attente (libellés des modes de paiement) — à confirmer par la Direction : libellé, compte de trésorerie réel, référence exigée.',
+          'aConfirmer': false,
+          'source': sourceValidationVersements,
         }
     ];
+
+/// La décision qui VALIDE les types (Espèces, TPE, Mobile Money) et les opérateurs (MTN, Moov, Celtiis) semés : ils ne sont plus « à confirmer » ; la clinique les tient ensuite
+/// (créer, modifier, archiver) dans les Paramètres de caisse.
+const String sourceValidationVersements = 'Validé par la Direction (Espèces, TPE, Mobile Money ; opérateurs MTN, Moov, Celtiis).';
+
+/// Les fiches SEMÉES encore « à confirmer » d'un poste déjà installé : la décision du 01/12/2026 les valide (identifiants de la semence seulement ; une fiche créée par la clinique garde son statut).
+List<String> versementsSemesAValider(Iterable<Map<String, Object?>> fiches) {
+  final ids = {for (final f in [...typesVersementSemence(), ...modalitesVersementSemence()]) '${f['id']}'};
+  return [for (final f in fiches) if (f['aConfirmer'] == true && ids.contains('${f['id']}')) '${f['id']}'];
+}
 
 /// Les modalités d'attente : MTN, Moov et Celtiis sous « Mobile Money » — des valeurs d'attente, pas une liste officielle des opérateurs (« à confirmer par la Direction »).
 List<Map<String, Object?>> modalitesVersementSemence() => [
@@ -121,8 +159,8 @@ List<Map<String, Object?>> modalitesVersementSemence() => [
           'libelle': l,
           'actif': true,
           'ordre': i + 1,
-          'aConfirmer': true,
-          'source': 'Valeur d’attente — la liste des opérateurs n’est pas une liste officielle ; à confirmer par la Direction.',
+          'aConfirmer': false,
+          'source': sourceValidationVersements,
         }
     ];
 
@@ -133,16 +171,16 @@ bool _actif(Map<String, Object?> f) => f['statut'] != 'archive' && f['actif'] !=
 
 /// Les types EN SERVICE : les fiches actives de la collection ; la collection vide (poste neuf, jeu d'un test) retombe sur les valeurs d'attente — un caissier ne se retrouve jamais sans
 /// aucun type. Une collection dont tous les types sont archivés, elle, n'offre rien : c'est un choix de la clinique.
-List<TypeVersement> typesVersementEnService(Iterable<Map<String, Object?>> fiches) {
+List<TypeVersement> typesVersementEnService(Iterable<Map<String, Object?>> fiches, {Object? comptesParMode}) {
   final f = fiches.toList();
-  final src = f.isEmpty ? typesVersementSemence() : f;
+  final src = f.isEmpty ? typesVersementSemence(comptesParMode: comptesParMode) : f;
   final l = [
     for (final x in src)
       if (_actif(x))
         TypeVersement(
             code: '${x['code']}',
             libelle: '${x['libelle'] ?? x['code']}',
-            compte: '${x['compteTresorerie'] ?? compteCaisse}',
+            compte: compteDuType(x, comptesParMode: comptesParMode),
             referenceExigee: _referenceExigee(x),
             aConfirmer: x['aConfirmer'] == true)
   ];
@@ -162,14 +200,14 @@ String libelleDeType(Iterable<Map<String, Object?>> typesFiches, Object? code, {
 }
 
 /// Tous les types, archivés compris (la lecture d'une pièce ancienne retrouve le libellé d'un type archivé depuis).
-TypeVersement? typeVersementDe(Iterable<Map<String, Object?>> fiches, Object? code) {
+TypeVersement? typeVersementDe(Iterable<Map<String, Object?>> fiches, Object? code, {Object? comptesParMode}) {
   final f = fiches.toList();
-  for (final x in (f.isEmpty ? typesVersementSemence() : f)) {
+  for (final x in (f.isEmpty ? typesVersementSemence(comptesParMode: comptesParMode) : f)) {
     if ('${x['code']}' == '$code') {
       return TypeVersement(
           code: '${x['code']}',
           libelle: '${x['libelle'] ?? x['code']}',
-          compte: '${x['compteTresorerie'] ?? compteCaisse}',
+          compte: compteDuType(x, comptesParMode: comptesParMode),
           referenceExigee: _referenceExigee(x),
           aConfirmer: x['aConfirmer'] == true);
     }
@@ -181,7 +219,13 @@ List<ModaliteVersement> modalitesVersementEnService(Iterable<Map<String, Object?
   final f = fiches.toList();
   return [
     for (final x in (f.isEmpty ? modalitesVersementSemence() : f))
-      if (_actif(x) && (type == null || '${x['type']}' == type)) ModaliteVersement(id: '${x['id']}', type: '${x['type']}', libelle: '${x['libelle'] ?? x['id']}', aConfirmer: x['aConfirmer'] == true)
+      if (_actif(x) && (type == null || '${x['type']}' == type))
+        ModaliteVersement(
+            id: '${x['id']}',
+            type: '${x['type']}',
+            libelle: '${x['libelle'] ?? x['id']}',
+            aConfirmer: x['aConfirmer'] == true,
+            compte: '${x['compteTresorerie'] ?? ''}'.trim().isEmpty ? null : '${x['compteTresorerie']}'.trim())
   ];
 }
 
@@ -362,6 +406,22 @@ MigrationTypesOperateurs migrerTypesOperateurs(Iterable<Map<String, Object?>> ty
   return MigrationTypesOperateurs(aArchiver: [for (final x in aArchiver) '${x['id']}'], modalitesACreer: aCreer);
 }
 
+/// MIGRATION d'un poste dont la collection des modalités porte d'anciennes fiches SANS `type` (l'ancien jeu : « Acompte », « Solde », « MTN Mobile Money »… rattachées à aucun type) : l'écran des
+/// opérateurs GSM n'en montrait aucun. Ces fiches sont ARCHIVÉES (RG-14, rien n'est supprimé) et les opérateurs de la semence (MTN, Moov, Celtiis, validés) sont créés sous « Mobile Money ».
+/// Ne touche rien tant qu'une fiche porte un `type` (la clinique tient déjà sa liste, même archivée) ni une collection vide. Idempotente : relancée, elle ne trouve plus rien.
+MigrationTypesOperateurs migrerModalitesSansType(Iterable<Map<String, Object?>> modalitesFiches) {
+  final f = modalitesFiches.toList();
+  if (f.isEmpty || f.any((x) => x['type'] != null && '${x['type']}'.isNotEmpty)) return const MigrationTypesOperateurs();
+  final ids = {for (final x in f) '${x['id']}'};
+  return MigrationTypesOperateurs(
+    aArchiver: [for (final x in f) if (_actif(x)) '${x['id']}'],
+    modalitesACreer: [for (final x in modalitesVersementSemence()) if (!ids.contains('${x['id']}')) x],
+  );
+}
+
+/// Le motif d'archivage des anciennes modalités sans type ([migrerModalitesSansType]).
+const String motifArchivageModaliteSansType = 'Ancienne modalité rattachée à aucun type : remplacée par les opérateurs du type « Mobile Money » (MTN, Moov, Celtiis).';
+
 /// Un versement tel que le caissier le saisit.
 class VersementSaisi {
   const VersementSaisi({required this.montant, required this.type, this.modalite, this.reference = ''});
@@ -490,11 +550,14 @@ ResultatVersements reglerParVersements(
   Iterable<Map<String, Object?>> modalitesFiches = const [],
   String? lotId,
   num? creditPatient,
+  num? cautionDisponible,
   String? creditDuPatientId,
   ComptesCaisse comptes = const ComptesCaisse(),
+  Object? comptesParMode,
 }) {
   if (saisis.isEmpty) return _refus(codeVersementsVides, 'Aucun versement saisi : ajouter au moins un versement (montant et type).');
-  final types = {for (final t in typesVersementEnService(typesFiches)) t.code: t};
+  final table = comptesParMode ?? cpaComptesTresorerieEnVigueur();
+  final types = {for (final t in typesVersementEnService(typesFiches, comptesParMode: table)) t.code: t};
   // LE CRÉDIT PATIENT (Direction, 23/11/2026, nuit) : un règlement qui consomme le crédit du patient (avoir non remboursé), sans mouvement d'espèces. Offert seulement quand l'appelant connaît le
   // solde ([creditPatient]) ; plafonné à ce solde ; l'écriture est celle de tout versement (débit du compte du type : ici le 4191 où le crédit est dû, crédit des produits 706).
   // OPTION A (Direction, 23/11/2026) : le produit est constaté à l'ENCAISSEMENT, jamais à la facturation ; l'imputation d'un crédit EST l'encaissement de la pièce, elle constate donc le 706.
@@ -509,6 +572,19 @@ ResultatVersements reglerParVersements(
     }
     if (_faux(facture['patientId'])) return _refus('CREDIT_PATIENT_INDISPONIBLE', 'Un client libre n’a pas de dossier : aucun crédit à imputer.');
     types[codeTypeCreditPatient] = TypeVersement(code: codeTypeCreditPatient, libelle: 'Crédit patient (imputé)', compte: comptes.creditPatient, referenceExigee: false);
+  }
+  // LA CAUTION DÉDUITE AU RÈGLEMENT (décision de l'utilisateur du 10/12/2026, maternité comprise) : quand l'appelant connaît la caution DISPONIBLE du patient
+  // ([cautionDisponible] : versée à l'admission, moins ce qui est déjà imputé), un versement « caution d'hospitalisation » la consomme sans mouvement d'espèces, plafonné à ce
+  // disponible ; son écriture est celle de la caution imputée (4191 au débit, référentiel SYSCOHADA en vigueur : RG-10 contrôlé plus bas). Le type n'a pas à être déclaré aux
+  // paramètres de la caisse : il est intégré, comme le crédit patient.
+  final cautionPrise = saisis.where((s) => s.type == cpaTypeCaution).fold<num>(0, (a, s) => a + s.montant);
+  if (cautionPrise > 0 && cautionDisponible != null) {
+    if (_faux(facture['patientId'])) return _refus(codeCautionIndisponible, 'Un client libre n’a pas de dossier : aucune caution à déduire.');
+    if (cautionPrise > cautionDisponible) {
+      return _refus(codeCautionInsuffisante,
+          'La caution disponible du patient (${money(cautionDisponible < 0 ? 0 : cautionDisponible)}) ne couvre pas ${money(cautionPrise)} : la déduction ne dépasse jamais la caution versée.');
+    }
+    types.putIfAbsent(cpaTypeCaution, () => TypeVersement(code: cpaTypeCaution, libelle: 'Caution d’hospitalisation (déduite)', compte: CpaComptesSyscohada.enVigueur().caution, referenceExigee: false));
   }
   final toutesModalites = modalitesVersementEnService(modalitesFiches);
   final vus = <String>{};
@@ -591,6 +667,11 @@ ResultatVersements reglerParVersements(
     final t = types[s.type]!;
     final numero = numeroSuivant('caisse.versements', date: aujourdhui, existants: [...versementsExistants, ...fiches]);
     final mod = _faux(s.modalite) ? null : toutesModalites.firstWhere((x) => x.id == s.modalite);
+    // Le compte de CE versement : celui de l'opérateur s'il en a un (correspondance mode → compte), sinon celui du type. L'imputation d'un crédit garde le compte du type.
+    // LA CAUTION (arbitrage de clôture, 07/12/2026) : son compte est celui du référentiel SYSCOHADA (4191, paramètre daté à valider par le comptable), non celui du type.
+    final compteV = s.type == codeTypeCreditPatient
+        ? t.compte
+        : (s.type == cpaTypeCaution ? CpaComptesSyscohada.enVigueur().caution : compteDuVersement(t, mod, comptesParMode: table));
     fiches.add({
       'numero': numero,
       'factureId': facture['id'],
@@ -602,7 +683,7 @@ ResultatVersements reglerParVersements(
       'montant': s.montant,
       'type': s.type,
       'typeLibelle': t.libelle,
-      'compteTresorerie': t.compte,
+      'compteTresorerie': compteV,
       if (mod != null) 'modalite': mod.id,
       if (mod != null) 'modaliteLibelle': mod.libelle,
       if (s.reference.trim().isNotEmpty) 'reference': s.reference.trim(),
@@ -621,7 +702,7 @@ ResultatVersements reglerParVersements(
     // même compte de produit que l'encaissement en espèces de cette pièce, [comptePrestations], donc la même ventilation : jamais plus que le montant de la pièce, plafonné ci-dessus) ; la
     // créance de l'assureur s'y ajoute si c'est le premier versement de la pièce. Aucun mouvement d'espèces.
     posees.addAll(ecritureEncaissementSur(apres, s.montant.toDouble(), aujourdhui, [...ecritures, ...posees],
-        compteTresorerie: t.compte, complementLibelle: '${t.libelle}${mod == null ? '' : ' ${mod.libelle}'}'));
+        compteTresorerie: compteV, complementLibelle: '${t.libelle}${mod == null ? '' : ' ${mod.libelle}'}', caution: s.type == cpaTypeCaution));
   }
   if (posees.length < saisis.length) return _refus('ECRITURE_DESEQUILIBREE', 'Une écriture de versement n’est pas équilibrée : rien n’est écrit.', r);
   return ResultatVersements(encaissement: ResultatEncaissement(facture: apres, deja: false, lignesReglees: r.lignesReglees, montantRegle: r.montantRegle, restantDu: r.restantDu, ecritures: posees, lignesRefusees: r.lignesRefusees), versements: fiches, ecritures: posees);
@@ -728,12 +809,8 @@ ResultatContrepassation contrepasserReglement(
   final reste = lignesMaj.isNotEmpty
       ? lignesMaj.where((l) => l['statutPaiement'] != 'paye').fold(0.0, (n, l) => n + _n(l['partPatient']))
       : ((facture['partPatient'] != null ? _n(facture['partPatient']) : _n(facture['montantTTC'])) - paye).clamp(0.0, double.infinity);
-  double? base;
-  final reglees = [for (final l in lignesMaj) if (l['statutPaiement'] == 'paye') l];
-  if (reglees.isNotEmpty) {
-    final mv = mecefMontants(lignes: [for (final l in reglees) ligneVersMecef(l)]);
-    if (mv.ok) base = mv.montants!.base.toDouble();
-  }
+  // La base MECeF est la facture ENTIÈRE (06/12/2026) : une contre-passation de règlement ne la change pas (une facture complémentaire de rang 2 n'en a pas).
+  final base = _n(facture['rangAssurance']) == 2 ? 0.0 : baseMecefDePiece({...facture, 'lignes': lignesMaj}).toDouble();
   return ResultatContrepassation(
       contrepassations: fiches,
       ecritures: posees,
@@ -743,7 +820,7 @@ ResultatContrepassation contrepasserReglement(
         'montantPaye': paye,
         'reliquat': reste,
         'statutPaiement': paye > 0 ? 'partielle' : 'impayee',
-        if (mecefActif && facture.containsKey('baseMecef')) 'baseMecef': base ?? paye,
+        if (mecefActif && facture.containsKey('baseMecef')) 'baseMecef': base,
       });
 }
 
@@ -765,10 +842,11 @@ String? gardeVersement(String operation, Map<String, Object?> fiche) => operatio
   Iterable<Map<String, Object?>> typesFiches = const [],
   List<Map<String, Object?>> versementsExistants = const [],
   List<Map<String, Object?>> ecritures = const [],
+  Object? comptesParMode,
 }) {
   final montant = _n(facture['montantPaye']);
   if (montant <= 0) return null;
-  final t = {for (final x in typesVersementEnService(typesFiches)) x.code: x}[type];
+  final t = {for (final x in typesVersementEnService(typesFiches, comptesParMode: comptesParMode)) x.code: x}[type];
   if (t == null) return null;
   final ref = '${_faux(facture['numero']) ? facture['id'] : facture['numero']}';
   final fiche = <String, Object?>{

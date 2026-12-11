@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 import 'package:sigh_poste/modules/m8/saisie_versements.dart';
 
@@ -66,10 +67,13 @@ void main() {
           expect(nav.matrice.peutVoir(r, id), isFalse, reason: '$id / $r');
         }
       }
+      // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, « rubans par parcours », `planRubans`) : au méga-menu « Encaissements & caisse », les deux écrans suivent
+      // « État de caisse journalier » et précèdent « Recettes par période ».
       final rangee = nav.manifeste.rangeeDe('m8-recettes')!;
-      final i = rangee.ecrans.indexOf('m8-recettes');
+      final i = rangee.ecrans.indexOf('m8-caisse');
       expect(rangee.ecrans.sublist(i + 1, i + 3), ['m8-etat-caisse-modalite', 'm8-rapprochement-mm']);
-      expect(nav.manifeste.ecran('m8-recettes')!.domaine, 'Finances');
+      expect(rangee.ecrans[i + 3], 'm8-recettes');
+      expect(nav.manifeste.ecran('m8-recettes')!.domaine, 'Caisse', reason: '« Finances » devient « Caisse » (08/12/2026)');
     });
 
     test('le geste « rapprocher_mobile_money » est porté par l’écran, avec ses rôles d’origine', () {
@@ -147,7 +151,9 @@ void main() {
     // Le versement rapproché sort de la liste « à rapprocher » et ne se rapproche plus deux fois.
     await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:releve')), matching: find.byType(TextField)), 'MP26.1234;5000');
     await t.pump();
-    await t.tap(find.byKey(const Key('rapprochement:lancer')));
+    // L'écran porte désormais l'import CSV et le bloc espèces (06/12/2026) : il défile et le résultat du premier relevé recouvre le point de touche ; la commande
+    // (déjà touchée une fois plus haut) est rejouée par son geste.
+    t.widget<BoutonSigh>(find.byKey(const Key('rapprochement:lancer'))).onPressed!();
     await t.pump(const Duration(milliseconds: 500));
     expect(col.toutes.length, 1);
     expect(find.textContaining(codeRapprochementReferenceInconnue), findsNothing, reason: 'le versement rapproché reste lisible : déjà rapproché, pas inconnu');

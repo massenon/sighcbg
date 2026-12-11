@@ -331,7 +331,7 @@
   },
   "imp-assureurs": {
    "titre": "Importation des compagnies d’assurance",
-   "description": "Compagnies d’assurance : code, raison sociale, contacts, état de la convention."
+   "description": "Compagnies d’assurance : code, raison sociale, contacts, état de la convention, RCCM, adresse, IFU, facturation et recouvrement (mode, délai de paiement, plafond)."
   },
   "imp-fournisseurs": {
    "titre": "Importation des fournisseurs",
@@ -411,7 +411,7 @@
   },
   "imp-couvertures-assurance": {
    "titre": "Importation des couvertures d’assurance",
-   "description": "Changement de couverture d’un assuré à une date d’effet : compagnie, police, motif, expiration de la carte. La couverture en cours est close la veille."
+   "description": "Couverture d’un assuré à une date d’effet, principale (rang 1) ou complémentaire (rang 2) : compagnie, police, matricule, motif, expiration de la carte. La couverture en cours du même rang est close la veille."
   },
   "imp-tarifs-produits": {
    "titre": "Importation des prix d’achat",
@@ -634,8 +634,8 @@
    "description": "Comptes bancaires, relevés et rapprochement avec la comptabilité."
   },
   "m12-baseline-2025": {
-   "titre": "Baseline financière 2025",
-   "description": "Compte de résultat réel de l’exercice 2025, servant de référence de comparaison à l’exercice courant."
+   "titre": "Exercice de référence",
+   "description": "Compte de résultat réel de l’exercice précédent, servant de référence de comparaison à l’exercice courant."
   },
   "m12-liasse-import": {
    "titre": "Import de la liasse fiscale",
@@ -671,7 +671,7 @@
   },
   "m12-aib": {
    "titre": "Acompte sur impôt (AIB)",
-   "description": "Barème de l’AIB retenu à la source, versionné par date d’effet : ce qui est arrêté, ce qui ne l’est pas."
+   "description": "Taux de l’AIB saisis par la clinique (salaires, prestations de service) et registres de l’AIB retenu et subi."
   },
   "m12-echeances": {
    "titre": "Échéances fiscales & paiements",
@@ -1471,7 +1471,7 @@
   },
   "rls-codes": {
    "titre": "Codes d’appairage",
-   "description": "Codes à usage unique créés par la mère : ils expirent, ne servent qu’une fois, ne sont jamais conservés en clair."
+   "description": "Codes à usage unique créés par la mère : ils ne servent qu’une fois (sans limite de durée), ne sont jamais conservés en clair."
   },
   "rls-hebergement": {
    "titre": "Hébergement",
@@ -1523,7 +1523,7 @@
   },
   "cfg-validations-aib": {
    "titre": "Validations de l’AIB",
-   "description": "Quatre formulaires de validation : le barème de l’AIB, la base de la retenue sur les factures fournisseurs, le branchement de l’IFU de l’acheteur, les comptes de l’AIB."
+   "description": "Deux formulaires de validation : la base de la retenue sur les factures fournisseurs et les comptes de l’AIB. Les taux se saisissent à l’écran « Acompte sur impôt (AIB) »."
   },
   "dash-responsable-radiologie": {
    "titre": "Tableau de bord — Responsable Radiologie",

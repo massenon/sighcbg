@@ -5,10 +5,13 @@ import '../donnees/magasin.dart';
 import '../impression/piece.dart';
 import 'accord.dart';
 import '../shell/contexte_ecran.dart';
+import '../shell/gestes_ecran.dart' show gestePeutEcran;
+import 'package:sigh_domaine/sigh_domaine.dart' show gesteSystemeAdministrer;
 import 'bouton.dart';
 import 'carte.dart';
 import 'modale.dart';
 import 'onglets.dart';
+import 'suppression_definitive.dart';
 import 'tableau.dart';
 import 'toast.dart';
 import 'ton.dart';
@@ -39,8 +42,26 @@ class CrudSigh extends StatefulWidget {
     this.taillePage = 12,
     this.largeurTiroir = 672,
     this.intro,
+    this.synthese,
     this.readonly = false,
+    this.filtre,
+    this.colonnesMasquees = const [],
+    this.actionsLigneSup,
+    this.piedDetailSup,
   });
+
+  /// Le FILTRE AVANCÉ de l'écran (bandeau posé au-dessus, Direction 06/12/2026) : seules les fiches qu'il retient entrent au tableau, aux onglets et aux indicateurs ;
+  /// la recherche, les filtres rapides, l'export et l'impression du tableau jouent ensuite sur ce qui reste. `null` : tout le registre.
+  final bool Function(Fiche)? filtre;
+
+  /// Les colonnes masquées à l'ouverture (l'agent les affiche par le menu « Colonnes » ; l'export écrit les colonnes affichées).
+  final List<String> colonnesMasquees;
+
+  /// Des commandes de LIGNE propres à l'écran, posées après « Imprimer l'état » (le ticket d'une facture).
+  final List<Widget> Function(BuildContext, Fiche)? actionsLigneSup;
+
+  /// Des commandes propres à l'écran au PIED de la fiche, posées après « Imprimer ».
+  final List<Widget> Function(BuildContext, Fiche)? piedDetailSup;
 
   /// `cfg.readonly` : un registre produit par un moteur (les bulletins de paie) — ni création, ni archivage, ni restauration, et pas de bandeau « lecture
   /// seule » (la lecture seule n'est pas une restriction du profil, c'est la nature de l'écran).
@@ -48,6 +69,9 @@ class CrudSigh extends StatefulWidget {
 
   /// `cfg.intro` : l'encadré d'explication posé APRÈS les indicateurs et avant les onglets (un écran en lecture seule dit pourquoi).
   final Widget Function(BuildContext)? intro;
+
+  /// Les indicateurs au-delà des quatre cartes (Direction, 07/12/2026 : quatre cartes au plus) : une ligne de synthèse sous la grille ([SyntheseSigh]).
+  final List<(String, String)> Function(List<Fiche> actives)? synthese;
 
   final CollectionMagasin collection;
   final String entite;
@@ -100,7 +124,7 @@ class _CrudSighState extends State<CrudSigh> {
             ? 'Archiver cet enregistrement ?'
             : 'Archiver $n enregistrement(s) ?',
         message:
-            'Archivage logique : les données restent consultables dans l’onglet « Archivés » et l’opération est annulable.',
+            'Archivage logique : les données restent consultables dans l’onglet « Archivés » et l’opération est annulable. À savoir : un administrateur peut ensuite supprimer définitivement une fiche archivée depuis cet onglet ; cette suppression-là est irréversible.',
         libelleOk: 'Archiver',
         dangereux: true);
     if (!ok || !ctx.mounted) return;
@@ -131,6 +155,7 @@ class _CrudSighState extends State<CrudSigh> {
                     icone: LucideIcons.printer,
                     variante: VarianteBouton.secondaire,
                     onPressed: () => widget.etat!(ctx, f)),
+              ...?widget.piedDetailSup?.call(ctx, f),
               // « Archiver » est AUSSI au pied de la fiche (Bug 10 des Instructions) ; absent sans le droit.
               if (c.droit.annuler && !widget.readonly)
                 BoutonSigh(
@@ -144,17 +169,20 @@ class _CrudSighState extends State<CrudSigh> {
             ]);
   }
 
+  /// La suppression définitive d'une fiche archivée : l'administrateur seul (la commande est ABSENTE sans le droit, jamais grisée), sur un registre en écriture.
+  bool _peutSupprimer(ContexteEcran c) => !widget.readonly && c.droit.annuler && gestePeutEcran(c, gesteSystemeAdministrer);
+
   TableauSigh _tableau(BuildContext ctx, ContexteEcran c,
       {required bool archive}) {
-    final lignes =
-        archive ? widget.collection.archivees : widget.collection.actives;
+    final lignes = _retenues(archive ? widget.collection.archivees : widget.collection.actives);
     return TableauSigh(
       colonnes: widget.colonnes,
+      colonnesMasquees: widget.colonnesMasquees,
       lignes: lignes,
       filtres: widget.filtres,
       taillePage: widget.taillePage,
       // Cases : toujours là où l'écran ARCHIVE en groupe (droit d'annuler) ; ailleurs elles suivent les deux gestes réservés (exporter, imprimer depuis un tableau).
-      selectionnable: archive ? false : (c.droit.annuler && !widget.readonly ? true : null),
+      selectionnable: archive ? (_peutSupprimer(c) ? true : false) : (c.droit.annuler && !widget.readonly ? true : null),
       documentLigne: widget.documentLigne,
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
@@ -176,7 +204,20 @@ class _CrudSighState extends State<CrudSigh> {
               onPressed: () => c.aller(widget.creerVers!)),
       ],
       actionsGroupe: archive
-          ? null
+          ? (_peutSupprimer(c)
+              ? (context, sel, effacer) => [
+                    BoutonSigh(
+                        key: const Key('archives:suppression-definitive-groupe'),
+                        libelle: 'Supprimer définitivement',
+                        icone: LucideIcons.trash2,
+                        taille: TailleBouton.sm,
+                        variante: VarianteBouton.danger,
+                        onPressed: () async {
+                          final n = await supprimerDefinitivement(ctx, widget.collection, sel);
+                          if (n > 0) effacer();
+                        }),
+                  ]
+              : null)
           // « Imprimer la sélection » est celle du tableau commun (geste réservé, journal) : le doublon inerte qui vivait ici est retiré (E3503).
           : (context, sel, effacer) => [
                 if (c.droit.annuler && !widget.readonly)
@@ -201,6 +242,12 @@ class _CrudSighState extends State<CrudSigh> {
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.',
                           type: TypeToast.succes);
                     }),
+              if (_peutSupprimer(c))
+                BoutonIcone(
+                    key: const Key('archives:suppression-definitive'),
+                    icone: LucideIcons.trash2,
+                    libelle: 'Suppression définitive',
+                    onPressed: () => supprimerDefinitivement(ctx, widget.collection, [f])),
             ]
           : [
               BoutonIcone(
@@ -212,6 +259,7 @@ class _CrudSighState extends State<CrudSigh> {
                     icone: LucideIcons.printer,
                     libelle: 'Imprimer l’état',
                     onPressed: () => widget.etat!(ctx, f)),
+              ...?widget.actionsLigneSup?.call(context, f),
               if (c.droit.annuler && !widget.readonly)
                 BoutonIcone(
                     icone: LucideIcons.archive,
@@ -221,10 +269,13 @@ class _CrudSighState extends State<CrudSigh> {
     );
   }
 
+  /// Les fiches que le filtre avancé de l'écran retient (toutes, sans filtre).
+  List<Fiche> _retenues(List<Fiche> fiches) => widget.filtre == null ? fiches : [for (final f in fiches) if (widget.filtre!(f)) f];
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    final actives = widget.collection.actives;
+    final actives = _retenues(widget.collection.actives);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!widget.readonly && !c.droit.editer && c.droit.voir)
         Padding(
@@ -235,7 +286,10 @@ class _CrudSighState extends State<CrudSigh> {
       if (widget.kpis != null)
         Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: KpiGrilleSigh(kpis: widget.kpis!(actives))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              KpiGrilleSigh(kpis: widget.kpis!(actives)),
+              if (widget.synthese != null) SyntheseSigh(elements: widget.synthese!(actives)),
+            ])),
       if (widget.intro != null)
         Padding(padding: const EdgeInsets.only(bottom: 16), child: widget.intro!(context)),
       OngletsSigh(onglets: [
@@ -247,7 +301,7 @@ class _CrudSighState extends State<CrudSigh> {
         OngletDef(
             id: 'archives',
             libelle: 'Archivés',
-            compte: widget.collection.archivees.length,
+            compte: _retenues(widget.collection.archivees).length,
             construire: (ctx) => _tableau(ctx, c, archive: true)),
       ]),
     ]);

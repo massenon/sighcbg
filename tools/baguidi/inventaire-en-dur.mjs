@@ -278,6 +278,9 @@ const ECARTES = [
   ['D', /configuration\/cfa_regles\.dart$/, /cfaVariablesMessage/, 'variables de gabarit d’un message (structurel)'],
   ['D', /(m10\/rhc_badges_modeles|m2\/sp_repertoire|m1\/externe|m8\/facturation)\.dart$/, /(_zones|_typesQuestion|_urgences|_naturesLigne)/, 'énumération structurelle (zones du badge, types de question, niveaux d’urgence, natures de ligne lues par la logique)'],
   ['D', /m10\/rhb_presences\.dart$/, /const lib = /, 'libellés des états de présence (énumération structurelle)'],
+  // 10/12/2026 : les routes du canal local chiffré (protocole de synchronisation, structurel : aucune valeur de clinique).
+  ['D', /sync_dart\/lib\/src\/canal_local\.dart$/, /cheminsDuCanalLocal/, 'routes du protocole de synchronisation (structurel)'],
+  ['E', /sync\/tout_synchroniser\.dart$/, /RNU-/, 'identifiant technique de l’inscription d’un rang non utilisé (une inscription par rang), pas un numéro de pièce'],
   ['D', /caisse\/session_caisse\.dart$/, /(libellesCategoriesBrouillard|motifsRemboursement)/, 'énumérations structurelles de la caisse par sessions (catégories du brouillard, trois motifs de remboursement nommés par la Direction le 23/11/2026) : codes lus par la logique, libellés d’affichage'],
   ['D', /cfg\/cft_tarifs\.dart$/, /_etatsPrix/, 'libellés des états calculés d’un prix (énumération structurelle)'],
   ['D', /(documents\/service_fichiers|sync\/pieces_mises_de_cote)\.dart$/, null, 'arguments de commande système ou fiche construite'],
@@ -287,8 +290,13 @@ const ECARTES = [
   ['D', /m5\/cat_(reactifs|valeurs)\.dart$/, /ctl/, 'contrôleurs de formulaire'],
   ['D', /m4\/mat_registres\.dart$/, /(transformer|valeursInitiales|\? \{|: \{)/, 'noms de champs / fiche construite'],
   ['D', /m1\/externe\.dart$/, /ctl\b/, 'contrôleurs de formulaire'],
+  ['D', /pil\/pil_clinique\.dart$/, /_noms/, 'noms des champs du bandeau de filtres (clés techniques, aucune liste de choix)'],
+  ['C', /pil\/pil_filtres_stats\.dart$/, /(Duration\(days: 29\)|nb = 12)/, 'préréglages d’AFFICHAGE des statistiques (« 30 derniers jours », 12 mois tracés) : aucune règle métier ne les lit'],
+  ['D', /m4\/mat_suivis\.dart$/, /(ptme[A-Z]\w*|VIH-1\+2)/, 'codes IMPOSÉS du registre papier national (PTME, issues de la maternité) : la sage-femme recopie le formulaire national, la clinique ne les choisit pas'],
   // E — préfixes
   ['E', /./, /'(PLG|ACT|TAR|ANA)-\$\{?(nom|p\[)|PAA-\$\{switch|ECH-\$\{|AN-PROV-|PAIE-\$\{l\.periode\}/, 'identifiant technique interne'],
+  // Passe du 09/12/2026 : l'identifiant de la fiche VERSIONNÉE de la date d'installation (`INST-<version>`) n'est pas une pièce numérotée : jamais imprimé, jamais compté.
+  ['E', /configuration\/cfb_installation_echeances\.dart$/, /'INST-\$n'/, 'identifiant technique interne (version de la fiche d’installation)'],
   // G — libellés d'organisation
   ['G', /parametres\/definitions\.dart$/, null, 'valeur d’attente SEMÉE d’un réglage (un seul endroit la dit : le défaut de sa définition)'],
   ['G', /bloc_avis_medical|bloc_regles\.dart/, /Procureur/, 'mention légale (RG-07 : avis du Procureur)'],
@@ -297,6 +305,13 @@ const ECARTES = [
   ['G', /stock\/points\.dart$/, null, 'faux positif (texte formaté)'],
   ['G', /m9\/facture_tiers_piece\.dart$/, /formuleArrete/, 'faux positif : la formule d’arrêté est LUE de l’identité de la clinique (`i.formuleArrete`), le littéral n’est que le gabarit « formule : montant en lettres »'],
   ['G', /apps\/web\/config\/relais\.php$/, /(twilio|nexmo)/, 'adresse du service d’un fournisseur de SMS : le fichier de configuration EST le réglage (surchargeable par le .env, `RELAIS_SMS_TWILIO_URL_BASE` / `RELAIS_SMS_VONAGE_URL`) ; ce n’est pas une valeur de clinique mais le contrat d’une API tierce'],
+  // C et D — formulaires papier reproduits à l'identique (vérification du 30/11/2026) : la grille, les intitulés et la largeur des champs SONT le formulaire,
+  // pas un réglage de la clinique ; les changer, c'est changer de formulaire (nouveau gabarit), pas de paramètre.
+  ['C', /hospitalisation\/feuille_temperature\.dart$/, /ftJoursParFeuille = 7/, 'grille de sept jours du formulaire papier de température (Direction, 29/11/2026)'],
+  ['D', /hospitalisation\/feuille_temperature\.dart$/, /ftCreneaux/, 'intitulés des trois colonnes du formulaire papier de température (matin, midi, soir)'],
+  ['C', /m4\/mat_dossier_imprime\.dart$/, /_p\(.*, \d+\)\]/, 'largeur en millimètres d’un champ pointillé du dossier de maternité imprimé (mise en page)'],
+  ['D', /m4\/mat_dossier_imprime\.dart$/, /(criteres|_temps|const nn|BlocTexte|legende)/, 'intitulés du dossier de maternité papier reproduit : critères du score d’Apgar (normatif), échelle de temps et rubriques de la fiche de surveillance, légende du partogramme'],
+  ['D', /impression\/piece\.dart$/, /static const (ministere|cabinet)/, 'en-tête officiel du formulaire de liasse fiscale de la DGI (Direction, 27/11/2026) : texte du formulaire de l’administration, pas de la clinique'],
   // H — barèmes
   ['H', /hospitalisation\/hos_regles\.dart$/, /hosEchelles|HosEchelle/, 'graduations d’affichage de la feuille de température'],
   ['H', /m12\/cpb_feuillets\.dart$/, null, 'étiquettes de graphique'],
@@ -345,7 +360,8 @@ const UNITES = new Set([7, 12, 24, 60, 365, 366, 1000, 1024, 3600, 60000, 86400,
 const RE_SEMIS_NOM = /(amorc|semer|semence|graine|seed|demo|démo|demonstration|jeu|exemple|fictif|peupl|initial|origine|reference|Reference)/i;
 const RE_DEMO_NOM = /(amorc|demo|démo|demonstration|fictif|peupl|jeuDe|exemple)/i;
 // Un nom qui désigne une MÉTADONNÉE DE SOURCE (référence, date de signature ou d'effet d'un document) : la trace d'une semence, pas une règle.
-const RE_META_SOURCE = /(Reference|reference|DateEffet|DateSignature|dateSignature|ArreteLe|DateSemence|dateSemence|Source|source|Document|Arrete|ValideLe)$/;
+// RD-N77 (09/12/2026) : la DATE D'ADOPTION par la Direction d'un défaut semé (`adopteLe`, donnée de la version 0) est une métadonnée de source, lue par la mention.
+const RE_META_SOURCE = /(Reference|reference|DateEffet|DateSignature|dateSignature|ArreteLe|DateSemence|dateSemence|Source|source|Document|Arrete|ValideLe|AdopteLe|adopteLe)$/;
 const SENTINELLES = /^(0000-00-00|0001-01-01|9999-12-31|1970-01-01|1900-01-01)/;
 
 // Déclaration englobante d'une ligne : la plus proche ligne de niveau 0 (fonction, constante, classe), et, dans une classe, le membre de niveau 2.
@@ -738,7 +754,7 @@ export function analyser() {
       const bp = /\bB\.?P\.?\s*\d+\b/.test(t);
       const FONCTIONS = /^(la |le |l['’]|les |au |du )?(direct(eur|rice)( g[ée]n[ée]ral(e)?| m[ée]dical| administrati(f|ve)( et financi(er|ère))?)?|daf|surveillant(e)?( g[ée]n[ée]ral(e)?)?|major|chef( de service)?|comptable|caissi[eè]re?(-dispensatrice)?|pharmacien(ne)?|biologiste( m[ée]dical)?|m[ée]decin( chef| traitant)?|infirmi(er|ère)( g[ée]n[ée]ral)?|sage-femme( major)?|gestionnaire( de stock)?|magasinier|assistant(e)?( de direction| comptable)?|r[ée]ceptionniste|secr[ée]taire|ambulancier|aide-soignant(e)?|technicien(ne)?( d['’][ée]chographie| de laboratoire)?|[ée]chographiste|chirurgien|anesth[ée]siste|promoteur|g[ée]rant|responsable (financier|logistique|administratif))$/i;
       const org = FONCTIONS.test(tt);
-      const etab = /\b(CHU|CHD|CNHU|CHUD|Hôpital|Hopital|Centre de santé|Zone sanitaire|Polyclinique|Ministère|Ministere|DDS|Préfecture|Prefecture|Mairie|Tribunal|Commissariat|Gendarmerie|Sapeurs|SAMU|Procureur)\b/.test(t) && mots <= 8;
+      const etab = /\b(CHU|CHD|CNHU|CHUD|Hôpital|Hopital|Centre de santé|Zone sanitaire (?:de|du|d['’])|Polyclinique|Ministère|Ministere|DDS|Préfecture|Prefecture|Mairie|Tribunal|Commissariat|Gendarmerie|Sapeurs|SAMU|Procureur)\b/.test(t) && mots <= 8;
       const libelleService = /^[A-ZÉ][\wéèêàçôûî'’ -]{2,40}$/.test(tt) && /^(Service|Unité|Bloc|Salle|Pavillon|Guichet|Bureau|Magasin|Pharmacie|Laboratoire|Maternité|Consultation|Hospitalisation|Échographie|Imagerie|Urgences?|Pédiatrie|Chirurgie|Radiologie|Direction|Accueil|Réception|Caisse|Administration|Finance|Logistique)\b/.test(tt) && mots <= 4;
       const fonctionCode = /^(medecin|sage_femme|infirmier|comptable|chirurgien|anesthesiste|biologiste|pharmacien|surveillant|echographiste|aide_soignant|daf|dm)$/.test(tt);
       let sorte = '';

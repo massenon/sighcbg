@@ -15,7 +15,7 @@ import 'tiers_poste_test.dart' as base;
 /// SUITES DES FACTURES À UN TIERS (Direction, 23/11/2026, réponses de la nuit) : numéro à QUATRE chiffres, fileul jamais rattaché (rang provisoire seulement), sortie d'hospitalisation avec une part
 /// de tiers (RG-06 intacte), tiers facturé après l'encaissement refusé, avoir partiel qui ne rétablit rien, défaut du montant dû, D4, et la MÈRE qui numérote les commandes par le service (BB 1-3).
 void main() {
-  void decider(Magasin m, Object? id) => base.tp(m, 'comptable').deciderAib(id, {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+  void decider(Magasin m, Object? id) => base.tp(m, 'comptable').deciderAib(id, {'appliquer': true, 'taux': '5'});
 
   group('numéro de pièce à quatre chiffres', () {
     test('un poste seul émet FT-AAAA-nnnn (4 chiffres) ; un numéro déjà émis à cinq chiffres garde son rang et n\'est jamais réécrit', () {
@@ -100,7 +100,7 @@ void main() {
       expect(fin['partTiers'], 0);
     });
 
-    test('défaut du montant dû : base + AIB ; D4 : en mode « AIB soustrait » aucune écriture d\'AIB subi', () {
+    test('défaut du montant dû : base + AIB ; en mode « AIB soustrait » l\'écriture est passée avec l\'AIB subi (01/12/2026)', () {
       final m = base.monde();
       expect(base.tp(m, 'comptable').modeMontantDu(), d.tiersModeBasePlusAib);
       final s = base.monde(mode: d.tiersModeAibSoustrait);
@@ -109,8 +109,8 @@ void main() {
       decider(s, p['id']);
       final avant = s.collection('ecritures').toutes.length;
       final e = base.tp(s, 'caissier').emettre(p['id']);
-      expect(e['ecritureStatut'], 'non_passee');
-      expect(s.collection('ecritures').toutes.length, avant);
+      expect(e['ecritureStatut'], 'passee');
+      expect(s.collection('ecritures').toutes.length, greaterThan(avant));
     });
   });
 

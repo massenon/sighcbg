@@ -1,0 +1,680 @@
+{
+ "_source": "Direction, 06/12/2026 — manques relevés sur le suivi des assurances. Jeu FICTIF (compagnies, patients et numéros inventés) ; l'exemple du relevé de 56 000 (29 000 payés, 15 000 reportés sur le patient, 12 000 en recours) est celui de la Direction.",
+ "auj": "2026-09-20",
+ "bornes": {
+  "borne1": 30,
+  "borne2": 90
+ },
+ "assureurs": [
+  {
+   "id": "A1",
+   "code": "ALPHA",
+   "nom": "Assurance Alpha",
+   "delaiPaiementJours": 30,
+   "plafondGlobal": 15000
+  },
+  {
+   "id": "A2",
+   "code": "BETA",
+   "nom": "Assurance Beta"
+  }
+ ],
+ "factures": [
+  {
+   "id": "F1",
+   "numero": "FN-1",
+   "assureur": "ALPHA",
+   "date": "2026-06-10",
+   "patientId": "P1",
+   "patient": "Patient Un",
+   "type": "Consultation",
+   "montantTTC": 10000,
+   "partAssurance": 7000,
+   "partPatient": 3000,
+   "montantPaye": 3000
+  },
+  {
+   "id": "F2",
+   "numero": "FN-2",
+   "assureur": "ALPHA",
+   "date": "2026-07-05",
+   "patientId": "P2",
+   "patient": "Patient Deux",
+   "type": "Laboratoire",
+   "montantTTC": 20000,
+   "partAssurance": 16000,
+   "partPatient": 4000,
+   "montantPaye": 1000
+  },
+  {
+   "id": "F3",
+   "numero": "FN-3",
+   "assureur": "ALPHA",
+   "date": "2026-07-20",
+   "patientId": "P1",
+   "patient": "Patient Un",
+   "type": "Hospitalisation",
+   "montantTTC": 40000,
+   "partAssurance": 33000,
+   "partPatient": 7000,
+   "montantPaye": 7000
+  },
+  {
+   "id": "F4",
+   "numero": "FN-4",
+   "assureur": "ALPHA",
+   "date": "2026-09-10",
+   "patientId": "P2",
+   "patient": "Patient Deux",
+   "type": "Consultation",
+   "montantTTC": 5000,
+   "partAssurance": 4000,
+   "partPatient": 1000,
+   "montantPaye": 1000
+  },
+  {
+   "id": "F5",
+   "numero": "FN-5",
+   "assureur": "BETA",
+   "date": "2026-05-01",
+   "patientId": "P3",
+   "patient": "Patient Trois",
+   "type": "Laboratoire",
+   "montantTTC": 9000,
+   "partAssurance": 9000,
+   "partPatient": 0,
+   "montantPaye": 0
+  },
+  {
+   "id": "F6",
+   "numero": "FN-6",
+   "assureur": "BETA",
+   "date": "2026-09-01",
+   "patientId": "P3",
+   "patient": "Patient Trois",
+   "type": "Consultation",
+   "montantTTC": 6000,
+   "partAssurance": 5000,
+   "partPatient": 1000,
+   "montantPaye": 0,
+   "montantAvoirs": 6000
+  },
+  {
+   "id": "F7",
+   "numero": "FN-7",
+   "assureur": "BETA",
+   "date": "2026-08-25",
+   "patientId": "P3",
+   "patient": "Patient Trois",
+   "type": "Consultation",
+   "montantTTC": 8000,
+   "partAssurance": 6000,
+   "partPatient": 2000,
+   "montantPaye": 2000
+  }
+ ],
+ "meres": [
+  {
+   "id": "FM1",
+   "numero": "FM-2026-0001",
+   "compagnieCode": "ALPHA",
+   "compagnie": "Assurance Alpha",
+   "etat": "transmise",
+   "periodeLabel": "Mensuelle",
+   "debut": "2026-06-01",
+   "fin": "2026-07-31",
+   "nbFactures": 3,
+   "dateEmission": "2026-08-01",
+   "deposeeLe": "2026-08-05",
+   "montantReclame": 56000,
+   "piecesFilles": [
+    "FN-1",
+    "FN-2",
+    "FN-3"
+   ],
+   "passages": [
+    {
+     "cle": "FN-1",
+     "factureNumero": "FN-1",
+     "date": "2026-06-10",
+     "patientId": "P1",
+     "patientNom": "Patient Un",
+     "net": 7000
+    },
+    {
+     "cle": "FN-2",
+     "factureNumero": "FN-2",
+     "date": "2026-07-05",
+     "patientId": "P2",
+     "patientNom": "Patient Deux",
+     "net": 16000
+    },
+    {
+     "cle": "FN-3",
+     "factureNumero": "FN-3",
+     "date": "2026-07-20",
+     "patientId": "P1",
+     "patientNom": "Patient Un",
+     "net": 33000
+    }
+   ],
+   "reglements": [
+    {
+     "id": "RGL001",
+     "date": "2026-08-20",
+     "montant": 29000,
+     "reference": "VIR-1",
+     "modeLibelle": "Virement"
+    }
+   ],
+   "lettrage": {
+    "le": "2026-08-21",
+    "par": "Comptable",
+    "totalAccorde": 29000,
+    "totalRejete": 27000,
+    "lignes": [
+     {
+      "cle": "FN-2",
+      "factureNumero": "FN-2",
+      "patientNom": "Patient Deux",
+      "net": 16000,
+      "accorde": 4000,
+      "rejete": 12000,
+      "motifCode": "bon",
+      "motifLibelle": "Bon absent",
+      "issue": "recours",
+      "issueLe": "2026-08-22",
+      "pieceJointe": "Bon retrouvé",
+      "lettreLe": "2026-08-21"
+     },
+     {
+      "cle": "FN-3",
+      "factureNumero": "FN-3",
+      "patientNom": "Patient Un",
+      "patientId": "P1",
+      "net": 33000,
+      "accorde": 18000,
+      "rejete": 15000,
+      "motifCode": "plafond",
+      "motifLibelle": "Plafond atteint",
+      "issue": "patient",
+      "issueLe": "2026-08-22",
+      "factureRegularisation": "FN-9",
+      "lettreLe": "2026-08-21"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FM3",
+   "numero": null,
+   "compagnieCode": "BETA",
+   "compagnie": "Assurance Beta",
+   "etat": "brouillon",
+   "montantReclame": 6000,
+   "piecesFilles": [
+    "FN-7"
+   ]
+  },
+  {
+   "id": "FM4",
+   "numero": "FM-2026-0002",
+   "compagnieCode": "BETA",
+   "compagnie": "Assurance Beta",
+   "etat": "transmise",
+   "periodeLabel": "Mensuelle",
+   "debut": "2026-03-01",
+   "fin": "2026-03-31",
+   "nbFactures": 1,
+   "dateEmission": "2026-04-10",
+   "montantReclame": 50000,
+   "piecesFilles": [
+    "FN-ANCIEN"
+   ],
+   "reglements": [
+    {
+     "id": "RGL001",
+     "date": "2026-05-02",
+     "montant": 20000,
+     "reference": "CHQ-7"
+    }
+   ]
+  }
+ ],
+ "resteDu": {
+  "FM1": 12000,
+  "FM4": 30000
+ },
+ "balance": [
+  {
+   "code": "ALPHA",
+   "nb": 2,
+   "nonEchu": 4000,
+   "tranche1": 0,
+   "tranche2": 12000,
+   "tranche3": 0,
+   "total": 16000
+  },
+  {
+   "code": "BETA",
+   "nb": 3,
+   "nonEchu": 0,
+   "tranche1": 6000,
+   "tranche2": 0,
+   "tranche3": 39000,
+   "total": 45000
+  }
+ ],
+ "encoursAlpha": {
+  "encours": 16000,
+  "plafond": 15000,
+  "depasse": true
+ },
+ "relevesAGenerer": [
+  {
+   "code": "BETA",
+   "nb": 1,
+   "montant": 9000
+  },
+  {
+   "code": "ALPHA",
+   "nb": 1,
+   "montant": 4000
+  }
+ ],
+ "auDela": [
+  {
+   "jours": 30,
+   "montant": 51000
+  },
+  {
+   "jours": 90,
+   "montant": 39000
+  }
+ ],
+ "reprise": {
+  "mere": {
+   "id": "FM2",
+   "numero": "FM-2026-0003",
+   "compagnieCode": "ALPHA",
+   "compagnie": "Assurance Alpha",
+   "etat": "transmise",
+   "dateEmission": "2026-09-15",
+   "montantReclame": 12000,
+   "piecesFilles": [],
+   "montantReprises": 12000,
+   "reprises": [
+    {
+     "cle": "R:FM-2026-0001:FN-2",
+     "origineMereId": "FM1",
+     "origineCle": "FN-2",
+     "factureNumero": "FN-2",
+     "patientNom": "Patient Deux",
+     "date": "2026-07-05",
+     "net": 12000
+    }
+   ]
+  },
+  "balanceAlpha": {
+   "nb": 2,
+   "nonEchu": 16000,
+   "tranche1": 0,
+   "tranche2": 0,
+   "tranche3": 0,
+   "total": 16000
+  }
+ },
+ "extraits": [
+  {
+   "code": "ALPHA",
+   "du": "",
+   "soldeInitial": 0,
+   "totalDebit": 60000,
+   "totalCredit": 44000,
+   "soldeFinal": 16000,
+   "lignes": [
+    {
+     "date": "2026-08-01",
+     "type": "releve",
+     "reference": "FM-2026-0001",
+     "debit": 56000,
+     "credit": 0,
+     "solde": 56000
+    },
+    {
+     "date": "2026-08-20",
+     "type": "reglement",
+     "reference": "VIR-1",
+     "debit": 0,
+     "credit": 29000,
+     "solde": 27000
+    },
+    {
+     "date": "2026-08-22",
+     "type": "rejet",
+     "reference": "FN-9",
+     "debit": 0,
+     "credit": 15000,
+     "solde": 12000
+    },
+    {
+     "date": "2026-09-10",
+     "type": "facture",
+     "reference": "FN-4",
+     "debit": 4000,
+     "credit": 0,
+     "solde": 16000
+    }
+   ]
+  },
+  {
+   "code": "ALPHA",
+   "du": "2026-08-21",
+   "soldeInitial": 27000,
+   "totalDebit": 4000,
+   "totalCredit": 15000,
+   "soldeFinal": 16000,
+   "lignes": [
+    {
+     "date": "2026-08-22",
+     "type": "rejet",
+     "reference": "FN-9",
+     "debit": 0,
+     "credit": 15000,
+     "solde": 12000
+    },
+    {
+     "date": "2026-09-10",
+     "type": "facture",
+     "reference": "FN-4",
+     "debit": 4000,
+     "credit": 0,
+     "solde": 16000
+    }
+   ]
+  },
+  {
+   "code": "BETA",
+   "du": "",
+   "soldeInitial": 0,
+   "totalDebit": 70000,
+   "totalCredit": 25000,
+   "soldeFinal": 45000,
+   "lignes": [
+    {
+     "date": "2026-04-10",
+     "type": "releve",
+     "reference": "FM-2026-0002",
+     "debit": 50000,
+     "credit": 0,
+     "solde": 50000
+    },
+    {
+     "date": "2026-05-01",
+     "type": "facture",
+     "reference": "FN-5",
+     "debit": 9000,
+     "credit": 0,
+     "solde": 59000
+    },
+    {
+     "date": "2026-05-02",
+     "type": "reglement",
+     "reference": "CHQ-7",
+     "debit": 0,
+     "credit": 20000,
+     "solde": 39000
+    },
+    {
+     "date": "2026-08-25",
+     "type": "facture",
+     "reference": "FN-7",
+     "debit": 6000,
+     "credit": 0,
+     "solde": 45000
+    },
+    {
+     "date": "2026-09-01",
+     "type": "facture",
+     "reference": "FN-6",
+     "debit": 5000,
+     "credit": 0,
+     "solde": 50000
+    },
+    {
+     "date": "2026-09-01",
+     "type": "avoir",
+     "reference": "FN-6",
+     "debit": 0,
+     "credit": 5000,
+     "solde": 45000
+    }
+   ]
+  }
+ ],
+ "reglementGlobal": {
+  "meres": [
+   {
+    "id": "R1",
+    "numero": "FM-A",
+    "compagnieCode": "ALPHA",
+    "compagnie": "Assurance Alpha",
+    "etat": "transmise",
+    "dateEmission": "2026-06-01",
+    "montantReclame": 40000,
+    "reglements": [
+     {
+      "id": "RGL001",
+      "date": "2026-06-20",
+      "montant": 10000,
+      "reference": "V0"
+     }
+    ]
+   },
+   {
+    "id": "R2",
+    "numero": "FM-B",
+    "compagnieCode": "ALPHA",
+    "compagnie": "Assurance Alpha",
+    "etat": "transmise",
+    "dateEmission": "2026-07-01",
+    "montantReclame": 25000
+   },
+   {
+    "id": "R3",
+    "numero": "FM-C",
+    "compagnieCode": "BETA",
+    "compagnie": "Assurance Beta",
+    "etat": "transmise",
+    "dateEmission": "2026-07-01",
+    "montantReclame": 10000
+   }
+  ],
+  "repartitions": [
+   {
+    "montant": 45000,
+    "parts": {
+     "R1": 30000,
+     "R2": 15000
+    },
+    "nonImpute": 0
+   },
+   {
+    "montant": 60000,
+    "parts": {
+     "R1": 30000,
+     "R2": 25000
+    },
+    "nonImpute": 5000
+   },
+   {
+    "montant": 20000,
+    "parts": {
+     "R1": 20000,
+     "R2": 0
+    },
+    "nonImpute": 0
+   }
+  ],
+  "controles": [
+   {
+    "montant": 45000,
+    "parts": {
+     "R1": 30000,
+     "R2": 15000
+    },
+    "code": null
+   },
+   {
+    "montant": 45000,
+    "parts": {
+     "R1": 30000,
+     "R2": 10000
+    },
+    "code": "REGLEMENT_GLOBAL_NE_TOMBE_PAS"
+   },
+   {
+    "montant": 45000,
+    "parts": {
+     "R1": 35000,
+     "R2": 10000
+    },
+    "code": "REGLEMENT_GLOBAL_DEPASSE"
+   },
+   {
+    "montant": 10000,
+    "parts": {
+     "R3": 10000
+    },
+    "code": "REGLEMENT_GLOBAL_AUTRE_COMPAGNIE"
+   },
+   {
+    "montant": 10000,
+    "parts": {
+     "R9": 10000
+    },
+    "code": "REGLEMENT_GLOBAL_RELEVE_INCONNU"
+   },
+   {
+    "montant": 10000,
+    "parts": {},
+    "code": "REGLEMENT_GLOBAL_VIDE"
+   },
+   {
+    "montant": 0,
+    "parts": {
+     "R1": 0
+    },
+    "code": "REGLEMENT_GLOBAL_MONTANT"
+   }
+  ]
+ },
+ "plafondSejour": {
+  "deja": {
+   "G1": 10000
+  },
+  "lignes": [
+   {
+    "id": "L1",
+    "garantieId": "G1",
+    "unitePlafond": "sejour",
+    "plafond": 50000,
+    "partAssureur": 30000,
+    "partPatient": 5000
+   },
+   {
+    "id": "L2",
+    "garantieId": "G1",
+    "unitePlafond": "sejour",
+    "plafond": 50000,
+    "partAssureur": 30000,
+    "partPatient": 0
+   },
+   {
+    "id": "L3",
+    "garantieId": "G2",
+    "unitePlafond": "jour",
+    "plafond": 1000,
+    "partAssureur": 9000,
+    "partPatient": 0
+   }
+  ],
+  "attendu": [
+   {
+    "partAssureur": 30000,
+    "partPatient": 5000
+   },
+   {
+    "partAssureur": 10000,
+    "partPatient": 20000
+   },
+   {
+    "partAssureur": 9000,
+    "partPatient": 0
+   }
+  ]
+ },
+ "relances": {
+  "niveaux": [
+   "Niveau 1",
+   "Niveau 2",
+   "Niveau 3"
+  ],
+  "registre": [
+   {
+    "id": "REL1",
+    "mereId": "FM4",
+    "date": "2026-06-01",
+    "assureur": "BETA"
+   },
+   {
+    "id": "REL2",
+    "mereId": "FM4",
+    "genre": "courrier",
+    "date": "2026-07-01",
+    "assureur": "BETA"
+   },
+   {
+    "id": "REL3",
+    "mereId": "FM4",
+    "genre": "promesse",
+    "date": "2026-09-10",
+    "datePromesse": "2026-09-30",
+    "montantPromis": 30000,
+    "dateSuivi": "2026-09-18",
+    "assureur": "BETA"
+   },
+   {
+    "id": "REL4",
+    "mereId": "FM1",
+    "genre": "promesse",
+    "date": "2026-09-06",
+    "datePromesse": "2026-09-12",
+    "montantPromis": 12000,
+    "assureur": "ALPHA"
+   }
+  ],
+  "file": [
+   {
+    "numero": "FM-2026-0002",
+    "retard": 163,
+    "reste": 30000,
+    "nbCourriers": 2,
+    "rangProchain": 3,
+    "niveauProchain": "Niveau 3"
+   },
+   {
+    "numero": "FM-2026-0001",
+    "retard": 16,
+    "reste": 12000,
+    "nbCourriers": 0,
+    "rangProchain": 1,
+    "niveauProchain": "Niveau 1"
+   }
+  ],
+  "suivis": [
+   "REL4",
+   "REL3"
+  ]
+ }
+}

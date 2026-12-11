@@ -25,12 +25,6 @@
     "ecran": "dash-comptable"
    },
    {
-    "originale": "202-contact-editeur",
-    "sortie": "comptable--202-contact-editeur",
-    "role": "comptable",
-    "ecran": "contact-editeur"
-   },
-   {
     "originale": "85-ecriture-nouvelle",
     "sortie": "comptable--85-ecriture-nouvelle",
     "role": "comptable",
@@ -62,6 +56,60 @@
     "ecran": "m11-calcul"
    },
    {
+    "originale": "324-rapprochement-mecef-compta",
+    "sortie": "comptable--324-rapprochement-mecef-compta",
+    "role": "comptable",
+    "ecran": "mecef-rapprochement-compta"
+   },
+   {
+    "originale": "325-comptes-tiers",
+    "sortie": "comptable--325-comptes-tiers",
+    "role": "comptable",
+    "ecran": "m12-comptes-tiers"
+   },
+   {
+    "originale": "326-cloture-mensuelle",
+    "sortie": "comptable--326-cloture-mensuelle",
+    "role": "comptable",
+    "ecran": "m12-cloture-mensuelle"
+   },
+   {
+    "originale": "327-export-comptable",
+    "sortie": "comptable--327-export-comptable",
+    "role": "comptable",
+    "ecran": "m12-export-comptable"
+   },
+   {
+    "originale": "320-cautions",
+    "sortie": "comptable--320-cautions",
+    "role": "comptable",
+    "ecran": "m8-cautions"
+   },
+   {
+    "originale": "321-recettes-caissiers",
+    "sortie": "comptable--321-recettes-caissiers",
+    "role": "comptable",
+    "ecran": "m8-recettes-caissiers"
+   },
+   {
+    "originale": "322-accords-prealables",
+    "sortie": "comptable--322-accords-prealables",
+    "role": "comptable",
+    "ecran": "m9-accords-prealables"
+   },
+   {
+    "originale": "323-extrait-compte-assureur",
+    "sortie": "comptable--323-extrait-compte-assureur",
+    "role": "comptable",
+    "ecran": "m9-extrait-compte"
+   },
+   {
+    "originale": "328-stats-assurances",
+    "sortie": "comptable--328-stats-assurances",
+    "role": "comptable",
+    "ecran": "pil-stats-assurances"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "comptable--recherche",
@@ -91,6 +139,18 @@
     "sortie": "comptable--19b-imprimer-selection",
     "role": "comptable",
     "ecran": "m8-paiements"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "comptable--nv-01-archiver-selection",
+    "role": "comptable",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "comptable--nv-02-archives-selection",
+    "role": "comptable",
+    "ecran": "m1-patients"
    }
   ],
   "stock": [
@@ -115,12 +175,6 @@
     "sortie": "stock--profil",
     "role": "stock",
     "ecran": "dash-stock"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "stock--202-contact-editeur",
-    "role": "stock",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "@ecran-m6-produits",
@@ -184,6 +238,18 @@
     "ecran": "m6-inventaire-feuille"
    },
    {
+    "originale": "317-rappels-lots",
+    "sortie": "stock--317-rappels-lots",
+    "role": "stock",
+    "ecran": "m6-rappels-lots"
+   },
+   {
+    "originale": "318-retours-fournisseurs",
+    "sortie": "stock--318-retours-fournisseurs",
+    "role": "stock",
+    "ecran": "m7-retours-fournisseurs"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "stock--recherche",
@@ -232,12 +298,6 @@
     "sortie": "rh--profil",
     "role": "rh",
     "ecran": "m10-dashboard"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "rh--202-contact-editeur",
-    "role": "rh",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "160-personnel-nouveau",
@@ -346,6 +406,12 @@
     "ecran": "m11-cotisations"
    },
    {
+    "originale": "265-aib-taux",
+    "sortie": "rh--265-aib-taux",
+    "role": "da",
+    "ecran": "m12-aib"
+   },
+   {
     "originale": "@ecran-pil-stats-rh",
     "type": "ecran",
     "sortie": "rh--ecran-pil-stats-rh",
@@ -388,6 +454,24 @@
     "sortie": "rh--19b-imprimer-selection",
     "role": "da",
     "ecran": "m8-paiements"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "rh--nv-01-archiver-selection",
+    "role": "da",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "rh--nv-02-archives-selection",
+    "role": "da",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "ie-09-sonorisation",
+    "sortie": "rh--ie-09-sonorisation",
+    "role": "da",
+    "ecran": "cfg-sonorisation"
    }
   ],
   "direction": [
@@ -412,12 +496,6 @@
     "sortie": "direction--profil",
     "role": "direction",
     "ecran": "dash-direction"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "direction--202-contact-editeur",
-    "role": "direction",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "90-direction",
@@ -459,6 +537,42 @@
     "ecran": "pil-stats-rh"
    },
    {
+    "originale": "300-venues-du-jour",
+    "sortie": "direction--300-venues-du-jour",
+    "role": "direction",
+    "ecran": "m2-venues-jour"
+   },
+   {
+    "originale": "302-urgences",
+    "sortie": "direction--302-urgences",
+    "role": "direction",
+    "ecran": "m2-urgences"
+   },
+   {
+    "originale": "326-cloture-mensuelle",
+    "sortie": "direction--326-cloture-mensuelle",
+    "role": "direction",
+    "ecran": "m12-cloture-mensuelle"
+   },
+   {
+    "originale": "322-accords-prealables",
+    "sortie": "direction--322-accords-prealables",
+    "role": "direction",
+    "ecran": "m9-accords-prealables"
+   },
+   {
+    "originale": "328-stats-assurances",
+    "sortie": "direction--328-stats-assurances",
+    "role": "direction",
+    "ecran": "pil-stats-assurances"
+   },
+   {
+    "originale": "331-gerer-la-liste",
+    "sortie": "direction--331-gerer-la-liste",
+    "role": "direction",
+    "ecran": "cfg-systeme"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "direction--recherche",
@@ -495,6 +609,42 @@
     "sortie": "direction--19b-imprimer-selection",
     "role": "direction",
     "ecran": "m8-paiements"
+   },
+   {
+    "originale": "160-personnel-nouveau",
+    "sortie": "direction--160-personnel-nouveau",
+    "role": "direction",
+    "ecran": "m10-personnel"
+   },
+   {
+    "originale": "nv-03-facturer-ambulatoire",
+    "sortie": "direction--nv-03-facturer-ambulatoire",
+    "role": "direction",
+    "ecran": "m2-salle-soins"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "direction--nv-01-archiver-selection",
+    "role": "direction",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "direction--nv-02-archives-selection",
+    "role": "direction",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "ie-09-sonorisation",
+    "sortie": "direction--ie-09-sonorisation",
+    "role": "direction",
+    "ecran": "cfg-sonorisation"
+   },
+   {
+    "originale": "330-parametre-contresigner",
+    "sortie": "direction--330-parametre-contresigner",
+    "role": "direction",
+    "ecran": "cfg-systeme"
    }
   ],
   "accueil": [
@@ -523,6 +673,18 @@
     "sortie": "accueil--notifications",
     "role": "reception",
     "ecran": "dash-receptionniste"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "accueil--nv-01-archiver-selection",
+    "role": "reception",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "accueil--nv-02-archives-selection",
+    "role": "reception",
+    "ecran": "m1-patients"
    }
   ],
   "caisse": [
@@ -547,12 +709,6 @@
     "sortie": "caisse--profil",
     "role": "caissier",
     "ecran": "dash-caissier"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "caisse--202-contact-editeur",
-    "role": "caissier",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "241-session-attente-validation",
@@ -615,6 +771,24 @@
     "ecran": "m8-factures-tiers"
    },
    {
+    "originale": "319-file-encaissement",
+    "sortie": "caisse--319-file-encaissement",
+    "role": "caissier",
+    "ecran": "m8-file-encaissement"
+   },
+   {
+    "originale": "320-cautions",
+    "sortie": "caisse--320-cautions",
+    "role": "caissier",
+    "ecran": "m8-cautions"
+   },
+   {
+    "originale": "321-recettes-caissiers",
+    "sortie": "caisse--321-recettes-caissiers",
+    "role": "caissier",
+    "ecran": "m8-recettes-caissiers"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "caisse--recherche",
@@ -651,6 +825,18 @@
     "sortie": "caisse--19b-imprimer-selection",
     "role": "caissier",
     "ecran": "m8-paiements"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "caisse--nv-01-archiver-selection",
+    "role": "caissier",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "caisse--nv-02-archives-selection",
+    "role": "caissier",
+    "ecran": "m1-patients"
    }
   ],
   "laboratoire": [
@@ -675,12 +861,6 @@
     "sortie": "laboratoire--profil",
     "role": "laborantin",
     "ecran": "dash-laborantin"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "laboratoire--202-contact-editeur",
-    "role": "laborantin",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "@ecran-m5-demandes",
@@ -715,6 +895,24 @@
     "ecran": "m5-reactifs"
    },
    {
+    "originale": "313-controle-qualite",
+    "sortie": "laboratoire--313-controle-qualite",
+    "role": "laborantin",
+    "ecran": "m5-controle-qualite"
+   },
+   {
+    "originale": "314-sous-traitance",
+    "sortie": "laboratoire--314-sous-traitance",
+    "role": "laborantin",
+    "ecran": "m5-sous-traitance"
+   },
+   {
+    "originale": "318-retours-fournisseurs",
+    "sortie": "laboratoire--318-retours-fournisseurs",
+    "role": "laborantin",
+    "ecran": "m7-retours-fournisseurs"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "laboratoire--recherche",
@@ -731,6 +929,18 @@
    {
     "originale": "10-patients",
     "sortie": "laboratoire--10-patients",
+    "role": "laborantin",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "laboratoire--nv-01-archiver-selection",
+    "role": "laborantin",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "laboratoire--nv-02-archives-selection",
     "role": "laborantin",
     "ecran": "m1-patients"
    }
@@ -757,12 +967,6 @@
     "sortie": "medecin--profil",
     "role": "medecin",
     "ecran": "dash-medecin"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "medecin--202-contact-editeur",
-    "role": "medecin",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "15-certificats",
@@ -797,6 +1001,78 @@
     "ecran": "m3-bloc-dossier"
    },
    {
+    "originale": "300-venues-du-jour",
+    "sortie": "medecin--300-venues-du-jour",
+    "role": "medecin",
+    "ecran": "m2-venues-jour"
+   },
+   {
+    "originale": "301-tri-arrivee",
+    "sortie": "medecin--301-tri-arrivee",
+    "role": "medecin",
+    "ecran": "m2-tri-arrivee"
+   },
+   {
+    "originale": "302-urgences",
+    "sortie": "medecin--302-urgences",
+    "role": "medecin",
+    "ecran": "m2-urgences"
+   },
+   {
+    "originale": "303-maladies-declaration",
+    "sortie": "medecin--303-maladies-declaration",
+    "role": "medecin",
+    "ecran": "m2-maladies-declaration"
+   },
+   {
+    "originale": "304-vaccinations",
+    "sortie": "medecin--304-vaccinations",
+    "role": "medecin",
+    "ecran": "m2-vaccinations"
+   },
+   {
+    "originale": "305-maladies-chroniques",
+    "sortie": "medecin--305-maladies-chroniques",
+    "role": "medecin",
+    "ecran": "m2-maladies-chroniques"
+   },
+   {
+    "originale": "306-transmissions",
+    "sortie": "medecin--306-transmissions",
+    "role": "medecin",
+    "ecran": "m3-transmissions"
+   },
+   {
+    "originale": "307-evaluations-infirmieres",
+    "sortie": "medecin--307-evaluations-infirmieres",
+    "role": "medecin",
+    "ecran": "m3-evaluations-infirmieres"
+   },
+   {
+    "originale": "309-transferts-services",
+    "sortie": "medecin--309-transferts-services",
+    "role": "medecin",
+    "ecran": "m3-transferts-services"
+   },
+   {
+    "originale": "310-salle-naissance",
+    "sortie": "medecin--310-salle-naissance",
+    "role": "medecin",
+    "ecran": "m4-salle-naissance"
+   },
+   {
+    "originale": "311-vaccination-nouveau-ne",
+    "sortie": "medecin--311-vaccination-nouveau-ne",
+    "role": "medecin",
+    "ecran": "m4-vaccination-nouveau-ne"
+   },
+   {
+    "originale": "312-comptes-rendus-imagerie",
+    "sortie": "medecin--312-comptes-rendus-imagerie",
+    "role": "medecin",
+    "ecran": "m2-comptes-rendus-imagerie"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "medecin--recherche",
@@ -813,6 +1089,24 @@
    {
     "originale": "10-patients",
     "sortie": "medecin--10-patients",
+    "role": "medecin",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-03-facturer-ambulatoire",
+    "sortie": "medecin--nv-03-facturer-ambulatoire",
+    "role": "medecin",
+    "ecran": "m2-salle-soins"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "medecin--nv-01-archiver-selection",
+    "role": "medecin",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "medecin--nv-02-archives-selection",
     "role": "medecin",
     "ecran": "m1-patients"
    }
@@ -839,12 +1133,6 @@
     "sortie": "sagefemme--profil",
     "role": "sage_femme",
     "ecran": "dash-sage-femme"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "sagefemme--202-contact-editeur",
-    "role": "sage_femme",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "26-dossier-obstetrical",
@@ -905,6 +1193,24 @@
     "ecran": "m2-ordonnances"
    },
    {
+    "originale": "310-salle-naissance",
+    "sortie": "sagefemme--310-salle-naissance",
+    "role": "sage_femme",
+    "ecran": "m4-salle-naissance"
+   },
+   {
+    "originale": "311-vaccination-nouveau-ne",
+    "sortie": "sagefemme--311-vaccination-nouveau-ne",
+    "role": "sage_femme",
+    "ecran": "m4-vaccination-nouveau-ne"
+   },
+   {
+    "originale": "304-vaccinations",
+    "sortie": "sagefemme--304-vaccinations",
+    "role": "sage_femme",
+    "ecran": "m2-vaccinations"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "sagefemme--recherche",
@@ -921,6 +1227,24 @@
    {
     "originale": "10-patients",
     "sortie": "sagefemme--10-patients",
+    "role": "sage_femme",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-03-facturer-ambulatoire",
+    "sortie": "sagefemme--nv-03-facturer-ambulatoire",
+    "role": "sage_femme",
+    "ecran": "m2-salle-soins"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "sagefemme--nv-01-archiver-selection",
+    "role": "sage_femme",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "sagefemme--nv-02-archives-selection",
     "role": "sage_femme",
     "ecran": "m1-patients"
    }
@@ -947,12 +1271,6 @@
     "sortie": "infirmier--profil",
     "role": "infirmier",
     "ecran": "dash-infirmier"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "infirmier--202-contact-editeur",
-    "role": "infirmier",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "16-constantes",
@@ -1005,6 +1323,78 @@
     "ecran": "m5-resultats"
    },
    {
+    "originale": "306-transmissions",
+    "sortie": "infirmier--306-transmissions",
+    "role": "infirmier",
+    "ecran": "m3-transmissions"
+   },
+   {
+    "originale": "307-evaluations-infirmieres",
+    "sortie": "infirmier--307-evaluations-infirmieres",
+    "role": "infirmier",
+    "ecran": "m3-evaluations-infirmieres"
+   },
+   {
+    "originale": "308-bilan-hydrique",
+    "sortie": "infirmier--308-bilan-hydrique",
+    "role": "infirmier",
+    "ecran": "m3-bilan-hydrique"
+   },
+   {
+    "originale": "351-fiche-surveillance-impression",
+    "sortie": "infirmier--351-fiche-surveillance-impression",
+    "role": "infirmier",
+    "ecran": "m3-surveillance"
+   },
+   {
+    "originale": "352-fiche-transfusion-vierge",
+    "sortie": "infirmier--352-fiche-transfusion-vierge",
+    "role": "infirmier",
+    "ecran": "m3-transfusion"
+   },
+   {
+    "originale": "309-transferts-services",
+    "sortie": "infirmier--309-transferts-services",
+    "role": "infirmier",
+    "ecran": "m3-transferts-services"
+   },
+   {
+    "originale": "300-venues-du-jour",
+    "sortie": "infirmier--300-venues-du-jour",
+    "role": "infirmier",
+    "ecran": "m2-venues-jour"
+   },
+   {
+    "originale": "301-tri-arrivee",
+    "sortie": "infirmier--301-tri-arrivee",
+    "role": "infirmier",
+    "ecran": "m2-tri-arrivee"
+   },
+   {
+    "originale": "302-urgences",
+    "sortie": "infirmier--302-urgences",
+    "role": "infirmier",
+    "ecran": "m2-urgences"
+   },
+   {
+    "originale": "304-vaccinations",
+    "sortie": "infirmier--304-vaccinations",
+    "role": "infirmier",
+    "ecran": "m2-vaccinations"
+   },
+   {
+    "originale": "310-salle-naissance",
+    "sortie": "infirmier--310-salle-naissance",
+    "role": "infirmier",
+    "ecran": "m4-salle-naissance"
+   },
+   {
+    "originale": "311-vaccination-nouveau-ne",
+    "sortie": "infirmier--311-vaccination-nouveau-ne",
+    "role": "infirmier",
+    "ecran": "m4-vaccination-nouveau-ne"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "infirmier--recherche",
@@ -1021,6 +1411,24 @@
    {
     "originale": "10-patients",
     "sortie": "infirmier--10-patients",
+    "role": "infirmier",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-03-facturer-ambulatoire",
+    "sortie": "infirmier--nv-03-facturer-ambulatoire",
+    "role": "infirmier",
+    "ecran": "m2-salle-soins"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "infirmier--nv-01-archiver-selection",
+    "role": "infirmier",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "infirmier--nv-02-archives-selection",
     "role": "infirmier",
     "ecran": "m1-patients"
    }
@@ -1047,12 +1455,6 @@
     "sortie": "administration--profil",
     "role": "agentadmin",
     "ecran": "dash-admin-agent"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "administration--202-contact-editeur",
-    "role": "agentadmin",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "@ecran-m13-courriers",
@@ -1175,6 +1577,18 @@
     "sortie": "administration--10-patients",
     "role": "agentadmin",
     "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "administration--nv-01-archiver-selection",
+    "role": "agentadmin",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "administration--nv-02-archives-selection",
+    "role": "agentadmin",
+    "ecran": "m1-patients"
    }
   ],
   "radiologie": [
@@ -1199,12 +1613,6 @@
     "sortie": "radiologie--profil",
     "role": "responsable_radiologie",
     "ecran": "dash-responsable-radiologie"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "radiologie--202-contact-editeur",
-    "role": "responsable_radiologie",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "@ecran-m2-dashboard-imagerie",
@@ -1262,6 +1670,12 @@
     "ecran": "m1-patient-profil"
    },
    {
+    "originale": "312-comptes-rendus-imagerie",
+    "sortie": "radiologie--312-comptes-rendus-imagerie",
+    "role": "responsable_radiologie",
+    "ecran": "m2-comptes-rendus-imagerie"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "radiologie--recherche",
@@ -1271,6 +1685,18 @@
    {
     "originale": "10-patients",
     "sortie": "radiologie--10-patients",
+    "role": "responsable_radiologie",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "radiologie--nv-01-archiver-selection",
+    "role": "responsable_radiologie",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "radiologie--nv-02-archives-selection",
     "role": "responsable_radiologie",
     "ecran": "m1-patients"
    }
@@ -1297,12 +1723,6 @@
     "sortie": "assurance--profil",
     "role": "responsable_assurance",
     "ecran": "dash-responsable-assurance"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "assurance--202-contact-editeur",
-    "role": "responsable_assurance",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "@ecran-m9-dashboard",
@@ -1387,6 +1807,24 @@
     "ecran": "m8-factures"
    },
    {
+    "originale": "322-accords-prealables",
+    "sortie": "assurance--322-accords-prealables",
+    "role": "responsable_assurance",
+    "ecran": "m9-accords-prealables"
+   },
+   {
+    "originale": "323-extrait-compte-assureur",
+    "sortie": "assurance--323-extrait-compte-assureur",
+    "role": "responsable_assurance",
+    "ecran": "m9-extrait-compte"
+   },
+   {
+    "originale": "328-stats-assurances",
+    "sortie": "assurance--328-stats-assurances",
+    "role": "responsable_assurance",
+    "ecran": "pil-stats-assurances"
+   },
+   {
     "originale": "05-recherche",
     "type": "recherche",
     "sortie": "assurance--recherche",
@@ -1411,22 +1849,18 @@
     "sortie": "assurance--19b-imprimer-selection",
     "role": "responsable_assurance",
     "ecran": "m8-paiements"
-   }
-  ],
-  "general": [
-   {
-    "originale": "@accueil",
-    "type": "accueil",
-    "sortie": "general--accueil",
-    "role": "reception",
-    "ecran": "dash-receptionniste"
    },
    {
-    "originale": "06-notifications",
-    "type": "notifications",
-    "sortie": "general--notifications",
-    "role": "reception",
-    "ecran": "dash-receptionniste"
+    "originale": "nv-01-archiver-selection",
+    "sortie": "assurance--nv-01-archiver-selection",
+    "role": "responsable_assurance",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "assurance--nv-02-archives-selection",
+    "role": "responsable_assurance",
+    "ecran": "m1-patients"
    }
   ],
   "bloc": [
@@ -1451,12 +1885,6 @@
     "sortie": "bloc--profil",
     "role": "responsable_bloc",
     "ecran": "dash-responsable-bloc"
-   },
-   {
-    "originale": "202-contact-editeur",
-    "sortie": "bloc--202-contact-editeur",
-    "role": "responsable_bloc",
-    "ecran": "contact-editeur"
    },
    {
     "originale": "@ecran-dash-responsable-bloc",
@@ -1538,6 +1966,882 @@
     "sortie": "bloc--10-patients",
     "role": "responsable_bloc",
     "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "bloc--nv-01-archiver-selection",
+    "role": "responsable_bloc",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "bloc--nv-02-archives-selection",
+    "role": "responsable_bloc",
+    "ecran": "m1-patients"
+   }
+  ],
+  "directeur-medical": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "directeur-medical--accueil",
+    "role": "dm",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "directeur-medical--ruban",
+    "role": "dm",
+    "ecran": "dash-direction",
+    "domaine": "Pilotage"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "directeur-medical--profil",
+    "role": "dm",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "90-direction",
+    "sortie": "directeur-medical--90-direction",
+    "role": "dm",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "@ecran-m2-stats-consultations",
+    "type": "ecran",
+    "sortie": "directeur-medical--ecran-m2-stats-consultations",
+    "role": "dm",
+    "ecran": "m2-stats-consultations"
+   },
+   {
+    "originale": "@ecran-m3-stats-hospitalisations",
+    "type": "ecran",
+    "sortie": "directeur-medical--ecran-m3-stats-hospitalisations",
+    "role": "dm",
+    "ecran": "m3-stats-hospitalisations"
+   },
+   {
+    "originale": "@ecran-adm-validations",
+    "type": "ecran",
+    "sortie": "directeur-medical--ecran-adm-validations",
+    "role": "dm",
+    "ecran": "adm-validations"
+   },
+   {
+    "originale": "303-maladies-declaration",
+    "sortie": "directeur-medical--303-maladies-declaration",
+    "role": "dm",
+    "ecran": "m2-maladies-declaration"
+   },
+   {
+    "originale": "313-controle-qualite",
+    "sortie": "directeur-medical--313-controle-qualite",
+    "role": "dm",
+    "ecran": "m5-controle-qualite"
+   },
+   {
+    "originale": "312-comptes-rendus-imagerie",
+    "sortie": "directeur-medical--312-comptes-rendus-imagerie",
+    "role": "dm",
+    "ecran": "m2-comptes-rendus-imagerie"
+   },
+   {
+    "originale": "124-satisfaction",
+    "sortie": "directeur-medical--124-satisfaction",
+    "role": "dm",
+    "ecran": "adm-satisfaction"
+   },
+   {
+    "originale": "19-patient-profil",
+    "sortie": "directeur-medical--19-patient-profil",
+    "role": "dm",
+    "ecran": "m1-patient-profil"
+   },
+   {
+    "originale": "232-elements-medicaux",
+    "sortie": "directeur-medical--232-elements-medicaux",
+    "role": "dm",
+    "ecran": "m1-elements-medicaux"
+   },
+   {
+    "originale": "20-dossiers-consultation",
+    "sortie": "directeur-medical--20-dossiers-consultation",
+    "role": "dm",
+    "ecran": "m2-dossiers-consultation"
+   },
+   {
+    "originale": "21-fiche-consultation",
+    "sortie": "directeur-medical--21-fiche-consultation",
+    "role": "dm",
+    "ecran": "m2-consultation-fiche"
+   },
+   {
+    "originale": "22-ordonnances",
+    "sortie": "directeur-medical--22-ordonnances",
+    "role": "dm",
+    "ecran": "m2-ordonnances"
+   },
+   {
+    "originale": "15-certificats",
+    "sortie": "directeur-medical--15-certificats",
+    "role": "dm",
+    "ecran": "m1-pieces"
+   },
+   {
+    "originale": "233-ruban-hospitalisation",
+    "sortie": "directeur-medical--233-ruban-hospitalisation",
+    "role": "dm",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "24-admissions",
+    "sortie": "directeur-medical--24-admissions",
+    "role": "dm",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "217-admission-nouvelle",
+    "sortie": "directeur-medical--217-admission-nouvelle",
+    "role": "dm",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "25-bloc-cro",
+    "sortie": "directeur-medical--25-bloc-cro",
+    "role": "dm",
+    "ecran": "m3-bloc-cro"
+   },
+   {
+    "originale": "235-bloc-programmation",
+    "sortie": "directeur-medical--235-bloc-programmation",
+    "role": "dm",
+    "ecran": "m3-bloc-programmation"
+   },
+   {
+    "originale": "236-bloc-dossier",
+    "sortie": "directeur-medical--236-bloc-dossier",
+    "role": "dm",
+    "ecran": "m3-bloc-dossier"
+   },
+   {
+    "originale": "306-transmissions",
+    "sortie": "directeur-medical--306-transmissions",
+    "role": "dm",
+    "ecran": "m3-transmissions"
+   },
+   {
+    "originale": "309-transferts-services",
+    "sortie": "directeur-medical--309-transferts-services",
+    "role": "dm",
+    "ecran": "m3-transferts-services"
+   },
+   {
+    "originale": "310-salle-naissance",
+    "sortie": "directeur-medical--310-salle-naissance",
+    "role": "dm",
+    "ecran": "m4-salle-naissance"
+   },
+   {
+    "originale": "248-rapports-modeles",
+    "sortie": "directeur-medical--248-rapports-modeles",
+    "role": "dm",
+    "ecran": "rapports-generateur"
+   },
+   {
+    "originale": "249-rapport-modele-edition",
+    "sortie": "directeur-medical--249-rapport-modele-edition",
+    "role": "dm",
+    "ecran": "rapports-generateur"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "directeur-medical--recherche",
+    "role": "dm",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "directeur-medical--notifications",
+    "role": "dm",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "directeur-medical--10-patients",
+    "role": "dm",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "19b-imprimer-selection",
+    "sortie": "directeur-medical--19b-imprimer-selection",
+    "role": "dm",
+    "ecran": "m8-paiements"
+   },
+   {
+    "originale": "nv-03-facturer-ambulatoire",
+    "sortie": "directeur-medical--nv-03-facturer-ambulatoire",
+    "role": "dm",
+    "ecran": "m2-salle-soins"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "directeur-medical--nv-01-archiver-selection",
+    "role": "dm",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "directeur-medical--nv-02-archives-selection",
+    "role": "dm",
+    "ecran": "m1-patients"
+   }
+  ],
+  "da": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "da--accueil",
+    "role": "da",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "da--ruban",
+    "role": "da",
+    "ecran": "dash-direction",
+    "domaine": "Pilotage"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "da--profil",
+    "role": "da",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "90-direction",
+    "sortie": "da--90-direction",
+    "role": "da",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "@ecran-adm-validations",
+    "type": "ecran",
+    "sortie": "da--ecran-adm-validations",
+    "role": "da",
+    "ecran": "adm-validations"
+   },
+   {
+    "originale": "330-parametre-contresigner",
+    "sortie": "da--330-parametre-contresigner",
+    "role": "da",
+    "ecran": "cfg-systeme"
+   },
+   {
+    "originale": "237-caisse-verrouillee",
+    "sortie": "da--237-caisse-verrouillee",
+    "role": "da",
+    "ecran": "m8-caisse"
+   },
+   {
+    "originale": "238-ouverture-caisse",
+    "sortie": "da--238-ouverture-caisse",
+    "role": "da",
+    "ecran": "m8-caisse"
+   },
+   {
+    "originale": "239-session-ouverte",
+    "sortie": "da--239-session-ouverte",
+    "role": "da",
+    "ecran": "m8-sessions-caisse"
+   },
+   {
+    "originale": "240-cloture-caisse",
+    "sortie": "da--240-cloture-caisse",
+    "role": "da",
+    "ecran": "m8-sessions-caisse"
+   },
+   {
+    "originale": "241-session-attente-validation",
+    "sortie": "da--241-session-attente-validation",
+    "role": "da",
+    "ecran": "m8-sessions-caisse"
+   },
+   {
+    "originale": "242-bons-remboursements",
+    "sortie": "da--242-bons-remboursements",
+    "role": "da",
+    "ecran": "m8-remboursements-caisse"
+   },
+   {
+    "originale": "321-recettes-caissiers",
+    "sortie": "da--321-recettes-caissiers",
+    "role": "da",
+    "ecran": "m8-recettes-caissiers"
+   },
+   {
+    "originale": "56-mecef-config",
+    "sortie": "da--56-mecef-config",
+    "role": "da",
+    "ecran": "mecef-config"
+   },
+   {
+    "originale": "207-mecef-demonstration",
+    "sortie": "da--207-mecef-demonstration",
+    "role": "da",
+    "ecran": "mecef-factures"
+   },
+   {
+    "originale": "216-mecef-piece-demonstration",
+    "sortie": "da--216-mecef-piece-demonstration",
+    "role": "da",
+    "ecran": "mecef-factures"
+   },
+   {
+    "originale": "41-commandes",
+    "sortie": "da--41-commandes",
+    "role": "da",
+    "ecran": "m7-commandes"
+   },
+   {
+    "originale": "42-livraisons",
+    "sortie": "da--42-livraisons",
+    "role": "da",
+    "ecran": "m7-livraisons"
+   },
+   {
+    "originale": "43-factures-fournisseurs",
+    "sortie": "da--43-factures-fournisseurs",
+    "role": "da",
+    "ecran": "m7-factures-fournisseurs"
+   },
+   {
+    "originale": "62-factures-assureur",
+    "sortie": "da--62-factures-assureur",
+    "role": "da",
+    "ecran": "m9-factures-assureur"
+   },
+   {
+    "originale": "328-stats-assurances",
+    "sortie": "da--328-stats-assurances",
+    "role": "da",
+    "ecran": "pil-stats-assurances"
+   },
+   {
+    "originale": "85-ecriture-nouvelle",
+    "sortie": "da--85-ecriture-nouvelle",
+    "role": "da",
+    "ecran": "m12-ecritures"
+   },
+   {
+    "originale": "326-cloture-mensuelle",
+    "sortie": "da--326-cloture-mensuelle",
+    "role": "da",
+    "ecran": "m12-cloture-mensuelle"
+   },
+   {
+    "originale": "74-paie-calcul",
+    "sortie": "da--74-paie-calcul",
+    "role": "da",
+    "ecran": "m11-calcul"
+   },
+   {
+    "originale": "209-paie-vacations-attente",
+    "sortie": "da--209-paie-vacations-attente",
+    "role": "da",
+    "ecran": "m11-calcul"
+   },
+   {
+    "originale": "156-selecteur-exercice",
+    "sortie": "da--156-selecteur-exercice",
+    "role": "da",
+    "ecran": "m12-grand-livre"
+   },
+   {
+    "originale": "155-pta-vide",
+    "sortie": "da--155-pta-vide",
+    "role": "da",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "150-pta-brouillon",
+    "sortie": "da--150-pta-brouillon",
+    "role": "da",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "151-pta-soumis",
+    "sortie": "da--151-pta-soumis",
+    "role": "da",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "153-pta-action-nouvelle",
+    "sortie": "da--153-pta-action-nouvelle",
+    "role": "da",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "152-pta-execution",
+    "sortie": "da--152-pta-execution",
+    "role": "da",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "154-pta-reconduire",
+    "sortie": "da--154-pta-reconduire",
+    "role": "da",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "248-rapports-modeles",
+    "sortie": "da--248-rapports-modeles",
+    "role": "da",
+    "ecran": "rapports-generateur"
+   },
+   {
+    "originale": "249-rapport-modele-edition",
+    "sortie": "da--249-rapport-modele-edition",
+    "role": "da",
+    "ecran": "rapports-generateur"
+   },
+   {
+    "originale": "124-satisfaction",
+    "sortie": "da--124-satisfaction",
+    "role": "da",
+    "ecran": "adm-satisfaction"
+   },
+   {
+    "originale": "247-satisfaction-rapport",
+    "sortie": "da--247-satisfaction-rapport",
+    "role": "da",
+    "ecran": "adm-satisfaction"
+   },
+   {
+    "originale": "203-parametre-regler",
+    "sortie": "da--203-parametre-regler",
+    "role": "da",
+    "ecran": "cfg-systeme"
+   },
+   {
+    "originale": "331-gerer-la-liste",
+    "sortie": "da--331-gerer-la-liste",
+    "role": "da",
+    "ecran": "cfg-systeme"
+   },
+   {
+    "originale": "110-sauvegardes",
+    "sortie": "da--110-sauvegardes",
+    "role": "da",
+    "ecran": "m14-sauvegardes"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "da--recherche",
+    "role": "da",
+    "ecran": "dash-direction"
+   },
+   {
+    "originale": "06-notifications",
+    "sortie": "da--06-notifications",
+    "role": "da",
+    "ecran": "dash-comptable"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "da--10-patients",
+    "role": "da",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "17-tableau-selection",
+    "sortie": "da--17-tableau-selection",
+    "role": "da",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "18-export",
+    "sortie": "da--18-export",
+    "role": "da",
+    "ecran": "m6-stock-detail"
+   },
+   {
+    "originale": "19b-imprimer-selection",
+    "sortie": "da--19b-imprimer-selection",
+    "role": "da",
+    "ecran": "m8-paiements"
+   },
+   {
+    "originale": "160-personnel-nouveau",
+    "sortie": "da--160-personnel-nouveau",
+    "role": "da",
+    "ecran": "m10-personnel"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "da--nv-01-archiver-selection",
+    "role": "da",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "da--nv-02-archives-selection",
+    "role": "da",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "ie-09-sonorisation",
+    "sortie": "da--ie-09-sonorisation",
+    "role": "da",
+    "ecran": "cfg-sonorisation"
+   }
+  ],
+  "secretaire": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "secretaire--accueil",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "secretaire--ruban",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent",
+    "domaine": "Administration"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "secretaire--profil",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "@ecran-m13-courriers",
+    "type": "ecran",
+    "sortie": "secretaire--ecran-m13-courriers",
+    "role": "agentadmin",
+    "ecran": "m13-courriers"
+   },
+   {
+    "originale": "@ecran-m13-notes-service",
+    "type": "ecran",
+    "sortie": "secretaire--ecran-m13-notes-service",
+    "role": "agentadmin",
+    "ecran": "m13-notes-service"
+   },
+   {
+    "originale": "@ecran-m13-reunions",
+    "type": "ecran",
+    "sortie": "secretaire--ecran-m13-reunions",
+    "role": "agentadmin",
+    "ecran": "m13-reunions"
+   },
+   {
+    "originale": "@ecran-ged-bibliotheque",
+    "type": "ecran",
+    "sortie": "secretaire--ecran-ged-bibliotheque",
+    "role": "agentadmin",
+    "ecran": "ged-bibliotheque"
+   },
+   {
+    "originale": "@ecran-ged-workflow",
+    "type": "ecran",
+    "sortie": "secretaire--ecran-ged-workflow",
+    "role": "agentadmin",
+    "ecran": "ged-workflow"
+   },
+   {
+    "originale": "@ecran-ged-archives",
+    "type": "ecran",
+    "sortie": "secretaire--ecran-ged-archives",
+    "role": "agentadmin",
+    "ecran": "ged-archives"
+   },
+   {
+    "originale": "155-pta-vide",
+    "sortie": "secretaire--155-pta-vide",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "150-pta-brouillon",
+    "sortie": "secretaire--150-pta-brouillon",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "151-pta-soumis",
+    "sortie": "secretaire--151-pta-soumis",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "153-pta-action-nouvelle",
+    "sortie": "secretaire--153-pta-action-nouvelle",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "152-pta-execution",
+    "sortie": "secretaire--152-pta-execution",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "154-pta-reconduire",
+    "sortie": "secretaire--154-pta-reconduire",
+    "role": "agentadmin",
+    "ecran": "m13-plan-annuel"
+   },
+   {
+    "originale": "19-patient-profil",
+    "sortie": "secretaire--19-patient-profil",
+    "role": "agentadmin",
+    "ecran": "m1-patient-profil"
+   },
+   {
+    "originale": "121-enquete-partager",
+    "sortie": "secretaire--121-enquete-partager",
+    "role": "agentadmin",
+    "ecran": "adm-enquetes"
+   },
+   {
+    "originale": "123b-enquete-liens",
+    "sortie": "secretaire--123b-enquete-liens",
+    "role": "agentadmin",
+    "ecran": "adm-enquetes"
+   },
+   {
+    "originale": "123-enquete-qr",
+    "sortie": "secretaire--123-enquete-qr",
+    "role": "agentadmin",
+    "ecran": "adm-enquetes"
+   },
+   {
+    "originale": "124-satisfaction",
+    "sortie": "secretaire--124-satisfaction",
+    "role": "agentadmin",
+    "ecran": "adm-satisfaction"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "secretaire--recherche",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "secretaire--notifications",
+    "role": "agentadmin",
+    "ecran": "dash-admin-agent"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "secretaire--10-patients",
+    "role": "agentadmin",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "secretaire--nv-01-archiver-selection",
+    "role": "agentadmin",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "secretaire--nv-02-archives-selection",
+    "role": "agentadmin",
+    "ecran": "m1-patients"
+   }
+  ],
+  "infirmier-hospitalisation": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "infirmier-hospitalisation--accueil",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "04-ruban-accueil",
+    "type": "ruban",
+    "sortie": "infirmier-hospitalisation--ruban",
+    "role": "infirmier",
+    "ecran": "dash-infirmier",
+    "domaine": "Hospitalisation"
+   },
+   {
+    "originale": "07-profil",
+    "type": "profil",
+    "sortie": "infirmier-hospitalisation--profil",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "233-ruban-hospitalisation",
+    "sortie": "infirmier-hospitalisation--233-ruban-hospitalisation",
+    "role": "infirmier",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "24-admissions",
+    "sortie": "infirmier-hospitalisation--24-admissions",
+    "role": "infirmier",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "217-admission-nouvelle",
+    "sortie": "infirmier-hospitalisation--217-admission-nouvelle",
+    "role": "infirmier",
+    "ecran": "m3-admissions"
+   },
+   {
+    "originale": "16-constantes",
+    "sortie": "infirmier-hospitalisation--16-constantes",
+    "role": "infirmier",
+    "ecran": "m1-constantes"
+   },
+   {
+    "originale": "@ecran-m3-soins",
+    "type": "ecran",
+    "sortie": "infirmier-hospitalisation--ecran-m3-soins",
+    "role": "infirmier",
+    "ecran": "m3-soins"
+   },
+   {
+    "originale": "@ecran-m3-administrations",
+    "type": "ecran",
+    "sortie": "infirmier-hospitalisation--ecran-m3-administrations",
+    "role": "infirmier",
+    "ecran": "m3-administrations"
+   },
+   {
+    "originale": "262-feuille-temperature-impression",
+    "sortie": "infirmier-hospitalisation--262-feuille-temperature-impression",
+    "role": "infirmier",
+    "ecran": "m3-feuille-temperature"
+   },
+   {
+    "originale": "351-fiche-surveillance-impression",
+    "sortie": "infirmier-hospitalisation--351-fiche-surveillance-impression",
+    "role": "infirmier",
+    "ecran": "m3-surveillance"
+   },
+   {
+    "originale": "352-fiche-transfusion-vierge",
+    "sortie": "infirmier-hospitalisation--352-fiche-transfusion-vierge",
+    "role": "infirmier",
+    "ecran": "m3-transfusion"
+   },
+   {
+    "originale": "306-transmissions",
+    "sortie": "infirmier-hospitalisation--306-transmissions",
+    "role": "infirmier",
+    "ecran": "m3-transmissions"
+   },
+   {
+    "originale": "307-evaluations-infirmieres",
+    "sortie": "infirmier-hospitalisation--307-evaluations-infirmieres",
+    "role": "infirmier",
+    "ecran": "m3-evaluations-infirmieres"
+   },
+   {
+    "originale": "308-bilan-hydrique",
+    "sortie": "infirmier-hospitalisation--308-bilan-hydrique",
+    "role": "infirmier",
+    "ecran": "m3-bilan-hydrique"
+   },
+   {
+    "originale": "309-transferts-services",
+    "sortie": "infirmier-hospitalisation--309-transferts-services",
+    "role": "infirmier",
+    "ecran": "m3-transferts-services"
+   },
+   {
+    "originale": "@ecran-m3-sorties",
+    "type": "ecran",
+    "sortie": "infirmier-hospitalisation--ecran-m3-sorties",
+    "role": "infirmier",
+    "ecran": "m3-sorties"
+   },
+   {
+    "originale": "28-prelevement",
+    "sortie": "infirmier-hospitalisation--28-prelevement",
+    "role": "infirmier",
+    "ecran": "m5-prelevement"
+   },
+   {
+    "originale": "29-resultats",
+    "sortie": "infirmier-hospitalisation--29-resultats",
+    "role": "infirmier",
+    "ecran": "m5-resultats"
+   },
+   {
+    "originale": "05-recherche",
+    "type": "recherche",
+    "sortie": "infirmier-hospitalisation--recherche",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "infirmier-hospitalisation--notifications",
+    "role": "infirmier",
+    "ecran": "dash-infirmier"
+   },
+   {
+    "originale": "10-patients",
+    "sortie": "infirmier-hospitalisation--10-patients",
+    "role": "infirmier",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-03-facturer-ambulatoire",
+    "sortie": "infirmier-hospitalisation--nv-03-facturer-ambulatoire",
+    "role": "infirmier",
+    "ecran": "m2-salle-soins"
+   },
+   {
+    "originale": "nv-01-archiver-selection",
+    "sortie": "infirmier-hospitalisation--nv-01-archiver-selection",
+    "role": "infirmier",
+    "ecran": "m1-patients"
+   },
+   {
+    "originale": "nv-02-archives-selection",
+    "sortie": "infirmier-hospitalisation--nv-02-archives-selection",
+    "role": "infirmier",
+    "ecran": "m1-patients"
+   }
+  ],
+  "general": [
+   {
+    "originale": "@accueil",
+    "type": "accueil",
+    "sortie": "general--accueil",
+    "role": "reception",
+    "ecran": "dash-receptionniste"
+   },
+   {
+    "originale": "06-notifications",
+    "type": "notifications",
+    "sortie": "general--notifications",
+    "role": "reception",
+    "ecran": "dash-receptionniste"
    }
   ]
  }

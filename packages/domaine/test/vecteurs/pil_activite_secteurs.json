@@ -1,0 +1,155 @@
+{
+  "_source": "Rapport d'activité par secteur (décision de l'utilisateur du 11/12/2026). Vecteurs écrits à la main ; données d'ESSAI fictives (aucun patient, aucun tarif réel). « Non calculable » (null) n'est jamais zéro. La grille d'essai reprend les quatre anomalies du papier : un acte cité deux fois, un libellé fautif conservé, l'accueil qui recompte les consultations, la pharmacie qui rend un montant.",
+  "secteurs": "med=Médecine générale|actes; chir=Chirurgie|actes; mat=Maternité|actes; img=Imagerie médicale|actes; lab=Laboratoire|actes; acc=Accueil|consultations; soins=Soins, pansement et hospitalisation|actes; pha=Pharmacie|recettes",
+  "rattachements": "A01=med|Consultations generaliste; A02=med; A03=chir; A04=mat|PROTCOLE D’ESSAI; A05=mat; A06=img; famille:LABO=lab|Analyses biomédicales; categorie:analyse=lab|Analyses biomédicales; A07=soins; A08=soins|Ponction sus-pubienne; A08=soins|Ponction sus-pubienne; A09=soins|Hospitalisation; A10=soins|Hospitalisation; categorie:medicament=pha",
+  "catalogue": [
+    {"code": "A01", "libelle": "Consultation généraliste", "famille": "CONSULTATION", "statut": "actif"},
+    {"code": "A02", "libelle": "Électrocardiogramme (ECG)", "famille": "IMAGERIE", "statut": "actif"},
+    {"code": "A03", "libelle": "Petite chirurgie", "famille": "ACTE", "statut": "actif"},
+    {"code": "A04", "libelle": "Protocole d’essai", "famille": "ACTE", "statut": "actif"},
+    {"code": "A05", "libelle": "Accouchement", "famille": "GYNECO", "statut": "actif", "variantesGrille": ["V1", "V2"]},
+    {"code": "A06", "libelle": "Échographie pelvienne", "famille": "IMAGERIE", "statut": "actif", "codesAlias": ["G-ECHO"]},
+    {"code": "A07", "libelle": "Pansement", "famille": "AMI", "statut": "actif"},
+    {"code": "A08", "libelle": "Ponction sus-pubienne", "famille": "ACTE", "statut": "actif"},
+    {"code": "A09", "libelle": "Hospitalisation", "famille": "ACTE", "statut": "actif"},
+    {"code": "A10", "libelle": "Journée d’hospitalisation", "famille": "HOSPITALISATION", "statut": "actif"},
+    {"code": "V1", "libelle": "Accouchement eutocique", "famille": "GYNECO", "statut": "actif"},
+    {"code": "L01", "libelle": "Créatinine", "famille": "LABO", "statut": "actif"},
+    {"code": "X01", "libelle": "Acte d’essai sans secteur", "famille": "ACTE", "statut": "actif"},
+    {"code": "X02", "libelle": "Acte archivé", "famille": "ACTE", "statut": "archive"}
+  ],
+  "factures": [
+    {"id": "F1", "date": "2026-11-03", "statut": "actif", "lignes": [
+      {"acteCode": "A01", "designation": "Consultation généraliste", "quantite": 1, "montant": 1000},
+      {"designation": "CRÉATININE", "categorie": "analyse", "quantite": 1, "montant": 900},
+      {"designation": "Paracétamol d’essai", "nature": "medicament", "categorie": "medicament", "quantite": 2, "montant": 300}
+    ]},
+    {"id": "F2", "date": "2026-11-10T09:00:00.000Z", "statut": "actif", "lignes": [
+      {"acteCode": "V1", "designation": "Accouchement eutocique", "quantite": 1, "montant": 5000},
+      {"designation": "Échographie pelvienne", "categorie": "imagerie", "quantite": 1, "montant": 2000},
+      {"acteCode": "G-ECHO", "designation": "Échographie (code de grille)", "quantite": 1, "montant": 2000},
+      {"designation": "Pansement — plaie de la main", "categorie": "soin", "quantite": 3, "montant": 600},
+      {"acteCode": "A08", "designation": "Ponction sus-pubienne", "quantite": 1, "montant": 700},
+      {"acteCode": "A09", "designation": "Hospitalisation", "quantite": 1, "montant": 100},
+      {"acteCode": "A10", "designation": "Journée d’hospitalisation", "quantite": 2, "montant": 200},
+      {"designation": "Analyse d’essai hors catalogue", "nature": "analyse", "quantite": 1, "montant": 400},
+      {"acteCode": "X01", "designation": "Acte d’essai sans secteur", "quantite": 1, "montant": 100},
+      {"designation": "Compresse d’essai", "nature": "libre", "categorie": "autre", "quantite": 4, "montant": 40}
+    ]},
+    {"id": "F3", "date": "2026-11-12", "statut": "actif", "proforma": true, "lignes": [
+      {"acteCode": "A01", "designation": "Consultation généraliste", "quantite": 1, "montant": 1000}
+    ]},
+    {"id": "F4", "date": "2026-11-13", "statut": "archive", "lignes": [
+      {"acteCode": "A01", "designation": "Consultation généraliste", "quantite": 1, "montant": 1000}
+    ]},
+    {"id": "F5", "date": "2026-11-14", "statut": "actif", "annulee": true, "lignes": [
+      {"acteCode": "A01", "designation": "Consultation généraliste", "quantite": 1, "montant": 1000}
+    ]},
+    {"id": "F6", "date": "2026-12-02", "statut": "actif", "lignes": [
+      {"acteCode": "A01", "designation": "Consultation généraliste", "quantite": 1, "montant": 1000},
+      {"designation": "Ibuprofène d’essai", "nature": "medicament", "categorie": "medicament", "quantite": 1}
+    ]},
+    {"id": "F7", "date": "2026-12-03", "statut": "actif", "lignes": [
+      {"acteCode": "A03", "designation": "Petite chirurgie", "quantite": "beaucoup", "montant": 500}
+    ]}
+  ],
+  "consultations": [
+    {"id": "C1", "date": "2026-11-03T10:00:00.000Z", "statut": "terminee"},
+    {"id": "C2", "date": "2026-11-20", "statut": "terminee"},
+    {"id": "C3", "date": "2026-11-21", "statut": "archive"},
+    {"id": "C4", "date": "2026-12-02", "statut": "terminee"}
+  ],
+  "cas": [
+    {
+      "nom": "novembre : une ligne par acte, un total par secteur, l'accueil compte les consultations, la pharmacie un montant",
+      "du": "2026-11-01",
+      "au": "2026-11-30",
+      "attendu": {
+        "secteurs": [
+          {"code": "med", "total": 1, "lignes": [["Consultations generaliste", 1], ["Électrocardiogramme (ECG)", 0]]},
+          {"code": "chir", "total": 0, "lignes": [["Petite chirurgie", 0]]},
+          {"code": "mat", "total": 1, "lignes": [["PROTCOLE D’ESSAI", 0], ["Accouchement", 1]]},
+          {"code": "img", "total": 2, "lignes": [["Échographie pelvienne", 2]]},
+          {"code": "lab", "total": 2, "lignes": [["Analyses biomédicales", 2]]},
+          {"code": "acc", "total": 2, "lignes": [["Nombre total des consultations", 2]]},
+          {"code": "soins", "total": 7, "lignes": [["Pansement", 3], ["Ponction sus-pubienne", 1], ["Hospitalisation", 3]]},
+          {"code": "pha", "total": 300, "lignes": [["Total des recettes", 300]]}
+        ],
+        "nonRattaches": [["X01", 1]],
+        "horsRattachement": [["Compresse d’essai", 4]],
+        "remarques": ["rattaché deux fois", "toutes spécialités confondues", "pas un nombre d’actes"]
+      }
+    },
+    {
+      "nom": "décembre : une ligne à la quantité illisible et une ligne de pharmacie sans montant rendent « non calculable », jamais zéro",
+      "du": "2026-12-01",
+      "au": "2026-12-31",
+      "attendu": {
+        "secteurs": [
+          {"code": "med", "total": 1, "lignes": [["Consultations generaliste", 1], ["Électrocardiogramme (ECG)", 0]]},
+          {"code": "chir", "total": null, "lignes": [["Petite chirurgie", null]]},
+          {"code": "mat", "total": 0, "lignes": [["PROTCOLE D’ESSAI", 0], ["Accouchement", 0]]},
+          {"code": "img", "total": 0, "lignes": [["Échographie pelvienne", 0]]},
+          {"code": "lab", "total": 0, "lignes": [["Analyses biomédicales", 0]]},
+          {"code": "acc", "total": 1, "lignes": [["Nombre total des consultations", 1]]},
+          {"code": "soins", "total": 0, "lignes": [["Pansement", 0], ["Ponction sus-pubienne", 0], ["Hospitalisation", 0]]},
+          {"code": "pha", "total": null, "lignes": [["Total des recettes", null]]}
+        ],
+        "nonRattaches": [["X01", 0]],
+        "horsRattachement": [],
+        "remarques": []
+      }
+    },
+    {
+      "nom": "registre des consultations non lu : l'accueil est non calculable",
+      "du": "2026-11-01",
+      "au": "2026-11-30",
+      "sansConsultations": true,
+      "attendu": {
+        "secteurs": [
+          {"code": "acc", "total": null, "lignes": [["Nombre total des consultations", null]]}
+        ]
+      }
+    },
+    {
+      "nom": "secteur sans rattachement : non calculable (aucun acte rattaché)",
+      "du": "2026-11-01",
+      "au": "2026-11-30",
+      "rattachements": "A01=med",
+      "attendu": {
+        "secteurs": [
+          {"code": "med", "total": 1, "lignes": [["Consultation généraliste", 1]]},
+          {"code": "chir", "total": null, "lignes": []},
+          {"code": "pha", "total": null, "lignes": []}
+        ]
+      }
+    },
+    {
+      "nom": "rattachement à un secteur inconnu : signalé, l'acte reste non rattaché",
+      "du": "2026-11-01",
+      "au": "2026-11-30",
+      "rattachements": "A01=med; X01=inconnu",
+      "attendu": {
+        "remarques": ["absent de la liste des secteurs"],
+        "nonRattachesContient": ["X01"]
+      }
+    },
+    {
+      "nom": "toute la période (bornes vides, ouvertes) : novembre et décembre ensemble, sans pro-forma ni pièce archivée ou annulée",
+      "du": "",
+      "au": "",
+      "attendu": {
+        "secteurs": [
+          {"code": "med", "total": 2, "lignes": [["Consultations generaliste", 2], ["Électrocardiogramme (ECG)", 0]]},
+          {"code": "acc", "total": 3, "lignes": [["Nombre total des consultations", 3]]}
+        ]
+      }
+    },
+    {
+      "nom": "période à l'envers : refus nommé",
+      "du": "2026-11-30",
+      "au": "2026-11-01",
+      "attendu": {"refus": "PERIODE_INVALIDE"}
+    }
+  ]
+}

@@ -13,7 +13,7 @@ import '../format/js.dart';
 import '../format/recherche.dart' show trierPar;
 import '../hospitalisation/hos_regles.dart' show hosTousLits;
 import '../referentiels/regles.dart' show joursEntre, resultatRendu;
-import '../rh/rha_regles.dart' show rhaEvaluationsDeLaPeriode, rhaFonctionLabel, rhaPeriodeEvaluation, rhaTypePlanningLabel;
+import '../rh/rha_regles.dart' show rhaEcheanceContrat, rhaEvaluationsDeLaPeriode, rhaFonctionLabel, rhaPeriodeEvaluation, rhaTypePlanningLabel;
 import '../rh/rhb_regles.dart' show vacationCompteRh;
 import '../comptabilite/cpa_referentiels.dart' show cpaCentresCout;
 import '../administration/adm_notes_donnees.dart' show admNs131, admNs132, AdmNoteService;
@@ -379,12 +379,18 @@ double Function() tbaAleatoire(int graine) {
 /// `C.between(rnd, a, b)`.
 int tbaEntre(double Function() rnd, int a, int b) => (rnd() * (b - a + 1)).floor() + a;
 
+/// UNE règle pour le rappel du matin ET la cloche (Direction, 01/12/2026 : les deux comptes doivent être les mêmes) : une analyse réglée, pas encore prélevée.
+bool laboAPrelever(Map<String, Object?> d) => d['etatAnalyse'] == 'attente_prelevement' && !_vrai(d['preleveLe']);
+
+/// Un échantillon reçu au laboratoire dont le résultat reste à saisir.
+bool laboASaisir(Map<String, Object?> d) => _vrai(d['recuLaboLe']) && const ['en_cours', 'preleve'].contains(d['etatAnalyse']);
+
 /// Le rappel du matin : analyses réglées à prélever / échantillons reçus à saisir. `null` quand il n'y a rien (« une modale qui annonce rien à
 /// faire coûte un clic pour aucune information »).
 ({int aPrelever, int aSaisir})? tbaRappelBiologiste(Iterable<FicheTba> demandes) {
   final ds = demandes.toList();
-  final aPrelever = ds.where((d) => d['etatAnalyse'] == 'attente_prelevement' && !_vrai(d['preleveLe'])).length;
-  final aSaisir = ds.where((d) => _vrai(d['recuLaboLe']) && const ['en_cours', 'preleve'].contains(d['etatAnalyse'])).length;
+  final aPrelever = ds.where(laboAPrelever).length;
+  final aSaisir = ds.where(laboASaisir).length;
   return aPrelever == 0 && aSaisir == 0 ? null : (aPrelever: aPrelever, aSaisir: aSaisir);
 }
 
@@ -626,19 +632,51 @@ class TbaRh {
 }
 
 /// `evaluations` : le registre des évaluations (collection `evaluations`) ; sans lui « Évaluations du mois » est « Non calculable » (jamais l'effectif, écart C7).
-TbaRh tbaRh({required Iterable<FicheTba> personnel, required Iterable<FicheTba> planning, required DateTime auj, Iterable<FicheTba>? evaluations}) {
+/// [conges], [contrats] et [badges] fournis (le poste, relevé du 07/12/2026) : le rôle RH est ACTIF — le premier regard compte les demandes de congé en attente
+/// (plus « compte RH fermé », qui était faux) et trois indicateurs s'ajoutent : congés en cours, contrats à échéance proche (règle de l'écran des contrats), badges actifs. Sans eux : les
+/// vecteurs de la maquette.
+TbaRh tbaRh(
+    {required Iterable<FicheTba> personnel,
+    required Iterable<FicheTba> planning,
+    required DateTime auj,
+    Iterable<FicheTba>? evaluations,
+    Iterable<FicheTba>? conges,
+    Iterable<FicheTba>? contrats,
+    Iterable<FicheTba>? badges}) {
+  final actif = conges != null;
   final p = personnel.toList();
   final jour = iso(auj);
   final gardes = planning.where((x) => x['date'] == jour && x['type'] == 'garde' && vacationCompteRh(x)).length;
   final g = tbaGrouper(p, (x) => x['fonction']);
   final pj = planning.where((x) => x['date'] == jour && vacationCompteRh(x)).toList();
   final gt = tbaGrouper(pj, (x) => x['type']);
+  final enAttente = actif ? conges.where((c) => c['statut'] != 'archive' && c['statutConge'] == 'en_attente').length : 0;
+  final enCours = actif
+      ? conges.where((c) => c['statut'] != 'archive' && c['statutConge'] == 'valide' && '${c['dateDebut'] ?? ''}'.compareTo(jour) <= 0 && '${c['dateFin'] ?? ''}'.compareTo(jour) >= 0).length
+      : 0;
+  final echeances = [
+    for (final c in contrats ?? const <FicheTba>[])
+      // L'échéance « proche » est celle de l'écran des contrats (`rhaEcheanceContrat`, ton d'attention) : une seule règle, aucun seuil récrit ici.
+      if (c['statut'] != 'archive' && rhaEcheanceContrat(c, auj).ton == 'warning') c
+  ];
+  final badgesActifs = (badges ?? const <FicheTba>[]).where((b) => b['statut'] != 'archive' && b['actif'] != false).length;
   return TbaRh(
-    premier: const TbaPremierRegard(
+    premier: actif
+        ? TbaPremierRegard(
+            valeur: enAttente,
+            unite: 'demande(s) de congé',
+            question: 'en attente de décision',
+            vide: 'Aucune demande de congé en attente.',
+            ton: 'warning',
+            icone: 'calendar-clock',
+            note: 'Le circuit de validation des congés se suit à l’écran des congés ; la décision finale revient à la Direction.',
+            ecran: 'm10-conges',
+            lienLabel: 'Voir les congés')
+        : const TbaPremierRegard(
       valeur: 0,
       unite: '',
       question: '',
-      vide: 'Le compte RH a été fermé — les ressources humaines relèvent de la DAF.',
+      vide: 'Le compte RH a été fermé — les ressources humaines relèvent de la Direction.',
       ton: 'warning',
       icone: 'info',
       note: 'Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.',
@@ -652,6 +690,11 @@ TbaRh tbaRh({required Iterable<FicheTba> personnel, required Iterable<FicheTba> 
           ? const TbaKpi('Évaluations du mois', 'Non calculable', indice: 'Registre des évaluations non fourni', ton: 'success', icone: 'clipboard-check')
           : TbaKpi('Évaluations du mois', nombre(rhaEvaluationsDeLaPeriode(evaluations, auj).length),
               indice: '${rhaPeriodeEvaluation(auj)}', ton: 'success', icone: 'clipboard-check'),
+      if (actif) ...[
+        TbaKpi('Congés en cours', nombre(enCours), indice: '${nombre(enAttente)} demande(s) en attente', ton: 'info', icone: 'plane'),
+        TbaKpi('Contrats à échéance proche', nombre(echeances.length), ton: echeances.isEmpty ? 'success' : 'warning', icone: 'file-clock'),
+        TbaKpi('Badges actifs', nombre(badgesActifs), ton: 'navy', icone: 'id-card'),
+      ],
     ],
     parFonction: [
       for (final e in trierPar([for (final e in g.entries) (rhaFonctionLabel(e.key), e.value.length)], (e) => e.$2, descendant: true)) e

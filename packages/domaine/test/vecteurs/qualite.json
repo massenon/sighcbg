@@ -2580,7 +2580,7 @@
     {
      "textes": [
       "Échéances fiscales dépassées",
-      "Le geste appartient à : Comptable / DAF"
+      "Le geste appartient à : Comptable / Direction"
      ],
      "compte": "1",
      "bouton": "Y aller"
@@ -2962,7 +2962,7 @@
     {
      "textes": [
       "Échéances fiscales dépassées",
-      "Le geste appartient à : Comptable / DAF"
+      "Le geste appartient à : Comptable / Direction"
      ],
      "compte": "1",
      "bouton": "Y aller"
@@ -3453,7 +3453,7 @@
     {
      "textes": [
       "Échéances fiscales dépassées",
-      "Le geste appartient à : Comptable / DAF"
+      "Le geste appartient à : Comptable / Direction"
      ],
      "compte": "2",
      "bouton": "Y aller"

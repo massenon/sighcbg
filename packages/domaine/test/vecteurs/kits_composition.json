@@ -1,0 +1,69 @@
+{
+  "_source": "M (Direction, 09/12/2026, VM-25) : composition de référence des kits d'urgence (urgences, maternité, bloc), adoptée, à contresigner par le pharmacien et le médecin chef ; DCI sans marque ; contrôle par le contenu : manquant, quantité insuffisante, périmé = non conforme ; lien au référentiel produits quand le produit y existe. Produits d'ESSAI.",
+  "graines": {
+    "stock.kitsUrgence.compositionUrgences": {"lignes": 34, "contient": [["adrenaline_1mg", 10], ["amiodarone_150mg", 6], ["catheter_24g", 2], ["seringue_20ml", 5], ["guedel_0", 1], ["lot_garrot", 1]]},
+    "stock.kitsUrgence.compositionMaternite": {"lignes": 16, "contient": [["ocytocine_10ui", 10], ["misoprostol_200", 5], ["acide_tranexamique_1g", 2], ["bonnet", 2]]},
+    "stock.kitsUrgence.compositionBloc": {"lignes": 14, "contient": [["dantrolene_20mg", 12], ["naloxone_04mg", 3], ["masque_larynge_5", 1]]}
+  },
+  "lieux": [
+    {"lieu": "Urgences", "cle": "stock.kitsUrgence.compositionUrgences"},
+    {"lieu": "Maternité", "cle": "stock.kitsUrgence.compositionMaternite"},
+    {"lieu": "Bloc opératoire", "cle": "stock.kitsUrgence.compositionBloc"},
+    {"lieu": "Pharmacie centrale", "cle": null}
+  ],
+  "lien": {
+    "texte": "adrenaline_1mg=Adrénaline 1 mg/ml ampoule ×10; atropine_1mg=Atropine 1 mg ampoule ×5; ~ancien=Ancien produit ×1",
+    "produits": [
+      {"id": "PRD-A", "designation": "Adrénaline 1 mg/ml ampoule", "statut": "actif"},
+      {"id": "PRD-B", "designation": "Atropine 1 mg ampoule", "statut": "archive"}
+    ],
+    "attendu": [
+      {"code": "adrenaline_1mg", "produit": "Adrénaline 1 mg/ml ampoule", "quantite": 10, "produitId": "PRD-A"},
+      {"code": "atropine_1mg", "produit": "Atropine 1 mg ampoule", "quantite": 5}
+    ]
+  },
+  "controles": {
+    "jour": "2026-12-09",
+    "composition": [
+      {"code": "adrenaline_1mg", "produit": "Adrénaline 1 mg/ml ampoule", "quantite": 10, "produitId": "PRD-A"},
+      {"code": "atropine_1mg", "produit": "Atropine 1 mg ampoule", "quantite": 5},
+      {"code": "perfuseur", "produit": "Perfuseur", "quantite": 5}
+    ],
+    "cas": [
+      {"nom": "contenu complet et non périmé : conforme", "contenu": [
+        {"produitId": "PRD-A", "quantite": 10, "peremption": "2027-06-30"},
+        {"code": "atropine_1mg", "quantite": 6},
+        {"code": "perfuseur", "quantite": 5}
+      ], "ecarts": []},
+      {"nom": "un produit manquant", "contenu": [
+        {"produitId": "PRD-A", "quantite": 10},
+        {"code": "perfuseur", "quantite": 5}
+      ], "ecarts": [{"code": "atropine_1mg", "motif": "manquant", "quantite": 5}]},
+      {"nom": "une quantité insuffisante : on réassortit la différence", "contenu": [
+        {"produitId": "PRD-A", "quantite": 7},
+        {"code": "atropine_1mg", "quantite": 5},
+        {"code": "perfuseur", "quantite": 5}
+      ], "ecarts": [{"code": "adrenaline_1mg", "motif": "insuffisant", "quantite": 3}]},
+      {"nom": "un produit périmé (veille du jour) : on le remplace entièrement", "contenu": [
+        {"produitId": "PRD-A", "quantite": 10, "peremption": "2026-12-08"},
+        {"code": "atropine_1mg", "quantite": 5, "peremption": "2026-12-09"},
+        {"code": "perfuseur", "quantite": 5}
+      ], "ecarts": [{"code": "adrenaline_1mg", "motif": "perime", "quantite": 10}]},
+      {"nom": "une quantité à zéro compte comme manquante", "contenu": [
+        {"produitId": "PRD-A", "quantite": 10},
+        {"code": "atropine_1mg", "quantite": 5},
+        {"code": "perfuseur", "quantite": 0}
+      ], "ecarts": [{"code": "perfuseur", "motif": "manquant", "quantite": 5}]}
+    ]
+  },
+  "crud": [
+    {"nom": "ajouter un produit avec sa quantité", "texte": "a=Produit A ×2", "op": "ajouter", "libelle": "Produit B", "quantite": 4, "attendu": "a=Produit A ×2; produit_b=Produit B ×4"},
+    {"nom": "ajouter sans quantité à une composition", "texte": "a=Produit A ×2", "op": "ajouter", "libelle": "Produit B", "refus": "LISTE_QUANTITE_INVALIDE"},
+    {"nom": "changer la quantité d'une ligne", "texte": "a=Produit A ×2; b=Produit B ×4", "op": "quantite", "cle": "b", "quantite": 6, "attendu": "a=Produit A ×2; b=Produit B ×6"},
+    {"nom": "une quantité nulle est refusée", "texte": "a=Produit A ×2", "op": "quantite", "cle": "a", "quantite": 0, "refus": "LISTE_QUANTITE_INVALIDE"},
+    {"nom": "quantité inchangée", "texte": "a=Produit A ×2", "op": "quantite", "cle": "a", "quantite": 2, "refus": "LISTE_QUANTITE_INCHANGEE"},
+    {"nom": "archiver une ligne garde sa quantité", "texte": "a=Produit A ×2; b=Produit B ×4", "op": "archiver", "cle": "a", "attendu": "~a=Produit A ×2; b=Produit B ×4"},
+    {"nom": "renommer une ligne garde sa quantité", "texte": "a=Produit A ×2", "op": "renommer", "cle": "a", "libelle": "Produit A bis", "attendu": "a=Produit A bis ×2"},
+    {"nom": "le signe × est réservé à la quantité", "texte": "a=Produit A ×2", "op": "ajouter", "libelle": "Produit ×3", "quantite": 1, "refus": "LISTE_LIBELLE_INTERDIT"}
+  ]
+}

@@ -9,6 +9,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'flux_commun.dart';
+import 'v3_dispensation.dart';
 
 /// `m6-dispensation` — « Dispensation ». AUCUNE dispensation manuelle (décision du 02/09/2026) : toute délivrance naît d'une ORDONNANCE du médecin passée en
 /// CAISSE ; le justificatif de sortie est le numéro d'ordonnance (RG-03). L'écran est le REGISTRE des délivrances faites ; le geste se fait sur la file de la pharmacie,
@@ -30,7 +31,7 @@ class EcranDispensation extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Aucune dispensation manuelle (décision du 02/09/2026) : toute délivrance naît d’une ordonnance du médecin, passée en caisse — le justificatif de sortie est le numéro d’ordonnance. Cet écran est le REGISTRE des délivrances faites ; le geste se fait sur la file de la pharmacie, débloquée par l’encaissement. Prix d’achat sans marge ; FEFO.';
+      '';
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +51,9 @@ class EcranDispensation extends StatelessWidget with EcranMaquette {
             action: 'Délivrer',
             surAction: (ctx, tache) => _ouvrirDelivrance(ctx, c, tache),
           ),
+          const SizedBox(height: 16),
+          // Le REGISTRE des ordonnances servies et des bons M10 (Direction, 06/12/2026) : à délivrer, partiel, délivré.
+          SectionRegistreDispensation(delivrer: (ctx, o) => _ouvrirDelivrance(ctx, c, {'ordonnanceId': o['id']})),
           const SizedBox(height: 16),
           KpiGrilleSigh(kpis: [
             KpiSigh(
@@ -122,6 +126,15 @@ class EcranDispensation extends StatelessWidget with EcranMaquette {
                   icone: LucideIcons.printer,
                   libelle: 'Imprimer',
                   onPressed: () => _imprimer(ctx, d)),
+              // Le BON DE RETOUR (06/12/2026) ; pour un client libre, sa validation réintègre le lot d'origine (RL-CL-10).
+              if (c.droit.editer) BoutonIcone(icone: LucideIcons.undo2, libelle: 'Bon de retour', onPressed: () => ouvrirBonRetour(context, c, d)),
+              if (c.droit.editer)
+                for (final b in retoursAValider(d))
+                  BoutonSigh(
+                      libelle: 'Valider le retour ${b['reference']}',
+                      icone: LucideIcons.check,
+                      taille: TailleBouton.sm,
+                      onPressed: () => validerRetourClientLibre(context, c, d, b)),
             ],
           ),
         ]);

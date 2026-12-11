@@ -243,9 +243,11 @@ void main() {
     // l'administrateur la voit. 25/11/2026 (suite) : + les types de pièces certifiantes (le jeu livré des types est vidé, l'import reste).
     expect(find.byWidgetPredicate((w) => w is CarteAccesSigh), findsNWidgets(jeuxImport.length));
     expect(find.widgetWithText(BoutonSigh, 'Ouvrir'), findsNothing);
-    expect(jeuxImport.length, 28);
+    // 07/12/2026 (administration v3) : + le répertoire des ambulances, aux droits du jeu des courriers.
+    // 07/12/2026 (configuration v2) : + les nomenclatures normées (CIM-10, BI-RADS, tranches d'âge), aux droits de leur écran métier.
+    expect(jeuxImport.length, 32);
     expect(find.text('Proposition à valider'), findsNothing);
-    expect(find.text('Supporté'), findsNWidgets(28)); // 23/11/2026 : le catalogue des analyses est « Supporté » (plus de validation manuelle)
+    expect(find.text('Supporté'), findsNWidgets(32)); // 23/11/2026 : le catalogue des analyses est « Supporté » (plus de validation manuelle)
     expect(find.textContaining('Source : '), findsNothing);
     expect(find.textContaining('Écrit dans : '), findsNothing);
     expect(find.textContaining('Aucun lot à ce jour'), findsNothing);

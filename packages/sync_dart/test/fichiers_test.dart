@@ -182,11 +182,17 @@ void main() {
       expect(File(chemin('mere-scans/2026-11-11_ARR_0042.pdf')).readAsBytesSync(), o);
       // un autre fileul lit, et le client RECALCULE l'empreinte
       expect(await b.clientFichiers().lire(sha), o);
+      // Un poste appairé SANS clé dans sa configuration lit les scans avec la clé reçue de la mère, chiffrée, à son appairage (10/12/2026).
+      final recue = await poste();
+      expect(recue.cleCliniqueRecue, hasLength(64));
+      expect(await recue.clientFichiers().lire(sha), o);
       expect((await b.clientFichiers().info())['dossier'], chemin('mere-scans'));
       // un fichier inconnu : null, pas une erreur
       expect(await b.clientFichiers().lire('0' * 64), isNull);
-      // sans la clé de clinique : refus nommé côté poste
-      final sansCle = await poste();
+      // sans la clé de clinique : refus nommé côté poste. Depuis le canal local chiffré (10/12/2026), un poste APPAIRÉ par le réseau local reçoit la clé avec son appairage :
+      // le poste sans clé est donc un poste qui ne l'a ni dans sa configuration ni reçue de la mère.
+      final sansCle = Fileul(ConfigFileul(port: 0, mere: base, dbChemin: ':memory:'));
+      expect(sansCle.cleCliniqueRecue, isEmpty);
       expect(() => sansCle.clientFichiers(), throwsA(isA<DocErreur>().having((e) => e.code, 'code', 'CLE_ABSENTE')));
       // mauvaise clé : la mère refuse un bloc qu'elle ne sait pas authentifier
       final fausse = await poste(cle: 'ab' * 32);

@@ -22,6 +22,7 @@ import '../droits/gestes_reserves.dart' show DroitsGestes, gesteReserve, gestesO
 import 'nombres.dart';
 import '../notifications/routage_notifications.dart' show DestinataireNotif, destinatairesBesoinAccordeDe, destinatairesBesoinAccordeSemence;
 import '../numerotation/numerotation.dart';
+import '../securite/libelles_roles.dart' show avecLibellesRoles, LibellesRoles, roleArbitreBesoins;
 
 /// Un refus NOMMÉ : le motif est le texte affiché à l'agent, rien n'a été écrit.
 class RefusAchat implements Exception {
@@ -35,9 +36,12 @@ class RefusAchat implements Exception {
 const directriceAdministrative = 'Directrice administrative';
 
 class EtatBesoin {
-  const EtatBesoin(this.id, this.libelle, this.ton);
+  const EtatBesoin(this.id, this._gabarit, this.ton);
   final String id;
-  final String libelle;
+  final String _gabarit;
+
+  /// Le libellé affiché : un rôle cité (`{role:da}`) se lit du réglage des libellés de rôle (point E, 09/12/2026), jamais écrit ici.
+  String get libelle => avecLibellesRoles(_gabarit);
 
   /// Ton de la maquette (`neutral`, `info`, `warning`, `navy`, `success`, `danger`).
   final String ton;
@@ -48,8 +52,8 @@ const etapesBesoin = [
   EtatBesoin('brouillon', 'Brouillon', 'neutral'),
   EtatBesoin('soumis', 'Soumis', 'info'),
   EtatBesoin('controle_stock', 'Contrôle stock', 'info'),
-  // Libellé « Validation Direction » (Direction, 25/11/2026, images 187 et 188 : « DA » remplacé à l'écran) ; l'identifiant technique `validation_da` ne change pas.
-  EtatBesoin('validation_da', 'Validation Direction', 'warning'),
+  // « Validation <libellé du rôle qui arbitre> » (Direction, 25/11/2026, images 187 et 188 ; libellé réglable, point E du 09/12/2026) ; l'identifiant technique `validation_da` ne change pas.
+  EtatBesoin('validation_da', 'Validation {role:$roleArbitreBesoins}', 'warning'),
   EtatBesoin('accorde', 'Quantité accordée', 'navy'),
   EtatBesoin('prepare', 'Préparation', 'navy'),
   EtatBesoin('livre', 'Livré', 'success'),
@@ -228,7 +232,7 @@ _Bon bonEnregistre(
       saisie['etape'] != existant?['etape'] &&
       !bonDejaValide(existant)) {
     throw RefusAchat(
-        'L’étape « ${etatBesoin(saisie['etape']).libelle} » suppose l’arbitrage du bon, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser le bon en « Validation Direction » : il s’arbitre depuis la vue d’arbitrage.');
+        'L’étape « ${etatBesoin(saisie['etape']).libelle} » suppose l’arbitrage du bon, geste réservé « Valider les achats » (d’origine : ${LibellesRoles.libelle(roleArbitreBesoins)}) que ce rôle ne détient pas. Laisser le bon en « ${etatBesoin('validation_da').libelle} » : il s’arbitre depuis la vue d’arbitrage.');
   }
   final v = {...saisie};
   v['lignes'] = lignes;

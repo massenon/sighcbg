@@ -1,0 +1,17 @@
+{
+ "id": "imp-pathologies",
+ "titre": "Importation du référentiel des pathologies (CIM-10)",
+ "libelle": "Importation du référentiel des pathologies (CIM-10)",
+ "domaine": "Système",
+ "module": "IMP",
+ "moduleLibelle": "Importation de données",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "imp-pathologies"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 894
+}

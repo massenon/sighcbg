@@ -9,6 +9,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rha_commun.dart';
 import 'rhb_commun.dart';
+import 'rhc_assurance_m10.dart' show EcranAssuranceTableau;
 import 'rhc_commun.dart';
 
 /// `m10-assurance-personnel` — « Assurance du personnel » : la clinique soigne ses agents à 100 %. Ce n'est PAS une assurance au sens de M9 : aucun tiers ne rembourse, aucune
@@ -21,6 +22,10 @@ import 'rhc_commun.dart';
 /// ont pas. Écran en LECTURE SEULE : aucune saisie, rien ne remonte à la comptabilité.
 /// E748 ✅ corrigé dans la maquette — les analyses prescrites n'étaient JAMAIS comptées (la date était lue sur `date` / `dateDemande`, le poste écrit `dateHeure`, et le prix sur
 /// `montant`, absent : 25 analyses d'agents invisibles).
+///
+/// ÉCRAN FUSIONNÉ (Direction, 08/12/2026) : « Assurance du personnel : tableau de bord » (`m10-assurance-tableau`) est fondu ici. En tête, les indicateurs du tableau de bord (quatre cartes
+/// au plus, le reste en ligne de synthèse), les plafonds et le suivi des bons ; puis la liste des prestations lues au dossier, dont les chiffres passent en ligne de synthèse (quatre cartes
+/// par écran, pas huit). L'ancien identifiant est un alias de celui-ci (`DonneesNavigation.ecransFusionnes`).
 class EcranAssurancePersonnel extends StatefulWidget with EcranMaquette {
   const EcranAssurancePersonnel({super.key});
 
@@ -72,7 +77,7 @@ class _EtatAssurance extends State<EcranAssurancePersonnel> {
 
   List<Fiche> _prestations(ContexteEcran c) {
     // Le libellé seul vient du catalogue (une demande sans désignation) ; le PRIX n'en vient jamais (lot L7).
-    final analyses = c.magasin.referentiel('analyses');
+    final analyses = c.magasin.collection('analyses').actives;
     Fiche? analyseDe(Object? a) {
       for (final x in analyses) {
         if (x['code'] == a || x['libelle'] == a) return x;
@@ -95,10 +100,15 @@ class _EtatAssurance extends State<EcranAssurancePersonnel> {
     final couverts = _agents(c);
     final libPeriode = rhcLibellePeriodeAssurance(_periode!.valeur);
     return rhbEspace([
+      // En tête : le tableau de bord fusionné (indicateurs, plafonds, suivi des bons).
+      const EcranAssuranceTableau(),
+      const Divider(height: 1),
+      Text('Prestations lues au dossier patient des agents', style: Theme.of(context).textTheme.titleMedium),
       rhbBarre([_periode!, _fonction!], colonnes: 4, boutons: [
         BoutonSigh(libelle: 'Imprimer l’état', icone: LucideIcons.printer, onPressed: () => _imprimer(context, c, rows)),
       ]),
-      KpiGrilleSigh(kpis: [
+      // Quatre cartes par écran (Direction, 07/12/2026) : celles du tableau de bord, en tête ; les chiffres de la liste se lisent en ligne de synthèse.
+      SyntheseKpisSigh(kpis: [
         KpiSigh(libelle: 'Agents ayant un dossier patient', valeur: nombre(couverts.length), icone: LucideIcons.shieldCheck, ton: TonSigh.navy, indice: 'sur ${nombre(rhcPersonnel(c).length)} agents'),
         KpiSigh(libelle: 'Prestations prises en charge', valeur: nombre(rows.length), icone: LucideIcons.stethoscope, ton: TonSigh.info),
         KpiSigh(

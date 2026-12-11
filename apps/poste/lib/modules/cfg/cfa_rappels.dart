@@ -3,10 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_installation.dart';
+import '../../core/service_parametres.dart';
 import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import 'cfa_commun.dart';
+import 'cfg_parametres.dart' show PanneauParametres;
 
 /// `cfg-rappels` — « Rappels & messages » : DEUX objets distincts. Le MODÈLE de message est un gabarit administrable, avec ses variables, écrit une fois ;
 /// le RAPPEL est son envoi à une occasion donnée. Les confondre obligerait à ressaisir le texte à chaque anniversaire. LE LOGICIEL PRÉPARE, IL N'ENVOIE PAS :
@@ -33,12 +36,12 @@ class _EcranRappelsState extends State<EcranRappels> {
     final c = ContexteEcran.of(context);
     final modeles = c.magasin.collection('modelesMessage');
     final rappels = c.magasin.collection('rappels');
-    // L'amorçage vient AVANT le premier rendu (un piège déjà payé trois fois) : les six modèles proposés, à valider par la Direction.
+    // L'amorçage vient AVANT le premier rendu (un piège déjà payé trois fois) : les six modèles proposés, VALIDÉS (Direction, 02/12/2026).
     if (!_amorce) {
       _amorce = true;
       if (modeles.toutes.isEmpty) {
         for (final m in cfaModelesProposes) {
-          modeles.inserer({'statut': 'actif', 'occasion': m.$1, 'libelle': m.$2, 'texte': m.$3, 'actif': true, 'source': 'Modèle proposé — à valider par la Direction'}, prefixe: 'MSG');
+          modeles.inserer({'statut': 'actif', 'occasion': m.$1, 'libelle': m.$2, 'texte': m.$3, 'actif': true, ...cfaTracesModeleValide(c.aujourdhui), 'source': cfaSourceModeleValide}, prefixe: 'MSG');
         }
       }
       // E5200 : les modèles de la maquette ne sont pas tous proposables au SMS (« Résultat disponible », « Rappel de règlement », deux vœux qui disent « santé »). Les modèles NEUTRES
@@ -46,7 +49,7 @@ class _EcranRappelsState extends State<EcranRappels> {
       if (!modeles.toutes.any((m) => m['canal'] == 'sms')) {
         for (final m in smsModelesProposes) {
           modeles.inserer(
-              {'statut': 'actif', 'occasion': m.$1, 'libelle': m.$2, 'texte': m.$3, 'actif': true, 'canal': 'sms', 'source': 'Modèle SMS proposé — à valider par la Direction'},
+              {'statut': 'actif', 'occasion': m.$1, 'libelle': m.$2, 'texte': m.$3, 'actif': true, 'canal': 'sms', ...cfaTracesModeleValide(c.aujourdhui), 'source': cfaSourceModeleSmsValide},
               prefixe: 'MSG');
         }
       }
@@ -81,6 +84,8 @@ class _EcranRappelsState extends State<EcranRappels> {
               OngletDef(id: 'modeles', libelle: 'Modèles de message', compte: ms.length, construire: (_) => const _OngletModeles()),
               OngletDef(id: 'rappels', libelle: 'Rappels préparés', compte: rs.length, construire: (_) => const _OngletRappels()),
               OngletDef(id: 'variables', libelle: 'Variables', compte: cfaVariablesMessage.length, construire: (_) => const _OngletVariables()),
+              // LES DÉCLENCHEURS (Configuration v2, 07/12/2026) : rendez-vous J-n, patiente perdue de vue en CPN, relance assurance niveaux 1 à 3 ; canal et branchement.
+              OngletDef(id: 'declencheurs', libelle: 'Déclencheurs', compte: declencheursRappel.length, construire: (_) => const _OngletDeclencheurs()),
             ]),
           ]);
         });
@@ -211,6 +216,7 @@ class _OngletRappels extends StatelessWidget {
               lignes: trierPar(col.actives, (r) => r['dateEcheance']).reversed.toList(),
               messageVide: 'Aucun rappel préparé.',
               nomExport: 'rappels',
+              archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'rappel'),
               actions: [
                 if (c.droit.editer)
                   BoutonSigh(libelle: 'Préparer les anniversaires du jour', icone: LucideIcons.cake, taille: TailleBouton.sm, onPressed: () => _preparer(context, c)),
@@ -273,4 +279,62 @@ class _OngletVariables extends StatelessWidget {
           for (final v in cfaVariablesMessage) {'jeton': v.$1, 'description': v.$2}
         ]),
       ], espace: 12);
+}
+
+
+/// L'onglet « Déclencheurs » : QUAND un rappel se prépare et PAR QUEL CANAL. Les délais et les canaux sont des paramètres DATÉS (réglés ici, sur la mère, par le panneau commun) ;
+/// chaque déclencheur dit qui valide sa valeur et ce qui n'est pas encore branché pour l'envoi réel (le logiciel prépare ; il ne prétend jamais avoir envoyé).
+class _OngletDeclencheurs extends StatelessWidget {
+  const _OngletDeclencheurs();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final service = serviceParametres(c.magasin, auteur: () => 'lecture');
+    final jour = parametreDateIso(c.aujourdhui);
+    final rattache = ServiceInstallation.de(c.magasin).rattache;
+    return ListenableBuilder(
+        listenable: Listenable.merge([c.magasin.collection(parCollectionParametres), c.magasin.collection('rendezvous')]),
+        builder: (ctx, _) {
+          String valeur(String cle) => '${service.valeur(cle, jour) ?? ''}'.trim();
+          final joursAvant = rappelJoursAvantRdv(service.valeur(cleRappelRdvJoursAvant, jour));
+          final rdvDus = rappelsRdvADeclencher(c.magasin.collection('rendezvous').actives, jour, joursAvant);
+          final delaisRelance = relanceDelaisNiveaux([for (final k in clesRelanceAssuranceNiveaux) service.valeur(k, jour)]);
+          String delaiTexte(DeclencheurRappel d) => switch (d.code) {
+                'rdv' => '$joursAvant jour(s) avant le rendez-vous (${rdvDus.length} rendez-vous à rappeler aujourd’hui)',
+                'cpn' => valeur(d.clesDelai.single).isEmpty ? 'Non fixé' : '${valeur(d.clesDelai.single)} jours sans visite',
+                _ => [
+                    for (var i = 0; i < delaisRelance.length; i++) 'niveau ${i + 1} : ${delaisRelance[i] == null ? 'non fixé' : '${delaisRelance[i]} j'}'
+                  ].join(' · '),
+              };
+          return cfaPile([
+            const NoteSigh(
+                'Un déclencheur PRÉPARE le rappel à partir du modèle de son occasion. Le canal interne est toujours disponible ; l’écran dit, pour le SMS et le courriel, ce qui n’est pas encore branché.',
+                icone: LucideIcons.bellRing),
+            for (final d in declencheursRappel)
+              () {
+                final canal = valeur(d.cleCanal).isEmpty ? canalInterne : valeur(d.cleCanal);
+                final branche = CanalRappel.brancheFor(d.code, canal);
+                return CarteSigh(
+                    key: Key('rappels:declencheur:${d.code}'),
+                    titre: d.libelle,
+                    child: cfaPile([
+                      cfaDiscret(d.description),
+                      DescListeSigh([
+                        ('Délai', delaiTexte(d)),
+                        ('Canal', libellesCanauxRappel[canal] ?? canal),
+                        ('Valeur à valider par', d.quiValide),
+                      ]),
+                      if (branche != null) NoteSigh(branche, key: Key('rappels:non-branche:${d.code}'), ton: TonSigh.attention, icone: LucideIcons.plugZap),
+                    ], espace: 8));
+              }(),
+            cfaSection(
+                'Régler les délais et les canaux',
+                PanneauParametres(
+                    c: c,
+                    estMere: !rattache,
+                    seulementCles: {for (final d in declencheursRappel) ...d.clesDelai, for (final d in declencheursRappel) d.cleCanal})),
+          ], espace: 12);
+        });
+  }
 }

@@ -8,6 +8,8 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'besoins_commun.dart';
+import 'besoins_receptions.dart' show receptionnerCommande;
+import 'v2_commun.dart';
 
 Widget _badgeReception(Object? statut) => statut == 'conforme'
     ? const BadgeSigh('Conforme', ton: TonSigh.succes)
@@ -106,6 +108,10 @@ class EcranLivraisons extends StatelessWidget with EcranMaquette {
               ]),
               const SizedBox(height: 16),
               TableauSigh(
+                archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'bon de livraison', archiver: (f, motif) {
+                    col.mettreAJour(f['id'], {'motifArchivage': motif});
+                    return col.archiver(f['id']);
+                  }),
                 titre: 'Bons de livraison',
                 documentLigne: (ctx, x) => _piece(ctx, x),
                 lignes: actives,
@@ -125,6 +131,10 @@ class EcranLivraisons extends StatelessWidget with EcranMaquette {
                         OptionChamp('conforme', 'Conforme'),
                         OptionChamp('ecart', 'Avec écart'),
                       ]),
+                  // 06/12/2026 : statut du bon (en attente de contrôle, réceptionné, litige), dépôt de destination, période.
+                  filtreCalcule('statutBL', 'Statut', achStatutsBL, achStatutBL),
+                  filtreCalcule('depot', 'Dépôt', achDepots, (l) => achDepotDe(l['depot'])),
+                  filtrePeriodeAchats(c),
                 ],
                 actions: [
                   if (c.droit.editer)
@@ -172,10 +182,22 @@ class EcranLivraisons extends StatelessWidget with EcranMaquette {
                           ? 'Conforme'
                           : 'Écart constaté',
                       rendu: (_, l) => _badgeReception(l['statutReception'])),
+                  ColonneTableau(
+                      cle: 'statutBL',
+                      libelle: 'Statut',
+                      valeur: achStatutBL,
+                      texte: (l) => achLibelleStatutBL(achStatutBL(l)),
+                      rendu: (_, l) => BadgeSigh(achLibelleStatutBL(achStatutBL(l)), ton: tonStatutBL(achStatutBL(l)))),
+                  ColonneTableau(cle: 'numeroBLFournisseur', libelle: 'N° BL fournisseur', sansCoupure: true, texte: (l) => '${l['numeroBLFournisseur'] ?? ''}'),
+                  ColonneTableau(cle: 'depot', libelle: 'Dépôt', texte: (l) => achLibelleDepot(l['depot'])),
                 ],
+                colonnesMasquees: const ['depot'],
                 alClicLigne: (l) => _consulter(context, l),
                 // Le bordereau se corrige : une date mal saisie, un contrôleur oublié ou un écart constaté après coup ne doivent pas obliger à ressaisir.
                 actionsLigne: (ctx, l) => [
+                  // Un bon annoncé se CONTRÔLE (pointage, lots, péremptions, prix d'achat) : le geste n'existe que tant qu'il attend.
+                  if (c.droit.editer && achStatutBL(l) == 'en_attente_controle')
+                    BoutonIcone(icone: LucideIcons.clipboardCheck, libelle: 'Contrôler la livraison', onPressed: () => _controler(context, l)),
                   BoutonIcone(
                       icone: LucideIcons.printer,
                       libelle: 'Imprimer',
@@ -206,7 +228,20 @@ PieceA4 _piece(BuildContext ctx, Fiche l) {
   return pieceLivraison(l, utilisateur: acteur(c).nom, edite: c.aujourdhui, reference: refEtat(c));
 }
 
+/// Ouvre le pointage d'un bon annoncé contre sa commande ; sans la commande (archivée, introuvable), le refus est dit.
+void _controler(BuildContext ecran, Fiche l) {
+  final c = ContexteEcran.of(ecran);
+  final cmd = commandeDeRef(c.magasin, l['commandeRef']);
+  if (cmd == null) {
+    dire(ecran, 'La commande ${l['commandeRef']} du bon ${l['reference']} est introuvable ou archivée : le bon ne se contrôle pas sans elle.', type: TypeToast.erreur);
+    return;
+  }
+  receptionnerCommande(ecran, cmd, livraison: l);
+}
+
 void _consulter(BuildContext ecran, Fiche l) {
+  final ecarts = achEcartsDuBL(l);
+  final c = ContexteEcran.of(ecran);
   afficherTiroir<void>(ecran,
       titre: 'Bon de livraison ${l['reference']}',
       sousTitre: '${l['fournisseurNom']} — ${dateDe(l['date'])}',
@@ -220,6 +255,11 @@ void _consulter(BuildContext ecran, Fiche l) {
           ('Montant', money(l['montant'])),
           ('Contrôlé par', _controleurs(l).join(', ')),
           ('Réception', _badgeReception(l['statutReception'])),
+          ('Statut', BadgeSigh(achLibelleStatutBL(achStatutBL(l)), ton: tonStatutBL(achStatutBL(l)))),
+          ('N° du bon du fournisseur', l['numeroBLFournisseur'] ?? '—'),
+          ('Dépôt de destination', achLibelleDepot(l['depot'])),
+          if (l['resultatControle'] != null) ('Résultat du contrôle', achLibelleResultat(l['resultatControle'])),
+          if ('${l['observations'] ?? ''}'.isNotEmpty) ('Observations', l['observations']),
         ]),
         const SizedBox(height: 16),
         CarteSigh(
@@ -237,10 +277,41 @@ void _consulter(BuildContext ecran, Fiche l) {
                               color: JetonsShell.danger600,
                               fontWeight: FontWeight.w600))
                       : const BadgeSigh('OK', ton: TonSigh.succes)),
+              ColonneMini('Lot', (x) => '${x['lot'] ?? '—'}'),
+              ColonneMini('Péremption', (x) => x['datePeremption'] == null ? '—' : dateDe(x['datePeremption'])),
+              ColonneMini('Prix d’achat', (x) => m(x['prixUnitaire']), droite: true),
               ColonneMini('Montant', (x) => m(x['montant']), droite: true),
             ], lignes: lignesDeBonAchat(l))),
+        if (ecarts.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          CarteSigh(
+              titre: 'Écarts de livraison',
+              sansRemplissage: true,
+              child: MiniTableauSigh(colonnes: [
+                ColonneMini('Article', (e) => '${e['produit']}'),
+                ColonneMini('Type', (e) => achLibelleTypeEcart(e['type'])),
+                ColonneMini('Quantité', (e) => qte(e['quantite']), droite: true),
+                ColonneMini('Valeur', (e) => m(e['valeur']), droite: true),
+                ColonneMini('Statut', (e) => achLibelleStatutEcart(e['statutEcart']),
+                    rendu: (e) => BadgeSigh(achLibelleStatutEcart(e['statutEcart']), ton: tonStatutEcart('${e['statutEcart'] ?? 'ouvert'}'))),
+              ], lignes: ecarts)),
+        ],
+        // Le scan du bon SIGNÉ : rangé aux documents comptables numérisés, rattaché à ce bon.
+        const SizedBox(height: 16),
+        CarteSigh(
+            titre: 'Scan du bon de livraison signé',
+            child: ScanPieceAchat(collection: 'livraisons', piece: l, type: 'Bon de livraison', numero: '${l['numeroBLFournisseur'] ?? l['reference']}')),
       ]),
-      pied: (_) => [
+      pied: (fermer) => [
+            if (c.droit.editer && achStatutBL(l) == 'en_attente_controle')
+              BoutonSigh(
+                  libelle: 'Contrôler la livraison',
+                  icone: LucideIcons.clipboardCheck,
+                  variante: VarianteBouton.succes,
+                  onPressed: () {
+                    fermer();
+                    _controler(ecran, l);
+                  }),
             BoutonSigh(
                 libelle: 'Imprimer',
                 icone: LucideIcons.printer,
@@ -320,6 +391,8 @@ class _EtatModaleLivraison extends State<_ModaleLivraison> {
           ]),
       const ChampDef(
           nom: 'controlePar', libelle: 'Contrôlé par', col: ColChamp.plein),
+      const ChampDef(nom: 'numeroBLFournisseur', libelle: 'N° du bon du fournisseur'),
+      ChampDef(nom: 'depot', libelle: 'Dépôt de destination', type: TypeChamp.select, options: optionsDepots()),
     ],
         r == null
             ? {'date': iso(c.aujourdhui), 'statutReception': 'conforme'}

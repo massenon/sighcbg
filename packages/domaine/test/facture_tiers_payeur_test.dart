@@ -38,6 +38,8 @@ void main() {
     Object? acheteurIfu = ifu,
     Object? acheteurNom = 'GIZ Bénin SARL',
     Object? situation = 'ifu_inactif_ou_absent',
+    Object? taux = '5',
+    String? mode = 'base_plus_aib',
     AssFilleMere? ligne,
     bool sansLigne = false,
     List<F> tiers = const [],
@@ -50,6 +52,8 @@ void main() {
           acheteurIfu: acheteurIfu,
           acheteurNom: acheteurNom,
           situationChoisie: situation,
+          aibTaux: taux,
+          aibMode: mode,
           compagnieCode: 'NSIA',
           compagnieNom: 'NSIA ASSURANCE',
           periode: 'mois',
@@ -75,7 +79,7 @@ void main() {
       expect(f['numero'], 'FT-2026-0001');
       expect(f['type'], typeFactureTiersPayeur);
       expect([f['acheteurIfu'], f['acheteurNom']], [ifu, 'GIZ Bénin SARL']);
-      expect([f['aibSituation'], f['aibTaux']], ['ifu_inactif_ou_absent', 5], reason: 'la situation est celle que le comptable a choisie, le taux celui du barème arrêté');
+      expect([f['aibTaux'], f['aibMode']], [5, 'base_plus_aib'], reason: 'le taux SAISI par le comptable et qui porte l’AIB (01/12/2026)');
       expect(f['montantTTC'], 24000);
       expect(f['aibMontant'], 1200, reason: '5 % du hors taxes (produits de santé exonérés : HT = 24 000)');
       expect(f['netAPayer'], 25200, reason: 'HT + AIB, comme la facture certifiée de référence');
@@ -150,23 +154,23 @@ void main() {
       ]).ok, isTrue);
     });
 
-    test('l\'acheteur : IFU obligatoire, 13 chiffres, nom obligatoire', () {
-      expect(emettre(acheteurIfu: '').refus!.code, 'IFU_ACHETEUR_REQUIS');
-      expect(emettre(acheteurIfu: null).refus!.code, 'IFU_ACHETEUR_REQUIS');
+    test('l\'acheteur : IFU facultatif (01/12/2026), 13 chiffres s\'il est saisi, nom obligatoire', () {
+      expect(emettre(acheteurIfu: '').ok, isTrue);
+      expect(emettre(acheteurIfu: null).ok, isTrue);
       expect(emettre(acheteurIfu: '12345').refus!.code, 'IFU_INVALIDE');
       expect(emettre(acheteurNom: '  ').refus!.code, 'NOM_ACHETEUR_ABSENT');
     });
 
-    test('la situation d\'AIB n\'est JAMAIS présumée, même quand l\'IFU suffirait à la déduire : AIB_SITUATION_A_CHOISIR', () {
-      expect(emettre(situation: '').refus!.code, 'AIB_SITUATION_A_CHOISIR');
-      expect(emettre(situation: null).refus!.code, 'AIB_SITUATION_A_CHOISIR');
-    });
-
-    test('un taux NON ARRÊTÉ ne s\'applique jamais : AIB_SANS_BAREME (le 1 % de l\'IFU actif) ; une situation inconnue est refusée', () {
-      final r = emettre(situation: 'ifu_actif').refus!;
-      expect(r.code, 'AIB_SANS_BAREME');
-      expect(r.motif, contains('1 %'));
-      expect(emettre(situation: 'inconnue').refus!.code, 'AIB_SANS_BAREME');
+    test('le taux SE SAISIT (01/12/2026) : vide = pas d\'AIB ; décimal permis ; illisible ou sans « qui la porte », refus nommés ; plus de barème', () {
+      final sans = emettre(taux: '', mode: null).fiche!;
+      expect([sans['aibTaux'], sans['aibMontant'], sans['netAPayer']], [0, 0, 24000]);
+      final dec = emettre(taux: '2,5').fiche!;
+      expect([dec['aibTaux'], dec['aibMontant'], dec['netAPayer']], [2.5, 600, 24600]);
+      final retenue = emettre(taux: '5', mode: 'aib_soustrait').fiche!;
+      expect([retenue['aibMode'], retenue['montantDu']], ['aib_soustrait', 22800], reason: 'l’assureur paie la base moins l’AIB qu’il retient');
+      expect(emettre(taux: 'abc').refus!.code, 'AIB_TAUX_INVALIDE');
+      expect(emettre(taux: '5', mode: '').refus!.code, 'AIB_MODE_ABSENT');
+      expect(emettre(situation: 'ifu_actif', taux: '1').ok, isTrue, reason: 'l’ancien refus du 1 % non arrêté n’existe plus');
     });
   });
 

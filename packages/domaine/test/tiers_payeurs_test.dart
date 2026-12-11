@@ -79,21 +79,24 @@ void main() {
       F decider(String role, Map<String, Object?> saisie) => tiersDeciderAib(
               role: role, facture: b, saisie: saisie, acteur: 'X', instant: '2026-11-20T11:00:00Z', situations: situations, versions: bareme)
           .toJson();
-      expect(decider('caissier', {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'})['code'], 'IMPUTATION_AIB_RESERVEE');
+      expect(decider('caissier', {'appliquer': true, 'taux': '5', 'mode': 'base_plus_aib'})['code'], 'IMPUTATION_AIB_RESERVEE');
       expect(decider('comptable', const {})['code'], 'AIB_DECISION_ABSENTE');
-      final ok = decider('comptable', {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+      final ok = decider('comptable', {'appliquer': true, 'taux': '2,5', 'mode': 'aib_soustrait'});
       expect(ok['ok'], isTrue);
-      expect((ok['decision'] as Map)['taux'], 5, reason: 'le taux ARRÊTÉ du barème à la date de la pièce');
+      expect([(ok['decision'] as Map)['taux'], (ok['decision'] as Map)['mode']], [2.5, 'aib_soustrait'], reason: 'le taux SAISI (décimal) et qui porte l’AIB (01/12/2026)');
       expect(decider('comptable', {'appliquer': false})['code'], 'AIB_MOTIF_ABSENT');
       final non = decider('da', {'appliquer': false, 'motif': 'Le tiers paie lui-même son AIB'});
       expect((non['decision'] as Map)['taux'], 0);
     });
 
-    test('un taux NON arrêté ne s\'applique jamais : le refus du barème est rendu (D1, D8), pas un taux commode', () {
-      final r = tiersDeciderAib(
-          role: 'comptable', facture: brouillon(), saisie: {'appliquer': true, 'situation': 'ifu_actif'}, acteur: 'X', instant: 'i', situations: situations, versions: bareme);
-      expect(r.ok, isFalse);
-      expect(r.refus!.code, 'AIB_SANS_BAREME');
+    test('le taux se SAISIT (01/12/2026) : illisible, nul ou sans « qui la porte », refus nommés ; plus de barème ni de refus AIB_SANS_BAREME (D1, D8 supprimées)', () {
+      String? code(Map<String, Object?> saisie) =>
+          tiersDeciderAib(role: 'comptable', facture: brouillon(), saisie: saisie, acteur: 'X', instant: 'i', situations: situations, versions: bareme).refus?.code;
+      expect(code({'appliquer': true, 'taux': 'abc', 'mode': 'base_plus_aib'}), 'AIB_TAUX_INVALIDE');
+      expect(code({'appliquer': true, 'taux': '0', 'mode': 'base_plus_aib'}), 'AIB_TAUX_NUL');
+      expect(code({'appliquer': true, 'taux': '5', 'mode': 'autre'}), 'AIB_MODE_INCONNU');
+      expect(code({'appliquer': true, 'taux': '5'}), isNull, reason: 'non dit : la pièce suit le réglage de la clinique');
+      expect(code({'appliquer': true, 'taux': '1', 'mode': 'base_plus_aib', 'situation': 'ifu_actif'}), isNull, reason: 'l’ancien refus du 1 % non arrêté n’existe plus');
     });
 
     test('l\'émission exige la décision (TIERS_AIB_DECISION_ABSENTE) ; une pièce émise ne se redécide pas', () {
@@ -153,7 +156,7 @@ void main() {
     test('tiers : inconnu, sans version à la date, sans IFU, date illisible', () {
       expect(proposer(code: 'TP-999').refus!.code, 'TIERS_INCONNU');
       expect(proposer(date: '2025-01-01').refus!.code, 'TIERS_SANS_VERSION');
-      expect(proposer(versions: [tiers(ifu: null)]).refus!.code, 'IFU_ACHETEUR_REQUIS');
+      expect(proposer(versions: [tiers(ifu: null)]).ok, isTrue, reason: 'l’IFU d’un tiers payeur n’est plus exigé (01/12/2026)');
       expect(proposer(date: '20/11/2026').refus!.code, 'FACTURE_TIERS_DATE_INVALIDE');
     });
 
@@ -260,13 +263,21 @@ void main() {
       expect(r.ecritures.any((x) => x['compte'] == CpdComptesAib.graine.subi), isFalse, reason: 'D4 : jamais de compte d\'AIB subi');
     });
 
-    test('mode AIB soustrait avec un AIB : AUCUNE écriture (ce serait de l\'AIB SUBI, D4), la raison est dite', () {
-      final r = ecrituresFactureTiers(emise(tiersModeAibSoustrait), comptes: CpdComptesAib.graine);
-      expect(r.passee, isFalse);
-      expect(r.nonPassee, ecritureNonPasseeAibSubi);
-      expect(r.motif, contains('D4'));
-      final a = ecrituresAvoirFactureTiers(emise(tiersModeAibSoustrait), montant: 1000, numeroAvoir: 'AV-1', pieceAvoirId: 'A1', jour: '2026-11-21', comptes: CpdComptesAib.graine);
-      expect(a.passee, isFalse);
+    test('l\'assureur RETIENT l\'AIB (01/12/2026) : la facture est passée — débit Clients du dû (base − AIB), débit AIB subi, crédit HT et TVA ; l\'avoir contre-passe au prorata', () {
+      final f = emise(tiersModeAibSoustrait);
+      final r = ecrituresFactureTiers(f, comptes: CpdComptesAib.graine);
+      expect(r.passee, isTrue);
+      final subi = r.ecritures.firstWhere((e) => e['compte'] == CpdComptesAib.graine.subi);
+      expect([subi['debit'], subi['credit']], [f['aibMontant'], 0]);
+      expect(r.ecritures.any((e) => e['compte'] == CpdComptesAib.graine.retenu), isFalse, reason: 'rien en AIB collecté : c’est l’assureur qui retient');
+      expect(deb(r.ecritures), cre(r.ecritures), reason: 'RG-10');
+      expect(r.ecritures.firstWhere((e) => e['compte'] == '411000')['debit'], f['montantDu']);
+      final a = ecrituresAvoirFactureTiers(f, montant: f['montantTTC'] as num, numeroAvoir: 'AV-1', pieceAvoirId: 'A1', jour: '2026-11-21', comptes: CpdComptesAib.graine);
+      expect(a.passee, isTrue);
+      expect(deb(a.ecritures), cre(a.ecritures));
+      expect(a.ecritures.firstWhere((e) => e['compte'] == CpdComptesAib.graine.subi)['credit'], f['aibMontant']);
+      final ancienne = ecrituresAvoirFactureTiers({...f, 'ecritureStatut': 'non_passee'}, montant: 1000, numeroAvoir: 'AV-2', pieceAvoirId: 'A2', jour: '2026-11-21', comptes: CpdComptesAib.graine);
+      expect(ancienne.passee, isFalse, reason: 'une pièce d’avant le 01/12/2026 sans écriture : son avoir n’en passe pas');
     });
 
     test('mode AIB soustrait SANS AIB (taux 0) : les deux modes coïncident, l\'écriture est passée', () {

@@ -65,6 +65,8 @@ const List<String> champsPersonnelPaieRh = [
   'dateEmbaucheProvisoire',
   'cnss',
   'cnssProvisoire',
+  // L'IFU de l'agent (01/12/2026) : facultatif, il sert à l'AIB du salaire ; donnée fiscale, masquée à l'équipe comme le numéro CNSS.
+  'ifu',
   'confirmationsValeurs',
   'valeursAttente',
   'assurance',
@@ -200,4 +202,4 @@ RefusRh? controlerPerimetreEquipeRh({required PorteePersonnel portee, required M
 RefusRh? controlerPorteeValeurAttenteRh(PorteePersonnel portee) => portee == PorteePersonnel.complete
     ? null
     : const RefusRh('VALEUR_ATTENTE_HORS_PORTEE', 'Les valeurs d’attente (salaire, catégorie, date d’embauche, numéro CNSS) ne se lisent ni ne se confirment depuis la fiche de l’équipe.',
-        'Demander à un rôle qui lit tout le personnel (la DAF ou l’administrateur).');
+        'Demander à un rôle qui lit tout le personnel (la Direction ou l’administrateur).');

@@ -123,13 +123,13 @@ void main() {
       expect(() => m.collection(colModelesCertificat).mettreAJour('${v1['id']}', {'corps': 'autre'}), throwsA(isA<EcritureRefusee>()), reason: 'une version ne se réécrit pas');
     });
 
-    casM14('« Texte en vigueur » : absent sans le geste (administrateur), présent pour la Direction, sur les deux écrans', (t) async {
+    casM14('« Texte en vigueur » : présent pour l’administrateur et pour la Direction (le geste est accordé aux deux, décision du 02/12/2026), sur les deux écrans', (t) async {
       final m = magasin();
       poserTypeRiche(m, delta('Texte {{patient_nom}}.'));
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'admin');
-      expect(find.byKey(const Key('cfa:modele:TPCX1')), findsNothing);
+      expect(find.byKey(const Key('cfa:modele:TPCX1')), findsOneWidget);
       await ouvrirM14(t, m, 'cfg-certificats', role: 'admin');
-      expect(find.byKey(const Key('cfa:texte:TPC17')), findsNothing);
+      expect(find.byKey(const Key('cfa:texte:TPC17')), findsOneWidget);
       await ouvrirM14(t, m, 'cfg-certificats', role: 'direction');
       expect(find.byKey(const Key('cfa:texte:TPC17')), findsOneWidget);
     });

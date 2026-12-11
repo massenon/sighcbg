@@ -116,13 +116,13 @@ class AdaptateurNonConfigure implements AdaptateurMecef {
       ? const RefusMecef(
           mecefCodeNonConfigure,
           'e-MECeF non configuré : dossier d’interface DGI requis.',
-          'La vente reste en attente de certification. Choisir le mode « Boîtier physique », ou fournir le dossier d’interface de la DGI.')
+          'La vente reste une pro-forma. Choisir le mode « Boîtier physique », ou fournir le dossier d’interface de la DGI.')
       : RefusMecef(
           mecefCodeNonConfigure,
           modeleBoitier == null
               ? 'Boîtier non configuré : aucun adaptateur n’est branché à ce poste (modèle, interface et protocole du boîtier non documentés).'
               : 'Boîtier non configuré : aucun adaptateur n’est branché à ce poste (${mecefMentionAdaptateurBoitier(modeleBoitier)} ; interface et protocole non documentés).',
-          'La vente reste en attente de certification. Elle se retransmettra quand l’adaptateur du boîtier sera livré (lot M3).');
+          'La vente reste une pro-forma. Elle se retransmettra quand l’adaptateur du boîtier sera livré (lot M3).');
 
   @override
   Future<ReponseCertification> emettre(DemandeCertification demande) async => ReponseCertification.refus(refus);

@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../m8/facture_sortie_vue.dart' show blocFactureFinPriseEnCharge;
 import 'cs_commun.dart';
 import 'cs_modale.dart';
 
@@ -50,12 +51,15 @@ class EcranDossiersConsultation extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('dossiersConsultation');
     return ListenableBuilder(
-        listenable: Listenable.merge([col, c.magasin.collection('consultations')]),
+        listenable: Listenable.merge([
+          col,
+          for (final n in ['consultations', 'ordonnances', 'factures', 'demandesAnalyses', 'demandesImagerie', 'patients']) c.magasin.collection(n)
+        ]),
         builder: (ctx, _) {
-          final rows = col.actives;
+          final rows = lignesDossiersSuivis(c.magasin, col.actives);
           final k = csKpisDossiers(rows, iso(c.aujourdhui));
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            KpiGrilleSigh(colonnes: 5, kpis: [
+            KpiGrilleSigh(kpis: [
               KpiSigh(
                   libelle: 'En attente',
                   valeur: nombre(k.attente),
@@ -75,17 +79,14 @@ class EcranDossiersConsultation extends StatelessWidget with EcranMaquette {
                   ton: TonSigh.attention,
                   indice: 'Examens prescrits, décision suspendue'),
               KpiSigh(
-                  libelle: 'Clôturés',
-                  valeur: nombre(k.cloture),
-                  icone: LucideIcons.checkCheck,
-                  ton: TonSigh.succes),
-              KpiSigh(
                   libelle: 'Venues du jour',
                   valeur: nombre(k.duJour),
                   icone: LucideIcons.calendarDays,
                   ton: TonSigh.navy,
                   indice: dateFR(c.aujourdhui)),
             ]),
+            // Quatre cartes au plus, sans exception (Direction, 07/12/2026) : « Venues du jour » (rétabli le 07/12) garde sa carte ; les dossiers clôturés se lisent ici.
+            SyntheseSigh(elements: [('Clôturés', nombre(k.cloture))]),
             const SizedBox(height: 16),
             const NoteSigh(
                 'Enchaînement — 1. l’accueil relève les constantes · 2. vous enregistrez le dossier (anamnèse, antécédents, examen IPPOA) · 3. « Ouvrir la fiche de consultation » : synthèse, diagnostic et SEULE étape de prescription · 4. la caisse encaisse une facture globale, puis pharmacie, laboratoire et imagerie exécutent.',
@@ -109,7 +110,14 @@ class _Registre extends StatelessWidget {
         titre: '${d['patient']} — ${d['patientCode'] ?? d['nip'] ?? ''}',
         sousTitre: '${d['reference'] ?? d['id']}   ·   ${csEtatDossier(d['etat'])['label']}',
         largeurMax: 768,
-        corps: recapDossier(c.magasin, d),
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          recapDossier(c.magasin, d),
+          // FIN DE PRISE EN CHARGE (Direction, 03/12/2026) : un dossier d'URGENCE clôturé se facture (consultation d'urgence, examens, soins, médicaments délivrés le jour de la venue).
+          if (d['typeVenue'] == 'urgence' && d['etat'] == 'cloture') ...[
+            const SizedBox(height: 16),
+            blocFactureFinPriseEnCharge(ecran, c, type: hosFinUrgences, patientId: d['patientId'], jour: DateTime.tryParse('${d['dateArrivee'] ?? ''}')),
+          ],
+        ]),
         pied: (fermer) => [
               if (csDossierEnregistre(d) && c.droit.editer)
                 BoutonSigh(
@@ -124,6 +132,12 @@ class _Registre extends StatelessWidget {
                   icone: LucideIcons.printer,
                   variante: VarianteBouton.secondaire,
                   onPressed: () => imprimerDossier(ecran, d)),
+              BoutonSigh(
+                  key: const Key('dossier:rapport-medical'),
+                  libelle: 'Rapport médical',
+                  icone: LucideIcons.fileText,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => imprimerRapportMedicalConsultation(ecran, d)),
             ]);
   }
 
@@ -191,6 +205,13 @@ class _Registre extends StatelessWidget {
         FiltreTableau(nom: 'typeVenue', libelle: 'Type de venue', options: [
           for (final t in csTypesVenue) OptionChamp('${t['value']}', '${t['label']}')
         ]),
+        // Qui paie, statut financier, résultats attendus (Direction, 06/12/2026) : LUS (`cs_suivi.dart`), jamais saisis.
+        FiltreTableau(nom: 'couverture', libelle: 'Couverture', options: [for (final s in csCouvertures) OptionChamp(s.code, s.libelle)]),
+        FiltreTableau(nom: 'financier', libelle: 'Statut financier', options: [for (final s in csStatutsFinanciers) OptionChamp(s.code, s.libelle)]),
+        const FiltreTableau(nom: 'resultats', libelle: 'Résultats', options: [
+          OptionChamp('attente', 'En attente de résultats'),
+          OptionChamp('disponibles', 'Résultats disponibles'),
+        ]),
         const FiltreTableau(nom: 'sexe', libelle: 'Sexe', options: [
           OptionChamp('F', 'Féminin'),
           OptionChamp('M', 'Masculin')
@@ -245,6 +266,18 @@ class _Registre extends StatelessWidget {
             libelle: 'Praticien',
             texte: (r) => vrai(r['soignant']) ? '${r['soignant']}' : '—'),
         ColonneTableau(
+            cle: 'diagnosticRetenu',
+            libelle: 'Diagnostic',
+            texte: (r) => vrai(r['diagnosticRetenu']) ? '${r['diagnosticRetenu']}' : '—'),
+        ColonneTableau(
+            cle: 'financier',
+            libelle: 'Statut financier',
+            texte: (r) => csStatutFinancier('${r['financier']}').libelle,
+            rendu: (_, r) {
+              final s = csStatutFinancier('${r['financier']}');
+              return BadgeSigh(s.libelle, ton: tonCs(s.ton == 'succes' ? 'success' : (s.ton == 'attention' ? 'warning' : s.ton)));
+            }),
+        ColonneTableau(
             cle: 'etat',
             libelle: 'État',
             texte: (r) => '${csEtatDossier(r['etat'])['label']}',
@@ -285,9 +318,34 @@ class _Registre extends StatelessWidget {
             icone: LucideIcons.printer,
             libelle: 'Imprimer le dossier',
             onPressed: () => imprimerDossier(ecran, r)),
+        BoutonIcone(
+            icone: LucideIcons.fileText,
+            libelle: 'Rapport médical',
+            onPressed: () => imprimerRapportMedicalConsultation(ecran, r)),
       ],
     );
   }
+}
+
+/// Les dossiers ENRICHIS de ce qui se lit ailleurs : couverture du patient, statut financier (factures des ordonnances), résultats attendus. Un champ lu, jamais écrit.
+List<Fiche> lignesDossiersSuivis(Magasin m, List<Fiche> dossiers) {
+  final patients = {for (final p in m.collection('patients').actives) '${p['id']}': p};
+  final parCode = {for (final p in patients.values) '${p['code']}': p};
+  final ords = m.collection('ordonnances').actives;
+  final facts = m.collection('factures').actives;
+  final ana = m.collection('demandesAnalyses').actives;
+  final img = m.collection('demandesImagerie').actives;
+  return [
+    for (final d in dossiers)
+      {
+        ...d,
+        'couverture': csCouverturePatient(patients['${d['patientId']}'] ?? parCode['${d['patientCode']}']),
+        'financier': csStatutFinancierDossier(d, ordonnances: ords, factures: facts),
+        'resultats': (d['ordonnanceIds'] as List? ?? const []).isEmpty && d['etat'] != 'attente_labo'
+            ? 'sans'
+            : (csResultatsEnAttente(d, ordonnances: ords, analyses: ana, imagerie: img) ? 'attente' : 'disponibles'),
+      }
+  ];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------

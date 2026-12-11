@@ -4,7 +4,7 @@
  "libelle": "Grille salariale",
  "domaine": "RH",
  "module": "M10",
- "moduleLibelle": "Affectations et carrière",
+ "moduleLibelle": "Personnel & carrière",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 829
+ "dureeMs": 921
 }

@@ -1,0 +1,31 @@
+# Checklist de Recette — Module Ressources Humaines (CBG et autre installation)
+
+| ID | Écran (Module RH) | Scénario de test à exécuter | Résultat attendu (Critère d'acceptation) | Test CBG (OK/KO) | Test autre installation (OK/KO) | Anomalies / Observations |
+| :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| RH-01 | 1. Fiches de poste | Création et duplication d'une fiche de poste (ex. Infirmier, Caissier) avec profil RBAC associé | Fiche enregistrée, visible dans le référentiel et sélectionnable lors de l'embauche |  |  |  |
+| RH-02 | 2. Tableau de bord RH | Vérifier les KPIs (effectif actif, répartition par service/sexe, alertes contrats/congés) et filtrer par service | KPIs exacts, recalcul dynamique selon les filtres, zéro mention d'une autre clinique (isolation CBG / autre installation) |  |  |  |
+| RH-03 | 3. Personnel | Rechercher un agent par matricule, service, type de contrat et statut ; exporter la liste en Excel/PDF | Filtrage multi-critères fonctionnel, export propre et fidèle aux résultats filtrés |  |  |  |
+| RH-04 | 4. Fiche employé | Créer un agent avec photo, matricule, CNSS/IFU, pièces numérisées et lien vers compte logiciel | Tous les onglets sauvegardés, fichiers joints téléchargeables, compte utilisateur lié |  |  |  |
+| RH-05 | 4. Fiche employé (Départ) | Clôturer le départ d'un agent depuis sa fiche | Statut passé à Parti ; désactivation immédiate en cascade du badge, du compte utilisateur et des droits M10 |  |  |  |
+| RH-06 | 5. Contrats | Créer un CDD arrivant à échéance dans 15 jours, éditer le PDF, puis renouveler ou résilier | Alerte d'échéance affichée sur le Dashboard ; statut mis à jour correctement après action |  |  |  |
+| RH-07 | 6. Badges du personnel | Générer un badge individuel avec QR Code sécurisé et photo de l'agent | Badge créé avec identifiant unique, statut Valide, prêt pour impression |  |  |  |
+| RH-08 | 7. Vérifier un badge | Scanner/saisir un badge valide, puis le révoquer et le rescanner | 1er contrôle : bandeau vert BADGE VALIDE ; 2e contrôle après révocation : bandeau rouge BADGE RÉVOQUÉ |  |  |  |
+| RH-09 | 8. Modèles de badge | Personnaliser un modèle recto/verso et vérifier le logo et l'identité de la clinique | Mise en page sauvegardée avec le logo/nom exclusif de l'établissement connecté (CBG ou autre installation) |  |  |  |
+| RH-10 | 9. Planche d'impression des badges | Sélectionner plusieurs agents, générer la planche PDF A4 avec repères de découpe et marquer imprimé | PDF A4 haute définition généré sans chevauchement, statut du lot passé à Imprimé |  |  |  |
+| RH-11 | 10. Planning & gardes | Affecter des créneaux (Jour, Garde 24h, Astreinte) et tenter de planifier un agent en congé validé | Planning publié par service ; blocage ou alerte explicite en cas de chevauchement avec un congé |  |  |  |
+| RH-12 | 11. Propositions de planning | Soumettre une proposition de planning ou d'échange de garde depuis un chef de service/agent et l'approuver | La proposition approuvée met à jour automatiquement le Planning officiel |  |  |  |
+| RH-13 | 12. Mon espace | Se connecter avec un compte agent standard et consulter planning, solde congés, primes et bons M10 | Données strictement limitées à l'agent connecté ; dépôt d'une demande de congé opérationnel |  |  |  |
+| RH-14 | 13. Statistiques de garde | Calculer le décompte mensuel des gardes (semaine vs week-end/férié) sur un service | Totaux exacts par agent conformes au planning réalisé, export Excel/PDF conforme |  |  |  |
+| RH-15 | 14. Statistiques des permanences | Filtrer les permanences/astreintes effectuées sur le mois par praticien et service | Heures et vacations correctement totalisées, distinction Planifiée vs Effectuée |  |  |  |
+| RH-16 | 15. Taux de présence par service | Comparer les heures prévues vs réalisées sur tous les services de la clinique | Pourcentages de présence et d'absentéisme exacts, export analytique opérationnel |  |  |  |
+| RH-17 | 16. Présences & absences | Enregistrer un pointage quotidien, un retard et une absence justifiée avec pièce jointe | Registre horodaté mis à jour, impact répercuté dans le taux de présence |  |  |  |
+| RH-18 | 17. Congés | Déposer et valider une demande de 3 jours de congés annuels | Solde de congés décrémenté de 3 jours, créneaux bloqués sur le planning, titre de congé PDF généré |  |  |  |
+| RH-19 | 18. Ordres de mission | Créer, valider et imprimer un ordre de mission officiel PDF | Document PDF généré avec en-tête de la clinique connectée, dates et frais validés |  |  |  |
+| RH-20 | 19. Évaluations | Créer une fiche d'évaluation (période d'essai ou annuelle), saisir la grille et finaliser | Note globale calculée, compte-rendu PDF généré et archivé sur la fiche employé |  |  |  |
+| RH-21 | 20. Sanctions | Enregistrer une demande d'explication ou un avertissement avec pièce justificative | Procédure enregistrée avec accès restreint (confidentialité RBAC), courrier PDF éditable |  |  |  |
+| RH-22 | 21. Primes | Importer les gardes du mois depuis Statistiques de garde, ajouter une prime manuelle et valider le lot | Calcul exact des montants variables, lot verrouillé et exportable vers la paie/comptabilité |  |  |  |
+| RH-23 | 22. Événements du personnel | Enregistrer un événement (naissance ou mariage) avec acte justificatif | Événement tracé, alerte RH déclenchée pour mise à jour des ayants droit M10 |  |  |  |
+| RH-24 | 23. Frais de participation | Enregistrer une prise en charge de formation/congrès avec facture et valider | Dossier validé, montant suivi et pièce justificative téléchargeable |  |  |  |
+| RH-25 | 24. Assurance du personnel (M10) | Rattacher un enfant/conjoint avec justificatif, émettre un bon M10 (ticket 80 mm) et vérifier caisse/compta | Ticket M10 imprimé avec QR interne et mention NON FISCALISÉ ; zéro compteur MECeF ni écriture 706000 ; blocage après départ agent |  |  |  |
+| RH-26 | 25. Prestataires externes | Créer un médecin vacataire avec N° IFU, enregistrer une vacation et vérifier disponibilité en comptabilité | Prestataire actif ; IFU transmis sans taux AIB codé en dur (saisie libre du taux en comptabilité) |  |  |  |
+| RH-27 | 26. Sécurité & entretien | Planifier une ronde ou un bionettoyage/collecte DASRI et valider la checklist d'exécution | Intervention horodatée par zone/service, possibilité de signaler un incident sécurité |  |  |  |

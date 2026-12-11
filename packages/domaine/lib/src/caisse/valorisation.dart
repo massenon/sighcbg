@@ -21,7 +21,8 @@ library;
 
 import '../format/js.dart';
 import '../tarifs/tarifs.dart';
-import 'encaissement.dart' show compteClientsAssurance, comptePrestations, creanceAssureurConstatee, numeroPieceCaisse;
+import 'encaissement.dart' show comptePrestations, creanceAssureurConstatee, numeroPieceCaisse;
+import '../comptabilite/cpa_syscohada.dart' show CpaComptesSyscohada;
 
 /// Le code nommé du refus d'encaissement d'une ligne sans prix (stable : les écrans, les tests et le journal le lisent).
 const String codePrixAValoriser = 'PRIX_A_VALORISER';
@@ -283,7 +284,8 @@ ResultatValorisation valoriserLigne(Map<String, Object?> facture, String ligneId
       'statut': 'brouillon',
     };
     complement
-      ..add({...base, 'compte': compteClientsAssurance, 'debit': pa.toDouble(), 'credit': 0.0})
+      // Référentiel SYSCOHADA (07/12/2026) : la part assurée va au compte de la COMPAGNIE en vigueur, marquée `creanceAssureur`.
+      ..add({...base, 'compte': CpaComptesSyscohada.enVigueur().creanceCompagnie, 'creanceAssureur': true, 'debit': pa.toDouble(), 'credit': 0.0})
       ..add({...base, 'compte': comptePrestations, 'debit': 0.0, 'credit': pa.toDouble()});
   }
   return ResultatValorisation(facture: apres, ecritures: complement);

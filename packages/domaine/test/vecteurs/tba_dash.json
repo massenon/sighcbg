@@ -3702,8 +3702,8 @@
     {
      "genre": "bloc",
      "premierRegard": {
-      "texte": "À REGARDER EN PREMIER Le compte RH a été fermé — les ressources humaines relèvent de la DAF. Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.",
-      "ligne": "Le compte RH a été fermé — les ressources humaines relèvent de la DAF.",
+      "texte": "À REGARDER EN PREMIER Le compte RH a été fermé — les ressources humaines relèvent de la Direction. Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.",
+      "ligne": "Le compte RH a été fermé — les ressources humaines relèvent de la Direction.",
       "valeur": null,
       "note": "Le rôle est archivé, non supprimé : la Direction pourra le recréer depuis la matrice des droits sans retoucher le logiciel.",
       "lien": null,

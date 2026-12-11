@@ -1,0 +1,17 @@
+{
+ "id": "m10-assurance-repertoire",
+ "titre": "Agents et ayants droit",
+ "libelle": "Agents et ayants droit",
+ "domaine": "Assurance",
+ "module": "M10",
+ "moduleLibelle": "Assurance du personnel",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m10-assurance-repertoire"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1065
+}

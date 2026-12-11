@@ -9,11 +9,12 @@ import '../comptabilite/cpa_referentiels.dart' show cpaCentresCout;
 import '../comptabilite/cpc_bfr.dart' show cpcJoursEntre;
 import '../format/format_fr.dart';
 import '../format/js.dart';
-import '../hospitalisation/hos_regles.dart' show hosChambres, hosTypesChambre;
+import '../hospitalisation/hos_regles.dart' show hosChambres, hosTypesChambre, hosVersDate;
 import '../parametres/parametres_clinique.dart' show seuilSeme;
 import '../paie/pai_moteur.dart' show PaiParametresOrtb, paiCalculOrtb;
 import '../paie/pai_baremes.dart' show PaiTauxPaie;
 import '../referentiels/regles.dart' show resultatRendu, secteurNormalise;
+import '../rh/assurance_personnel.dart' show apBonAnnule, apLignesAValoriser, apValeurBon;
 import '../referentiels/tranches_age.dart' show tranchesAgeDe;
 import '../stock/points.dart' show groupePrestation, groupesPrestation;
 import 'pil_vue.dart';
@@ -127,7 +128,9 @@ List<double> pilDelaisDemandeRendu(Iterable<PilFiche> demandes, Iterable<PilFich
     if (!pilVrai(r['demandeImagerieId'])) continue;
     final d = parId[r['demandeImagerieId']];
     if (d == null || !pilVrai(d['dateHeure']) || !pilVrai(r['renduLe'])) continue;
-    final a = DateTime.tryParse('${d['dateHeure']}'), b = DateTime.tryParse('${r['renduLe']}');
+    // `new Date(x)` : un `renduLe` en date SEULE (« 2026-08-26 », reprise ancienne) vaut minuit UTC. `DateTime.tryParse` le lisait à minuit LOCAL, une heure
+    // plus tôt sur un poste en UTC+1 : le délai dépendait du fuseau de la machine.
+    final a = hosVersDate(d['dateHeure']), b = hosVersDate(r['renduLe']);
     if (a == null || b == null) continue;
     final h = b.difference(a).inMilliseconds / 36e5;
     if (h >= 0 && h < aberrationHeures) delais.add(h);
@@ -430,6 +433,38 @@ class PilCoutAgent {
   final List<(String, num, num)> bulletins;
 }
 
+/// LA CONSOMMATION M10 d'un agent sur un mois (`AAAA-MM`) : la valeur de ses bons de prise en charge validés (ni annulés ni archivés), lignes au TARIF pour un
+/// acte et au PAMP pour un produit (`apValeurBon`), et le nombre de lignes encore « à valoriser » (jamais comptées zéro en silence).
+({double valeur, int aValoriser}) pilConsommationM10Mois(Iterable<PilFiche> bons, {required Object? agentId, required String mois}) {
+  var v = 0.0, n = 0;
+  for (final b in bons) {
+    if (b['statut'] == 'archive' || b['statutBon'] == apBonAnnule || '${b['agentId'] ?? ''}' != '${agentId ?? ''}') continue;
+    if (!pilJour(b['date']).startsWith(mois)) continue;
+    v += apValeurBon(b);
+    n += apLignesAValoriser(b);
+  }
+  return (valeur: v, aValoriser: n);
+}
+
+/// LE COÛT GLOBAL d'un agent sur un mois (relevé du 07/12/2026) : le coût employeur (brut + charges patronales), les primes du lot VALIDÉ du mois (transmises à
+/// la paie) et sa consommation M10. [primesValidees] faux : le lot du mois n'est pas validé, ses primes ne sont pas comptées et on le dit.
+List<PilKpi> pilKpisCoutGlobal({
+  required num coutEmployeur,
+  required num primes,
+  required bool primesValidees,
+  required ({double valeur, int aValoriser}) consommation,
+  required String mois,
+}) {
+  final total = coutEmployeur + primes + consommation.valeur;
+  return [
+    PilKpi('Coût employeur mensuel', money(coutEmployeur), indice: 'Brut + charges patronales', ton: 'navy'),
+    PilKpi('Primes du mois', primesValidees ? money(primes) : 'Non comptées', indice: primesValidees ? 'Lot de primes validé ($mois)' : 'Lot de primes de $mois non validé', ton: 'info'),
+    PilKpi('Consommation M10 du mois', money(consommation.valeur),
+        indice: consommation.aValoriser > 0 ? '${nombre(consommation.aValoriser)} ligne(s) à valoriser, non comptée(s)' : 'Produits au PAMP, actes au tarif', ton: 'attention'),
+    PilKpi('Coût global du mois', money(total), indice: 'Coût employeur + primes + consommation M10', ton: 'succes'),
+  ];
+}
+
 bool _bulletinDe(PilFiche b, PilFiche a) =>
     (pilVrai(b['personnelId']) && b['personnelId'] == a['id']) ||
     (pilVrai(b['agentId']) && b['agentId'] == a['id']) ||
@@ -549,10 +584,12 @@ PilRentabilite pilRentabilite({
       final l = (raw as Map).cast<String, Object?>();
       // LA LIGNE ENTIÈRE est passée au moteur : un accouchement et un pansement sont tous deux des « actes », seul le secteur du catalogue les sépare.
       final g = groupePrestation(l['categorie'], l, secteurParCode);
+      // La part du personnel (M10) est DÉDUITE : elle n'est pas une recette (relevé du 07/12/2026).
+      final mt = pilN(l['montant']) - (pilN(l['partPersonnel']) > 0 ? pilN(l['partPersonnel']) : 0);
       if (g != null && parGroupe.containsKey(g.id)) {
-        parGroupe[g.id] = parGroupe[g.id]! + pilN(l['montant']);
+        parGroupe[g.id] = parGroupe[g.id]! + mt;
       } else {
-        horsGroupe += pilN(l['montant']);
+        horsGroupe += mt;
       }
     }
   }

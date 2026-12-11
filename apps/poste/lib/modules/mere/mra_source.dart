@@ -18,7 +18,7 @@ abstract class SourceMra {
   Future<({String code, String cle})> codeMobile(String etiquette, {required String profil, String? fonction, String? service});
 
   /// Les mêmes codes AVEC la durée de validité que la mère annonce. Par défaut (une source qui ne la connaît pas) : aucune durée, et l'écran dit que la mère n'annonce rien.
-  /// [attribution] : l'utilisateur système auquel le code est ATTRIBUÉ (`utilisateur`, `utilisateur_libelle`), la durée choisie (`validite_min`) et l'auteur (`par`) ; 24/11/2026.
+  /// [attribution] : l'utilisateur système auquel le code est ATTRIBUÉ (`utilisateur`, `utilisateur_libelle`) et l'auteur (`par`) ; 24/11/2026.
   Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) async => CodeEmis(code: await codeAppareil(etiquette));
   Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) async {
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction, service: service);

@@ -1,0 +1,827 @@
+{
+ "nom": "stock--317-rappels-lots",
+ "ecran": "m6-rappels-lots",
+ "role": "stock",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Déclarer un rappel",
+   "rect": [
+    820.6,
+    141.0,
+    179.8,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tableau de bord stock",
+   "rect": [
+    1008.4,
+    141.0,
+    207.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Pharmacie & Stocks",
+   "rect": [
+    1224.2,
+    141.0,
+    191.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    440.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    440.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    440.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    664.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    664.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1207.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bloquer les lots",
+   "icone": true,
+   "rect": [
+    1247.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Clore",
+   "icone": true,
+   "rect": [
+    1287.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la fiche de rappel",
+   "icone": true,
+   "rect": [
+    1327.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Voir",
+   "icone": true,
+   "rect": [
+    1207.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Retirer du stock (retour fournisseur)",
+   "icone": true,
+   "rect": [
+    1247.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Clore",
+   "icone": true,
+   "rect": [
+    1287.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la fiche de rappel",
+   "icone": true,
+   "rect": [
+    1327.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    770.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    829.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   792.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   832.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   876.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1036.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1141.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1166.4,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1181.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1201.4,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1227.4,
+   0.0,
+   200.6,
+   56.0
+  ],
+  "nom-courant": [
+   1273.4,
+   14.5,
+   132.6,
+   14.0
+  ],
+  "role-courant": [
+   1273.4,
+   28.5,
+   114.4,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Logistique": [
+   8.0,
+   60.0,
+   102.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   110.7,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   189.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   274.8,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   377.8,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   432.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   560.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   664.4,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m6-rappels-lots|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   177.0,
+   116.0,
+   117.7,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   161.1,
+   28.0
+  ],
+  "ral:nouveau": [
+   820.6,
+   141.0,
+   179.8,
+   36.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   50.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   318.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:produit": [
+   1066.5,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:etat": [
+   45.0,
+   410.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:source": [
+   385.5,
+   410.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   440.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:rappels-lots": [
+   912.0,
+   440.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:rappels-lots": [
+   1021.1,
+   440.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   507.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   524.0,
+   84.2,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   544.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   524.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   615.0,
+   1392.0,
+   16.0
+  ],
+  "liste:rappels-lots": [
+   24.0,
+   647.0,
+   1392.0,
+   261.0
+  ],
+  "kit:tableau": [
+   24.0,
+   647.0,
+   1392.0,
+   261.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   648.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   660.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   711.0,
+   1390.0,
+   155.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   711.0,
+   146.2,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1191.0,
+   750.0,
+   224.0,
+   57.0
+  ],
+  "ral:voir:RAL-DEMO-2": [
+   1207.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "ral:bloquer:RAL-DEMO-2": [
+   1247.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "ral:clore:RAL-DEMO-2": [
+   1287.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "ral:imprimer:RAL-DEMO-2": [
+   1327.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "ral:archiver:RAL-DEMO-2": [
+   1367.0,
+   760.0,
+   36.0,
+   36.0
+  ],
+  "ral:voir:RAL-DEMO-1": [
+   1207.0,
+   819.0,
+   36.0,
+   36.0
+  ],
+  "ral:retirer:RAL-DEMO-1": [
+   1247.0,
+   819.0,
+   36.0,
+   36.0
+  ],
+  "ral:clore:RAL-DEMO-1": [
+   1287.0,
+   819.0,
+   36.0,
+   36.0
+  ],
+  "ral:imprimer:RAL-DEMO-1": [
+   1327.0,
+   819.0,
+   36.0,
+   36.0
+  ],
+  "ral:archiver:RAL-DEMO-1": [
+   1367.0,
+   819.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   866.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    792.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    832.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    876.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1036.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1141.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "5 alerte(s) en attente",
+   "rect": [
+    1181.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1227.4,
+    0.0,
+    200.6,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1207.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Bloquer les lots",
+   "rect": [
+    1247.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Clore",
+   "rect": [
+    1287.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la fiche de rappel",
+   "rect": [
+    1327.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    760.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Voir",
+   "rect": [
+    1207.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Retirer du stock (retour fournisseur)",
+   "rect": [
+    1247.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Clore",
+   "rect": [
+    1287.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la fiche de rappel",
+   "rect": [
+    1327.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    819.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

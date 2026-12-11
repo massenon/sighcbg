@@ -10,6 +10,9 @@ import '../../shell/contexte_ecran.dart';
 import '../m4/mat_commun.dart';
 import '../m4/mat_crud.dart';
 import 'rha_commun.dart';
+import 'rhe_commun.dart' show rheRefus;
+import 'rhf_complements.dart' show RhfVacationsPrestataires;
+import 'rhf_dossier.dart' show rhfEmettreBadgePrestataire;
 
 /// `m10-prestataires` — intervenants extérieurs rémunérés à l'acte. La question posée par la Direction n'est pas « qui est référencé » mais « combien
 /// nous coûtent-ils, sur quels actes, et lesquels ne fournissent pas de facture normalisée » (conséquence fiscale directe : charge non déductible,
@@ -43,7 +46,22 @@ class EcranPrestataires extends StatelessWidget with EcranMaquette {
       prefixeId: 'PRE',
       triInitial: 'nom',
       taillePage: 15,
-      apresTableau: (ctx) => Padding(padding: const EdgeInsets.only(top: 16), child: _graphiques(col.actives)),
+      // JOURNAL DES VACATIONS et rappel AIB (Direction, 06/12/2026) : sous les graphiques.
+      apresTableau: (ctx) => Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_graphiques(col.actives), const SizedBox(height: 16), const RhfVacationsPrestataires()])),
+      // BADGE PRESTATAIRE (Direction, 06/12/2026) : un badge d'identification, numéroté et signé comme celui d'un agent ; absent sans le droit d'écrire.
+      actionsSup: (ctx, p) => [
+        if (c.droit.editer)
+          BoutonIcone(
+              icone: LucideIcons.idCard,
+              libelle: 'Émettre un badge prestataire',
+              onPressed: () {
+                final r = rhfEmettreBadgePrestataire(c, p);
+                if (r != null) return rheRefus(ctx, r);
+                ToastsSigh.afficher(ctx, 'Badge du prestataire émis.', type: TypeToast.succes, detail: 'À imprimer depuis le registre des badges.');
+              }),
+      ],
       colonnes: [
         ColonneTableau(cle: 'reference', libelle: 'N°', sansCoupure: true, rendu: (_, r) => matRef(r['reference'])),
         const ColonneTableau(cle: 'nom', libelle: 'Prestataire'),

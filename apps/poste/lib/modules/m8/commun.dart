@@ -93,10 +93,45 @@ List<Fiche> lignesDe(Fiche f) {
   ];
 }
 
-/// `etatFacture(f, {proforma})` : la facture normalisée (ou pro-forma, non fiscale) imprimable. Le total des colonnes est REFAIT depuis les lignes.
+/// Le contenu du code QR fiscal d'une facture normalisée : le QR renvoyé par le dispositif quand la fiche le porte, sinon sa forme
+/// `F;IFU émetteur;code MECeF/DGI;IFU client (13 zéros s'il est inconnu);date et heure AAAAMMJJHHMMSS`. Une seule écriture pour la facture de la caisse et celle du registre MECeF.
+String contenuQrFiscal(Fiche f, String code, String ifuEmetteur, String ifuClient) {
+  final propre = '${f['qrCode'] ?? ''}'.trim();
+  if (propre.isNotEmpty) return propre;
+  final client = ifuClient.replaceAll(RegExp(r'\D'), '');
+  final d = DateTime.tryParse('${f['date'] ?? ''}');
+  String deux(int n) => n.toString().padLeft(2, '0');
+  final quand = d == null ? '' : '${d.year}${deux(d.month)}${deux(d.day)}${deux(d.hour)}${deux(d.minute)}${deux(d.second)}';
+  return 'F;$ifuEmetteur;$code;${client.isEmpty ? '0000000000000' : client};$quand';
+}
+
+/// Le bloc fiscal compact d'une pièce RÉELLEMENT normalisée (valeurs rendues par le dispositif, jamais fabriquées) ; `null` sinon. Une pièce de démonstration (numéro simulé)
+/// le porte filigrané « ÉCHANTILLON ».
+MecefFacture? mecefFactureDe(Fiche f, IdentiteImprimee i) {
+  if (!porteBlocFiscal(f)) return null;
+  String t(String k) => '${f[k] ?? ''}'.trim();
+  final code = t('codeMecefDgi').isNotEmpty ? t('codeMecefDgi') : numeroMecefAffiche(f);
+  final d = DateTime.tryParse(t('date'));
+  final heure = t('heureMecef').isNotEmpty
+      ? t('heureMecef')
+      : (d == null ? '' : '${dateFR(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}:${d.second.toString().padLeft(2, '0')}');
+  return MecefFacture(
+      qr: contenuQrFiscal(f, code, i.ifu, t('ifuClient')),
+      code: code,
+      nim: t('nimMecef'),
+      compteurs: t('compteursMecef'),
+      heure: heure,
+      echantillon: numeroMecefDeDemonstration(f));
+}
+
+/// `etatFacture(f, {proforma})` : la facture imprimable de la caisse, AU FORMAT DU MODÈLE DE FACTURE ADRESSÉE À L'ASSUREUR (10/12/2026) : sous l'en-tête légal, l'opérateur et
+/// le bloc fiscal à gauche, la date et les cadres « ASSUREUR » / « ASSURÉ » (ou « PATIENT ») à droite ; le titre et « REF N° » ; le tableau des lignes (référence, désignation,
+/// quantité, prix unitaire, remise, prix net, et pour une pièce assurée le taux, la part de l'assurance et la part du patient, puis le montant), le « MONTANT TOTAL » ; à
+/// gauche les parts, à droite l'arrêté en lettres ; les mentions ; la signature du caissier, son nom sous la ligne. Le total des colonnes est REFAIT depuis les lignes.
 ///
-/// [mecefActif] : MECeF fermé (bascule P0-5), la pièce imprimée ne porte NI la rubrique « Base normalisée MECeF », NI l'identifiant fiscal, NI le bloc
-/// de normalisation : elle s'intitule « Facture » et garde l'IFU et le RCCM de l'en-tête légal, qui ne relèvent pas du dispositif.
+/// TANT QUE LE MECeF N'EST PAS ACTIF, LA PIÈCE EST UNE PRO-FORMA (règle du 10/12/2026, `natureFactureImprimee`) : titre « Facture pro-forma », cadre et mention « n'est pas une
+/// facture normalisée », filigrane « Pro-forma », ni bloc fiscal, ni base MECeF. [mecefActif] : l'état du module (bascule P0-5) ; l'IFU et le RCCM de l'en-tête légal restent.
+/// [operateur] : « matricule - nom » de l'agent qui édite (défaut : [utilisateur]) ; [nomAssureur] : le nom de la compagnie (la pièce ne porte que son code).
 PieceA4 pieceFacture(Fiche f,
     {bool proforma = false,
     bool mecefActif = true,
@@ -104,8 +139,12 @@ PieceA4 pieceFacture(Fiche f,
     required String utilisateur,
     required DateTime edite,
     required String reference,
-    IdentiteImprimee? identite}) {
+    IdentiteImprimee? identite,
+    String? operateur,
+    String? nomAssureur}) {
   final i = identite ?? IdentiteImprimee.semence;
+  final nature = proforma ? NatureFactureImprimee.proFormaDevis : natureFactureImprimee(f, mecefEnService: mecefActif);
+  final normalisee = nature == NatureFactureImprimee.normalisee;
   final lignes = lignesDe(f);
   final avecAssurance =
       lignes.any((l) => n(l['partAssureur']) > 0) || f['assureur'] != null;
@@ -116,11 +155,26 @@ PieceA4 pieceFacture(Fiche f,
       ? n(l['partPatient'])
       : n(l['quantite']) *
           (l['prixNet'] != null ? n(l['prixNet']) : n(l['prixUnitaire']));
+  // Le prix NET d'une unité : celui que la ligne porte, ou, quand une remise globale ou conventionnelle a réduit son montant, le montant net divisé par la quantité (comme le ticket).
+  num puNet(Fiche l) => n(l['remiseGlobale']) + n(l[champRemiseConventionnelle]) > 0 && n(l['quantite']) > 0
+      ? montantLigne(l) / n(l['quantite'])
+      : (l['prixNet'] != null ? n(l['prixNet']) : n(l['prixUnitaire']));
+  num remiseUnitaire(Fiche l) {
+    final r = n(l['prixUnitaire']) - puNet(l);
+    return r > 0 ? r : 0;
+  }
+
+  String taux(Fiche l) => n(l['taux']) > 0 ? '${texteTaux(n(l['taux']))} %' : '—';
   final colonnes = [
     ColonneEtat(
         libelle: 'Référence',
-        valeur: (l) => l['produitId'] ?? l['nature'] ?? '—'),
-    ColonneEtat(libelle: 'Désignation', valeur: (l) => l['designation']),
+        valeur: (l) => l['acteCode'] ?? l['produitId'] ?? l['nature'] ?? '—'),
+    // « Taux saisi » à la caisse (10/12/2026) : la pièce le dit sur la ligne, avec le taux du barème qu'il a remplacé.
+    ColonneEtat(
+        libelle: 'Désignation',
+        valeur: (l) => l['exclu'] == true
+            ? '${l['designation']} — $mentionExcluCouverture'
+            : (mentionTauxSaisi(l) != null ? '${l['designation']} — ${mentionTauxSaisi(l)}' : l['designation'])),
     ColonneEtat(
         libelle: 'Qté',
         valeur: (l) => l['quantite'],
@@ -128,6 +182,9 @@ PieceA4 pieceFacture(Fiche f,
         somme: (l) => n(l['quantite'])),
     ColonneEtat(
         libelle: 'P.U', valeur: (l) => mLigne(l, 'prixUnitaire'), droite: true),
+    ColonneEtat(libelle: 'Remise', valeur: (l) => ligneAValoriser(l) ? '—' : m(remiseUnitaire(l)), droite: true),
+    ColonneEtat(libelle: 'P.U net', valeur: (l) => ligneAValoriser(l) ? libelleLigneSansMontant(l, montant: m) : m(puNet(l)), droite: true),
+    if (avecAssurance) ColonneEtat(libelle: 'Taux', valeur: taux, droite: true),
     if (avecAssurance)
       ColonneEtat(
           libelle: 'Part ass.',
@@ -149,95 +206,100 @@ PieceA4 pieceFacture(Fiche f,
   final horsTotal = mentionAValoriser(f);
   final remises = n(f['montantRemises']);
   final assure = f['assureur'] != null;
+  final reste = n(f['reliquat']);
+  // LES PARTS (à gauche du pied, comme le modèle) : le brut et les remises s'il y en a, le total, PART ASSUREUR / PART ASSURÉ, ce qui reste dû, la base MECeF d'une pièce normalisée.
   final rep = TableauEtat(colonnes: [
     ColonneEtat(libelle: 'Rubrique', valeur: (r) => r['k']),
     ColonneEtat(libelle: 'Montant', valeur: (r) => r['v'], droite: true),
   ], lignes: [
-    {'k': 'Montant brut', 'v': m(n(f['montantTTC']) + remises)},
-    if (remises > 0) {'k': 'Remises accordées', 'v': '- ${m(remises)}'},
+    if (remises > 0) {'k': 'Montant brut', 'v': m(n(f['montantTTC']) + remises)},
+    // VD-03 (Direction, 08/12/2026) : la remise de la convention de la compagnie se lit à part, sous son libellé (« Remise conventionnelle x % »).
+    if (remises - n(f[champRemiseConventionnelle]) > 0) {'k': 'Remises accordées', 'v': '- ${m(remises - n(f[champRemiseConventionnelle]))}'},
+    if (n(f[champRemiseConventionnelle]) > 0) {'k': '${f[champLibelleRemiseConventionnelle] ?? 'Remise conventionnelle'} (part assureur)', 'v': '- ${m(f[champRemiseConventionnelle])}'},
     {'k': 'Montant total de la facture$horsTotal', 'v': m(f['montantTTC'])},
-    if (assure)
-      {
-        'k':
-            'Part assureur ${f['assureur']}${f['souscripteur'] != null ? ' — ${f['souscripteur']}' : ''}',
-        'v': m(f['partAssurance'])
-      },
-    {'k': 'Part à la charge du patient$horsTotal', 'v': m(f['partPatient'])},
+    {'k': 'PART ASSUREUR', 'v': m(f['partAssurance'] ?? 0)},
+    {'k': 'PART ASSURÉ$horsTotal', 'v': m(f['partPatient'])},
     // La part NON ASSURÉE n'est pas le ticket modérateur : elle porte les lignes qu'AUCUNE compagnie ne couvre.
-    {
-      'k': 'dont part NON ASSURÉE (aucune couverture)',
-      'v': m(partNonAssuree(lignes))
-    },
-    {'k': 'TOTAL DÛ$horsTotal', 'v': m(f['reliquat'] ?? f['partPatient'])},
-    {'k': 'Montant réglé', 'v': m(f['montantPaye'])},
-    {'k': 'Reste à payer$horsTotal', 'v': m(f['reliquat'])},
-    // MECeF fermé, la pièce ne porte pas de rubrique fiscale (P0-5).
-    if (mecefActif)
-      {'k': 'Base normalisée MECeF', 'v': m(f['baseMecef'] ?? f['montantPaye'])},
+    if (assure && partNonAssuree(lignes) > 0) {'k': 'dont part NON ASSURÉE (aucune couverture)', 'v': m(partNonAssuree(lignes))},
+    if (reste > 0) {'k': 'Montant réglé', 'v': m(f['montantPaye'])},
+    if (reste > 0) {'k': 'Reste à payer$horsTotal', 'v': m(reste)},
+    // Seule une pièce NORMALISÉE porte une rubrique fiscale (P0-5, règle du 10/12/2026).
+    if (normalisee) {'k': 'Base normalisée MECeF', 'v': m(f['baseMecef'] ?? f['montantTTC'])},
   ]);
+  final dossier = f['operationDissociee'] == true ? 'opération détachée du dossier' : '${f['patientCode'] ?? '—'}';
+  final compagnie = (nomAssureur ?? '').trim().isNotEmpty ? nomAssureur!.trim() : '${f['assureur'] ?? ''}';
+  String? sinon(Object? v, String libelle) => '${v ?? ''}'.trim().isEmpty ? null : '$libelle : ${'$v'.trim()}';
+  final cadres = [
+    if (assure) ...[
+      CadreFacture('Assureur', [
+        compagnie,
+        if (sinon(f['numeroPolice'], 'N° de police') != null) sinon(f['numeroPolice'], 'N° de police')!,
+        if (sinon(f['bonPriseEnCharge'], 'Bon de prise en charge') != null) sinon(f['bonPriseEnCharge'], 'Bon de prise en charge')!,
+      ]),
+      CadreFacture('Assuré', [
+        '${f['patient'] ?? ''}',
+        'Dossier : $dossier',
+        if (sinon(f['souscripteur'], 'Souscripteur') != null) sinon(f['souscripteur'], 'Souscripteur')!,
+        if ('${f['type'] ?? ''}'.trim().isNotEmpty) 'Nature : ${f['type']}',
+      ]),
+    ] else
+      CadreFacture('Patient', [
+        '${f['patient'] ?? ''}',
+        'Dossier : $dossier',
+        if ('${f['type'] ?? ''}'.trim().isNotEmpty) 'Nature : ${f['type']}',
+      ]),
+  ];
+  final mention = proforma ? mentionFactureProFormaDevis : mentionFactureImprimee(f, mecefEnService: mecefActif);
   return PieceA4(
-    titre: proforma
-        ? 'Facture pro-forma'
-        : (mecefActif ? 'Facture normalisée' : 'Facture'),
-    sousTitre:
-        '${f['numero']}${mecefActif && f['numeroMecef'] != null && !proforma ? ' — ${numeroMecefAffiche(f)}' : ''}',
-    filigrane: proforma ? 'Pro-forma' : null,
+    titre: titreFactureImprimee(nature),
+    sousTitre: 'REF N° : ${f['numero']}${normalisee && f['numeroMecef'] != null ? ' — ${numeroMecefAffiche(f)}' : ''}',
+    // Une pro-forma (devis, ou facture émise non normalisée) se voit sur toute la page.
+    filigrane: nature == NatureFactureImprimee.normalisee || nature == NatureFactureImprimee.bonPersonnel ? null : 'Pro-forma',
     reference: reference,
     utilisateur: utilisateur,
     edite: edite,
-    cartouche: [
-      ('Facture n°', '${f['numero']}'),
-      ('Date', dateDe(f['date'])),
-      ('Patient', '${f['patient'] ?? ''}'),
-      (
-        'Dossier',
-        f['operationDissociee'] == true
-            ? 'opération détachée du dossier'
-            : '${f['patientCode'] ?? '—'}'
-      ),
-      ('Nature', '${f['type'] ?? ''}'),
-      (
-        'Assurance',
-        assure
-            ? '${f['assureur']}${f['souscripteur'] != null ? ' — ${f['souscripteur']}' : ''}'
-            : 'Aucune'
-      ),
-      ('N° de police', '${f['numeroPolice'] ?? '—'}'),
-      ('RCCM', i.rccm),
-    ],
     identite: i,
+    lieuDate: false,
+    blocsAvantTitre: [
+      BlocEnteteFacture(
+          operateur: (operateur ?? '').trim().isEmpty ? utilisateur : operateur!.trim(),
+          date: dateLong(DateTime.tryParse('${f['date'] ?? ''}') ?? edite),
+          mecef: normalisee ? mecefFactureDe(f, i) : null,
+          avertissement: nature == NatureFactureImprimee.proFormaNonNormalisee
+              ? 'FACTURE PRO-FORMA — n’est pas une facture normalisée'
+              : (nature == NatureFactureImprimee.proFormaDevis ? 'FACTURE PRO-FORMA — estimation, non fiscale' : null),
+          cadres: cadres),
+    ],
     blocs: [
       if (f['libelleVolet'] != null)
         BlocTexte(
             '${f['libelleVolet']}${jumelle != null ? ' — pièce jumelle : ${jumelle['numero']}' : ''}',
             gras: true),
-      BlocTableau(TableauEtat(colonnes: colonnes, lignes: lignes)),
+      BlocTableau(TableauEtat(colonnes: colonnes, lignes: lignes, libelleTotal: 'MONTANT TOTAL')),
       if (horsTotal.isNotEmpty)
         const BlocTexte(
             'Une ligne « prix à valoriser » n’a pas encore de prix d’achat : elle n’entre dans aucun total (jamais pour zéro) et se règle dès que son prix est fixé.',
             italique: true),
-      BlocTableau(rep),
-      BlocTexte(
-          '${i.formuleArrete} : ${montantEnLettres(f['partPatient'])}.',
-          gras: true),
+      // Le pied du modèle : les parts à gauche, l'arrêté en lettres (le MONTANT TOTAL de la facture, comme le modèle et le ticket) à droite.
+      BlocColonnes([
+        BlocTableau(rep)
+      ], [
+        BlocTexte('${i.formuleArrete} :', gras: true),
+        BlocTexte(montantEnLettres(f['montantTTC']).toUpperCase(), italique: true),
+      ], flexGauche: 1, flexDroite: 1),
       // DÉCISION DE LA DIRECTION (20/11/2026, §13) : la facture (normalisée ou non) ne mentionne NI les versements NI les modes de règlement — le montant total, le libellé d'arrêté et
       // le montant en lettres seulement. Le détail des versements (mode, modalité, référence, montant) n'est que sur le REÇU DÉTAILLÉ.
-      if (proforma)
-        const BlocTexte(
-            'Facture pro-forma — document non fiscal, établi à titre d’estimation. Elle ne vaut pas facture normalisée et ne peut servir de justificatif comptable.',
-            italique: true)
-      else if (mecefActif)
-        const BlocTexte('Facture normalisée conforme au dispositif de facturation électronique en vigueur en République du Bénin.', italique: true),
-      if (mecefActif && !proforma && f['numeroMecef'] != null && numeroMecefDeDemonstration(f))
+      BlocTexte(mention, italique: nature != NatureFactureImprimee.proFormaNonNormalisee, gras: nature == NatureFactureImprimee.proFormaNonNormalisee),
+      if (normalisee && f['numeroMecef'] != null && numeroMecefDeDemonstration(f))
         const BlocTexte('EXEMPLE DE DÉMONSTRATION : le numéro MECeF de cette pièce n’est pas un numéro fiscal.', gras: true),
-      if (mecefActif && !proforma && f['numeroMecef'] != null)
+      if (normalisee && f['numeroMecef'] != null)
         BlocTexte(
-            'Identifiant fiscal MECeF : ${numeroMecefAffiche(f)} — IFU : ${i.ifu} — RCCM : ${i.rccm} — Statut de transmission : ${f['statutMecef'] == 'valide' ? 'validée par l’administration fiscale' : (etatMecefDe(f)?.libelle ?? f['statutMecef'])}'),
+            'Identifiant fiscal MECeF : ${numeroMecefAffiche(f)} — IFU : ${i.ifu} — RCCM : ${i.rccm} — Statut de transmission : validée par l’administration fiscale'),
       if (i.formulePolitesse.isNotEmpty) BlocTexte(i.formulePolitesse, gras: true),
     ],
-    // Pas de signature patient sur une pièce de caisse : c'est la caisse qui atteste l'encaissement.
-    signatures: const [
-      Signature('Le Caissier', mention: 'Signature et cachet')
+    // Pas de signature patient sur une pièce de caisse : c'est la caisse qui atteste l'encaissement. Le NOM du signataire (l'agent qui édite) s'écrit sous la ligne.
+    signatures: [
+      Signature('Le Caissier', nom: utilisateur, nomFige: true, mention: 'Signature et cachet')
     ],
   );
 }
@@ -384,7 +446,13 @@ PieceA4 pieceEngagement(Fiche f,
   final tr = (n(e['tranches']).toInt()).clamp(1, 12);
   final part = (montant / tr).round();
   final d0 = DateTime.tryParse('${e['date']}') ?? edite;
-  final lignes = [
+  // L'échéancier SAISI échéance par échéance (06/12/2026) s'imprime tel quel ; sans lui, les tranches égales d'avant.
+  final saisies = echeancesDeFacture(f);
+  final lignes = saisies.isNotEmpty
+      ? [
+          for (final (i, x) in saisies.indexed) {'tranche': 'Échéance ${i + 1} sur ${saisies.length}', 'echeance': dateDe(x.date), 'montant': x.montant}
+        ]
+      : [
     for (var i = 0; i < tr; i++)
       {
         'tranche': 'Tranche ${i + 1} sur $tr',
@@ -460,6 +528,8 @@ String idAvoirSuivant(Magasin m) =>
   annulations.add(m.collection('factures').mettreAJour(fac['id'], {
     'avoirIds': [...((fac['avoirIds'] as List?) ?? const []), idAvoir],
     'montantAvoirs': r.montantAvoirs,
+    // L'avoir solde d'abord le reste dû (07/12/2026) : la pièce porte son nouveau reliquat.
+    if (r.reliquatApres != null) 'reliquat': r.reliquatApres,
   }));
   m.journaliser('Facture d’avoir émise', 'M8', 'Avoir',
       '${r.avoir['reference']}', null, {

@@ -192,7 +192,6 @@ class _EtatFacturesTiers extends State<OngletFacturesTiers> {
     if (_ctl != null && sig == _signature) return _ctl!;
     _ctl?.dispose();
     _signature = sig;
-    final situations = c.magasin.collection('situationsAib').actives;
     return _ctl = ControleurFormulaire([
       ChampDef(
           nom: 'souscripteur',
@@ -202,20 +201,31 @@ class _EtatFacturesTiers extends State<OngletFacturesTiers> {
           col: ColChamp.plein,
           options: [for (final l in widget.lignes) OptionChamp(l.souscripteur, '${l.souscripteur} — ${money(l.assureur)} sur ${nombre(l.factures.length)} facture(s)')],
           aide: 'La pièce naît d’une ligne du relevé : son montant est la part prise en charge, jamais une saisie.'),
-      const ChampDef(nom: 'ifu', libelle: 'IFU de l’entreprise', col: ColChamp.demi, aide: 'Obligatoire, 13 chiffres.'),
-      const ChampDef(nom: 'nom', libelle: 'Nom de l’entreprise', col: ColChamp.demi, aide: 'Obligatoire : il accompagne l’IFU sur la pièce normalisée.'),
-      ChampDef(
-          nom: 'situation',
-          libelle: 'Situation de l’acheteur (AIB)',
+      const ChampDef(nom: 'ifu', libelle: 'IFU de l’entreprise', col: ColChamp.demi, aide: 'Facultatif (13 chiffres s’il est saisi).'),
+      const ChampDef(nom: 'nom', libelle: 'Nom de l’entreprise', col: ColChamp.demi, aide: 'Obligatoire.'),
+      // LE TAUX SE SAISIT (décision du 01/12/2026) : vide = pas d'AIB ; sinon un pourcentage décimal, et l'on dit qui la porte.
+      const ChampDef(nom: 'aibTaux', libelle: 'Taux de l’AIB (%)', type: TypeChamp.nombre, col: ColChamp.demi, aide: 'Vide : pas d’AIB. Décimal permis (exemple : 2,5).'),
+      const ChampDef(
+          nom: 'aibMode',
+          libelle: 'Qui porte l’AIB',
           type: TypeChamp.select,
-          col: ColChamp.plein,
+          col: ColChamp.demi,
           options: [
-            const OptionChamp('', '— à choisir : jamais présumée —'),
-            for (final s in situations) OptionChamp('${s['code']}', '${s['libelle'] ?? s['code']}')
+            OptionChamp('', '— sans AIB —'),
+            OptionChamp('base_plus_aib', 'La clinique l’ajoute à sa facture'),
+            OptionChamp('aib_soustrait', 'L’assureur la retient au règlement'),
           ],
-          aide: 'Le comptable choisit : le taux est celui du barème ARRÊTÉ en vigueur, un taux non arrêté ne s’applique jamais.'),
+          aide: 'Tous les assureurs ne retiennent pas l’AIB.'),
       const ChampDef(nom: 'note', libelle: 'Note (facultatif)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
-    ], {'souscripteur': widget.lignes.isEmpty ? '' : widget.lignes.first.souscripteur, 'situation': ''});
+    ], {
+      'souscripteur': widget.lignes.isEmpty ? '' : widget.lignes.first.souscripteur,
+      // Le taux général des parts assurées, proposé (décision du 01/12/2026) ; vide s'il n'est pas réglé : pas d'AIB.
+      'aibTaux': (() {
+        final t = aibTauxGeneralA(c.magasin.collection(parCollectionParametres).toutes, aibCleTauxAssurances, isoJour(c.aujourdhui));
+        return t == 0 ? '' : aibLibelleTaux(t).replaceAll(' %', '');
+      })(),
+      'aibMode': ''
+    });
   }
 
   @override
@@ -238,7 +248,8 @@ class _EtatFacturesTiers extends State<OngletFacturesTiers> {
         'souscripteur': '${v['souscripteur']}',
         'ifu': '${v['ifu'] ?? ''}',
         'nom': '${v['nom'] ?? ''}',
-        'situation': '${v['situation'] ?? ''}',
+        'aibTaux': '${v['aibTaux'] ?? ''}',
+        'aibMode': '${v['aibMode'] ?? ''}',
         'note': '${v['note'] ?? ''}',
       });
       return;
@@ -249,7 +260,8 @@ class _EtatFacturesTiers extends State<OngletFacturesTiers> {
         maintenant: c.aujourdhui,
         acheteurIfu: v['ifu'],
         acheteurNom: v['nom'],
-        situationChoisie: v['situation'],
+        aibTaux: v['aibTaux'],
+        aibMode: '${v['aibMode'] ?? ''}',
         compagnieCode: widget.code,
         compagnieNom: widget.nom,
         periode: widget.periode,
@@ -331,7 +343,7 @@ class _EtatFacturesTiers extends State<OngletFacturesTiers> {
               rendu: (_, r) => r['numeroMecef'] != null
                   ? BadgeSigh('${r['numeroMecef']}', ton: TonSigh.succes)
                   : (r['statutMecef'] == 'en_attente'
-                      ? const BadgeSigh('En attente de certification', ton: TonSigh.attention)
+                      ? const BadgeSigh('Pro-forma', ton: TonSigh.attention)
                       : (r['statutMecef'] == 'rejete' ? BadgeSigh('Rejetée${r['codeRetour'] == null ? '' : ' (${r['codeRetour']})'}', ton: TonSigh.danger) : const Text('—')))),
         ],
         actionsLigne: (ctx, r) => [

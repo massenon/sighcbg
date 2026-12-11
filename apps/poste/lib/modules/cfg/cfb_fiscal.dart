@@ -100,10 +100,11 @@ class _EtatFiscalite extends State<EcranFiscalite> {
     return _f = ControleurFormulaire([
       ChampDef.section('Identification fiscale de l’établissement (version ${i.version ?? 1} en force)'),
       const ChampDef(nom: 'nom', libelle: 'Dénomination sociale', col: ColChamp.plein, aide: 'Se modifie à l’écran Identité & papier à en-tête.'),
-      const ChampDef(nom: 'forme', libelle: 'Forme juridique', col: ColChamp.plein),
+      // Forme juridique et autorisation d'ouverture sur UNE rangée (Direction, 01/12/2026) ; la paire IFU / RCCM reste entière, sur la rangée suivante.
+      const ChampDef(nom: 'forme', libelle: 'Forme juridique', col: ColChamp.demi),
+      const ChampDef(nom: 'autorisation', libelle: 'Autorisation d’ouverture', col: ColChamp.demi),
       const ChampDef(nom: 'ifu', libelle: 'IFU (13 chiffres)', requis: true),
       const ChampDef(nom: 'rccm', libelle: 'RCCM', requis: true),
-      const ChampDef(nom: 'autorisation', libelle: 'Autorisation d’ouverture', col: ColChamp.plein),
       const ChampDef(nom: 'bp', libelle: 'Adresse fiscale (adresse postale imprimée)', col: ColChamp.plein),
       const ChampDef(nom: 'devise', libelle: 'Devise', col: ColChamp.tiers),
       const ChampDef(nom: 'codeDevise', libelle: 'Code ISO de la devise', col: ColChamp.tiers),
@@ -126,7 +127,7 @@ class _EtatFiscalite extends State<EcranFiscalite> {
       'forme': i.forme,
       'ifu': i.ifu,
       'rccm': i.rccm,
-      'autorisation': i.autorisation,
+      'autorisation': i.autorisationOuverture,
       'bp': i.bp,
       'devise': i.devise,
       'codeDevise': i.codeDevise,

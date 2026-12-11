@@ -168,7 +168,7 @@ class _EtatSupervision extends EtatEcranMra<EcranMraSupervision> {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 /// Les colonnes SECONDAIRES du tableau « Appareils et appairage » (Direction, 25/11/2026, image 171) : masquées à l'ouverture, remises par le menu « Colonnes ». Le
-/// motif d'un code annulé ou d'une révocation reste lisible sous l'état (refus nommé), même colonne « Échéance ou motif » masquée.
+/// motif d'un code annulé ou d'une révocation reste lisible sous l'état (refus nommé), même colonne « Motif » masquée.
 const List<String> mraAppareilsColonnesSecondaires = ['emis', 'appaire', 'premiere', 'mdp', 'detail', 'chemin', 'horloge', 'version'];
 
 class EcranMraAppareils extends EcranMra {
@@ -234,6 +234,16 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     await _geste('/admin/appareil/revoquer', {'uuid': a.uuid, 'motif': motif, 'par': _par}, ok: 'Appareil révoqué.');
   }
 
+  /// Retirer de la liste un code CLOS (annulé) : motif obligatoire ; la ligne quitte le tableau, elle reste au registre et au journal d'appairage.
+  Future<void> _retirer(CodeEnAttente c) async {
+    final motif = await demanderMotifAppairage(context,
+        titre: 'Retirer ce code de la liste ?',
+        message: 'Le code de « ${c.etiquette} » n’est plus valable. Il quitte le tableau ; il reste au registre et au journal d’appairage.',
+        libelleOk: 'Retirer de la liste');
+    if (motif == null || !mounted) return;
+    await _geste('/admin/code/retirer', {'ref': c.ref, 'motif': motif, 'par': _par}, ok: 'Code retiré de la liste.');
+  }
+
   Future<void> _annuler(CodeEnAttente c) async {
     final motif = await demanderMotifAppairage(context,
         titre: 'Annuler ce code ?', message: 'Le code de « ${c.etiquette} » ne servira plus. La ligne reste au registre (code annulé).', libelleOk: 'Annuler le code');
@@ -289,11 +299,9 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       final code = r['code'];
       if (code is String && code.isNotEmpty) {
         if (mounted) ToastsSigh.afficher(context, 'Poste réattribué : l’ancien utilisateur n’y est plus reconnu à son prochain échange.', type: TypeToast.succes);
-        final exp = r['expire'];
         await _afficherCode(aff,
             etiquette: m.etiquette,
             code: code,
-            validite: exp is num ? ((exp.toInt() - DateTime.now().millisecondsSinceEpoch) / 1000).round() : null,
             profilPoste: m.profil ?? a.profil,
             utilisateur: m.utilisateur?.libelle);
       } else if (mounted) {
@@ -325,25 +333,25 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     if (ok) await geste((s) => s.renvoyerATous(), ok: 'Demande de renvoi déposée.');
   }
 
-  /// RÉGÉNÉRER un code (en attente, expiré ou annulé) : l'ancien est annulé s'il servait encore, un nouveau code est émis avec la MÊME attribution.
+  /// RÉGÉNÉRER un code (en attente ou annulé) : l'ancien est annulé s'il servait encore, un nouveau code est émis avec la MÊME attribution.
   Future<void> _regenerer(CodeEnAttente c) async {
     final s = source;
     if (s == null) return;
     final aff = AffichageCodeStable.capturer(context);
     final par = _par;
     try {
-      if (!c.annule && c.expire.isAfter(DateTime.now())) {
+      if (!c.annule) {
         await s.appairage('POST', '/admin/code/annuler', {'ref': c.ref, 'motif': 'Code régénéré', 'par': par});
       }
       final att = corpsAttribution(utilisateur: _attribue(c.utilisateur, c.utilisateurLibelle, c.profil), par: par);
       Future<void> emettre() async {
         if (c.role == 'mobile') {
           final r = await s.codeMobileEmis(c.etiquette, profil: c.profil ?? 'soignant', fonction: c.fonction, service: c.service, attribution: att);
-          await _afficherCode(aff, etiquette: c.etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: c.profil ?? '', fonction: c.fonction, utilisateur: c.utilisateurLibelle,
+          await _afficherCode(aff, etiquette: c.etiquette, code: r.code, cle: r.cle, profil: c.profil ?? '', fonction: c.fonction, utilisateur: c.utilisateurLibelle,
               reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: true));
         } else {
           final r = await s.codeAppareilEmis(c.etiquette, profil: c.profil, attribution: att);
-          await _afficherCode(aff, etiquette: c.etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: c.profil, utilisateur: c.utilisateurLibelle,
+          await _afficherCode(aff, etiquette: c.etiquette, code: r.code, profilPoste: c.profil, utilisateur: c.utilisateurLibelle,
               reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: false));
         }
       }
@@ -492,7 +500,6 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
     String? service;
     String? profilPoste;
     UtilisateurAppairable? utilisateur;
-    int? validite;
     final matrice = ContexteEcran.of(context).donnees?.matrice;
     if (mobile) {
       // E1600 : le profil et la fonction sont affectés ICI, par le code ; le téléphone ne les déclare plus.
@@ -503,14 +510,12 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       fonction = a.fonction;
       service = a.service;
       utilisateur = a.utilisateur;
-      validite = a.validiteMinutes;
     } else {
       final a = await demanderAffectationPoste(context, matrice: matrice, utilisateurs: _utilisateurs());
       if (a == null || !mounted) return;
       etiquette = a.etiquette;
       profilPoste = a.profil;
       utilisateur = a.utilisateur;
-      validite = a.validiteMinutes;
       final archive = refusProfilArchive(matrice, profilPoste);
       if (archive != null) {
         ToastsSigh.afficher(context, archive, type: TypeToast.erreur);
@@ -518,17 +523,17 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       }
     }
     final par = _par;
-    final att = corpsAttribution(utilisateur: utilisateur, validiteMinutes: validite, par: par);
+    final att = corpsAttribution(utilisateur: utilisateur, par: par);
     // Capturé AVANT l'émission (25/11/2026) : l'écran peut être rafraîchi pendant que la mère émet (un mobile attend le relais) ; le code s'affiche quand même.
     final aff = AffichageCodeStable.capturer(context);
     Future<void> emettre() async {
       if (mobile) {
         final r = await s.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service, attribution: att);
-        await _afficherCode(aff, etiquette: etiquette, code: r.code, cle: r.cle, validite: r.validiteSecondes, profil: profil, fonction: fonction, utilisateur: utilisateur?.libelle,
+        await _afficherCode(aff, etiquette: etiquette, code: r.code, cle: r.cle, profil: profil, fonction: fonction, utilisateur: utilisateur?.libelle,
             reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: true));
       } else {
         final r = await s.codeAppareilEmis(etiquette, profil: profilPoste, attribution: att);
-        await _afficherCode(aff, etiquette: etiquette, code: r.code, validite: r.validiteSecondes, profilPoste: profilPoste, utilisateur: utilisateur?.libelle, ref: r.ref,
+        await _afficherCode(aff, etiquette: etiquette, code: r.code, profilPoste: profilPoste, utilisateur: utilisateur?.libelle, ref: r.ref,
             reemettre: () => _reemettre(s, aff, r.ref, par, emettre, mobile: false));
       }
     }
@@ -546,7 +551,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
   /// L'AFFICHAGE UNIQUE du code (il ne se relit jamais ensuite : la mère n'en garde que la référence au tableau), avec Copier et Imprimer.
   /// 25/11/2026 : la fenêtre s'ouvre depuis [aff], capturé AVANT l'émission (navigateur racine) : un écran rafraîchi pendant l'émission ne la fait plus sauter en silence.
   Future<void> _afficherCode(AffichageCodeStable aff,
-      {required String etiquette, required String code, String? cle, int? validite, String profil = '', String? fonction, String? profilPoste, String? utilisateur, String? ref, Future<void> Function()? reemettre}) async {
+      {required String etiquette, required String code, String? cle, String profil = '', String? fonction, String? profilPoste, String? utilisateur, String? ref, Future<void> Function()? reemettre}) async {
     final c = aff.contexteEcran;
     final matrice = c?.donnees?.matrice;
     final par = c == null ? '' : (c.utilisateur.isNotEmpty ? c.utilisateur : c.role);
@@ -561,7 +566,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         reemettre: reemettre,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SelectableText(code, key: const Key('mra-code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
-          Text(repPhraseValiditeCode(validite), key: const Key('mra-validite'), style: styleMraPetit),
+          Text(repPhraseValiditeCode(), key: const Key('mra-validite'), style: styleMraPetit),
           const Text('Le code ne s’affiche qu’une fois : le noter, le copier ou l’imprimer maintenant.', key: Key('mra-affichage-unique'), style: styleMraPetit),
           if (utilisateur != null) Text('Attribué à : $utilisateur.', key: const Key('mra-attribue'), style: styleMraPetit),
           if (cle == null && profilPoste != null)
@@ -638,7 +643,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                                   ('Appareil', etiquette),
                                   ('Type', cle == null ? 'Poste fileul' : 'Mobile'),
                                   if (utilisateur != null) ('Utilisateur système', utilisateur),
-                                  ('Validité', repPhraseValiditeCode(validite)),
+                                  ('Validité', repPhraseValiditeCode()),
                                 ],
                                 blocs: [
                                   BlocTexte(code, gras: true),
@@ -661,11 +666,11 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
   }
 
   ({String etat, TonSigh ton}) _etatCode(CodeEnAttente c) {
-    final e = c.annule ? appEtatCodeAnnule : (c.expire.isBefore(maintenant()) ? appEtatCodeExpire : appEtatCodeEmis);
+    // Un code n'a pas de durée de validité (Direction, 03/12/2026) : « Code émis » seul, jusqu'à son usage ou son annulation.
+    final e = appEtatCode(annule: c.annule);
     return switch (e) {
-      appEtatCodeEmis => (etat: '${appLibelleEtat(e)} (expire ${dateHeureMra(c.expire)})', ton: TonSigh.info),
       appEtatCodeAnnule => (etat: appLibelleEtat(e), ton: TonSigh.neutre),
-      _ => (etat: appLibelleEtat(e), ton: TonSigh.attention),
+      _ => (etat: appLibelleEtat(e), ton: TonSigh.info),
     };
   }
 
@@ -696,7 +701,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         'retard': '—',
         'horloge': 'inconnue',
         'version': nonDisponible,
-        'detail': c.annule ? 'Motif : ${c.motif ?? 'non précisé'}' : 'Expire ${dateHeureMra(c.expire)}',
+        'detail': c.annule ? 'Motif : ${c.motif ?? 'non précisé'}' : '—',
         if (c.annule) 'motifEtat': 'Motif : ${c.motif ?? 'non précisé'}',
         'etat': et.etat,
         'ton': et.ton,
@@ -710,12 +715,21 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
         kpiMra('Mobiles', actifs?.where((a) => a.role == 'mobile').length, icone: LucideIcons.smartphone),
         kpiMra('Codes en attente', e?.codes.length, icone: LucideIcons.keyRound),
       ]),
-      if (ecriture)
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          if (gerer) BoutonSigh(libelle: 'Appairer un poste', icone: LucideIcons.monitor, onPressed: () => _appairer(mobile: false)),
-          if (gerer) BoutonSigh(libelle: 'Appairer un mobile', icone: LucideIcons.smartphone, variante: VarianteBouton.secondaire, onPressed: () => _appairer(mobile: true)),
-          BoutonSigh(libelle: 'Renvoyer vers tous', icone: LucideIcons.refreshCw, variante: VarianteBouton.secondaire, onPressed: _renvoyer),
-          if (gerer && e != null) BoutonSigh(key: const Key('mra-changer-relais'), libelle: 'Changer de relais', icone: LucideIcons.globe, variante: VarianteBouton.secondaire, onPressed: () => _changerRelais(e.relaisAdresse)),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+          if (ecriture && gerer) BoutonSigh(libelle: 'Appairer un poste', icone: LucideIcons.monitor, onPressed: () => _appairer(mobile: false)),
+          if (ecriture && gerer) BoutonSigh(libelle: 'Appairer un mobile', icone: LucideIcons.smartphone, variante: VarianteBouton.secondaire, onPressed: () => _appairer(mobile: true)),
+          if (ecriture) BoutonSigh(libelle: 'Renvoyer vers tous', icone: LucideIcons.refreshCw, variante: VarianteBouton.secondaire, onPressed: _renvoyer),
+          if (ecriture && gerer && e != null) BoutonSigh(key: const Key('mra-changer-relais'), libelle: 'Changer de relais', icone: LucideIcons.globe, variante: VarianteBouton.secondaire, onPressed: () => _changerRelais(e.relaisAdresse)),
+          BoutonSigh(
+              key: const Key('mra-actualiser'),
+              libelle: 'Actualiser',
+              icone: LucideIcons.refreshCw,
+              variante: VarianteBouton.secondaire,
+              onPressed: () async {
+                await actualiser();
+                // Une lecture refusée ou sans réponse ne se dit pas « actualisé » : le refus est nommé (code, motif, geste).
+                if (mounted) ToastsSigh.afficher(context, panne ?? 'Tableau des appareils actualisé.', type: panne == null ? TypeToast.succes : TypeToast.erreur);
+              }),
         ]),
       // ADR-0010 : après un changement de relais, les appareils à réappairer sont dits (leurs données locales sont gardées).
       if (e != null && e.aReappairer.isNotEmpty)
@@ -729,19 +743,6 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
             'Silencieux au relais : ${e.silences.entries.map((s) => '${nomAppareil(s.key, noms)} (${s.value.dernierSigne == null ? 'jamais vu' : 'dernier signe ${ageDepuis(DateTime.fromMillisecondsSinceEpoch(s.value.dernierSigne!), maintenant())}'}, délai ${s.value.seuilMin} min)').join(', ')}. Vérifier qu’il est allumé et relié ; l’alerte s’efface d’elle-même à son retour.',
             key: const Key('mra-silencieux'),
             ton: TonSigh.attention),
-      Align(
-          alignment: Alignment.centerLeft,
-          child: BoutonSigh(
-              key: const Key('mra-actualiser'),
-              libelle: 'Actualiser',
-              icone: LucideIcons.refreshCw,
-              taille: TailleBouton.sm,
-              variante: VarianteBouton.secondaire,
-              onPressed: () async {
-                await actualiser();
-                // Une lecture refusée ou sans réponse ne se dit pas « actualisé » : le refus est nommé (code, motif, geste).
-                if (mounted) ToastsSigh.afficher(context, panne ?? 'Tableau des appareils actualisé.', type: panne == null ? TypeToast.succes : TypeToast.erreur);
-              })),
       if (e != null && e.derives.isNotEmpty)
         NoteSigh('Horloge à vérifier (dérive supérieure à 2 min) : ${e.derives.map((u) => nomAppareil(u, noms)).join(', ')}.', ton: TonSigh.attention),
       if (accuses != null)
@@ -775,7 +776,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
               // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : sa première connexion sur l'appareil et « mot de passe défini » ; jamais le secret.
               const ColonneTableau(cle: 'premiere', libelle: 'Première connexion', triable: false),
               const ColonneTableau(cle: 'mdp', libelle: 'Mot de passe défini', triable: false),
-              const ColonneTableau(cle: 'detail', libelle: 'Échéance ou motif', triable: false),
+              const ColonneTableau(cle: 'detail', libelle: 'Motif', triable: false),
               const ColonneTableau(cle: 'contact', libelle: 'Dernier échange', triable: false),
               // Décision du 24/11/2026 : le chemin du dernier échange d'un poste (réseau local d'abord, relais en secours).
               const ColonneTableau(cle: 'chemin', libelle: 'Chemin', triable: false),
@@ -825,7 +826,7 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                                   : appLibelleEtat(appEtatAppaire)),
                   'ton': a.revoque ? TonSigh.danger : (e.aReappairer.contains(a.uuid) || e.silences.containsKey(a.uuid) || e.bloques.contains(a.uuid) || e.aReappairerPin.contains(a.uuid) ? TonSigh.attention : TonSigh.succes),
                 },
-              // Les codes jamais utilisés, EXPIRÉS ou ANNULÉS : ils restent au registre (RG-14).
+              // Les codes jamais utilisés et ANNULÉS : ils restent au registre (RG-14).
               for (final (i, c) in (e?.codesClos ?? const <CodeEnAttente>[]).indexed) ligneCode('clos:${c.ref ?? i}', c),
             ],
             messageVide: e == null ? 'Appareils $nonDisponible.' : 'Aucun appareil appairé.',
@@ -839,13 +840,14 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
                     final b = l['brut'];
                     if (b is CodeEnAttente) {
                       if (!gerer || b.ref == null) return const <Widget>[];
-                      final enAttente = !b.annule && b.expire.isAfter(maintenant());
+                      final enAttente = !b.annule;
                       return [
                         if (enAttente) BoutonSigh(libelle: 'Modifier', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _modifierCode(b)),
                         if (enAttente && b.role != 'mobile' && e!.relaisAdresse.isNotEmpty)
                           BoutonSigh(libelle: 'Clé hors du bâtiment', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _cleHorsBatiment(ref: b.ref!, etiquette: b.etiquette)),
                         BoutonSigh(libelle: 'Régénérer', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _regenerer(b)),
                         if (enAttente) BoutonSigh(libelle: 'Annuler le code', taille: TailleBouton.sm, variante: VarianteBouton.danger, onPressed: () => _annuler(b)),
+                        if (!enAttente) BoutonSigh(libelle: 'Retirer de la liste', taille: TailleBouton.sm, variante: VarianteBouton.danger, onPressed: () => _retirer(b)),
                       ];
                     }
                     if (b is! Appareil) return const <Widget>[];
@@ -863,12 +865,12 @@ class _EtatAppareils extends EtatEcranMra<EcranMraAppareils> {
       carteGestes([
         ('Appairer un poste, Appairer un mobile', 'génère un code à usage unique ATTRIBUÉ à un utilisateur système (son rôle est le profil du poste), affiché une seule fois (Copier, Imprimer) ; durée de validité choisie ou réglée par la clinique.'),
         ('Modifier', 'un code en attente : nom, utilisateur, profil ; un appareil appairé : nom, utilisateur, profil (nouvelle version datée, reçue à son prochain échange).'),
-        ('Régénérer, Annuler le code', 'un nouveau code remplace l’ancien (annulé) ; un code annulé ou expiré reste au registre.'),
+        ('Régénérer, Annuler le code', 'un nouveau code remplace l’ancien (annulé) ; un code annulé reste au registre.'),
         ('Révoquer', 'motif obligatoire ; l’appareil est coupé à son prochain échange ; ses données locales sont conservées ; la ligne reste (aucune suppression).'),
         ('Poste hors du bâtiment, Clé hors du bâtiment', 'pour un code de poste en attente : une clé d’appairage affichée une fois avec l’adresse du relais ; le poste s’appaire par le relais seul, la mère valide à sa relève.'),
         ('Tourner la clé', 'une clé d’appareil neuve pour un poste relié au relais (soupçon de fuite, rotation) ; journalisée et annoncée à la cloche.'),
         ('Changer de relais', 'nouvelle adresse et secret, nouveau relais éprouvé d’abord ; chaque appareil passé par le relais devient « À réappairer », ses données locales sont gardées ; journalisé et annoncé à la cloche.'),
-        ('Notifications', 'chaque événement (code émis, modifié, annulé, expiré ; appareil appairé, modifié, révoqué ; échec d’appairage) est écrit au journal et annoncé à la cloche des rôles qui gèrent l’appairage.'),
+        ('Notifications', 'chaque événement (code émis, modifié, annulé ; appareil appairé, modifié, révoqué ; échec d’appairage) est écrit au journal et annoncé à la cloche des rôles qui gèrent l’appairage.'),
       ]),
     ]);
   }

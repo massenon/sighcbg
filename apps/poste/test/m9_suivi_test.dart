@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/service_parametres.dart';
+import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
@@ -117,40 +118,89 @@ void main() {
   });
 
   group('m9-creances', () {
-    final cas0 = lm(m9(ecrans['m9-creances'])['cas']);
-    cas('KPI et balance âgée = écran réel (13 compagnies, triées par total dû décroissant)', (t) async {
-      await ouvrir(t, magasin(), 'm9-creances');
-      expect(kpis(t), [for (final k in lm(cas0[0]['kpis'])) '${k['valeur']}']);
-      expect(kpis(t), ['1 733 134 FCFA', '316 886 FCFA', '709 172 FCFA', '707 076 FCFA']);
-      for (final l in (cas0[0]['lignes'] as List).take(3)) {
-        expect(find.text('${(l as List)[1]}'), findsWidgets);
-        expect(texteSp('${l[6]}'), findsWidgets);
+    // DIRECTION, 06/12/2026 : la balance âgée se calcule sur les LIGNES NON LETTRÉES (hors lignes encaissées, pertes et reports patient), avec une tranche « non échu ». Les valeurs de
+    // l'écran de la maquette (toutes les parts assurance, payées ou non) ne valent plus : l'écran est comparé au moteur (`assLignesOuvertes`, rejoué sur ses vecteurs `ass_suivi.json`)
+    // et à un recomptage indépendant. Les cinq indicateurs de la balance : total, non échu, puis les trois tranches ; la section « Recouvrement », plus bas, porte les siens.
+    // Quatre cartes au plus (Direction, 07/12/2026) : la première tranche échue quitte les cartes pour la ligne de synthèse ; la balance se relit dans le même ordre.
+    List<String> balance(WidgetTester t) {
+      final k = kpis(t).take(4).toList();
+      final t1 = sp(t.widget<SyntheseSigh>(find.byType(SyntheseSigh).first).elements.first.$2);
+      return [k[0], k[1], t1, k[2], k[3]];
+    }
+    List<AssLigneCreanceOuverte> attendue(Magasin m, {String compagnie = '', String anciennete = '', num seuil = 0}) => assBalanceAgeeOuverte(
+        lignes: assLignesOuvertes(
+            factures: m.collection('factures').actives,
+            meres: m.collection('facturesMere').actives,
+            assureurs: m.collection('assureurs').actives,
+            auj: aujourdhui,
+            bornes: bornesBalanceAgeeAssureur(m, aujourdhui)),
+        compagnie: compagnie,
+        anciennete: anciennete,
+        seuil: seuil);
+    List<String> kpisDe(List<AssLigneCreanceOuverte> l) => [
+          for (final f in <double Function(AssLigneCreanceOuverte)>[(r) => r.total, (r) => r.nonEchu, (r) => r.tranche1, (r) => r.tranche2, (r) => r.tranche3]) sp(money(l.fold<double>(0, (a, r) => a + f(r))))
+        ];
+    cas('KPI et balance âgée sur les lignes ouvertes : les relevés soldés n’y sont plus, le reste dû d’un relevé partiellement réglé y est', (t) async {
+      final m = magasin();
+      await ouvrir(t, m, 'm9-creances');
+      final b = attendue(m);
+      expect(balance(t), kpisDe(b));
+      // Recomptage INDÉPENDANT du total : les factures qu'aucun relevé validé ne réclame, plus le reste dû réel de chaque relevé validé.
+      final meres = [for (final x in m.collection('facturesMere').actives) if (x['etat'] != 'brouillon') x];
+      final reclamees = {for (final x in meres) for (final n in (x['piecesFilles'] as List? ?? const [])) '$n'};
+      final libres = assFacturesAssurance(m.collection('factures').actives).where((f) => !reclamees.contains('${f['numero']}')).fold<double>(0, (a, f) => a + ((f['partAssurance'] as num?) ?? 0));
+      final total = libres + meres.fold<double>(0, (a, x) => a + assResteDuMere(x));
+      expect(balance(t)[0], sp(money(total)));
+      expect(total, lessThan(1733134), reason: 'les 255 660 F des deux relevés soldés et les 38 610 F encaissés sur le troisième ne sont plus des créances');
+      final tri = [...b]..sort((x, y) => y.total.compareTo(x.total));
+      for (final l in tri.take(3)) {
+        expect(find.text(l.nom), findsWidgets);
+        expect(texteSp(sp(money(l.total, avecDevise: false))), findsWidgets);
       }
       expect(find.text('Relance impérative'), findsOneWidget);
+      expect(find.text('Non échu'), findsWidgets);
     });
 
-    cas('filtres : compagnie, ancienneté retenue, créance minimale (comme l’écran réel)', (t) async {
-      await ouvrir(t, magasin(), 'm9-creances');
+    cas('filtres : compagnie, ancienneté retenue (non échu compris), créance minimale', (t) async {
+      final m = magasin();
+      await ouvrir(t, m, 'm9-creances');
       await choisir(t, 'compagnie', 'NSIA — NSIA ASSURANCE');
-      expect(kpis(t), [for (final k in lm(cas0[6]['kpis'])) '${k['valeur']}']);
+      expect(balance(t), kpisDe(attendue(m, compagnie: 'NSIA')));
       await toucher(t, find.text('Réinitialiser'));
-      expect(kpis(t)[0], '1 733 134 FCFA');
+      expect(balance(t), kpisDe(attendue(m)));
       await choisir(t, 'seuil', 'Au moins 200 000 F');
-      expect(kpis(t), [for (final k in lm(cas0[7]['kpis'])) '${k['valeur']}']);
+      expect(balance(t), kpisDe(attendue(m, seuil: 200000)));
       await choisir(t, 'seuil', 'Au moins 1 000 000 F');
-      expect(kpis(t), ['0 FCFA', '0 FCFA', '0 FCFA', '0 FCFA']);
+      expect(balance(t), ['0 FCFA', '0 FCFA', '0 FCFA', '0 FCFA', '0 FCFA']);
       expect(find.textContaining('Aucune créance ne répond à cette sélection'), findsOneWidget);
       await toucher(t, find.text('Réinitialiser'));
       await choisir(t, 'anciennete', 'Moins de 30 jours');
-      expect(kpis(t), [for (final k in lm(cas0[3]['kpis'])) '${k['valeur']}']);
+      expect(balance(t), kpisDe(attendue(m, anciennete: 'tranche1')));
     });
 
-    cas('balance âgée des assureurs : les tranches suivent les bornes RÉGLÉES (15 et 45 jours) — libellés, filtre et montants recomptés', (t) async {
+    cas('« non échu » : le délai de paiement contractuel de la compagnie sort ses créances récentes des tranches échues', (t) async {
+      final m = magasin();
+      final nsia = m.collection('assureurs').actives.firstWhere((a) => a['code'] == 'NSIA');
+      final avant = attendue(m, compagnie: 'NSIA').single;
+      expect(avant.nonEchu, 0, reason: 'sans délai sur la fiche, rien n’est « non échu »');
+      m.collection('assureurs').mettreAJour(nsia['id'], {'delaiPaiementJours': 60});
+      final apres = attendue(m, compagnie: 'NSIA').single;
+      expect(apres.total, avant.total);
+      expect(apres.nonEchu, greaterThan(0));
+      await ouvrir(t, m, 'm9-creances');
+      await choisir(t, 'compagnie', 'NSIA — NSIA ASSURANCE');
+      expect(balance(t)[1], sp(money(apres.nonEchu)));
+      await choisir(t, 'anciennete', 'Non échu');
+      expect(balance(t), kpisDe([apres]));
+    });
+
+    cas('balance âgée des assureurs : les tranches suivent les bornes RÉGLÉES (15 et 45 jours) — libellés, filtre et montants', (t) async {
       final m = magasin();
       // sans réglage : les libellés d'avant, mot pour mot
       await ouvrir(t, m, 'm9-creances');
       expect(textes(t), containsAll(['Moins de 30 jours', '30 à 90 jours', 'Plus de 90 jours']));
       expect(textes(t).where((x) => x.contains('45 jours')), isEmpty);
+      final t30 = attendue(m);
       // réglage daté : 15 et 45 jours
       final s = serviceParametres(m, auteur: () => 'Test', horloge: () => aujourdhui)..semerDefauts();
       expect(s.regler(cleBalanceAgeeAssureurBorne1, 15, '2026-01-01', motif: 'essai').ok, isTrue);
@@ -158,43 +208,35 @@ void main() {
       await ouvrir(t, m, 'm9-creances');
       expect(textes(t), containsAll(['Moins de 15 jours', '15 à 45 jours', 'Plus de 45 jours']));
       expect(textes(t).where((x) => x == 'Moins de 30 jours' || x == 'Plus de 90 jours'), isEmpty);
-      // recomptage INDÉPENDANT : chaque facture assurée est rangée selon son ancienneté et les bornes réglées
-      final fa = assFacturesAssurance(m.collection('factures').actives);
-      double somme(bool Function(int) dans) => fa.where((f) => dans(assJours(f['date'], aujourdhui))).fold(0.0, (a, f) => a + ((f['partAssurance'] as num?) ?? 0));
-      expect(kpis(t), [
-        sp(money(somme((j) => true))),
-        sp(money(somme((j) => j <= 15))),
-        sp(money(somme((j) => j > 15 && j <= 45))),
-        sp(money(somme((j) => j > 45))),
-      ]);
-      // le filtre « Ancienneté retenue » propose les mêmes libellés calculés et classe sur les mêmes bornes
-      // (le filtre garde les COMPAGNIES qui ont de la dette dans la tranche ; le total affiché est alors celui de ces compagnies, toutes tranches confondues)
+      expect(balance(t), kpisDe(attendue(m)));
+      expect(balance(t)[0], kpisDe(t30)[0], reason: 'changer les bornes reclasse, le total ne bouge pas');
+      expect(balance(t)[4], isNot(kpisDe(t30)[4]), reason: 'la dernière tranche commence à 45 jours au lieu de 90');
       await choisir(t, 'anciennete', 'De 15 à 45 jours');
-      final gardees = {for (final f in fa) if (assJours(f['date'], aujourdhui) > 15 && assJours(f['date'], aujourdhui) <= 45) f['assureur']};
-      final totalGardees = fa.where((f) => gardees.contains(f['assureur'])).fold<double>(0, (a, f) => a + ((f['partAssurance'] as num?) ?? 0));
-      expect(gardees, isNotEmpty);
-      expect(kpis(t)[0], sp(money(totalGardees)));
-      expect(kpis(t)[2], sp(money(somme((j) => j > 15 && j <= 45))), reason: 'la tranche 15-45 jours n\'a pas changé, elle est entièrement dans les compagnies gardées');
+      expect(balance(t), kpisDe(attendue(m, anciennete: 'tranche2')));
     });
 
     cas('l’état imprimé : total refait depuis les lignes imprimées, filtres en force portés sur la pièce', (t) async {
-      await ouvrir(t, magasin(), 'm9-creances');
+      final m = magasin();
+      await ouvrir(t, m, 'm9-creances');
       await choisir(t, 'compagnie', 'NSIA — NSIA ASSURANCE');
       await toucher(t, find.text('Éditer l’état des créances'));
       await t.pumpAndSettle();
       expect(find.text('État des créances — tiers payeurs'), findsWidgets);
       expect(find.text('Balance âgée au 16/08/2026'), findsOneWidget);
       final tt = textes(t);
-      expect(tt, contains('181 404'));
+      expect(tt, contains(sp(money(attendue(m, compagnie: 'NSIA').single.total, avecDevise: false))));
       expect(tt.where((x) => x.contains('NSIA — NSIA ASSURANCE')), isNotEmpty,
           reason: 'le filtre « Compagnie » en force est relevé sur la pièce');
     });
 
-    cas('lecture seule : aucune commande d’écriture sur l’écran', (t) async {
+    cas('aucune saisie directe d’une créance ; le règlement global est une commande d’écriture, absente sans le droit', (t) async {
       await ouvrir(t, magasin(), 'm9-creances');
       expect(find.text('Nouveau'), findsNothing);
       expect(find.byTooltip('Archiver'), findsNothing);
       expect(find.byTooltip('Modifier'), findsNothing);
+      expect(find.byTooltip('Règlement global (virement réparti sur plusieurs relevés)'), findsWidgets);
+      await ouvrir(t, magasin(), 'm9-creances', role: 'direction');
+      expect(find.byTooltip('Règlement global (virement réparti sur plusieurs relevés)'), findsNothing);
     });
   });
 

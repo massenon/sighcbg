@@ -1,0 +1,14 @@
+{
+  "_source": "RD-N77 (décision de l'utilisateur du 09/12/2026) : la date de la mention « adopté par la Direction le JJ/MM/AAAA, à contresigner par X » se LIT de la version du paramètre (date d'adoption enregistrée, AAAA-MM-JJ) ; aucun texte du domaine ni aucune source de paramètre n'écrit la date. Vecteurs écrits à la main.",
+  "cas": [
+    {"mention": "Adopté par la Direction, à contresigner par le médecin chef.", "adopteLe": "2026-12-09", "attendu": "Adopté par la Direction le 09/12/2026, à contresigner par le médecin chef."},
+    {"mention": "Graine vide adoptée par la Direction, à contresigner par le biologiste.", "adopteLe": "2026-12-09", "attendu": "Graine vide adoptée par la Direction le 09/12/2026, à contresigner par le biologiste."},
+    {"mention": "Décision de la Direction : plafond de 10 % du montant remisé.", "adopteLe": "2026-12-08", "attendu": "Décision de la Direction du 08/12/2026 : plafond de 10 % du montant remisé."},
+    {"mention": "Décidé par la Direction (VD-11) : 30 jours ; à contresigner par le comptable", "adopteLe": "2026-12-09", "attendu": "Décidé par la Direction le 09/12/2026 (VD-11) : 30 jours ; à contresigner par le comptable"},
+    {"mention": "Spécification « Fiche compagnie » : liste validée par la Direction", "adopteLe": "2026-12-08", "attendu": "Spécification « Fiche compagnie » : liste validée par la Direction le 08/12/2026"},
+    {"mention": "Adopté par la Direction, à contresigner par le médecin chef.", "adopteLe": null, "attendu": "Adopté par la Direction, à contresigner par le médecin chef.", "_note": "sans date enregistrée : inchangée, aucune date inventée"},
+    {"mention": "Adopté par la Direction, à contresigner par le médecin chef.", "adopteLe": "09/12/2026", "attendu": "Adopté par la Direction, à contresigner par le médecin chef.", "_note": "date non ISO : ignorée"},
+    {"mention": "Adopté par la Direction le 01/01/2027, à contresigner par le pharmacien.", "adopteLe": "2026-12-09", "attendu": "Adopté par la Direction le 01/01/2027, à contresigner par le pharmacien.", "_note": "déjà datée : inchangée"},
+    {"mention": "Défaut documenté par sa source.", "adopteLe": "2026-12-09", "attendu": "Défaut documenté par sa source."}
+  ]
+}

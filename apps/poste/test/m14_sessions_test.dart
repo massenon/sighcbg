@@ -15,19 +15,19 @@ void main() {
 
   Finder kpi(String libelle, String valeur) => find.descendant(of: find.widgetWithText(KpiSigh, libelle), matching: find.text(valeur));
 
-  casM14('douze sessions de démonstration tirées des comptes actifs, cinq indicateurs, en-têtes de la maquette', (t) async {
+  casM14('douze sessions de démonstration tirées des comptes actifs, quatre indicateurs, en-têtes de la maquette', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'm14-sessions');
     final fiches = RegistreSessions.de(m).fiches;
     expect(fiches.length, 12);
     expect(fiches.every((f) => f['source'] == 'demonstration'), isTrue);
     final k = secKpisSessions(secLignesSessions(fiches));
-    for (final e in ['Sessions ouvertes', 'Postes distincts', 'Verrouillées pour inactivité', 'Clôturées', 'Délai de verrouillage']) {
+    for (final e in ['Sessions ouvertes', 'Postes distincts', 'Verrouillées pour inactivité', 'Clôturées']) {
       expect(find.text(e), findsOneWidget, reason: e);
     }
     expect(kpi('Sessions ouvertes', '${k.ouvertes}'), findsOneWidget);
     expect(kpi('Clôturées', '0'), findsOneWidget);
-    expect(find.text('15 min'), findsNWidgets(2), reason: 'l’indicateur et la carte du poste de secours (poste ordinaire)');
+    expect(find.text('15 min'), findsOneWidget, reason: 'la carte du poste de secours (poste ordinaire) ; l’indicateur du délai a été retiré');
     for (final e in ['IDENTIFIANT', 'UTILISATEUR', 'RÔLE', 'POSTE', 'ADRESSE RÉSEAU', 'OUVERTURE', 'INACTIVITÉ', 'ÉTAT', 'CLÔTURE']) {
       expect(find.text(e), findsOneWidget, reason: e);
     }

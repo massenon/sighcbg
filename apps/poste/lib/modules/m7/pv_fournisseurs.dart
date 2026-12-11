@@ -9,6 +9,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'pv_crud.dart';
+import 'v2_fournisseurs.dart';
 
 num _n(Object? v) => v is num ? v : (num.tryParse('${v ?? ''}') ?? 0);
 String _m(Object? v) => money(v, avecDevise: false);
@@ -25,12 +26,13 @@ const _mono = TextStyle(
 
 /// Les champs du formulaire « Nouveau » / « Modifier » (`cfg.fields`).
 final champsFournisseur = <ChampDef>[
-  const ChampDef(nom: 'code', libelle: 'Code fournisseur', requis: true),
+  // « Code fournisseur » et « Raison sociale » sur UNE ligne, le code étroit, la raison sociale large ; un écran étroit les empile (décision de l'utilisateur du 10/12/2026).
+  const ChampDef(nom: 'code', libelle: 'Code fournisseur', requis: true, col: ColChamp.tiers),
   const ChampDef(
       nom: 'nom',
       libelle: 'Raison sociale',
       requis: true,
-      col: ColChamp.plein),
+      col: ColChamp.deuxTiers),
   ChampDef(
       nom: 'type',
       libelle: 'Type',
@@ -197,7 +199,9 @@ class EcranFournisseurs extends StatelessWidget with EcranMaquette {
       listenable: commandes,
       builder: (context, _) {
         final cmds = commandes.actives;
-        return CrudFormulaireSigh(
+        // Deux onglets (06/12/2026) : l'annuaire (le registre d'origine, exportable) et les soldes (achats de la période, payé, encours — exportables aussi).
+        return OngletsSigh(onglets: [
+          OngletDef(id: 'annuaire', libelle: 'Annuaire', construire: (context) => CrudFormulaireSigh(
           collection: c.magasin.collection('fournisseurs'),
           entite: 'fournisseur',
           entiteP: 'fournisseurs',
@@ -205,8 +209,9 @@ class EcranFournisseurs extends StatelessWidget with EcranMaquette {
           triInitial: 'nom',
           provenance:
               'Facture fournisseur SoBAPS et retours CAME identifiés au cadrage.',
-          champs: champsFournisseur,
-          versFiche: valeursFournisseur,
+          champs: [...champsFournisseur, ...champsFournisseurV2],
+          versFiche: versFicheFournisseur,
+          filtres: filtresFournisseurs(c.magasin.collection('fournisseurs').actives),
           // Règle « sigle unique » : le code fournisseur est comparé à tous les fournisseurs, archivés compris.
           sigle: const SigleUnique(champ: 'code', champLibelle: 'nom', entite: 'fournisseur'),
           colonnes: [
@@ -248,6 +253,7 @@ class EcranFournisseurs extends StatelessWidget with EcranMaquette {
                     commandesDuFournisseur('${f['code']}', cmds).length,
                 texte: (f) =>
                     '${commandesDuFournisseur('${f['code']}', cmds).length}'),
+            ...colonnesFournisseursV2(),
           ],
           kpis: (rows) {
             final k = kpisFournisseurs(rows, cmds);
@@ -275,7 +281,8 @@ class EcranFournisseurs extends StatelessWidget with EcranMaquette {
           },
           titreDetail: (f) => '${f['code'] ?? f['id']}',
           sousTitreDetail: (f) => '${f['code'] ?? ''}',
-          detail: (f) => detailFournisseur(f, cmds),
+          // La fiche en trois onglets : Identité & fiscalité (la fiche d'origine en tête), Catalogue & derniers prix d'achat, Historique (extrait de compte).
+          detail: (f) => FicheFournisseurOnglets(fournisseur: f, origine: detailFournisseur(f, cmds)),
           etat: (ctx, f) {
             final e = ContexteEcran.of(ctx);
             afficherApercu(
@@ -286,7 +293,9 @@ class EcranFournisseurs extends StatelessWidget with EcranMaquette {
                     reference: PieceA4.reference_(
                         e.aujourdhui, ImpressionPoste.prochainNumero())));
           },
-        );
+        )),
+          OngletDef(id: 'soldes', libelle: 'Soldes', construire: (_) => const SoldesFournisseurs()),
+        ]);
       },
     );
   }

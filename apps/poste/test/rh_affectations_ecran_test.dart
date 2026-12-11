@@ -78,20 +78,22 @@ void main() {
     final e = donnees.manifeste.ecran(DonneesNavigation.ecranAffectations)!;
     expect(e.domaine, DonneesNavigation.domaineRubanRh);
     expect(e.module, 'M10');
-    expect(e.moduleLabel, DonneesNavigation.libelleRangeeAffectations);
+    // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, « RH en 5 », `planRubans`) : l'écran est rangé au méga-menu « Personnel & carrière ».
+    const megaMenu = 'Personnel & carrière';
+    expect(e.moduleLabel, megaMenu);
     expect(e.label, 'Affectation de poste');
-    expect(donnees.manifeste.rangeeDe(e.id)!.label, DonneesNavigation.libelleRangeeAffectations);
+    expect(donnees.manifeste.rangeeDe(e.id)!.label, megaMenu);
     final roles = donnees.matrice.rolesBruts.map((r) => '${r['id']}');
     for (final r in roles) {
       expect(donnees.matrice.peutVoir(r, e.id), donnees.matrice.peutVoir(r, 'm10-personnel'), reason: r);
-      final rh = donnees.manifeste.ruban(donnees.matrice, r, estMere: false).where((d) => d.nom == 'RH').expand((d) => d.rangees).where((g) => g.label == DonneesNavigation.libelleRangeeAffectations);
+      final rh = donnees.manifeste.ruban(donnees.matrice, r, estMere: false).where((d) => d.nom == 'RH').expand((d) => d.rangees).where((g) => g.label == megaMenu && g.ecrans.any((x) => x.id == e.id));
       expect(rh.isNotEmpty, donnees.matrice.peutVoir(r, 'm10-personnel'), reason: 'ruban RH, rôle $r');
     }
     // Idempotent : le manifeste adapté une seconde fois ne double pas la rangée.
     final j = DonneesNavigation.adapterManifesteJson(DonneesNavigation.adapterManifesteJson(
         {...(jsonDecodeFichier('assets/donnees/manifeste.json'))}));
     expect((j['ecrans'] as List).where((x) => (x as Map)['id'] == e.id), hasLength(1));
-    expect((j['modules'] as List).where((x) => (x as Map)['label'] == DonneesNavigation.libelleRangeeAffectations), hasLength(1));
+    expect((j['modules'] as List).where((x) => (x as Map)['label'] == megaMenu), hasLength(1));
   });
 
   test('héros : « Affecter à un poste » (geste réservé), « Personnel », « Organigramme »', () {

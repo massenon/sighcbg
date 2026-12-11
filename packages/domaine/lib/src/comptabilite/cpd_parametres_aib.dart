@@ -172,10 +172,10 @@ class CpdComptesAib {
 
   String get provenance => deLaGraine
       ? 'comptes de la graine (aucune version enregistrée aux Paramètres)'
-      : 'comptes aux Paramètres, version v${version ?? '—'}${aConfirmer ? ', à confirmer par l’expert-comptable' : ''}';
+      : 'comptes aux Paramètres, version v${version ?? '—'}${aConfirmer ? ', à valider' : ''}';
 
   /// Le marquage affiché près des comptes tant qu'ils ne sont pas validés ; vide une fois validés.
-  String get marquage => aConfirmer ? 'À confirmer par l’expert-comptable (aucune décision enregistrée)' : '';
+  String get marquage => aConfirmer ? 'À valider (aucune décision enregistrée)' : '';
 }
 
 /// La fiche de [rubrique] EN VIGUEUR à [date] : la plus récente par date d'effet (puis par numéro de version) qui ne dépasse pas [date] ; une fiche sans
@@ -263,7 +263,7 @@ CpdComptesAib cpaComptesALaDate(Iterable<CpdFiche> fiches, DateTime date) {
 List<Map<String, Object?>> cpaFichesGraine() {
   const g = CpdParametresAib.graine;
   const c = CpdComptesAib.graine;
-  const motif = 'Graine semée à l’installation : valeur d’attente, à valider par la Direction, la DAF, le comptable ou l’administrateur aux Paramètres.';
+  const motif = 'Graine semée à l’installation : valeur d’attente, à valider par la Direction, le comptable ou l’administrateur aux Paramètres.';
   return [
     {
       'id': 'PAA-BASE-1',

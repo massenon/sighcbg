@@ -12,36 +12,54 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Agenda",
+   "libelle": "Importer",
    "rect": [
-    835.3,
+    854.3,
     141.0,
-    107.2,
+    113.3,
     38.0
    ]
   },
   {
-   "libelle": "Rendez-vous & visites",
+   "libelle": "Ajouter un type",
    "rect": [
-    950.5,
+    975.6,
     141.0,
-    207.6,
+    158.6,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter « Consultation de jour »",
+   "rect": [
+    1142.2,
+    141.0,
+    273.8,
     38.0
    ]
   },
   {
-   "libelle": "RDV, Visites & Consultations",
+   "libelle": "Ajouter « Consultation de garde (nuit) »",
    "rect": [
-    1166.1,
-    141.0,
-    249.9,
+    792.0,
+    187.0,
+    327.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Ajouter « Consultation jour férié »",
+   "rect": [
+    1127.8,
+    187.0,
+    288.2,
     38.0
    ]
   },
   {
    "libelle": "Colonnes",
    "rect": [
-    666.4,
+    1089.0,
     384.0,
     102.3,
     30.0
@@ -50,118 +68,378 @@
   {
    "libelle": "Exporter",
    "rect": [
-    776.6,
+    1199.3,
     384.0,
     97.1,
     30.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Historique des prix",
    "icone": true,
    "rect": [
-    1367.0,
-    480.0,
+    1247.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Éditer",
    "icone": true,
    "rect": [
-    1367.0,
-    541.0,
+    1287.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Archiver",
    "icone": true,
    "rect": [
-    1367.0,
-    602.0,
+    1327.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Groupe de taxe DGI",
    "icone": true,
    "rect": [
     1367.0,
-    663.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Historique des prix",
    "icone": true,
    "rect": [
-    1367.0,
-    724.0,
+    1247.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Éditer",
    "icone": true,
    "rect": [
-    1367.0,
-    785.0,
+    1287.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Archiver",
    "icone": true,
    "rect": [
-    1367.0,
-    846.0,
+    1327.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Groupe de taxe DGI",
    "icone": true,
    "rect": [
     1367.0,
-    907.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Historique des prix",
    "icone": true,
    "rect": [
-    1367.0,
-    968.0,
+    1247.0,
+    618.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Éditer",
    "icone": true,
    "rect": [
-    1367.0,
-    1027.0,
+    1287.0,
+    618.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Proposer / Modifier le prix",
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
    "icone": true,
    "rect": [
     1367.0,
-    1084.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1367.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1367.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1367.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1367.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1367.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1367.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1043.0,
     36.0,
     36.0
    ]
@@ -171,7 +449,7 @@
    "case": true,
    "rect": [
     37.0,
-    490.0,
+    506.0,
     16.0,
     16.0
    ]
@@ -181,7 +459,7 @@
    "case": true,
    "rect": [
     37.0,
-    551.0,
+    567.0,
     16.0,
     16.0
    ]
@@ -191,7 +469,7 @@
    "case": true,
    "rect": [
     37.0,
-    612.0,
+    628.0,
     16.0,
     16.0
    ]
@@ -201,7 +479,7 @@
    "case": true,
    "rect": [
     37.0,
-    673.0,
+    689.0,
     16.0,
     16.0
    ]
@@ -211,7 +489,7 @@
    "case": true,
    "rect": [
     37.0,
-    734.0,
+    750.0,
     16.0,
     16.0
    ]
@@ -221,7 +499,7 @@
    "case": true,
    "rect": [
     37.0,
-    795.0,
+    811.0,
     16.0,
     16.0
    ]
@@ -231,7 +509,7 @@
    "case": true,
    "rect": [
     37.0,
-    856.0,
+    872.0,
     16.0,
     16.0
    ]
@@ -241,7 +519,7 @@
    "case": true,
    "rect": [
     37.0,
-    917.0,
+    933.0,
     16.0,
     16.0
    ]
@@ -251,7 +529,7 @@
    "case": true,
    "rect": [
     37.0,
-    978.0,
+    994.0,
     16.0,
     16.0
    ]
@@ -261,17 +539,7 @@
    "case": true,
    "rect": [
     37.0,
-    1037.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    1094.0,
+    1053.0,
     16.0,
     16.0
    ]
@@ -279,6 +547,12 @@
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -299,7 +573,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -321,61 +595,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -389,73 +681,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   106.2,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   114.2,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.5,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.3,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   489.5,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.9,
+   849.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.9,
+   904.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   834.6,
+   1032.1,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1122.8,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1255.9,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.7,
+  "raccourci-Assistant": [
+   1360.3,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.7,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.0,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -506,6 +816,18 @@
    227.0,
    28.0
   ],
+  "importer-tarifs": [
+   854.3,
+   141.0,
+   113.3,
+   38.0
+  ],
+  "tarifs-consultation:ajouter": [
+   975.6,
+   141.0,
+   158.6,
+   36.0
+  ],
   "kit:note": [
    24.0,
    251.0,
@@ -522,7 +844,7 @@
    24.0,
    367.0,
    1392.0,
-   1490.0
+   1550.0
   ],
   "kit:tableau-barre": [
    25.0,
@@ -540,83 +862,239 @@
    25.0,
    431.0,
    1390.0,
-   1384.0
+   1444.0
   ],
   "kit:tableau-entete": [
    65.0,
-   431.0,
-   280.7,
+   439.0,
+   283.0,
    37.0
   ],
   "kit:tableau-ligne": [
-   1332.3,
-   470.0,
-   82.7,
+   1231.0,
+   486.0,
+   184.0,
    57.0
   ],
+  "tarifs-consultation:historique:MG01": [
+   1247.0,
+   496.0,
+   36.0,
+   36.0
+  ],
   "tarifs-consultation:prix:MG01": [
+   1287.0,
+   496.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:MG01": [
+   1327.0,
+   496.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:MG01": [
    1367.0,
-   480.0,
+   496.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:CH01": [
+   1247.0,
+   557.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:CH01": [
+   1287.0,
+   557.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:CH01": [
+   1327.0,
+   557.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CH01": [
    1367.0,
-   541.0,
+   557.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:MA01": [
+   1247.0,
+   618.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:MA01": [
+   1287.0,
+   618.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:MA01": [
+   1327.0,
+   618.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:MA01": [
    1367.0,
-   602.0,
+   618.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:MT01": [
+   1247.0,
+   679.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:MT01": [
+   1287.0,
+   679.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:MT01": [
+   1327.0,
+   679.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:MT01": [
    1367.0,
-   663.0,
+   679.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:MT02": [
+   1247.0,
+   740.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:MT02": [
+   1287.0,
+   740.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:MT02": [
+   1327.0,
+   740.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:MT02": [
    1367.0,
-   724.0,
+   740.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:MT03": [
+   1247.0,
+   801.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:MT03": [
+   1287.0,
+   801.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:MT03": [
+   1327.0,
+   801.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:MT03": [
    1367.0,
-   785.0,
+   801.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:CONS-DOM-GEN": [
+   1247.0,
+   862.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:CONS-DOM-GEN": [
+   1287.0,
+   862.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:CONS-DOM-GEN": [
+   1327.0,
+   862.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CONS-DOM-GEN": [
    1367.0,
-   846.0,
+   862.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:CONS-DOM-SPE": [
+   1247.0,
+   923.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:CONS-DOM-SPE": [
+   1287.0,
+   923.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:CONS-DOM-SPE": [
+   1327.0,
+   923.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CONS-DOM-SPE": [
    1367.0,
-   907.0,
+   923.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:historique:CONS-SPE-SRV": [
+   1247.0,
+   984.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:CONS-SPE-SRV": [
+   1287.0,
+   984.0,
+   36.0,
+   36.0
+  ],
+  "tarifs-consultation:archiver:CONS-SPE-SRV": [
+   1327.0,
+   984.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CONS-SPE-SRV": [
    1367.0,
-   968.0,
+   984.0,
    36.0,
    36.0
   ],
   "tarifs-consultation:prix:spec:medecine-travail": [
    1367.0,
-   1027.0,
-   36.0,
-   36.0
-  ],
-  "tarifs-consultation:prix:spec:sante-publique": [
-   1367.0,
-   1084.0,
+   1043.0,
    36.0,
    36.0
   ],
@@ -637,25 +1115,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -664,7 +1160,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -673,7 +1169,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -689,100 +1185,334 @@
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Historique des prix",
    "rect": [
-    1367.0,
-    480.0,
+    1247.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Éditer",
    "rect": [
-    1367.0,
-    541.0,
+    1287.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Archiver",
    "rect": [
-    1367.0,
-    602.0,
+    1327.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Groupe de taxe DGI",
    "rect": [
     1367.0,
-    663.0,
+    496.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Historique des prix",
    "rect": [
-    1367.0,
-    724.0,
+    1247.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Éditer",
    "rect": [
-    1367.0,
-    785.0,
+    1287.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Archiver",
    "rect": [
-    1367.0,
-    846.0,
+    1327.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Groupe de taxe DGI",
    "rect": [
     1367.0,
-    907.0,
+    557.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Historique des prix",
    "rect": [
-    1367.0,
-    968.0,
+    1247.0,
+    618.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Éditer",
    "rect": [
-    1367.0,
-    1027.0,
+    1287.0,
+    618.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Proposer / Modifier le prix",
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
    "rect": [
     1367.0,
-    1084.0,
+    618.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Éditer",
+   "rect": [
+    1287.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1367.0,
+    679.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Éditer",
+   "rect": [
+    1287.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1367.0,
+    740.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Éditer",
+   "rect": [
+    1287.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1367.0,
+    801.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Éditer",
+   "rect": [
+    1287.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1367.0,
+    862.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Éditer",
+   "rect": [
+    1287.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1367.0,
+    923.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Éditer",
+   "rect": [
+    1287.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1367.0,
+    984.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Éditer",
+   "rect": [
+    1367.0,
+    1043.0,
     36.0,
     36.0
    ]

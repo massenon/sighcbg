@@ -29,6 +29,9 @@ import 'reprise_rh.dart' show colAffectations, colGrillesSalariales, colLignesRe
 /// Les collections du module RH qui VOYAGENT des postes vers la mère comme de l'activité (famille A, règles de `rhAffectationDecider`).
 const List<String> rhCollectionsActivite = [colAffectations];
 
+/// LA CLÉ DE SIGNATURE DES BADGES (Direction, 06/12/2026) : une collection de CONFIGURATION de la mère (famille R), diffusée chiffrée aux postes desktop, jamais vers un téléphone.
+const String rhColSecretsBadges = 'secretsRh';
+
 /// Les collections du module RH que la MÈRE SEULE écrit (famille R) : un fileul les DÉPOSE (genre [valGenreRhRemuneration]).
 const List<String> rhCollectionsDeposees = [colLignesRemuneration, colGrillesSalariales];
 

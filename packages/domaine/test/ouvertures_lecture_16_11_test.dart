@@ -28,8 +28,7 @@ const ouvertures = <String, List<String>>{
   'echographiste': ['cfg-tarifs', 'cfg-catalogue'],
   'responsable_radiologie': ['cfg-tarifs', 'cfg-catalogue'],
   'comptable': ['cfg-tarifs', 'cfg-catalogue'],
-  // Stock de la pharmacie : état du stock détail et lots ; ni mouvement, ni inventaire, ni transfert.
-  'anesthesiste': ['m6-stock-detail', 'm6-lots'],
+  // 30/11/2026 : l'ouverture du stock de la pharmacie à l'anesthésiste est retirée (hors de son rôle).
   // Plan des lits (qui est dans quel lit), sans les admissions ni le dossier.
   'agentadmin': ['m3-plan-lits'],
   // Fiche du personnel (17/11/2026, point 1) : en lecture, rémunération masquée au poste ; seul l'onglet « Planning individuel » s'écrit (geste « Régler le personnel »).

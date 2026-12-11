@@ -29,19 +29,23 @@ void main() {
   setUp(() async {
     relaisRepond = true;
     relais = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    unawaited(relais.forEach((req) async {
-      await req.drain<void>();
-      req.response.headers.contentType = ContentType.json;
-      if (!relaisRepond) {
-        req.response.statusCode = 503;
-        req.response.write('{"code":"relais_indisponible","motif":"Le relais est en maintenance."}');
-      } else if (req.uri.path == '/mere/appareils') {
-        req.response.write('{"appareils":[]}');
-      } else {
-        req.response.write('{"ok":true}');
-      }
-      await req.response.close();
-    }));
+    // ARRÊT PROPRE (10/12/2026) : une requête de la mère peut être en vol quand le relais d'essai s'arrête ; sa lecture ou sa réponse échoue alors. L'échec est gardé ICI, requête par
+    // requête (`forEach` s'arrêtait à la première erreur et la laissait remonter dans la zone du test).
+    relais.listen((req) async {
+      try {
+        await req.drain<void>();
+        req.response.headers.contentType = ContentType.json;
+        if (!relaisRepond) {
+          req.response.statusCode = 503;
+          req.response.write('{"code":"relais_indisponible","motif":"Le relais est en maintenance."}');
+        } else if (req.uri.path == '/mere/appareils') {
+          req.response.write('{"appareils":[]}');
+        } else {
+          req.response.write('{"ok":true}');
+        }
+        await req.response.close();
+      } catch (_) {/* relais d'essai arrêté pendant la requête */}
+    }, onError: (Object _) {});
     mere = await Mere.creer(ConfigMere(
         port: port, dbChemin: ':memory:', admin: 'secret-test', relais: 'http://127.0.0.1:${relais.port}', secretRelais: 's3cr3t', dossierSauvegardes: '/tmp/sigh-test-sauvegardes'));
     await mere.demarrer();
@@ -49,10 +53,15 @@ void main() {
   });
 
   tearDown(() async {
-    await relais.close(force: true);
+    // La mère s'arrête D'ABORD (plus aucune requête nouvelle vers le relais) ; le relais se ferme ensuite en laissant finir ce qui est en vol, de force seulement après 5 s.
     try {
       await mere.arreter();
     } catch (_) {/* déjà arrêtée */}
+    try {
+      await relais.close().timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      await relais.close(force: true);
+    }
   });
 
   test('MÈRE activée, relais qui répond : la pastille dit « Synchronisé », datée ; jamais « Hors ligne »', () async {

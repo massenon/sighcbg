@@ -1,0 +1,14 @@
+{
+  "_source": "Écrit à la main (Direction du 06/12/2026, journal inaltérable ; demande de l'agent M10) : une dotation du personnel servie puis annulée revient à son lot d'origine.",
+  "instant": "2026-12-06T09:00:00.000",
+  "produits": [{"id": "P1", "designation": "Paracétamol 500 mg", "stockGros": 0, "stockDetail": 20, "stock": 20, "cump": 50}],
+  "lots": [
+    {"id": "L1", "produitId": "P1", "numeroLot": "A", "datePeremption": "2027-03-31", "quantiteRestante": 5},
+    {"id": "L2", "produitId": "P1", "numeroLot": "B", "datePeremption": "2027-11-30", "quantiteRestante": 15}
+  ],
+  "dotation": [{"produitId": "P1", "quantite": 8}],
+  "attendu": {
+    "apresSortie": {"stockDetail": 12, "lots": {"L1": 0, "L2": 12}},
+    "apresAnnulation": {"stockDetail": 20, "lots": {"L1": 5, "L2": 15}, "mouvements": 2, "typeLabel": "Annulation dotation personnel M10", "valeur": 400}
+  }
+}

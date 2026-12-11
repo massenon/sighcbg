@@ -1,0 +1,17 @@
+{
+ "id": "m2-comptes-rendus-imagerie",
+ "titre": "Comptes rendus d’imagerie",
+ "libelle": "Comptes rendus d’imagerie",
+ "domaine": "Examens",
+ "module": "M2",
+ "moduleLibelle": "Imagerie médicale",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m2-comptes-rendus-imagerie"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 940
+}

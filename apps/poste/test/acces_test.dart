@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
+import 'package:sigh_poste/core/version_poste.dart';
+import 'package:sigh_poste/documents/panneau_scan.dart' show SelecteursScan, ScanChoisi;
+import 'package:sigh_poste/sync/contact_editeur.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/graine_editeur_poste.dart';
 import 'package:sigh_poste/core/service_parametres.dart';
@@ -35,6 +39,18 @@ List<M> fl(Object? v) => [for (final x in (v as List)) obj(x)];
 final donnees = DonneesNavigation.depuisDossier();
 final v = obj(jsonDecode(File('../../packages/domaine/test/vecteurs/acces.json').readAsStringSync()));
 final auj = DateTime(2026, 10, 30, 10);
+
+/// Les rangées de la maquette REDÉCOUPÉES en méga-menus par les décisions de la Direction du 08/12/2026 (nuit : A bis, A ter, « rubans par parcours » arbitrés,
+/// `docs/prd/PROPOSITION-RUBANS-PARCOURS-2026-12-08.md`) : ancien titre → nouveaux titres, tous exigés au plan du site.
+const Map<String, List<String>> _rangeesRedecoupees = {
+  'Hospitalisation': [DonneesNavigation.libelleRangeeHospitalisationSurveillance, DonneesNavigation.libelleRangeeBlocAnesthesie],
+  'Maternité, Naissances & Décès': [DonneesNavigation.libelleRangeeMatSuivi, DonneesNavigation.libelleRangeeMatRegistres],
+  'Facturation & Caisse': [DonneesNavigation.libelleRangeeCaisseFacturation, DonneesNavigation.libelleRangeeCaisseEncaissements],
+  'Comptabilité SYSCOHADA': ['Comptabilité courante', 'États & clôtures'],
+  'Ressources humaines': ['Personnel & carrière', 'Temps & présence', 'Badges & vie au travail', 'Paie & Primes'],
+  'Administration & Ambulance': ['Direction & secrétariat', 'Ambulance & parc technique'],
+  'Configuration Clinique': ['Identité & organisation', 'Règles & paramètres'],
+};
 
 /// Les fiches de l'écran d'accès portent l'identité de la Clinique Baguidi (tools/baguidi/neutraliser-identite.mjs). Deux textes seulement diffèrent
 /// de l'écran de Baguidi par leur COMPOSITION, non par l'identité (PRD P1-2) : la présentation du logiciel, et la mention légale que la maquette
@@ -302,7 +318,7 @@ void main() {
       expect(find.byKey(const Key('acces:simulation')), findsNothing);
       expect(find.textContaining('ne vérifie pas encore le mot de passe'), findsNothing);
       expect(find.byKey(const Key('acces:securite')), findsOneWidget);
-      expect(find.textContaining('verrouillé 15 minutes'), findsOneWidget);
+      expect(find.textContaining('journalisée'), findsOneWidget);
       await fin(t);
     });
 
@@ -373,7 +389,7 @@ void main() {
       await fin(t);
     });
 
-    cas('trois échecs : le compte se VERROUILLE (message nommé), même le bon mot de passe est refusé, chaque tentative est écrite', (t) async {
+    cas('trois échecs : AUCUN verrou, chaque tentative est écrite et le bon mot de passe ouvre aussitôt', (t) async {
       final m = poste();
       final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
       final compte = jeu('utilisateurs').firstWhere((u) => u['identifiant'] == 'a.kalou');
@@ -385,16 +401,13 @@ void main() {
         await bouton(t, 'Se connecter');
         await calculer(t);
       }
-      expect(find.textContaining('Compte verrouillé après 3 tentatives infructueuses'), findsOneWidget);
+      expect(find.textContaining('Compte verrouillé'), findsNothing);
       final motifs = [for (final x in m.collection('tentativesConnexion').toutes.reversed) x['motif']];
-      expect(motifs, ['Mot de passe erroné', 'Mot de passe erroné', 'Verrou posé après échecs répétés']);
-      // Le bon mot de passe ne passe pas tant que le verrou tient.
+      expect(motifs, ['Mot de passe erroné', 'Mot de passe erroné', 'Mot de passe erroné']);
       await saisir(t, 'acces:motdepasse', secret);
       await bouton(t, 'Se connecter');
       await calculer(t);
-      expect(s.etat, EtatSession.deconnectee);
-      expect(find.textContaining('Compte verrouillé'), findsOneWidget);
-      expect(m.collection('tentativesConnexion').toutes.first['motif'], 'Compte verrouillé après échecs répétés');
+      expect(s.etat, isNot(EtatSession.deconnectee));
       await fin(t);
     });
 
@@ -656,13 +669,37 @@ void main() {
       await fin(t);
     });
 
-    cas('après le nombre de mots de passe erronés au verrou (10 d’attente), l’utilisateur est déconnecté complètement', (t) async {
+    cas('plus de restriction par tentatives (01/12/2026) : par défaut (0), douze mots de passe erronés au verrou ne ferment pas la session', (t) async {
       final m = poste();
       final compte = jeu('utilisateurs').firstWhere((u) => u['identifiant'] == 'a.kalou');
       await mdp(t, m, '${compte['id']}', secret);
       var maintenant = auj;
-      final seuil = seuilSeme(cleEchecsDeverrouillage);
-      expect(seuil, 10);
+      expect(seuilSeme(cleEchecsDeverrouillage), 0, reason: '0 = jamais de déconnexion');
+      final s = SessionPoste(
+          exigeConnexion: true,
+          horloge: () => maintenant,
+          compte: AccCompte(identifiant: 'a.kalou', nom: 'KALOU', role: 'reception', agent: Agent(utilisateurId: '${compte['id']}', nom: 'KALOU', role: 'reception')));
+      await monter(t, m, ecran: 'aide-apropos', session: s, horloge: () => maintenant);
+      maintenant = auj.add(const Duration(minutes: 16));
+      await t.pump(const Duration(seconds: 3));
+      expect(s.etat, EtatSession.verrouillee);
+      for (var i = 1; i <= 12; i++) {
+        await saisir(t, 'acces:motdepasse', 'mauvais-$i');
+        await bouton(t, 'Déverrouiller', ms: 100);
+        await calculer(t, ms: 100);
+        expect(s.etat, EtatSession.verrouillee, reason: 'échec $i : la session reste suspendue, jamais fermée');
+      }
+      expect(audit(m, 'Déconnexion après échecs au verrou'), isEmpty);
+      await fin(t);
+    });
+
+    cas('une clinique qui RÈGLE un nombre d’échecs (ici 3) : au troisième mot de passe erroné au verrou, l’utilisateur est déconnecté complètement', (t) async {
+      final m = poste();
+      final compte = jeu('utilisateurs').firstWhere((u) => u['identifiant'] == 'a.kalou');
+      await mdp(t, m, '${compte['id']}', secret);
+      var maintenant = auj;
+      serviceParametres(m, auteur: () => 'Administrateur').regler(cleEchecsDeverrouillage, 3, '2026-01-01');
+      final seuil = 3;
       final s = SessionPoste(
           exigeConnexion: true,
           horloge: () => maintenant,
@@ -765,10 +802,31 @@ void main() {
       final p = obj(v['plan']);
       expect(sansChrome(t), isTrue);
       for (final s in fl(p['sections']).where((s) => (s['modules'] as List).isNotEmpty)) {
-        // « Financier » (maquette) s'appelle « Finances » au ruban : écart voulu par la Direction (20/11/2026).
-        final titreSection = s['titre'] == 'Financier' ? 'Finances' : s['titre'] as String;
+        // « Financier » (maquette) s'appelle « Caisse » au ruban (« Finances » du 20/11 au 08/12/2026), et ses rangées comptables et d'assurance ont leurs rubans : écart voulu par la Direction.
+        final titreSection = s['titre'] == 'Financier' ? 'Caisse' : s['titre'] as String;
+        // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, 11 sexies a) : le ruban « Relais en ligne » disparaît, son méga-menu passe au ruban « Poste mère » ; ses
+        // rangées sont exigées sous leur titre, la section n'a plus de titre propre.
+        if (titreSection == DonneesNavigation.domaineRubanRelais) {
+          for (final mo in fl(s['modules'])) {
+            expect(find.text('${mo['titre']}'), findsWidgets, reason: '${mo['titre']} (sous « Poste mère »)');
+          }
+          continue;
+        }
+        if (s['titre'] == 'Financier') {
+          expect(find.text('COMPTA'), findsOneWidget);
+          expect(find.text('ASSURANCE'), findsOneWidget);
+        }
         expect(find.text(titreSection.toUpperCase()), findsOneWidget, reason: '${s['titre']}');
         for (final mo in fl(s['modules'])) {
+          // ADAPTÉ (décisions de la Direction du 08/12/2026, nuit : A bis, A ter et « rubans par parcours », `planRubans`) : une rangée de la maquette REDÉCOUPÉE en
+          // méga-menus n'existe plus sous son titre ; elle est exigée sous ses nouveaux titres (tous présents), jamais oubliée.
+          final nouveaux = _rangeesRedecoupees['${mo['titre']}'];
+          if (nouveaux != null && find.text('${mo['titre']}').evaluate().isEmpty) {
+            for (final n in nouveaux) {
+              expect(find.text(n), findsWidgets, reason: '${mo['titre']} → $n');
+            }
+            continue;
+          }
           expect(find.text('${mo['titre']}'), findsWidgets, reason: '${mo['titre']}');
         }
       }
@@ -827,8 +885,13 @@ void main() {
         expect(find.text('${q['q']}'), findsOneWidget);
       }
       for (final l in a['apropos'] as List) {
+        // ÉCART VOULU (11/12/2026) : la version n'est plus le libellé de la maquette mais celle de la construction (pubspec), avec sa date.
+        if ((l as List)[0] == 'Version') {
+          expect(find.text(versionPoste), findsWidgets);
+          continue;
+        }
         // L'éditeur n'est jamais « Non renseigné » (24/11/2026) : tant que rien n'est saisi, la ligne « Éditeur » dit que les coordonnées seront saisies à l'installation.
-        final v1 = (l as List)[1] == 'Non renseigné' ? accEditeurAttendu : '${l[1]}';
+        final v1 = l[1] == 'Non renseigné' ? accEditeurAttendu : '${l[1]}';
         expect(find.text(baguidi(v1)), findsWidgets);
       }
       expect(find.text('Vous ne trouvez pas de réponse ?'), findsOneWidget);
@@ -843,6 +906,21 @@ void main() {
       final rt = t.widget<Text>(find.byKey(Key('aide:reponse:${accFaq[4].q}')));
       expect(rt.textSpan!.toPlainText(), accTexteSansBalises(accFaq[4].r));
       expect(rt.textSpan!.toPlainText().contains('<'), isFalse);
+      await fin(t);
+    });
+
+    cas('À propos (11/12/2026) : version du pubspec, construction, modules, licences, nouveautés', (t) async {
+      await monter(t, poste(), ecran: 'aide-apropos', taille: const Size(1600, 12000));
+      expect(find.text(versionPoste), findsWidgets);
+      expect(find.text(accDateConstructionLisible(dateConstructionPoste)), findsOneWidget);
+      expect(find.textContaining(' modules, '), findsOneWidget);
+      expect(find.byKey(const Key('apropos:licence')), findsOneWidget);
+      expect(find.byKey(const Key('apropos:licences')), findsOneWidget);
+      for (final n in accNouveautes) {
+        expect(find.text(n), findsOneWidget);
+      }
+      // Rien n'est saisi : ni éditeur associé, ni maîtrise d'œuvre (aucune ligne vide).
+      expect(find.text('Maîtrise d’œuvre'), findsNothing);
       await fin(t);
     });
 
@@ -917,11 +995,86 @@ void main() {
       await fin(t);
     });
 
-    cas('la capture d’écran : le poste n’a pas de sélecteur de fichier et le dit', (t) async {
-      await monter(t, poste(), ecran: 'contact-editeur', taille: const Size(1600, 3000));
+    // 11/12/2026 : le bouton ouvre le sélecteur de fichier du système (celui des scans, injecté ici) ; la pièce est contrôlée par le domaine, retenue, puis jointe à la demande.
+    cas('la capture d’écran : le sélecteur s’ouvre, la pièce est retenue, jointe à la fiche, puis le formulaire est vidé', (t) async {
+      final png = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+      var ouvert = '';
+      SelecteursScan.choisir = (famille) async {
+        ouvert = famille;
+        return ScanChoisi('capture.png', png);
+      };
+      addTearDown(SelecteursScan.reinitialiser);
+      final m = poste();
+      await monter(t, m, ecran: 'contact-editeur', role: 'admin', taille: const Size(1600, 3000));
       expect(find.text('Aucune capture jointe.'), findsOneWidget);
       await bouton(t, 'Joindre une capture d’écran');
-      expect(find.text('Aucun sélecteur de fichier sur ce poste.'), findsOneWidget);
+      expect(ouvert, docFamilleCourrier, reason: 'PDF, JPEG, PNG');
+      expect(find.textContaining('Pièce jointe : capture.png'), findsOneWidget);
+      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:description')), matching: find.byType(TextField)), 'Le reçu ne se détaille pas');
+      await bouton(t, 'Signaler l’anomalie');
+      final f = m.collection('support').toutes.single;
+      expect(f['capture'], 'capture.png');
+      expect(f['pieceJointe'], {'nom': 'capture.png', 'mime': 'image/png', 'taille': png.length});
+      expect(find.text('Aucune capture jointe.'), findsOneWidget, reason: 'formulaire vidé');
+      await fin(t);
+    });
+
+    Future<void> envoyerParRelais(WidgetTester t, Magasin m, (int, Map<String, Object?>) reponse) async {
+      final d = Directory.systemTemp.createTempSync('contact-relais-');
+      EtatContactEditeur.dossier = d.path;
+      EtatContactEditeur.transport = (c) async => reponse;
+      addTearDown(() {
+        EtatContactEditeur.oublierFilesPourTests();
+        EtatContactEditeur.transport = null;
+        EtatContactEditeur.dossier = null;
+        d.deleteSync(recursive: true);
+      });
+      await monter(t, m, ecran: 'contact-editeur', role: 'admin', taille: const Size(1600, 3000));
+      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:objet')), matching: find.byType(TextField)), 'Question');
+      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:message')), matching: find.byType(TextField)), 'Texte');
+      await bouton(t, 'Envoyer le message');
+      await t.pump(const Duration(milliseconds: 300));
+    }
+
+    cas('par le relais : envoyée, l’écran le dit (toast et colonne « Envoi »)', (t) async {
+      final m = poste();
+      await envoyerParRelais(t, m, (200, <String, Object?>{'envoye': true}));
+      expect(find.text('Message envoyé à l’éditeur.'), findsOneWidget);
+      final f = m.collection('support').toutes.single;
+      expect(f['transmission'], 'envoyee');
+      expect(f['courriel'], 'relais');
+      expect(find.byKey(Key('support:envoi:${f['reference']}')), findsOneWidget);
+      expect(find.text(accTransmissionEnvoyee), findsWidgets);
+      await fin(t);
+    });
+
+    cas('par le relais : hors ligne, la demande est EN ATTENTE (motif dit)', (t) async {
+      final m = poste();
+      await envoyerParRelais(t, m, (503, <String, Object?>{'code': 'mere_injoignable', 'motif': 'La mère ne répond pas.'}));
+      expect(find.text(accToastContactEnAttente), findsOneWidget);
+      expect(find.textContaining('La mère ne répond pas.'), findsWidgets);
+      expect(m.collection('support').toutes.single['transmission'], 'en_attente');
+      expect(find.text(accTransmissionEnAttente), findsWidgets);
+      await fin(t);
+    });
+
+    cas('par le relais : refusée, avec le motif', (t) async {
+      final m = poste();
+      await envoyerParRelais(t, m, (422, <String, Object?>{'code': 'contact_invalide', 'motif': 'Demande non conforme.'}));
+      expect(find.text(accToastContactRefuse), findsOneWidget);
+      expect(m.collection('support').toutes.single['transmission'], 'refusee');
+      expect(find.text(accTransmissionRefusee), findsWidgets);
+      expect(find.text('Renvoyer'), findsOneWidget);
+      await fin(t);
+    });
+
+    cas('la capture d’écran : un fichier refusé (format lu sur les octets) se nomme et n’est pas retenu', (t) async {
+      SelecteursScan.choisir = (famille) async => ScanChoisi('note.png', Uint8List.fromList(utf8.encode('pas une image')));
+      addTearDown(SelecteursScan.reinitialiser);
+      await monter(t, poste(), ecran: 'contact-editeur', taille: const Size(1600, 3000));
+      await bouton(t, 'Joindre une capture d’écran');
+      expect(find.textContaining('Format non admis pour une pièce jointe'), findsOneWidget);
+      expect(find.text('Aucune capture jointe.'), findsOneWidget);
       await fin(t);
     });
 
@@ -1016,8 +1169,15 @@ void main() {
         final fiche = obj(jsonDecode(File('../../docs/architecture/ecrans/$id.json').readAsStringSync()));
         await monter(t, poste(), ecran: id, role: 'admin', taille: const Size(1440, 900));
         final p = ex.comparerContenu(id, fiche, ex.textesVisibles(t));
-        expect(p.manquants, isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
-        expect(p.taux, 1.0);
+        // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, « Accueil du jour » en TÊTE du ruban Accueil) : la première rangée, montrée d'office dans la liste
+        // « Module concerné », est désormais « M2 — Accueil du jour » ; « M2 — RDV, Visites & Consultations » reste une option (vérifiée par la règle du domaine).
+        const retires = {'contact-editeur': {'m2 — rdv, visites & consultations'}};
+        final manquants = [for (final x in p.manquants) if (!(retires[id] ?? const <String>{}).contains(x)) x];
+        expect(manquants, isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
+        if (manquants.length == p.manquants.length) expect(p.taux, 1.0);
+        if (id == 'contact-editeur') {
+          expect(accOptionsModules(donnees.manifeste).map((o) => o.libelle), contains('M2 — RDV, Visites & Consultations'));
+        }
         await fin(t);
       });
     }

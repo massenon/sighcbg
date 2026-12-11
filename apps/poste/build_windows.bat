@@ -55,6 +55,10 @@ set "VERSION="
 for /f "usebackq delims=" %%V in (`powershell -NoProfile -Command "$m = Select-String -Path 'pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1; if ($m) { $m.Matches[0].Groups[1].Value }"`) do set "VERSION=%%V"
 if not defined VERSION ( echo ECHEC : aucune ligne "version: x.y.z" lisible dans pubspec.yaml. & goto :echec )
 echo   version : %VERSION%
+rem Date de construction (AAAA-MM-JJ) montree par l'ecran "A propos" (11/12/2026).
+set "DATE_CONSTRUCTION="
+for /f "usebackq delims=" %%D in (`powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd"`) do set "DATE_CONSTRUCTION=%%D"
+echo   construction : %DATE_CONSTRUCTION%
 
 echo.
 echo [4/9] flutter pub get
@@ -71,7 +75,12 @@ if errorlevel 1 (
 
 echo.
 echo [6/9] flutter build windows --release
-call flutter build windows --release --dart-define=SIGH_ADMIN=%SIGH_ADMIN% --dart-define=SIGH_JEU=%SIGH_JEU% || ( echo ECHEC : flutter build windows --release. Fermez l'application et tout flutter_tester, puis relancez. & goto :echec )
+call flutter build windows --release --dart-define=SIGH_ADMIN=%SIGH_ADMIN% --dart-define=SIGH_JEU=%SIGH_JEU% --dart-define=SIGH_VERSION=%VERSION% --dart-define=SIGH_DATE_CONSTRUCTION=%DATE_CONSTRUCTION% || ( echo ECHEC : flutter build windows --release. Fermez l'application et tout flutter_tester, puis relancez. & goto :echec )
+
+rem RENDU DES PDF SCANNES POUR L'OCR (decision du 10/12/2026) : PDFium (paquet printing, licences Apache 2.0 / BSD-3-Clause) doit etre a cote de l'executable ;
+rem l'installateur le prend avec le reste du dossier Release. La premiere construction le telecharge (bblanchon/pdfium-binaries), les suivantes le reprennent du cache du build.
+if not exist "%SORTIE%\pdfium.dll" ( echo ECHEC : pdfium.dll absent de %SORTIE% : sans lui, un PDF scanne ne se lit pas ^(RENDU_PAGES_ABSENT^). Verifier l'acces au telechargement de PDFium a la construction. & goto :echec )
+echo   pdfium.dll : OK ^(rendu des PDF scannes^)
 
 echo.
 echo [6b/9] Livraison sans jeu ^(vidage PHYSIQUE des assets du build^)
@@ -106,6 +115,11 @@ if errorlevel 2 ( echo   ATTENTION : le fichier prive ne porte aucune des cles e
 if errorlevel 1 ( echo ECHEC : ecriture de installer\donnees-editeur.json. & goto :echec )
 echo   OK : graine des coordonnees de l'editeur preparee ^(valeurs non affichees^)
 :graine_faite
+
+rem LES AGENTS ET LEURS COMPTES (Direction, 25/11/2026) : livraison\agents\donnees-agents.json (ecrit par tool\preparer_agents.dart depuis le fichier prive, hors depot) est recopie dans installer\ ; il ne porte que les empreintes des mots de passe.
+set "AGENTS_FICHIER=%CD%\..\..\livraison\agents\donnees-agents.json"
+if exist "%CD%\installer\donnees-agents.json" del /Q "%CD%\installer\donnees-agents.json"
+if exist "%AGENTS_FICHIER%" ( copy /Y "%AGENTS_FICHIER%" "%CD%\installer\donnees-agents.json" >nul & echo   OK : agents et comptes de la clinique poses dans l'installateur ^(empreintes seulement^) ) else ( echo   Aucun fichier d'agents : installateur sans agents. )
 
 echo.
 echo [7/9] Runtime Visual C++ ^(un poste neuf peut ne pas l'avoir : l'application ne demarrerait pas, sans message^)

@@ -11,18 +11,18 @@
   {
    "libelle": "État des produits périmés",
    "rect": [
-    711.9,
+    771.3,
     141.0,
     229.1,
     36.0
    ]
   },
   {
-   "libelle": "Pharmacie interne — urgences",
+   "libelle": "Tableau de bord stock",
    "rect": [
-    949.0,
+    1008.4,
     141.0,
-    267.1,
+    207.7,
     38.0
    ]
   },
@@ -38,7 +38,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    661.0,
+    1086.5,
     495.0,
     102.3,
     30.0
@@ -47,7 +47,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    771.3,
+    1196.8,
     495.0,
     97.1,
     30.0
@@ -56,7 +56,7 @@
   {
    "libelle": "Nouveau",
    "rect": [
-    876.4,
+    1301.8,
     496.0,
     97.2,
     28.0
@@ -66,8 +66,28 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1167.0,
+    591.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bloquer le lot (quarantaine)",
+   "icone": true,
+   "rect": [
+    1207.0,
+    591.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vers les pertes",
+   "icone": true,
+   "rect": [
     1247.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -77,7 +97,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -87,7 +107,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -97,7 +117,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -106,8 +126,28 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1167.0,
+    652.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bloquer le lot (quarantaine)",
+   "icone": true,
+   "rect": [
+    1207.0,
+    652.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vers les pertes",
+   "icone": true,
+   "rect": [
     1247.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -117,7 +157,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -127,7 +167,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -137,7 +177,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -146,8 +186,28 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
+    1167.0,
+    713.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bloquer le lot (quarantaine)",
+   "icone": true,
+   "rect": [
+    1207.0,
+    713.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vers les pertes",
+   "icone": true,
+   "rect": [
     1247.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -157,7 +217,7 @@
    "icone": true,
    "rect": [
     1287.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -167,7 +227,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -177,7 +237,7 @@
    "icone": true,
    "rect": [
     1367.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -186,158 +246,188 @@
    "libelle": "Consulter",
    "icone": true,
    "rect": [
-    1247.0,
-    764.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Modifier",
-   "icone": true,
-   "rect": [
-    1287.0,
-    764.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer l’état",
-   "icone": true,
-   "rect": [
-    1327.0,
-    764.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    764.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1247.0,
-    821.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Modifier",
-   "icone": true,
-   "rect": [
-    1287.0,
-    821.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer l’état",
-   "icone": true,
-   "rect": [
-    1327.0,
-    821.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    821.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1247.0,
-    878.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Modifier",
-   "icone": true,
-   "rect": [
-    1287.0,
-    878.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Imprimer l’état",
-   "icone": true,
-   "rect": [
-    1327.0,
-    878.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    878.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    599.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    658.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    717.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
+    1167.0,
     774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bloquer le lot (quarantaine)",
+   "icone": true,
+   "rect": [
+    1207.0,
+    774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vers les pertes",
+   "icone": true,
+   "rect": [
+    1247.0,
+    774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bloquer le lot (quarantaine)",
+   "icone": true,
+   "rect": [
+    1207.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vers les pertes",
+   "icone": true,
+   "rect": [
+    1247.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Bloquer le lot (quarantaine)",
+   "icone": true,
+   "rect": [
+    1207.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Vers les pertes",
+   "icone": true,
+   "rect": [
+    1247.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    601.0,
     16.0,
     16.0
    ]
@@ -347,7 +437,7 @@
    "case": true,
    "rect": [
     37.0,
-    831.0,
+    662.0,
     16.0,
     16.0
    ]
@@ -357,7 +447,27 @@
    "case": true,
    "rect": [
     37.0,
-    888.0,
+    723.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    784.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    845.0,
     16.0,
     16.0
    ]
@@ -365,6 +475,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -385,7 +501,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -407,61 +523,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -475,73 +609,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
+   60.0,
+   102.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   583.7,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   850.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   905.8,
    60.0,
    127.2,
    36.0
   ],
-  "domaine-Finances": [
-   489.8,
-   60.0,
-   116.4,
-   36.0
-  ],
-  "domaine-RH": [
-   606.2,
-   60.0,
-   74.0,
-   36.0
-  ],
-  "domaine-Administration": [
-   680.2,
-   60.0,
-   154.7,
-   36.0
-  ],
   "domaine-Système": [
-   834.8,
+   1033.0,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.7,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.7,
+   1256.8,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.9,
+  "raccourci-Assistant": [
+   1361.2,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1177.0,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.3,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -656,7 +808,7 @@
    24.0,
    478.0,
    1392.0,
-   1016.0
+   1072.0
   ],
   "kit:tableau-barre": [
    25.0,
@@ -667,19 +819,19 @@
   "kit:tableau-recherche": [
    41.0,
    491.0,
-   320.0,
+   142.5,
    38.0
   ],
   "kit:tableau-table": [
    25.0,
    542.0,
    1390.0,
-   896.0
+   952.0
   ],
   "kit:tableau-ligne": [
-   1231.0,
-   579.0,
-   184.0,
+   1151.0,
+   581.0,
+   264.0,
    57.0
   ],
   "pied-legal": [
@@ -699,25 +851,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -726,7 +896,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -735,7 +905,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -753,17 +923,71 @@
   {
    "message": "État",
    "rect": [
-    369.0,
+    191.5,
     491.0,
-    284.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Échéance",
+   "rect": [
+    342.0,
+    491.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Quarantaine",
+   "rect": [
+    492.5,
+    491.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Fournisseur du lot",
+   "rect": [
+    643.0,
+    491.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Emplacement",
+   "rect": [
+    793.5,
+    491.0,
+    142.5,
     38.0
    ]
   },
   {
    "message": "Consulter",
    "rect": [
+    1167.0,
+    591.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Bloquer le lot (quarantaine)",
+   "rect": [
+    1207.0,
+    591.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vers les pertes",
+   "rect": [
     1247.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -772,7 +996,7 @@
    "message": "Modifier",
    "rect": [
     1287.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -781,7 +1005,7 @@
    "message": "Imprimer l’état",
    "rect": [
     1327.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -790,7 +1014,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    589.0,
+    591.0,
     36.0,
     36.0
    ]
@@ -798,8 +1022,26 @@
   {
    "message": "Consulter",
    "rect": [
+    1167.0,
+    652.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Bloquer le lot (quarantaine)",
+   "rect": [
+    1207.0,
+    652.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vers les pertes",
+   "rect": [
     1247.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -808,7 +1050,7 @@
    "message": "Modifier",
    "rect": [
     1287.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -817,7 +1059,7 @@
    "message": "Imprimer l’état",
    "rect": [
     1327.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -826,7 +1068,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    648.0,
+    652.0,
     36.0,
     36.0
    ]
@@ -834,8 +1076,26 @@
   {
    "message": "Consulter",
    "rect": [
+    1167.0,
+    713.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Bloquer le lot (quarantaine)",
+   "rect": [
+    1207.0,
+    713.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vers les pertes",
+   "rect": [
     1247.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -844,7 +1104,7 @@
    "message": "Modifier",
    "rect": [
     1287.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -853,7 +1113,7 @@
    "message": "Imprimer l’état",
    "rect": [
     1327.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -862,7 +1122,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    707.0,
+    713.0,
     36.0,
     36.0
    ]
@@ -870,8 +1130,26 @@
   {
    "message": "Consulter",
    "rect": [
+    1167.0,
+    774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Bloquer le lot (quarantaine)",
+   "rect": [
+    1207.0,
+    774.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vers les pertes",
+   "rect": [
     1247.0,
-    764.0,
+    774.0,
     36.0,
     36.0
    ]
@@ -880,7 +1158,7 @@
    "message": "Modifier",
    "rect": [
     1287.0,
-    764.0,
+    774.0,
     36.0,
     36.0
    ]
@@ -889,7 +1167,7 @@
    "message": "Imprimer l’état",
    "rect": [
     1327.0,
-    764.0,
+    774.0,
     36.0,
     36.0
    ]
@@ -898,7 +1176,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    764.0,
+    774.0,
     36.0,
     36.0
    ]
@@ -906,8 +1184,26 @@
   {
    "message": "Consulter",
    "rect": [
+    1167.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Bloquer le lot (quarantaine)",
+   "rect": [
+    1207.0,
+    835.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vers les pertes",
+   "rect": [
     1247.0,
-    821.0,
+    835.0,
     36.0,
     36.0
    ]
@@ -916,7 +1212,7 @@
    "message": "Modifier",
    "rect": [
     1287.0,
-    821.0,
+    835.0,
     36.0,
     36.0
    ]
@@ -925,7 +1221,7 @@
    "message": "Imprimer l’état",
    "rect": [
     1327.0,
-    821.0,
+    835.0,
     36.0,
     36.0
    ]
@@ -934,7 +1230,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    821.0,
+    835.0,
     36.0,
     36.0
    ]
@@ -942,8 +1238,26 @@
   {
    "message": "Consulter",
    "rect": [
+    1167.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Bloquer le lot (quarantaine)",
+   "rect": [
+    1207.0,
+    896.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Vers les pertes",
+   "rect": [
     1247.0,
-    878.0,
+    896.0,
     36.0,
     36.0
    ]
@@ -952,7 +1266,7 @@
    "message": "Modifier",
    "rect": [
     1287.0,
-    878.0,
+    896.0,
     36.0,
     36.0
    ]
@@ -961,7 +1275,7 @@
    "message": "Imprimer l’état",
    "rect": [
     1327.0,
-    878.0,
+    896.0,
     36.0,
     36.0
    ]
@@ -970,7 +1284,7 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    878.0,
+    896.0,
     36.0,
     36.0
    ]

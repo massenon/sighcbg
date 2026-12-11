@@ -21,26 +21,26 @@
 @page { size: A4; margin: 20mm 20mm 22mm 20mm; }
 @page couverture { margin: 0; }
 
-html { font-family: 'Manuel Sans', Arial, sans-serif; font-size: 11.5pt; line-height: 1.55; color: var(--gris-800); }
+html { font-family: 'Manuel Sans', Arial, sans-serif; font-size: 10pt; line-height: 1.55; color: var(--gris-800); }
 body { margin: 0; }
 p { margin: 0 0 0.75em; orphans: 3; widows: 3; }
 strong, b { color: var(--anthracite); }
 
 h1, h2, h3, h4 { font-family: 'Manuel Titre', 'Manuel Sans', Arial, sans-serif; color: var(--sante-900); line-height: 1.25; break-after: avoid; }
-h1 { font-size: 22pt; font-weight: 700; margin: 0 0 0.6em; padding-bottom: 0.35em; border-bottom: 3px solid var(--coeur); break-before: page; }
+h1 { font-size: 19pt; font-weight: 700; margin: 0 0 0.6em; padding-bottom: 0.35em; border-bottom: 3px solid var(--coeur); break-before: page; }
 /* Un titre ne reste jamais seul en bas de page : le bloc qui le suit refuse la coupure avant lui. */
 h2 + *, h3 + *, h4 + * { break-before: avoid; }
 .groupe-titre { break-inside: avoid; }  /* fabriqué par generer.mjs : un titre et ses deux premiers blocs */
 h1 .num { color: var(--coeur); margin-right: 0.35em; }
-h2 { font-size: 15pt; font-weight: 700; margin: 1.6em 0 0.5em; color: var(--sante); }
-h3 { font-size: 12.5pt; font-weight: 600; margin: 1.2em 0 0.4em; color: var(--sante-900); }
-h4 { font-size: 11.5pt; font-weight: 600; margin: 1em 0 0.3em; }
+h2 { font-size: 13.5pt; font-weight: 700; margin: 1.6em 0 0.5em; color: var(--sante); }
+h3 { font-size: 11pt; font-weight: 600; margin: 1.2em 0 0.4em; color: var(--sante-900); }
+h4 { font-size: 10pt; font-weight: 600; margin: 1em 0 0.3em; }
 .marqueur-page { font-size: 1px; line-height: 1px; height: 1px; color: #fff; overflow: hidden; }
 
 /* Une tâche : but, prérequis, étapes, capture — gardée d'un bloc autant que possible. */
 .tache { margin: 0 0 1.4em; }
-.but { font-size: 11.5pt; margin-bottom: 0.4em; }
-.prerequis { font-size: 10.5pt; color: var(--gris-600); margin-bottom: 0.6em; }
+.but { font-size: 10pt; margin-bottom: 0.4em; }
+.prerequis { font-size: 9pt; color: var(--gris-600); margin-bottom: 0.6em; }
 .prerequis::before { content: 'Prérequis : '; font-weight: 700; color: var(--gris-800); }
 .chemin { display: inline; font-weight: 700; color: var(--anthracite); }
 ol, ul { margin: 0 0 0.9em; padding-left: 1.6em; }
@@ -56,18 +56,18 @@ ol.etapes > li::before {
 /* Captures annotées : le SVG est fabriqué par generer.mjs. */
 figure.capture { margin: 0.8em 0 1.2em; break-inside: avoid; }
 figure.capture .capture-svg { width: 100%; height: auto; display: block; border: 1px solid var(--gris-200); border-radius: 6px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
-figure.capture figcaption { font-size: 9.5pt; color: var(--gris-600); margin-top: 0.4em; font-style: italic; }
+figure.capture figcaption { font-size: 8pt; color: var(--gris-600); margin-top: 0.4em; font-style: italic; }
 figure.capture figcaption .pastille, .pastille {
   display: inline-block; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--coeur); color: #fff; font-style: normal;
   font-weight: 700; font-size: 0.85em; text-align: center; line-height: 1.45em; margin: 0 0.15em;
 }
 figure.schema { margin: 0.8em 0 1.2em; break-inside: avoid; text-align: center; }
-figure.schema figcaption { font-size: 9.5pt; color: var(--gris-600); font-style: italic; }
+figure.schema figcaption { font-size: 8pt; color: var(--gris-600); font-style: italic; }
 
 /* Encadrés : Information (bleu), Attention (orange), Alerte (rouge), Astuce (vert). Icônes dessinées en SVG (aucune police emoji). */
-.encadre { position: relative; border-left: 5px solid; border-radius: 6px; padding: 0.7em 0.9em 0.7em 3.1em; margin: 0.9em 0 1.1em; break-inside: avoid; font-size: 10.8pt; }
+.encadre { position: relative; border-left: 5px solid; border-radius: 6px; padding: 0.7em 0.9em 0.7em 3.1em; margin: 0.9em 0 1.1em; break-inside: avoid; font-size: 9.5pt; }
 .encadre::before { content: ''; position: absolute; left: 0.8em; top: 0.75em; width: 1.6em; height: 1.6em; background-size: contain; background-repeat: no-repeat; }
-.encadre .titre { display: block; font-weight: 700; margin-bottom: 0.15em; font-family: 'Manuel Titre', 'Manuel Sans', Arial, sans-serif; font-size: 10.5pt; letter-spacing: 0.02em; text-transform: uppercase; }
+.encadre .titre { display: block; font-weight: 700; margin-bottom: 0.15em; font-family: 'Manuel Titre', 'Manuel Sans', Arial, sans-serif; font-size: 9pt; letter-spacing: 0.02em; text-transform: uppercase; }
 .encadre p:last-child, .encadre ul:last-child { margin-bottom: 0; }
 .info { background: var(--sante-50); border-color: var(--sante); }
 .info .titre { color: var(--sante); }
@@ -83,7 +83,7 @@ figure.schema figcaption { font-size: 9.5pt; color: var(--gris-600); font-style:
 .astuce::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%2322a170'/%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-7.6' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
 /* Tableaux simples (glossaire, dépannage, légende). */
-table.simple { width: 100%; border-collapse: collapse; margin: 0.6em 0 1.2em; font-size: 10.5pt; }
+table.simple { width: 100%; border-collapse: collapse; margin: 0.6em 0 1.2em; font-size: 9pt; }
 table.simple th { background: var(--sante); color: #fff; text-align: left; padding: 0.45em 0.6em; font-weight: 700; }
 table.simple td { border-bottom: 1px solid var(--gris-200); padding: 0.45em 0.6em; vertical-align: top; }
 table.simple tr { break-inside: avoid; }
@@ -99,7 +99,7 @@ table.simple tr:nth-child(even) td { background: var(--gris-50); }
 .couverture .ville { color: var(--gris-600); font-size: 13pt; margin-top: 1mm; }
 .couverture .devise { font-family: 'Manuel Devise', cursive; color: var(--coeur); font-size: 22pt; margin-top: 5mm; }
 .couverture .titre-manuel { font-family: 'Manuel Titre', sans-serif; font-weight: 700; color: var(--sante-900); font-size: 32pt; line-height: 1.15; margin-top: 12mm; }
-.couverture .sous-titre { font-size: 16pt; color: var(--sante); margin-top: 5mm; }
+.couverture .sous-titre { font-size: 15pt; color: var(--sante); margin-top: 5mm; }
 .couverture .filets { width: 60mm; margin: 7mm auto 0; height: 2.2mm; border-top: 1.1mm solid var(--coeur); border-bottom: 1.1mm solid var(--sante); }
 .couverture .meta { position: absolute; left: 24mm; right: 24mm; bottom: 26mm; display: flex; justify-content: space-between; font-size: 12pt; color: var(--gris-600); border-top: 1px solid var(--gris-200); padding-top: 4mm; }
 
@@ -112,8 +112,8 @@ table.simple tr:nth-child(even) td { background: var(--gris-50); }
 .tdm a .points { flex: 1 1 auto; border-bottom: 1.5px dotted var(--gris-400); margin: 0 0.4em; transform: translateY(-0.25em); min-width: 1em; }
 .tdm a .tdm-page { flex: 0 0 auto; min-width: 1.8em; text-align: right; font-variant-numeric: tabular-nums; }
 .tdm > ol > li { margin-top: 0.55em; }
-.tdm > ol > li > a { font-weight: 700; color: var(--sante-900); font-size: 11.5pt; }
-.tdm > ol > li > ol { padding-left: 1.6em; font-size: 10.5pt; }
+.tdm > ol > li > a { font-weight: 700; color: var(--sante-900); font-size: 10pt; }
+.tdm > ol > li > ol { padding-left: 1.6em; font-size: 9pt; }
 .tdm > ol > li > ol > li { margin: 0.12em 0; }
 
 a { color: var(--sante); }
@@ -128,7 +128,7 @@ figure.capture.telephone.haut { width: 58mm; }
 .paire figure.capture.telephone { margin-left: 0; margin-right: 0; }
 
 /* Chapitres de manuel (administrateur) : légende des flèches rouges, pastilles, étiquettes de figure, chemins de menu. N'affecte pas les pages qui n'emploient pas ces classes. */
-ul.legende-fleches { list-style: none; padding-left: 0; margin: 0.2em 0 1em; font-size: 10.5pt; }
+ul.legende-fleches { list-style: none; padding-left: 0; margin: 0.2em 0 1em; font-size: 9pt; }
 ul.legende-fleches li { margin: 0.25em 0; }
 span.num-rouge {
   display: inline-block; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--coeur); color: #fff; font-weight: 700; font-size: 0.85em;

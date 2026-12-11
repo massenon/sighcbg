@@ -31,11 +31,11 @@ Monorepo, toutes les règles métier en **Dart**, relais en PHP sans règle mét
 Principes à connaître avant de modifier :
 
 1. **Une source, jamais deux.** Les droits (`packages/rbac/data/rbac.json`), la navigation (`packages/referentiels/data/manifeste.json`), les jetons de design (`docs/design/design-tokens.json`, `apps/web/public/css/jetons.css` via `tools/baguidi/engendrer-jetons-relais.mjs`) sont **engendrés** : on régénère, on n'édite pas à la main. Le dossier `prototype_html/` (maquette qui les engendrait) n'est pas dans ce dépôt : les scripts `prototype:*` du `package.json` racine ne fonctionnent pas ici.
-2. **Un refus se nomme** (`code`, `motif`, `geste`) ; une commande interdite est absente, pas grisée. RG-01 à RG-14 (RG-03 stock jamais négatif, RG-10 écriture équilibrée, RG-13 cloisonnement, RG-14 aucune suppression physique : « supprimer » = archiver).
+2. **Un refus se nomme** (`code`, `motif`, `geste`) ; une commande interdite est absente, pas grisée. RG-01 à RG-14 (RG-03 stock jamais négatif, RG-10 écriture équilibrée, RG-13 cloisonnement, RG-14 aucune suppression physique : « supprimer » = archiver ; seule exception, la « suppression définitive » d'une fiche archivée par l'administrateur, décision du 29/11/2026 : pierre tombale qui voyage par la synchronisation, voir `docs/prd/DECISIONS-2026-11-21.md`).
 3. **Fermeture de module réversible** (`modulesActifs`) : on ne supprime jamais le code d'un module fermé. On ne renomme pas un identifiant technique (`sigh_poste`, M1 à M14, rôles, collections).
 4. **Paramétrable = en base avec un défaut**, versionné par date, synchronisé du poste vers le relais (chiffré) ; aucune constante métier lue dans le code (graine seulement). Des cliquets (`inventaire-en-dur`, `roles_en_dur_global_test`) échouent si une valeur de clinique réapparaît en dur.
 5. Une valeur sans source officielle est marquée « à valider » / « provisoire » et dite à l'écran ; ne rien inventer (tarifs, numéros d'urgence, bornes, taux).
-6. AIB : barème daté (5 % arrêté au 07/09/2026 ; 1 % et 3 % non arrêtés) ; sans taux arrêté, appliquer 0 % mais garder le refus de vente à un acheteur à IFU actif (D1, D8) ; aucune écriture d'AIB subi (D4).
+6. AIB (décision du 01/12/2026, `docs/prd/DECISIONS-2026-11-21.md`) : jamais pour un patient (ni AIB ni IFU) ; seulement au paiement des salaires (taux général `aib.tauxSalaires`, modifiable par bulletin), des prestations de service externes (`aib.tauxPrestations`, modifiable par retenue) et au règlement des parts assurées (`aib.tauxAssurances`, proposé à chaque facture : la clinique l'ajoute, ou l'assureur la retient — écrit alors en AIB subi). Taux saisis, décimaux, sans barème ni semence ni validation ; D1 et D8 supprimées ; IFU de l'agent facultatif.
 
 ## Commandes
 

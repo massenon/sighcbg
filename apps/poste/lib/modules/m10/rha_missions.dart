@@ -14,7 +14,7 @@ import 'rha_commun.dart';
 import 'rhb_circuit.dart';
 
 /// `m10-missions` — ordres de mission et de formation : affectation, prise en charge, validation et états signés. Un départ suppose un ORDRE ÉCRIT que la
-/// Directrice Administrative valide ; valider, terminer et reporter ÉCRIVENT : ces commandes sont absentes sans le droit d'édition (E623).
+/// Direction valide ; valider, terminer et reporter ÉCRIVENT : ces commandes sont absentes sans le droit d'édition (E623).
 class EcranMissions extends StatelessWidget with EcranMaquette {
   const EcranMissions({super.key});
   @override
@@ -23,7 +23,7 @@ class EcranMissions extends StatelessWidget with EcranMaquette {
   String get description => 'Missions et formations du personnel : affectation, prise en charge, validation et états signés.';
   @override
   String? get regle =>
-      'Un départ en mission ou en formation suppose un ordre écrit précisant l’agent, l’objet, la destination, les dates et la structure qui prend en charge. La Directrice Administrative valide avant le départ ; l’ordre imprimé porte les signatures de départ et de retour, et justifie l’absence au planning.';
+      'Un départ en mission ou en formation suppose un ordre écrit précisant l’agent, l’objet, la destination, les dates et la structure qui prend en charge. La Direction valide avant le départ ; l’ordre imprimé porte les signatures de départ et de retour, et justifie l’absence au planning.';
 
   static const _col = 'missions';
 
@@ -37,7 +37,7 @@ class EcranMissions extends StatelessWidget with EcranMaquette {
             type: TypeChamp.select,
             requis: true,
             col: ColChamp.plein,
-            options: [for (final e in rhaAgents(m)) OptionChamp('${e['id']}', '${e['nomComplet']}')]),
+            options: [for (final e in rhaAgentsProposables(m)) OptionChamp('${e['id']}', '${e['nomComplet']}')]),
         const ChampDef(nom: 'structurePrise', libelle: 'Structure prenant en charge', requis: true, col: ColChamp.plein, aide: 'Qui supporte les frais : la clinique, l’organisme de formation ou un tiers.'),
         const ChampDef(nom: 'destination', libelle: 'Destination', requis: true),
         ChampDef(nom: 'moyen', libelle: 'Moyen de déplacement', type: TypeChamp.select, options: rhaOptions(rhaMoyensMission)),
@@ -150,6 +150,7 @@ class EcranMissions extends StatelessWidget with EcranMaquette {
                               : {...v}),
                           detailToast: (f) => '${f['libelle'] ?? ''}')),
               ],
+              archivage: ArchivageLot(collection: col, droit: c.droit.annuler),
               actionsLigne: (ctx, m) => [
                 // L'avis du chef de service se consigne par un habilité du circuit (le chef n'a pas de compte : il donne son avis, un autre le consigne).
                 if (m['statutMission'] == 'a_valider' && gestePeutEcran(c, gesteRhEncadrer) && etatValidationRh('missions', m) != 'valide')
@@ -174,7 +175,7 @@ class EcranMissions extends StatelessWidget with EcranMaquette {
     final p = rhbPlanningPoste(c);
     final ctl = ControleurFormulaire([
       ChampDef(nom: 'chef', libelle: 'Chef de service qui donne l’avis', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
-        for (final e in trierPar([for (final x in rhaAgents(c.magasin)) if (x['id'] != m['agentId']) x], (e) => e['nomComplet'])) OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
+        for (final e in trierPar([for (final x in rhaAgentsProposables(c.magasin)) if (x['id'] != m['agentId']) x], (e) => e['nomComplet'])) OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
       ]),
       const ChampDef(nom: 'avis', libelle: 'Avis', type: TypeChamp.select, requis: true, options: [OptionChamp('favorable', 'Favorable'), OptionChamp('defavorable', 'Défavorable')]),
       const ChampDef(nom: 'motif', libelle: 'Motif (obligatoire si défavorable)', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
@@ -247,7 +248,7 @@ class EcranMissions extends StatelessWidget with EcranMaquette {
         ],
         blocs: [
           BlocTexte(
-              'La Directrice Administrative de la ${IdentiteClinique.nomCourt} donne ordre à ${m['agent']}, $fonction, de se rendre à ${m['destination']} du ${rhaDateFR(m['dateDepart'])} au ${rhaDateFR(m['dateRetour'])}, à l’effet de : ${m['objet']}.'),
+              'La Direction de la ${IdentiteClinique.nomCourt} donne ordre à ${m['agent']}, $fonction, de se rendre à ${m['destination']} du ${rhaDateFR(m['dateDepart'])} au ${rhaDateFR(m['dateRetour'])}, à l’effet de : ${m['objet']}.'),
           BlocTexte('Les frais afférents à cette mission sont pris en charge par ${m['structurePrise']}.'),
           if (rhaVrai(m['observation'])) BlocTexte('Observation : ${m['observation']}'),
           BlocTableau(TableauEtat(colonnes: [
@@ -257,6 +258,6 @@ class EcranMissions extends StatelessWidget with EcranMaquette {
             {'a': 'Date, cachet et signature', 'b': 'Date, cachet et signature'}
           ])),
         ],
-        signatures: [Signature('L’agent', nom: '${m['agent']}'), Signature('La Directrice Administrative', nom: rhaVrai(m['valideePar']) ? '${m['valideePar']}' : null, qualite: PaiQualite.daf)]);
+        signatures: [Signature('L’agent', nom: '${m['agent']}'), Signature('La Direction', nom: rhaVrai(m['valideePar']) ? '${m['valideePar']}' : null, qualite: PaiQualite.daf)]);
   }
 }

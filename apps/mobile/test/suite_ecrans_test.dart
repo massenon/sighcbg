@@ -51,6 +51,9 @@ Future<void> toucher(WidgetTester t, String cle) async {
 }
 
 void main() {
+  // Le blocage de 30 s après trois essais est LEVÉ par défaut (26/11/2026) ; ces essais le remettent pour éprouver le mécanisme, puis le lèvent.
+  setUpAll(() => mobPinBlocage = const Duration(seconds: 30));
+  tearDownAll(() => mobPinBlocage = Duration.zero);
   group('profil sage-femme : les trois écrans partent du dossier', () {
     testWidgets('les commandes n\'existent que pour la sage-femme : le médecin et l\'infirmier ne les voient pas', (t) async {
       await ouvrir(t);

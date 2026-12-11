@@ -11,7 +11,7 @@ void main() {
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
 
-  casM14('ouverture : quatre indicateurs, sept familles rangées par groupe, 15 documents sources et 14 règles de gestion', (t) async {
+  casM14('ouverture : quatre indicateurs, sept familles rangées par groupe, 14 documents sources et 14 règles de gestion', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-regles');
     for (final k in ['Documents sources', 'Intégrés au système', 'À importer', 'Règles de gestion', 'Mémo des règles']) {
@@ -20,7 +20,7 @@ void main() {
     expect(find.text('Pharmacie et consommables de soins'), findsWidgets);
     expect(find.text('Médicaments'), findsWidgets);
     expect(find.text('Réactifs de laboratoire'), findsWidgets);
-    expect(find.text('Ouvrir'), findsNWidgets(15));
+    expect(find.text('Ouvrir'), findsNWidgets(14));
     expect(find.text('14'), findsWidgets);
     expect(find.text('Consulter les notes'), findsOneWidget);
   });
@@ -82,7 +82,9 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Imprimer la matrice'));
     await t.pump(const Duration(seconds: 1));
     expect(find.text('Matrice de traçabilité des règles métier'), findsWidgets);
-    expect(find.textContaining('Directrice Administrative'), findsWidgets);
+    // Direction, 07/12/2026 : « Directrice Administrative » devient « la Direction » à l'écran et sur les pièces.
+    expect(find.textContaining('Direction'), findsWidgets);
+    expect(find.textContaining('Directrice Administrative'), findsNothing);
     expect(find.textContaining('Directeur Médical'), findsWidgets);
   });
 }

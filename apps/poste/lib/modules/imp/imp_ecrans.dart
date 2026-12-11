@@ -455,8 +455,11 @@ class _EtatEcranImportJeu extends State<EcranImportJeu> {
         final siens = [for (final l in lots.toutes) if (l['jeu'] == j.id) l];
         final appliques = siens.where((l) => l['etat'] == 'applique').toList();
         final ctx = j.contexte(port);
+        // Quatre cartes au plus par écran (Direction, 07/12/2026) : le Grand Stock porte les cartes de sa reprise (`EcranReprise`) ; ses compteurs d'import se lisent en synthèse.
+        final Widget Function({required List<Widget> kpis}) enTete =
+            j.id == 'grand-stock' ? ({required List<Widget> kpis}) => SyntheseKpisSigh(kpis: kpis) : ({required List<Widget> kpis}) => KpiGrilleSigh(kpis: kpis);
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          KpiGrilleSigh(kpis: [
+          enTete(kpis: [
             KpiSigh(libelle: 'Lots appliqués', valeur: '${appliques.length}', icone: LucideIcons.packageCheck, ton: TonSigh.navy),
             KpiSigh(
                 libelle: 'Fiches importées',

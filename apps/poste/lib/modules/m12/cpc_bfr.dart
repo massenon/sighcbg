@@ -18,8 +18,8 @@ import 'cpc_commun.dart';
 /// Un composant NON AMORCÉ SE DIT : un BFR amputé de ses dettes est surestimé. L'encours se lit À UNE DATE, le flux SUR UNE PÉRIODE. Chaque composante se
 /// redescend à sa source. Le moteur est dans `cpc_bfr.dart` du domaine (rejoué sur les vecteurs de `SIGH.bfr`).
 ///
-/// Écart E808 : la méthode de valorisation des stocks (prix de vente ou CUMP) est un réglage d'exploitation que le jeu du poste ne porte pas : le poste
-/// applique le défaut, le prix de vente (= prix d'achat, RG-02), et l'annonce.
+/// Écart E808, corrigé le 07/12/2026 : le stock se valorise au PAMP (coût moyen pondéré, à défaut le prix d'achat — RG-02), jamais au prix de vente ; les
+/// créances des compagnies sont leur reste dû RÉEL (règlements et rejets clôturés déduits, lignes ouvertes de M9).
 class EcranBfr extends StatefulWidget with EcranMaquette {
   const EcranBfr({super.key});
 
@@ -80,6 +80,7 @@ class _EtatBfr extends State<EcranBfr> {
       factures: c.magasin.collection('factures').actives,
       produits: c.magasin.collection('produits').actives,
       facturesFournisseurs: c.magasin.collection('facturesFournisseurs').actives,
+      meres: c.magasin.collection('facturesMere').actives,
       auj: c.aujourdhui,
       fin: '${_date!['fin'] ?? ''}'.isEmpty ? iso(c.aujourdhui) : _date!['fin'],
       jours: int.tryParse('${_periode!['jours']}') ?? seuilClinique(c.magasin, 'comptabilite.periodeBfrJours', c.aujourdhui));
@@ -116,6 +117,7 @@ class _EtatBfr extends State<EcranBfr> {
         factures: c.magasin.collection('factures').actives,
         objectifs: c.magasin.collection('objectifsPilotage').toutes,
         auj: c.aujourdhui,
+        meres: c.magasin.collection('facturesMere').actives,
         fin: fin);
     String nomCompagnie(String code) {
       for (final a in c.magasin.collection('assureurs').toutes) {
@@ -143,13 +145,13 @@ class _EtatBfr extends State<EcranBfr> {
             valeur: money(b.creances),
             icone: LucideIcons.handCoins,
             ton: TonSigh.attention,
-            indice: '${m(b.creancesAssureurs)} assureurs · ${m(b.restesACharge)} patients'),
+            indice: '${m(b.creancesAssureurs)} reste dû des compagnies · ${m(b.restesACharge)} patients'),
         KpiSigh(
             libelle: 'Valorisation des stocks',
             valeur: money(b.stocks),
             icone: LucideIcons.package,
             ton: TonSigh.info,
-            indice: 'méthode en vigueur : prix de vente'),
+            indice: 'au PAMP (coût moyen pondéré d’achat)'),
         KpiSigh(
             libelle: 'Dettes fournisseurs',
             valeur: money(b.dettes),
@@ -238,7 +240,7 @@ class _EtatBfr extends State<EcranBfr> {
           ],
         )
       else
-        const VideSigh('Aucune créance au-delà du seuil retenu.', icone: LucideIcons.circleCheck),
+        const CorpsVideSigh('Aucune créance au-delà du seuil retenu.', icone: LucideIcons.circleCheck),
     ]);
   }
 
@@ -246,7 +248,7 @@ class _EtatBfr extends State<EcranBfr> {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([for (final k in ['factures', 'produits', 'facturesFournisseurs', 'objectifsPilotage', 'assureurs']) c.magasin.collection(k)]),
+      listenable: Listenable.merge([for (final k in ['factures', 'produits', 'facturesFournisseurs', 'facturesMere', 'objectifsPilotage', 'assureurs']) c.magasin.collection(k)]),
       builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         CarteSigh(
             child: Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.end, children: [

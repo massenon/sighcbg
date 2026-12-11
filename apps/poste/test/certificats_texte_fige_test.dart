@@ -129,11 +129,11 @@ void main() {
   });
 
   group('les modèles de texte : version datée, motif, auteur ; réservés au geste', () {
-    casM14('l’administrateur écrit l’écran mais n’a pas le geste : « Modèle de texte » est absent ; la Direction le voit', (t) async {
+    casM14('l’administrateur système détient le geste (02/12/2026) : « Modèle de texte » est présent ; un rôle sans le geste ne le voit pas', (t) async {
       final m = magasinM14();
       poserTypesPieceDeTest(m);
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'admin');
-      expect(find.byKey(const Key('cfa:modele:TPC17')), findsNothing);
+      expect(find.byKey(const Key('cfa:modele:TPC17')), findsOneWidget);
       await ouvrirM14(t, m, 'cfg-types-piece', role: 'direction');
       expect(find.byKey(const Key('cfa:modele:TPC17')), findsOneWidget);
     });

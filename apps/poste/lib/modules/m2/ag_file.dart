@@ -8,7 +8,9 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'ag_circuit_vue.dart';
 import 'ag_commun.dart';
+import 'praticiens_commun.dart';
 
 // --- m2-file-attente -----------------------------------------------------------------------------------------------------------------------
 
@@ -40,7 +42,8 @@ class _EtatFile extends State<EcranFileAttente> {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('fileAttente');
     return ListenableBuilder(
-        listenable: col,
+        // Les constantes et les consultations font avancer l'étape d'un ticket (06/12/2026) : la file se relit quand elles changent.
+        listenable: Listenable.merge([col, c.magasin.collection('constantes'), c.magasin.collection('consultations')]),
         builder: (context, _) {
           final tous = col.actives;
           final k = agKpisFile(tous, c.aujourdhui);
@@ -73,7 +76,8 @@ class _EtatFile extends State<EcranFileAttente> {
   }
 
   Widget _panneau(BuildContext ecran, ContexteEcran c, String poste, List<Fiche> f) {
-    final lignes = [for (final (i, t) in f.indexed) {...t, 'rang': i + 1}];
+    final lignes = [for (final (i, t) in f.indexed) {...t, 'rang': i + 1, 'etapeCircuit': etapeTicketAg(c, t), 'alerteVitale': alerteVitaleAg(c, t)}];
+    final circuit = lignes.any((t) => t['etapeCircuit'] != null);
     return TableauSigh(
       lignes: lignes,
       nomExport: 'fileAttente',
@@ -139,6 +143,19 @@ class _EtatFile extends State<EcranFileAttente> {
                       fontSize: 14));
             }),
         const ColonneTableau(cle: 'motif', libelle: 'Motif'),
+        // L'étape du circuit (en attente des constantes, prêt pour le médecin) et le praticien attendu : seulement quand la file en porte.
+        if (circuit)
+          ColonneTableau(
+              cle: 'etapeCircuit',
+              libelle: 'Étape',
+              texte: (r) => [agEtapeParCode(r['etapeCircuit'])?.libelle ?? '', ...(r['alerteVitale'] as List)].join(' '),
+              // L'alerte d'anomalie vitale se lit à côté de l'étape : le médecin la voit avant d'appeler.
+              rendu: (_, r) => Wrap(spacing: 6, runSpacing: 4, children: [
+                    badgeEtapeAg(r['etapeCircuit'] as String?),
+                    badgeAlerteVitaleAg((r['alerteVitale'] as List).cast<String>()),
+                  ])),
+        if (poste == 'consultation')
+          ColonneTableau(cle: 'praticien', libelle: 'Praticien', texte: (r) => agVrai(r['praticien']) ? '${r['praticien']}' : 'File commune'),
       ],
       actionsLigne: (ctx, r) => [
         if (c.droit.editer) ...[
@@ -147,6 +164,12 @@ class _EtatFile extends State<EcranFileAttente> {
               icone: LucideIcons.megaphone,
               taille: TailleBouton.sm,
               onPressed: () => _appeler(ecran, c, r)),
+          if (r['etapeCircuit'] == agEtapeConstantes)
+            BoutonIcone(icone: LucideIcons.heartPulse, libelle: 'Saisir les constantes', onPressed: () => c.aller('m1-constantes')),
+          if (poste == 'consultation')
+            BoutonIcone(icone: LucideIcons.userCog, libelle: 'Réaffecter à un autre médecin', onPressed: () => reaffecterTicketAg(ecran, c, r)),
+          if (poste == 'consultation' && peutCloturerTicketAg(c, r))
+            BoutonIcone(icone: LucideIcons.ticketCheck, libelle: 'Clôturer le ticket', onPressed: () => cloturerTicketAg(ecran, c, r)),
           BoutonIcone(
               icone: LucideIcons.arrowUp,
               libelle: 'Modifier la priorité',
@@ -157,11 +180,8 @@ class _EtatFile extends State<EcranFileAttente> {
   }
 
   void _appeler(BuildContext ecran, ContexteEcran c, Fiche r) {
-    c.magasin
-        .collection('fileAttente')
-        .mettreAJour(r['id'], agPatchAppel(acteur(c).nom, c.aujourdhui));
-    ToastsSigh.afficher(ecran, 'Patient appelé — ${r['numero']}.',
-        type: TypeToast.succes, detail: '${r['patient']}');
+    // L'appel suit le circuit : refusé (code, motif, geste) tant que les constantes manquent, sauf urgence ; un ticket hors circuit s'appelle comme avant.
+    appelerTicketAg(ecran, c, r);
   }
 
   void _inscrire(BuildContext ecran, ContexteEcran c, String poste) {
@@ -186,8 +206,8 @@ class _EtatFile extends State<EcranFileAttente> {
             type: TypeChamp.select,
             options: [
               const OptionChamp('', '— File commune —'),
-              for (final s in c.magasin.collection('soignants').actives)
-                if (agVrai(s['prescrit'])) OptionChamp('${s['nomComplet']}')
+              // Soignants habilités ET personnel saisi en RH (06/12/2026) : sur un poste installé, la liste ne lisait que les soignants et restait vide.
+              ...optionsPraticiensParNom(c.magasin, praticienPrescrit, avecPoste: true),
             ],
             aide:
                 'À renseigner seulement si le patient est adressé à un praticien précis (rendez-vous nominatif, suivi en cours). Sinon, laisser en file commune.'),
@@ -317,11 +337,22 @@ class _EtatAffichage extends State<EcranAffichage> {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('fileAttente');
     return ListenableBuilder(
-        listenable: col,
+        listenable: Listenable.merge([col, c.magasin.collection('constantes'), c.magasin.collection('consultations')]),
         builder: (context, _) {
           _derniere ??= c.aujourdhui;
           final cartes = agCartesAffichage(col.actives);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // L'affichage de la salle d'attente (06/12/2026) : plein écran, sans la coque ni aucune commande.
+            Align(
+                alignment: Alignment.centerRight,
+                child: BoutonSigh(
+                    key: const Key('ag:plein-ecran:ouvrir'),
+                    libelle: 'Plein écran',
+                    icone: LucideIcons.maximize,
+                    variante: VarianteBouton.secondaire,
+                    taille: TailleBouton.sm,
+                    onPressed: () => ouvrirAppelPleinEcranAg(context))),
+            const SizedBox(height: 12),
             LayoutBuilder(builder: (_, w) {
               final n = w.maxWidth >= 1024 ? 3 : (w.maxWidth >= 640 ? 2 : 1);
               final l = (w.maxWidth - 16 * (n - 1)) / n;
@@ -368,6 +399,9 @@ class _EtatAffichage extends State<EcranAffichage> {
                           ])))
               ]);
             }),
+            const SizedBox(height: 16),
+            // Les box de la consultation : praticien, ticket en cours, suivants ; « Suivant » et « Répéter » pour qui peut écrire.
+            const CarteSigh(titre: 'Consultation — par box', child: SectionBoxAppelAg(pleinEcran: false)),
             const SizedBox(height: 16),
             Center(
                 child: Text(

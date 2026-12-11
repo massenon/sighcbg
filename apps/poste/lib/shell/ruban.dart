@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../core/donnees_navigation.dart' show DonneesNavigation;
 import '../core/icones.dart' as ic;
 import '../core/jetons_shell.dart';
 
@@ -21,6 +22,10 @@ class Ruban extends StatelessWidget {
       required this.surBascule});
   final List<DomaineRuban> domaines;
 
+  /// LA LARGEUR sous laquelle la barre passe en « libellés compacts » (Direction, nuit du 08 au 09/12/2026 ; seuil mesuré par `ruban_largeur_1800_test.dart` : à 1 800 px,
+  /// les quatorze rubans de l'administrateur de la mère tiennent en taille normale ; en dessous, marges et texte réduits).
+  static const double largeurLibellesCompacts = 1800;
+
   /// Raccourcis permanents (Patients, Consultations, Pharmacie, Facturation) : un clic ouvre la page d'accueil du module.
   final List<RaccourciRuban> raccourcis;
   final String? domaineOuvert;
@@ -38,6 +43,8 @@ class Ruban extends StatelessWidget {
         .where((d) =>
             d.rangees.any((r) => r.ecrans.any((e) => e.id == ecranCourant)))
         .firstOrNull;
+    // « Libellés compacts » sous [largeurLibellesCompacts] : la MÊME taille pour les titres des rubans et pour les textes du méga-menu (Direction, 09/12/2026).
+    final compact = MediaQuery.sizeOf(context).width < Ruban.largeurLibellesCompacts;
     return Material(
       color: JetonsShell.navy950,
       elevation: 6,
@@ -55,7 +62,9 @@ class Ruban extends StatelessWidget {
                   for (final d in domaines)
                     _Onglet(
                       key: Key('domaine-${d.nom}'),
-                      libelle: d.nom,
+                      compact: compact,
+                      // Le libellé VISIBLE (« Poste mère » s'affiche « Réseau & Poste », A ter, 08/12/2026, nuit) ; la clé garde le nom technique.
+                      libelle: DonneesNavigation.libelleRuban(d.nom),
                       icone: d.icone,
                       actif: panneauOuvert && ouvert?.nom == d.nom,
                       courant: domaineDeLEcran?.nom == d.nom,
@@ -120,7 +129,7 @@ class Ruban extends StatelessWidget {
               child: Column(children: [
                 for (final r in ouvert.rangees.where((r) => r.auRuban))
                   _Rangee(
-                      rangee: r, ecranCourant: ecranCourant, surEcran: surEcran)
+                      rangee: r, ecranCourant: ecranCourant, surEcran: surEcran, compact: compact)
               ]),
             ),
           ),
@@ -136,8 +145,12 @@ class _Onglet extends StatelessWidget {
       required this.icone,
       required this.actif,
       required this.courant,
-      required this.surTap});
+      required this.surTap,
+      this.compact = false});
   final String libelle;
+
+  /// « Libellés compacts » (Direction, nuit du 08 au 09/12/2026) : sous [Ruban.largeurLibellesCompacts], marges et texte réduits ; jamais de libellé coupé ni de ruban caché.
+  final bool compact;
   final String? icone;
   final bool actif;
   final bool courant;
@@ -154,7 +167,7 @@ class _Onglet extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
         child: Container(
           height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 14),
           decoration: BoxDecoration(
             color: fond,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
@@ -166,12 +179,14 @@ class _Onglet extends StatelessWidget {
                 : null,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(ic.icone(this.icone), size: 16, color: couleur),
-            const SizedBox(width: 8),
+            Icon(ic.icone(this.icone), size: compact ? 14 : 16, color: couleur),
+            SizedBox(width: compact ? 5 : 8),
             Text(libelle,
+                maxLines: 1,
+                softWrap: false,
                 style: TextStyle(
                     color: couleur,
-                    fontSize: 14,
+                    fontSize: JetonsShell.tailleTexteRuban(compact: compact),
                     fontWeight:
                         actif || courant ? FontWeight.w600 : FontWeight.w500)),
           ]),
@@ -185,8 +200,12 @@ class _Rangee extends StatelessWidget {
   const _Rangee(
       {required this.rangee,
       required this.ecranCourant,
-      required this.surEcran});
+      required this.surEcran,
+      this.compact = false});
   final RangeeRuban rangee;
+
+  /// La taille du texte suit celle des titres des rubans ([JetonsShell.tailleTexteRuban]).
+  final bool compact;
   final String? ecranCourant;
   final ValueChanged<String> surEcran;
 
@@ -208,12 +227,12 @@ class _Rangee extends StatelessWidget {
                 Icon(ic.icone(rangee.icone),
                     size: 15, color: JetonsShell.navy700),
                 const SizedBox(width: 8),
+                // À la taille des titres des rubans, un titre long PASSE À LA LIGNE plutôt que d'être coupé (jamais de libellé tronqué).
                 Expanded(
                     child: Text(rangee.label.toUpperCase(),
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: JetonsShell.slate500,
-                            fontSize: 12,
+                            fontSize: JetonsShell.tailleTexteRuban(compact: compact),
                             fontWeight: FontWeight.w600,
                             letterSpacing: .3))),
               ]),
@@ -230,6 +249,7 @@ class _Rangee extends StatelessWidget {
                     ecran: e,
                     libelle: rangee.libellesRuban[e.id],
                     courant: e.id == ecranCourant,
+                    compact: compact,
                     surTap: () => surEcran(e.id))
             ],
           ),
@@ -241,8 +261,11 @@ class _Rangee extends StatelessWidget {
 
 class _Pastille extends StatelessWidget {
   const _Pastille(
-      {required this.ecran, required this.courant, required this.surTap, this.libelle});
+      {required this.ecran, required this.courant, required this.surTap, this.libelle, this.compact = false});
   final EcranNav ecran;
+
+  /// La taille du texte suit celle des titres des rubans ([JetonsShell.tailleTexteRuban]).
+  final bool compact;
 
   /// Le libellé du ruban quand il diffère de celui de l'écran (lien « Importation de données »).
   final String? libelle;
@@ -268,7 +291,7 @@ class _Pastille extends StatelessWidget {
           Text(libelle ?? ecran.label,
               style: TextStyle(
                   color: courant ? Colors.white : JetonsShell.slate700,
-                  fontSize: 14,
+                  fontSize: JetonsShell.tailleTexteRuban(compact: compact),
                   fontWeight: FontWeight.w400)),
         ]),
       ),

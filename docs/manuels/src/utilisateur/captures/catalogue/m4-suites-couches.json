@@ -1,0 +1,17 @@
+{
+ "id": "m4-suites-couches",
+ "titre": "Suites de couches",
+ "libelle": "Suites de couches",
+ "domaine": "Maternité",
+ "module": "M4",
+ "moduleLibelle": "Suivi & soins",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m4-suites-couches"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 948
+}

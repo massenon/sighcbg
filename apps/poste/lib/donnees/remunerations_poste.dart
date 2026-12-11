@@ -11,6 +11,9 @@ import 'magasin.dart';
 
 /// L'écran « Propositions à valider » (rangée « Affectations et carrière » du ruban RH) et l'écran « Grille salariale ».
 const String ecranRemunerationsAValider = 'm10-remunerations-a-valider';
+
+/// Le filtre du tableau « Propositions à valider » que pose « Voir » d'une notification (VD-17, 08/12/2026) : la proposition, par son identifiant.
+const String filtrePropositionRemuneration = 'proposition';
 const String ecranGrilleSalariale = 'm10-grille-salariale';
 
 /// Les lignes du magasin (celles que la mise en production a archivées avec le jeu de démonstration n'y sont plus).
@@ -83,8 +86,10 @@ class RemunerationsPoste {
   String _nomAgent(String id) => '${m.collection('personnel').parId(id)?['nomComplet'] ?? id}';
 
   /// Une notification de la cloche, sans montant. [poste] : `geste:<id>` (les rôles qui détiennent le geste) ou l'identifiant d'un rôle.
-  void _notifier({required String poste, required String libelle, required String detail, required String ecran, required String reference, required String type}) {
+  void _notifier({required String poste, required String libelle, required String detail, required String ecran, required String reference, required String type, (String, String)? filtre}) {
     m.collection('notifications').inserer({
+      // Le filtre que « Voir » pose sur le tableau de l'écran (VD-17, 08/12/2026) : la notification dit un compte, la liste filtrée dit qui.
+      if (filtre != null) 'filtreLien': {'nom': filtre.$1, 'valeur': filtre.$2},
       'type': type,
       'poste': poste,
       'destinataire': null,
@@ -162,13 +167,16 @@ class RemunerationsPoste {
     } on EcritureRefusee catch (e) {
       return ResultatRemunerationPoste(refus: RefusRh('ECRITURE_REFUSEE', e.motif, 'Corriger la saisie.'));
     }
+    // VD-17 (Direction, 08/12/2026) : une notification ne NOMME aucun agent, même seul (ni l'agent concerné, ni l'auteur) ; « Voir » ouvre les propositions filtrées sur
+    // celle-ci, où le nom se lit.
     _notifier(
         type: 'remuneration_a_valider',
         poste: '$prefixePosteGeste$gesteRhValiderRemuneration',
-        libelle: 'Rémunération à valider : ${_nomAgent(agentId)}',
-        detail: 'Proposée par $auteur, effet au ${dateFR(DateTime.parse(l.dateEffet))}. À valider par une autre personne habilitée.',
+        libelle: 'Rémunération à valider : 1 agent',
+        detail: 'Effet au ${dateFR(DateTime.parse(l.dateEffet))}. À valider par une autre personne habilitée que l’auteur de la proposition.',
         ecran: ecranRemunerationsAValider,
-        reference: l.id);
+        reference: l.id,
+        filtre: (filtrePropositionRemuneration, l.id));
     return ResultatRemunerationPoste(ligne: l);
   }
 
@@ -206,8 +214,11 @@ class RemunerationsPoste {
     _notifier(
         type: 'remuneration_decidee',
         poste: roleAuteur.isEmpty ? '$prefixePosteGeste$gesteRhProposerRemuneration' : roleAuteur,
-        libelle: valider ? 'Rémunération validée : ${_nomAgent(ligne.agentId)}' : 'Rémunération refusée : ${_nomAgent(ligne.agentId)}',
-        detail: valider ? 'Votre proposition a été validée par $valideur.' : 'Votre proposition a été refusée par $valideur. Le motif figure à la fiche de l’agent.',
+        // VD-17 (08/12/2026) : ni l'agent ni le valideur ne sont nommés ; la fiche de l'agent les dit.
+        libelle: valider ? 'Rémunération validée : 1 agent' : 'Rémunération refusée : 1 agent',
+        detail: valider
+            ? 'Votre proposition (effet au ${dateFR(DateTime.parse(ligne.dateEffet))}) a été validée.'
+            : 'Votre proposition (effet au ${dateFR(DateTime.parse(ligne.dateEffet))}) a été refusée. Le motif figure à la fiche de l’agent.',
         ecran: 'm10-personnel',
         reference: ligneId);
     return ResultatRemunerationPoste(ligne: d);
@@ -289,7 +300,8 @@ class RemunerationsPoste {
         type: 'grille_decidee',
         poste: '$prefixePosteGeste$gesteRhReglerGrille',
         libelle: valider ? 'Grille salariale validée (effet au $libelleEffet)' : 'Grille salariale rejetée (effet au $libelleEffet)',
-        detail: valider ? 'La version proposée par ${fiche['auteur'] ?? '—'} a été validée par $valideur.' : 'La version proposée par ${fiche['auteur'] ?? '—'} a été rejetée par $valideur. Le motif figure à l’onglet « Versions datées ».',
+        // VD-17 (08/12/2026) : ni l'auteur ni le valideur ne sont nommés ; l'onglet « Versions datées » les dit.
+        detail: valider ? 'La version proposée a été validée.' : 'La version proposée a été rejetée. Le motif figure à l’onglet « Versions datées ».',
         ecran: ecranGrilleSalariale,
         reference: ficheId);
     return const [];

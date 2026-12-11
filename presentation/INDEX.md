@@ -1,351 +1,355 @@
-# Index et couverture des spécimens
+# Index des spécimens (engendré par l’outil — ne pas éditer à la main)
 
-Fichier **engendré** par `apps/poste/tool/specimens/finaliser.py` à partir de `couverture.json` (écrit par `generer_specimens_test.dart`) : ne pas l’éditer à la main.
+Dossier engendré par `apps/poste/tool/specimens/generer_specimens_test.dart` : 241 spécimens.
 
-**171 spécimens**, 268 pages, 20.9 Mo de PDF.
-
-## Couverture par module
-
-| Module | Spécimens |
-|---|---|
-| M1 — Patients & dossier médical | 6 |
-| M2 — Rendez-vous, consultations, imagerie, spécialités | 21 |
-| M3 — Hospitalisation, soins & bloc | 12 |
-| M4 — Maternité, naissances & décès | 12 |
-| M5 — Laboratoire & banque de sang | 8 |
-| M6 — Pharmacie & stocks | 17 |
-| M7 — Achats & fournisseurs | 6 |
-| M8 — Facturation & caisse | 10 |
-| M9 — Assurances & créances | 9 |
-| M10 — Ressources humaines | 19 |
-| M11 — Paie & primes | 7 |
-| M12 — Comptabilité & gestion | 20 |
-| M13 — Administration & ambulance | 6 |
-| M14 — Sécurité & utilisateurs | 3 |
-| MECeF — Facture normalisée | 2 |
-| GED — Gestion documentaire | 2 |
-| RAP — Rapports & états officiels | 2 |
-| PIL — Pilotage & statistiques | 3 |
-| CFG — Configuration de la clinique | 5 |
-| Transverse — gabarit commun des listes filtrées | 1 |
-
-## M1 — Patients & dossier médical
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| CERTIFICAT MÉDICAL D’ACCOUCHEMENT | [`m01-patients/certificat-medical-d-accouchement.pdf`](m01-patients/certificat-medical-d-accouchement.pdf) | 1 | `m1-pieces` | reception |  |
-| CERTIFICAT MÉDICAL D’APTITUDE | [`m01-patients/certificat-medical-d-aptitude.pdf`](m01-patients/certificat-medical-d-aptitude.pdf) | 1 | `m1-pieces` | reception |  |
-| Dossier complet du patient | [`m01-patients/dossier-complet-du-patient.pdf`](m01-patients/dossier-complet-du-patient.pdf) | 2 | `m1-patients` | reception |  |
-| FICHE DE RÉFÉRENCE | [`m01-patients/fiche-de-reference.pdf`](m01-patients/fiche-de-reference.pdf) | 1 | `m1-reference` | reception |  |
-| Fiche patient | [`m01-patients/fiche-patient.pdf`](m01-patients/fiche-patient.pdf) | 2 | `m1-patients` | reception |  |
-| État d’avancement de la numérisation | [`m01-patients/etat-d-avancement-de-la-numerisation.pdf`](m01-patients/etat-d-avancement-de-la-numerisation.pdf) | 1 | `m1-numerisation` | reception |  |
-
-## M2 — Rendez-vous, consultations, imagerie, spécialités
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Compte rendu de consultation | [`m02-consultations/compte-rendu-de-consultation.pdf`](m02-consultations/compte-rendu-de-consultation.pdf) | 1 | `m2-rendezvous` | medecin |  |
-| DOSSIER DE CONSULTATION | [`m02-consultations/dossier-de-consultation.pdf`](m02-consultations/dossier-de-consultation.pdf) | 1 | `m2-dossiers-consultation` | medecin |  |
-| FICHE D’APTITUDE — MÉDECINE DU TRAVAIL | [`m02-consultations/fiche-d-aptitude-medecine-du-travail.pdf`](m02-consultations/fiche-d-aptitude-medecine-du-travail.pdf) | 1 | `m2-mdt-visites` | medecin | Pièce certifiante de médecine du travail (avis d’aptitude, validité, cachet du médecin du travail). |
-| IRM DU RACHIS LOMBAIRE | [`m02-consultations/irm-du-rachis-lombaire.pdf`](m02-consultations/irm-du-rachis-lombaire.pdf) | 1 | `m2-imagerie-irm` | medecin |  |
-| MAMMOGRAPHIE DIAGNOSTIQUE | [`m02-consultations/mammographie-diagnostique.pdf`](m02-consultations/mammographie-diagnostique.pdf) | 1 | `m2-imagerie-mammographie` | medecin |  |
-| Ordonnance médicale | [`m02-consultations/ordonnance-medicale.pdf`](m02-consultations/ordonnance-medicale.pdf) | 1 | `m2-ordonnances` | medecin |  |
-| RADIOGRAPHIE DU RACHIS | [`m02-consultations/radiographie-du-rachis.pdf`](m02-consultations/radiographie-du-rachis.pdf) | 1 | `m2-imagerie-radiographie` | medecin |  |
-| SCANNER CÉRÉBRAL | [`m02-consultations/scanner-cerebral.pdf`](m02-consultations/scanner-cerebral.pdf) | 1 | `m2-imagerie-scanner` | medecin |  |
-| Tableau de morbidité | [`m02-consultations/tableau-de-morbidite.pdf`](m02-consultations/tableau-de-morbidite.pdf) | 1 | `m2-pathologies` | medecin |  |
-| ÉCHOGRAPHIE ABDOMINALE | [`m02-consultations/echographie-abdominale.pdf`](m02-consultations/echographie-abdominale.pdf) | 1 | `m2-dashboard-imagerie` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — CARDIOLOGIE | [`m02-consultations/compte-rendu-de-consultation-cardiologie.pdf`](m02-consultations/compte-rendu-de-consultation-cardiologie.pdf) | 1 | `spec-cardiologie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — CHIRURGIE | [`m02-consultations/compte-rendu-de-consultation-chirurgie.pdf`](m02-consultations/compte-rendu-de-consultation-chirurgie.pdf) | 1 | `spec-chirurgie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — ENDOCRINOLOGIE | [`m02-consultations/compte-rendu-de-consultation-endocrinologie.pdf`](m02-consultations/compte-rendu-de-consultation-endocrinologie.pdf) | 1 | `spec-endocrinologie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — GYNÉCOLOGIE | [`m02-consultations/compte-rendu-de-consultation-gynecologie.pdf`](m02-consultations/compte-rendu-de-consultation-gynecologie.pdf) | 1 | `spec-gynecologie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — KINÉSITHÉRAPIE | [`m02-consultations/compte-rendu-de-consultation-kinesitherapie.pdf`](m02-consultations/compte-rendu-de-consultation-kinesitherapie.pdf) | 1 | `spec-kinesitherapie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — MÉDECINE DU TRAVAIL | [`m02-consultations/compte-rendu-de-consultation-medecine-du-travail.pdf`](m02-consultations/compte-rendu-de-consultation-medecine-du-travail.pdf) | 1 | `spec-medecine-travail-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — NEUROLOGIE | [`m02-consultations/compte-rendu-de-consultation-neurologie.pdf`](m02-consultations/compte-rendu-de-consultation-neurologie.pdf) | 1 | `spec-neurologie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — OPHTALMOLOGIE | [`m02-consultations/compte-rendu-de-consultation-ophtalmologie.pdf`](m02-consultations/compte-rendu-de-consultation-ophtalmologie.pdf) | 1 | `spec-ophtalmologie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — PÉDIATRIE | [`m02-consultations/compte-rendu-de-consultation-pediatrie.pdf`](m02-consultations/compte-rendu-de-consultation-pediatrie.pdf) | 1 | `spec-pediatrie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — RHUMATOLOGIE | [`m02-consultations/compte-rendu-de-consultation-rhumatologie.pdf`](m02-consultations/compte-rendu-de-consultation-rhumatologie.pdf) | 1 | `spec-rhumatologie-consultation` | medecin |  |
-| COMPTE RENDU DE CONSULTATION — UROLOGIE | [`m02-consultations/compte-rendu-de-consultation-urologie.pdf`](m02-consultations/compte-rendu-de-consultation-urologie.pdf) | 1 | `spec-urologie-consultation` | medecin |  |
-
-## M3 — Hospitalisation, soins & bloc
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| BON DE PANSEMENT | [`m03-hospitalisation/bon-de-pansement.pdf`](m03-hospitalisation/bon-de-pansement.pdf) | 1 | `m3-bons-pansements` | infirmier |  |
-| Bon de sortie d’hospitalisation | [`m03-hospitalisation/bon-de-sortie-d-hospitalisation.pdf`](m03-hospitalisation/bon-de-sortie-d-hospitalisation.pdf) | 1 | `m3-sorties` | infirmier |  |
-| Bon d’admission | [`m03-hospitalisation/bon-d-admission.pdf`](m03-hospitalisation/bon-d-admission.pdf) | 1 | `m3-admissions` | infirmier |  |
-| COMPTE RENDU D’ANESTHÉSIE | [`m03-hospitalisation/compte-rendu-d-anesthesie.pdf`](m03-hospitalisation/compte-rendu-d-anesthesie.pdf) | 1 | `m3-cr-anesthesie` | infirmier |  |
-| COMPTE RENDU OPÉRATOIRE | [`m03-hospitalisation/compte-rendu-operatoire.pdf`](m03-hospitalisation/compte-rendu-operatoire.pdf) | 1 | `m3-bloc-cro` | infirmier |  |
-| CONSULTATION PRÉ-ANESTHÉSIQUE | [`m03-hospitalisation/consultation-pre-anesthesique.pdf`](m03-hospitalisation/consultation-pre-anesthesique.pdf) | 1 | `m3-cpa` | infirmier |  |
-| Feuille de mise en observation | [`m03-hospitalisation/feuille-de-mise-en-observation.pdf`](m03-hospitalisation/feuille-de-mise-en-observation.pdf) | 1 | `m3-observation` | infirmier |  |
-| Feuille de soins | [`m03-hospitalisation/feuille-de-soins.pdf`](m03-hospitalisation/feuille-de-soins.pdf) | 1 | `m3-soins` | infirmier |  |
-| Feuille de température | [`m03-hospitalisation/feuille-de-temperature.pdf`](m03-hospitalisation/feuille-de-temperature.pdf) | 1 | `m3-feuille-temperature` | infirmier |  |
-| Plan d’occupation des lits | [`m03-hospitalisation/plan-d-occupation-des-lits.pdf`](m03-hospitalisation/plan-d-occupation-des-lits.pdf) | 1 | `m3-chambres` | infirmier |  |
-| RAPPORT MÉDICAL | [`m03-hospitalisation/rapport-medical.pdf`](m03-hospitalisation/rapport-medical.pdf) | 1 | `m3-rapport` | infirmier |  |
-| Sortie contre avis médical | [`m03-hospitalisation/sortie-contre-avis-medical.pdf`](m03-hospitalisation/sortie-contre-avis-medical.pdf) | 1 | `m3-sortie-avis-medical` | infirmier | Filigrane « Document officiel », trois signatures. |
-
-## M4 — Maternité, naissances & décès
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Attestation de naissance | [`m04-maternite/attestation-de-naissance.pdf`](m04-maternite/attestation-de-naissance.pdf) | 1 | `m4-naissances` | infirmier |  |
-| Carte maternelle — suivi CPN | [`m04-maternite/carte-maternelle-suivi-cpn.pdf`](m04-maternite/carte-maternelle-suivi-cpn.pdf) | 1 | `m4-cpn` | infirmier |  |
-| CERTIFICAT DE REPOS | [`m04-maternite/certificat-de-repos.pdf`](m04-maternite/certificat-de-repos.pdf) | 1 | `m4-accouchements` | infirmier |  |
-| Consultation post-natale | [`m04-maternite/consultation-post-natale.pdf`](m04-maternite/consultation-post-natale.pdf) | 1 | `m4-cpon` | infirmier |  |
-| Dossier obstétrical | [`m04-maternite/dossier-obstetrical.pdf`](m04-maternite/dossier-obstetrical.pdf) | 2 | `m4-dossier-obstetrical` | infirmier | Le cahier de la parturiente : CPN, partogramme, accouchement, nouveau-né. |
-| Déclaration de décès | [`m04-maternite/declaration-de-deces.pdf`](m04-maternite/declaration-de-deces.pdf) | 1 | `m4-deces` | infirmier |  |
-| Fiche de planification familiale | [`m04-maternite/fiche-de-planification-familiale.pdf`](m04-maternite/fiche-de-planification-familiale.pdf) | 1 | `m4-planification` | infirmier |  |
-| Fiche de suivi de grossesse | [`m04-maternite/fiche-de-suivi-de-grossesse.pdf`](m04-maternite/fiche-de-suivi-de-grossesse.pdf) | 1 | `m4-maternite` | infirmier |  |
-| Fiche d’accouchement | [`m04-maternite/fiche-d-accouchement.pdf`](m04-maternite/fiche-d-accouchement.pdf) | 1 | `m4-accouchements` | infirmier |  |
-| PARTOGRAPHIE | [`m04-maternite/partographie.pdf`](m04-maternite/partographie.pdf) | 1 | `m4-partogramme` | infirmier | Partogramme coté (alerte à 4 cm, action décalée de 4 h). |
-| Registre SONUB / SONUC — fiche d’urgence | [`m04-maternite/registre-sonub-sonuc-fiche-d-urgence.pdf`](m04-maternite/registre-sonub-sonuc-fiche-d-urgence.pdf) | 1 | `m4-sonu` | infirmier |  |
-| Volet nouveau-né | [`m04-maternite/volet-nouveau-ne.pdf`](m04-maternite/volet-nouveau-ne.pdf) | 1 | `m4-dossier-bebe` | infirmier |  |
-
-## M5 — Laboratoire & banque de sang
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Activité du laboratoire d’analyses biomédicales | [`m05-laboratoire/activite-du-laboratoire-d-analyses-biomedicales.pdf`](m05-laboratoire/activite-du-laboratoire-d-analyses-biomedicales.pdf) | 1 | `m5-stats` | laborantin |  |
-| Bon de demande de sang | [`m05-laboratoire/bon-de-demande-de-sang.pdf`](m05-laboratoire/bon-de-demande-de-sang.pdf) | 1 | `m5-banque-sang` | laborantin |  |
-| Bon de prélèvement | [`m05-laboratoire/bon-de-prelevement.pdf`](m05-laboratoire/bon-de-prelevement.pdf) | 1 | `m5-demandes` | laborantin |  |
-| Bulletin d’analyses bio-médicales | [`m05-laboratoire/bulletin-d-analyses-bio-medicales.pdf`](m05-laboratoire/bulletin-d-analyses-bio-medicales.pdf) | 1 | `m5-prelevement` | laborantin |  |
-| Carte de donneur de sang | [`m05-laboratoire/carte-de-donneur-de-sang.pdf`](m05-laboratoire/carte-de-donneur-de-sang.pdf) | 1 | `m5-donneurs` | laborantin |  |
-| Référentiel des valeurs de référence | [`m05-laboratoire/referentiel-des-valeurs-de-reference.pdf`](m05-laboratoire/referentiel-des-valeurs-de-reference.pdf) | 7 | `m5-valeurs-reference` | laborantin |  |
-| Résultat d’analyse de laboratoire | [`m05-laboratoire/resultat-d-analyse-de-laboratoire.pdf`](m05-laboratoire/resultat-d-analyse-de-laboratoire.pdf) | 1 | `m5-impression-resultats` | laborantin |  |
-| Tarifs des analyses de laboratoire | [`m05-laboratoire/tarifs-des-analyses-de-laboratoire.pdf`](m05-laboratoire/tarifs-des-analyses-de-laboratoire.pdf) | 2 | `m5-catalogue` | laborantin |  |
-
-## M6 — Pharmacie & stocks
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Bon de sortie de stock — dispensation | [`m06-pharmacie-stocks/bon-de-sortie-de-stock-dispensation.pdf`](m06-pharmacie-stocks/bon-de-sortie-de-stock-dispensation.pdf) | 1 | `m6-dispensation` | stock |  |
-| Bon de transfert de stock | [`m06-pharmacie-stocks/bon-de-transfert-de-stock.pdf`](m06-pharmacie-stocks/bon-de-transfert-de-stock.pdf) | 1 | `m6-transferts` | stock |  |
-| Bon d’expression de besoins | [`m06-pharmacie-stocks/bon-d-expression-de-besoins.pdf`](m06-pharmacie-stocks/bon-d-expression-de-besoins.pdf) | 1 | `m6-alertes` | stock |  |
-| Bordereau de reprise du stock initial | [`m06-pharmacie-stocks/bordereau-de-reprise-du-stock-initial.pdf`](m06-pharmacie-stocks/bordereau-de-reprise-du-stock-initial.pdf) | 5 | `m6-import-grand-stock` | stock |  |
-| Constat de pertes et casses | [`m06-pharmacie-stocks/constat-de-pertes-et-casses.pdf`](m06-pharmacie-stocks/constat-de-pertes-et-casses.pdf) | 1 | `m6-pertes` | stock |  |
-| Fiche article | [`m06-pharmacie-stocks/fiche-article.pdf`](m06-pharmacie-stocks/fiche-article.pdf) | 1 | `m6-produits` | stock |  |
-| Fiche de lot | [`m06-pharmacie-stocks/fiche-de-lot.pdf`](m06-pharmacie-stocks/fiche-de-lot.pdf) | 1 | `m6-lots` | stock |  |
-| Point détaillé des ventes | [`m06-pharmacie-stocks/point-detaille-des-ventes.pdf`](m06-pharmacie-stocks/point-detaille-des-ventes.pdf) | 7 | `m6-point-ventes` | stock |  |
-| Point global des ventes | [`m06-pharmacie-stocks/point-global-des-ventes.pdf`](m06-pharmacie-stocks/point-global-des-ventes.pdf) | 1 | `m6-point-ventes` | stock |  |
-| Registre des transferts gros → détail | [`m06-pharmacie-stocks/registre-des-transferts-gros-detail.pdf`](m06-pharmacie-stocks/registre-des-transferts-gros-detail.pdf) | 8 | `m6-transferts` | stock |  |
-| Stock restant à la pharmacie | [`m06-pharmacie-stocks/stock-restant-a-la-pharmacie.pdf`](m06-pharmacie-stocks/stock-restant-a-la-pharmacie.pdf) | 5 | `m6-point-stock` | stock |  |
-| État des produits périmés | [`m06-pharmacie-stocks/etat-des-produits-perimes.pdf`](m06-pharmacie-stocks/etat-des-produits-perimes.pdf) | 1 | `m6-lots` | stock |  |
-| État du stock détail (pharmacie d’urgence) | [`m06-pharmacie-stocks/etat-du-stock-detail-pharmacie-d-urgence.pdf`](m06-pharmacie-stocks/etat-du-stock-detail-pharmacie-d-urgence.pdf) | 3 | `m6-stock-detail` | stock |  |
-| État du stock gros (magasin central) | [`m06-pharmacie-stocks/etat-du-stock-gros-magasin-central.pdf`](m06-pharmacie-stocks/etat-du-stock-gros-magasin-central.pdf) | 4 | `m6-stock-gros` | stock |  |
-| État détaillé des articles transférés | [`m06-pharmacie-stocks/etat-detaille-des-articles-transferes.pdf`](m06-pharmacie-stocks/etat-detaille-des-articles-transferes.pdf) | 8 | `m6-transferts` | stock |  |
-| État d’inventaire | [`m06-pharmacie-stocks/etat-d-inventaire.pdf`](m06-pharmacie-stocks/etat-d-inventaire.pdf) | 2 | `m6-inventaire` | stock |  |
-| Étiquettes produits | [`m06-pharmacie-stocks/etiquettes-produits.pdf`](m06-pharmacie-stocks/etiquettes-produits.pdf) | 1 | `m6-etiquetage` | stock |  |
-
-## M7 — Achats & fournisseurs
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Bon de commande | [`m07-achats/bon-de-commande.pdf`](m07-achats/bon-de-commande.pdf) | 1 | `m7-commandes` | stock |  |
-| Bon de livraison | [`m07-achats/bon-de-livraison.pdf`](m07-achats/bon-de-livraison.pdf) | 1 | `m7-livraisons` | stock |  |
-| Fiche fournisseur | [`m07-achats/fiche-fournisseur.pdf`](m07-achats/fiche-fournisseur.pdf) | 1 | `m7-fournisseurs` | stock |  |
-| PROCÈS-VERBAL DE RÉCEPTION | [`m07-achats/proces-verbal-de-reception.pdf`](m07-achats/proces-verbal-de-reception.pdf) | 1 | `m7-pv-reception-consommables` | stock |  |
-| Procès-verbal de réception — réactifs | [`m07-achats/proces-verbal-de-reception-reactifs.pdf`](m07-achats/proces-verbal-de-reception-reactifs.pdf) | 1 | `m7-pv-reception-reactifs` | stock |  |
-| État des écarts de livraison | [`m07-achats/etat-des-ecarts-de-livraison.pdf`](m07-achats/etat-des-ecarts-de-livraison.pdf) | 1 | `m7-ecarts` | stock |  |
-
-## M8 — Facturation & caisse
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Attestation de remboursement | [`m08-facturation-caisse/attestation-de-remboursement.pdf`](m08-facturation-caisse/attestation-de-remboursement.pdf) | 1 | `m8-remboursements` | caissier |  |
-| Avis d’annulation de facture | [`m08-facturation-caisse/avis-d-annulation-de-facture.pdf`](m08-facturation-caisse/avis-d-annulation-de-facture.pdf) | 1 | `m8-remboursements` | caissier |  |
-| Engagement de paiement | [`m08-facturation-caisse/engagement-de-paiement.pdf`](m08-facturation-caisse/engagement-de-paiement.pdf) | 1 | `m8-reliquats` | caissier | Échéancier par tranches de 30 jours. |
-| FACTURE D’AVOIR | [`m08-facturation-caisse/facture-d-avoir.pdf`](m08-facturation-caisse/facture-d-avoir.pdf) | 1 | `m8-facture-avoir` | da | Filigrane « AVOIR », lignes annulées nommées, total négatif calculé. |
-| Facture normalisée | [`m08-facturation-caisse/facture-normalisee.pdf`](m08-facturation-caisse/facture-normalisee.pdf) | 1 | `m8-factures` | caissier | Trois parts (assureur, non assurée, patient), base MECeF, montant arrêté en lettres. |
-| Facture pro-forma | [`m08-facturation-caisse/facture-pro-forma.pdf`](m08-facturation-caisse/facture-pro-forma.pdf) | 1 | `m8-proforma` | caissier | Pièce non fiscale : ni bloc MECeF ni identifiant fiscal. |
-| Reçu de paiement | [`m08-facturation-caisse/recu-de-paiement.pdf`](m08-facturation-caisse/recu-de-paiement.pdf) | 1 | `m8-paiements` | caissier | Détail des prestations réglées et de celles qui restent dues. |
-| Ticket de caisse 80 mm | [`m08-facturation-caisse/ticket-de-caisse-80-mm.pdf`](m08-facturation-caisse/ticket-de-caisse-80-mm.pdf) | 1 | `m8-facturation` | caissier | Rouleau 80 mm (gabarit distinct du A4) : bloc MECeF, trois parts, montant arrêté en lettres. |
-| État de caisse journalier | [`m08-facturation-caisse/etat-de-caisse-journalier.pdf`](m08-facturation-caisse/etat-de-caisse-journalier.pdf) | 1 | `m8-caisse` | caissier |  |
-| État des recettes | [`m08-facturation-caisse/etat-des-recettes.pdf`](m08-facturation-caisse/etat-des-recettes.pdf) | 1 | `m8-recettes` | caissier |  |
-
-## M9 — Assurances & créances
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Attestation de prise en charge | [`m09-assurances/attestation-de-prise-en-charge.pdf`](m09-assurances/attestation-de-prise-en-charge.pdf) | 1 | `m9-assures` | da |  |
-| Convention de prise en charge | [`m09-assurances/convention-de-prise-en-charge.pdf`](m09-assurances/convention-de-prise-en-charge.pdf) | 1 | `m9-conventions` | da |  |
-| FACTURE MÈRE — AFRICAINE DES ASSURANCES | [`m09-assurances/facture-mere-africaine-des-assurances.pdf`](m09-assurances/facture-mere-africaine-des-assurances.pdf) | 1 | `m9-facture-mere` | da |  |
-| FACTURE MÈRE — NSIA ASSURANCE | [`m09-assurances/facture-mere-nsia-assurance.pdf`](m09-assurances/facture-mere-nsia-assurance.pdf) | 1 | `m9-facture-mere` | da |  |
-| Facture — prestations de santé | [`m09-assurances/facture-prestations-de-sante.pdf`](m09-assurances/facture-prestations-de-sante.pdf) | 1 | `m9-factures-assureur` | da |  |
-| Fiche compagnie d’assurance | [`m09-assurances/fiche-compagnie-d-assurance.pdf`](m09-assurances/fiche-compagnie-d-assurance.pdf) | 1 | `m9-compagnies` | da |  |
-| Lettre de relance | [`m09-assurances/lettre-de-relance.pdf`](m09-assurances/lettre-de-relance.pdf) | 1 | `m9-relances` | da |  |
-| Relevé des prestations de la clinique | [`m09-assurances/releve-des-prestations-de-la-clinique.pdf`](m09-assurances/releve-des-prestations-de-la-clinique.pdf) | 1 | `m9-factures-assureur` | da |  |
-| État des créances — tiers payeurs | [`m09-assurances/etat-des-creances-tiers-payeurs.pdf`](m09-assurances/etat-des-creances-tiers-payeurs.pdf) | 1 | `m9-creances` | da |  |
-
-## M10 — Ressources humaines
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Badge du personnel — carte CR80 | [`m10-ressources-humaines/badge-du-personnel-carte-cr80.pdf`](m10-ressources-humaines/badge-du-personnel-carte-cr80.pdf) | 2 | `m10-badges` | da | Carte CR80 (85,6 × 54 mm), recto puis verso ; QR = matricule et n° de série seulement ; ni IFU ni RCCM. |
-| Contrat de travail | [`m10-ressources-humaines/contrat-de-travail.pdf`](m10-ressources-humaines/contrat-de-travail.pdf) | 1 | `m10-contrats` | da |  |
-| DESCRIPTION DE POSTE | [`m10-ressources-humaines/description-de-poste.pdf`](m10-ressources-humaines/description-de-poste.pdf) | 1 | `m10-fiches-poste` | da |  |
-| Décision de congé | [`m10-ressources-humaines/decision-de-conge.pdf`](m10-ressources-humaines/decision-de-conge.pdf) | 1 | `m10-conges` | da |  |
-| Fiche individuelle de l’agent | [`m10-ressources-humaines/fiche-individuelle-de-l-agent.pdf`](m10-ressources-humaines/fiche-individuelle-de-l-agent.pdf) | 1 | `m10-personnel` | da |  |
-| Note de service | [`m10-ressources-humaines/note-de-service.pdf`](m10-ressources-humaines/note-de-service.pdf) | 1 | `m10-evaluations` | da |  |
-| Note de service — primes diverses | [`m10-ressources-humaines/note-de-service-primes-diverses.pdf`](m10-ressources-humaines/note-de-service-primes-diverses.pdf) | 1 | `m10-primes` | da |  |
-| Ordre de mission | [`m10-ressources-humaines/ordre-de-mission.pdf`](m10-ressources-humaines/ordre-de-mission.pdf) | 1 | `m10-missions` | da |  |
-| Planche de badges (A4) | [`m10-ressources-humaines/planche-de-badges-a4.pdf`](m10-ressources-humaines/planche-de-badges-a4.pdf) | 2 | `m10-badges-impression` | da | Planche A4 de cartes CR80. |
-| Planning de garde et de permanence | [`m10-ressources-humaines/planning-de-garde-et-de-permanence.pdf`](m10-ressources-humaines/planning-de-garde-et-de-permanence.pdf) | 1 | `m10-planning` | da |  |
-| Planning des agents de sécurité et d’entretien | [`m10-ressources-humaines/planning-des-agents-de-securite-et-d-entretien.pdf`](m10-ressources-humaines/planning-des-agents-de-securite-et-d-entretien.pdf) | 1 | `m10-securite-entretien` | da |  |
-| Reçu de participation | [`m10-ressources-humaines/recu-de-participation.pdf`](m10-ressources-humaines/recu-de-participation.pdf) | 1 | `m10-participations` | da |  |
-| Statistiques des permanences | [`m10-ressources-humaines/statistiques-des-permanences.pdf`](m10-ressources-humaines/statistiques-des-permanences.pdf) | 1 | `m10-stats-permanences` | da |  |
-| Taux de présence par service | [`m10-ressources-humaines/taux-de-presence-par-service.pdf`](m10-ressources-humaines/taux-de-presence-par-service.pdf) | 1 | `m10-stats-presence` | da |  |
-| État de la prise en charge du personnel | [`m10-ressources-humaines/etat-de-la-prise-en-charge-du-personnel.pdf`](m10-ressources-humaines/etat-de-la-prise-en-charge-du-personnel.pdf) | 1 | `m10-assurance-personnel` | da |  |
-| État de rémunération — prestataire externe | [`m10-ressources-humaines/etat-de-remuneration-prestataire-externe.pdf`](m10-ressources-humaines/etat-de-remuneration-prestataire-externe.pdf) | 1 | `m10-prestataires` | da |  |
-| État des gardes effectuées | [`m10-ressources-humaines/etat-des-gardes-effectuees.pdf`](m10-ressources-humaines/etat-des-gardes-effectuees.pdf) | 1 | `m10-stats-gardes` | da |  |
-| État des participations du personnel | [`m10-ressources-humaines/etat-des-participations-du-personnel.pdf`](m10-ressources-humaines/etat-des-participations-du-personnel.pdf) | 1 | `m10-participations` | da |  |
-| État des primes diverses | [`m10-ressources-humaines/etat-des-primes-diverses.pdf`](m10-ressources-humaines/etat-des-primes-diverses.pdf) | 1 | `m10-primes` | da |  |
-
-## M11 — Paie & primes
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Bulletin de paie | [`m11-paie/bulletin-de-paie.pdf`](m11-paie/bulletin-de-paie.pdf) | 1 | `m11-calcul` | da | Bulletin individuel : rubriques, retenues, net à payer. |
-| Demande d’avance sur salaire | [`m11-paie/demande-d-avance-sur-salaire.pdf`](m11-paie/demande-d-avance-sur-salaire.pdf) | 1 | `m11-avances` | da |  |
-| Journal de paie | [`m11-paie/journal-de-paie.pdf`](m11-paie/journal-de-paie.pdf) | 1 | `m11-calcul` | da | Total général calculé depuis les lignes imprimées. |
-| État de l’impôt sur les traitements et salaires | [`m11-paie/etat-de-l-impot-sur-les-traitements-et-salaires.pdf`](m11-paie/etat-de-l-impot-sur-les-traitements-et-salaires.pdf) | 1 | `m11-cotisations` | da |  |
-| État des cotisations CNSS | [`m11-paie/etat-des-cotisations-cnss.pdf`](m11-paie/etat-des-cotisations-cnss.pdf) | 1 | `m11-cotisations` | da |  |
-| État des redevances ORTB | [`m11-paie/etat-des-redevances-ortb.pdf`](m11-paie/etat-des-redevances-ortb.pdf) | 1 | `m11-cotisations` | da |  |
-| État du versement patronal de solidarité | [`m11-paie/etat-du-versement-patronal-de-solidarite.pdf`](m11-paie/etat-du-versement-patronal-de-solidarite.pdf) | 1 | `m11-cotisations` | da |  |
-
-## M12 — Comptabilité & gestion
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Balance analytique | [`m12-comptabilite/balance-analytique.pdf`](m12-comptabilite/balance-analytique.pdf) | 1 | `m12-analytique` | comptable |  |
-| Balance générale des comptes | [`m12-comptabilite/balance-generale-des-comptes.pdf`](m12-comptabilite/balance-generale-des-comptes.pdf) | 1 | `m12-balance` | comptable |  |
-| Barème de l’AIB — Acheteur avec IFU actif | [`m12-comptabilite/bareme-de-l-aib-acheteur-avec-ifu-actif.pdf`](m12-comptabilite/bareme-de-l-aib-acheteur-avec-ifu-actif.pdf) | 1 | `m12-aib` | comptable |  |
-| Barème de l’AIB — Acheteur sans IFU actif | [`m12-comptabilite/bareme-de-l-aib-acheteur-sans-ifu-actif.pdf`](m12-comptabilite/bareme-de-l-aib-acheteur-sans-ifu-actif.pdf) | 1 | `m12-aib` | comptable |  |
-| Besoin en fonds de roulement | [`m12-comptabilite/besoin-en-fonds-de-roulement.pdf`](m12-comptabilite/besoin-en-fonds-de-roulement.pdf) | 1 | `m12-bfr` | comptable |  |
-| Bilan | [`m12-comptabilite/bilan.pdf`](m12-comptabilite/bilan.pdf) | 2 | `m12-immobilisations` | comptable | Feuillet de la liasse (références AD, AI, XB…) : mêmes références et même ordre que le formulaire déposé. |
-| Bilan d’ouverture — à-nouveaux | [`m12-comptabilite/bilan-d-ouverture-a-nouveaux.pdf`](m12-comptabilite/bilan-d-ouverture-a-nouveaux.pdf) | 1 | `m12-ouverture` | comptable |  |
-| Compte de résultat | [`m12-comptabilite/compte-de-resultat.pdf`](m12-comptabilite/compte-de-resultat.pdf) | 2 | `m12-compte-resultat` | comptable | Feuillet 7/51 de la liasse. |
-| Compte de résultat — exercice 2025 | [`m12-comptabilite/compte-de-resultat-exercice-2025.pdf`](m12-comptabilite/compte-de-resultat-exercice-2025.pdf) | 2 | `m12-baseline-2025` | comptable |  |
-| Coût à l’activité — marge sur consommables | [`m12-comptabilite/cout-a-l-activite-marge-sur-consommables.pdf`](m12-comptabilite/cout-a-l-activite-marge-sur-consommables.pdf) | 1 | `m12-cout-activite` | comptable |  |
-| Fiche de synthèse des principaux indicateurs financiers | [`m12-comptabilite/fiche-de-synthese-des-principaux-indicateurs-financiers.pdf`](m12-comptabilite/fiche-de-synthese-des-principaux-indicateurs-financiers.pdf) | 2 | `m12-etats-financiers` | comptable |  |
-| Grand livre | [`m12-comptabilite/grand-livre.pdf`](m12-comptabilite/grand-livre.pdf) | 1 | `m12-grand-livre` | comptable | État de plusieurs pages : en-tête sur la première page, pied et pagination sur toutes. |
-| Journal comptable | [`m12-comptabilite/journal-comptable.pdf`](m12-comptabilite/journal-comptable.pdf) | 1 | `m12-journaux` | comptable |  |
-| Justificatif de paiement — obligation fiscale | [`m12-comptabilite/justificatif-de-paiement-obligation-fiscale.pdf`](m12-comptabilite/justificatif-de-paiement-obligation-fiscale.pdf) | 1 | `m12-echeances` | comptable |  |
-| Pièce de dépense | [`m12-comptabilite/piece-de-depense.pdf`](m12-comptabilite/piece-de-depense.pdf) | 1 | `m12-depenses` | comptable |  |
-| Plan comptable SYSCOHADA | [`m12-comptabilite/plan-comptable-syscohada.pdf`](m12-comptabilite/plan-comptable-syscohada.pdf) | 41 | `m12-plan-comptable` | comptable | État de plusieurs pages (plan de 93 comptes). |
-| Report des immobilisations à l’actif du bilan | [`m12-comptabilite/report-des-immobilisations-a-l-actif-du-bilan.pdf`](m12-comptabilite/report-des-immobilisations-a-l-actif-du-bilan.pdf) | 1 | `m12-immobilisations` | comptable |  |
-| Seuil de rentabilité | [`m12-comptabilite/seuil-de-rentabilite.pdf`](m12-comptabilite/seuil-de-rentabilite.pdf) | 1 | `m12-seuil-rentabilite` | comptable |  |
-| Tableau des flux de trésorerie | [`m12-comptabilite/tableau-des-flux-de-tresorerie.pdf`](m12-comptabilite/tableau-des-flux-de-tresorerie.pdf) | 2 | `m12-flux-tresorerie` | comptable | Feuillet 8/51 de la liasse, avec sa ligne de contrôle. |
-| État des dépenses de trésorerie | [`m12-comptabilite/etat-des-depenses-de-tresorerie.pdf`](m12-comptabilite/etat-des-depenses-de-tresorerie.pdf) | 2 | `m12-depenses` | comptable |  |
-
-## M13 — Administration & ambulance
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Compte rendu de réunion | [`m13-administration/compte-rendu-de-reunion.pdf`](m13-administration/compte-rendu-de-reunion.pdf) | 1 | `m13-reunions` | agentadmin |  |
-| Fiche de courrier | [`m13-administration/fiche-de-courrier.pdf`](m13-administration/fiche-de-courrier.pdf) | 1 | `m13-courriers` | agentadmin |  |
-| Fiche d’intervention — ambulance | [`m13-administration/fiche-d-intervention-ambulance.pdf`](m13-administration/fiche-d-intervention-ambulance.pdf) | 1 | `m13-ambulance` | agentadmin |  |
-| Fiche d’équipement | [`m13-administration/fiche-d-equipement.pdf`](m13-administration/fiche-d-equipement.pdf) | 1 | `m13-maintenance` | agentadmin |  |
-| Plan de travail annuel (PTA) | [`m13-administration/plan-annuel-de-travail.pdf`](m13-administration/plan-annuel-de-travail.pdf) | 1 | `m13-plan-annuel` | agentadmin |  |
-| Registre du courrier | [`m13-administration/registre-du-courrier.pdf`](m13-administration/registre-du-courrier.pdf) | 1 | `m13-courriers` | agentadmin |  |
-
-## M14 — Sécurité & utilisateurs
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Fiche de compte utilisateur | [`m14-securite/fiche-de-compte-utilisateur.pdf`](m14-securite/fiche-de-compte-utilisateur.pdf) | 1 | `m14-utilisateurs` | admin |  |
-| Journal d’audit | [`m14-securite/journal-d-audit.pdf`](m14-securite/journal-d-audit.pdf) | 1 | `m14-audit` | admin |  |
-| Matrice des droits d’accès (RBAC) | [`m14-securite/matrice-des-droits-d-acces-rbac.pdf`](m14-securite/matrice-des-droits-d-acces-rbac.pdf) | 2 | `m14-roles` | admin |  |
-
-## MECeF — Facture normalisée
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Avoir sur facture normalisée | [`mecef/avoir-sur-facture-normalisee.pdf`](mecef/avoir-sur-facture-normalisee.pdf) | 1 | `mecef-avoirs` | da |  |
-| Facture de vente — normalisée | [`mecef/facture-de-vente-normalisee.pdf`](mecef/facture-de-vente-normalisee.pdf) | 1 | `mecef-factures` | da |  |
-
-## GED — Gestion documentaire
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Bordereau d’archivage documentaire | [`ged/bordereau-d-archivage-documentaire.pdf`](ged/bordereau-d-archivage-documentaire.pdf) | 1 | `ged-archives` | agentadmin |  |
-| Fiche documentaire | [`ged/fiche-documentaire.pdf`](ged/fiche-documentaire.pdf) | 1 | `ged-bibliotheque` | agentadmin |  |
-
-## RAP — Rapports & états officiels
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Point mensuel — par client | [`rap-etats/point-mensuel-par-client.pdf`](rap-etats/point-mensuel-par-client.pdf) | 3 | `rapports-direction` | da |  |
-| Rapport d’activité | [`rap-etats/rapport-d-activite.pdf`](rap-etats/rapport-d-activite.pdf) | 1 | `rapports-generateur` | da |  |
-
-## PIL — Pilotage & statistiques
-
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Rapport d’activité — Direction | [`pil-pilotage/rapport-d-activite-direction.pdf`](pil-pilotage/rapport-d-activite-direction.pdf) | 1 | `dash-direction` | direction |  |
-| Statistiques des hospitalisations | [`pil-pilotage/statistiques-des-hospitalisations.pdf`](pil-pilotage/statistiques-des-hospitalisations.pdf) | 1 | `m3-stats-hospitalisations` | direction |  |
-| Tableau de bord décisionnel | [`pil-pilotage/tableau-de-bord-decisionnel.pdf`](pil-pilotage/tableau-de-bord-decisionnel.pdf) | 1 | `m12-tableau-decisionnel` | direction |  |
 
 ## CFG — Configuration de la clinique
 
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Aperçu du papier à en-tête | [`cfg-configuration/apercu-du-papier-a-en-tete.pdf`](cfg-configuration/apercu-du-papier-a-en-tete.pdf) | 1 | `cfg-branding` | admin |  |
-| Grille tarifaire des actes et prestations | [`cfg-configuration/grille-tarifaire-des-actes-et-prestations.pdf`](cfg-configuration/grille-tarifaire-des-actes-et-prestations.pdf) | 2 | `cfg-tarifs` | admin |  |
-| Matrice de traçabilité des règles métier | [`cfg-configuration/matrice-de-tracabilite-des-regles-metier.pdf`](cfg-configuration/matrice-de-tracabilite-des-regles-metier.pdf) | 2 | `cfg-regles` | admin |  |
-| Organigramme de la CLINIQUE BAGUIDI (fiche FCH_GRH_006, paysage : graphe + légende) | [`cfg-configuration/organigramme-de-la-clinique-baguidi.pdf`](cfg-configuration/organigramme-de-la-clinique-baguidi.pdf) | 2 | `cfg-organisation` | admin | Remplace l’ancien tableau A4 portrait (toujours imprimable sous « Imprimer la liste des postes ») |
-| Répartition des secteurs de la clinique | [`cfg-configuration/repartition-des-secteurs-de-la-clinique.pdf`](cfg-configuration/repartition-des-secteurs-de-la-clinique.pdf) | 1 | `cfg-organisation` | admin |  |
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Aperçu du papier à en-tête | `cfg-configuration/apercu-du-papier-a-en-tete.pdf` | `cfg-branding` | admin | vue › Prévisualiser un état |
+| Axes analytiques | `cfg-configuration/axes-analytiques.pdf` | `cfg-centres-couts` | admin | vue › ligne 1 › Imprimer la sélection |
+| Catalogue tarifaire | `cfg-configuration/catalogue-tarifaire.pdf` | `cfg-catalogue` | admin | vue › Imprimer le catalogue |
+| Grille tarifaire des actes et prestations | `cfg-configuration/grille-tarifaire-des-actes-et-prestations.pdf` | `cfg-tarifs` | admin | onglet « Actes & hospitalisation » › Imprimer la grille tarifaire |
+| Grille tarifaire | `cfg-configuration/grille-tarifaire.pdf` | `cfg-tarifs` | admin | vue › Imprimer la grille |
+| Matrice de traçabilité des règles métier | `cfg-configuration/matrice-de-tracabilite-des-regles-metier.pdf` | `cfg-regles` | admin | vue › Imprimer la matrice |
+| Matrice « document collecté → rôle dans le logiciel » | `cfg-configuration/matrice-document-collecte-role-dans-le-logiciel.pdf` | `cfg-regles` | admin | vue › ligne 1 › Imprimer la sélection |
+| Natures proposées à l’émission | `cfg-configuration/natures-proposees-a-l-emission.pdf` | `cfg-natures-facture` | admin | vue › ligne 1 › Imprimer la sélection |
+| Opérateurs GSM | `cfg-configuration/operateurs-gsm.pdf` | `cfg-operateurs-gsm` | admin | vue › ligne 1 › Imprimer la sélection |
+| Organigramme de la CLINIQUE BAGUIDI | `cfg-configuration/organigramme-de-la-clinique-baguidi.pdf` | `cfg-organisation` | admin | onglet « Organigramme » › Imprimer l’organigramme |
+| Registre des certificats délivrés | `cfg-configuration/registre-des-certificats-delivres.pdf` | `cfg-certificats` | admin | vue › ligne 1 › Imprimer la sélection |
+| Répartition des secteurs de la clinique | `cfg-configuration/repartition-des-secteurs-de-la-clinique.pdf` | `cfg-organisation` | admin | vue › Imprimer la répartition |
+
+## GED — Gestion documentaire
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Bordereau d’archivage documentaire | `ged/bordereau-d-archivage-documentaire.pdf` | `ged-archives` | agentadmin | vue › Éditer le bordereau d’archivage |
+| Fiche documentaire | `ged/fiche-documentaire.pdf` | `ged-bibliotheque` | agentadmin | vue › Imprimer la fiche |
+
+## M1 — Patients & dossier médical
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Antécédents et allergies par dossier | `m01-patients/antecedents-et-allergies-par-dossier.pdf` | `m1-antecedents` | medecin | vue › ligne 2 › Imprimer la sélection |
+| ATTESTATION DE GROSSESSE | `m01-patients/attestation-de-grossesse.pdf` | `m1-piece-fiche` | reception | vue › ligne 1 › Imprimer la pièce |
+| CERTIFICAT MÉDICAL D’ACCOUCHEMENT | `m01-patients/certificat-medical-d-accouchement.pdf` | `m1-pieces` | reception | vue › ligne 10 › Imprimer l’état (ligne 10) |
+| CERTIFICAT MÉDICAL D’APTITUDE | `m01-patients/certificat-medical-d-aptitude.pdf` | `m1-pieces` | reception | vue › Imprimer l’état |
+| Dossier complet du patient | `m01-patients/dossier-complet-du-patient.pdf` | `m1-patients` | reception | fabrique : dossier-patient-complet |
+| État d’avancement de la numérisation | `m01-patients/etat-d-avancement-de-la-numerisation.pdf` | `m1-numerisation` | reception | vue › Éditer l’état d’avancement |
+| FICHE DE RÉFÉRENCE | `m01-patients/fiche-de-reference.pdf` | `m1-reference` | reception | vue › Imprimer l’état |
+| Fiche patient | `m01-patients/fiche-patient.pdf` | `m1-patients` | reception | vue › Imprimer l’état |
+
+## M2 — Rendez-vous, consultations, imagerie, spécialités
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| À exécuter — examens réglés | `m02-consultations/a-executer-examens-regles.pdf` | `m2-dashboard-imagerie` | medecin | vue › ligne 1 › Imprimer la sélection |
+| Agenda — IDOHOU Abraham | `m02-consultations/agenda-idohou-abraham.pdf` | `m2-agenda-medecin` | medecin | vue › ligne 1 › Imprimer la sélection |
+
+## M2 — Rendez-vous, consultations, imagerie, spécialités
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| COMPTE RENDU DE CONSULTATION — CARDIOLOGIE | `m02-consultations/compte-rendu-de-consultation-cardiologie.pdf` | `spec-cardiologie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — CHIRURGIE | `m02-consultations/compte-rendu-de-consultation-chirurgie.pdf` | `spec-chirurgie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — ENDOCRINOLOGIE | `m02-consultations/compte-rendu-de-consultation-endocrinologie.pdf` | `spec-endocrinologie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — GYNÉCOLOGIE | `m02-consultations/compte-rendu-de-consultation-gynecologie.pdf` | `spec-gynecologie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — KINÉSITHÉRAPIE | `m02-consultations/compte-rendu-de-consultation-kinesitherapie.pdf` | `spec-kinesitherapie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — MÉDECINE DU TRAVAIL | `m02-consultations/compte-rendu-de-consultation-medecine-du-travail.pdf` | `spec-medecine-travail-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — NEUROLOGIE | `m02-consultations/compte-rendu-de-consultation-neurologie.pdf` | `spec-neurologie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — OPHTALMOLOGIE | `m02-consultations/compte-rendu-de-consultation-ophtalmologie.pdf` | `spec-ophtalmologie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — PÉDIATRIE | `m02-consultations/compte-rendu-de-consultation-pediatrie.pdf` | `spec-pediatrie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — RHUMATOLOGIE | `m02-consultations/compte-rendu-de-consultation-rhumatologie.pdf` | `spec-rhumatologie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+| COMPTE RENDU DE CONSULTATION — UROLOGIE | `m02-consultations/compte-rendu-de-consultation-urologie.pdf` | `spec-urologie-consultation` | medecin | vue › Voir la consultation › Imprimer |
+
+## M2 — Rendez-vous, consultations, imagerie, spécialités
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Compte rendu de consultation | `m02-consultations/compte-rendu-de-consultation.pdf` | `m2-rendezvous` | medecin | onglet « Honorés (apurés de l’agenda) » › ligne 1 › Imprimer |
+| DOSSIER DE CONSULTATION | `m02-consultations/dossier-de-consultation.pdf` | `m2-dossiers-consultation` | medecin | vue › Imprimer le dossier |
+| ÉCHOGRAPHIE ABDOMINALE | `m02-consultations/echographie-abdominale.pdf` | `m2-imagerie` | medecin | vue › Imprimer le compte rendu |
+| ÉCHOGRAPHIE ABDOMINO-PELVIENNE | `m02-consultations/echographie-abdomino-pelvienne.pdf` | `m2-imagerie` | medecin | vue › ligne 2 › Imprimer le compte rendu (ligne 2) |
+| FICHE D’APTITUDE — MÉDECINE DU TRAVAIL | `m02-consultations/fiche-d-aptitude-medecine-du-travail.pdf` | `m2-mdt-visites` | medecin | vue › Voir la visite › Imprimer la fiche d’aptitude |
+| IRM DU RACHIS LOMBAIRE | `m02-consultations/irm-du-rachis-lombaire.pdf` | `m2-imagerie-irm` | medecin | vue › Imprimer le compte rendu |
+| Lignes sélectionnées | `m02-consultations/lignes-selectionnees.pdf` | `m2-consultations` | medecin | vue › ligne 1 › Imprimer la sélection |
+| MAMMOGRAPHIE DIAGNOSTIQUE | `m02-consultations/mammographie-diagnostique.pdf` | `m2-imagerie-mammographie` | medecin | vue › Imprimer le compte rendu |
+| Ordonnance médicale | `m02-consultations/ordonnance-medicale.pdf` | `m2-ordonnances` | medecin | vue › Imprimer |
+| RADIOGRAPHIE DU RACHIS | `m02-consultations/radiographie-du-rachis.pdf` | `m2-imagerie-radiographie` | medecin | vue › Imprimer le compte rendu |
+| SCANNER ABDOMINO-PELVIEN | `m02-consultations/scanner-abdomino-pelvien.pdf` | `m2-imagerie-scanner` | medecin | vue › ligne 2 › Imprimer le compte rendu (ligne 2) |
+| SCANNER CÉRÉBRAL | `m02-consultations/scanner-cerebral.pdf` | `m2-imagerie-scanner` | medecin | vue › Imprimer le compte rendu |
+| Tableau de morbidité | `m02-consultations/tableau-de-morbidite.pdf` | `m2-pathologies` | medecin | vue › Imprimer le tableau |
+| Types de consultation et prix en vigueur | `m02-consultations/types-de-consultation-et-prix-en-vigueur.pdf` | `m2-tarifs-consultation` | medecin | vue › ligne 1 › Imprimer la sélection |
+
+## M3 — Hospitalisation, soins & bloc
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Bon d’admission | `m03-hospitalisation/bon-d-admission.pdf` | `m3-admissions` | infirmier | vue › Imprimer l’état |
+| BON DE PANSEMENT | `m03-hospitalisation/bon-de-pansement.pdf` | `m3-bons-pansements` | infirmier | fabrique : bon-pansement |
+| Bon de sortie d’hospitalisation | `m03-hospitalisation/bon-de-sortie-d-hospitalisation.pdf` | `m3-sorties` | infirmier | vue › Préparer la sortie › Éditer le bon de sortie |
+| COMPTE RENDU D’ANESTHÉSIE | `m03-hospitalisation/compte-rendu-d-anesthesie.pdf` | `m3-cr-anesthesie` | infirmier | vue › Imprimer le compte rendu |
+| COMPTE RENDU OPÉRATOIRE | `m03-hospitalisation/compte-rendu-operatoire.pdf` | `m3-bloc-cro` | infirmier | vue › Imprimer le compte rendu |
+| CONSULTATION PRÉ-ANESTHÉSIQUE | `m03-hospitalisation/consultation-pre-anesthesique.pdf` | `m3-cpa` | infirmier | vue › Imprimer la fiche |
+| Feuille de mise en observation | `m03-hospitalisation/feuille-de-mise-en-observation.pdf` | `m3-observation` | infirmier | vue › Imprimer la feuille |
+| Feuille de soins | `m03-hospitalisation/feuille-de-soins.pdf` | `m3-soins` | infirmier | vue › Imprimer l’état |
+| Feuille de température | `m03-hospitalisation/feuille-de-temperature.pdf` | `m3-feuille-temperature` | infirmier | vue › Imprimer la feuille |
+| Plan d’occupation des lits | `m03-hospitalisation/plan-d-occupation-des-lits.pdf` | `m3-chambres` | infirmier | vue › Imprimer le plan |
+| RAPPORT MÉDICAL | `m03-hospitalisation/rapport-medical.pdf` | `m3-rapport` | infirmier | vue › Imprimer le rapport |
+| Référentiel des lits | `m03-hospitalisation/referentiel-des-lits.pdf` | `m3-chambres` | infirmier | vue › ligne 1 › Imprimer la sélection |
+| Relevés de constantes | `m03-hospitalisation/releves-de-constantes.pdf` | `m3-feuille-temperature` | infirmier | vue › ligne 1 › Imprimer la sélection |
+| Sortie contre avis médical | `m03-hospitalisation/sortie-contre-avis-medical.pdf` | `m3-sortie-avis-medical` | infirmier | fabrique : sortie-avis-medical |
+
+## M4 — Maternité, naissances & décès
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Attestation de naissance | `m04-maternite/attestation-de-naissance.pdf` | `m4-naissances` | infirmier | vue › Imprimer l’état |
+| Carte maternelle — suivi CPN | `m04-maternite/carte-maternelle-suivi-cpn.pdf` | `m4-cpn` | infirmier | vue › Imprimer l’état |
+| CERTIFICAT DE REPOS | `m04-maternite/certificat-de-repos.pdf` | `m4-accouchements` | infirmier | vue › Consulter › Certificat de repos post-partum |
+| Consultation post-natale | `m04-maternite/consultation-post-natale.pdf` | `m4-cpon` | infirmier | vue › Imprimer l’état |
+| Déclaration de décès | `m04-maternite/declaration-de-deces.pdf` | `m4-deces` | infirmier | vue › Imprimer l’état |
+| Dossier obstétrical | `m04-maternite/dossier-obstetrical.pdf` | `m4-dossier-obstetrical` | infirmier | vue › Imprimer l’état |
+| Fiche d’accouchement | `m04-maternite/fiche-d-accouchement.pdf` | `m4-accouchements` | infirmier | vue › Imprimer l’état |
+| Fiche de planification familiale | `m04-maternite/fiche-de-planification-familiale.pdf` | `m4-planification` | infirmier | vue › Imprimer l’état |
+| Fiche de suivi de grossesse | `m04-maternite/fiche-de-suivi-de-grossesse.pdf` | `m4-maternite` | infirmier | vue › Imprimer l’état |
+| PARTOGRAPHIE | `m04-maternite/partographie.pdf` | `m4-partogramme` | infirmier | vue › Imprimer |
+| Registre SONUB / SONUC — fiche d’urgence | `m04-maternite/registre-sonub-sonuc-fiche-d-urgence.pdf` | `m4-sonu` | infirmier | vue › Imprimer l’état |
+| Volet nouveau-né | `m04-maternite/volet-nouveau-ne.pdf` | `m4-dossier-bebe` | infirmier | vue › Imprimer l’état |
+
+## M5 — Laboratoire & banque de sang
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Activité du laboratoire d’analyses biomédicales | `m05-laboratoire/activite-du-laboratoire-d-analyses-biomedicales.pdf` | `m5-stats` | laborantin | vue › Imprimer l’état |
+| Bon de demande de sang | `m05-laboratoire/bon-de-demande-de-sang.pdf` | `m5-banque-sang` | laborantin | vue › Bon de demande de sang |
+| Bon de prélèvement | `m05-laboratoire/bon-de-prelevement.pdf` | `m5-demandes` | laborantin | vue › Imprimer l’état |
+| Bulletin d’analyses bio-médicales | `m05-laboratoire/bulletin-d-analyses-bio-medicales.pdf` | `m5-prelevement` | laborantin | vue › Imprimer le bon d’analyse |
+| Carte de donneur de sang | `m05-laboratoire/carte-de-donneur-de-sang.pdf` | `m5-donneurs` | laborantin | vue › Imprimer l’état |
+| Détail des examens — 09/10/2026 au 07/11/2026 | `m05-laboratoire/detail-des-examens-09-10-2026-au-07-11-2026.pdf` | `m5-stats` | laborantin | vue › ligne 1 › Imprimer la sélection |
+| Échantillons prélevés, à acheminer | `m05-laboratoire/echantillons-preleves-a-acheminer.pdf` | `m5-prelevement` | laborantin | onglet « À transmettre » › ligne 1 › Imprimer la sélection |
+| Échantillons reçus au laboratoire | `m05-laboratoire/echantillons-recus-au-laboratoire.pdf` | `m5-prelevement` | laborantin | onglet « Reçus au laboratoire » › ligne 1 › Imprimer la sélection |
+| Patients attendus en salle de prélèvement | `m05-laboratoire/patients-attendus-en-salle-de-prelevement.pdf` | `m5-prelevement` | laborantin | vue › ligne 1 › Imprimer la sélection |
+| Poches de sang | `m05-laboratoire/poches-de-sang.pdf` | `m5-banque-sang` | laborantin | vue › ligne 1 › Imprimer la sélection |
+| Références de laboratoire — état du stock | `m05-laboratoire/references-de-laboratoire-etat-du-stock.pdf` | `m5-reactifs-stats` | laborantin | vue › ligne 1 › Imprimer la sélection |
+| Référentiel des valeurs de référence | `m05-laboratoire/referentiel-des-valeurs-de-reference.pdf` | `m5-valeurs-reference` | laborantin | vue › Imprimer le référentiel |
+| Résultat d’analyse de laboratoire | `m05-laboratoire/resultat-d-analyse-de-laboratoire.pdf` | `m5-impression-resultats` | laborantin | vue › Imprimer |
+| Stock des réactifs et consommables | `m05-laboratoire/stock-des-reactifs-et-consommables.pdf` | `m5-reactifs` | laborantin | vue › ligne 1 › Imprimer la sélection |
+| Tarifs des analyses de laboratoire | `m05-laboratoire/tarifs-des-analyses-de-laboratoire.pdf` | `m5-catalogue` | laborantin | vue › Imprimer le catalogue |
+| Variables et valeurs de référence | `m05-laboratoire/variables-et-valeurs-de-reference.pdf` | `m5-valeurs-reference` | laborantin | vue › ligne 1 › Imprimer la sélection |
+
+## M6 — Pharmacie & stocks
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Bon d’expression de besoins | `m06-pharmacie-stocks/bon-d-expression-de-besoins.pdf` | `m6-alertes` | stock | onglet « Besoins validés — achats & logistique » › Imprimer le bon |
+| Bon de sortie de stock — dispensation | `m06-pharmacie-stocks/bon-de-sortie-de-stock-dispensation.pdf` | `m6-dispensation` | stock | fabrique : bon-dispensation |
+| Bon de transfert de stock | `m06-pharmacie-stocks/bon-de-transfert-de-stock.pdf` | `m6-transferts` | stock | vue › Imprimer le bon |
+| Bordereau de reprise du stock initial | `m06-pharmacie-stocks/bordereau-de-reprise-du-stock-initial.pdf` | `m6-import-grand-stock` | stock | vue › Éditer le bordereau |
+| Constat de pertes et casses | `m06-pharmacie-stocks/constat-de-pertes-et-casses.pdf` | `m6-pertes` | stock | vue › Éditer le constat |
+| État d’inventaire | `m06-pharmacie-stocks/etat-d-inventaire.pdf` | `m6-inventaire` | stock | vue › Imprimer l’état |
+| État des produits périmés | `m06-pharmacie-stocks/etat-des-produits-perimes.pdf` | `m6-lots` | stock | vue › État des produits périmés |
+| État détaillé des articles transférés | `m06-pharmacie-stocks/etat-detaille-des-articles-transferes.pdf` | `m6-transferts` | stock | onglet « Vue détaillée par article » › Imprimer l’état détaillé |
+| État du stock détail (pharmacie d’urgence) | `m06-pharmacie-stocks/etat-du-stock-detail-pharmacie-d-urgence.pdf` | `m6-stock-detail` | stock | vue › Éditer l’état |
+| État du stock gros (magasin central) | `m06-pharmacie-stocks/etat-du-stock-gros-magasin-central.pdf` | `m6-stock-gros` | stock | vue › Éditer l’état |
+| Étiquettes produits | `m06-pharmacie-stocks/etiquettes-produits.pdf` | `m6-etiquetage` | stock | vue › Étiquettes |
+| Fiche article | `m06-pharmacie-stocks/fiche-article.pdf` | `m6-produits` | stock | vue › Imprimer l’état |
+| Fiche de lot | `m06-pharmacie-stocks/fiche-de-lot.pdf` | `m6-lots` | stock | vue › Imprimer l’état |
+| Point détaillé des ventes | `m06-pharmacie-stocks/point-detaille-des-ventes.pdf` | `m6-point-ventes` | stock | vue › Point détaillé |
+| Point global des ventes | `m06-pharmacie-stocks/point-global-des-ventes.pdf` | `m6-point-ventes` | stock | vue › Point global |
+| Référentiel des emplacements | `m06-pharmacie-stocks/referentiel-des-emplacements.pdf` | `m6-etiquetage` | stock | vue › ligne 1 › Imprimer la sélection |
+| Registre des pertes et casses | `m06-pharmacie-stocks/registre-des-pertes-et-casses.pdf` | `m6-pertes` | stock | vue › ligne 1 › Imprimer la sélection |
+| Registre des transferts gros → détail | `m06-pharmacie-stocks/registre-des-transferts-gros-detail.pdf` | `m6-transferts` | stock | vue › Imprimer le registre détaillé |
+| Stock restant à la pharmacie | `m06-pharmacie-stocks/stock-restant-a-la-pharmacie.pdf` | `m6-point-stock` | stock | vue › Imprimer le point |
+
+## M7 — Achats & fournisseurs
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Bon de commande | `m07-achats/bon-de-commande.pdf` | `m7-commandes` | stock | vue › Imprimer |
+| Bon de livraison | `m07-achats/bon-de-livraison.pdf` | `m7-livraisons` | stock | vue › Imprimer |
+| Commandes en attente de réception | `m07-achats/commandes-en-attente-de-reception.pdf` | `m7-receptions` | stock | vue › ligne 1 › Imprimer la sélection |
+| Écarts entre commande et livraison | `m07-achats/ecarts-entre-commande-et-livraison.pdf` | `m7-ecarts` | stock | vue › ligne 1 › Imprimer la sélection |
+| État des écarts de livraison | `m07-achats/etat-des-ecarts-de-livraison.pdf` | `m7-ecarts` | stock | vue › Éditer l’état des manquants |
+| Fiche fournisseur | `m07-achats/fiche-fournisseur.pdf` | `m7-fournisseurs` | stock | vue › Imprimer l’état |
+| Procès-verbal de réception — réactifs | `m07-achats/proces-verbal-de-reception-reactifs.pdf` | `m7-pv-reception-reactifs` | stock | fabrique : pv-reactifs |
+| PROCÈS-VERBAL DE RÉCEPTION | `m07-achats/proces-verbal-de-reception.pdf` | `m7-pv-reception-consommables` | stock | vue › Imprimer le PV |
+
+## M8 — Facturation & caisse
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Attestation de remboursement | `m08-facturation-caisse/attestation-de-remboursement.pdf` | `m8-remboursements` | caissier | fabrique : remboursement-attestation |
+| Avis d’annulation de facture | `m08-facturation-caisse/avis-d-annulation-de-facture.pdf` | `m8-remboursements` | caissier | fabrique : annulation-avis |
+| Engagement de paiement | `m08-facturation-caisse/engagement-de-paiement.pdf` | `m8-reliquats` | caissier | fabrique : engagement-paiement |
+| État de caisse journalier | `m08-facturation-caisse/etat-de-caisse-journalier.pdf` | `m8-caisse` | caissier | vue › Éditer l’arrêté de caisse |
+| État des recettes | `m08-facturation-caisse/etat-des-recettes.pdf` | `m8-recettes` | caissier | vue › Éditer l’état |
+| FACTURE D’AVOIR | `m08-facturation-caisse/facture-d-avoir.pdf` | `m8-facture-avoir` | da | vue › Imprimer l’avoir |
+| Facture normalisée | `m08-facturation-caisse/facture-normalisee.pdf` | `m8-factures` | caissier | vue › Imprimer l’état |
+| Facture pro-forma | `m08-facturation-caisse/facture-pro-forma.pdf` | `m8-proforma` | caissier | fabrique : facture-proforma |
+| Pièces passées en caisse | `m08-facturation-caisse/pieces-passees-en-caisse.pdf` | `m8-operations` | caissier | vue › ligne 1 › Imprimer la sélection |
+| Recettes — journalière | `m08-facturation-caisse/recettes-journaliere.pdf` | `m8-recettes` | caissier | vue › ligne 1 › Imprimer la sélection |
+| Reçu de paiement | `m08-facturation-caisse/recu-de-paiement.pdf` | `m8-paiements` | caissier | fabrique : recu-detaille |
+| Ticket de caisse 80 mm | `m08-facturation-caisse/ticket-de-caisse-80-mm.pdf` | `m8-facturation` | caissier | fabrique : ticket-caisse |
+
+## M9 — Assurances & créances
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Attestation de prise en charge | `m09-assurances/attestation-de-prise-en-charge.pdf` | `m9-assures` | da | vue › Attestation de prise en charge |
+| Balance âgée des créances par compagnie | `m09-assurances/balance-agee-des-creances-par-compagnie.pdf` | `m9-creances` | da | vue › ligne 1 › Imprimer la sélection |
+| Convention de prise en charge | `m09-assurances/convention-de-prise-en-charge.pdf` | `m9-conventions` | da | vue › ligne 1 › Imprimer la convention |
+| État des créances — tiers payeurs | `m09-assurances/etat-des-creances-tiers-payeurs.pdf` | `m9-creances` | da | vue › Éditer l’état des créances |
+| FACTURE MÈRE — AFRICAINE DES ASSURANCES | `m09-assurances/facture-mere-africaine-des-assurances.pdf` | `m9-facture-mere` | da | vue › Aperçu de la facture mère |
+| FACTURE MÈRE — NSIA ASSURANCE | `m09-assurances/facture-mere-nsia-assurance.pdf` | `m9-facture-mere` | da | NSIA › Aperçu de la facture mère |
+| Facture — prestations de santé | `m09-assurances/facture-prestations-de-sante.pdf` | `m9-factures-assureur` | da | NSIA, mois en cours › Éditer la facture mensuelle |
+| Factures avec prise en charge | `m09-assurances/factures-avec-prise-en-charge.pdf` | `m9-prises-en-charge` | da | vue › ligne 1 › Imprimer la sélection |
+| Fiche compagnie d’assurance | `m09-assurances/fiche-compagnie-d-assurance.pdf` | `m9-compagnies` | da | vue › Imprimer l’état |
+| Lettre de relance | `m09-assurances/lettre-de-relance.pdf` | `m9-relances` | da | vue › Imprimer la lettre |
+| Registre des relances | `m09-assurances/registre-des-relances.pdf` | `m9-relances` | da | vue › ligne 1 › Imprimer la sélection |
+| Relevé des prestations de la clinique | `m09-assurances/releve-des-prestations-de-la-clinique.pdf` | `m9-factures-assureur` | da | NSIA, mois en cours › Éditer le relevé |
+
+## M10 — Ressources humaines
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Agents sans badge en cours | `m10-ressources-humaines/agents-sans-badge-en-cours.pdf` | `m10-badges` | da | onglet « Agents sans badge (8) » › ligne 1 › Imprimer la sélection |
+| Badge du personnel — carte CR80 | `m10-ressources-humaines/badge-du-personnel-carte-cr80.pdf` | `m10-badges` | da | vue › Imprimer la carte |
+| Badges en cours de validité | `m10-ressources-humaines/badges-en-cours-de-validite.pdf` | `m10-badges` | da | vue › ligne 1 › Imprimer la sélection |
+| Badges imprimables | `m10-ressources-humaines/badges-imprimables.pdf` | `m10-badges-impression` | da | vue › ligne 1 › Imprimer la sélection |
+| Barème d’évaluation | `m10-ressources-humaines/bareme-d-evaluation.pdf` | `m10-evaluations` | da | vue › ligne 1 › Imprimer la sélection |
+| Contrat de travail | `m10-ressources-humaines/contrat-de-travail.pdf` | `m10-contrats` | da | vue › Imprimer l’état |
+| Décision de congé | `m10-ressources-humaines/decision-de-conge.pdf` | `m10-conges` | da | vue › Imprimer l’état |
+| DESCRIPTION DE POSTE | `m10-ressources-humaines/description-de-poste.pdf` | `m10-fiches-poste` | da | vue › Imprimer la fiche de poste |
+| État de la prise en charge du personnel | `m10-ressources-humaines/etat-de-la-prise-en-charge-du-personnel.pdf` | `m10-assurance-personnel` | da | vue › Imprimer l’état |
+| État de rémunération — prestataire externe | `m10-ressources-humaines/etat-de-remuneration-prestataire-externe.pdf` | `m10-prestataires` | da | vue › Imprimer l’état |
+| État des gardes effectuées | `m10-ressources-humaines/etat-des-gardes-effectuees.pdf` | `m10-stats-gardes` | da | vue › Imprimer l’état |
+| État des participations du personnel | `m10-ressources-humaines/etat-des-participations-du-personnel.pdf` | `m10-participations` | da | vue › Imprimer l’état |
+| État des présences et absences | `m10-ressources-humaines/etat-des-presences-et-absences.pdf` | `m10-presences` | da | vue › Imprimer l’état |
+| État des primes diverses | `m10-ressources-humaines/etat-des-primes-diverses.pdf` | `m10-primes` | da | vue › Éditer l’état des primes |
+| Fiche individuelle de l’agent | `m10-ressources-humaines/fiche-individuelle-de-l-agent.pdf` | `m10-personnel` | da | vue › Imprimer l’état |
+| Gardes par agent — du 09/10/2026 au 07/11/2026 | `m10-ressources-humaines/gardes-par-agent-du-09-10-2026-au-07-11-2026.pdf` | `m10-stats-gardes` | da | vue › ligne 1 › Imprimer la sélection |
+| Note de service — primes diverses | `m10-ressources-humaines/note-de-service-primes-diverses.pdf` | `m10-primes` | da | vue › Imprimer la note |
+| Note de service | `m10-ressources-humaines/note-de-service.pdf` | `m10-evaluations` | da | vue › Imprimer la note |
+| Ordre de mission | `m10-ressources-humaines/ordre-de-mission.pdf` | `m10-missions` | da | vue › Imprimer l’ordre |
+| Planche de badges (A4) | `m10-ressources-humaines/planche-de-badges-a4.pdf` | `m10-badges-impression` | da | vue › Imprimer la carte seule |
+| Planning de garde et de permanence | `m10-ressources-humaines/planning-de-garde-et-de-permanence.pdf` | `m10-planning` | da | vue › Imprimer le planning |
+| Planning des agents de sécurité et d’entretien | `m10-ressources-humaines/planning-des-agents-de-securite-et-d-entretien.pdf` | `m10-securite-entretien` | da | vue › Imprimer le planning |
+| Primes acquises — novembre 2026 | `m10-ressources-humaines/primes-acquises-novembre-2026.pdf` | `m10-primes` | da | vue › ligne 2 › Imprimer la sélection |
+| Reçu de participation | `m10-ressources-humaines/recu-de-participation.pdf` | `m10-participations` | da | vue › Imprimer le reçu |
+| Registre des participations | `m10-ressources-humaines/registre-des-participations.pdf` | `m10-participations` | da | vue › ligne 1 › Imprimer la sélection |
+| Registre des présences — 08/10/2026 au 07/11/2026 | `m10-ressources-humaines/registre-des-presences-08-10-2026-au-07-11-2026.pdf` | `m10-presences` | da | vue › ligne 1 › Imprimer la sélection |
+| Registre des vacations | `m10-ressources-humaines/registre-des-vacations.pdf` | `m10-planning` | da | vue › Imprimer l’état |
+| Statistiques des permanences | `m10-ressources-humaines/statistiques-des-permanences.pdf` | `m10-stats-permanences` | da | vue › Imprimer l’état |
+| Taux de présence par service | `m10-ressources-humaines/taux-de-presence-par-service.pdf` | `m10-stats-presence` | da | vue › Imprimer l’état |
+
+## M11 — Paie & primes
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Bulletin de paie | `m11-paie/bulletin-de-paie.pdf` | `m11-calcul` | da | vue › Bulletin de paie |
+| Demande d’avance sur salaire | `m11-paie/demande-d-avance-sur-salaire.pdf` | `m11-avances` | da | vue › Imprimer l’état |
+| Détail des cotisations — novembre 2026 | `m11-paie/detail-des-cotisations-novembre-2026.pdf` | `m11-cotisations` | da | vue › ligne 1 › Imprimer la sélection |
+| État de l’impôt sur les traitements et salaires | `m11-paie/etat-de-l-impot-sur-les-traitements-et-salaires.pdf` | `m11-cotisations` | da | vue › État ITS |
+| État des cotisations CNSS | `m11-paie/etat-des-cotisations-cnss.pdf` | `m11-cotisations` | da | vue › État CNSS |
+| État des redevances ORTB | `m11-paie/etat-des-redevances-ortb.pdf` | `m11-cotisations` | da | vue › État ORTB |
+| État du versement patronal de solidarité | `m11-paie/etat-du-versement-patronal-de-solidarite.pdf` | `m11-cotisations` | da | vue › État VPS |
+| Journal de paie | `m11-paie/journal-de-paie.pdf` | `m11-calcul` | da | vue › Éditer le journal de paie |
+| Lots de paie par période | `m11-paie/lots-de-paie-par-periode.pdf` | `m11-validation` | da | vue › ligne 1 › Imprimer la sélection |
+| Redevances par agent — novembre 2026 | `m11-paie/redevances-par-agent-novembre-2026.pdf` | `m11-ortb` | da | vue › ligne 1 › Imprimer la sélection |
+
+## M12 — Comptabilité & gestion
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| 401000 — FOURNISSEURS, DETTES EN COMPTE (sous-compte SIGH) | `m12-comptabilite/401000-fournisseurs-dettes-en-compte-sous-compte-sigh.pdf` | `m12-grand-livre` | comptable | vue › ligne 1 › Imprimer la sélection |
+| Balance analytique | `m12-comptabilite/balance-analytique.pdf` | `m12-analytique` | comptable | vue › Imprimer la balance analytique |
+| Balance générale des comptes | `m12-comptabilite/balance-generale-des-comptes.pdf` | `m12-balance` | comptable | vue › Imprimer la balance |
+| Barème de l’AIB — Acheteur avec IFU actif | `m12-comptabilite/bareme-de-l-aib-acheteur-avec-ifu-actif.pdf` | `m12-aib` | comptable | vue › Imprimer l’état |
+| Barème de l’AIB — Acheteur sans IFU actif | `m12-comptabilite/bareme-de-l-aib-acheteur-sans-ifu-actif.pdf` | `m12-aib` | comptable | vue › ligne 2 › Imprimer l’état (ligne 2) |
+| Besoin en fonds de roulement | `m12-comptabilite/besoin-en-fonds-de-roulement.pdf` | `m12-bfr` | comptable | vue › Imprimer l’état du BFR |
+| Bilan d’ouverture — à-nouveaux | `m12-comptabilite/bilan-d-ouverture-a-nouveaux.pdf` | `m12-ouverture` | comptable | vue › Imprimer le bilan d’ouverture |
+| Bilan | `m12-comptabilite/bilan.pdf` | `m12-immobilisations` | comptable | onglet « Report au bilan » › Ouvrir les états financiers › Imprimer le bilan |
+| Compte de résultat — exercice 2025 | `m12-comptabilite/compte-de-resultat-exercice-2025.pdf` | `m12-baseline-2025` | comptable | vue › Imprimer le compte de résultat 2025 |
+| Compte de résultat | `m12-comptabilite/compte-de-resultat.pdf` | `m12-compte-resultat` | comptable | vue › Imprimer le compte de résultat |
+| Comptes bancaires de la clinique | `m12-comptabilite/comptes-bancaires-de-la-clinique.pdf` | `m12-banques` | comptable | vue › ligne 1 › Imprimer la sélection |
+| Comptes du résultat net | `m12-comptabilite/comptes-du-resultat-net.pdf` | `m12-cloture` | comptable | onglet « Comptes de résultat » › ligne 1 › Imprimer la sélection |
+| Coût à l’activité — marge sur consommables | `m12-comptabilite/cout-a-l-activite-marge-sur-consommables.pdf` | `m12-cout-activite` | comptable | vue › Imprimer l’analyse |
+| État des dépenses de trésorerie | `m12-comptabilite/etat-des-depenses-de-tresorerie.pdf` | `m12-depenses` | comptable | vue › État des dépenses |
+| Exercices comptables | `m12-comptabilite/exercices-comptables.pdf` | `m12-cloture` | comptable | vue › ligne 1 › Imprimer la sélection |
+| Fiche de synthèse des principaux indicateurs financiers | `m12-comptabilite/fiche-de-synthese-des-principaux-indicateurs-financiers.pdf` | `m12-etats-financiers` | comptable | vue › Fiche de synthèse |
+| Grand livre | `m12-comptabilite/grand-livre.pdf` | `m12-grand-livre` | comptable | vue › Imprimer le grand livre |
+| Journal comptable | `m12-comptabilite/journal-comptable.pdf` | `m12-journaux` | comptable | vue › Imprimer |
+| Journaux comptables | `m12-comptabilite/journaux-comptables.pdf` | `m12-journaux` | comptable | vue › ligne 2 › Imprimer la sélection |
+| Justificatif de paiement — obligation fiscale | `m12-comptabilite/justificatif-de-paiement-obligation-fiscale.pdf` | `m12-echeances` | comptable | vue › Éditer la quittance |
+| Lignes du compte 401000 | `m12-comptabilite/lignes-du-compte-401000.pdf` | `m12-cloture` | comptable | onglet « Lettrage des tiers » › ligne 1 › Imprimer la sélection |
+| Marge sur consommables par groupe de prestation | `m12-comptabilite/marge-sur-consommables-par-groupe-de-prestation.pdf` | `m12-cout-activite` | comptable | vue › ligne 1 › Imprimer la sélection |
+| Nature des charges — proposition corrigeable | `m12-comptabilite/nature-des-charges-proposition-corrigeable.pdf` | `m12-seuil-rentabilite` | comptable | vue › ligne 1 › Imprimer la sélection |
+| Périodes comptables — exercice 2026 | `m12-comptabilite/periodes-comptables-exercice-2026.pdf` | `m12-cloture` | comptable | onglet « Périodes de l’exercice » › ligne 1 › Imprimer la sélection |
+| Pièce de dépense | `m12-comptabilite/piece-de-depense.pdf` | `m12-depenses` | comptable | vue › Imprimer la pièce |
+| Plan comptable SYSCOHADA | `m12-comptabilite/plan-comptable-syscohada.pdf` | `m12-plan-comptable` | comptable | vue › Imprimer le plan comptable |
+| Report des immobilisations à l’actif du bilan | `m12-comptabilite/report-des-immobilisations-a-l-actif-du-bilan.pdf` | `m12-immobilisations` | comptable | onglet « Report au bilan » › Imprimer le report |
+| Résultat par centre de coûts | `m12-comptabilite/resultat-par-centre-de-couts.pdf` | `m12-analytique` | comptable | vue › ligne 1 › Imprimer la sélection |
+| Seuil de rentabilité | `m12-comptabilite/seuil-de-rentabilite.pdf` | `m12-seuil-rentabilite` | comptable | vue › Imprimer l’analyse |
+| Tableau des flux de trésorerie | `m12-comptabilite/tableau-des-flux-de-tresorerie.pdf` | `m12-flux-tresorerie` | comptable | vue › Imprimer le tableau des flux |
+
+## M13 — Administration & ambulance
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Bilan du plan de travail annuel | `m13-administration/bilan-du-plan-de-travail-annuel.pdf` | `m13-plan-annuel` | agentadmin | vue › Ouvrir le plan de l’exercice 2026 › Imprimer le bilan |
+| Compte rendu de réunion | `m13-administration/compte-rendu-de-reunion.pdf` | `m13-reunions` | agentadmin | vue › Imprimer l’état |
+| Fiche d’équipement | `m13-administration/fiche-d-equipement.pdf` | `m13-maintenance` | agentadmin | vue › Imprimer l’état |
+| Fiche d’intervention — ambulance | `m13-administration/fiche-d-intervention-ambulance.pdf` | `m13-ambulance` | agentadmin | vue › Imprimer l’état |
+| Fiche de courrier | `m13-administration/fiche-de-courrier.pdf` | `m13-courriers` | agentadmin | vue › Imprimer l’état |
+| Modèles | `m13-administration/modeles.pdf` | `adm-enquetes` | agentadmin | vue › ligne 1 › Imprimer la sélection |
+| Par point de collecte | `m13-administration/par-point-de-collecte.pdf` | `adm-satisfaction` | agentadmin | onglet « Rapport de la Direction » › ligne 1 › Imprimer la sélection |
+| Plan de travail annuel (PTA) | `m13-administration/plan-annuel-de-travail.pdf` | `m13-plan-annuel` | agentadmin | vue › Imprimer le plan |
+| Rapport de satisfaction des patients | `m13-administration/rapport-de-satisfaction-des-patients.pdf` | `adm-satisfaction` | agentadmin | onglet « Rapport de la Direction » › Imprimer le rapport |
+| Registre du courrier | `m13-administration/registre-du-courrier.pdf` | `m13-courriers` | agentadmin | vue › Imprimer le registre |
+| Tous les événements | `m13-administration/tous-les-evenements.pdf` | `m13-evenements` | agentadmin | vue › ligne 1 › Imprimer la sélection |
+
+## M14 — Sécurité & utilisateurs
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Fiche de compte utilisateur | `m14-securite/fiche-de-compte-utilisateur.pdf` | `m14-utilisateurs` | admin | vue › Imprimer l’état |
+| Fichiers de sauvegarde disponibles | `m14-securite/fichiers-de-sauvegarde-disponibles.pdf` | `m14-sauvegardes` | admin | vue › ligne 1 › Imprimer la sélection |
+| Journal d’audit | `m14-securite/journal-d-audit.pdf` | `m14-audit` | admin | vue › Imprimer le journal |
+| Matrice des droits d’accès (RBAC) | `m14-securite/matrice-des-droits-d-acces-rbac.pdf` | `m14-roles` | admin | vue › Imprimer la matrice |
+| Politique de sécurité des comptes | `m14-securite/politique-de-securite-des-comptes.pdf` | `m14-securite-utilisateurs` | admin | vue › ligne 1 › Imprimer la sélection |
+| Sessions | `m14-securite/sessions.pdf` | `m14-sessions` | admin | vue › ligne 1 › Imprimer la sélection |
+
+## MECeF — Facture normalisée
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Avoir sur facture normalisée | `mecef/avoir-sur-facture-normalisee.pdf` | `mecef-avoirs` | da | vue › Imprimer l’avoir |
+| Facture de vente — normalisée | `mecef/facture-de-vente-normalisee.pdf` | `mecef-factures` | da | vue › Imprimer la facture normalisée |
+| Journal fiscal | `mecef/journal-fiscal.pdf` | `mecef-journal` | da | vue › ligne 1 › Imprimer la sélection |
+| Registre des avoirs | `mecef/registre-des-avoirs.pdf` | `mecef-avoirs` | da | vue › ligne 1 › Imprimer la sélection |
+
+## PIL — Pilotage & statistiques
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Compagnies au-delà du seuil d’ancienneté | `pil-pilotage/compagnies-au-dela-du-seuil-d-anciennete.pdf` | `m12-tableau-decisionnel` | direction | vue › ligne 1 › Imprimer la sélection |
+| Détail par examen | `pil-pilotage/detail-par-examen.pdf` | `m5-stats-examens` | direction | vue › ligne 1 › Imprimer la sélection |
+| Rapport d’activité — Direction | `pil-pilotage/rapport-d-activite-direction.pdf` | `dash-direction` | direction | vue › Éditer le rapport de direction |
+| Statistiques des hospitalisations | `pil-pilotage/statistiques-des-hospitalisations.pdf` | `m3-stats-hospitalisations` | direction | vue › Éditer l’état |
+| Tableau de bord décisionnel | `pil-pilotage/tableau-de-bord-decisionnel.pdf` | `m12-tableau-decisionnel` | direction | vue › Imprimer la grille |
+
+## RAP — Rapports & états officiels
+
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Journal des éditions | `rap-etats/journal-des-editions.pdf` | `rapports-historique` | da | vue › ligne 1 › Imprimer la sélection |
+| Point mensuel — par client | `rap-etats/point-mensuel-par-client.pdf` | `rapports-direction` | da | vue › Éditer l’état |
+| Rapport d’activité | `rap-etats/rapport-d-activite.pdf` | `rapports-generateur` | da | vue › Prévisualiser et imprimer |
 
 ## Transverse — gabarit commun des listes filtrées
 
-| Document | Fichier | Pages | Écran source | Rôle | Particularité |
-|---|---|---|---|---|---|
-| Sélection — liste filtrée d’un registre | [`transverse/selection-liste-filtree-d-un-registre.pdf`](transverse/selection-liste-filtree-d-un-registre.pdf) | 1 | `m4-dossier-obstetrical` | infirmier | Gabarit commun des « Imprimer la sélection » de tous les registres ; rappelle les filtres en force. |
-
-## Documents NON produits, et pourquoi
-
-| Module | Document | Écran | Raison |
-|---|---|---|---|
-| M1 | Documents numérisés du patient (m1-documents) et pièces des patients adressés de l’extérieur (m1-externe) | `m1-documents, m1-externe` | Écrans dont l’édition naît d’une ligne de registre ou d’une saisie ; les deux registres sont vides au jeu livré et la fiche ne se construit pas sans le formulaire d’accueil. Le gabarit est celui de « Fiche patient » et des certificats (M1). |
-| M2 | Registre des consultations et soins à domicile | `m2-domicile` | Registre vide au jeu livré (aucune intervention à domicile) ; l’édition par ligne n’a donc rien à imprimer. |
-| M3 | Fiche de demande d’examen du service | `m3-demande-examen` | La pièce n’existe qu’au moment de l’enregistrement d’un formulaire (elle porte la facture et le code d’analyse créés par le même geste) ; sa fabrique est privée à l’écran et ne peut pas être appelée avec une fiche du jeu. |
-| M10 | Notification de sanction (barème NS 131) | `m10-sanctions` | Le jeu livré ne contient volontairement aucune évaluation NS 131 : aucune sanction à notifier. |
-| M10 | Liste de collecte d’un événement du personnel | `m13-evenements` | Aucun événement au jeu livré ; l’alimentation d’exemple inscrite par l’outil ne fait pas apparaître la commande d’édition de ce registre (la liste de collecte se lit depuis l’état des participations, produit). |
-| M11 | Bulletins stockés (m11-bulletins) et validation de la paie (m11-validation) | `m11-bulletins, m11-validation` | Même gabarit que « Bulletin de paie » et « Journal de paie », produits depuis l’écran de calcul (m11-calcul) ; les deux écrans ne portent pas de gabarit propre. |
-| M5 | Bon de demande de réactifs (m5-reactifs) | `m5-reactifs` | Commande qui n’ouvre un aperçu que lorsque des réactifs sont sous leur seuil d’alerte, ce que le jeu livré ne présente pas ; le gabarit est celui de « Bon d’expression de besoins » (M6/M7). |
-| CFG | Réédition d’une pièce certifiante (cfg-certificats) | `cfg-certificats` | Collection des pièces délivrées vide au jeu livré ; les pièces s’éditent depuis M1 (pièces certifiantes), produites. |
-| AUTH | Code de secours de l’administrateur | `auth (installation)` | Pièce secrète produite une seule fois à l’initialisation du poste, hors manifeste d’écrans ; non rejouable sans réinstaller. |
-| DASH | Fiche « Situation du patient » du tableau de bord patient | `dash-patient` | Commande atteinte seulement depuis le tableau de bord patient connecté à un dossier ; l’explorateur ne suit pas les raccourcis de navigation des tableaux de bord. |
-
-## Éditions qui partagent le gabarit « liste filtrée d’un registre »
-
-Un seul spécimen (`transverse/`) les représente ; les éditions suivantes ne diffèrent que par les colonnes du registre :
-
-- Sélection — accouchements (m4-accouchements)
-- Sélection — agents (m10-personnel)
-- Sélection — avances (m11-avances)
-- Sélection — compagnies (m9-compagnies)
-- Sélection — comptes (m12-plan-comptable)
-- Sélection — comptes (m14-utilisateurs)
-- Sélection — congés (m10-conges)
-- Sélection — consultations PF (m4-planification)
-- Sélection — consultations post-natales (m4-cpon)
-- Sélection — contrats (m10-contrats)
-- Sélection — conventions (m2-mdt-conventions)
-- Sélection — courriers (m13-courriers)
-- Sélection — donneurs (m5-donneurs)
-- Sélection — dossiers bébé (m4-dossier-bebe)
-- Sélection — dossiers obstétricaux (m4-dossier-obstetrical)
-- Sélection — déclarations (m11-heures-sup)
-- Sélection — décès (m4-deces)
-- Sélection — fournisseurs (m7-fournisseurs)
-- Sélection — grossesses suivies (m4-cpn)
-- Sélection — interventions (m13-ambulance)
-- Sélection — modèles de badge (m10-badges-modeles)
-- Sélection — mouvements (m6-mouvements)
-- Sélection — naissances (m4-naissances)
-- Sélection — prestataires (m10-prestataires)
-- Sélection — réunions (m13-reunions)
-- Sélection — situations de l’acheteur (m12-aib)
-- Sélection — suivis de grossesse (m4-maternite)
-- Sélection — taux d’AIB (versions) (m12-aib)
-- Sélection — urgences obstétricales (m4-sonu)
-- Sélection — équipements (m13-maintenance)
+| Document | Fichier | Écran source | Rôle | Geste |
+|---|---|---|---|---|
+| Sélection — liste filtrée d’un registre | `transverse/selection-liste-filtree-d-un-registre.pdf` | `m4-dossier-obstetrical` | infirmier | vue › ligne 1 › Imprimer la sélection |

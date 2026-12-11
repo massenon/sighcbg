@@ -12,7 +12,12 @@ import '../achats/commandes.dart' show libelleCommande;
 import '../achats/factures_fournisseurs.dart' show detteFournisseurAValider, detteFournisseurOuverte;
 import '../administration/adm_regles.dart' show admDisponibilite, admOrdreAppelRapide, admPerime;
 import '../comptabilite/cpa_plan.dart' show cpaPlanComptable;
-import '../droits/gestes_reserves.dart' show gesteReserve, gesteValiderAchats;
+import '../droits/gestes_reserves.dart' show gesteCertificatTextesContresigner, gesteReserve, gesteValiderAchats;
+import '../comptabilite/cpa_referentiels.dart' show cpaCompteLibelle;
+import '../comptabilite/cpb_feuillets.dart' show cpbChargesParNature;
+import '../maternite/mat_passerelles.dart' show matLitDeMaternite;
+import '../patients/pat_certificat_texte.dart' show colModelesCertificat, patModeleEnVigueur;
+import '../referentiels/periodes.dart' show Bornes;
 import '../administration/fiches_aide.dart' show colFichesAide, ficheAideCitable;
 import '../hospitalisation/hos_regles.dart' show hosTousLits;
 import '../imagerie/cr_moteur.dart' show modaliteDeCodeExamen;
@@ -22,15 +27,16 @@ import '../rh/espace_mes.dart' show agentDeMes;
 import '../droits/donnees_sensibles.dart' show mentionReservee;
 import '../pilotage/pil_stats.dart' show statutsRdvAVenir;
 import '../assurances/ass_regles.dart' show assTrancheDe, assTranchesDef;
-import '../parametres/parametres_clinique.dart' show bornesBalanceAgeeAssureurA, bornesBalanceAgeePatientA, delaiPreavisPeremptionA, joursArticlesImmobilesA, seuilEntierA, tranchesBalanceAgeePatient;
-import '../format/format_fr.dart' show money, nombreOuNul;
+import '../parametres/parametres_clinique.dart' show bornesBalanceAgeeAssureurA, bornesBalanceAgeePatientA, delaiPreavisPeremptionA, joursArticlesImmobilesA, reglageTexteA, seuilEntierA, tranchesBalanceAgeePatient;
+import '../format/format_fr.dart' show money, nombreOuNul, pourcent;
 import '../format/js.dart' show nombreOuZero;
 import '../labo/cat_regles.dart' show catReactifs;
 import '../labo/res_etats.dart' show etatResultat;
 import '../labo/res_habilitations.dart' show peutVoirResultat;
 import '../caisse/prise_en_charge.dart' show carteValide, couvertureALaDate;
 import '../caisse/versements.dart' show libelleDeType, versementsDeFacture;
-import '../referentiels/regles.dart' show lireCodePatient, resultatRendu;
+import '../caisse/prise_en_charge_personnel.dart' show montantImputeDeLaPiece;
+import '../referentiels/regles.dart' show joursEntre, lireCodePatient, resultatRendu;
 import '../configuration/cfb_donnees.dart' show cfbGroupesArticles;
 import '../stock/points.dart' show familleDe, groupePrestation, secteursDesActes;
 import '../tableaux_de_bord/tba_regles.dart' show tbaModesPaiement;
@@ -42,6 +48,27 @@ import 'ast_contexte.dart';
 import 'ast_reconnaissance.dart';
 import 'ast_stock_date.dart';
 import 'ast_texte.dart';
+// I42 à I55 (décision de l'utilisateur du 10/12/2026) : les règles des écrans lus, jamais recopiées.
+import '../consultation/acc_jour.dart' show accPrioriteEnVigueur, accPrioritesTri;
+import '../consultation/urg_sante_publique.dart'
+    show chrDerniereVisite, chrPerduDeVue, chrSorti, cleChrPerduDeVueJours, mdoStatut, mdoStatuts, mdoTransmise, urgDureeMoyenne, urgEtat, urgEtats, urgPresents;
+import '../hospitalisation/hos_passerelles.dart' show hosDocumentVerrouille;
+import '../hospitalisation/hos_soins_infirmiers.dart' show cleHosReevaluationHeures, hosDernieresEvaluations, hosLibelleStatutTransfert, hosReevaluationEnRetard;
+import '../imagerie/img_comptes_rendus.dart' show crEtat;
+import '../labo/labo_cq_soustraitance.dart'
+    show cleCqReglesAlerte, cleCqReglesRejet, cleStDelaiJours, cqReglesDe, cqReglesViolees, cqSerie, cqStatut, cqStatutPropose, cqStatuts, stEnRetard, stEtat, stStatuts;
+import '../labo/labo_securite.dart' show sangPeremptionProche, sangPerimeeLe;
+import '../labo/sang_regles.dart' show sangDisponiblesGroupe, sangDonneurDisponible, sangGroupes, sangKpisBanque, sangPocheDisponible, sangResteOrange;
+import '../maternite/mat_passerelles.dart' show cleMatDelaiPerdueDeVue, matDelaiPerdueDeVue, matPerduesDeVue;
+import '../maternite/mat_salle_naissance.dart' show matPartogrammeOuvert;
+import '../maternite/mat_specification.dart' show matCategoriesDeces, matDossierActif;
+import '../qualite/evenements_indesirables.dart' show cleEiGravitesGraves, eiClos, eiEstGrave, eiEtat, eiGravitesGravesDe, eiStatuts;
+import '../stock/delivrance_lignes.dart' show etatDispensation, libelleDispensation;
+import '../pilotage/pil_activite_secteurs.dart' show actCleRattachements, actCleSecteurs, actModeRecettes, actNonCalculable, actRapportSecteurs;
+import '../stock/logistique_lot3.dart'
+    show cleKitControleJours, kitEnRetard, kitEtat, kitStatuts, ralClos, ralEtat, ralStatuts, ralUnitesBloquees, rtfClos, rtfEtat, rtfStatuts, rtfValeurARecouvrer;
+
+part 'ast_executeurs_domaines.dart';
 
 typedef ExecuteurAst = ReponseAst Function(ContexteAst cx, ReconnaissanceAst r, String question);
 
@@ -381,7 +408,7 @@ ReponseAst _i14(ContexteAst cx, ReconnaissanceAst r, String q) {
     var t = 0.0;
     for (final f in cx.col('factures')) {
       if (!_dans(f['date'], debut, fin)) continue;
-      final m = nombreOuZero(f['montantTTC']);
+      final m = montantImputeDeLaPiece(f);
       t += m;
       factures.add(f['numero']);
       if (axe == 'mode') continue; // le mode de paiement ne ventile pas ce qui est facturé : il dit comment on a payé
@@ -461,7 +488,7 @@ ReponseAst _i15(ContexteAst cx, ReconnaissanceAst r, String q) {
   final src = [const SourceAst('m8-factures', 'factures'), const SourceAst('m8-facture-avoir', 'avoirs')];
   if (factures.isEmpty && avoirs.isEmpty) return _vide('I15', 'Aucune facture ni avoir ${pl.libelle}', const [], src);
   final nonCert = [for (final f in factures) if (f['statutMecef'] != 'valide') f];
-  final tot = factures.fold<num>(0, (a, f) => a + nombreOuZero(f['montantTTC']));
+  final tot = factures.fold<num>(0, (a, f) => a + montantImputeDeLaPiece(f));
   final totAv = avoirs.fold<num>(0, (a, f) => a + nombreOuZero(f['montant']));
   return _rep('I15', '${factures.length} facture(s) et ${avoirs.length} avoir(s) ${pl.libelle}', [
     'Montant facturé : ${money(tot)} ; avoirs : ${money(totAv)}.',
@@ -1509,6 +1536,10 @@ ReponseAst _i22(ContexteAst cx, ReconnaissanceAst r, String q) {
 ReponseAst _i23(ContexteAst cx, ReconnaissanceAst r, String q) {
   final t = astNormaliser(q);
   final cibles = <(List<String>, String, String)>[
+    // Les fiches de soins imprimées (Direction, 10/12/2026) : chacune s'imprime depuis SON écran ; la plus précise d'abord.
+    (['surveillance transfusionnelle', 'transfusion'], 'm3-transfusion', 'Fiche de surveillance transfusionnelle'),
+    (['fiche de surveillance'], 'm3-surveillance', 'Fiche de surveillance'),
+    (['feuille de temperature'], 'm3-feuille-temperature', 'Feuille de température'),
     (['recette', 'chiffre d affaires', 'encaisse'], 'm8-recettes', 'Recettes'),
     (['stock'], 'm6-point-stock', 'Point de stock'),
     (['vente'], 'm6-point-ventes', 'Point des ventes'),
@@ -1849,8 +1880,187 @@ ReponseAst _i36(ContexteAst cx, ReconnaissanceAst r, String q) {
 }
 
 /// Les exécuteurs, par identifiant d'intention. Une intention du catalogue sans exécuteur ici n'est PAS livrée (le moteur la dit « indisponible »).
+// ----------------------------------------------------------------------------------------------------------------------------------------------------
+// Intentions du 10/12/2026 (décision de l'utilisateur) : maternité, registre des naissances, justificatifs des dépenses, modèles de texte des certificats,
+// répartition fixe et variable des charges. Chacune LIT un écran existant, sous le droit de cet écran ; aucune n'écrit.
+// ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Un écran AJOUTÉ par le poste (hors manifeste engendré) porte les droits de son écran MODÈLE (`DonneesNavigation.ecransAjoutes`) : il est lu si l'agent voit l'un ou
+/// l'autre (le poste connaît l'écran ajouté, une matrice nue seulement le modèle) ; la source citée est l'écran ajouté quand l'agent le voit.
+bool _voitAjoute(ContexteAst cx, String ajoute, String modele) => cx.peutVoirEcran(ajoute) || cx.peutVoirEcran(modele);
+SourceAst _srcAjoute(ContexteAst cx, String ajoute, String modele, String col) => SourceAst(cx.peutVoirEcran(ajoute) ? ajoute : modele, col);
+
+/// La catégorie sensible de la maternité : sans elle, ni compte ni numéro (une décision de la clinique peut la retirer à un rôle qui voit l'écran).
+ReponseAst? _restreintObstetrique(ContexteAst cx, String id, String titre) => cx.sensible('donnees_obstetricales')
+    ? null
+    : ReponseAst(
+        statut: 'refus', code: 'LECTURE_NON_AUTORISEE', intention: id, titre: titre,
+        lignes: ['${mentionReservee('donnees_obstetricales')} : votre profil ne lit pas les données obstétricales.', 'Geste : ${refusAst['LECTURE_NON_AUTORISEE']!.geste}.'],
+        geste: refusAst['LECTURE_NON_AUTORISEE']!.geste);
+
+/// I37 : l'activité de la maternité sur une période (le mois par défaut) — hospitalisation maternité, suites de couches, avortements, soins après avortement, demandes
+/// d'imagerie nées à la maternité. DES COMPTES SEULEMENT, chacun sous le droit de SON écran ; le registre PTME (`ptme`) n'est JAMAIS lu.
+ReponseAst _i37(ContexteAst cx, ReconnaissanceAst r, String q) {
+  final restreint = _restreintObstetrique(cx, 'I37', 'Activité de la maternité : information restreinte');
+  if (restreint != null) return restreint;
+  final pl = _plageMois(r, cx);
+  final src = <SourceAst>[];
+  final rows = <List<String>>[];
+  final non = <String>[];
+  if (_voitAjoute(cx, 'm4-hospitalisation', 'm4-maternite')) {
+    src.add(_srcAjoute(cx, 'm4-hospitalisation', 'm4-maternite', 'admissions'));
+    final adm = [for (final a in cx.col('admissions')) if (a['origine'] == 'maternite' || matLitDeMaternite(service: a['service'])) a];
+    rows.add(['Hospitalisées en maternité (en cours)', '${adm.where((a) => a['statut'] == 'en_cours').length}']);
+    rows.add(['Entrées en hospitalisation maternité, ${pl.libelle}', '${adm.where((a) => _dans(a['dateEntree'], pl.debut, pl.fin)).length}']);
+  } else {
+    non.add('m4-hospitalisation');
+  }
+  if (_voitAjoute(cx, 'm4-suites-couches', 'm4-accouchements')) {
+    src.add(_srcAjoute(cx, 'm4-suites-couches', 'm4-accouchements', 'suitesCouches'));
+    final s = cx.col('suitesCouches');
+    rows.add(['En suites de couches (en cours)', '${s.where((x) => x['etat'] != 'sortie').length}']);
+    rows.add(['Entrées en suites de couches, ${pl.libelle}', '${s.where((x) => _dans(x['entree'], pl.debut, pl.fin)).length}']);
+  } else {
+    non.add('m4-suites-couches');
+  }
+  final avortements = [for (final a in cx.col('avortements')) if (_dans(a['dateAdmission'], pl.debut, pl.fin)) a];
+  if (_voitAjoute(cx, 'm4-avortements', 'm4-accouchements')) {
+    src.add(_srcAjoute(cx, 'm4-avortements', 'm4-accouchements', 'avortements'));
+    rows.add(['Avortements enregistrés, ${pl.libelle}', '${avortements.length}']);
+  } else {
+    non.add('m4-avortements');
+  }
+  if (_voitAjoute(cx, 'm4-saa', 'm4-accouchements')) {
+    src.add(_srcAjoute(cx, 'm4-saa', 'm4-accouchements', 'soinsApresAvortement'));
+    final ids = {for (final a in avortements) a['id']};
+    rows.add(['Fiches de soins après avortement (SAA) des cas de la période', '${cx.col('soinsApresAvortement').where((x) => ids.contains(x['avortementId'])).length}']);
+  } else {
+    non.add('m4-saa');
+  }
+  if (_voitAjoute(cx, 'm4-demande-imagerie', 'm4-cpn')) {
+    src.add(_srcAjoute(cx, 'm4-demande-imagerie', 'm4-cpn', 'demandesImagerie'));
+    final d = [for (final x in cx.col('demandesImagerie')) if ('${x['origineMaternite'] ?? ''}'.isNotEmpty) x];
+    rows.add(['Demandes d’imagerie de la maternité sans compte rendu validé', '${d.where((x) => x['statut'] != 'validee').length}']);
+  } else {
+    non.add('m4-demande-imagerie');
+  }
+  if (rows.isEmpty) return _refusLecture('I37', 'Aucun registre de la maternité dans votre périmètre', [_nonLu(non, cx)]);
+  return _rep('I37', 'Activité de la maternité, ${pl.libelle}', [
+    'Des comptes seulement : aucun nom ni aucune donnée obstétricale n’est recopié ici ; le détail se lit à chaque registre, sous vos droits.',
+    'Le registre PTME n’est jamais lu par l’assistant.',
+    if (non.isNotEmpty) _nonLu(non, cx),
+  ], src, tableau: TableauAst(['Registre', 'Nombre'], rows));
+}
+
+/// I38 : le registre des naissances d'une période (le mois par défaut) — nombre, issue, numéros d'ordre annuels (Direction, 09/12/2026). Aucun nom.
+ReponseAst _i38(ContexteAst cx, ReconnaissanceAst r, String q) {
+  final restreint = _restreintObstetrique(cx, 'I38', 'Registre des naissances : information restreinte');
+  if (restreint != null) return restreint;
+  final pl = _plageMois(r, cx);
+  const src = [SourceAst('m4-naissances', 'naissances')];
+  final toutes = cx.col('naissances');
+  final l = [for (final n in toutes) if (_dans(n['dateHeure'], pl.debut, pl.fin)) n]..sort((a, b) => '${a['dateHeure']}'.compareTo('${b['dateHeure']}'));
+  String numero(Map<String, Object?> n) => '${n['numeroOrdre'] ?? ''}'.trim();
+  final annee = cx.maintenant.year;
+  final deLAnnee = [for (final n in toutes) if (numero(n).isNotEmpty && '${n['anneeOrdre'] ?? ''}' == '$annee') n]
+    ..sort((a, b) => ((a['rangOrdre'] as num?) ?? 0).compareTo((b['rangOrdre'] as num?) ?? 0));
+  final dernier = deLAnnee.isEmpty ? 'aucun numéro d’ordre attribué en $annee' : 'dernier numéro d’ordre attribué en $annee : ${numero(deLAnnee.last)}';
+  if (l.isEmpty) return _vide('I38', 'Aucune naissance enregistrée sur ${pl.libelle}', ['Le registre ne porte aucune naissance à ces dates : ce n’est pas « aucune naissance », c’est « aucune n’est enregistrée ».', '${dernier[0].toUpperCase()}${dernier.substring(1)}.'], src);
+  final vivantes = l.where((n) => n['vivant'] != false).length;
+  final numeros = [for (final n in l) if (numero(n).isNotEmpty) numero(n)];
+  return _rep('I38', '${l.length} naissance(s) au registre, ${pl.libelle}', [
+    '$vivantes naissance(s) vivante(s), ${l.length - vivantes} mort-né(s).',
+    if (numeros.isNotEmpty) 'Numéros d’ordre de la période : du ${numeros.first} au ${numeros.last} (numéro annuel, séquentiel, attribué à l’enregistrement, jamais modifié).',
+    if (numeros.length < l.length) '${l.length - numeros.length} naissance(s) sans numéro d’ordre (enregistrées avant le numéro annuel) : rien n’est déduit.',
+    '${dernier[0].toUpperCase()}${dernier.substring(1)}.',
+  ], src,
+      tableau: TableauAst(['N° d’ordre', 'Date', 'Issue'], [for (final n in l.take(12)) [numero(n).isEmpty ? '—' : numero(n), _d(n['dateHeure']), n['vivant'] == false ? 'Mort-né' : 'Vivant']]));
+}
+
+/// I39 : les dépenses d'une période (le mois par défaut) et leurs justificatifs — facture jointe (fichier rattaché, `documentId`), référence de reçu seule, aucun justificatif.
+ReponseAst _i39(ContexteAst cx, ReconnaissanceAst r, String q) {
+  final pl = _plageMois(r, cx);
+  const src = [SourceAst('m12-depenses', 'depenses')];
+  final l = [for (final d in cx.col('depenses')) if (_dans(d['date'], pl.debut, pl.fin)) d];
+  if (l.isEmpty) return _vide('I39', 'Aucune dépense enregistrée sur ${pl.libelle}', const ['Le registre des dépenses de trésorerie ne porte aucune dépense à ces dates.'], src);
+  bool jointe(Map<String, Object?> d) => '${d['documentId'] ?? ''}'.trim().isNotEmpty;
+  bool reference(Map<String, Object?> d) => !jointe(d) && '${d['justificatif'] ?? ''}'.trim().isNotEmpty;
+  final avec = l.where(jointe).toList(), ref = l.where(reference).toList(), sans = [for (final d in l) if (!jointe(d) && !reference(d)) d];
+  num total(List<Map<String, Object?>> x) => x.fold<num>(0, (a, d) => a + nombreOuZero(d['montant']));
+  return _rep('I39', sans.isEmpty ? 'Toutes les dépenses de la période ont un justificatif' : '${sans.length} dépense(s) sans justificatif sur ${pl.libelle}', [
+    'Une dépense sans justificatif est signalée, pas refusée : la facture se joint depuis la fiche de la dépense (le fichier part chez la mère).',
+    if (sans.isNotEmpty) 'Sans justificatif : ${[for (final d in sans.take(8)) '${d['reference'] ?? '—'}'].join(', ')}${sans.length > 8 ? '…' : ''}.',
+  ], src,
+      tableau: TableauAst(['Justificatif', 'Dépenses', 'Montant'], [
+        ['Facture jointe (fichier)', '${avec.length}', money(total(avec))],
+        ['Référence de reçu seulement', '${ref.length}', money(total(ref))],
+        ['Aucun justificatif', '${sans.length}', money(total(sans))],
+      ]));
+}
+
+/// I40 : les MODÈLES DE TEXTE des certificats en vigueur et leur CONTRESIGNATURE (Direction, 10/12/2026) : ce qui reste à contresigner, et qui le peut (titulaires du geste
+/// réservé, lus dans la matrice en force, libellés de rôle RÉGLÉS). Le texte lui-même n'est jamais recopié.
+ReponseAst _i40(ContexteAst cx, ReconnaissanceAst r, String q) {
+  const src = [SourceAst('cfg-types-piece', colModelesCertificat)];
+  final versions = cx.col(colModelesCertificat);
+  final trames = {for (final v in versions) '${v['trame']}'}.toList()..sort();
+  final enVigueur = [for (final t in trames) patModeleEnVigueur(t, versions, cx.jour)].whereType<Map<String, Object?>>().toList();
+  final geste = (gesteReserve(gesteCertificatTextesContresigner)?.libelle ?? gesteCertificatTextesContresigner).split(' :').first;
+  final titulaires = cx.matrice?.titulaires(gesteCertificatTextesContresigner);
+  final qui = titulaires == null
+      ? 'Contresigne le détenteur du geste « $geste » (la matrice des droits n’est pas lue ici).'
+      : (titulaires.isEmpty ? 'Personne ne détient aujourd’hui le geste « $geste » (à régler dans Rôles & permissions).' : 'Contresignent (geste « $geste ») : ${titulaires.join(', ')}.');
+  if (enVigueur.isEmpty) {
+    return _vide('I40', 'Aucun modèle de texte de certificat en base', ['Sans version en base, le texte de la graine du logiciel s’applique ; il n’y a rien à contresigner.', qui], src);
+  }
+  final types = cx.col('typesPiece');
+  String libelle(String t) => '${types.where((x) => '${x['id']}' == t || '${x['trame']}' == t).firstOrNull?['libelle'] ?? t}';
+  bool aSigner(Map<String, Object?> v) => v['aValider'] == true || '${v['aValider']}' == 'true';
+  final n = enVigueur.where(aSigner).length;
+  return _rep('I40', n == 0 ? 'Aucun texte de certificat à contresigner' : '$n texte(s) de certificat à contresigner', [
+    qui,
+    'Le texte n’est pas recopié ici : il se lit et se contresigne à l’écran « ${cx.ecran('cfg-types-piece')} » (« Texte en vigueur »).',
+  ], src,
+      tableau: TableauAst(['Type de pièce', 'En vigueur depuis', 'Version', 'État'], [
+        for (final v in enVigueur)
+          [libelle('${v['trame']}'), _d(v['dateEffet']), '${v['version'] ?? '—'}', aSigner(v) ? 'À contresigner' : ('${v['valideRole'] ?? ''}'.isEmpty ? 'En vigueur' : 'Contresigné')]
+      ]));
+}
+
+/// I41 : la RÉPARTITION des charges fixes et variables d'une période (le mois par défaut), socle du seuil de rentabilité : le MÊME calcul que l'écran (`cpbChargesParNature`),
+/// avec les natures corrigées par la clinique (`reglages` / `naturesCharges`). Le seuil lui-même se lit à l'écran.
+ReponseAst _i41(ContexteAst cx, ReconnaissanceAst r, String q) {
+  final pl = _plageMois(r, cx);
+  const src = [SourceAst('m12-seuil-rentabilite', 'ecritures')];
+  final reglage = cx.col('reglages').where((f) => f['id'] == 'naturesCharges').firstOrNull?['valeur'];
+  final natures = reglage is Map ? {for (final e in reglage.entries) '${e.key}': '${e.value}'} : <String, String>{};
+  final debut = DateTime.parse(pl.debut), fin = DateTime.parse(pl.fin).add(const Duration(days: 1)).subtract(const Duration(milliseconds: 1));
+  final comptes = cx.col('comptes');
+  final c = cpbChargesParNature(cx.col('ecritures'), Bornes(debut, fin, pl.libelle, joursEntre(debut, fin) + 1),
+      natures: natures, libelleCompte: (n) => cpaCompteLibelle(n, comptes: comptes));
+  final brouillons = c.brouillons > 0 ? '${c.brouillons} écriture(s) en brouillon ne sont pas comptées (seules les écritures validées le sont).' : null;
+  final total = c.fixe + c.variable;
+  if (total == 0) return _vide('I41', 'Aucune charge validée sur ${pl.libelle}', [if (brouillons != null) brouillons, 'Sans charge de classe 6 validée, la répartition n’est pas calculable.'], src);
+  String part(double v) => pourcent(100 * v / total, 1);
+  return _rep('I41', 'Charges ${pl.libelle} : ${money(c.fixe)} fixes, ${money(c.variable)} variables', [
+    'Chaque compte de charge porte la nature du référentiel, ou celle que la clinique a corrigée (${natures.length} correction(s)) ; la répartition se valide à l’écran « ${cx.ecran('m12-seuil-rentabilite')} ».',
+    if (brouillons != null) brouillons,
+    'Le seuil de rentabilité lui-même (chiffre d’affaires, marge sur coûts variables) se lit à l’écran : il n’est pas recalculé ici.',
+  ], src,
+      tableau: TableauAst(['Nature', 'Montant', 'Part'], [
+        ['Charges fixes', money(c.fixe), part(c.fixe)],
+        ['Charges variables', money(c.variable), part(c.variable)],
+      ]));
+}
+
 const Map<String, ExecuteurAst> executeursAst = {
   'I01': _i01, 'I02': _i02, 'I03': _i03, 'I04': _i04, 'I05': _i05, 'I06': _i06, 'I07': _i07, 'I08': _i08, 'I09': _i09, 'I10': _i10, 'I11': _i11, 'I12': _i12,
   'I13': _i13, 'I14': _i14, 'I15': _i15, 'I16': _i16, 'I17': _i17, 'I18': _i18, 'I19': _i19, 'I20': _i20, 'I21': _i21, 'I22': _i22, 'I23': _i23, 'I24': _i24, 'I25': _i25,
   'I26': _i26, 'I27': _i27, 'I28': _i28, 'I29': _i29, 'I30': _i30, 'I31': _i31, 'I32': _i32, 'I33': _i33, 'I34': _i34, 'I35': _i35, 'I36': _i36,
+  'I37': _i37, 'I38': _i38, 'I39': _i39, 'I40': _i40, 'I41': _i41,
+  // I42 à I55 (`ast_executeurs_domaines.dart`, décision de l'utilisateur du 10/12/2026).
+  'I42': _i42, 'I43': _i43, 'I44': _i44, 'I45': _i45, 'I46': _i46, 'I47': _i47, 'I48': _i48, 'I49': _i49, 'I50': _i50, 'I51': _i51, 'I52': _i52, 'I53': _i53,
+  'I54': _i54, 'I55': _i55,
+  // I56 : le rapport d'activité par secteur (décision de l'utilisateur du 11/12/2026).
+  'I56': _i56,
 };

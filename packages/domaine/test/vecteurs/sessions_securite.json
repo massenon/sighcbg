@@ -429,7 +429,7 @@
     [
      "a.tachedi",
      "TACHEDI Arialu",
-     "Directrice de l’Administration et des Finances (DAF)",
+     "Direction Administrative",
      "POSTE-DIR",
      "192.168.1.19",
      "07h21",
@@ -776,7 +776,7 @@
     ],
     [
      "Double facteur obligatoire pour les rôles",
-     "Directeur Médical, Directrice de l’Administration et des Finances (DAF), Direction / Gérance, Administrateur système",
+     "Directeur Médical, Direction Administrative, Direction / Gérance, Administrateur système",
      "La politique de sécurité nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la DAF et au Directeur Médical",
      "Appliquée à la création d’un compte (m14-utilisateurs)"
     ]

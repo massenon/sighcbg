@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Visites aux hospitalisés",
+   "libelle": "Plan des lits",
    "rect": [
-    782.5,
+    920.1,
     141.0,
-    216.3,
+    137.3,
     38.0
    ]
   },
   {
-   "libelle": "Sorties d’hospitalisation",
+   "libelle": "Chambres & lits",
    "rect": [
-    1006.7,
+    1065.3,
     141.0,
-    220.8,
+    162.2,
     38.0
    ]
   },
@@ -38,7 +38,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    369.0,
+    1000.3,
     436.0,
     102.3,
     30.0
@@ -47,7 +47,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    479.3,
+    1110.5,
     436.0,
     97.1,
     30.0
@@ -56,7 +56,7 @@
   {
    "libelle": "Nouveau compte rendu",
    "rect": [
-    584.4,
+    1215.6,
     437.0,
     183.4,
     28.0
@@ -66,6 +66,26 @@
    "libelle": "Imprimer le compte rendu",
    "icone": true,
    "rect": [
+    1167.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Valider et verrouiller",
+   "icone": true,
+   "rect": [
+    1207.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer comme modèle d’intervention",
+   "icone": true,
+   "rect": [
     1247.0,
     532.0,
     36.0,
@@ -104,6 +124,26 @@
   },
   {
    "libelle": "Imprimer le compte rendu",
+   "icone": true,
+   "rect": [
+    1167.0,
+    593.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Valider et verrouiller",
+   "icone": true,
+   "rect": [
+    1207.0,
+    593.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer comme modèle d’intervention",
    "icone": true,
    "rect": [
     1247.0,
@@ -146,6 +186,26 @@
    "libelle": "Imprimer le compte rendu",
    "icone": true,
    "rect": [
+    1167.0,
+    654.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Valider et verrouiller",
+   "icone": true,
+   "rect": [
+    1207.0,
+    654.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer comme modèle d’intervention",
+   "icone": true,
+   "rect": [
     1247.0,
     654.0,
     36.0,
@@ -186,6 +246,26 @@
    "libelle": "Imprimer le compte rendu",
    "icone": true,
    "rect": [
+    1167.0,
+    715.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Valider et verrouiller",
+   "icone": true,
+   "rect": [
+    1207.0,
+    715.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer comme modèle d’intervention",
+   "icone": true,
+   "rect": [
     1247.0,
     715.0,
     36.0,
@@ -224,6 +304,26 @@
   },
   {
    "libelle": "Imprimer le compte rendu",
+   "icone": true,
+   "rect": [
+    1167.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Valider et verrouiller",
+   "icone": true,
+   "rect": [
+    1207.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer comme modèle d’intervention",
    "icone": true,
    "rect": [
     1247.0,
@@ -320,6 +420,12 @@
    1440.0,
    900.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -335,7 +441,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -357,55 +463,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   1032.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1072.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1116.7,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1222.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1247.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1262.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1308.0,
    0.0,
    120.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1354.0,
    14.5,
    52.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1354.0,
    28.5,
    44.7,
    13.0
@@ -419,61 +537,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   158.6,
+   130.8,
+   36.0
+  ],
+  "domaine-Maternité": [
+   386.2,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   364.3,
+   482.6,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   490.5,
+   584.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   564.5,
+   639.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   719.1,
+   766.5,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   846.3,
+  "raccourci-Assistant": [
+   870.9,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   947.4,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1086.7,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -512,10 +630,10 @@
    43.6,
    17.0
   ],
-  "fil-lien:1": [
-   91.6,
+  "fil-lien:2": [
+   202.8,
    116.0,
-   87.2,
+   169.1,
    17.0
   ],
   "titre-page": [
@@ -575,7 +693,7 @@
   "kit:tableau-recherche": [
    41.0,
    432.0,
-   320.0,
+   233.8,
    38.0
   ],
   "kit:tableau-table": [
@@ -591,10 +709,40 @@
    37.0
   ],
   "kit:tableau-ligne": [
-   1231.0,
+   1151.0,
    522.0,
-   184.0,
+   264.0,
    57.0
+  ],
+  "cro:valider:CRO00005": [
+   1207.0,
+   532.0,
+   36.0,
+   36.0
+  ],
+  "cro:valider:CRO00004": [
+   1207.0,
+   593.0,
+   36.0,
+   36.0
+  ],
+  "cro:valider:CRO00003": [
+   1207.0,
+   654.0,
+   36.0,
+   36.0
+  ],
+  "cro:valider:CRO00002": [
+   1207.0,
+   715.0,
+   36.0,
+   36.0
+  ],
+  "cro:valider:CRO00001": [
+   1207.0,
+   776.0,
+   36.0,
+   36.0
   ],
   "kit:tableau-pied": [
    25.0,
@@ -619,25 +767,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    1032.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1072.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1116.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1222.0,
     10.0,
     36.0,
     36.0
@@ -646,7 +803,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1262.0,
     10.0,
     36.0,
     36.0
@@ -655,7 +812,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1308.0,
     0.0,
     120.0,
     56.0
@@ -671,7 +828,43 @@
    ]
   },
   {
+   "message": "Statut",
+   "rect": [
+    282.8,
+    432.0,
+    233.8,
+    38.0
+   ]
+  },
+  {
+   "message": "Chirurgien",
+   "rect": [
+    524.6,
+    432.0,
+    233.8,
+    38.0
+   ]
+  },
+  {
    "message": "Imprimer le compte rendu",
+   "rect": [
+    1167.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Valider et verrouiller",
+   "rect": [
+    1207.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer comme modèle d’intervention",
    "rect": [
     1247.0,
     532.0,
@@ -709,6 +902,24 @@
   {
    "message": "Imprimer le compte rendu",
    "rect": [
+    1167.0,
+    593.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Valider et verrouiller",
+   "rect": [
+    1207.0,
+    593.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer comme modèle d’intervention",
+   "rect": [
     1247.0,
     593.0,
     36.0,
@@ -745,6 +956,24 @@
   {
    "message": "Imprimer le compte rendu",
    "rect": [
+    1167.0,
+    654.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Valider et verrouiller",
+   "rect": [
+    1207.0,
+    654.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer comme modèle d’intervention",
+   "rect": [
     1247.0,
     654.0,
     36.0,
@@ -781,6 +1010,24 @@
   {
    "message": "Imprimer le compte rendu",
    "rect": [
+    1167.0,
+    715.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Valider et verrouiller",
+   "rect": [
+    1207.0,
+    715.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer comme modèle d’intervention",
+   "rect": [
     1247.0,
     715.0,
     36.0,
@@ -816,6 +1063,24 @@
   },
   {
    "message": "Imprimer le compte rendu",
+   "rect": [
+    1167.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Valider et verrouiller",
+   "rect": [
+    1207.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Enregistrer comme modèle d’intervention",
    "rect": [
     1247.0,
     776.0,

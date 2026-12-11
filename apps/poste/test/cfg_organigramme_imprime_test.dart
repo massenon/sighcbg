@@ -140,14 +140,16 @@ void main() {
   casM14('le bouton « Imprimer l’organigramme » ouvre la fiche paysage (deux pages) et son PDF est écrit ; la liste des postes reste sous son propre bouton', (t) async {
     String? nom;
     List<int>? pdf;
-    ImpressionPoste.enregistrer = (octets, n) async {
+    final avant = ImpressionPoste.telecharger;
+    addTearDown(() => ImpressionPoste.telecharger = avant);
+    ImpressionPoste.telecharger = (octets, n) async {
       pdf = octets;
       nom = n;
       return '/faux/$n.pdf';
     };
     final m = livre();
     await ouvrirM14(t, m, 'cfg-organisation');
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     expect(find.widgetWithText(BoutonSigh, 'Imprimer l’organigramme'), findsOneWidget);
     expect(find.widgetWithText(BoutonSigh, 'Imprimer la liste des postes'), findsOneWidget);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Imprimer l’organigramme'));
@@ -181,7 +183,7 @@ void main() {
   casM14('au geste : un poste créé à l’écran avec son code entre au graphe et à la légende de l’impression', (t) async {
     final m = livre();
     await ouvrirM14(t, m, 'cfg-organisation');
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Nouveau'));
     await saisir(t, 'poste', 'Responsable Qualité');
     await saisir(t, 'code', 'RQ');
@@ -203,7 +205,7 @@ void main() {
   casM14('l’édition des paramètres de la fiche se fait à l’écran et change le cartouche imprimé', (t) async {
     final m = livre();
     await ouvrirM14(t, m, 'cfg-organisation');
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     expect(find.text('Fiche imprimée de l’organigramme — cartouche et mention de propriété'), findsOneWidget);
     expect(find.text('FCH_GRH_006'), findsWidgets);
     await toucherM14(t, find.byTooltip('Modifier').first);

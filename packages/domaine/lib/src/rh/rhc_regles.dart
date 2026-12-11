@@ -231,10 +231,16 @@ RhcModele rhcModeleNormalise(FicheRhc? m, List<FicheRhc> actifs) {
 // ÉVÉNEMENTS DU PERSONNEL ET PARTICIPATIONS (vague 21) — ces sommes TRANSITENT : ni recette ni charge.
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// La participation standard par agent : un PARAMÈTRE de clinique ([rhcCleMontantStandard], famille `rh`, versionné par date, lot 1 de l'inventaire des valeurs
-/// en dur). [rhcMontantStandardSemence] n'en est que la graine (le défaut de la définition), lue par `definitions.dart` et en repli.
+/// La COTISATION DES ÉVÉNEMENTS (participation standard par agent) : un PARAMÈTRE de clinique ([rhcCleMontantStandard], famille `rh`, versionné par date). FUSION (Direction,
+/// arbitrage de clôture du 07/12/2026) : un seul paramètre pour la « cotisation des événements » et la « participation standard par agent » ; défaut VIDE, « à valider » par
+/// la Direction ; le 1 000 F de la maquette ne sert plus de défaut. Vide, l'écran dit [rhcMentionMontantNonFixe] et exige un montant saisi : jamais 0 en silence.
 const String rhcCleMontantStandard = 'rh.participationStandardParAgent';
-const int rhcMontantStandardSemence = 1000;
+
+/// L'ancienne clé de la cotisation (Configuration v2, 07/12/2026), fusionnée : ses versions éventuelles ne sont pas détruites, elles se lisent en REPLI de [rhcCleMontantStandard].
+const String rhcCleCotisationFusionnee = 'rh.cotisationEvenements';
+
+/// Ce que l'écran dit quand aucun montant n'est réglé.
+const String rhcMentionMontantNonFixe = 'Montant non fixé';
 const rhcSourceEvenements = 'Usage de la clinique — participation du personnel aux événements';
 
 class RhcNatureEvenement {
@@ -302,12 +308,22 @@ List<FicheRhc> rhcParticipationsAEngendrer(FicheRhc evenement, List<FicheRhc> ag
 }
 
 /// `Number(v) || standard` : un montant vide OU NUL retombe sur le montant standard (zéro n'est pas un montant de participation). [standard] : la valeur EN
-/// VIGUEUR du paramètre [rhcCleMontantStandard] (absente : la graine).
+/// VIGUEUR du paramètre [rhcCleMontantStandard] ; absente (montant non fixé), 0 — l'écran ne l'accepte jamais : il exige un montant saisi ([rhcControlerMontantParAgent]).
 int rhcMontantParAgent(Object? saisi, [Object? repli, num? standard]) {
   final n = nombreOuZero(saisi);
   if (n != 0) return n.round();
-  final r = repli == null ? (standard ?? rhcMontantStandardSemence) : nombreOuZero(repli);
+  final r = repli == null ? (standard ?? 0) : nombreOuZero(repli);
   return r == 0 ? 0 : r.round();
+}
+
+/// Le refus d'un montant de participation saisi, ou `null` : un entier de francs STRICTEMENT positif. Le message nomme le paramètre quand aucun montant n'est réglé.
+String? rhcControlerMontantParAgent(Object? saisi, {int? standard}) {
+  final s = '${saisi ?? ''}'.trim();
+  final n = num.tryParse(s.replaceAll(' ', ''));
+  if (n != null && n > 0 && n == n.truncate()) return null;
+  return standard == null
+      ? 'COTISATION_NON_FIXEE : $rhcMentionMontantNonFixe aux paramètres ; saisir le montant par agent de cet événement (entier de francs, supérieur à 0).'
+      : 'MONTANT_INVALIDE : un montant par agent est un entier de francs supérieur à 0.';
 }
 
 class RhcBilan {

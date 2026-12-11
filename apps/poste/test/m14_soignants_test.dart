@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/m14/soignants.dart' show intervenantsConsolides;
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
 
 /// m14-soignants : la fiche est DÉRIVÉE du personnel ; deux droits distincts (prescrit / exécute) ; rien ne se supprime.
+/// Paie v2 (Direction, 06/12/2026) : la liste est CONSOLIDÉE (personnel RH ∪ soignants habilités ∪ externes, sans doublon) — les comptes se lisent de `intervenantsConsolides`.
 void main() {
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
@@ -39,10 +41,11 @@ void main() {
     expect(a.where((x) => x['prescrit'] == true).length, 6);
     expect(a.where((x) => x['execute'] == true).length, 10);
     expect(a.where((x) => x['prescrit'] == true && x['execute'] == true).length, 3);
-    for (final e in ['AGENT', 'POSTE', 'QUALITÉ', 'PRESCRIT', 'EXÉCUTE', 'SECTEURS']) {
+    for (final e in ['NOM', 'MATRICULE', 'QUALITÉ', 'ORIGINE', 'PRESCRIT', 'EXÉCUTE', 'SECTEURS']) {
       expect(find.text(e), findsOneWidget, reason: e);
     }
     expect(find.text('Nouveau soignant'), findsOneWidget);
+    expect(find.text('Ajouter un intervenant externe'), findsOneWidget);
     // Bandeau des effectifs supprimé (Direction, 25/11/2026, image 186).
     expect(find.textContaining('Les effectifs énoncés par la Direction'), findsNothing);
   });
@@ -75,35 +78,38 @@ void main() {
     expect(m.collection('soignants').archivees.single['id'], s['id'], reason: 'La fiche est archivée, jamais supprimée');
   });
 
-  casM14('sans secteur d\'exercice : le formulaire est en erreur, rien n\'est écrit', (t) async {
+  casM14('sans secteur d\'exercice : la création n\'est PAS bloquée (secteur facultatif, 02/12/2026) ', (t) async {
     final m = magasinM14();
-    final agent = m.collection('personnel').actives.first;
+    final deja = m.collection('soignants').actives.map((s) => s['personnelId']).toSet();
+    final agent = m.collection('personnel').actives.firstWhere((p) => !deja.contains(p['id']));
     await ouvrirM14(t, m, 'm14-soignants');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Nouveau soignant'));
     await choisirM14(t, 'personnelId', '${agent['nomComplet']} — ${agent['poste'] ?? agent['fonction']}');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
-    expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget);
-    expect(find.text('Ce champ est obligatoire.'), findsWidgets);
-    expect(m.collection('soignants').actives.length, 15);
+    expect(m.collection('soignants').actives.length, 16);
+    expect(m.collection('soignants').actives.first['secteurs'], isEmpty);
   });
 
-  casM14('onglets : « Prescripteurs » et « Exécutants » filtrent la même collection', (t) async {
+  casM14('onglets : « Prescripteurs » et « Exécutants » filtrent la même liste consolidée', (t) async {
     final m = magasinM14();
+    final l = intervenantsConsolides(m);
+    final p = l.where((x) => x['prescrit'] == true).length, e = l.where((x) => x['execute'] == true).length;
     await ouvrirM14(t, m, 'm14-soignants');
     await toucherM14(t, find.textContaining('Prescripteurs').last);
-    expect(find.text('Affichage de 1 à 6 sur 6 enregistrements'), findsOneWidget);
+    expect(find.textContaining('sur $p enregistrements'), findsOneWidget);
     await toucherM14(t, find.textContaining('Exécutants').last);
-    expect(find.text('Affichage de 1 à 10 sur 10 enregistrements'), findsOneWidget);
+    expect(find.textContaining('sur $e enregistrements'), findsOneWidget);
   });
 
   casM14('modification : l\'habilitation à exécuter change, le nom reste celui du dossier RH', (t) async {
     final m = magasinM14();
-    // La première ligne du tableau (tri par nom) : sa commande « Modifier » est la première.
-    final cible = ([...m.collection('soignants').actives]..sort((x, y) => '${x['nomComplet']}'.compareTo('${y['nomComplet']}'))).first;
+    // La première ligne qui porte une fiche de soignant : sa commande « Modifier » est la première (un agent RH sans fiche n'a que « Habilitations »).
+    final cible = m.collection('soignants').parId(intervenantsConsolides(m).firstWhere((x) => x['aFiche'] == true)['id'])!;
     final avant = cible['execute'] == true;
     await ouvrirM14(t, m, 'm14-soignants');
     await toucherM14(t, find.byTooltip('Modifier').first);
-    await cocher(t, 'execute');
+    // la case elle-même (le formulaire porte plus de champs : le centre de la colonne tombe à côté de la case)
+    await toucherM14(t, find.descendant(of: find.byKey(const Key('kit:champ:execute')), matching: find.byType(InkWell)).first);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer'));
     final apres = m.collection('soignants').parId(cible['id'])!;
     expect(apres['execute'], !avant);

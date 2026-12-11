@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/facture_sortie_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
@@ -10,6 +11,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m1/commun_m1.dart' show bandeauLectureSeule, valeursFormulaire;
 import 'bloc_commun.dart';
+import 'hos_etat_lits_vue.dart';
 
 /// `m3-sortie-avis-medical` — « Sortie contre avis médical » : les sorties décidées par le patient contre l'avis du médecin, avec motif et avis du
 /// Procureur le cas échéant.
@@ -152,6 +154,7 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
                     final fiche = blocConstruireAvis(v, admission: adm, existante: record, toutes: col.toutes);
                     final VoidCallback annulerFiche;
                     VoidCallback? annulerAdmission;
+                    VoidCallback? annulerLit;
                     if (record != null) {
                       annulerFiche = col.mettreAJour(record['id'], fiche);
                     } else {
@@ -161,16 +164,43 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
                         annulerAdmission = m
                             .collection('admissions')
                             .mettreAJour(adm['id'], {'statut': 'sortie', 'dateSortie': v['dateSortie']});
+                        // Le lit libéré est À NETTOYER (06/12/2026), comme après une sortie ordinaire.
+                        annulerLit = marquerLitANettoyer(c, adm['lit'], admissionId: adm['id']);
                       }
                     }
                     fermer();
                     ToastsSigh.afficher(ctx, record != null ? 'Procédure mise à jour.' : 'Sortie contre avis médical consignée.',
                         type: TypeToast.succes, annuler: () {
                       annulerFiche();
+                      annulerLit?.call();
                       annulerAdmission?.call();
                     });
                   }),
             ]);
+  }
+
+  /// FACTURER LES SOINS RÉALISÉS d'une sortie contre avis médical (Direction, 06/12/2026) : le circuit EXISTANT de la facture de sortie (`FactureSortiePoste` :
+  /// journées et prestations du séjour pas encore facturées, au prix du référentiel), déposée à « Nouvelle facture » de la caisse. Refus nommés ; jamais en double.
+  static void facturerSoinsRealises(BuildContext ctx, ContexteEcran c, Fiche r) {
+    final m = c.magasin;
+    final adm = m.collection('admissions').toutes.where((x) => x['id'] == r['admissionId']).firstOrNull;
+    if (adm == null) {
+      ToastsSigh.afficher(ctx, 'ADMISSION_INTROUVABLE : cette procédure ne désigne aucun séjour.', type: TypeToast.erreur, detail: 'Corriger la procédure en choisissant le patient hospitalisé.');
+      return;
+    }
+    final deja = FactureSortiePoste.pieceDeSortie(m, adm['id']);
+    if (deja != null) {
+      ToastsSigh.afficher(ctx, 'FACTURE_DEJA_EMISE : la facture du séjour existe déjà ($deja).', type: TypeToast.attention, detail: 'La retrouver à « Factures ».');
+      return;
+    }
+    final p = FactureSortiePoste.proposer(m, adm, jour: c.aujourdhui, dateSortie: r['dateSortie'] ?? adm['dateSortie']);
+    if (!p.ok) {
+      final x = p.refus!;
+      ToastsSigh.afficher(ctx, '${x.code} : ${x.motif}', type: TypeToast.erreur, detail: x.geste);
+      return;
+    }
+    FactureSortiePoste.deposer(adm, p.facture!);
+    c.aller('m8-facturation');
   }
 
   // Tout l'écran porte des données d'hospitalisation d'un patient : refusée la catégorie, il le dit au lieu de s'ouvrir (point unique `GardeSensible`).
@@ -180,6 +210,7 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
   Widget _corps(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('sortiesAvisMedical');
+    final peutFacturer = (c.donnees?.matrice.peutVoir(c.role, 'm8-facturation') ?? true) && c.droit.editer;
     final adm = c.magasin.collection('admissions');
     return ListenableBuilder(
       listenable: Listenable.merge([col, adm]),
@@ -212,6 +243,7 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
                   ton: TonSigh.attention,
                   icone: LucideIcons.triangleAlert)),
           TableauSigh(
+            archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'sortie contre avis médical'),
             titre: 'Registre des sorties contre avis médical',
             lignes: col.actives,
             nomExport: 'sorties-contre-avis-medical',
@@ -230,6 +262,8 @@ class EcranSortieAvisMedical extends StatelessWidget with EcranMaquette {
               BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer le document', onPressed: () => imprimer(ctx, r)),
               if (c.droit.editer)
                 BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => ouvrir(ctx, r)),
+              if (peutFacturer && '${r['admissionId'] ?? ''}'.isNotEmpty)
+                BoutonIcone(icone: LucideIcons.receipt, libelle: 'Facturer les soins réalisés', onPressed: () => facturerSoinsRealises(ctx, c, r)),
               if (c.droit.annuler)
                 BoutonIcone(
                     icone: LucideIcons.archive,

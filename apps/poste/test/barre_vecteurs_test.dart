@@ -85,7 +85,11 @@ void main() {
       ];
       // Décision du 24/11/2026 : le rôle RH, rouvert dans la matrice, voit désormais deux actions rapides de la barre que la maquette (extraite avec le RH archivé) ne lui donnait pas.
       final avecRh = r == 'rh' ? [...attendu, 'm7-besoins', 'rapports-bibliotheque'] : attendu;
-      expect(obtenu, avecRh, reason: 'actions du rôle $r');
+      // Décision du 08/12/2026 : l'accueil voit et édite « Assurés et cartes » (m9-assures) ; l'action rapide de la barre, rangée après les admissions, lui est donc ouverte.
+      final avecAccueil = r == 'reception' && !avecRh.contains('m9-assures')
+          ? [for (final e in avecRh) ...[e, if (e == 'm3-admissions') 'm9-assures']]
+          : avecRh;
+      expect(obtenu, avecAccueil, reason: 'actions du rôle $r');
     }
   });
 

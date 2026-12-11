@@ -35,6 +35,9 @@ String _decrireGarantie(num taux, num? plafond, Object? unite) =>
 
 bool _vrai(Object? v) => v != null && v != '' && v != 0 && v != false;
 
+/// Le rang d'une ligne de couverture : 2 pour la complémentaire, 1 (la principale) sinon, colonne vide ou absente comprise (un fichier d'avant le rang).
+int _rangLigne(Map<String, Object?> v) => '${v['rang'] ?? ''}' == '2' ? 2 : 1;
+
 AssPoseGarantie _poserGarantiePort(PortImport port, _V souscripteur, _V v, {bool essai = false, Map<String, Object?> champs = const {}, String? source}) => assPoserGarantie(
       {
         'souscripteurId': souscripteur['id'],
@@ -176,8 +179,9 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
   module: 'M9',
   statut: 'supporte',
   restreint: true,
-  description: 'Changement de couverture d’un assuré à une date d’effet : compagnie, police, motif, expiration de la carte. La couverture en cours est close la veille.',
-  source: 'Écran « Assurés & cartes », geste « Mettre à jour la couverture » : l’historique conserve la couverture précédente.',
+  description:
+      'Couverture d’un assuré à une date d’effet, principale (rang 1) ou complémentaire (rang 2) : compagnie, police, matricule, motif, expiration de la carte. La couverture en cours du même rang est close la veille.',
+  source: 'Écran « Assurés et cartes » (ajout d’une couverture, geste « Changer d’assurance ») : l’historique conserve la couverture précédente.',
   limite:
       'La date d’effet et le motif sont OBLIGATOIRES : une date qu’on n’a pas saisie ne s’invente pas (aucune couverture « depuis l’ouverture » n’est écrite par un import). Le dossier du patient suit la couverture en force aujourd’hui, comme à l’écran. Aucune facture n’est écrite ni modifiée. Jeu restreint : les lignes ne voyagent jamais dans une demande à la mère.',
   cibles: const ['couverturesAssurance'],
@@ -192,6 +196,17 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
     _col('categorie', 'Catégorie', 'liste', liste: _fixe(const ['entreprise', 'particulier', 'personnel']), exemple: 'entreprise', aide: 'Vide : celle du souscripteur.'),
     _col('taux', 'Taux de prise en charge (%)', 'decimal', min: 0, max: 100, exemple: 80, aide: 'Vide : 0. La grille par garantie vit au souscripteur.'),
     _col('carteExpiration', 'Expiration de la carte', 'date', exemple: '2027-12-31', aide: 'Vide : la carte n’est jamais valide : facturation intégrale au patient.'),
+    // Les champs du geste « Changer d’assurance » et de l’ajout d’une couverture à « Assurés et cartes » (Direction, 06 et 08/12/2026) : rang (principale ou complémentaire),
+    // matricule de l’assuré, statut de la couverture qui s’achève. Facultatifs : un fichier d’avant, sans ces colonnes, s’importe encore (rang 1, sans matricule, sans statut).
+    _col('rang', 'Couverture concernée', 'liste',
+        liste: (_) => const [ValeurListe('1', 'Assurance principale (rang 1)'), ValeurListe('2', 'Assurance complémentaire (rang 2)')],
+        exemple: 'Assurance principale (rang 1)',
+        aide: 'Vide : l’assurance principale. La complémentaire (mutuelle) se calcule sur le ticket modérateur de la principale et ne s’enregistre pas sans elle.'),
+    _col('matricule', 'Matricule de l’assuré', 'texte', longueurMax: 40, exemple: 'MAT-0001'),
+    _col('statutCloture', 'La couverture actuelle est', 'liste',
+        liste: (_) => [for (final s in assStatutsCloture.entries) ValeurListe(s.key, s.value)],
+        exemple: 'Clôturée',
+        aide: 'Comment s’achève la couverture en cours (Clôturée, Expirée, Résiliée). Vide : rien n’est dit, la couverture est seulement close la veille.'),
   ],
   contexte: (port) {
     final pat = <String, _V>{}, pol = <String, _V>{}, noms = <String, Object?>{}, couv = <Object?, List<_V>>{}, facturesDe = <Object?, List<_V>>{};
@@ -216,7 +231,7 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
     }
     return <String, Object?>{'patients': pat, 'polices': pol, 'assureursListe': ass, 'nomsAssureurs': noms, 'couvertures': couv, 'facturesDe': facturesDe};
   },
-  cle: (v) => ['${_n(v['patient'])}@${v['dateEffet']}'],
+  cle: (v) => ['${_n(v['patient'])}#${_rangLigne(v)}@${v['dateEffet']}'],
   existe: (v, ctx) => null,
   regles: (v, ctx, sc, n) {
     final p = (ctx['patients'] as Map)[_n(v['patient'])] as _V?;
@@ -227,13 +242,27 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
       ];
     }
     final pb = <ProblemeImport>[];
+    final rang = _rangLigne(v);
+    final couvP = (((ctx['couvertures'] as Map)[p['id']] as List?) ?? const []).cast<_V>();
+    // Les principales posées par les lignes précédentes du MÊME fichier : une complémentaire peut suivre la principale importée juste avant.
+    final principalesDuFichier = (sc['principalesCouverture'] ??= <String>{}) as Set<String>;
+    if (rang == 1) principalesDuFichier.add(_n(v['patient']));
+    if (rang == 2 && !_vrai(p['assureur']) && !couvP.any((c) => !_vrai(c['fin']) && rangCouverture(c) == 1) && !principalesDuFichier.contains(_n(v['patient']))) {
+      pb.add(_p('Couverture concernée', 'Assurance complémentaire (rang 2)', codeComplementaireSansPrincipale, importRefus,
+          'une assurance complémentaire (rang 2) ne s’enregistre pas sans assurance principale (rang 1) : elle se calcule sur le ticket modérateur de la principale',
+          'Importez d’abord l’assurance principale de cet assuré (une ligne de rang 1 avant celle-ci), ou enregistrez cette compagnie comme principale.'));
+    }
     final s = (ctx['polices'] as Map)[_n(v['police'])] as _V?;
-    if (s == null) {
+    if (s == null && rang == 2) {
+      // Une mutuelle complémentaire n'a pas toujours de souscripteur tenu par la clinique : sa police s'écrit telle quelle, sans grille de souscripteur.
+      pb.add(_avert('N° de police', v['police'], 'POLICE_SANS_SOUSCRIPTEUR', 'aucun souscripteur ne porte cette police : la complémentaire s’enregistre sans souscripteur (taux de la convention de la compagnie)',
+          'Importez le souscripteur au besoin, puis corrigez la couverture à « Assurés et cartes ».'));
+    } else if (s == null) {
       pb.add(_p('N° de police', v['police'], 'POLICE_INCONNUE', importRefus, 'aucun souscripteur ne porte la police « ${v['police']} »', 'Importez d’abord le souscripteur ou corrigez le numéro de police.'));
     } else if (s['assureur'] != v['assureur']) {
       pb.add(_p('N° de police', v['police'], 'POLICE_AUTRE_COMPAGNIE', importRefus, 'la police appartient à une autre compagnie que celle du fichier', 'Alignez le code compagnie sur celui du souscripteur.'));
     }
-    final courante = ((ctx['couvertures'] as Map)[p['id']] as List?)?.cast<_V>().where((c) => !_vrai(c['fin'])).firstOrNull;
+    final courante = couvP.where((c) => !_vrai(c['fin']) && rangCouverture(c) == rang).firstOrNull;
     if (courante != null && _vrai(courante['debut']) && '${v['dateEffet']}'.compareTo('${courante['debut']}') <= 0) {
       pb.add(_p('Date d’effet', v['dateEffet'], 'DATE_EFFET_ANTERIEURE', importRefus,
           'la date d’effet doit être postérieure au début de la couverture en cours (${dateFR(assDate(courante['debut']))})', 'Choisissez une date d’effet plus tardive.'));
@@ -255,14 +284,17 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
     final ordre = [...lignes]..sort((a, b) {
         final pa = _n(a.v['patient']), pb = _n(b.v['patient']);
         if (pa != pb) return pa.compareTo(pb);
-        return '${a.v['dateEffet']}'.compareTo('${b.v['dateEffet']}');
+        final d = '${a.v['dateEffet']}'.compareTo('${b.v['dateEffet']}');
+        // À date égale, la principale (rang 1) avant la complémentaire (rang 2) : celle-ci s'appuie sur elle.
+        return d != 0 ? d : _rangLigne(a.v).compareTo(_rangLigne(b.v));
       });
     final restaurations = (lot['restaurations'] as List).cast<Map<String, Object?>>();
     final maintenant = DateTime.parse('${port.jour}T12:00:00');
     for (final l in ordre) {
       final v = l.v;
       final p = port.parId('patients', ((ctx['patients'] as Map)[_n(v['patient'])] as _V)['id'])!;
-      final s = (ctx['polices'] as Map)[_n(v['police'])] as _V;
+      // Une complémentaire sans souscripteur tenu (avertie à l'analyse) garde la police du fichier, sans souscripteur.
+      final s = (ctx['polices'] as Map)[_n(v['police'])] as _V?;
       final miroir = {for (final k in _champsMiroirAssure) k: p[k]};
       final historique = port.actives('couverturesAssurance').where((c) => c['patientId'] == p['id']).toList();
       final r = assChangerCouverture(
@@ -273,25 +305,32 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
             'motif': v['motif'],
             'assureur': v['assureur'],
             'assureurNom': (ctx['nomsAssureurs'] as Map)[v['assureur']],
-            'numeroPolice': s['police'],
-            'categorieAssurance': v['categorie'] ?? s['categorie'],
+            'numeroPolice': s?['police'] ?? v['police'],
+            'categorieAssurance': v['categorie'] ?? s?['categorie'],
             'tauxPriseEnCharge': v['taux'] ?? 0,
             'carteExpiration': v['carteExpiration'],
-            'souscripteurId': s['id'],
+            'souscripteurId': s?['id'],
+            if (v['matricule'] != null) 'matricule': v['matricule'],
+            if (v['statutCloture'] != null) 'statutCloture': v['statutCloture'],
+            'rang': _rangLigne(v),
           },
           maintenant,
-          souscripteurs: port.actives('souscripteurs'));
+          souscripteurs: port.actives('souscripteurs'),
+          // RG-12 : comme à l'écran, la clôture et l'ouverture portent leur auteur (l'agent qui importe) et leur instant.
+          auteur: port.utilisateur);
       if (!r.ok) throw StateError('ligne ${l.n} : ${r.motif}');
       // Dans l'ordre où l'écran écrit : la couverture du dossier reprise AVANT d'être close, la couverture en cours close la veille, la couverture neuve, la fiche du dossier.
       if (r.reprise != null) ecrireFiche('couverturesAssurance', {...r.reprise!});
       final f = r.fermer;
       if (f != null && f.id != null) {
-        final finAvant = port.parId('couverturesAssurance', f.id)?['fin'];
-        port.mettreAJour('couverturesAssurance', f.id, {'fin': f.fin});
-        restaurations.add({'collection': 'couverturesAssurance', 'id': f.id, 'avant': {'fin': finAvant}});
+        // La clôture porte sa trace (date de fin et, quand le fichier le dit, le statut et le motif) ; l'annulation du lot rend à chaque champ sa valeur d'avant.
+        final cloture = r.cloture ?? {'fin': f.fin};
+        final avantFermee = {...?port.parId('couverturesAssurance', f.id)};
+        port.mettreAJour('couverturesAssurance', f.id, cloture);
+        restaurations.add({'collection': 'couverturesAssurance', 'id': f.id, 'avant': {for (final k in cloture.keys) k: avantFermee[k]}});
       }
       ecrireFiche('couverturesAssurance', {...r.nouvelle!});
-      port.mettreAJour('patients', p['id'], r.majPatient!);
+      if (r.majPatient!.isNotEmpty) port.mettreAJour('patients', p['id'], r.majPatient!);
       final apres = port.parId('patients', p['id'])!;
       final avantP = <String, Object?>{for (final k in _champsMiroirAssure) if (apres[k] != miroir[k]) k: miroir[k]};
       if (avantP.isNotEmpty) restaurations.add({'collection': 'patients', 'id': p['id'], 'avant': avantP});
@@ -305,7 +344,8 @@ final JeuImport jeuCouverturesAssurance = JeuImport(
       if (c == null || c['statut'] == 'archive') continue;
       final apres = port
           .actives('couverturesAssurance')
-          .where((x) => x['patientId'] == c['patientId'] && !propres.contains(x['id']) && '${x['debut'] ?? ''}'.compareTo('${c['debut'] ?? ''}') > 0)
+          .where((x) =>
+              x['patientId'] == c['patientId'] && rangCouverture(x) == rangCouverture(c) && !propres.contains(x['id']) && '${x['debut'] ?? ''}'.compareTo('${c['debut'] ?? ''}') > 0)
           .firstOrNull;
       if (apres != null) {
         return DependanceImport('COUVERTURE_POSTERIEURE', 'une couverture plus récente de cet assuré a été posée depuis (effet le ${dateFR(assDate(apres['debut']))})',

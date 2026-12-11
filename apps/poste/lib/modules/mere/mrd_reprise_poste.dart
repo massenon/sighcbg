@@ -171,16 +171,16 @@ class _EtatReprise extends State<EcranReprisePoste> {
         });
       }
       if (code == null) return;
-      // RG-12 : le GESTE est tracé (qui, quel poste repris, jusqu'à quand) ; le code, JAMAIS.
+      // RG-12 : le GESTE est tracé (qui, quel poste repris) ; le code, JAMAIS.
       c.magasin.journaliser('Code de reprise émis', 'MERE', 'Poste', ancien.uuid, null,
-          repJournalEmission(uuidAncien: ancien.uuid, etiquetteAncien: ancien.etiquette, expireMs: code.expireMs, validiteSecondes: code.validiteSecondes));
+          repJournalEmission(uuidAncien: ancien.uuid, etiquetteAncien: ancien.etiquette));
       final ref = code.ref;
       await _afficherCode(aff, ancien, code, reemettre: () async {
         // Non lu : l'ancien code est annulé (il reste au registre), un nouveau est émis et affiché ; jamais l'ancien.
         if (ref != null) {
           try {
             await mrbClientMere?.brut('POST', '/admin/code/annuler', {'ref': ref, 'motif': 'Code de reprise non lu à son affichage : réémis', 'par': c.utilisateur});
-          } catch (_) {/* l'annulation refusée n'empêche pas la réémission ; le code non lu expire */}
+          } catch (_) {/* l'annulation refusée n'empêche pas la réémission ; le code non lu reste annulable à la main */}
         }
         await emettre();
       });
@@ -191,8 +191,6 @@ class _EtatReprise extends State<EcranReprisePoste> {
   }
 
   Future<void> _afficherCode(AffichageCodeStable aff, RepPoste ancien, CodeReprise code, {Future<void> Function()? reemettre}) {
-    final duree = repDureeLisible(code.validiteSecondes);
-    final jusqua = code.expireMs == null ? null : dateHeureMra(DateTime.fromMillisecondsSinceEpoch(code.expireMs!));
     return aff.afficher(
         titre: 'Code de reprise',
         sousTitre: repNomPoste(ancien),
@@ -200,12 +198,7 @@ class _EtatReprise extends State<EcranReprisePoste> {
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           SelectableText(code.code, key: const Key('rep:code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
           const SizedBox(height: 8),
-          Text(
-              duree == null
-                  ? 'À usage unique. La durée de validité n’est pas communiquée par la mère : le code expire quand elle le décide.'
-                  : 'À usage unique, valable $duree${jusqua == null ? '' : ' (jusqu’à $jusqua)'}.',
-              key: const Key('rep:validite'),
-              style: styleMraPetit),
+          Text(repPhraseValiditeCode(), key: const Key('rep:validite'), style: styleMraPetit),
           const SizedBox(height: 12),
           const NoteSigh(
               'Ce code ne s’affiche qu’UNE fois : fermé, il ne se relit plus. Cette console ne l’écrit nulle part (ni journal, ni message). '
@@ -262,7 +255,7 @@ class _EtatReprise extends State<EcranReprisePoste> {
       if (_dernierPoste != null && _refus == null)
         Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: NoteSigh('Un code de reprise a été émis pour « $_dernierPoste ». Il n’est plus affiché : s’il est perdu, générez-en un nouveau (l’ancien reste valable jusqu’à son expiration ou son usage).',
+            child: NoteSigh('Un code de reprise a été émis pour « $_dernierPoste ». Il n’est plus affiché : s’il est perdu, générez-en un nouveau (l’ancien reste valable jusqu’à son usage ou son annulation).',
                 key: const Key('rep:emis'), ton: TonSigh.info, icone: LucideIcons.keyRound)),
       grilleKpi([
         kpiMra('Postes fileuls appairés', postes?.length, icone: LucideIcons.monitor),

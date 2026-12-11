@@ -111,8 +111,16 @@ class DomaineRuban {
   int get nombreEcrans => rangees.fold(0, (n, r) => n + r.ecrans.length);
 }
 
-/// Domaines réservés au mode MÈRE : ils n'existent pas sur un poste fileul, quels que soient les droits.
+/// Domaines réservés au mode MÈRE : ils n'existent pas sur un poste fileul, quels que soient les droits — sauf leurs rangées qui ne sont pas des modules de la mère
+/// ([modulesMere]) : depuis le 08/12/2026 (nuit, réorganisation des rubans arbitrée), « Ce poste » (module CFG) est un méga-menu du ruban « Poste mère » (affiché « Réseau &
+/// Poste ») et reste visible sur un fileul comme il l'était dans Système.
 const domainesMere = {'Poste mère', 'Relais en ligne'};
+
+/// Les modules propres à la mère (console de la mère, relais) : leurs rangées n'existent jamais sur un poste fileul.
+const modulesMere = {'MERE', 'RLS'};
+
+/// Les rangées du module de configuration (CFG) rangées dans un domaine de la mère (« Ce poste ») suivent la règle de l'onglet « Système » : le geste `systeme_administrer`.
+const moduleConfiguration = 'CFG';
 
 /// LE RUBAN ET « PARAMÈTRES SYSTÈME » (arbitrage du 05/11/2026), miroir de `N.treeRuban` de la maquette. « Relais en ligne » QUITTE le ruban : ses écrans sont
 /// des cartes de hub dans « Paramètres système » (on le retire de l'AFFICHAGE, jamais du manifeste ni des droits). L'onglet « Système » n'est affiché qu'à
@@ -299,20 +307,23 @@ class Manifeste {
         if (domainesHorsRuban.contains(d)) return false;
         if (d == 'Système') return (gestes ?? gestesOrigine()).peut(role, gesteSystemeAdministrer);
         return true;
-      });
+      }, rangeeRetenue: (d, r) => !(domainesMere.contains(d) && r.code == moduleConfiguration) || (gestes ?? gestesOrigine()).peut(role, gesteSystemeAdministrer));
 
   /// Les cartes de « Paramètres système » : les domaines nommés, déjà filtrés par les droits (jamais une carte vers un écran interdit, RG-13) et par le mode
   /// (un poste fileul n'a ni le poste mère ni le relais).
   List<DomaineRuban> cartesParametres(MatriceDroits matrice, String role, {required bool estMere, required Set<String> domaines}) =>
       _domainesVisibles(matrice, role, estMere, domaines.contains);
 
-  List<DomaineRuban> _domainesVisibles(MatriceDroits matrice, String role, bool estMere, bool Function(String) retient) {
+  List<DomaineRuban> _domainesVisibles(MatriceDroits matrice, String role, bool estMere, bool Function(String) retient,
+      {bool Function(String domaine, RangeeManifeste r)? rangeeRetenue}) {
     final out = <DomaineRuban>[];
     for (final d in domaines) {
-      if (!estMere && domainesMere.contains(d.nom)) continue;
       if (!retient(d.nom)) continue;
       final rangees = <RangeeRuban>[];
       for (final r in this.rangees.where((r) => r.domaine == d.nom)) {
+        // Un poste fileul n'a ni la console de la mère ni le relais ; une autre rangée d'un domaine de la mère (« Ce poste ») lui reste ouverte.
+        if (!estMere && domainesMere.contains(d.nom) && (modulesMere.contains(r.code) || r.code != moduleConfiguration)) continue;
+        if (rangeeRetenue != null && !rangeeRetenue(d.nom, r)) continue;
         final visibles = [
           for (final id in r.ecrans)
             if (_ecrans[id] != null && matrice.peutVoir(role, id)) _ecrans[id]!,

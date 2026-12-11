@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\DemandeAccesController;
+use App\Http\Middleware\ExigerDoubleAuthentification;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
         // Demande d'accès par le relais : cadence par ADRESSE, la valeur est le réglage daté `mere.demandesAccesParMinute` publié par la mère avec sa clé ; avant toute
         // publication (canal fermé), celle des codes d'appairage.
         RateLimiter::for('relais-acces', function (Request $r) use ($bloque) {
-            $publie = (int) (\App\Http\Controllers\DemandeAccesController::publication()['reglages']['par_minute'] ?? 0);
+            $publie = (int) (DemandeAccesController::publication()['reglages']['par_minute'] ?? 0);
 
             return Limit::perMinute(max(1, $publie > 0 ? $publie : (int) config('relais.debit_appairage_par_minute')))->by('acces|'.$r->ip())->response($bloque('demande d\'accès'));
         });
@@ -59,6 +61,6 @@ class AppServiceProvider extends ServiceProvider
         // (a) Le canal Livewire du panneau suit la même liste d'adresses que le panneau.
         // (e) Lot K : la double authentification s'applique aussi au canal, et elle est PERSISTANTE (rejouée avec la route de la page d'origine du composant).
         Livewire::setUpdateRoute(fn ($handle) => Route::post('/livewire/update', $handle)->middleware(['web', 'adresses-panneau', 'totp']));
-        Livewire::addPersistentMiddleware([\App\Http\Middleware\ExigerDoubleAuthentification::class]);
+        Livewire::addPersistentMiddleware([ExigerDoubleAuthentification::class]);
     }
 }

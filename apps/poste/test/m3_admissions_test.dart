@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/m3/hos_commun.dart' show optionsInfirmiersNom;
 
 import 'aide_polices.dart';
 import 'hos_aide.dart';
@@ -27,6 +28,21 @@ Magasin magasinEssai() => Magasin({
     }, 'POSTE');
 
 void main() {
+  test('infirmier référent : le tiret n’est écrit que si l’agent a un poste', () {
+    final m = Magasin({
+      'personnel': [
+        {'id': 'A', 'statut': 'actif', 'nomComplet': 'ESSAI Infirmier', 'fonction': 'infirmier', 'poste': ''},
+        {'id': 'B', 'statut': 'actif', 'nomComplet': 'AUTRE Infirmier', 'fonction': 'infirmier'},
+        {'id': 'C', 'statut': 'actif', 'nomComplet': 'POSTE Infirmier', 'fonction': 'infirmier', 'poste': 'Infirmier'},
+      ],
+      'audit': const [],
+    }, 'POSTE');
+    final libelles = {for (final o in optionsInfirmiersNom(m)) o.valeur: o.libelle};
+    expect(libelles['ESSAI Infirmier'], 'ESSAI Infirmier');
+    expect(libelles['AUTRE Infirmier'], 'AUTRE Infirmier');
+    expect(libelles['POSTE Infirmier'], 'POSTE Infirmier — Infirmier');
+  });
+
   setUpAll(chargerPolices);
   setUp(() => ImpressionPoste.enregistrer = (pdf, nom) async => '/faux/$nom.pdf');
   tearDown(ToastsSigh.viderPourTests);

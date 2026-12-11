@@ -9,8 +9,12 @@
 ///  * AUCUN NOM : la variable `{{nom}}` n'est JAMAIS remplacée dans un SMS (le relais ne doit pas voir un nom à côté d'un numéro) ; elle est retirée et la
 ///    ponctuation qui l'entourait resserrée. Le texte qui partira est montré tel quel avant l'envoi ;
 ///  * une variable inconnue ou sans valeur est un refus nommé (un patient ne doit jamais recevoir « {{rdv}} ») ;
-///  * le numéro est ramené au format international (`+` et 8 à 15 chiffres) ; un numéro local reçoit l'indicatif du pays ([smsIndicatifDefaut], le Bénin).
+///  * le numéro est ramené au format international (`+` et 8 à 15 chiffres) ; un numéro local reçoit l'indicatif du pays ([smsIndicatifDefaut], le Bénin) ;
+///  * UNE SEULE EXCEPTION aux mots interdits (Direction, 03/12/2026) : le SLOGAN OFFICIEL de la clinique, tel que l'identité l'enregistre (`IdentiteClinique.slogan`), est toléré
+///    dans un SMS d'anniversaire ou de vœux même s'il porte un mot interdit (« santé »). Voir [smsMotsInterditsTrouves].
 library;
+
+import '../impression/identite.dart';
 
 /// LES RÉGLAGES DATÉS DES ENVOIS AUTOMATIQUES (E5200, registre `parametres`, famille `sms`) : jamais une valeur écrite dans le code. Leurs définitions (défauts, bornes) sont dans
 /// `definitions.dart` ; le service de la mère les lit à la date du jour (`smsAutoReglageA`).
@@ -50,19 +54,20 @@ const List<String> smsMotsInterdits = [
   'ordonnance', 'medicament', 'traitement', 'hospitalisation', 'chirurgie', 'chirurgical', 'motif de consultation', 'deces',
 ];
 
-/// LES OCCASIONS QUE LE CANAL SMS ADMET (E5200). Un modèle de message est administré pour tous les canaux (application, courriel, SMS) ; le SMS, lui, part sur un téléphone
-/// que d'autres peuvent lire. « Résultat disponible » (`resultat`) révèle qu'un examen a eu lieu et « Rappel de règlement » (`echeance`) laisse entendre un acte ou une dette : ces deux
-/// occasions ne sont pas proposées au SMS, même si leur texte passait la liste des mots interdits. Le rappel de rendez-vous, l'anniversaire et les vœux restent.
-const List<String> smsOccasionsAdmises = ['anniversaire', 'nouvel_an', 'fete', 'rdv'];
+/// LES OCCASIONS QUE LE CANAL SMS ADMET (E5200, étendu le 02/12/2026 sur décision de la Direction et VALIDÉ par elle le 03/12/2026, ADR-0009 : les six occasions sont proposées au SMS). « Résultat disponible » (`resultat`) et « Rappel
+/// de règlement » (`echeance`) ne sont proposables que parce que leur TEXTE est neutre (« un document vous attend », « passer à l'accueil » : ni examen, ni acte, ni dette, ni montant) ; la liste
+/// des mots interdits ([smsMotsInterdits]) et le contrôle à la composition ne sont PAS assouplis : un texte réécrit avec « résultat » reste refusé.
+const List<String> smsOccasionsAdmises = ['anniversaire', 'nouvel_an', 'fete', 'rdv', 'resultat', 'echeance'];
 
-/// Un modèle de message est PROPOSABLE au canal SMS quand son occasion est admise ET que son texte ne porte aucun mot de [smsMotsInterdits]. Le même contrôle se refait à la
-/// composition (`smsControler`) : proposer ce qui serait refusé ferait croire qu'il manque quelque chose.
-bool smsModeleProposable({required Object? occasion, required String texte}) => smsOccasionsAdmises.contains('$occasion') && smsMotsInterditsTrouves(texte).isEmpty;
+/// Un modèle de message est PROPOSABLE au canal SMS quand son occasion est admise ET que son texte ne porte aucun mot de [smsMotsInterdits] (hors slogan officiel, [slogan]). Le même contrôle
+/// se refait à la composition (`smsControler`) : proposer ce qui serait refusé ferait croire qu'il manque quelque chose.
+bool smsModeleProposable({required Object? occasion, required String texte, String? slogan}) =>
+    smsOccasionsAdmises.contains('$occasion') && smsMotsInterditsTrouves(texte, slogan: slogan).isEmpty;
 
 /// Le motif pour lequel un modèle n'est PAS proposé au SMS (`null` : proposable) : affiché à l'écran des modèles, jamais silencieux.
-String? smsMotifModeleNonProposable({required Object? occasion, required String texte}) {
-  if (!smsOccasionsAdmises.contains('$occasion')) return 'Cette occasion n’est pas proposée par SMS : elle laisserait entendre un examen, un acte ou une dette.';
-  final mots = smsMotsInterditsTrouves(texte);
+String? smsMotifModeleNonProposable({required Object? occasion, required String texte, String? slogan}) {
+  if (!smsOccasionsAdmises.contains('$occasion')) return 'Cette occasion n’est pas proposée par SMS.';
+  final mots = smsMotsInterditsTrouves(texte, slogan: slogan);
   return mots.isEmpty ? null : 'Le texte contient « ${mots.first} » : mot interdit dans un SMS.';
 }
 
@@ -172,8 +177,16 @@ String smsFormeComparaison(String texte) {
 }
 
 /// Les mots interdits présents dans [texte] (dans l'ordre de la liste), vide s'il n'y en a aucun.
-List<String> smsMotsInterditsTrouves(String texte, {List<String> liste = smsMotsInterdits}) {
-  final t = smsFormeComparaison(texte);
+///
+/// EXCEPTION ÉTROITE (Direction, 03/12/2026) : le SLOGAN OFFICIEL de la clinique est toléré. [slogan] vaut, sauf indication contraire, `IdentiteClinique.slogan` (l'identité enregistrée à
+/// l'écran « Identité & papier à en-tête » : jamais une phrase écrite ici). Seule la phrase ENTIÈRE, mot pour mot (casse, accents et ponctuation finale ignorés), bornée par des
+/// non-lettres, est écartée avant le contrôle ; « santé » ailleurs dans le texte, ou un fragment du slogan, reste refusé. Un slogan vide ne tolère rien.
+List<String> smsMotsInterditsTrouves(String texte, {List<String> liste = smsMotsInterdits, String? slogan}) {
+  var t = smsFormeComparaison(texte);
+  final s = smsFormeComparaison(slogan ?? IdentiteClinique.slogan).replaceAll(RegExp(r'\s+'), ' ').replaceAll(RegExp(r'[\s.!…]+$'), '').trim();
+  if (s.isNotEmpty) {
+    t = t.replaceAll(RegExp(r'\s+'), ' ').replaceAll(RegExp('(^|[^a-z0-9])${RegExp.escape(s)}(\$|[^a-z0-9])'), ' ');
+  }
   return [
     for (final mot in liste)
       if (RegExp('(^|[^a-z0-9])${RegExp.escape(smsFormeComparaison(mot))}[a-z]{0,3}(\$|[^a-z0-9])').hasMatch(t)) mot,
@@ -199,7 +212,7 @@ String smsMasquerNumero(String numero) {
 
 /// CONTRÔLE d'un SMS déjà composé (le service de la mère le refait avant d'envoyer au relais) : numéro international, texte non vide et borné, aucune
 /// variable restée, aucun mot interdit. `null` : conforme.
-SmsRefus? smsControler({required String numero, required String texte}) {
+SmsRefus? smsControler({required String numero, required String texte, String? slogan}) {
   if (!RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(numero)) {
     return const SmsRefus('SMS_NUMERO_INVALIDE', 'Le numéro n’est pas au format international (« + » puis 8 à 15 chiffres).', 'Corriger le numéro de téléphone.');
   }
@@ -215,7 +228,7 @@ SmsRefus? smsControler({required String numero, required String texte}) {
     return SmsRefus('SMS_VARIABLE_INCONNUE', 'Le texte porte encore la variable ${reste.group(0)} : un patient ne doit jamais la recevoir.',
         'Retirer la variable du modèle ou la remplacer par une variable permise (${smsVariablesPermises.join(', ')}).');
   }
-  final interdits = smsMotsInterditsTrouves(texte);
+  final interdits = smsMotsInterditsTrouves(texte, slogan: slogan);
   if (interdits.isNotEmpty) {
     return SmsRefus('SMS_CONTENU_MEDICAL', 'Le texte contient un mot interdit dans un SMS (« ${interdits.first} ») : un SMS ne porte aucun contenu médical.',
         'Un rappel dit le jour, l’heure et la clinique : retirer le mot du modèle de message.');
@@ -232,6 +245,7 @@ SmsCompose smsComposer({
   String telephone = '',
   String? date,
   String? rdv,
+  String? slogan,
 }) {
   final n = smsNormaliserNumero(numero);
   if (n == null) {
@@ -254,6 +268,6 @@ SmsCompose smsComposer({
   // Le nom retiré laisse « Bonjour , » : la ponctuation et les espaces se resserrent.
   // (La typographie française garde son espace avant « ? », « ! », « : » et « ; ».)
   t = t.replaceAllMapped(RegExp(r'[ \t]+([,.])'), (m) => m[1]!).replaceAll(RegExp(r'[ \t]{2,}'), ' ').replaceAll(RegExp(r'^[ \t,]+'), '').trim();
-  final refus = smsControler(numero: n, texte: t);
+  final refus = smsControler(numero: n, texte: t, slogan: slogan);
   return SmsCompose(numero: n, texte: t, refus: refus, nomRetire: nomRetire);
 }

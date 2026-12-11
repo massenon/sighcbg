@@ -1,0 +1,2316 @@
+{
+ "source": "Direction, 06/12/2026 (cascade des taux, plafonds, contrat historisé). Vecteurs écrits À LA MAIN : la maquette qui engendrait les autres vecteurs n’est pas dans ce dépôt. Taux, plafonds, noms et codes sont des valeurs d’ESSAI, sans rapport avec une convention réelle.",
+ "cas": [
+  {
+   "nom": "niveau 1 : la prestation précise l’emporte sur sa famille (analyse à 100 % quand la famille est à 80 %)",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Glycémie à jeun",
+      "categorie": "analyse",
+      "montant": 3000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 3000,
+    "partAssureur": 3000,
+    "partPatient": 0,
+    "lignes": [
+     {
+      "regle": "prestation",
+      "taux": 100,
+      "partAssureur": 3000,
+      "partPatient": 0
+     }
+    ]
+   }
+  },
+  {
+   "nom": "niveau 1 : un médicament se reconnaît à son identifiant, quel que soit le libellé de la ligne",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Amoxicilline 500 mg (12 boîtes)",
+      "categorie": "medicament",
+      "montant": 4000,
+      "quantite": 2,
+      "code": "PRD-1"
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 4000,
+    "partAssureur": 2000,
+    "partPatient": 2000,
+    "lignes": [
+     {
+      "regle": "prestation",
+      "taux": 50,
+      "partAssureur": 2000,
+      "partPatient": 2000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "niveau 2 : la famille de prestation (catégorie de garantie)",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "NFS",
+      "categorie": "analyse",
+      "montant": 5000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 5000,
+    "partAssureur": 4000,
+    "partPatient": 1000,
+    "lignes": [
+     {
+      "regle": "categorie",
+      "taux": 80,
+      "partAssureur": 4000,
+      "partPatient": 1000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "niveau 3 : le régime d’hospitalisation, plafonné PAR JOUR — trois nuits, trois plafonds, l’excédent au patient",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Journée — chambre VIP",
+      "categorie": "hospitalisation",
+      "montant": 60000,
+      "quantite": 3,
+      "regime": "VIP"
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 60000,
+    "partAssureur": 30000,
+    "partPatient": 30000,
+    "lignes": [
+     {
+      "regle": "regime",
+      "taux": 80,
+      "partAssureur": 30000,
+      "partPatient": 30000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "niveau 2 avant niveau 3 : une garantie de la famille « hospitalisation » passe avant la règle du régime",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Journée — chambre VIP",
+      "categorie": "hospitalisation",
+      "montant": 60000,
+      "quantite": 3,
+      "regime": "VIP"
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     },
+     {
+      "id": "G8",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "hospitalisation",
+      "libelle": "Hospitalisation",
+      "taux": 40,
+      "plafond": null,
+      "unitePlafond": null
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 60000,
+    "partAssureur": 24000,
+    "partPatient": 36000,
+    "lignes": [
+     {
+      "regle": "categorie",
+      "taux": 40,
+      "partAssureur": 24000,
+      "partPatient": 36000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "niveau 4 : le service exécutant (comparaison sans accents ni casse)",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Séance de rééducation",
+      "categorie": "autre",
+      "montant": 10000,
+      "service": "KINESITHERAPIE"
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 10000,
+    "partAssureur": 7000,
+    "partPatient": 3000,
+    "lignes": [
+     {
+      "regle": "service",
+      "taux": 70,
+      "partAssureur": 7000,
+      "partPatient": 3000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "niveau 5 : le taux par défaut du contrat quand rien de plus précis ne vise la ligne",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Pansement simple",
+      "categorie": "soin",
+      "montant": 2000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 2000,
+    "partAssureur": 1200,
+    "partPatient": 800,
+    "lignes": [
+     {
+      "regle": "defaut",
+      "taux": 60,
+      "partAssureur": 1200,
+      "partPatient": 800
+     }
+    ]
+   }
+  },
+  {
+   "nom": "niveau 5 : un plafond « par an » plafonne la ligne, il ne se multiplie pas par la quantité",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Forfait",
+      "categorie": "autre",
+      "montant": 50000,
+      "quantite": 5
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 50000,
+    "partAssureur": 20000,
+    "partPatient": 30000,
+    "lignes": [
+     {
+      "regle": "defaut",
+      "taux": 60,
+      "partAssureur": 20000,
+      "partPatient": 30000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "aucune règle : la ligne reste entière à la charge du patient, aucun taux n’est supposé",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Pansement simple",
+      "categorie": "soin",
+      "montant": 2000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 2000,
+    "partAssureur": 0,
+    "partPatient": 2000,
+    "lignes": [
+     {
+      "regle": null,
+      "taux": 0,
+      "partAssureur": 0,
+      "partPatient": 2000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "plafond par acte : deux actes, deux plafonds",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Consultation généraliste",
+      "categorie": "consultation",
+      "montant": 16000,
+      "quantite": 2
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 16000,
+    "partAssureur": 10000,
+    "partPatient": 6000,
+    "lignes": [
+     {
+      "regle": "categorie",
+      "taux": 80,
+      "partAssureur": 10000,
+      "partPatient": 6000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "plafond par acte : sans quantité, la ligne vaut un acte",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Consultation généraliste",
+      "categorie": "consultation",
+      "montant": 8000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 8000,
+    "partAssureur": 5000,
+    "partPatient": 3000,
+    "lignes": [
+     {
+      "regle": "categorie",
+      "taux": 80,
+      "partAssureur": 5000,
+      "partPatient": 3000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "la cascade ligne par ligne : cinq lignes, cinq niveaux",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Glycémie à jeun",
+      "categorie": "analyse",
+      "montant": 3000
+     },
+     {
+      "libelle": "NFS",
+      "categorie": "analyse",
+      "montant": 5000
+     },
+     {
+      "libelle": "Journée — chambre VIP",
+      "categorie": "hospitalisation",
+      "montant": 20000,
+      "quantite": 1,
+      "regime": "VIP"
+     },
+     {
+      "libelle": "Séance de rééducation",
+      "categorie": "autre",
+      "montant": 10000,
+      "service": "Kinésithérapie"
+     },
+     {
+      "libelle": "Pansement simple",
+      "categorie": "soin",
+      "montant": 2000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 40000,
+    "partAssureur": 25200,
+    "partPatient": 14800,
+    "lignes": [
+     {
+      "regle": "prestation",
+      "taux": 100,
+      "partAssureur": 3000,
+      "partPatient": 0
+     },
+     {
+      "regle": "categorie",
+      "taux": 80,
+      "partAssureur": 4000,
+      "partPatient": 1000
+     },
+     {
+      "regle": "regime",
+      "taux": 80,
+      "partAssureur": 10000,
+      "partPatient": 10000
+     },
+     {
+      "regle": "service",
+      "taux": 70,
+      "partAssureur": 7000,
+      "partPatient": 3000
+     },
+     {
+      "regle": "defaut",
+      "taux": 60,
+      "partAssureur": 1200,
+      "partPatient": 800
+     }
+    ]
+   }
+  },
+  {
+   "nom": "changement de compagnie : la pièce de mai reste à l’ANCIENNE couverture (compagnie, souscripteur, grille)",
+   "entree": {
+    "patient": {
+     "id": "P2",
+     "nom": "ESSAI",
+     "prenom": "Deux",
+     "code": "ESSAI/2/26",
+     "assureur": "BBB",
+     "souscripteurId": "S2",
+     "carteExpiration": "2027-06-30",
+     "tauxPriseEnCharge": 50
+    },
+    "date": "2026-05-15",
+    "lignes": [
+     {
+      "libelle": "NFS",
+      "categorie": "analyse",
+      "montant": 5000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G9",
+      "souscripteurId": "S2",
+      "assureur": "BBB",
+      "categorie": "analyse",
+      "libelle": "Analyses",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null
+     }
+    ],
+    "couvertures": [
+     {
+      "id": "COU-1",
+      "patientId": "P2",
+      "assureur": "AAA",
+      "souscripteurId": "S1",
+      "carteExpiration": "2026-12-31",
+      "debut": null,
+      "fin": "2026-06-30",
+      "statutCouverture": "resiliee",
+      "motifCloture": "Changement d’employeur"
+     },
+     {
+      "id": "COU-2",
+      "patientId": "P2",
+      "assureur": "BBB",
+      "souscripteurId": "S2",
+      "carteExpiration": "2027-06-30",
+      "debut": "2026-07-01",
+      "fin": null,
+      "motif": "Changement d’employeur"
+     }
+    ],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": "COU-1",
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 5000,
+    "partAssureur": 4000,
+    "partPatient": 1000,
+    "lignes": [
+     {
+      "regle": "categorie",
+      "taux": 80,
+      "partAssureur": 4000,
+      "partPatient": 1000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "changement de compagnie : la pièce de juillet suit la NOUVELLE couverture",
+   "entree": {
+    "patient": {
+     "id": "P2",
+     "nom": "ESSAI",
+     "prenom": "Deux",
+     "code": "ESSAI/2/26",
+     "assureur": "BBB",
+     "souscripteurId": "S2",
+     "carteExpiration": "2027-06-30",
+     "tauxPriseEnCharge": 50
+    },
+    "date": "2026-07-10",
+    "lignes": [
+     {
+      "libelle": "NFS",
+      "categorie": "analyse",
+      "montant": 5000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G9",
+      "souscripteurId": "S2",
+      "assureur": "BBB",
+      "categorie": "analyse",
+      "libelle": "Analyses",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null
+     }
+    ],
+    "couvertures": [
+     {
+      "id": "COU-1",
+      "patientId": "P2",
+      "assureur": "AAA",
+      "souscripteurId": "S1",
+      "carteExpiration": "2026-12-31",
+      "debut": null,
+      "fin": "2026-06-30",
+      "statutCouverture": "resiliee",
+      "motifCloture": "Changement d’employeur"
+     },
+     {
+      "id": "COU-2",
+      "patientId": "P2",
+      "assureur": "BBB",
+      "souscripteurId": "S2",
+      "carteExpiration": "2027-06-30",
+      "debut": "2026-07-01",
+      "fin": null,
+      "motif": "Changement d’employeur"
+     }
+    ],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": "COU-2",
+    "assureur": "BBB",
+    "souscripteurId": "S2",
+    "total": 5000,
+    "partAssureur": 2500,
+    "partPatient": 2500,
+    "lignes": [
+     {
+      "regle": "categorie",
+      "taux": 50,
+      "partAssureur": 2500,
+      "partPatient": 2500
+     }
+    ]
+   }
+  },
+  {
+   "nom": "barème modifié : la pièce d’avant la date d’effet garde l’ancien taux de la règle",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-06-20",
+    "lignes": [
+     {
+      "libelle": "Glycémie à jeun",
+      "categorie": "analyse",
+      "montant": 3000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     },
+     {
+      "id": "G1B",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null,
+      "dateEffet": "2026-07-01",
+      "version": 2
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 3000,
+    "partAssureur": 3000,
+    "partPatient": 0,
+    "lignes": [
+     {
+      "regle": "prestation",
+      "taux": 100,
+      "partAssureur": 3000,
+      "partPatient": 0
+     }
+    ]
+   }
+  },
+  {
+   "nom": "barème modifié : la pièce d’après lit la nouvelle version",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-07-02",
+    "lignes": [
+     {
+      "libelle": "Glycémie à jeun",
+      "categorie": "analyse",
+      "montant": 3000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     },
+     {
+      "id": "G1B",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null,
+      "dateEffet": "2026-07-01",
+      "version": 2
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 3000,
+    "partAssureur": 2100,
+    "partPatient": 900,
+    "lignes": [
+     {
+      "regle": "prestation",
+      "taux": 70,
+      "partAssureur": 2100,
+      "partPatient": 900
+     }
+    ]
+   }
+  },
+  {
+   "nom": "l’exclusion de la convention passe avant toute règle",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2026-08-10",
+    "lignes": [
+     {
+      "libelle": "Glycémie à jeun",
+      "categorie": "analyse",
+      "montant": 3000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1",
+      "actesExclus": [
+       "Glycémie"
+      ]
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 3000,
+    "partAssureur": 0,
+    "partPatient": 3000,
+    "lignes": [
+     {
+      "regle": null,
+      "taux": 0,
+      "partAssureur": 0,
+      "partPatient": 3000
+     }
+    ]
+   }
+  },
+  {
+   "nom": "carte expirée à la date du soin : aucune règle ne s’applique",
+   "entree": {
+    "patient": {
+     "id": "P1",
+     "nom": "ESSAI",
+     "prenom": "Un",
+     "code": "ESSAI/1/26",
+     "assureur": "AAA",
+     "souscripteurId": "S1",
+     "carteExpiration": "2026-12-31",
+     "tauxPriseEnCharge": 80
+    },
+    "date": "2027-01-05",
+    "lignes": [
+     {
+      "libelle": "Glycémie à jeun",
+      "categorie": "analyse",
+      "montant": 3000
+     }
+    ],
+    "garanties": [
+     {
+      "id": "G1",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Glycémie à jeun",
+      "taux": 100,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G2",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@prestation",
+      "libelle": "Amoxicilline 500 mg",
+      "taux": 50,
+      "plafond": null,
+      "unitePlafond": null,
+      "cibleId": "PRD-1"
+     },
+     {
+      "id": "G3",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "analyse",
+      "libelle": "Analyses de laboratoire",
+      "taux": 80,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G4",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "consultation",
+      "libelle": "Consultation généraliste",
+      "taux": 80,
+      "plafond": 5000,
+      "unitePlafond": "acte"
+     },
+     {
+      "id": "G5",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@regime",
+      "libelle": "VIP",
+      "taux": 80,
+      "plafond": 10000,
+      "unitePlafond": "jour"
+     },
+     {
+      "id": "G6",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@service",
+      "libelle": "Kinésithérapie",
+      "taux": 70,
+      "plafond": null,
+      "unitePlafond": null
+     },
+     {
+      "id": "G7",
+      "souscripteurId": "S1",
+      "assureur": "AAA",
+      "categorie": "@defaut",
+      "libelle": "Taux par défaut du contrat",
+      "taux": 60,
+      "plafond": 20000,
+      "unitePlafond": "an"
+     }
+    ],
+    "couvertures": [],
+    "souscripteurs": [
+     {
+      "id": "S1",
+      "nom": "Souscripteur Un",
+      "assureur": "AAA",
+      "police": "POL-1"
+     },
+     {
+      "id": "S2",
+      "nom": "Souscripteur Deux",
+      "assureur": "BBB",
+      "police": "POL-2"
+     }
+    ]
+   },
+   "sortie": {
+    "couvertureId": null,
+    "assureur": "AAA",
+    "souscripteurId": "S1",
+    "total": 3000,
+    "partAssureur": 0,
+    "partPatient": 3000,
+    "lignes": [
+     {
+      "regle": null,
+      "taux": 0,
+      "partAssureur": 0,
+      "partPatient": 3000
+     }
+    ]
+   }
+  }
+ ]
+}

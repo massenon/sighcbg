@@ -43,12 +43,12 @@ function lister(dir, appareilUuid, depuisN, limite) {
 }
 const routes = {
   /* Le profil et la fonction ne sont ici qu'une ÉTIQUETTE d'affichage déclarée par la mère (E1600) : le relais n'en tire aucun droit, la mère relit SA table. */
-  'POST /mere/code': (req, b) => { if (!mereOk(req)) throw new Err(403, 'mere_requise'); db.prepare('INSERT OR IGNORE INTO codes(hash,profil,fonction,expire_le) VALUES(?,?,?,?)').run(b.hash, b.profil ? String(b.profil).slice(0, 32) : null, b.fonction ? String(b.fonction).slice(0, 32) : null, Number(b.expire_le) > 0 ? Number(b.expire_le) : null); return { ok: true }; },
+  /* Un code d'appairage n'a PAS de durée de validité (miroir de RelaisController.php) : un `expire_le` envoyé par une mère plus ancienne est ignoré, jamais stocké ni contrôlé. */
+  'POST /mere/code': (req, b) => { if (!mereOk(req)) throw new Err(403, 'mere_requise'); db.prepare('INSERT OR IGNORE INTO codes(hash,profil,fonction) VALUES(?,?,?)').run(b.hash, b.profil ? String(b.profil).slice(0, 32) : null, b.fonction ? String(b.fonction).slice(0, 32) : null); return { ok: true }; },
   'POST /appairage': (req, b) => {
     const c = db.prepare('SELECT * FROM codes WHERE hash=?').get(sha(String(b.code || '')));
     if (!c) throw new Err(403, 'code_invalide', 'Code inconnu.');
     if (c.utilise) throw new Err(403, 'code_utilise', 'Code déjà utilisé.');
-    if (c.expire_le && Date.now() > c.expire_le) throw new Err(403, 'code_expire', 'Ce code a expiré : demander un nouveau code à la console de la mère.');
     if (db.prepare('SELECT 1 FROM appareils WHERE uuid=?').get(String(b.uuid || ''))) throw new Err(409, 'appareil_deja_appaire', 'Cet appareil est déjà appairé : pour changer sa fonction, le révoquer puis l’appairer avec un nouveau code.');
     db.prepare('UPDATE codes SET utilise=1 WHERE hash=?').run(c.hash);
     const secret = nodeCrypto.randomBytes(24).toString('hex');

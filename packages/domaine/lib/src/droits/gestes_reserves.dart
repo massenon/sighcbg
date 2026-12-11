@@ -101,6 +101,10 @@ const String gesteReglageOcr = 'reglage_ocr';
 /// Régler la CONFIGURATION MECeF (mode de certification, boîtier ou e-MECeF) : un droit par réglage (Q5), administrateur et Directrice Administrative d'origine. Se règle sur la poste mère.
 const String gesteReglageMecef = 'reglage_mecef';
 
+/// TESTER LE BOÎTIER MECeF DE CE POSTE (Direction, 26/11/2026) : le boîtier est branché au poste de caisse, non à la mère. Ce geste ne règle rien : il permet, sur l'écran « Boîtier de ce poste », de
+/// lancer « Tester le boîtier » (liaison, adresse, ports détectés) et d'en lire le résultat. Origine : l'administrateur, la Directrice Administrative et le caissier.
+const String gesteTesterBoitierMecef = 'tester_boitier_mecef';
+
 /// Régler l'IMPRIMANTE DE CAISSE (modèle, largeur du papier, interface, imprimante intégrée au boîtier) : un droit PROPRE (décision AX de la Direction, 23/11/2026), distinct de la configuration MECeF
 /// (mode, modèle du boîtier). Origine : l'administrateur et la Directrice Administrative. Un réglage prend effet aujourd'hui, jamais dans le passé (des tickets sont déjà imprimés) ; la liaison
 /// inconnue se CONSTATE d'abord à l'arrière de l'appareil (USB ou Ethernet), puis se règle. Se règle sur la poste mère.
@@ -160,9 +164,19 @@ const String gesteCaisseQualifierEcart = 'caisse_qualifier_ecart';
 /// Origine : l'administrateur et la Directrice Administrative d'origine ; une fiche de rôle accorde ou retire.
 const String gesteCaisseParametres = 'caisse_parametres';
 
-/// AUTORISER UNE REMISE EXCEPTIONNELLE : une remise qui dépasse le seuil réglé (`caisse.seuilRemisePct`) ne s'émet qu'avec l'autorisation d'un rôle qui détient ce geste (refus nommé sans).
-/// Origine PROPOSÉE, à valider par la Direction : la Directrice Administrative et l'administrateur ; une fiche de rôle accorde ou retire.
+/// AUTORISER UNE REMISE EXCEPTIONNELLE : une remise qui dépasse le plafond réglé (`caisse.seuilRemisePct` ou `caisse.plafondRemiseMontant`) ne s'émet qu'avec l'autorisation d'un rôle
+/// qui détient ce geste (refus nommé sans). Origine : la Direction SEULE (décision du 08/12/2026, qui retire l'administrateur et la Directrice Administrative) ; une fiche de rôle
+/// accorde ou retire.
 const String gesteCaisseAutoriserRemise = 'caisse_autoriser_remise';
+
+/// ACCORDER UNE REMISE (Direction, 08/12/2026, remplace « aucune remise » du 05/12/2026) : poser une remise sur une prestation ou sur la facture globale, en montant ou en %,
+/// avec un motif obligatoire. Sans ce geste, les champs de remise sont ABSENTS de « Nouvelle facture » et le contrôle refuse (`REMISE_RESERVEE`). Origine : l'administrateur et la
+/// Direction (validé le 08/12/2026) ; une fiche de rôle accorde ou retire. Au-delà du plafond, la validation d'un rôle qui détient [gesteCaisseAutoriserRemise] est exigée.
+const String gesteAccorderRemise = 'accorder_remise';
+
+/// ACCORDER UN RÈGLEMENT DIFFÉRÉ (Direction, 01/12/2026) : laisser un patient identifié régler plus tard le reste dû d'une facture, à l'émission, par un engagement de paiement daté. Sans ce geste, la case n'existe pas
+/// à « Nouvelle facture » et le moteur refuse (`DIFFERE_RESERVE`). Origine : l'administrateur, la Directrice Administrative et la Direction, qui décident déjà des engagements de paiement ; une fiche de rôle accorde ou retire.
+const String gesteCaisseAccorderDiffere = 'caisse_accorder_differe';
 
 /// LA PHARMACIE ET LA CAISSE NE SONT PAS UN RÔLE (Direction de Baguidi, 16/11/2026) : aujourd'hui la Caissière-Dispensatrice tient les deux et le rôle pharmacien reste ouvert, mais une
 /// clinique peut séparer un pharmacien de la caisse. Aucune décision de droit n'y suppose donc « pharmacie = caissier » : encaisser et délivrer sont des droits d'ÉCRAN de la matrice
@@ -230,7 +244,7 @@ const String gesteAlertesBesoinsAValider = 'alertes_besoins_a_valider';
 /// Recevoir l'alerte « pièce comptable en brouillon ». Origine : le Comptable, la DAF et l'Assistant Comptable.
 const String gesteAlertesEcrituresBrouillon = 'alertes_ecritures_brouillon';
 
-/// Recevoir l'alerte « doublon détecté par la synchronisation » (dossier, facture, encaissement, délivrance, avoir, écriture, lit, stock). Origine : la Direction, la DAF, le
+/// Recevoir l'alerte « doublon détecté par la synchronisation » (dossier, facture, encaissement, délivrance, avoir, écriture, lit, stock). Origine : la Direction, le
 /// Comptable et l'administrateur.
 const String gesteAlertesDoublonsSync = 'alertes_doublons_sync';
 
@@ -317,7 +331,7 @@ const String gesteValiderRefBloc = 'valider_ref_bloc';
 /// Valider la répartition fixe et variable des charges. Origine : le Comptable, la Direction, la DAF et l'administrateur.
 const String gesteValiderRefRepartition = 'valider_ref_repartition';
 
-/// Valider le barème de l'AIB (marquage « à valider » d'une version). Origine : la Direction, la DAF, l'administrateur et le Comptable.
+/// Valider le barème de l'AIB (marquage « à valider » d'une version). Origine : la Direction, l'administrateur et le Comptable.
 const String gesteValiderRefBaremeAib = 'valider_ref_bareme_aib';
 
 /// RÉGLER LE PERSONNEL : circuit de validation des présences et « l'agent modifie directement », délai du pointage par badge, copie de la
@@ -479,8 +493,12 @@ const String gesteFichesAideValider = 'fiches_aide_valider';
 const String gesteCertificatRediger = 'certificat_rediger_texte';
 
 /// RÉGLER LES MODÈLES DE TEXTE DES CERTIFICATS (Direction, 23/11/2026) : poser une nouvelle version datée (motif, auteur) du texte type d'un certificat à « Types de pièces certifiantes ». Une version ne se réécrit pas et ne change
-/// jamais un certificat déjà délivré. Origine PROPOSÉE (à valider par la Direction) : le Directeur Médical et la Direction.
+/// jamais un certificat déjà délivré. Origine : le Directeur Médical, la Direction et l’administrateur système (décision du 02/12/2026 : l’administrateur règle aussi le texte des certificats).
 const String gesteCertificatModelesRegler = 'certificat_modeles_regler';
+
+/// CONTRESIGNER LE TEXTE EN VIGUEUR D'UNE PIÈCE CERTIFIANTE (Direction, 10/12/2026) : lever la mention « Modèle proposé, à valider par … » d'un texte adopté par défaut (modèles proposés du
+/// 10/12/2026), tracé « Validé par … ». Origine : le Directeur Médical ; l'administrateur garde ce droit (règle commune des mentions). Réglable par la fiche de rôle ; jamais sur un poste rattaché.
+const String gesteCertificatTextesContresigner = 'certificat_textes_contresigner';
 
 
 /// DÉCLENCHER LA SYNCHRONISATION à la main depuis l'icône de la barre supérieure (Direction, 24/11/2026) : « Envoyer », « Recevoir » et, à la mère seule, « Envoi sur tous les postes fileuls ». Sans ce geste,
@@ -526,6 +544,69 @@ const String gesteRhReglerGrille = 'rh_regler_grille';
 /// réglable par la fiche de rôle. Sans ce geste, personne n'importe la grille, pas même le détenteur de `rh_regler_grille`.
 const String gesteRhImporterGrille = 'rh_importer_grille';
 
+/// DÉROGER AU PLAFOND de l'assurance du personnel (M10-PLF-03, Direction, 06/12/2026) : émettre un bon de prise en charge au-delà du plafond annuel, dérogation horodatée, signée et
+/// motivée. Sans ce geste, le dépassement est refusé et l'excédent se facture en caisse normale. Origine : RH, Direction administrative et Direction ; réglable par la fiche de rôle.
+const String gesteRhAssuranceDerogerPlafond = 'rh_assurance_deroger_plafond';
+
+/// VÉRIFIER UN BON M10 et ENREGISTRER SON EXÉCUTION (Direction, 06/12/2026) : lire le QR interne ou saisir le numéro du bon ; valide, l'exécution s'enregistre (journalisée) ; annulé ou expiré par le
+/// départ de l'agent, elle est refusée en le nommant. Ouvre l'écran « Vérifier un bon M10 » aux postes qui exécutent. Origine : laboratoire, imagerie et pharmacie (le pharmacien et le caissier du
+/// dispensaire, qui tient le comptoir de la pharmacie) ; réglable par la fiche de rôle.
+const String gesteRhAssuranceVerifierBon = 'rh_assurance_verifier_bon';
+
+/// VISER AU TITRE DU SERVICE (Direction, 07/12/2026) : le visa intermédiaire du chef de service, avant la validation finale (Direction ou RH), quand le paramètre l'active. Lié au service de
+/// l'agent (`visaRefusViser` : refus nommé s'il n'est pas le chef de ce service à l'organigramme). Accordé à personne d'origine : la clinique l'accorde par la fiche de rôle.
+const String gesteViserService = 'viser_service';
+
+/// DOTATIONS & ACTION SOCIALE (Direction, 08/12/2026, `docs/prd/ANALYSE-DOTATIONS-2026-12-08.md`) : trois gestes portés par la fiche de rôle (aucune migration : un geste nouveau sans
+/// décision suit son origine). GÉRER : enregistrer un don entrant, valider une enveloppe, la rendre disponible en caisse, la clôturer.
+const String gesteDotationGerer = 'dotation_gerer';
+
+/// ACCORDER une prise en charge sociale au-delà du seuil (validation électronique de la Direction), clôturer une campagne gratuite.
+const String gesteDotationAccorder = 'dotation_accorder';
+
+/// INTÉGRER un don en nature au stock de la pharmacie (lots « don ») et REMETTRE gratuitement un médicament donné à un bénéficiaire.
+const String gesteDotationStock = 'dotation_stock';
+
+/// SUITE DU LOT 1 DES ÉCRANS (Direction, 08/12/2026 : `docs/suivi/LOTS-ECRANS-2026-12-08.md`) : quatre gestes qui ENGAGENT un professionnel, portés par la fiche de rôle.
+/// Origines PROPOSÉES (à valider par la Direction, réglables dans la fiche de rôle).
+///
+/// MARQUER « TRANSMISE » une déclaration de maladie à déclaration obligatoire (écran « Maladies à déclaration obligatoire ») : la déclaration devient intangible.
+const String gesteMdoTransmettre = 'mdo_transmettre';
+
+/// ACCEPTER OU REJETER un contrôle qualité du laboratoire (le statut calculé par les règles n'est qu'une proposition). Origine : le Biologiste médical.
+const String gesteLaboCqDecider = 'labo_cq_decider';
+
+/// VISER le résultat d'une analyse sous-traitée reçu d'un laboratoire partenaire. Origine : le Biologiste médical.
+const String gesteLaboSousTraitanceViser = 'labo_soustraitance_viser';
+
+/// SIGNER un compte rendu d'imagerie (il ne se réécrit plus ensuite) et y ajouter un addendum. Origine : le Responsable Radiologie.
+const String gesteImagerieCrSigner = 'imagerie_cr_signer';
+
+/// LOT 2 DES ÉCRANS (Direction, 08/12/2026 : `docs/suivi/LOTS-ECRANS-2026-12-08.md`, RD-L2-01 à 12) : les gestes qui ENGAGENT. Origines PROPOSÉES (à valider par la
+/// Direction, réglables dans la fiche de rôle) ; l'administrateur les détient d'origine (décision I du 09/12/2026). Viser une demande des services réutilise
+/// [gesteViserService] (aucun second geste de visa).
+///
+/// LETTRER ou DÉ-LETTRER les lignes d'un compte de tiers (écran « Comptes de tiers & lettrage »).
+const String gesteComptaLettrer = 'compta_lettrer';
+
+/// CLÔTURER UN MOIS comptable (ses écritures ne se saisissent plus).
+const String gesteComptaMoisCloturer = 'compta_mois_cloturer';
+
+/// ROUVRIR UN MOIS clos (motif obligatoire).
+const String gesteComptaMoisRouvrir = 'compta_mois_rouvrir';
+
+/// ACCORDER OU REFUSER un accord préalable (enregistrer la réponse de la compagnie). Origine : le Responsable Assurance (VD-05).
+const String gesteAccordPrealableDecider = 'accord_prealable_decider';
+
+/// BLOQUER les lots d'un rappel (quarantaine) et les retirer du stock.
+const String gesteRappelLotBloquer = 'rappel_lot_bloquer';
+
+/// LIRE LA LISTE DES BÉNÉFICIAIRES d'un lot rappelé (accès réservé : elle nomme des patients).
+const String gesteRappelLotBeneficiaires = 'rappel_lot_beneficiaires';
+
+/// CLORE un événement indésirable.
+const String gesteEiClore = 'ei_clore';
+
 /// Le référentiel des gestes réservés. Une donnée du domaine : le code l'interroge, il ne recopie jamais ses identifiants ni ses rôles d'origine.
 const List<GesteReserve> gestesReserves = [
   GesteReserve(
@@ -534,7 +615,7 @@ const List<GesteReserve> gestesReserves = [
       module: 'M5',
       ecran: 'm5-valeurs-reference',
       rolesDefaut: ['laborantin'],
-      aide: 'Rend un seuil opposable : sans lui, un seuil enregistré reste sans effet. Origine : le Biologiste médical.'),
+      aide: 'Rend un seuil opposable : sans lui, un seuil enregistré reste sans effet.'),
   GesteReserve(
       id: gesteValiderSeuilInterim,
       libelle: 'Valider un seuil de variation brutale avec la fonction de technicien de laboratoire',
@@ -548,28 +629,28 @@ const List<GesteReserve> gestesReserves = [
       module: 'CFG',
       ecran: 'cfg-tarifs',
       rolesDefaut: ['admin', 'da', 'direction'],
-      aide: 'Une proposition de prix ne change rien avant le Oui. Proposer est le droit d’éditer l’écran « Tarifs et prix » ; décider est celui-ci. Origine : l’administrateur, la DAF, la Direction.'),
+      aide: 'Une proposition de prix ne change rien avant le Oui. Proposer est le droit d’éditer l’écran « Tarifs et prix » ; décider est celui-ci.'),
   GesteReserve(
       id: gesteValiderADistance,
       libelle: 'Valider à distance par une décision signée',
       module: 'CFG',
       ecran: 'cfg-tarifs',
       rolesDefaut: ['direction'],
-      aide: 'Depuis un poste rattaché, un Oui vaut proposition ; ce droit permet en plus de déposer une décision signée (auteur, rôle, date, motif, empreinte) que la mère applique sous votre rôle, après avoir contrôlé ce droit chez elle. Il vaut aussi depuis le téléphone de la Direction (tableau « Validations en attente »). Origine : la Direction.'),
+      aide: 'Depuis un poste rattaché, un Oui vaut proposition ; ce droit permet en plus de déposer une décision signée (auteur, rôle, date, motif, empreinte) que la mère applique sous votre rôle, après avoir contrôlé ce droit chez elle. Il vaut aussi depuis le téléphone de la Direction (tableau « Validations en attente »).'),
   GesteReserve(
       id: gesteDaterPrixPasse,
       libelle: 'Dater un prix dans le passé',
       module: 'CFG',
       ecran: 'cfg-tarifs',
       rolesDefaut: ['da', 'direction'],
-      aide: 'Une date d’effet antérieure à aujourd’hui, avec motif, tant qu’aucune pièce n’a utilisé la prestation depuis cette date. Origine : la DAF et la Direction.'),
+      aide: 'Une date d’effet antérieure à aujourd’hui, avec motif, tant qu’aucune pièce n’a utilisé la prestation depuis cette date.'),
   GesteReserve(
       id: gesteProposerPrixAchat,
       libelle: 'Proposer un changement de prix d’achat d’un produit',
       module: 'M6',
       ecran: 'm6-produits',
       rolesDefaut: ['admin', 'da', 'stock'],
-      aide: 'La commande « Changer le prix d’achat » du Référentiel produits. Modifier la fiche d’un produit ne suffit plus. Origine : le gestionnaire de stock, la DAF, l’administrateur.'),
+      aide: 'La commande « Changer le prix d’achat » du Référentiel produits. Modifier la fiche d’un produit ne suffit plus.'),
   GesteReserve(
       id: gesteExporter,
       libelle: 'Exporter les lignes d’un tableau (Excel, CSV)',
@@ -592,196 +673,218 @@ const List<GesteReserve> gestesReserves = [
       module: 'CFG',
       ecran: 'cfg-systeme',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Le réglage « Nombre maximal de lignes par export » (Paramètres système › Paramètres). Le droit d’éditer l’écran ne suffit pas. Origine proposée, à valider : l’administrateur et la Directrice Administrative.'),
+      aide: 'Le réglage « Nombre maximal de lignes par export » (Paramètres système › Paramètres). Le droit d’éditer l’écran ne suffit pas.'),
   GesteReserve(
       id: gesteCircuitCloture,
       libelle: 'Circuit de clôture : démarrer, clôturer, rouvrir un exercice',
       module: 'M12',
       ecran: 'm12-cloture',
       rolesDefaut: ['admin', 'da', 'comptable', 'direction'],
-      aide: 'Démarrer la clôture, la prononcer, reprendre la saisie et rouvrir un exercice clos. Origine (décision AG du 23/11/2026) : l’administrateur, la Directrice Administrative, le comptable et la Direction. Sans le droit « Démarrer et clôturer seul », celui qui a démarré ne clôture jamais.'),
+      aide: 'Démarrer la clôture, la prononcer, reprendre la saisie et rouvrir un exercice clos. Sans le droit « Démarrer et clôturer seul », celui qui a démarré ne clôture jamais.'),
   GesteReserve(
       id: gesteClotureSeul,
       libelle: 'Démarrer et clôturer un exercice seul (sans seconde personne)',
       module: 'M12',
       ecran: 'm12-cloture',
       rolesDefaut: ['comptable'],
-      aide: 'Lève la séparation des personnes « jamais celui qui a démarré la clôture » pour le rôle qui détient ce droit (décision AG du 23/11/2026 : le comptable peut démarrer et clôturer seul). Il ne remplace pas le droit du circuit de clôture. Origine : le comptable.'),
+      aide: 'Lève la séparation des personnes « jamais celui qui a démarré la clôture » pour le rôle qui détient ce droit (décision AG du 23/11/2026 : le comptable peut démarrer et clôturer seul). Il ne remplace pas le droit du circuit de clôture.'),
   GesteReserve(
       id: gesteValiderAchats,
       libelle: 'Valider les achats : arbitrer un besoin, valider une commande de stock',
       module: 'M7',
       ecran: '',
       rolesDefaut: ['da'],
-      aide: 'Écrans « Expression des besoins » (vue d’arbitrage) et « Commandes ». Accorder, rejeter ou renvoyer en complément un bon d’expression de besoins, et valider une commande de stock avant sa transmission au fournisseur. Origine : la Directrice Administrative seule ; l’administrateur système ne l’a pas d’origine. Depuis un poste rattaché, le geste est transmis à la mère, qui le rejoue sous le rôle de son auteur.'),
+      aide: 'Écrans « Expression des besoins » (vue d’arbitrage) et « Commandes ». Accorder, rejeter ou renvoyer en complément un bon d’expression de besoins, et valider une commande de stock avant sa transmission au fournisseur. Depuis un poste rattaché, le geste est transmis à la mère, qui le rejoue sous le rôle de son auteur.'),
   GesteReserve(
       id: gesteNumerotationModifier,
       libelle: 'Modifier une série de numérotation des pièces',
       module: 'CFG',
       ecran: 'cfg-fiscalite',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Préfixe, année, séparateur, longueur du rang et remise à 1 annuelle d’une série (Fiscalité & identité légale › Numérotation des pièces). Une modification est une version datée qui ne s’applique qu’aux pièces à venir. Depuis un poste rattaché, elle est transmise à la mère, qui l’applique. Origine proposée, à valider : l’administrateur et la Directrice Administrative.'),
+      aide: 'Préfixe, année, séparateur, longueur du rang et remise à 1 annuelle d’une série (Fiscalité & identité légale › Numérotation des pièces). Une modification est une version datée qui ne s’applique qu’aux pièces à venir. Depuis un poste rattaché, elle est transmise à la mère, qui l’applique.'),
   GesteReserve(
       id: gesteReglageFichiers,
       libelle: 'Régler la gestion des fichiers numérisés',
       module: 'CFG',
       ecran: 'cfg-systeme',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Taille maximale d’un scan, contrôle d’intégrité du dossier des scans. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Taille maximale d’un scan, contrôle d’intégrité du dossier des scans. Se règle sur le poste mère.'),
   GesteReserve(
       id: gesteReglageOcr,
       libelle: 'Régler la lecture des scans (OCR)',
       module: 'CFG',
       ecran: 'cfg-systeme',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Activer ou désactiver la lecture des scans, choisir le moteur, la langue et le délai. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Activer ou désactiver la lecture des scans, choisir le moteur, la langue et le délai. Se règle sur le poste mère.'),
+  GesteReserve(
+      id: gesteTesterBoitierMecef,
+      libelle: 'Tester le boîtier MECeF de ce poste',
+      module: 'MECEF',
+      ecran: 'mecef-boitier',
+      rolesDefaut: ['admin', 'da', 'caissier'],
+      aide: 'Sur le poste de caisse où le boîtier est branché : lancer « Tester le boîtier » et lire son état. Ne règle rien (le mode et la liaison se règlent sur la mère).'),
   GesteReserve(
       id: gesteReglageMecef,
       libelle: 'Régler la configuration MECeF',
       module: 'MECEF',
       ecran: 'mecef-config',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Le mode de certification des factures (boîtier ou e-MECeF), le modèle du boîtier et l’imprimante de caisse (modèle, largeur du papier, interface). Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Le mode de certification des factures (boîtier ou e-MECeF), le modèle du boîtier et l’imprimante de caisse (modèle, largeur du papier, interface). Se règle sur le poste mère.'),
   GesteReserve(
       id: gesteReglageImprimanteCaisse,
       libelle: 'Régler l’imprimante de caisse',
       module: 'MECEF',
       ecran: 'mecef-config',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Modèle, largeur du papier, interface et « imprimante intégrée au boîtier » (écran « Configuration fiscale »). Droit propre, distinct de la configuration MECeF (décision AX du 23/11/2026). Un réglage prend effet aujourd’hui, jamais dans le passé. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Modèle, largeur du papier, interface et « imprimante intégrée au boîtier » (écran « Configuration fiscale »). Droit propre, distinct de la configuration MECeF (décision AX du 23/11/2026). Un réglage prend effet aujourd’hui, jamais dans le passé. Se règle sur le poste mère.'),
   GesteReserve(
       id: gesteReglerParametresClinique,
       libelle: 'Régler les paramètres de clinique (préavis de péremption, tranches des balances âgées)',
       module: 'CFG',
       ecran: 'cfg-systeme',
       rolesDefaut: ['admin', 'da', 'comptable', 'direction'],
-      aide: 'Préavis de péremption (1 à 730 jours), durée des articles immobiles, bornes des balances âgées des patients et des assureurs (première tranche 1 à 365, seconde plus grande et au plus 730). Chaque réglage est une version datée ; les états lisent la valeur à la date du jour. Origine (décision AO du 23/11/2026) : l’administrateur, la Directrice Administrative, le comptable et la Direction.'),
+      aide: 'Préavis de péremption (1 à 730 jours), durée des articles immobiles, bornes des balances âgées des patients et des assureurs (première tranche 1 à 365, seconde plus grande et au plus 730). Chaque réglage est une version datée ; les états lisent la valeur à la date du jour.'),
   GesteReserve(
       id: gesteReglageEncaissementSansPrix,
       libelle: 'Régler l’encaissement d’une facture qui a une ligne sans prix',
       module: 'CFG',
       ecran: 'cfg-systeme',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Le réglage « Encaisser le reste d’une facture qui a une ligne sans prix » (Non par défaut : rien de la facture ne s’encaisse tant qu’une ligne attend son prix). Se règle depuis n’importe quel poste : sur un poste rattaché, la demande est transmise à la mère, qui l’applique. Origine : l’administrateur et la Directrice Administrative (à confirmer par la Direction).'),
+      aide: 'Le réglage « Encaisser le reste d’une facture qui a une ligne sans prix » (Non par défaut : rien de la facture ne s’encaisse tant qu’une ligne attend son prix). Se règle depuis n’importe quel poste : sur un poste rattaché, la demande est transmise à la mère, qui l’applique.'),
   GesteReserve(
       id: gesteVersementAnnuler,
       libelle: 'Annuler un règlement (contre-passer ses versements)',
       module: 'M8',
       ecran: 'm8-paiements',
       rolesDefaut: ['comptable', 'da'],
-      aide: 'Un versement ne se supprime jamais : l’annulation d’un règlement écrit une CONTRE-PASSATION par versement (motif obligatoire, écriture comptable inverse en brouillon) et remet les prestations en attente de règlement. Refusée sur une facture normalisée (passer par une facture d’avoir). Origine : le Comptable et la Directrice Administrative ; le caissier n’annule pas.'),
+      aide: 'Un versement ne se supprime jamais : l’annulation d’un règlement écrit une CONTRE-PASSATION par versement (motif obligatoire, écriture comptable inverse en brouillon) et remet les prestations en attente de règlement. Refusée sur une facture normalisée (passer par une facture d’avoir).'),
   GesteReserve(
       id: gesteVersementRegler,
       libelle: 'Régler les types et les modalités de versement',
       module: 'CFG',
       ecran: 'cfg-natures-facture',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Les types de versement (espèces, carte, Mobile Money, chèque, virement…) avec leur compte de trésorerie et l’exigence de référence, et leurs modalités (opérateurs Mobile Money, banques) : création, modification, archivage annulable, et CONFIRMATION d’une valeur d’attente (« à confirmer » devient « confirmé », avec motif, auteur et date ; le compte de trésorerie se choisit parmi ceux du plan comptable). Porte l’écran « Opérateurs GSM (Mobile Money) » comme celui des natures de facture. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Les types de versement (espèces, carte, Mobile Money, chèque, virement…) avec leur compte de trésorerie et l’exigence de référence, et leurs modalités (opérateurs Mobile Money, banques) : création, modification, archivage annulable, et CONFIRMATION d’une valeur d’attente (« à confirmer » devient « confirmé », avec motif, auteur et date ; le compte de trésorerie se choisit parmi ceux du plan comptable). Porte l’écran « Opérateurs GSM (Mobile Money) » comme celui des natures de facture.'),
   GesteReserve(
       id: gesteRapprocherMobileMoney,
       libelle: 'Rapprocher le Mobile Money',
       module: 'M8',
       ecran: 'm8-rapprochement-mm',
       rolesDefaut: ['comptable', 'da', 'admin'],
-      aide: 'Confronter les versements Mobile Money saisis à la caisse au relevé de l’opérateur : la référence ET le montant doivent concorder, le versement passe alors à « rapproché » (date, auteur, journal). Un écart (référence inconnue, montant différent, doublon) est refusé en nommant et n’écrit rien. Origine : le Comptable, la Directrice Administrative et l’administrateur.'),
+      aide: 'Confronter les versements Mobile Money saisis à la caisse au relevé de l’opérateur : la référence ET le montant doivent concorder, le versement passe alors à « rapproché » (date, auteur, journal). Un écart (référence inconnue, montant différent, doublon) est refusé en nommant et n’écrit rien.'),
   GesteReserve(
       id: gesteCaisseSession,
       libelle: 'Tenir sa caisse (ouvrir, clôturer, rembourser, alimenter)',
       module: 'M8',
       ecran: 'm8-caisse',
       rolesDefaut: ['caissier'],
-      aide: 'Ouvrir sa session de caisse en déclarant le fond en espèces par billetage (comparé à la clôture précédente ou au fond fixe réglé), la clôturer par un comptage (écart, brouillard par mode et par catégorie), payer un remboursement sur bon validé et alimenter la caisse depuis le coffre. Une seule session ouverte par caissier et par poste ; sans session, la facturation et l’encaissement sont verrouillés. Origine : le Caissier ; une fiche de rôle accorde ou retire.'),
+      aide: 'Ouvrir sa session de caisse en déclarant le fond en espèces par billetage (comparé à la clôture précédente ou au fond fixe réglé), la clôturer par un comptage (écart, brouillard par mode et par catégorie), payer un remboursement sur bon validé et alimenter la caisse depuis le coffre. Une seule session ouverte par caissier et par poste ; sans session, la facturation et l’encaissement sont verrouillés.'),
   GesteReserve(
       id: gesteCaisseValiderCloture,
       libelle: 'Valider la clôture d’une session de caisse',
       module: 'M8',
       ecran: 'm8-sessions-caisse',
       rolesDefaut: ['comptable', 'da', 'admin'],
-      aide: 'Passer une session clôturée par le caissier (EN_ATTENTE_VALIDATION) à CLOTUREE, après lecture du comptage, de l’écart et du brouillard de caisse. Origine : le Comptable, la Directrice Administrative et l’administrateur.'),
+      aide: 'Passer une session clôturée par le caissier (EN_ATTENTE_VALIDATION) à CLOTUREE, après lecture du comptage, de l’écart et du brouillard de caisse.'),
   GesteReserve(
       id: gesteCaisseValiderBonRetour,
       libelle: 'Valider un remboursement (bon de retour ou d’avoir)',
       module: 'M8',
       ecran: 'm8-remboursements-caisse',
       rolesDefaut: ['pharmacien', 'comptable', 'da'],
-      aide: 'Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (Direction, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien, le Comptable et la Directrice Administrative.'),
+      aide: 'Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (Direction, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas.'),
   GesteReserve(
       id: gesteApprovisionnerCaisse,
       libelle: 'Approvisionner la caisse depuis le coffre',
       module: 'M8',
       ecran: 'm8-remboursements-caisse',
       rolesDefaut: ['da', 'comptable'],
-      aide: 'Verser des espèces du coffre dans la session ouverte d’un caissier : mouvement interne (aucune recette), tracé, signé par son auteur, écriture équilibrée (débit de la caisse, crédit du compte du coffre réglé aux paramètres). L’alerte de liquidité se lève sous le seuil de clinique (vide par défaut). Origine : la Directrice Administrative et le Comptable ; une fiche de rôle accorde ou retire.'),
+      aide: 'Verser des espèces du coffre dans la session ouverte d’un caissier : mouvement interne (aucune recette), tracé, signé par son auteur, écriture équilibrée (débit de la caisse, crédit du compte du coffre réglé aux paramètres). L’alerte de liquidité se lève sous le seuil de clinique (vide par défaut).'),
   GesteReserve(
       id: gesteCaisseQualifierEcart,
       libelle: 'Qualifier et valider un écart de caisse',
       module: 'M8',
       ecran: 'm8-sessions-caisse',
       rolesDefaut: ['comptable'],
-      aide: 'Dire si l’écart d’une session clôturée est un manquant (charge) ou un excédent (produit) et poser l’écriture de régularisation datée et motivée, qui solde le compte d’attente. L’agent de la session ne qualifie jamais son propre écart ; la session close n’est jamais réécrite. Origine : le Comptable.'),
+      aide: 'Dire si l’écart d’une session clôturée est un manquant (charge) ou un excédent (produit) et poser l’écriture de régularisation datée et motivée, qui solde le compte d’attente. L’agent de la session ne qualifie jamais son propre écart ; la session close n’est jamais réécrite.'),
   GesteReserve(
       id: gesteCaisseParametres,
       libelle: 'Régler les paramètres de caisse',
       module: 'M8',
       ecran: 'm8-parametres-caisse',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Le compte du coffre (alimentation de caisse), le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA (créer, modifier, archiver). Les montants se règlent par une version datée. Origine : l’administrateur et la Directrice Administrative ; une fiche de rôle accorde ou retire.'),
+      aide: 'Le compte du coffre (alimentation de caisse), le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA (créer, modifier, archiver). Les montants se règlent par une version datée.'),
   GesteReserve(
       id: gesteCaisseAutoriserRemise,
       libelle: 'Autoriser une remise exceptionnelle (au-delà du seuil)',
       module: 'M8',
       ecran: 'm8-facturation',
-      rolesDefaut: ['admin', 'da'],
-      aide: 'Une remise qui dépasse le seuil réglé aux paramètres de caisse (proposition de 10 % de la pièce, à valider par la Direction) ne s’émet qu’avec l’autorisation d’un rôle qui détient ce geste ; sans lui, la facturation refuse en le disant. Origine proposée, à valider : la Directrice Administrative et l’administrateur.'),
+      // Décision de la Direction du 08/12/2026 : au-delà du plafond (10 % OU 10 000 FCFA), SEULE la Direction accorde la remise.
+      rolesDefaut: ['direction'],
+      aide: 'Une remise qui dépasse le plafond réglé aux paramètres de caisse (10 % du montant remisé OU 10 000 FCFA par facture, décision de la Direction, modifiables) n’est accordée que par la Direction ; sans ce geste, la facturation refuse en le disant.'),
+  GesteReserve(
+      id: gesteAccorderRemise,
+      libelle: 'Accorder une remise',
+      module: 'M8',
+      ecran: 'm8-facturation',
+      rolesDefaut: ['admin', 'direction'],
+      aide: 'Poser une remise sur une prestation ou sur la facture entière, en montant ou en pourcentage, avec un motif obligatoire (auteur et date tracés). Sans ce geste, les champs de remise sont absents de « Nouvelle facture ». Au-delà du plafond (10 % OU 10 000 FCFA), seule la Direction accorde la remise. Jamais sur un bon du personnel ; jamais après l’émission (avoir).'),
+  GesteReserve(
+      id: gesteCaisseAccorderDiffere,
+      libelle: 'Accorder un règlement différé',
+      module: 'M8',
+      ecran: 'm8-facturation',
+      rolesDefaut: ['admin', 'da', 'direction'],
+      aide: 'Laisser un patient identifié régler plus tard le reste dû d’une facture : la facture reste partielle ou impayée, un engagement de paiement daté est posé à l’émission (une tranche ou un échéancier). La durée maximale et le plafond se règlent aux paramètres de caisse ; les prestations non réglées restent bloquées. Sans ce geste, la case « Règlement différé » est absente de « Nouvelle facture ».'),
   GesteReserve(
       id: gesteAlertesCaisse,
       libelle: 'Recevoir les notifications du poste de caisse',
       module: 'M8',
       ecran: '',
       rolesDefaut: ['caissier'],
-      aide: 'Les notifications adressées à la caisse. Séparer la caisse de la pharmacie : accorder ce droit au rôle qui encaisse, le retirer à celui qui délivre. Origine : le Caissier.'),
+      aide: 'Les notifications adressées à la caisse. Séparer la caisse de la pharmacie : accorder ce droit au rôle qui encaisse, le retirer à celui qui délivre.'),
   GesteReserve(
       id: gesteAlertesStock,
       libelle: 'Recevoir les notifications du poste stock',
       module: 'M6',
       ecran: '',
       rolesDefaut: ['stock', 'pharmacien', 'da'],
-      aide: 'Besoins accordés, réapprovisionnement et notifications adressées au stock. Origine : le gestionnaire de stock, le pharmacien et la DAF.'),
+      aide: 'Besoins accordés, réapprovisionnement et notifications adressées au stock.'),
   GesteReserve(
       id: gesteAlertesSeuilStock,
       libelle: 'Recevoir l’alerte « article sous son seuil »',
       module: 'M6',
       ecran: '',
       rolesDefaut: ['stock', 'pharmacien', 'caissier', 'da'],
-      aide: 'L’alerte d’un article sous son seuil d’alerte (encore filtrée par la lecture de l’écran des alertes). Origine : le gestionnaire de stock, le pharmacien, le Caissier-Dispensateur et la DAF.'),
+      aide: 'L’alerte d’un article sous son seuil d’alerte (encore filtrée par la lecture de l’écran des alertes).'),
   GesteReserve(
       id: gesteAlertesPeremption,
       libelle: 'Recevoir l’alerte « lot périmé ou proche de la péremption »',
       module: 'M6',
       ecran: '',
       rolesDefaut: ['stock', 'pharmacien', 'caissier', 'laborantin'],
-      aide: 'L’alerte de péremption d’un lot (encore filtrée par la lecture de l’écran des lots). Origine : le gestionnaire de stock, le pharmacien, le Caissier-Dispensateur et le Biologiste médical.'),
+      aide: 'L’alerte de péremption d’un lot (encore filtrée par la lecture de l’écran des lots).'),
   GesteReserve(
       id: gesteAlertesMecefRejet,
       libelle: 'Recevoir l’alerte « facture rejetée par la MECeF »',
       module: 'MECEF',
       ecran: '',
       rolesDefaut: ['caissier', 'comptable', 'da', 'assistant_comptable'],
-      aide: 'Une facture rejetée par l’administration fiscale, à corriger puis retransmettre. Origine : le Caissier, le Comptable, la DAF et l’Assistant de Direction.'),
+      aide: 'Une facture rejetée par l’administration fiscale, à corriger puis retransmettre.'),
   GesteReserve(
       id: gesteMecefRetransmettre,
       libelle: 'Retransmettre une pièce à la MECeF (une fois)',
       module: 'MECEF',
       ecran: 'mecef-transmission',
       rolesDefaut: ['caissier', 'da', 'admin'],
-      aide: 'Corriger et retransmettre une pièce refusée, expirée ou en attente : une seule fois sans le droit suivant. Jamais une vente normalisée. Origine : le Caissier, la DAF et l’administrateur.'),
+      aide: 'Corriger et retransmettre une pièce refusée, expirée ou en attente : une seule fois sans le droit suivant. Jamais une vente normalisée.'),
   GesteReserve(
       id: gesteMecefRetransmettreSansLimite,
       libelle: 'Retransmettre une pièce à la MECeF sans limite',
       module: 'MECEF',
       ecran: 'mecef-transmission',
       rolesDefaut: ['da', 'admin'],
-      aide: 'Retransmettre une pièce déjà retransmise une fois (s’ajoute au droit précédent). Origine : la DAF et l’administrateur.'),
+      aide: 'Retransmettre une pièce déjà retransmise une fois (s’ajoute au droit précédent).'),
   // --- Aucune liste de rôles en dur (compléments du 16/11/2026) : gestes transverses, origine = la liste d'avant. ---
   GesteReserve(
       id: gesteAlertesComptable,
@@ -789,182 +892,183 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'assistant_comptable', 'aide_comptable', 'da'],
-      aide: 'Les notifications adressées au poste comptable (besoin accordé, engagement). Origine : le Comptable, l’Assistant de Direction, l’Assistant Comptable et la DAF.'),
+      aide: 'Les notifications adressées au poste comptable (besoin accordé, engagement).'),
   GesteReserve(
       id: gesteAlertesDirection,
       libelle: 'Recevoir les notifications du poste de la Direction',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'dm'],
-      aide: 'Les notifications adressées à la Direction. Origine : la Direction, la DAF et le Directeur Médical.'),
+      aide: 'Les notifications adressées à la Direction.'),
   GesteReserve(
       id: gesteAlertesImagerie,
       libelle: 'Recevoir les notifications du poste d’imagerie',
       module: '*',
       ecran: '',
       rolesDefaut: ['echographiste', 'responsable_radiologie'],
-      aide: 'Les demandes d’imagerie adressées au poste d’imagerie. Origine : le technicien d’échographie et le Responsable Radiologie.'),
+      aide: 'Les demandes d’imagerie adressées au poste d’imagerie.'),
   GesteReserve(
       id: gesteAlertesLaboratoire,
       libelle: 'Recevoir les notifications et alertes du laboratoire',
       module: '*',
       ecran: '',
       rolesDefaut: ['laborantin'],
-      aide: 'Notifications adressées au laboratoire, analyses réglées à prélever, échantillons reçus à saisir. Origine : le Biologiste médical.'),
+      aide: 'Notifications adressées au laboratoire, analyses réglées à prélever, échantillons reçus à saisir.'),
   GesteReserve(
       id: gesteAlertesPrescripteur,
       libelle: 'Recevoir les notifications du prescripteur',
       module: '*',
       ecran: '',
       rolesDefaut: ['medecin', 'chirurgien', 'anesthesiste', 'dm'],
-      aide: 'Résultat disponible ou rectifié. Origine : le médecin, le chirurgien, l’anesthésiste et le Directeur Médical.'),
+      aide: 'Résultat disponible ou rectifié.'),
   GesteReserve(
       id: gesteAlertesSalleSoins,
       libelle: 'Recevoir les notifications de la salle de soins',
       module: '*',
       ecran: '',
       rolesDefaut: ['infirmier', 'aide_soignant', 'surveillant'],
-      aide: 'Prescriptions de soins adressées à la salle de soins. Origine : l’infirmier, l’aide-soignante et le surveillant.'),
+      aide: 'Prescriptions de soins adressées à la salle de soins.'),
   GesteReserve(
       id: gesteAlertesHospitalisation,
       libelle: 'Recevoir les notifications de l’hospitalisation',
       module: '*',
       ecran: '',
       rolesDefaut: ['infirmier', 'aide_soignant', 'surveillant', 'medecin'],
-      aide: 'Notifications adressées à l’hospitalisation. Origine : l’infirmier, l’aide-soignante, le surveillant et le médecin.'),
+      aide: 'Notifications adressées à l’hospitalisation.'),
   GesteReserve(
       id: gesteAlertesEcheancesFiscales,
       libelle: 'Recevoir l’alerte « échéance fiscale dépassée »',
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'da', 'assistant_comptable', 'direction'],
-      aide: 'Une échéance du calendrier fiscal dépassée et non payée. Origine : le Comptable, la DAF, l’Assistant de Direction et la Direction.'),
+      aide: 'Une échéance du calendrier fiscal dépassée et non payée.'),
   GesteReserve(
       id: gesteAlertesCreances,
       libelle: 'Recevoir l’alerte « créance assureur en souffrance »',
       module: '*',
       ecran: '',
       rolesDefaut: ['da', 'comptable', 'direction', 'assistant_comptable', 'aide_comptable', 'responsable_assurance'],
-      aide: 'Les créances assureur au-delà du seuil des objectifs de pilotage. Origine : la DAF, le Comptable, la Direction, l’Assistant de Direction, l’Assistant Comptable et le Responsable Assurance.'),
+      aide: 'Les créances assureur au-delà du seuil des objectifs de pilotage.'),
   GesteReserve(
       id: gesteAlertesBesoinsAValider,
       libelle: 'Recevoir l’alerte « bon de besoins à valider »',
       module: '*',
       ecran: '',
       rolesDefaut: ['da', 'direction'],
-      aide: 'Un bon d’expression de besoins soumis. Origine : la DAF et la Direction. Arbitrer reste le geste « Valider les achats ».'),
+      aide: 'Un bon d’expression de besoins soumis. Arbitrer reste le geste « Valider les achats ».'),
   GesteReserve(
       id: gesteAlertesEcrituresBrouillon,
       libelle: 'Recevoir l’alerte « pièce comptable en brouillon »',
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'da', 'aide_comptable'],
-      aide: 'Une pièce comptable en brouillon à contrôler. Origine : le Comptable, la DAF et l’Assistant Comptable.'),
+      aide: 'Une pièce comptable en brouillon à contrôler.'),
   GesteReserve(
       id: gesteAlertesDoublonsSync,
       libelle: 'Recevoir l’alerte « doublon détecté par la synchronisation »',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'comptable', 'admin'],
-      aide: 'Dossier, facture, encaissement, délivrance, avoir ou écriture en double, lit en conflit, stock négatif. Origine : la Direction, la DAF, le Comptable et l’administrateur.'),
+      aide: 'Dossier, facture, encaissement, délivrance, avoir ou écriture en double, lit en conflit, stock négatif.'),
   GesteReserve(
       id: gesteConflitsTrancher,
       libelle: 'Trancher un conflit entre postes',
       module: '*',
       ecran: '',
       rolesDefaut: ['da', 'direction', 'admin'],
-      aide: 'Trancher un champ écrit sur deux postes, arbitrer deux couvertures ouvertes, et en recevoir l’alerte. Origine : la DAF, la Direction et l’administrateur. L’appareil de la mère tranche toujours à son retour.'),
+      aide: 'Trancher un champ écrit sur deux postes, arbitrer deux couvertures ouvertes, et en recevoir l’alerte. L’appareil de la mère tranche toujours à son retour.'),
   GesteReserve(
       id: gesteSyncValiderFlux,
       libelle: 'Valider ou rejeter un flux échangé entre postes',
       module: '*',
       ecran: '',
       rolesDefaut: ['da', 'admin'],
-      aide: 'La validation institutionnelle d’un flux de la règle de fusion pair. Origine : la DAF et l’administrateur.'),
+      aide: 'La validation institutionnelle d’un flux de la règle de fusion pair.'),
   GesteReserve(
       id: gesteSystemeAdministrer,
       libelle: 'Administrer le système : poste mère et onglet « Système »',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Les écrans du groupe « Poste mère » (exploitation, cycle, plateforme) et l’onglet « Système » du ruban. Il n’ouvre pas les écrans : la matrice les règle à part. Origine : l’administrateur et la DAF.'),
+      aide: 'Les écrans du groupe « Poste mère » (exploitation, cycle, plateforme) et l’onglet « Système » du ruban. Il n’ouvre pas les écrans : la matrice les règle à part.'),
   GesteReserve(
       id: gesteInstallationConduire,
       libelle: 'Conduire l’assistant d’installation',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin'],
-      aide: 'L’assistant d’installation proposé tant qu’il est en cours sur ce poste. Origine : l’administrateur.'),
+      aide: 'L’assistant d’installation proposé tant qu’il est en cours sur ce poste.'),
   GesteReserve(
       id: gesteDoubleFacteurImpose,
       libelle: 'Double facteur imposé au rôle',
       module: '*',
       ecran: '',
       rolesDefaut: ['dm', 'da', 'direction', 'admin'],
-      aide: 'Le double facteur est coché d’office et imposé aux comptes du rôle, que la case soit cochée ou non. Origine : le Directeur Médical, la DAF, la Direction et l’administrateur.'),
+      aide: 'Le double facteur est coché d’office et imposé aux comptes du rôle, que la case soit cochée ou non.'),
   GesteReserve(
       id: gesteComptesReinitialiser,
       libelle: 'Réinitialiser le mot de passe d’un autre compte',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin'],
-      aide: 'Jamais son propre compte. Origine : l’administrateur.'),
+      aide: 'Jamais son propre compte.'),
   GesteReserve(
       id: gesteReglageVerrouSecours,
-      libelle: 'Régler le verrou de secours',
+      // Libellé élargi (Direction, 01/12/2026) : le geste règle aussi le délai d'un poste ORDINAIRE (valeur propre d'un fileul). L'identifiant technique ne change pas.
+      libelle: 'Régler le verrou de session des postes',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Le délai du verrou d’un poste de secours et la désignation de ce poste. Origine : l’administrateur et la DAF.'),
+      aide: 'Les délais de verrouillage d’un poste ordinaire et d’un poste de secours (valeurs de la clinique, et valeurs propres d’un poste fileul), et la désignation du poste de secours.'),
   GesteReserve(
       id: gesteReglageHorsSite,
       libelle: 'Régler la copie hors site des sauvegardes',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Destination, chiffrement et contrôle de la copie hors site. Origine : l’administrateur et la DAF.'),
+      aide: 'Destination, chiffrement et contrôle de la copie hors site.'),
   GesteReserve(
       id: gesteGererAppairage,
       libelle: 'Gérer l’appairage des postes et des mobiles',
       module: 'MERE',
       ecran: 'mere-appareils',
       rolesDefaut: ['admin', 'direction'],
-      aide: 'Émettre un code d’appairage attribué à un utilisateur système, modifier un code en attente ou un appareil appairé, annuler ou régénérer un code, révoquer un appareil (motif obligatoire, jamais de suppression) ; reçoit les notifications d’appairage. Origine PROPOSÉE, à valider par la Direction : l’administrateur et la Direction.'),
+      aide: 'Émettre un code d’appairage attribué à un utilisateur système, modifier un code en attente ou un appareil appairé, annuler ou régénérer un code, révoquer un appareil (motif obligatoire, jamais de suppression) ; reçoit les notifications d’appairage.'),
   GesteReserve(
       id: gesteApprouverAccesEleve,
       libelle: 'Approuver une demande d’accès à un rôle à privilèges élevés',
       module: 'MERE',
       ecran: 'mere-appareils',
       rolesDefaut: ['admin', 'direction', 'da'],
-      aide: 'Écran « Demandes d’accès » de la console de la mère : accorder à un poste fileul qui l’a demandé un rôle à privilèges élevés (un rôle qui détient ce geste ou celui de la gestion de l’appairage), après une confirmation renforcée (l’identifiant du demandeur ressaisi). Origine PROPOSÉE, à valider par la Direction : l’administrateur, la Direction et la DAF.'),
+      aide: 'Écran « Demandes d’accès » de la console de la mère : accorder à un poste fileul qui l’a demandé un rôle à privilèges élevés (un rôle qui détient ce geste ou celui de la gestion de l’appairage), après une confirmation renforcée (l’identifiant du demandeur ressaisi).'),
   GesteReserve(
       id: gesteReglageSms,
       libelle: 'Régler la passerelle SMS et tester l’envoi',
       module: 'MERE',
       ecran: 'mere-sms-passerelle',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Ouvrir ou fermer la passerelle SMS (fermée par défaut), envoyer un SMS d’essai, composer et déposer un SMS au relais depuis un modèle de message. Le journal des envois se lit avec le seul droit de l’écran. Origine PROPOSÉE, à valider par la Direction : l’administrateur et la DAF.'),
+      aide: 'Ouvrir ou fermer la passerelle SMS (fermée par défaut), envoyer un SMS d’essai, composer et déposer un SMS au relais depuis un modèle de message. Le journal des envois se lit avec le seul droit de l’écran.'),
   GesteReserve(
       id: gesteFiscalValiderConfiguration,
       libelle: 'Valider la configuration fiscale',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin'],
-      aide: 'Identité légale, obligations fiscales et paramètres ORTB datés. Origine : la Direction, la DAF et l’administrateur.'),
+      aide: 'Identité légale, obligations fiscales et paramètres ORTB datés.'),
   GesteReserve(
       id: gesteAibTenir,
       libelle: 'Tenir le barème de l’AIB et ses réglages',
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'admin', 'da'],
-      aide: 'Écrire une version du barème ou d’un réglage de l’AIB. La Direction lit sans écrire. Origine : le Comptable, l’administrateur et la DAF.'),
+      aide: 'Écrire une version du barème ou d’un réglage de l’AIB. La Direction lit sans écrire.'),
   GesteReserve(
       id: gesteFiscalConfirmer,
-      libelle: 'Confirmer un taux fiscal et arrêter un barème de l’AIB',
+      libelle: 'Confirmer un taux fiscal et saisir le taux de l’AIB',
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'da', 'admin'],
-      aide: 'Le bouton « Confirmer » des taux fiscaux (CNSS, VPS, barème de l’ITS, TVA…) ET l’arrêt d’une version du barème de l’AIB (écrans « Validations de l’AIB » et « Acompte sur impôt (AIB) ») : un seul droit, plus de double porte. Motif obligatoire, auteur et date tracés ; rien n’est écrasé, la confirmation s’ajoute à une date d’effet. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF.'),
+      aide: 'Le bouton « Confirmer » des taux fiscaux (CNSS, VPS, barème de l’ITS, TVA…) ET l’arrêt d’une version du barème de l’AIB (écrans « Validations de l’AIB » et « Acompte sur impôt (AIB) ») : un seul droit, plus de double porte. Motif obligatoire, auteur et date tracés ; rien n’est écrasé, la confirmation s’ajoute à une date d’effet.'),
   GesteReserve(
       id: gesteEmettreFactureTiers,
       libelle: 'Émettre une facture à un tiers payeur',
@@ -985,336 +1089,344 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'da'],
-      aide: 'Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (décision AG du 23/11/2026 : liste propre à ce geste, une case de la fiche de rôle).'),
+      aide: 'Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle.'),
   GesteReserve(
       id: gesteValidationsVueComplete,
       libelle: 'Voir toutes les familles au centre des validations',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin'],
-      aide: 'Sans ce droit, un profil ne voit que les familles qu’il valide. Origine : la Direction, la DAF et l’administrateur.'),
+      aide: 'Sans ce droit, un profil ne voit que les familles qu’il valide.'),
   GesteReserve(
       id: gesteConsulterTableauMobile,
       libelle: 'Consulter le tableau de bord et les validations sur un téléphone',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'dm', 'comptable'],
-      aide: 'Le téléphone reçoit de la mère, par le canal chiffré, des indicateurs agrégés et des ventilations sans aucun nom de patient (jamais un effectif inférieur à 5) et la liste des éléments à valider : il les consulte ; valider depuis le téléphone est le droit « Valider à distance ». Origine (proposition, la fiche de rôle règle) : la Direction, la DAF, le Directeur Médical et le Comptable, dont le profil porte déjà un tableau de bord décisionnel au poste.'),
+      aide: 'Le téléphone reçoit de la mère, par le canal chiffré, des indicateurs agrégés et des ventilations sans aucun nom de patient (jamais un effectif inférieur à 5) et la liste des éléments à valider : il les consulte ; valider depuis le téléphone est le droit « Valider à distance ».'),
   GesteReserve(
       id: gesteValidationsCentreElargi,
       libelle: 'Centre des validations élargi',
       module: '*',
       ecran: '',
       rolesDefaut: ['da', 'admin', 'direction', 'dm', 'comptable', 'surveillant', 'agentadmin'],
-      aide: 'Les profils qui ouvraient le centre des validations y gardent toutes les rubriques ; les autres n’y voient que les familles de leur rôle. Origine : la DAF, l’administrateur, la Direction, le Directeur Médical, le Comptable, le surveillant et l’agent administratif.'),
+      aide: 'Les profils qui ouvraient le centre des validations y gardent toutes les rubriques ; les autres n’y voient que les familles de leur rôle.'),
   GesteReserve(
       id: gesteValiderRefDirection,
       libelle: 'Valider les référentiels du ressort de la Direction',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin'],
-      aide: 'Modèles d’enquête, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur.'),
+      aide: 'Modèles d’enquête, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS.'),
   GesteReserve(
       id: gesteValiderRefLabo,
       libelle: 'Valider les variables et unités du laboratoire',
       module: '*',
       ecran: '',
       rolesDefaut: ['laborantin'],
-      aide: 'Les bornes suppléées du laboratoire. Origine : le Biologiste médical.'),
+      aide: 'Les bornes suppléées du laboratoire.'),
   GesteReserve(
       id: gesteValiderRefPathologies,
       libelle: 'Valider les pathologies',
       module: '*',
       ecran: '',
       rolesDefaut: ['dm', 'medecin'],
-      aide: 'Le tableau de morbidité. Origine : le Directeur Médical et le médecin.'),
+      aide: 'Le tableau de morbidité.'),
   GesteReserve(
       id: gesteValiderRefImagerie,
       libelle: 'Valider le catalogue de l’imagerie',
       module: '*',
       ecran: '',
       rolesDefaut: ['echographiste', 'responsable_radiologie', 'dm'],
-      aide: 'Examens et variables de l’imagerie. Origine : le technicien d’échographie, le Responsable Radiologie et le Directeur Médical.'),
+      aide: 'Examens et variables de l’imagerie.'),
   GesteReserve(
       id: gesteValiderRefBloc,
       libelle: 'Valider les check-listes du bloc',
       module: '*',
       ecran: '',
       rolesDefaut: ['responsable_bloc', 'chirurgien', 'anesthesiste'],
-      aide: 'Check-listes d’entrée et de sortie, échelles ASA et Mallampati. Origine : le Responsable Bloc Opératoire, le chirurgien et l’anesthésiste.'),
+      aide: 'Check-listes d’entrée et de sortie, échelles ASA et Mallampati.'),
   GesteReserve(
       id: gesteValiderRefRepartition,
       libelle: 'Valider la répartition fixe et variable des charges',
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'direction', 'da', 'admin'],
-      aide: 'La répartition proposée des comptes de charge (seuil de rentabilité). Origine : le Comptable, la Direction, la DAF et l’administrateur.'),
+      aide: 'La répartition proposée des comptes de charge (seuil de rentabilité).'),
   GesteReserve(
       id: gesteValiderRefBaremeAib,
       libelle: 'Valider le barème de l’AIB (marquage « à valider »)',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin', 'comptable'],
-      aide: 'Le marquage « à valider » d’une version du barème au centre des validations. Origine : la Direction, la DAF, l’administrateur et le Comptable.'),
+      aide: 'Le marquage « à valider » d’une version du barème au centre des validations.'),
   GesteReserve(
       id: gesteRhRegler,
       libelle: 'Régler le personnel',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Circuit de validation des présences, « l’agent modifie directement », délai du pointage par badge, copie de la fiche de paie sur le téléphone. Origine : l’administrateur et la DAF.'),
+      aide: 'Circuit de validation des présences, « l’agent modifie directement », délai du pointage par badge, copie de la fiche de paie sur le téléphone.'),
   GesteReserve(
       id: gesteRhPlanningIndividuel,
       libelle: 'Écrire le planning individuel d’un agent',
       module: '*',
       ecran: '',
       rolesDefaut: ['surveillant', 'da', 'admin'],
-      aide: 'Poser le régime individuel d’un agent (dérogation, remplacement, retour à la catégorie) à l’onglet « Planning individuel » de la fiche du personnel. Ne donne aucun autre droit RH ni aucune lecture de rémunération. Origine : le surveillant, la DAF et l’administrateur.'),
+      aide: 'Poser le régime individuel d’un agent (dérogation, remplacement, retour à la catégorie) à l’onglet « Planning individuel » de la fiche du personnel. Ne donne aucun autre droit RH ni aucune lecture de rémunération.'),
   GesteReserve(
       id: gesteRhEncadrer,
       libelle: 'Encadrer le planning du personnel',
       module: '*',
       ecran: '',
       rolesDefaut: ['surveillant', 'da', 'admin'],
-      aide: 'Poser et retirer le planning, voir et valider les propositions des agents, régulariser un pointage, consigner l’avis du chef de service sur un ordre de mission. Origine : le surveillant, la DAF et l’administrateur.'),
+      aide: 'Poser et retirer le planning, voir et valider les propositions des agents, régulariser un pointage, consigner l’avis du chef de service sur un ordre de mission.'),
   GesteReserve(
       id: gesteRhEtapeSurveillant,
       libelle: 'Valider l’étape « surveillant » du circuit RH',
       module: '*',
       ecran: '',
       rolesDefaut: ['surveillant', 'rh', 'admin'],
-      aide: 'Présences, absences et missions à l’étape du surveillant. Origine : le surveillant, le compte RH et l’administrateur (le RH y a été ajouté le 24/11/2026 sur décision de la Direction ; réglable par la fiche de rôle).'),
+      aide: 'Présences, absences et missions à l’étape du surveillant.'),
   GesteReserve(
       id: gesteRhEtapeDaf,
       libelle: 'Valider l’étape « directrice administrative » du circuit RH',
       module: '*',
       ecran: '',
       rolesDefaut: ['da', 'rh', 'admin'],
-      aide: 'Présences, absences et missions à l’étape de la directrice administrative. Origine : la DAF, le compte RH et l’administrateur (le RH y a été ajouté le 24/11/2026 sur décision de la Direction ; réglable par la fiche de rôle).'),
+      aide: 'Présences, absences et missions à l’étape de la directrice administrative.'),
   GesteReserve(
       id: gesteRhPointerBadge,
       libelle: 'Pointer un badge',
       module: '*',
       ecran: '',
       rolesDefaut: ['surveillant', 'da', 'admin', 'direction', 'rh'],
-      aide: 'Le pointage par badge à l’écran de vérification, quand le réglage est actif. Origine : le surveillant, la DAF, l’administrateur, la Direction et le compte RH.'),
+      aide: 'Le pointage par badge à l’écran de vérification, quand le réglage est actif.'),
   GesteReserve(
       id: gesteRhExporterPointagePaie,
       libelle: 'Exporter le pointage vers la paie',
       module: '*',
       ecran: '',
       rolesDefaut: ['surveillant', 'rh', 'da', 'admin'],
-      aide: 'Proposer à la paie les heures supplémentaires d’un mois issues du pointage rapproché des vacations : les déclarations naissent non validées, la paie les valide. Origine proposée (à valider) : le surveillant, la RH, la DAF et l’administrateur.'),
+      aide: 'Proposer à la paie les heures supplémentaires d’un mois issues du pointage rapproché des vacations : les déclarations naissent non validées, la paie les valide.'),
   GesteReserve(
       id: gesteQualiteModerer,
       libelle: 'Modérer les commentaires de satisfaction',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'admin'],
-      aide: 'Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée : la Direction, la DAF et l’administrateur.'),
+      aide: 'Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression.'),
   GesteReserve(
       id: gesteRhConfirmerValeur,
       libelle: 'Confirmer une valeur d’attente du dossier d’un agent',
       module: '*',
       ecran: '',
       rolesDefaut: ['da', 'admin'],
-      aide: 'Lever le marquage « provisoire » du salaire, de la catégorie, de la date d’embauche ou du numéro CNSS d’un agent, sur motif journalisé. Origine : la DAF et l’administrateur seulement (BF 3, 23/11/2026) ; jamais depuis la fiche de l’équipe.'),
+      aide: 'Lever le marquage « provisoire » du salaire, de la catégorie, de la date d’embauche ou du numéro CNSS d’un agent, sur motif journalisé.'),
   GesteReserve(
       id: gesteFicheEquipePersonnel,
       libelle: 'Ouvrir la fiche du personnel de son équipe',
       module: '*',
       ecran: '',
       rolesDefaut: ['surveillant'],
-      aide: 'Ouvrir la fiche COMPLÈTE d’un agent des services dont on a la charge, sans les champs de paie (salaire, CNSS, assurance, primes), masqués par le domaine. Origine : le surveillant (BF 1 à 3, 23/11/2026).'),
+      aide: 'Ouvrir la fiche COMPLÈTE d’un agent des services dont on a la charge, sans les champs de paie (salaire, CNSS, assurance, primes), masqués par le domaine.'),
   GesteReserve(
       id: gesteRhPlanningPersonnalise,
       libelle: 'Régler le planning personnalisé d’un agent',
       module: '*',
       ecran: '',
       rolesDefaut: ['surveillant', 'da', 'admin'],
-      aide: 'Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement. Origine : le surveillant, la DAF et l’administrateur.'),
+      aide: 'Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement.'),
   GesteReserve(
       id: gesteBlocProgrammer,
       libelle: 'Programmer une intervention au bloc',
       module: 'M3',
       ecran: 'm3-bloc-programmation',
       rolesDefaut: ['chirurgien', 'surveillant', 'admin', 'responsable_bloc'],
-      aide: 'Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent. Origine proposée, à valider par la Direction.'),
+      aide: 'Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent.'),
   GesteReserve(
       id: gesteBlocAnnuler,
       libelle: 'Annuler une intervention programmée',
       module: 'M3',
       ecran: 'm3-bloc-programmation',
       rolesDefaut: ['chirurgien', 'surveillant', 'direction', 'admin', 'responsable_bloc'],
-      aide: 'Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe. Origine proposée, à valider par la Direction.'),
+      aide: 'Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe.'),
   GesteReserve(
       id: gesteBlocSignerConsentement,
       libelle: 'Faire signer le consentement éclairé d’une intervention',
       module: 'M3',
       ecran: 'm3-bloc-dossier',
       rolesDefaut: ['chirurgien', 'anesthesiste', 'medecin', 'infirmier', 'responsable_bloc'],
-      aide: 'Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif. Origine proposée, à valider par la Direction.'),
+      aide: 'Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif.'),
   GesteReserve(
       id: gesteBlocValiderTexteConsentement,
       libelle: 'Valider un texte de consentement éclairé',
       module: 'M3',
       ecran: 'm3-bloc-programmation',
       rolesDefaut: ['dm', 'chirurgien', 'responsable_bloc'],
-      aide: 'Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical), le chirurgien (décision du 23/11/2026) et le Responsable Bloc Opératoire (décision du 25/11/2026).'),
+      aide: 'Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle.'),
   GesteReserve(
       id: gesteConsulterServiceMobile,
       libelle: 'Consulter « Mon service » sur un téléphone',
       module: 'M3',
       ecran: 'm3-poste-soins',
       rolesDefaut: ['infirmier', 'sage_femme', 'aide_soignant'],
-      aide: 'Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part. Origine : les soignants (décision du 23/11/2026).'),
+      aide: 'Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part.'),
   GesteReserve(
       id: gesteExecuterServiceMobile,
       libelle: 'Exécuter les soins du service depuis un téléphone',
       module: 'M3',
       ecran: 'm3-poste-soins',
       rolesDefaut: ['infirmier', 'sage_femme'],
-      aide: 'Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone. Origine : les rôles qui exécutent les soins.'),
+      aide: 'Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone.'),
   GesteReserve(
       id: gesteRapportsModelesEditer,
       libelle: 'Éditer les modèles de rapports',
       module: 'RAP',
       ecran: 'rapports-generateur',
       rolesDefaut: ['direction', 'da'],
-      aide: 'Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF, réglable par rôle.'),
+      aide: 'Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était.'),
   GesteReserve(
       id: gesteHosDeposerSoins,
       libelle: 'Déposer des soins et des administrations depuis un poste',
       module: 'M3',
       ecran: 'm3-poste-soins',
       rolesDefaut: ['infirmier', 'sage_femme', 'surveillant'],
-      aide: 'Les soins faits et les administrations saisis sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction.'),
+      aide: 'Les soins faits et les administrations saisis sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur.'),
   GesteReserve(
       id: gesteHosDeposerOrdres,
       libelle: 'Déposer des ordres médicaux et des prescriptions depuis un poste',
       module: 'M3',
       ecran: 'm3-poste-soins',
       rolesDefaut: ['medecin', 'chirurgien', 'anesthesiste', 'dm'],
-      aide: 'Les ordres et prescriptions d’hospitalisation saisis (ou modifiés, ou annulés) sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction.'),
+      aide: 'Les ordres et prescriptions d’hospitalisation saisis (ou modifiés, ou annulés) sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur.'),
   GesteReserve(
       id: gesteHosDeposerReglement,
       libelle: 'Déposer le règlement d’un ordre ou d’une prescription depuis un poste',
       module: 'M3',
       ecran: 'm3-poste-soins',
       rolesDefaut: ['caissier', 'pharmacien'],
-      aide: 'Le passage d’un ordre de « bloqué » à « en attente » et le statut de paiement d’une prescription, écrits par la caisse d’un poste rattaché, remontent à la mère. Origine proposée, à valider par la Direction.'),
+      aide: 'Le passage d’un ordre de « bloqué » à « en attente » et le statut de paiement d’une prescription, écrits par la caisse d’un poste rattaché, remontent à la mère.'),
   GesteReserve(
       id: gesteSiglesResoudreCollisions,
       libelle: 'Résoudre les collisions de sigles',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'admin'],
-      aide: 'Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur ; le droit d’écrire sur l’écran ne suffit plus.'),
+      aide: 'Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée).'),
   GesteReserve(
       id: gesteImagerieExecuter,
       libelle: 'Exécuter l’imagerie sans la prescrire',
       module: '*',
       ecran: '',
       rolesDefaut: ['echographiste', 'responsable_radiologie'],
-      aide: 'Lire tous les comptes rendus d’imagerie, ouvrir celui d’un examen payé, ne jamais créer de demande (prescrire n’est pas exécuter). Origine : le technicien d’échographie et le Responsable Radiologie.'),
+      aide: 'Lire tous les comptes rendus d’imagerie, ouvrir celui d’un examen payé, ne jamais créer de demande (prescrire n’est pas exécuter).'),
   GesteReserve(
       id: gesteRubriquesChirurgicales,
       libelle: 'Écrire les rubriques chirurgicales du dossier de consultation',
       module: '*',
       ecran: '',
       rolesDefaut: ['chirurgien'],
-      aide: 'Les rubriques chirurgicales s’écrivent par le chirurgien et se lisent par tous. Origine : le chirurgien (la fonction de chirurgien de l’agent les ouvre aussi).'),
+      aide: 'Les rubriques chirurgicales s’écrivent par le chirurgien et se lisent par tous.'),
   GesteReserve(
       id: gesteAchatsRegistre,
       libelle: 'Voir les besoins validés et le registre complet des achats',
       module: '*',
       ecran: '',
       rolesDefaut: ['comptable', 'stock', 'da', 'direction', 'admin', 'aide_comptable'],
-      aide: 'Les vues « Besoins validés » et « Tous les bons » de l’expression des besoins. Origine : le Comptable, le gestionnaire de stock, la DAF, la Direction, l’administrateur et l’Assistant Comptable.'),
+      aide: 'Les vues « Besoins validés » et « Tous les bons » de l’expression des besoins.'),
   GesteReserve(
       id: gestePtaAdopter,
       libelle: 'Adopter, renvoyer ou clôturer le plan de travail annuel',
       module: 'M13',
       ecran: 'm13-plan-annuel',
       rolesDefaut: ['direction', 'da'],
-      aide: 'Adopter un plan soumis (motif et date, jamais par celui qui l’a soumis), le renvoyer en brouillon, le clôturer avec son bilan. Depuis un poste rattaché, le geste est transmis à la mère, qui l’applique. Origine : Modèle proposé le 16/11/2026, à valider (la Direction et la DAF).'),
+      aide: 'Adopter un plan soumis (motif et date, jamais par celui qui l’a soumis), le renvoyer en brouillon, le clôturer avec son bilan. Depuis un poste rattaché, le geste est transmis à la mère, qui l’applique.'),
   GesteReserve(
       id: gestePtaRegler,
       libelle: 'Régler les référentiels du plan de travail annuel',
       module: 'M13',
       ecran: 'm13-plan-annuel',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Axes, états d’avancement et sources de financement du plan (écran du plan, carte « Référentiels du plan »), périodicité, seuil d’alerte de retard et préfixe de numérotation (Paramètres, famille « Plan de travail annuel »). Origine proposée, à valider : l’administrateur et la DAF.'),
+      aide: 'Axes, états d’avancement et sources de financement du plan (écran du plan, carte « Référentiels du plan »), périodicité, seuil d’alerte de retard et préfixe de numérotation (Paramètres, famille « Plan de travail annuel »).'),
   GesteReserve(
       id: gesteAlertesPtaRetard,
       libelle: 'Recevoir l’alerte « action du plan de travail annuel en retard »',
       module: '*',
       ecran: '',
       rolesDefaut: ['direction', 'da'],
-      aide: 'Une ligne par action non terminée dont la période est échue depuis plus que le seuil réglé. Origine proposée, à valider : la Direction et la DAF.'),
+      aide: 'Une ligne par action non terminée dont la période est échue depuis plus que le seuil réglé.'),
   GesteReserve(
       id: gesteBaseExporter,
       libelle: 'Exporter la base complète (fichier portable chiffré)',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Un fichier unique : manifeste lisible (version du logiciel et du schéma, date, clinique, compteurs, empreinte) et contenu compressé chiffré par la clé de la clinique. Aucune clé, aucun haché de mot de passe dans le fichier. Sur un fileul, la file des saisies non confirmées voyage avec. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Un fichier unique : manifeste lisible (version du logiciel et du schéma, date, clinique, compteurs, empreinte) et contenu compressé chiffré par la clé de la clinique. Aucune clé, aucun haché de mot de passe dans le fichier. Sur un fileul, la file des saisies non confirmées voyage avec.'),
   GesteReserve(
       id: gesteBaseImporter,
       libelle: 'Importer une base depuis un export portable',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Contrôle l’empreinte, le déchiffrement, la clinique et la version du format, applique la chaîne de migrations, écrit dans un magasin NEUF ; la mise en service est un second geste explicite, tracé. Un fileul rattaché remplace son magasin après une copie préalable vérifiée et reste soumis à la mère. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Contrôle l’empreinte, le déchiffrement, la clinique et la version du format, applique la chaîne de migrations, écrit dans un magasin NEUF ; la mise en service est un second geste explicite, tracé. Un fileul rattaché remplace son magasin après une copie préalable vérifiée et reste soumis à la mère.'),
   GesteReserve(
       id: gesteMajLeverBlocage,
       libelle: 'Lever le blocage d’une mise à jour (force majeure)',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Autorise l’installation sans sauvegarde vérifiée de moins de N heures. Le motif est obligatoire ; l’auteur, la date et le motif sont journalisés. Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Autorise l’installation sans sauvegarde vérifiée de moins de N heures. Le motif est obligatoire ; l’auteur, la date et le motif sont journalisés.'),
   GesteReserve(
       id: gesteLancerMiseAJour,
       libelle: 'Lancer la mise à jour du logiciel (parcours guidé)',
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Un seul droit pour tout le parcours : copie vérifiée récente, export portable chiffré, migration de format explicite, contrôle, retour arrière, restauration de la clé de la clinique. Origine : l’administrateur et la Directrice Administrative (décision BG 3 du 23/11/2026) ; une fiche de rôle l’accorde ou le retire.'),
+      aide: 'Un seul droit pour tout le parcours : copie vérifiée récente, export portable chiffré, migration de format explicite, contrôle, retour arrière, restauration de la clé de la clinique.'),
   GesteReserve(
       id: gesteRepriseEmettre,
       libelle: 'Émettre un code de reprise d’un poste fileul',
       module: 'MERE',
       ecran: 'mere-reprise-poste',
       rolesDefaut: ['admin', 'da'],
-      aide: 'Écran « Reprise d’un poste » de la console de la mère. Le code remet à un poste neuf les plages de numéros et les baux d’un ancien poste fileul et révoque ce dernier ; il s’affiche une seule fois, vaut le temps que la mère annonce, et n’est jamais écrit au journal (seuls le poste repris et l’échéance le sont). Origine : l’administrateur et la Directrice Administrative.'),
+      aide: 'Écran « Reprise d’un poste » de la console de la mère. Le code remet à un poste neuf les plages de numéros et les baux d’un ancien poste fileul et révoque ce dernier ; il s’affiche une seule fois, vaut le temps que la mère annonce, et n’est jamais écrit au journal (seuls le poste repris et l’échéance le sont).'),
   GesteReserve(
       id: gesteDocumentsFiscauxImporter,
       libelle: 'Importer ou archiver la liasse fiscale déposée et le classeur de baseline',
       module: 'M12',
       ecran: 'm12-liasse-import',
-      rolesDefaut: ['comptable', 'da'],
-      aide: 'Poser une nouvelle version datée (source, date de dépôt, auteur) d’une liasse ou d’un classeur, ou en archiver une avec motif : rien n’est supprimé, la plus récente fait foi, les états financiers la lisent. Depuis un poste rattaché, la demande d’import est transmise à la mère, qui la rejoue sous votre rôle ; l’archivage d’une version se fait sur la mère. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF.'),
+      // L'administrateur système le reçoit aussi d'origine (demande de l'utilisateur du 11/12/2026 ; migration `RD-1112-ADMIN-LIASSE` pour les postes installés).
+      rolesDefaut: ['comptable', 'da', 'admin'],
+      aide: 'Poser une nouvelle version datée (source, date de dépôt, auteur) d’une liasse ou d’un classeur, ou en archiver une avec motif : rien n’est supprimé, la plus récente fait foi, les états financiers la lisent. Depuis un poste rattaché, la demande d’import est transmise à la mère, qui la rejoue sous votre rôle ; l’archivage d’une version se fait sur la mère.'),
   GesteReserve(
       id: gesteFichesAideValider,
       libelle: 'Valider une fiche d’aide de l’assistant',
       module: 'CFG',
       ecran: 'cfg-fiches-aide',
       rolesDefaut: ['direction', 'da', 'admin'],
-      aide: 'Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle. Origine PROPOSÉE, à valider par la Direction : la Direction et la DAF.'),
+      aide: 'Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle.'),
   GesteReserve(
       id: gesteCertificatRediger,
       libelle: 'Rédiger ou corriger le texte d’un certificat médical',
       module: 'M1',
       ecran: 'm1-pieces',
       rolesDefaut: ['dm', 'medecin', 'chirurgien'],
-      aide: 'Saisir le texte (mentions de la trame, texte libre) d’un certificat médical à la délivrance, ou le corriger par un NOUVEAU certificat qui référence l’ancien (archivé avec son motif). Un certificat délivré ne se réécrit jamais. Origine proposée, à valider par la Direction : le Directeur Médical, le médecin et le chirurgien.'),
+      aide: 'Saisir le texte (mentions de la trame, texte libre) d’un certificat médical à la délivrance, ou le corriger par un NOUVEAU certificat qui référence l’ancien (archivé avec son motif). Un certificat délivré ne se réécrit jamais.'),
   GesteReserve(
       id: gesteCertificatModelesRegler,
       libelle: 'Régler les modèles de texte des certificats',
       module: 'CFG',
       ecran: 'cfg-types-piece',
-      rolesDefaut: ['dm', 'direction'],
-      aide: 'Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré. Origine proposée, à valider par la Direction : le Directeur Médical et la Direction.'),
+      rolesDefaut: ['admin', 'dm', 'direction'],
+      aide: 'Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré.'),
+  GesteReserve(
+      id: gesteCertificatTextesContresigner,
+      libelle: 'Contresigner le texte en vigueur d’une pièce certifiante',
+      module: 'CFG',
+      ecran: 'cfg-types-piece',
+      rolesDefaut: ['dm', 'admin'],
+      aide: 'Lever la mention « Modèle proposé, à valider par … » d’un texte de certificat adopté par défaut ; la contresignature est tracée (nom, rôle, date). Le texte, lui, ne change pas.'),
   GesteReserve(
 
       id: gesteSyncDeclencher,
@@ -1322,7 +1434,7 @@ const List<GesteReserve> gestesReserves = [
       module: '*',
       ecran: '',
       rolesDefaut: ['admin', 'da', 'direction'],
-      aide: 'Les boutons « Envoyer », « Recevoir » et « Envoi sur tous les postes fileuls » de la fenêtre « Synchronisation » de la barre supérieure. Sans lui, ils sont absents ; l’état reste lisible. Origine proposée, à valider par la Direction : l’administrateur, la DAF et la Direction.'),
+      aide: 'Les boutons « Envoyer », « Recevoir » et « Envoi sur tous les postes fileuls » de la fenêtre « Synchronisation » de la barre supérieure. Sans lui, ils sont absents ; l’état reste lisible.'),
   GesteReserve(
 
       id: gesteReglageEditeur,
@@ -1330,63 +1442,63 @@ const List<GesteReserve> gestesReserves = [
       module: 'CFG',
       ecran: 'cfg-systeme',
       rolesDefaut: ['admin'],
-      aide: 'Nom, fonction, adresses e-mail, téléphone et horaires de l’éditeur du logiciel, affichés par « Contactez l’éditeur » et « Aide & À propos ». Chaque modification est une version datée. Les horaires vides ne sont pas affichés. Origine : l’administrateur.'),
+      aide: 'Nom, fonction, adresses e-mail, téléphone et horaires de l’éditeur du logiciel, affichés par « Contactez l’éditeur » et « Aide & À propos ». Chaque modification est une version datée. Les horaires vides ne sont pas affichés.'),
   GesteReserve(
       id: gesteRhAffecterPoste,
       libelle: 'Affecter un agent à un poste',
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Ouvrir une affectation (principale, intérim, mutation, promotion, détachement) : un agent peut occuper plusieurs postes, un poste porte plusieurs titulaires jusqu’à son effectif cible. Une affectation ne se supprime jamais. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+      aide: 'Ouvrir une affectation (principale, intérim, mutation, promotion, détachement) : un agent peut occuper plusieurs postes, un poste porte plusieurs titulaires jusqu’à son effectif cible. Une affectation ne se supprime jamais.'),
   GesteReserve(
       id: gesteRhCloturerAffectation,
       libelle: 'Clôturer ou archiver une affectation',
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Poser la date de fin et le motif d’une affectation, ou l’archiver avec motif : elle reste lisible dans l’historique, rien n’est supprimé. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+      aide: 'Poser la date de fin et le motif d’une affectation, ou l’archiver avec motif : elle reste lisible dans l’historique, rien n’est supprimé.'),
   GesteReserve(
       id: gesteRhProposerRemuneration,
       libelle: 'Proposer une augmentation de rémunération',
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine : la RH, la DAF et la Direction.'),
+      aide: 'Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne.'),
   GesteReserve(
       id: gesteRhValiderRemuneration,
       libelle: 'Valider ou rejeter une ligne de rémunération',
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Valider ou rejeter une ligne proposée, jamais celle dont on est l’auteur : aucun droit ne lève cette séparation. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+      aide: 'Valider ou rejeter une ligne proposée, jamais celle dont on est l’auteur : aucun droit ne lève cette séparation.'),
   GesteReserve(
       id: gesteRhConsulterRemuneration,
       libelle: 'Consulter la rémunération du personnel',
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine : la RH, la DAF et la Direction.'),
+      aide: 'Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information restreinte » s’affiche.'),
   GesteReserve(
       id: gesteRhConsulterCarriere,
       libelle: 'Consulter la carrière d’un agent',
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction.'),
+      aide: 'Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant.'),
   GesteReserve(
       id: gesteRhStatistiques,
       libelle: 'Ouvrir les statistiques RH',
       module: 'PIL',
       ecran: '',
       rolesDefaut: ['direction', 'da', 'rh', 'admin'],
-      aide: 'Ouvrir l’écran des statistiques RH du ruban Pilotage ; la masse salariale et le salaire moyen exigent en plus le droit de consulter la rémunération ; sous cinq agents, une cellule est masquée. Origine proposée, à valider par la Direction : la Direction, la DAF, la RH et l’administrateur.'),
+      aide: 'Ouvrir l’écran des statistiques RH du ruban Pilotage ; la masse salariale et le salaire moyen exigent en plus le droit de consulter la rémunération ; sous cinq agents, une cellule est masquée.'),
   GesteReserve(
       id: gesteRhReglerGrille,
       libelle: 'Régler la grille salariale',
       module: 'M10',
       ecran: '',
       rolesDefaut: ['rh', 'da', 'direction'],
-      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif). Une version ne se réécrit jamais ; l’import par classeur relève du geste « Importer la grille salariale ». Origine : la RH, la DAF et la Direction.'),
+      aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif). Une version ne se réécrit jamais ; l’import par classeur relève du geste « Importer la grille salariale ».'),
   GesteReserve(
       id: gesteRhImporterGrille,
       libelle: 'Importer la grille salariale',
@@ -1394,7 +1506,131 @@ const List<GesteReserve> gestesReserves = [
       // L'écran d'import est AJOUTÉ par le poste (absent du manifeste de base) : le geste suit son module, comme les autres gestes RH.
       ecran: '',
       rolesDefaut: ['rh', 'da', 'admin'],
-      aide: 'Importer le classeur de la grille salariale (écran « Importation de la grille salariale »), elle seule : ni le personnel ni les autres jeux. La validation d’une rémunération reste à la Direction. Origine : la RH, la DAF et l’administrateur ; réglable par la fiche de rôle.'),
+      aide: 'Importer le classeur de la grille salariale (écran « Importation de la grille salariale »), elle seule : ni le personnel ni les autres jeux. La validation d’une rémunération reste à la Direction.'),
+  GesteReserve(
+      id: gesteRhAssuranceDerogerPlafond,
+      libelle: 'Déroger au plafond de l’assurance du personnel',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['rh', 'da', 'direction'],
+      aide: 'Émettre un bon de prise en charge du personnel au-delà du plafond annuel : la dérogation est horodatée, signée et motivée. Sans ce droit, le dépassement est refusé et l’excédent se facture en caisse normale.'),
+  GesteReserve(
+      id: gesteRhAssuranceVerifierBon,
+      libelle: 'Vérifier un bon M10 et enregistrer son exécution',
+      module: 'M10',
+      ecran: '',
+      rolesDefaut: ['laborantin', 'responsable_radiologie', 'echographiste', 'pharmacien', 'caissier'],
+      aide: 'Lire le QR interne d’un bon de prise en charge du personnel (ou saisir son numéro) au laboratoire, à l’imagerie ou à la pharmacie : un bon valide s’exécute et l’exécution est journalisée ; un bon annulé ou expiré par le départ de l’agent est refusé.'),
+  GesteReserve(
+      id: gesteViserService,
+      libelle: 'Viser au titre du service',
+      module: '*',
+      ecran: '',
+      rolesDefaut: [],
+      aide: 'Viser, comme chef de service, une expression de besoins, une proposition de planning, des heures supplémentaires ou un congé avant la validation finale (Direction ou RH), quand le paramètre « visa du chef de service » est activé. Refusé à qui n’est pas le chef du service de la pièce à l’organigramme.'),
+  GesteReserve(
+      id: gesteDotationGerer,
+      libelle: 'Gérer les dotations : enregistrer un don, valider et clôturer une enveloppe',
+      module: 'M8',
+      ecran: 'm8-dotations-fonds',
+      rolesDefaut: ['admin', 'da', 'direction', 'comptable'],
+      aide: 'Écran « Fonds & donateurs » : enregistrer un donateur et un don entrant (financier, en nature, équipement), valider l’enveloppe (sans validation elle ne règle rien), la rendre disponible en caisse (versement « Dotation / Fonds social »), la clôturer. Les écritures naissent en brouillon, comptes proposés à valider par le comptable.'),
+  GesteReserve(
+      id: gesteDotationAccorder,
+      libelle: 'Accorder une prise en charge sociale (validation de la Direction)',
+      module: 'M8',
+      ecran: 'm8-dons-gratuites',
+      rolesDefaut: ['da', 'direction'],
+      aide: 'Écran « Dons & gratuités » : approuver une prise en charge sociale dont le montant dépasse le seuil réglé (validation électronique de la Direction), clôturer une campagne gratuite. En deçà du seuil, une autre personne habilitée à l’écran approuve (jamais le demandeur lui-même).'),
+  GesteReserve(
+      id: gesteDotationStock,
+      libelle: 'Intégrer un don en stock et remettre un médicament donné',
+      module: 'M8',
+      ecran: 'm8-dotations-fonds',
+      rolesDefaut: ['pharmacien', 'stock', 'admin', 'da'],
+      aide: 'Entrer les lots d’un don en nature au stock de la pharmacie (origine « don », coût d’achat zéro, FEFO) et remettre gratuitement un médicament donné à un bénéficiaire (prise en charge approuvée ou campagne ouverte). Un lot donné ne se vend jamais au comptoir.'),
+  // Suite du lot 1 des écrans (Direction, 08/12/2026) : origines PROPOSÉES, à valider par la Direction.
+  GesteReserve(
+      id: gesteMdoTransmettre,
+      libelle: 'Marquer « transmise » une déclaration de maladie à déclaration obligatoire',
+      module: 'M2',
+      ecran: 'm2-maladies-declaration',
+      // K3 (Direction, 09/12/2026) : TRANCHÉ — le directeur médical ET les médecins (origine confirmée telle quelle).
+      rolesDefaut: ['dm', 'medecin'],
+      aide: 'La déclaration transmise aux autorités sanitaires (moyen et référence consignés) ne se modifie plus. Sans ce geste, la commande est absente.'),
+  GesteReserve(
+      id: gesteLaboCqDecider,
+      libelle: 'Accepter ou rejeter un contrôle qualité du laboratoire',
+      module: 'M5',
+      ecran: 'm5-controle-qualite',
+      rolesDefaut: ['laborantin'],
+      aide: 'Le statut proposé par les règles de contrôle n’est qu’une proposition ; accepter un contrôle qui viole une règle de rejet exige un motif.'),
+  GesteReserve(
+      id: gesteLaboSousTraitanceViser,
+      libelle: 'Viser le résultat d’une analyse sous-traitée',
+      module: 'M5',
+      ecran: 'm5-sous-traitance',
+      rolesDefaut: ['laborantin'],
+      aide: 'Le biologiste vise le résultat reçu du laboratoire partenaire avant sa remise.'),
+  GesteReserve(
+      id: gesteImagerieCrSigner,
+      libelle: 'Signer un compte rendu d’imagerie (et y ajouter un addendum)',
+      module: 'M2',
+      ecran: 'm2-comptes-rendus-imagerie',
+      rolesDefaut: ['responsable_radiologie'],
+      aide: 'Un compte rendu signé ne se réécrit plus : seul un addendum daté, au nom du signataire, s’y ajoute.'),
+  // Lot 2 des écrans (Direction, 08/12/2026) : origines PROPOSÉES, à valider par la Direction.
+  GesteReserve(
+      id: gesteComptaLettrer,
+      libelle: 'Lettrer ou dé-lettrer un compte de tiers',
+      module: 'M12',
+      ecran: 'm12-comptes-tiers',
+      rolesDefaut: ['comptable', 'admin'],
+      aide: 'Le lettrage rapproche des lignes d’un même compte de tiers dont le total s’annule ; le dé-lettrage exige un motif. Sans ce geste, la commande est absente.'),
+  GesteReserve(
+      id: gesteComptaMoisCloturer,
+      libelle: 'Clôturer un mois comptable',
+      module: 'M12',
+      ecran: 'm12-cloture-mensuelle',
+      rolesDefaut: ['comptable', 'admin'],
+      aide: 'Un mois clos ferme la saisie de ses écritures (le lettrage reste ouvert). La clôture est refusée tant qu’un contrôle est en échec.'),
+  GesteReserve(
+      id: gesteComptaMoisRouvrir,
+      libelle: 'Rouvrir un mois comptable clos',
+      module: 'M12',
+      ecran: 'm12-cloture-mensuelle',
+      // K6 (Direction, 09/12/2026) : Direction, administrateur ET comptable (le motif reste obligatoire).
+      rolesDefaut: ['direction', 'admin', 'comptable'],
+      aide: 'La réouverture porte son motif ; elle est gardée dans l’historique du mois.'),
+  GesteReserve(
+      id: gesteAccordPrealableDecider,
+      libelle: 'Accorder ou refuser un accord préalable',
+      module: 'M9',
+      ecran: 'm9-accords-prealables',
+      // K8 (Direction, 09/12/2026) : Responsable Assurance, administrateur, Direction ET comptable ; ni le caissier ni l'aide-comptable d'origine (la fiche de rôle peut l'accorder).
+      rolesDefaut: ['responsable_assurance', 'admin', 'direction', 'comptable'],
+      aide: 'Enregistre la réponse de la compagnie (accord, avec son taux ; refus, avec son motif). Une décision ne se prend qu’une fois.'),
+  GesteReserve(
+      id: gesteRappelLotBloquer,
+      libelle: 'Bloquer et retirer du stock les lots d’un rappel',
+      module: 'M6',
+      ecran: 'm6-rappels-lots',
+      rolesDefaut: ['pharmacien', 'stock', 'admin'],
+      aide: 'Met en quarantaine les lots rappelés présents au stock (ils ne sortent plus), puis prépare leur retour au fournisseur.'),
+  GesteReserve(
+      id: gesteRappelLotBeneficiaires,
+      libelle: 'Lire les bénéficiaires d’un lot rappelé',
+      module: 'M6',
+      ecran: 'm6-rappels-lots',
+      rolesDefaut: ['pharmacien', 'admin'],
+      aide: 'La liste des patients qui ont reçu le lot (dispensations) : accès réservé, jamais écrit dans une notification.'),
+  GesteReserve(
+      id: gesteEiClore,
+      libelle: 'Clore un événement indésirable',
+      module: 'M13',
+      ecran: 'm13-evenements-indesirables',
+      rolesDefaut: ['direction', 'dm', 'admin'],
+      aide: 'La clôture suit l’action corrective et porte sa conclusion ; l’événement clos ne se modifie plus.'),
 ];
 
 GesteReserve? gesteReserve(String id) {

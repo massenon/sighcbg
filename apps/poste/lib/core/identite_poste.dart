@@ -62,13 +62,23 @@ void _signaler() {
 
 final Expando<VoidCallback> _branches = Expando<VoidCallback>('identite');
 
-/// Branche l'identité sur le magasin : application immédiate, puis à chaque changement de la collection `ressources`. Idempotent.
+/// LES LIBELLÉS AFFICHÉS DES RÔLES (point E, 09/12/2026) : la version du réglage `roles.libellesAffiches` EN FORCE À LA DATE DU JOUR, posée sur [LibellesRoles] (porte d'entrée des
+/// écrans, comme l'identité). Sans version, le défaut de l'installation (`IdentiteClinique.libellesRolesDefaut`).
+void appliquerLibellesRoles(Magasin m, {DateTime? date}) {
+  final avant = LibellesRoles.enVigueur;
+  LibellesRoles.appliquer(libellesRolesA(m.collection(parCollectionParametres).toutes, parametreDateIso(date ?? DateTime.now())));
+  if ('$avant' != '${LibellesRoles.enVigueur}') _signaler();
+}
+
+/// Branche l'identité sur le magasin : application immédiate, puis à chaque changement de la collection `ressources`. Idempotent. Les libellés des rôles suivent la collection `parametres`.
 void brancherIdentite(Magasin m) {
   appliquerIdentite(m);
+  appliquerLibellesRoles(m);
   if (_branches[m] != null) return;
   void ecoute() => appliquerIdentite(m);
   m.collection('ressources').addListener(ecoute);
   m.collection('identiteLegale').addListener(ecoute);
+  m.collection(parCollectionParametres).addListener(() => appliquerLibellesRoles(m));
   _branches[m] = ecoute;
 }
 

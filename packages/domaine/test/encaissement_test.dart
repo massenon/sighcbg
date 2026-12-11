@@ -52,6 +52,10 @@ void main() {
           aujourdhui: date,
           maintenant: '2026-10-30T10:00:00.000Z',
           ecritures: journal,
+          // ÉCART VOULU (référentiel SYSCOHADA de la Direction, 07/12/2026) : les vecteurs de la maquette portent l'ancien plan (part assurée au 411110, tout mode en caisse).
+          // Ils rejouent l'ARITHMÉTIQUE avec ce plan-là ; les comptes du référentiel sont vérifiés par `cpa_syscohada_test.dart`.
+          compteCreanceCompagnie: compteClientsAssurance,
+          comptesParMode: '',
         );
         journal.addAll(r.ecritures.map((e) => {
               'numero': e['numero'],
@@ -119,7 +123,8 @@ void main() {
 
         // Écritures : mêmes comptes, mêmes montants, même numéro — comparées par compte (l'ordre n'a pas de sens comptable).
         final ecr = {for (final e in r.ecritures) e['compte']: e};
-        final att = {for (final e in l(etape['ecritures'])) e['compte']: e};
+        // Comptes validés par le comptable (07/12/2026) : la caisse des vecteurs (571000, ancien plan) est la caisse en vigueur (`compteCaisse`, 571100).
+        final att = {for (final e in l(etape['ecritures'])) (e['compte'] == '571000' ? compteCaisse : e['compte']): e};
         expect(ecr.keys.toSet(), att.keys.toSet(), reason: '$raison : comptes');
         for (final compte in att.keys) {
           for (final k in [
@@ -192,6 +197,8 @@ void testsCorrections() {
     final toutes = <Map<String, Object?>>[];
     for (final ligne in ['A1', 'A2']) {
       final r = encaisser(f,
+          compteCreanceCompagnie: compteClientsAssurance,
+          comptesParMode: '',
           lignes: [ligne],
           aujourdhui: '2026-10-30',
           maintenant: 'x',
@@ -204,7 +211,7 @@ void testsCorrections() {
         .where((e) => e['compte'] == compte)
         .fold(0.0, (a, e) => a + (e[sens]! as num));
     expect(somme('411110', 'debit'), 14000);
-    expect(somme('571000', 'debit'), 3000);
+    expect(somme('571100', 'debit'), 3000);
     expect(somme('706000', 'credit'), 17000);
     expect(toutes.fold(0.0, (a, e) => a + (e['debit']! as num)),
         toutes.fold(0.0, (a, e) => a + (e['credit']! as num)));
@@ -217,13 +224,13 @@ void testsCorrections() {
       {
         'numero': 'CAI-2026-00007',
         'pieceId': 'AUTRE',
-        'compte': '571000',
+        'compte': '571100',
         'journal': 'CAI'
       },
       {
         'numero': 'CAI-2027-00002',
         'pieceId': 'AUTRE2',
-        'compte': '571000',
+        'compte': '571100',
         'journal': 'CAI'
       },
     ];
@@ -286,11 +293,11 @@ void testsCorrections() {
       final a = encaisser(f,
           aujourdhui: '2026-11-09',
           maintenant: 'x',
-          acheteur: {'aibTaux': 7});
-      expect(a.refusCode, 'AIB_TAUX_INVALIDE');
+          acheteur: {'aibTaux': 150});
+      expect(a.refusCode, 'AIB_TAUX_INVALIDE', reason: 'le taux se saisit (01/12/2026) : plus de liste 0, 1, 5 %, mais toujours de 0 à 100');
     });
 
-    test('l\'acheteur validé est rangé dans la vente ; la base est la part patient', () {
+    test('l\'acheteur validé est rangé dans la vente ; la base est la facture entière', () {
       final r = encaisser(piece(),
           aujourdhui: '2026-11-09',
           maintenant: 'x',
@@ -299,7 +306,8 @@ void testsCorrections() {
       expect(r.facture['ifuClient'], '3201001996110');
       expect(r.facture['acheteurNom'], 'Clinique X');
       expect(r.facture['aibTaux'], 5);
-      expect(r.facture['baseMecef'], 12000);
+      // 06/12/2026 : la base est la facture ENTIÈRE (part de l'assureur comprise), plus la seule part du patient (12 000).
+      expect(r.facture['baseMecef'], 15000);
       expect(r.facture['statutMecef'], 'en_attente');
     });
 
@@ -310,13 +318,13 @@ void testsCorrections() {
       expect(r.facture['aibTaux'], 0);
     });
 
-    test('règlement partiel : la base ne porte que la part patient des lignes réglées', () {
+    test('règlement partiel : la base reste la facture entière, elle ne suit plus ce qui est encaissé', () {
       final r = encaisser(piece(),
           lignes: ['A1'], aujourdhui: '2026-11-09', maintenant: 'x');
-      expect(r.facture['baseMecef'], 7000);
+      expect(r.facture['baseMecef'], 15000);
       final r2 = encaisser(r.facture,
           lignes: ['A2'], aujourdhui: '2026-11-09', maintenant: 'x');
-      expect(r2.facture['baseMecef'], 12000);
+      expect(r2.facture['baseMecef'], 15000);
     });
   });
 }

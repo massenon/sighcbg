@@ -36,7 +36,7 @@ class EcranOrganisation extends StatelessWidget with EcranMaquette {
     final secteurs = c.magasin.collection('secteurs');
     final postes = c.magasin.collection('postes');
     return ListenableBuilder(
-        listenable: Listenable.merge([secteurs, postes]),
+        listenable: Listenable.merge([secteurs, postes, c.magasin.collection('fonctions')]),
         builder: (ctx, _) {
           final nbRoles = rolesDe(c.magasin).length;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -45,8 +45,9 @@ class EcranOrganisation extends StatelessWidget with EcranMaquette {
                 secteurs: secteurs.actives.length, postes: postes.actives.length, effectif: cfaEffectifTotal(cfaArbre(postes.actives)), roles: nbRoles)),
             const SizedBox(height: 16),
             OngletsSigh(onglets: [
-              OngletDef(id: 'secteurs', libelle: 'Secteurs', compte: secteurs.actives.length, construire: (_) => const _OngletSecteurs()),
-              OngletDef(id: 'organigramme', libelle: 'Organigramme', compte: postes.actives.length, construire: (_) => const _OngletOrganigramme()),
+              OngletDef(id: 'secteurs', libelle: 'Services', compte: secteurs.actives.length, construire: (_) => const _OngletSecteurs()),
+              OngletDef(id: 'fonctions', libelle: 'Fonctions', compte: FonctionsClinique.en().length, construire: (_) => const _OngletFonctions()),
+              OngletDef(id: 'organigramme', libelle: 'Postes (organigramme)', compte: postes.actives.length, construire: (_) => const _OngletOrganigramme()),
               OngletDef(id: 'roles', libelle: 'Poste → rôle → accès', construire: (_) => const _OngletRoles()),
             ]),
           ]);
@@ -73,6 +74,8 @@ class _OngletSecteurs extends StatelessWidget {
         listenable: col,
         builder: (ctx, _) {
           final rows = trierPar(col.actives, (s) => s['ordre']);
+          final jour = isoJour(c.aujourdhui);
+          final poles = {for (final s in col.toutes) if (cfaVrai(s['pole'])) '${s['pole']}'}.toList()..sort();
           return cfaPile([
             CfaTableau(
               collection: 'secteurs',
@@ -82,6 +85,27 @@ class _OngletSecteurs extends StatelessWidget {
               taillePage: 20,
               triInitial: 'ordre',
               nomExport: 'secteurs',
+              // PÔLES, TYPES D'UNITÉ, STATUT (Configuration v2, 07/12/2026) : les unités archivées restent consultables (RG-14), filtrées par leur statut.
+              lignes: (_) => [
+                for (final s in col.toutes)
+                  {
+                    ...s,
+                    'poleFiltre': cfaVrai(s['pole']) ? '${s['pole']}' : 'Sans pôle',
+                    'typeFiltre': typesUnite['${s['typeUnite'] ?? ''}'] ?? 'Non renseigné',
+                    'statutFiltre': s['statut'] == 'archive' ? 'Archivée' : 'Active',
+                    'chefEnForce': chefDuService('${s['id']}', jour, services: [{...s, 'statut': 'actif'}]),
+                  }
+              ],
+              filtres: [
+                FiltreTableau(nom: 'poleFiltre', libelle: 'Pôle', options: [for (final x in poles) OptionChamp(x), const OptionChamp('Sans pôle')]),
+                FiltreTableau(nom: 'typeFiltre', libelle: 'Type d’unité', options: [for (final t in typesUnite.values) OptionChamp(t), const OptionChamp('Non renseigné')]),
+                const FiltreTableau(nom: 'statutFiltre', libelle: 'Statut', options: [OptionChamp('Active'), OptionChamp('Archivée')]),
+              ],
+              actionsLigneSup: (lctx, s) => [
+                // Désigner le chef du service, à une date (liste datée, jamais réécrite) : commande ABSENTE sans le droit d'éditer ou sur une unité archivée.
+                if (c.droit.editer && s['statut'] != 'archive')
+                  BoutonIcone(key: Key('org:chef:${s['id']}'), icone: LucideIcons.userCheck, libelle: 'Désigner le chef du service', onPressed: () => _designerChef(lctx, c, s)),
+              ],
               colonnes: [
                 ColonneTableau(cle: 'code', libelle: 'Code', sansCoupure: true, texte: (s) => '${s['code'] ?? ''}', rendu: (_, s) => cfaCode(s['code'])),
                 ColonneTableau(cle: 'libelle', libelle: 'Secteur', texte: (s) => '${s['libelle'] ?? ''}', rendu: (_, s) => cfaGras('${s['libelle'] ?? ''}')),
@@ -101,9 +125,30 @@ class _OngletSecteurs extends StatelessWidget {
                         ? Text('${s['adjoint']}', style: const TextStyle(fontSize: 14, height: 20 / 14, color: JetonsShell.slate700))
                         : const Text('non désigné', style: TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate300))),
                 ColonneTableau(cle: 'role', libelle: 'Rôle RBAC', texte: (s) => libelleRole(c.magasin, s['role']), rendu: (_, s) => _badgeRole(c.magasin, s['role'])),
+                ColonneTableau(cle: 'poleFiltre', libelle: 'Pôle', texte: (s) => '${s['poleFiltre']}'),
+                ColonneTableau(cle: 'typeFiltre', libelle: 'Type d’unité', texte: (s) => '${s['typeFiltre']}'),
+                ColonneTableau(
+                    cle: 'chefEnForce',
+                    libelle: 'Chef de service',
+                    texte: (s) => cfaVrai(s['chefEnForce']) ? '${s['chefEnForce']}' : 'non désigné',
+                    rendu: (_, s) => cfaVrai(s['chefEnForce'])
+                        ? Text('${s['chefEnForce']}', style: const TextStyle(fontSize: 14, height: 20 / 14, color: JetonsShell.slate700))
+                        : const Text('non désigné', style: TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate300))),
+                ColonneTableau(
+                    cle: 'statutFiltre',
+                    libelle: 'Statut',
+                    texte: (s) => '${s['statutFiltre']}',
+                    rendu: (_, s) => BadgeSigh('${s['statutFiltre']}', ton: s['statutFiltre'] == 'Active' ? TonSigh.succes : TonSigh.neutre)),
               ],
               champs: (e) => [
                 const ChampDef(nom: 'libelle', libelle: 'Secteur', requis: true, col: ColChamp.plein),
+                ChampDef(nom: 'pole', libelle: 'Pôle', suggestions: poles, aide: 'Le pôle qui regroupe l’unité (saisie libre : aucun pôle n’est livré).'),
+                ChampDef(nom: 'typeUnite', libelle: 'Type d’unité', type: TypeChamp.select, options: [const OptionChamp('', '—'), for (final t in typesUnite.entries) OptionChamp(t.key, t.value)]),
+                ChampDef(
+                    nom: 'centreCout',
+                    libelle: 'Centre de coût',
+                    type: TypeChamp.select,
+                    options: [const OptionChamp('', '— Non rattaché —'), for (final x in c.magasin.collection('centresCouts').actives) OptionChamp('${x['code']}', '${x['code']} — ${x['libelle']}')]),
                 const ChampDef(nom: 'code', libelle: 'Code', aide: 'Trois lettres, laisser vide pour une attribution automatique.'),
                 ChampDef(
                     nom: 'role',
@@ -118,7 +163,11 @@ class _OngletSecteurs extends StatelessWidget {
                 const ChampDef(nom: 'source', libelle: 'Note de service d’origine', col: ColChamp.plein),
               ],
               valeursInitiales: () => {'role': 'agentadmin', 'source': 'Décision de la Direction'},
-              fiche: (s, e) => e == null ? cfaFicheSecteur(s, col.toutes.length) : {...s},
+              // Les champs calculés de l'affichage (filtres, chef en force) ne s'écrivent jamais sur la fiche.
+              fiche: (s, e) {
+                final propre = {for (final k in s.keys) if (!const {'poleFiltre', 'typeFiltre', 'statutFiltre', 'chefEnForce'}.contains(k)) k: s[k]};
+                return e == null ? cfaFicheSecteur(propre, col.toutes.length) : propre;
+              },
               // Règle « sigle unique » : le code de trois lettres (saisi ou attribué) est comparé à tous les secteurs, archivés compris.
               sigle: const SigleUnique(champ: 'code', champLibelle: 'libelle', entite: 'secteur'),
               actions: [
@@ -145,7 +194,7 @@ class _OngletSecteurs extends StatelessWidget {
                             ColonneEtat(libelle: 'Qualification', valeur: (l) => cfaOuTiret(l['qualification'])),
                           ], lignes: rows)),
                         ],
-                        signatures: const [Signature('La Directrice Administrative', qualite: PaiQualite.daf)])),
+                        signatures: const [Signature('La Direction', qualite: PaiQualite.daf)])),
               ],
             ),
             cfaSource(sansMentionNoteService(CfaNs145.source)),
@@ -153,6 +202,99 @@ class _OngletSecteurs extends StatelessWidget {
         });
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Onglet « Fonctions » (Direction, 25/11/2026 : créer, renommer, archiver les fonctions des agents)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+class _OngletFonctions extends StatelessWidget {
+  const _OngletFonctions();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final col = c.magasin.collection('fonctions');
+    return ListenableBuilder(
+        listenable: col,
+        builder: (ctx, _) {
+          // Les fonctions de départ qu'aucune fiche ne porte encore : elles restent proposées aux agents ; les charger les rend modifiables ici.
+          final codes = {for (final f in col.toutes) if ('${f['code'] ?? ''}'.isNotEmpty) '${f['code']}'};
+          final absentes = [for (final e in fonctionsSemence.entries) if (!codes.contains(e.key)) e];
+          return cfaPile([
+            CfaTableau(
+              collection: 'fonctions',
+              entite: 'Fonction',
+              titreCreation: 'Nouvelle fonction',
+              libelleNouveau: 'Nouvelle fonction',
+              prefixeId: 'FON',
+              taillePage: 20,
+              triInitial: 'libelle',
+              nomExport: 'fonctions',
+              messageVide: 'Aucune fonction enregistrée : les fonctions de départ sont proposées aux agents.',
+              colonnes: [
+                ColonneTableau(cle: 'code', libelle: 'Code', sansCoupure: true, texte: (f) => '${f['code'] ?? ''}', rendu: (_, f) => cfaCode(f['code'])),
+                ColonneTableau(cle: 'libelle', libelle: 'Fonction', texte: (f) => '${f['libelle'] ?? ''}', rendu: (_, f) => cfaGras('${f['libelle'] ?? ''}')),
+                ColonneTableau(
+                    cle: 'agents',
+                    libelle: 'Agents',
+                    texte: (f) => '${_agentsDeLaFonction(c.magasin, f['code'])}',
+                    rendu: (_, f) => Text('${_agentsDeLaFonction(c.magasin, f['code'])}', style: const TextStyle(fontSize: 14, color: JetonsShell.slate700))),
+              ],
+              champs: (e) => [
+                const ChampDef(nom: 'libelle', libelle: 'Fonction', requis: true, col: ColChamp.plein, indicatif: 'ex. Responsable assurance'),
+                ChampDef(
+                    nom: 'code',
+                    libelle: 'Code',
+                    aide: e == null ? 'Laissé vide, le code est déduit du libellé. Il ne change plus ensuite : les dossiers des agents le portent.' : 'Le code ne change plus : les dossiers des agents le portent.',
+                    valider: (v, _) => e != null || '${v ?? ''}'.trim().isEmpty || RegExp(r'^[a-z0-9_]{1,40}$').hasMatch('$v'.trim()) ? null : 'Minuscules, chiffres et « _ », 40 caractères au plus.'),
+              ],
+              fiche: (s, e) {
+                final v = {...s};
+                if (e != null) {
+                  v['code'] = e['code'];
+                } else if ('${v['code'] ?? ''}'.trim().isEmpty) {
+                  v['code'] = codeDeFonction(v['libelle']);
+                } else {
+                  v['code'] = '${v['code']}'.trim();
+                }
+                return v;
+              },
+              // Le code d'une fonction est unique (archivées comprises : un code ne se réutilise pas pour une autre fonction).
+              avant: (ctx, saisie, existante) {
+                if (existante != null) return true;
+                final code = '${saisie['code'] ?? ''}'.trim().isEmpty ? codeDeFonction(saisie['libelle']) : '${saisie['code']}'.trim();
+                if (code.isEmpty) {
+                  ToastsSigh.afficher(ctx, 'Le libellé de la fonction est obligatoire.', type: TypeToast.erreur);
+                  return false;
+                }
+                if (codes.contains(code)) {
+                  ToastsSigh.afficher(ctx, 'Une fonction porte déjà le code « $code ». Modifiez-la, ou choisissez un autre libellé.', type: TypeToast.erreur);
+                  return false;
+                }
+                return true;
+              },
+              actions: [
+                if (absentes.isNotEmpty)
+                  BoutonSigh(
+                      libelle: 'Charger les fonctions de départ (${absentes.length})',
+                      icone: LucideIcons.download,
+                      variante: VarianteBouton.secondaire,
+                      taille: TailleBouton.sm,
+                      onPressed: () {
+                        for (final e in absentes) {
+                          col.inserer({'statut': 'actif', 'code': e.key, 'libelle': e.value, '_creePar': acteur(c).nom, '_creeLe': c.aujourdhui.toIso8601String()}, prefixe: 'FON');
+                        }
+                        ToastsSigh.afficher(ctx, '${absentes.length} fonction(s) chargée(s).', type: TypeToast.succes);
+                      }),
+              ],
+            ),
+          ], espace: 12);
+        });
+  }
+}
+
+/// Le nombre d'agents actifs qui portent la fonction [code].
+int _agentsDeLaFonction(Magasin m, Object? code) => m.collection('personnel').actives.where((a) => a['fonction'] == code).length;
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Onglet « Organigramme »
@@ -260,7 +402,7 @@ class _OngletOrganigramme extends StatelessWidget {
                   ColonneEtat(libelle: 'Rôle dans le système', valeur: (l) => libelleRole(c.magasin, l['role'])),
                 ], lignes: plats)),
               ],
-              signatures: const [Signature('La Directrice Administrative', qualite: PaiQualite.daf), cfaSignDm]);
+              signatures: const [Signature('La Direction', qualite: PaiQualite.daf), cfaSignDm]);
           return cfaPile([
             CarteSigh(
                 titre: 'Organigramme de la ${IdentiteClinique.nomCourt}',
@@ -302,6 +444,7 @@ class _OngletOrganigramme extends StatelessWidget {
               titreCreation: 'Nouveau poste ou département',
               prefixeId: 'PST',
               archivage: (ctx2, col, f) => _archiverPoste(ctx2, col, f),
+              effetArchivage: (col, f) => _effetArchiverPoste(col, cfaPlanArchivagePoste(col.actives, '${f['id']}')),
               taillePage: 20,
               nomExport: 'postes',
               colonnes: [
@@ -449,6 +592,20 @@ Future<void> _archiverPoste(BuildContext ctx, CollectionMagasin col, Fiche f) as
       libelleOk: 'Archiver',
       dangereux: true);
   if (motif == null || !ctx.mounted) return;
+  final annuler = _effetArchiverPoste(col, plan, (modifies) {
+    ToastsSigh.afficher(ctx, 'Archivage annulé ; ${modifies.length > 1 ? 'des sous-postes ont été modifiés' : 'un sous-poste a été modifié'} entre-temps et n’${modifies.length > 1 ? 'ont' : 'a'} pas été remis sous ce poste.',
+        type: TypeToast.attention, detail: modifies.map((r) => '« ${r.poste} »').join(', '));
+  });
+
+  ToastsSigh.afficher(ctx, 'Poste archivé.',
+      type: TypeToast.succes,
+      detail: plan.reaffectations.isEmpty ? null : plan.phrase,
+      annuler: annuler,
+      messageAnnulation: 'Archivage annulé — les sous-postes retrouvent leur rattachement.');
+}
+
+/// L'ÉCRITURE de l'archivage d'un poste (réaffectation des sous-postes, puis archivage) : partagée par la commande de ligne et par l'archivage de la sélection — un seul chemin. Rend l'annulation.
+VoidCallback _effetArchiverPoste(CollectionMagasin col, CfaPlanArchivagePoste plan, [void Function(List<dynamic> modifies)? surModifies]) {
   for (final r in plan.reaffectations) {
     col.mettreAJour(r.id, {'parentId': r.nouveauParentId});
   }
@@ -456,22 +613,76 @@ Future<void> _archiverPoste(BuildContext ctx, CollectionMagasin col, Fiche f) as
     col.mettreAJour(plan.posteId, {'sousPostesReaffectes': [for (final r in plan.reaffectations) r.toJson()]});
   }
   final restaurer = col.archiver(plan.posteId);
-  void annuler() {
+  return () {
     restaurer();
     final p = cfaPlanAnnulationArchivage(col.actives, plan.reaffectations);
     for (final r in p.restituables) {
       col.mettreAJour(r.id, {'parentId': r.ancienParentId});
     }
     if (plan.reaffectations.isNotEmpty) col.mettreAJour(plan.posteId, {'sousPostesReaffectes': <Object?>[]});
-    if (p.modifies.isNotEmpty) {
-      ToastsSigh.afficher(ctx, 'Archivage annulé ; ${p.modifies.length > 1 ? 'des sous-postes ont été modifiés' : 'un sous-poste a été modifié'} entre-temps et n’${p.modifies.length > 1 ? 'ont' : 'a'} pas été remis sous ce poste.',
-          type: TypeToast.attention, detail: p.modifies.map((r) => '« ${r.poste} »').join(', '));
-    }
-  }
+    if (p.modifies.isNotEmpty) surModifies?.call(p.modifies);
+  };
+}
 
-  ToastsSigh.afficher(ctx, 'Poste archivé.',
-      type: TypeToast.succes,
-      detail: plan.reaffectations.isEmpty ? null : plan.phrase,
-      annuler: annuler,
-      messageAnnulation: 'Archivage annulé — les sous-postes retrouvent leur rattachement.');
+/// DÉSIGNER LE CHEF D'UN SERVICE (Configuration v2, 07/12/2026) : un agent du personnel actif, à partir d'une date. La désignation s'AJOUTE à la liste datée de la fiche (le passé ne
+/// se réécrit pas) ; [chefDuService] la lit à la date d'une pièce. C'est la source du visa hiérarchique (geste `viser_service`).
+void _designerChef(BuildContext ctx, ContexteEcran c, Fiche service) {
+  final agents = [
+    for (final p in c.magasin.collection('personnel').actives)
+      () {
+        final nom = cfaVrai(p['nomComplet']) ? '${p['nomComplet']}' : '${p['nom'] ?? ''} ${p['prenom'] ?? ''}'.trim();
+        return nom;
+      }()
+  ]..sort();
+  final ctl = ControleurFormulaire([
+    ChampDef(
+        nom: 'agent',
+        libelle: 'Chef du service',
+        type: TypeChamp.select,
+        requis: true,
+        col: ColChamp.plein,
+        aide: agents.isEmpty ? 'Aucun agent actif au personnel : l’enregistrer d’abord (Ressources humaines > Personnel).' : null,
+        options: [for (final a in agents) if (a.isNotEmpty) OptionChamp(a)]),
+    const ChampDef(nom: 'depuis', libelle: 'Chef à partir du', type: TypeChamp.date, requis: true, col: ColChamp.plein),
+  ], {'depuis': isoJour(c.aujourdhui)});
+  final historique = designationsChef(service);
+  afficherModale<void>(ctx,
+      titre: 'Chef du service — ${service['libelle']}',
+      taille: TailleModale.md,
+      corps: cfaPile([
+        FormulaireSigh(controleur: ctl),
+        if (historique.isNotEmpty)
+          MiniTableauSigh(colonnes: [
+            ColonneMini('Chef', (x) => '${x['agent']}'),
+            ColonneMini('Depuis le', (x) => dateFR(DateTime.parse('${x['depuis']}'))),
+          ], lignes: [
+            for (final d in historique.reversed) {'agent': d.agent, 'depuis': d.depuis}
+          ]),
+        const NoteSigh('Le chef désigné ici est celui qui VISE, au titre du service, les besoins, plannings, heures supplémentaires et congés de ses agents (quand le visa est activé).',
+            icone: LucideIcons.info),
+      ], espace: 12),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                key: const Key('org:chef:enregistrer'),
+                libelle: 'Désigner',
+                icone: LucideIcons.check,
+                onPressed: () {
+                  final v = ctl.valider();
+                  if (v == null) return;
+                  final r = designerChef(service, agent: '${v['agent'] ?? ''}', depuis: '${v['depuis'] ?? ''}');
+                  if (r.patch == null) {
+                    ToastsSigh.afficher(ctx, r.motif!, type: TypeToast.erreur);
+                    return;
+                  }
+                  try {
+                    c.magasin.collection('secteurs').mettreAJour(service['id'], r.patch!);
+                  } on EcritureRefusee catch (e) {
+                    ToastsSigh.afficher(ctx, e.motif, type: TypeToast.erreur);
+                    return;
+                  }
+                  fermer();
+                  ToastsSigh.afficher(ctx, '${v['agent']} désigné(e) chef du service à partir du ${dateFR(DateTime.parse('${v['depuis']}'))}.', type: TypeToast.succes);
+                }),
+          ]);
 }

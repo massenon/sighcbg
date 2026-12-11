@@ -74,7 +74,10 @@ void main() {
         final attendu = (c['attendu'] as Map).cast<String, Object?>();
         expect(a.accepte, attendu['accepte'], reason: '${c['id']} : accepté');
         expect(a.compte.versJson(), attendu['compte']);
-        expect([for (final p in a.problemes) '${p.n}:${p.code}:${p.niveau}'],
+        // Écart voulu (08/12/2026) : les colonnes ajoutées depuis la maquette, facultatives, sont nommées absentes (avertissement) dans un fichier de la maquette.
+        final modeleMaquette = (vecteurs['modeles'] as Map)[jeu.id] as Map?;
+        final ajoutees = modeleMaquette == null ? const <String>{} : {for (final c in jeu.colonnes) if (!(modeleMaquette['cles'] as List).contains(c.cle)) c.label};
+        expect([for (final p in a.problemes) if (!(p.code == 'COLONNE_ABSENTE' && ajoutees.contains(p.colonne))) '${p.n}:${p.code}:${p.niveau}'],
             [for (final p in (attendu['problemes'] as List).cast<Map>()) '${p['n']}:${p['code']}:${p['niveau']}']);
       });
     }
@@ -116,6 +119,10 @@ void main() {
                 [for (final x in l) x.startsWith('Source : ') ? 'Source : ${j.source}' : x.replaceAll('Référence SAGE de', 'Référence de')]
             ];
           }
+          // Écart voulu (25/11/2026) : « Direction » remplace « DAF » dans les textes affichés.
+          lignes = [for (final l in lignes) [for (final x in l) x.replaceAll('Réservé à la DAF', 'Réservé à la Direction')]];
+          // Écart voulu (Direction, 08/12/2026) : l'exemple du plan comptable est le compte de caisse validé, 571100.
+          if (j.id == 'plan-comptable') lignes = [for (final l in lignes) [for (final x in l) x == '571000' ? '571100' : x]];
           if (j.id != 'patients') return lignes;
           if (feuille == 0) {
             final garde = [for (var i = 0; i < lignes.first.length; i++) if (!_retiresPatients.contains(lignes.first[i])) i];
@@ -134,6 +141,28 @@ void main() {
           return lignes;
         }
 
+        // Écart voulu (Direction, 08/12/2026) : les modèles suivent les fiches d'aujourd'hui. Les colonnes AJOUTÉES depuis la maquette (dérivées : celles que la maquette ne
+        // déclare pas, toutes facultatives) et les listes qui suivent désormais la fiche (catégories de produit dont « Autre », états de la convention, situation familiale)
+        // sortent de la comparaison feuille à feuille : on compare ce qui reste de la maquette, colonne par colonne.
+        final ajoutees = {for (final c in j.colonnes) if (!(m['cles'] as List).contains(c.cle)) c.label};
+        const listesSuivantLaFiche = {'grand-stock', 'assureurs', 'personnel', 'analyses'};
+        if (ajoutees.isNotEmpty || listesSuivantLaFiche.contains(j.id)) {
+          for (final c in j.colonnes.where((c) => ajoutees.contains(c.label))) {
+            expect(c.obligatoire, isFalse, reason: '${c.label} : colonne ajoutée facultative');
+          }
+          final d = relu(0), i = relu(1), l = relu(2);
+          final enTetes = [for (final x in poste[0].lignes.first) _t(x)];
+          final garde = [for (var k = 0; k < enTetes.length; k++) if (!ajoutees.contains(enTetes[k])) k];
+          List<String> filtre(List<Object?> ligne) => sansQueue([for (final k in garde) k < ligne.length ? ligne[k] : '']);
+          expect(filtre(poste[0].lignes.first), d.first, reason: 'Données : en-têtes');
+          expect(filtre(poste[0].lignes[1]), sansQueue(d[1]), reason: 'Données : ligne d’exemple');
+          final colonnesDecrites = [for (final r in poste[1].lignes.skip(12)) if (r.isNotEmpty && !ajoutees.contains(_t(r.first))) _t(r.first)];
+          expect(colonnesDecrites, [for (final r in i.skip(12)) if (r.isNotEmpty) r.first], reason: 'Instructions : colonnes décrites');
+          expect([for (final x in poste[2].lignes.first) if (!ajoutees.contains(_t(x))) _t(x)]..removeWhere((x) => x == 'Aucune liste pour ce jeu'),
+              [...l.first]..removeWhere((x) => x == 'Aucune liste pour ce jeu'),
+              reason: 'Listes : titres');
+          return;
+        }
         for (var i = 0; i < 3; i++) {
           // La maquette décrit le code patient sous le sigle CBG ; le poste, sous le sigle de la clinique en vigueur.
           String sigle(String x) => x.replaceAll('${IdentiteClinique.sigle}/n/AA', 'CBG/n/AA');

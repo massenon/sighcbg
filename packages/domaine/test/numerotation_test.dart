@@ -27,6 +27,14 @@ const Map<String, (String base, String attendu)> ancien = {
   'soins.administrations': ('', 'ADM-00012'),
   'imagerie.demandes': ('', 'IME-00012'),
   'imagerie.comptes-rendus': ('', 'IMG-0012'),
+  // Séries créées le 08/12/2026 (suite du lot 1 des écrans) : pas d'ancien format, la ligne fixe le format proposé.
+  'urgences.passages': ('', 'URG-2026-0012'),
+  'sante-publique.declarations': ('', 'MDO-2026-0012'),
+  'labo.bordereaux-sous-traitance': ('', 'BST-2026-0012'),
+  // Séries créées le 09/12/2026 (lot 2 des écrans) : retours fournisseurs, rappels de lots, événements indésirables.
+  'achats.retours-fournisseurs': ('', 'RTF-2026-0012'),
+  'stock.rappels-lots': ('', 'RAL-2026-0012'),
+  'qualite.evenements-indesirables': ('', 'EIN-2026-0012'),
   'imagerie.factures': ('', 'FI-2026-00012'),
   'hospitalisation.admissions': ('', 'H00012'),
   'hospitalisation.sorties-contre-avis': ('', 'SAM0012'),
@@ -41,8 +49,10 @@ const Map<String, (String base, String attendu)> ancien = {
   'bloc.interventions': ('', 'INT-2026-0012'),
   'bloc.consentements': ('', 'CSE-2026-0012'),
   'maternite.partogrammes': ('', 'PARTO-0012'),
-  'maternite.accouchements': ('', 'ACC-0012'),
-  'maternite.naissances': ('', 'NAI-0012'),
+  // Formats décidés par la Direction le 09/12/2026 (les numéros émis avant, `ACC-0012`, `NAI-0012`, `<sigle>/12/26`, ne changent pas) :
+  'maternite.accouchements': ('', 'A/012/26'),
+  'maternite.naissances': ('', 'N/0012/26'),
+  'patients.dossiers': ('', '<SIGLE>/012/26'),
   'maternite.deces': ('', 'DEC-0012'),
   'maternite.cpn': ('', 'CPN-0012'),
   'maternite.cpon': ('', 'CPO-0012'),
@@ -81,6 +91,7 @@ const Map<String, (String base, String attendu)> ancien = {
   'assurances.relances': ('', 'REL-0012'),
   'assurances.factures-meres': ('', 'FM-2026-0012'),
   'assurances.reglements': ('', 'BQ-2026-00012'),
+  'assurances.recouvrement': ('', 'RCA-2026-00012'),
   'rh.conges': ('', 'CG-0012'),
   'rh.contrats': ('', 'CT-0012'),
   'rh.prestataires': ('', 'PE-0012'),
@@ -90,6 +101,14 @@ const Map<String, (String base, String attendu)> ancien = {
   'rh.securite-entretien': ('', 'SE-012'),
   'rh.ordres-mission': ('', 'OM-2026-0012'),
   'rh.badges': ('', 'BDG-00012-2026'),
+  // Ressources humaines, écrans hybrides et compléments (06/12/2026) : séries NOUVELLES, leur premier format fait foi.
+  'rh.sanctions-disciplinaires': ('', 'SDI-0012'),
+  'rh.evenements-carriere': ('', 'ECA-0012'),
+  'rh.formations': ('', 'FCG-0012'),
+  'rh.operations-hygiene': ('', 'HYG-0012'),
+  'rh.incidents-hygiene': ('', 'INH-0012'),
+  'rh.avenants': ('', 'AVN-0012'),
+  'rh.bons-personnel': ('', 'PEC-M10-2026-00012'), // série créée le 06/12/2026 (bons de prise en charge du personnel, M10) : aucun ancien format
   'paie.bulletins': ('', 'BUL-00012'), // idem (partageait « BP- » avec la référence d'un bulletin d'agent)
   'paie.bulletins-agent': ('MAT-007-03', 'BP-MAT-007-03'),
   'paie.prets': ('', 'PRT-0012'),
@@ -113,7 +132,10 @@ const Map<String, (String base, String attendu)> ancien = {
   'adm.reunions': ('', 'RU-2026-012'),
   'adm.ambulance': ('', 'AM-2026-0012'),
   'adm.materiel': ('', 'EQ-012'),
+  'adm.notes-service': ('', 'NS-2026-012'), // vague 2 (Direction, 06/12/2026) : notes de service rédigées au logiciel
+  'qualite.reclamations': ('', 'REC-2026-0012'), // vague 2 : réclamations des patients
   'qualite.enquetes': ('', 'ENQ-012'),
+  'ged.documents': ('', 'DOC-2026-00012'), // vague 3 (Direction, 06/12/2026) : documents rédigés dans la bibliothèque
   'mdt.fiches-aptitude': ('', 'FA-0012/26'),
   'acces.support': ('', 'SUP-2026-0012'),
   'cfg.rappels': ('', 'RPL-00012'),
@@ -122,6 +144,9 @@ const Map<String, (String base, String attendu)> ancien = {
   'fiscal.quittances': ('ITS-2026', 'QUIT-ITS-2026'),
   'import.lots': ('', 'IMP-2026-012'),
 };
+
+/// Les séries dont la Direction a ARRÊTÉ le format (09/12/2026) : leur semence n'est plus « à valider ».
+const Set<String> seriesDecideesParLaDirection = {'maternite.accouchements', 'maternite.naissances', 'patients.dossiers'};
 
 typedef F = Map<String, Object?>;
 
@@ -139,9 +164,9 @@ void main() {
     for (final e in ancien.entries) {
       test('${e.key} → ${e.value.$2}', () {
         final s = Numerotation.semence(e.key);
-        expect(s.aValider, isTrue, reason: 'une semence est une proposition à valider');
+        expect(s.aValider, !seriesDecideesParLaDirection.contains(e.key), reason: 'une semence est une proposition à valider, sauf format décidé par la Direction');
         final n = s.genre == genreDerive ? numeroDerive(e.key, e.value.$1, date: '2026-03-04') : numeroFormate(e.key, date: '2026-03-04', rang: 12);
-        expect(n, e.value.$2);
+        expect(n, e.value.$2.replaceAll('<SIGLE>', IdentiteClinique.sigle));
         expect(numeroDeLaSerie(e.key, n), isTrue, reason: 'le numéro produit est reconnu par sa série');
         if (s.genre == genreSequence) {
           expect(s.rangDe(n, an: 2026), 12, reason: 'le rang se relit');

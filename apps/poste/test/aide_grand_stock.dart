@@ -216,11 +216,13 @@ Future<List<({String collection, String fiche})>> collectionsRecuesParUnMobile(i
 
   try {
     final c = (await appel('POST', '/admin/code', corps: {'etiquette': 'mobile', 'role': 'mobile', 'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'}, entetes: {'x-admin': 'secret-test'}))['code'];
-    final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-mobile-$port-${DateTime.now().microsecondsSinceEpoch}', 'plateforme': 'test'});
+    // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+    final uuidMobile = 'dev-mobile-$port-${DateTime.now().microsecondsSinceEpoch}';
+    final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuidMobile, 'POST', '/appairage', corps: {'code': c, 'uuid': uuidMobile, 'plateforme': 'test'}, code: '$c');
     final noms = <({String collection, String fiche})>[];
     var depuis = 0;
     while (true) {
-      final pull = await appel('GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+      final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuidMobile, 'GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
       if (pull['ops'] == null) fail('pull du mobile à $depuis : $pull');
       final ops = (pull['ops'] as List).cast<Map>();
       for (final o in ops) {

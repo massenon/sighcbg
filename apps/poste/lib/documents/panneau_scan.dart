@@ -28,7 +28,7 @@ class SelecteursScan {
 
   static Future<ScanChoisi?> choisirNatif(String famille) async {
     final f = await FilePicker.pickFile(
-        dialogTitle: 'Fichier numérisé (PDF, JPEG ou PNG)', type: FileType.custom, allowedExtensions: [for (final x in docFormats.where((x) => x.familles.contains(famille))) ...x.extensions]);
+        dialogTitle: 'Fichier numérisé (PDF, JPEG ou PNG)', type: FileType.custom, allowedExtensions: [for (final x in docFormats.where((x) => x.familles.contains(docReglesDe(famille)))) ...x.extensions]);
     if (f == null) return null;
     return ScanChoisi(f.name, await f.readAsBytes());
   }

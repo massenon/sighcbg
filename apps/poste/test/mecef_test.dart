@@ -86,7 +86,7 @@ void main() {
     expect(find.text(nombre(tous)), findsWidgets);
     await toucher(t, find.byTooltip('Imprimer la facture normalisée').first);
     expect(find.text('Facture de vente — normalisée'), findsWidgets);
-    expect(find.textContaining('Code MECeF / DGI'), findsWidgets);
+    expect(find.textContaining('Code MECeF :'), findsWidgets);
     expect(find.textContaining('NET À PAYER'), findsWidgets);
     expect(find.textContaining('DEMO : pièce non normalisée'), findsNothing);
   });
@@ -97,10 +97,13 @@ void main() {
     m.collection('factures').mettreAJour(fac['id'], {'date': '2099-01-01'});
     await ouvrir(t, m, 'mecef-factures');
     await toucher(t, find.byTooltip('Imprimer la facture normalisée').first);
-    expect(find.text('Facture de vente — normalisée'), findsWidgets);
+    // Non normalisée : une PRO-FORMA, titre compris (règle du 10/12/2026).
+    expect(find.text('Facture pro-forma'), findsWidgets);
+    expect(find.text('Facture de vente — normalisée'), findsNothing);
+    expect(find.textContaining('n’est pas une facture normalisée'), findsWidgets);
     expect(find.textContaining('DEMO : pièce non normalisée'), findsWidgets);
-    expect(find.textContaining('Code MECeF / DGI'), findsNothing);
-    expect(find.textContaining('MECeF NIM'), findsNothing);
+    expect(find.textContaining('Code MECeF :'), findsNothing);
+    expect(find.textContaining('NIM-TC'), findsNothing);
   });
 
   // Porté puis corrigé (E3772, Direction de Baguidi, 16/11/2026) : la pièce imprimait le nom de l'acheteur ; la facture d'un patient n'a plus d'acheteur ni d'AIB.
@@ -112,11 +115,11 @@ void main() {
         utilisateur: 'T', edite: aujourdhui, reference: 'R');
     List<String> textes(PieceA4 pc) => [
           for (final b in pc.blocs)
-            if (b is BlocTexte) b.texte
+            if (b is BlocTexte) b.texte else if (b is BlocCadreFiscal) ...[b.titre, ...b.lignes.map((l) => l.startsWith('Code MECeF') ? 'Code MECeF / DGI' : l)]
         ];
     final ok = piece({...base, 'acheteurNom': 'Clinique X', 'mecefSimule': true});
     expect(textes(ok), contains('Code MECeF / DGI'));
-    expect(textes(ok).any((x) => x.contains('EXEMPLE DE DÉMONSTRATION')), isTrue);
+    expect(ok.blocs.whereType<BlocCadreFiscal>().any((b) => b.echantillon), isTrue);
     expect(ok.cartouche.any((c) => c.$1 == 'Nom de l’acheteur'), isFalse, reason: 'facture patient : aucun acheteur imprimé, même porté par une pièce ancienne');
     expect(textes(ok), contains(mecefMentionFacturePatient));
     final taxes = [for (final b in ok.blocs) if (b is BlocTableau) for (final r in b.tableau.lignes) '${r['k'] ?? ''}'];
@@ -138,7 +141,7 @@ void main() {
     final att = norm(m, 'en_attente');
     final numeros0 = numerosPris(m).length;
     await ouvrir(t, m, 'mecef-transmission');
-    await toucher(t, find.text('Synchroniser maintenant'));
+    await toucher(t, find.text('Relancer tout'));
     expect(find.textContaining('MECEF_NON_CONFIGURE'), findsWidgets);
     expect(find.widgetWithText(BoutonSigh, 'Transmettre'), findsNothing, reason: 'aucune confirmation n\'est proposée');
     expect(norm(m, 'en_attente').length, att.length);
@@ -170,7 +173,7 @@ void main() {
   cas('RBAC : un profil en lecture voit la file sans pouvoir la transmettre', (t) async {
     await ouvrir(t, magasin(), 'mecef-transmission', role: 'direction');
     expect(find.text('Transmission & réponses'), findsWidgets);
-    expect(find.text('Synchroniser maintenant'), findsNothing);
+    expect(find.text('Relancer tout'), findsNothing);
     await toucher(t, find.text('Rejets'));
     expect(find.widgetWithText(BoutonSigh, 'Corriger et retransmettre'), findsNothing);
   });
@@ -275,27 +278,27 @@ void main() {
     expect(a['statutMecef'], isNot('valide'));
     expect(a['factureNumero'], f['numero']);
     expect(a['numeroMecef'], isNull, reason: 'aucun numéro fabriqué');
-    expect(find.textContaining('en attente de certification'), findsWidgets);
+    expect(find.textContaining('(pro-forma)'), findsWidgets);
     expect(find.textContaining('MECEF_NON_CONFIGURE'), findsWidgets);
     await toucher(t, find.text('Annuler').last);
     expect(m.collection('avoirs').actives, isEmpty);
   });
 
-  cas('journal : lecture seule, une ligne par facture normalisée', (t) async {
+  // Depuis le 06/12/2026 le journal LIT le journal fiscal (inaltérable) : il n'est plus recalculé depuis les factures (une ligne par ÉVÉNEMENT, aucune sans événement).
+  cas('journal : lecture seule, aucune ligne recalculée depuis les factures', (t) async {
     final m = magasin();
     await ouvrir(t, m, 'mecef-journal');
-    final nn = m.collection('factures').actives.where((f) => f['proforma'] != true).length;
-    expect(find.text(nombre(nn)), findsWidgets);
+    expect(find.text('Aucun événement fiscal sur le filtre.'), findsOneWidget);
     expect(find.byType(BoutonSigh).evaluate().where((e) => (e.widget as BoutonSigh).libelle.startsWith('Émettre') || (e.widget as BoutonSigh).libelle == 'Transmettre'), isEmpty);
   });
 
-  cas('configuration : l\'enregistrement est journalisé et dit ce qu\'il ne fait pas encore', (t) async {
+  cas('configuration : aucune saisie « journalisée, non appliquée » ; le bouton renvoie aux paramètres fiscaux, où l\'identité se modifie', (t) async {
     final m = magasin();
     await ouvrir(t, m, 'mecef-config');
     expect(find.text('Régime de TVA'), findsWidgets);
-    await toucher(t, find.widgetWithText(BoutonSigh, 'Enregistrer les paramètres'));
-    expect(m.collection('audit').toutes.any((e) => e['entite'] == 'ConfigurationFiscale'), isTrue);
-    expect(find.textContaining('Le prototype simule les échanges avec le dispositif fiscal'), findsOneWidget);
+    expect(find.widgetWithText(BoutonSigh, 'Enregistrer les paramètres'), findsNothing);
+    expect(find.widgetWithText(BoutonSigh, 'Modifier les paramètres fiscaux'), findsOneWidget);
+    expect(find.textContaining('non appliquée'), findsNothing);
   });
 
   // D1 (Direction, 09/11/2026) : l'écran disait quel taux ARRÊTÉ était en vigueur, lu au barème. PORTÉ PUIS CORRIGÉ (E3773, Direction de Baguidi, 16/11/2026) :

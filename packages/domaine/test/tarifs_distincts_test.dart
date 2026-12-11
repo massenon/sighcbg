@@ -75,7 +75,7 @@ void main() {
       final d = tarPrestationsDecidees.single;
       expect([d.code, d.libelle, d.prixNonAssure, d.prixAssure, d.assurable, d.dateEffet, d.distinctDe, d.typePieceId], ['CERT-APT-2', 'Certificat d’aptitude', 5000, 5000, 'sos', '2026-11-16', 'CERT-APT', 'TPC16']);
       expect(d.source, contains('Note de la Direction'));
-      expect(d.aConfirmer, isTrue);
+      expect(d.aConfirmer, isFalse, reason: 'validé par la Direction (02/12/2026)');
     });
 
     test('l’arbitrage rattache la ligne au code DÉCIDÉ (déjà pris par construction), sans création', () {
@@ -97,7 +97,7 @@ void main() {
       expect(a.tarifs.single['code'], 'CERT-APT-2');
       expect(a.tarifs.single['assurable'], 'sos');
       final v = a.versions.single;
-      expect([v['statut'], v['prixNonAssure'], v['dateEffet'], v['provisoire'], v['origine']], ['valide', 5000, '2026-11-16', true, 'note-direction']);
+      expect([v['statut'], v['prixNonAssure'], v['dateEffet'], v['provisoire'], v['origine']], ['valide', 5000, '2026-11-16', null, 'note-direction']);
       expect(a.rattachements.single.id, 'TAR152', reason: 'la ligne « Certificat d’aptitude » à 5 000, jamais celle à 7 000');
       expect(a.rattachements.single.patch['code'], 'CERT-APT-2');
       final apres = ReferentielTarifs([...h.tarifs, ...a.tarifs], [...h.versions, ...a.versions]);

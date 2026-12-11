@@ -14,6 +14,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 import 'parite/extracteur.dart';
 
 /// M13 — administration & ambulance : les huit écrans rejouent les vecteurs de la maquette (`administration.json`, tirés des écrans RÉELS dans Chrome à
@@ -25,7 +26,7 @@ List<M> liste(Object? o) => [for (final x in (o as List)) obj(x)];
 
 final donnees = DonneesNavigation.depuisDossier();
 final v = obj(jsonDecode(File('../../packages/domaine/test/vecteurs/administration.json').readAsStringSync()));
-final auj = DateTime(2026, 10, 30, 10);
+final auj = instantMaquette(2026, 10, 30, 10);
 String _s(Object? x) => '$x'.replaceAll(RegExp(r'[\s  ]'), '');
 
 List<M> jeu(String nom) => liste(jsonDecode(File('test/fixtures/jeu_reference/$nom.json').readAsStringSync()));
@@ -167,7 +168,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       expect(col.toutes.length, n0 + 1);
       // `numerise` n'est plus saisi ni écrit : « Numérisé » est DÉRIVÉ de la présence d'un fichier (le vecteur de la maquette d'avant ce lot le portait encore).
-      fichesEgales(col.toutes.first, obj(obj(c['creation'])['arrivee'])['fiche'] as M, ignores: {'numerise'});
+      // Vague 2 (Direction, 06/12/2026) : le statut et la confidentialité s'ajoutent à la fiche (écart voulu).
+      fichesEgales(col.toutes.first, obj(obj(c['creation'])['arrivee'])['fiche'] as M, ignores: {'numerise', 'statutCourrier', 'confidentialite'});
       expect(col.toutes.first.containsKey('numerise'), isFalse);
       expect(docNumerise(col.toutes.first), isFalse);
       expect(col.toutes.first['reference'], (obj(obj(c['creation'])['arrivee'])['fiche'] as M)['reference']);
@@ -183,7 +185,7 @@ void main() {
       await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
       await t.pump(const Duration(milliseconds: 400));
       final f = m.collection('courriers').toutes.firstWhere((x) => x['id'] == 'COU4');
-      fichesEgales(f, obj(obj(obj(c['modification'])['enregistre'])['fiche']), ignores: {'numerise'});
+      fichesEgales(f, obj(obj(obj(c['modification'])['enregistre'])['fiche']), ignores: {'numerise', 'statutCourrier', 'confidentialite'});
       expect(f['reference'], 'ARR-2026-0004');
       await t.pump(const Duration(seconds: 10));
     });
@@ -305,7 +307,7 @@ void main() {
       await t.pump(const Duration(seconds: 1));
       // Préfixe PROPRE aux événements de l'établissement depuis le 17/11/2026 et rang = PLUS GRAND rang porté + 1 : le jeu de la maquette numérote « EV-2026-NNN » (autre format, E532),
       // aucun numéro de la série n'y figure encore : la série démarre à 1 (la maquette comptait les fiches : EVT-0011).
-      fichesEgales(col.toutes.first, {...(obj(obj(e['creation'])['avecNotif'])['fiche'] as M), 'reference': 'EVE-0001'});
+      fichesEgales(col.toutes.first, {...(obj(obj(e['creation'])['avecNotif'])['fiche'] as M), 'reference': 'EVE-0001'}, ignores: {'publicCible'});
       expect(col.toutes.first['reference'], 'EVE-0001');
       expect(find.text('Événement inscrit au calendrier de la clinique.'), findsWidgets);
       await t.pump(const Duration(seconds: 10));
@@ -320,13 +322,13 @@ void main() {
       poser(t, {'notifier': true, 'lieu': 'Extérieur'});
       await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
       await t.pump(const Duration(milliseconds: 400));
-      fichesEgales(col.toutes.firstWhere((x) => x['id'] == 'EVT004'), obj(obj(e['modification'])['enregistre'])['fiche'] as M);
+      fichesEgales(col.toutes.firstWhere((x) => x['id'] == 'EVT004'), obj(obj(e['modification'])['enregistre'])['fiche'] as M, ignores: {'publicCible'});
       await t.pump(const Duration(seconds: 10));
     });
 
     testWidgets('à 15 h, « demain » se lit « Dans 1 j » et l’événement du jour « Aujourd’hui » reste annoncé, en rouge (E540)', (t) async {
       final m = poste({'evenementsEtablissement': liste(e['jeu'])});
-      await ouvrir(t, m, 'm13-evenements', horloge: DateTime(2026, 10, 30, 15));
+      await ouvrir(t, m, 'm13-evenements', horloge: instantMaquette(2026, 10, 30, 15));
       expect(find.text('Aujourd’hui'), findsOneWidget);
       expect(find.text('Dans 1 j'), findsOneWidget);
       expect(t.widget<Text>(find.text('Aujourd’hui')).style?.color, JetonsShell.danger600);
@@ -416,7 +418,9 @@ void main() {
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('création : montant calculé 5 000 F + 500 F/km, AM-2026-0008 (E534), patient résolu ; modification : le nom suit le patient', (t) async {
+    // VAGUE 2 (Direction, 06/12/2026) : plus aucun montant à la création ; le montant naît à la facturation (clôture aux compteurs, tarif en vigueur), voir
+    // `admin_ged_rap_v2_test.dart`. La série et la résolution du patient restent celles de la maquette.
+    testWidgets('création : sans montant saisi, AM-2026-0008 (E534), patient résolu ; modification : le nom suit le patient', (t) async {
       final m = poste({'ambulance': liste(a['jeu'])});
       await ouvrir(t, m, 'm13-ambulance');
       final col = m.collection('ambulance');
@@ -427,20 +431,23 @@ void main() {
       expect(find.text('Le formulaire comporte des erreurs.'), findsWidgets);
       expect(col.toutes.length, n0, reason: 'refus : rien n’est écrit');
       final att = obj(obj(a['creation'])['tarifCalcule'])['fiche'] as M;
-      poser(t, {'patientCode': att['patientCode'], 'dateHeure': '2026-10-30T09:30', 'destination': 'Centre de santé de Perma', 'kilometrage': '20'});
+      poser(t, {'patientCode': att['patientCode'], 'dateHeure': '2026-10-30T09:30', 'destination': 'Centre de santé de Perma'});
       await t.tap(find.widgetWithText(BoutonSigh, 'Créer'));
       await t.pump(const Duration(milliseconds: 400));
       expect(col.toutes.length, n0 + 1);
-      fichesEgales(col.toutes.first, att);
-      expect(col.toutes.first['tarif'], 15000);
+      fichesEgales(col.toutes.first, att, ignores: {'tarif', 'facture', 'kilometrage'});
+      expect(col.toutes.first['tarif'], isNull, reason: 'aucun montant saisi ni calculé avant la facturation');
       expect(col.toutes.first['reference'], 'AM-2026-0008');
       await chercher(t, 'AM-2026-0003');
       await cliquer(t, find.byTooltip('Modifier').first);
       final mod = obj(obj(a['modification'])['enregistre']);
-      poser(t, {'patientCode': obj(mod['patient'])['code'], 'facture': true});
+      poser(t, {'patientCode': obj(mod['patient'])['code']});
       await t.tap(find.widgetWithText(BoutonSigh, 'Enregistrer'));
       await t.pump(const Duration(milliseconds: 400));
-      fichesEgales(col.toutes.firstWhere((x) => x['id'] == 'AMB3'), obj(mod['fiche']));
+      // AMB3 portait l'instant « 2026-10-01T14:15:00.000Z » : le formulaire le montre à l'heure locale et le réécrit sans fuseau à cette heure-là ;
+      // la maquette en UTC écrivait « 14:15 », le poste écrit l'heure locale du même instant (fuseau_aide.dart).
+      final attMod = obj(mod['fiche']);
+      fichesEgales(col.toutes.firstWhere((x) => x['id'] == 'AMB3'), {...attMod, 'dateHeure': murDuMemeInstant(attMod['dateHeure'])}, ignores: {'tarif', 'facture', 'kilometrage'});
       await t.pump(const Duration(seconds: 10));
     });
 
@@ -652,7 +659,9 @@ void main() {
         await ouvrir(t, m, id);
         final fiche = obj(jsonDecode(File('../../docs/architecture/ecrans/$id.json').readAsStringSync()));
         final p = comparerContenu(id, fiche, textesVisibles(t));
-        expect(p.manquants, isEmpty, reason: '$id : taux ${p.taux}');
+        // Cartes retirées par décision de la Direction (01/12/2026, quatre cartes au plus).
+        const retires = {'m13-plan-annuel': {'budget prévu', 'budget réalisé'}};
+        expect([for (final x in p.manquants) if (!(retires[id] ?? const <String>{}).contains(x)) x], isEmpty, reason: '$id : taux ${p.taux}');
         await t.pump(const Duration(seconds: 10));
       });
     }

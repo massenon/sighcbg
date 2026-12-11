@@ -1,0 +1,25 @@
+{
+ "source": "Écrits à la main depuis la spécification Pharmacie & Achats de la Direction du 08/12/2026 et les décisions datées (RG-02 06/12/2026, prix de cession 07/12/2026). Données fictives.",
+ "produits": [
+  {"id": "P1", "code": "MED-001", "designation": "Article A", "categorie": "medicament", "stockGros": 10, "stockDetail": 5, "stock": 15, "cump": 1200.4, "prixAchat": 1100, "prixVente": 1100, "seuilAlerte": 5, "seuilMax": 40, "emplacement": "FR-01", "conservation": "froid"},
+  {"id": "P2", "code": "CSM-001", "designation": "Article B", "categorie": "consommable", "stockGros": 0, "stockDetail": 3, "stock": 3, "cump": 0, "prixAchat": 250, "prixVente": 300, "seuilAlerte": 5, "emplacement": "RA-01", "conservation": "froid"},
+  {"id": "P3", "code": "AUT-001", "designation": "Article C", "categorie": "autre", "stockGros": 60, "stockDetail": 0, "stock": 60, "cump": 90, "prixAchat": 90, "seuilAlerte": 10, "seuilMax": 50, "emplacement": "RA-01"},
+  {"id": "P4", "code": "MED-002", "designation": "Article D", "categorie": "medicament", "stockGros": 2, "stockDetail": 0, "stock": 2, "seuilAlerte": 1, "statut": "actif"},
+  {"id": "P5", "code": "med-003 ", "designation": "Article E", "categorie": "medicament", "stockGros": 7, "stockDetail": 0, "stock": 7, "cump": 500, "statut": "archive"}
+ ],
+ "emplacements": [
+  {"code": "FR-01", "zone": "Chaîne du froid", "temperature": "2 à 8 °C"},
+  {"code": "RA-01", "zone": "Rayonnage sec", "temperature": "Ambiante"}
+ ],
+ "attendu": {
+  "valeurStock": 24156,
+  "valeurGros": 17404,
+  "valeurDetail": 6752,
+  "aValoriser": 1,
+  "niveaux": {"P1": "normal", "P2": "bas", "P3": "surstock", "P4": "normal"},
+  "niveauxDetail": {"P1": "bas", "P2": "bas", "P3": "rupture", "P4": "rupture"},
+  "prixCession": {"P1": 1200.4, "P2": 300, "P3": 90, "P4": null},
+  "horsFroid": {"P1": false, "P2": true, "P3": false},
+  "codesRefuses": [["MED-001", null, "CODE_PRODUIT_EXISTANT"], ["med-003", null, "CODE_PRODUIT_EXISTANT"], ["MED-001", "P1", null], ["NEUF-1", null, null]]
+ }
+}

@@ -6,6 +6,10 @@ import 'package:cryptography/cryptography.dart';
 import 'config_poste.dart';
 import 'etat_installation.dart';
 
+/// LA TAILLE D'AFFICHAGE PAR DÉFAUT (Direction, 08/12/2026) : 90 %. C'est la GRAINE d'un poste neuf (paramètres créés à la première ouverture) et la valeur d'un fichier qui n'a
+/// jamais porté de réglage d'affichage ; un réglage déjà rangé dans le fichier (choisi par l'utilisateur) n'est jamais écrasé.
+const double zoomAffichageGraine = 0.9;
+
 /// Réglages PERSISTANTS du poste : c'est ici, et non à la compilation, que se décide qu'un poste est la mère.
 /// Le secret de la mère et la clé de clinique NE SONT PAS conservés dans ce fichier (ils vont au coffre du système,
 /// tâche de packaging) : seul ce qui n'est pas un secret l'est.
@@ -21,7 +25,11 @@ class ParametresPoste {
       this.rejoint = false,
       this.posteSecours = false,
       this.profilPoste = '',
-      this.utilisateurPoste = ''});
+      this.utilisateurPoste = '',
+      this.surcharges = const {},
+      this.zoom = 1.0,
+      this.theme = 'contraste',
+      this.zoomGraineAppliquee = true});
   final String uuidPoste;
   final ModePoste mode;
   final String nomPoste;
@@ -45,6 +53,19 @@ class ParametresPoste {
   /// L'UTILISATEUR SYSTÈME attribué à ce poste par le code d'appairage (identifiant de compte, 24/11/2026) ; vide : poste partagé. Ce poste n'ouvre de session que pour lui.
   final String utilisateurPoste;
 
+  /// Les SURCHARGES PROPRES À CE POSTE (Direction, 01/12/2026) : `clé du registre des paramètres → valeur`, pour les seuls réglages qu'un fileul tient pour lui-même (délais de verrou,
+  /// imprimante de caisse ; liste fermée dans `SurchargesPoste.cles`). Elles priment sur la valeur de la clinique POUR CE POSTE SEUL ; elles vivent dans ce fichier, jamais dans le magasin :
+  /// elles ne remontent ni à la mère ni aux autres postes. Vide : le poste suit la clinique.
+  final Map<String, Object?> surcharges;
+
+  /// L'AFFICHAGE de ce poste (Direction, 01/12/2026) : le facteur d'échelle de l'interface (1.0 = 100 %) et le thème (`clair`, `contraste`). Donnée locale, jamais synchronisée.
+  final double zoom;
+  final String theme;
+
+  /// LA MIGRATION UNIQUE DU ZOOM (Direction, 08/12/2026) : un fichier écrit avant la décision ne porte pas ce drapeau ; il est lu à 90 % une fois (le poste réécrit alors le
+  /// fichier avec le drapeau), puis le réglage de l'utilisateur fait foi et n'est plus jamais ramené à 90 %.
+  final bool zoomGraineAppliquee;
+
   ParametresPoste avec(
           {ModePoste? mode,
           String? nomPoste,
@@ -56,6 +77,10 @@ class ParametresPoste {
           bool? posteSecours,
           String? profilPoste,
           String? utilisateurPoste,
+          Map<String, Object?>? surcharges,
+          double? zoom,
+          String? theme,
+          bool? zoomGraineAppliquee,
           bool effacerActivation = false}) =>
       ParametresPoste(
         uuidPoste: uuidPoste,
@@ -70,6 +95,10 @@ class ParametresPoste {
         posteSecours: posteSecours ?? this.posteSecours,
         profilPoste: profilPoste ?? this.profilPoste,
         utilisateurPoste: utilisateurPoste ?? this.utilisateurPoste,
+        surcharges: surcharges ?? this.surcharges,
+        zoom: zoom ?? this.zoom,
+        theme: theme ?? this.theme,
+        zoomGraineAppliquee: zoomGraineAppliquee ?? this.zoomGraineAppliquee,
       );
 
   Map<String, Object?> toJson() => {
@@ -84,6 +113,10 @@ class ParametresPoste {
         'poste_secours': posteSecours,
         'profil_poste': profilPoste,
         'utilisateur_poste': utilisateurPoste,
+        'surcharges_poste': surcharges,
+        'affichage_zoom': zoom,
+        'affichage_theme': theme,
+        if (zoomGraineAppliquee) 'affichage_zoom_graine': true,
       };
 
   factory ParametresPoste.depuisJson(Map<String, Object?> j) => ParametresPoste(
@@ -100,6 +133,11 @@ class ParametresPoste {
         posteSecours: j['poste_secours'] == true,
         profilPoste: '${j['profil_poste'] ?? ''}',
         utilisateurPoste: '${j['utilisateur_poste'] ?? ''}',
+        surcharges: j['surcharges_poste'] is Map ? (j['surcharges_poste'] as Map).cast<String, Object?>() : const {},
+        // Sans le drapeau de la migration unique, le zoom rangé (souvent le 100 % d'avant) est ramené à 90 % ; avec lui, le réglage rangé fait foi.
+        zoom: j['affichage_zoom_graine'] == true && j['affichage_zoom'] is num ? (j['affichage_zoom'] as num).toDouble() : zoomAffichageGraine,
+        theme: '${j['affichage_theme'] ?? 'contraste'}',
+        zoomGraineAppliquee: j['affichage_zoom_graine'] == true,
       );
 }
 

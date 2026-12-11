@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/jetons_shell.dart';
+import 'importer.dart';
 import 'ton.dart';
 
 /// `.card` : rayon 12, bordure slate-200, ombre `card`.
@@ -66,6 +67,14 @@ class CarteSigh extends StatelessWidget {
       );
 }
 
+/// La valeur d'un compteur est-elle un TEXTE DE REMPLACEMENT (aucun chiffre, et une phrase ou un mot long : « non disponible », « montant réservé (…) ») ?
+/// Un tiret, un chiffre, un montant ou un mot court (« Oui », « Fermé ») ne le sont pas.
+bool kpiValeurTextuelle(String valeur) {
+  final v = valeur.trim();
+  if (v.isEmpty || RegExp(r'[0-9]').hasMatch(v)) return false;
+  return v.contains(RegExp(r'\s')) || v.length > 12;
+}
+
 /// `.kpi` : carte p 16 ; libellé 12/16 en 500 slate-500, valeur 24/32 en 600 (interligne −0,025 em), pastille d'icône 36×36 rayon 8.
 class KpiSigh extends StatelessWidget {
   const KpiSigh(
@@ -105,15 +114,28 @@ class KpiSigh extends StatelessWidget {
                             height: 16 / 12,
                             fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
-                    Text(valeur,
-                        key: const Key('kit:kpi-valeur'),
-                        style: const TextStyle(
-                            color: JetonsShell.slate900,
-                            fontSize: 24,
-                            height: 32 / 24,
-                            letterSpacing: -0.6,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: [FontFeature.tabularFigures()])),
+                    // UN TEXTE DE REMPLACEMENT n'est pas un chiffre (Direction, 08/12/2026) : une phrase sans chiffre (« non disponible », « réservé… ») se lit en taille
+                    // normale sur deux lignes au plus ; jamais à la taille d'un montant. Un tiret ou un chiffre gardent la taille de la valeur.
+                    if (kpiValeurTextuelle(valeur))
+                      Text(valeur,
+                          key: const Key('kit:kpi-valeur'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: JetonsShell.slate700,
+                              fontSize: 14,
+                              height: 20 / 14,
+                              fontWeight: FontWeight.w500))
+                    else
+                      Text(valeur,
+                          key: const Key('kit:kpi-valeur'),
+                          style: const TextStyle(
+                              color: JetonsShell.slate900,
+                              fontSize: 24,
+                              height: 32 / 24,
+                              letterSpacing: -0.6,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: [FontFeature.tabularFigures()])),
                     if (indice != null)
                       Padding(
                           padding: const EdgeInsets.only(top: 4),
@@ -167,14 +189,86 @@ class KpiGrilleSigh extends StatelessWidget {
   final int? colonnes;
   final bool selonNombre;
 
+  /// QUATRE CARTES AU PLUS (Direction, 07/12/2026, sans exception) : au-delà de la quatrième carte de la grille, chaque indicateur passe dans la ligne de synthèse dessinée sous la
+  /// grille ([SyntheseSigh]) — même libellé, même valeur, aucun calcul retiré. Un enfant qui n'est pas une carte de chiffre reste à sa place.
+  static const int cartesVisibles = 4;
+
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (_, c) {
-        final n = colonnes ??
-            (selonNombre
-                ? (c.maxWidth >= 1024 ? kpis.length.clamp(1, 4) : (c.maxWidth >= 640 ? 2 : 1))
-                : (c.maxWidth >= 1024 ? 4 : 2));
-        return RangeesEgalesSigh(colonnes: n, enfants: kpis, espace: EspaceSigh.s3);
-      });
+  Widget build(BuildContext context) {
+    final cartes = <Widget>[];
+    final reste = <(String, String)>[];
+    final indices = <String?>[];
+    var n = 0;
+    for (final k in kpis) {
+      if (k is KpiSigh && n >= cartesVisibles) {
+        reste.add((k.libelle, k.valeur));
+        indices.add(k.indice);
+        continue;
+      }
+      if (k is KpiSigh) n++;
+      cartes.add(k);
+    }
+    final grille = LayoutBuilder(builder: (_, c) {
+      final n = colonnes ??
+          (selonNombre
+              ? (c.maxWidth >= 1024 ? cartes.length.clamp(1, 4) : (c.maxWidth >= 640 ? 2 : 1))
+              : (c.maxWidth >= 1024 ? 4 : 2));
+      return RangeesEgalesSigh(colonnes: n, enfants: cartes, espace: EspaceSigh.s3);
+    });
+    if (reste.isEmpty) return grille;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [grille, SyntheseSigh(elements: reste, indices: indices)]);
+  }
+}
+
+/// UNE RANGÉE DE CHIFFRES SECONDAIRE, NON CARTÉE (Direction, 07/12/2026 : quatre cartes au plus par écran) : la seconde grille d'un écran devient une ligne de synthèse — mêmes
+/// indicateurs (libellé, valeur), même ordre, aucun calcul retiré.
+class SyntheseKpisSigh extends StatelessWidget {
+  const SyntheseKpisSigh({super.key, required this.kpis});
+  final List<Widget> kpis;
+
+  @override
+  Widget build(BuildContext context) => SyntheseSigh(
+      elements: [for (final k in kpis) if (k is KpiSigh) (k.libelle, k.valeur)], indices: [for (final k in kpis) if (k is KpiSigh) k.indice]);
+}
+
+/// LA LIGNE DE SYNTHÈSE NON CARTÉE (Direction, 07/12/2026 : quatre cartes au plus par écran, sans exception) : les indicateurs qui ne tiennent pas dans les quatre cartes se lisent
+/// ici, sous la grille, en une ligne de texte « libellé : valeur » (rien n'est retiré du calcul, seule la présentation change). Vide : rien n'est dessiné.
+class SyntheseSigh extends StatelessWidget {
+  const SyntheseSigh({super.key, required this.elements, this.indices = const []});
+
+  /// (libellé, valeur) dans l'ordre d'affichage.
+  final List<(String, String)> elements;
+
+  /// L'indice de chaque élément (même rang que [elements]), dit entre parenthèses après la valeur ; absent ou vide : rien. Rien de ce que la carte disait n'est perdu.
+  final List<String?> indices;
+
+  @override
+  Widget build(BuildContext context) {
+    if (elements.isEmpty) return const SizedBox.shrink();
+    const libelle = TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate500);
+    const valeur = TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate600, fontWeight: FontWeight.w600);
+    return Padding(
+        key: const Key('kit:synthese'),
+        padding: const EdgeInsets.only(top: 8),
+        child: Wrap(spacing: 16, runSpacing: 4, children: [
+          for (final (i, (l, v)) in elements.indexed)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              // Des séparateurs NON constants : chaque texte est une instance propre (un test qui retrouve un texte par son widget n'en voit qu'un).
+              // ignore: prefer_const_constructors
+              Text(l, style: libelle),
+              // ignore: prefer_const_constructors
+              Text(' : ', style: libelle),
+              Text(v, style: valeur),
+              if (i < indices.length && (indices[i] ?? '').trim().isNotEmpty) ...[
+                // ignore: prefer_const_constructors
+                Text(' (', style: libelle),
+                Flexible(child: Text(indices[i]!, style: libelle)),
+                // ignore: prefer_const_constructors
+                Text(')', style: libelle),
+              ],
+            ]),
+        ]));
+  }
 }
 
 /// LE SEUL COMPOSANT DE GRILLE DE CARTES : [colonnes] colonnes d'égale largeur, espace 12, et TOUTES les cartes d'une même rangée à la hauteur de la plus haute
@@ -312,14 +406,19 @@ class NoteSigh extends StatelessWidget {
 /// `U.empty` : icône 48 dans un disque slate-100, message 14/20 en 500, indice 12/16 ; py 56, px 24, espace 12.
 class VideSigh extends StatelessWidget {
   const VideSigh(this.message,
-      {super.key, this.indice, this.icone = LucideIcons.inbox, this.action});
+      {super.key, this.indice, this.icone = LucideIcons.inbox, this.action, this.proposerImport = false});
   final String message;
   final String? indice;
   final IconData icone;
   final Widget? action;
 
+  /// Vrai : sans action propre, propose « Importer » si l'écran déclare un jeu d'import (tableau vide d'un module qui importe ses données).
+  final bool proposerImport;
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final act = action ?? (proposerImport ? actionImporterTableauVide(context) : null);
+    return Padding(
         key: const Key('kit:vide'),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -349,7 +448,8 @@ class VideSigh extends StatelessWidget {
                         fontSize: 12,
                         height: 16 / 12))),
           ],
-          if (action != null) ...[const SizedBox(height: 12), action!],
+          if (act != null) ...[const SizedBox(height: 12), act],
         ]),
       );
+  }
 }

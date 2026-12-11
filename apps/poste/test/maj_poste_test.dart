@@ -83,9 +83,54 @@ void main() {
     expect(s2.fichierAutorisation.existsSync(), isFalse);
   });
 
-  test('geste réservé : sans le droit d’exporter, on ne prépare pas', () async {
+  test('geste réservé : sans le droit d’exporter et sans session, on ne prépare pas', () async {
     final (_, _, s) = await monter(peut: (g) => g != gesteBaseExporter);
     await expectLater(s.preparer(), refus('GESTE_RESERVE'));
+  });
+
+  group('fileul : l’agent du poste prépare SA mise à jour (Direction, 08/12/2026)', () {
+    ServiceMiseAJour avec(ServiceMiseAJour s, {required String compte, String? attribue, String role = 'fileul'}) => ServiceMiseAJour(
+        magasin: s.magasin,
+        dossierDonnees: s.dossierDonnees,
+        base: s.base,
+        role: () => role,
+        peut: s.peut,
+        versionCourante: '0.1.0',
+        maxHeures: () => 24,
+        compteSession: () => compte,
+        utilisateurAttribue: () => attribue,
+        horloge: () => maintenant);
+
+    test('fileul attribué à un rôle sans geste réservé : prépare la mise à jour (export vérifié, autorisation, journal à son nom) ; exporter seul reste refusé', () async {
+      final (m, b, s0) = await monter(peut: (g) => false);
+      m.poserActeur(const Agent(utilisateurId: 'U-INF', nom: 'Agent Essai', role: 'infirmier'));
+      final s = avec(s0, compte: 'U-INF', attribue: 'U-INF');
+      expect(s.peutPreparer, isTrue);
+      final v = await s.preparer();
+      expect(v.autorisee, isTrue);
+      expect(s.autorisation(), isNull);
+      expect(File('${tmp.path}/$majFichierAutorisation').readAsStringSync(), contains('levee=non'));
+      final l = m.collection('audit').toutes.firstWhere((l) => l['action'] == 'Mise à jour préparée');
+      expect(jsonEncode(l), contains('Agent Essai'));
+      // hors du parcours, l'export et l'import gardent leur geste réservé ; lever le blocage aussi
+      await expectLater(b.exporter(dossierDestination: '${tmp.path}/ailleurs'), refus('GESTE_RESERVE'));
+      expect(() => s.lever(motif: 'panne totale du disque de sauvegarde'), refus('GESTE_RESERVE'));
+    });
+
+    test('fileul partagé : tout agent connecté prépare', () async {
+      final (_, _, s0) = await monter(peut: (g) => false);
+      expect((await avec(s0, compte: 'U-CAI').preparer()).autorisee, isTrue);
+    });
+
+    test('refus nommés : un autre compte que l’attribué ; la MÈRE sans le geste (rien ne change)', () async {
+      final (_, _, s0) = await monter(peut: (g) => false);
+      final autre = avec(s0, compte: 'U-AUTRE', attribue: 'U-INF');
+      expect(autre.peutPreparer, isFalse);
+      await expectLater(autre.preparer(), refus('POSTE_ATTRIBUE'));
+      final mere = avec(s0, compte: 'U-INF', attribue: 'U-INF', role: 'mere');
+      expect(mere.peutPreparer, isFalse);
+      await expectLater(mere.preparer(), refus('GESTE_RESERVE'));
+    });
   });
 
   group('levée du blocage', () {

@@ -12,18 +12,9 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Nouvelle prestation",
-   "rect": [
-    929.4,
-    141.0,
-    186.7,
-    36.0
-   ]
-  },
-  {
    "libelle": "Importer",
    "rect": [
-    1124.1,
+    907.1,
     141.0,
     113.3,
     38.0
@@ -32,17 +23,35 @@
   {
    "libelle": "Imprimer la grille",
    "rect": [
-    1245.4,
+    1028.4,
     141.0,
     170.6,
     38.0
    ]
   },
   {
+   "libelle": "Fiche acte / prestation",
+   "rect": [
+    1207.0,
+    141.0,
+    209.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réviser les prix par lot",
+   "rect": [
+    24.0,
+    638.0,
+    208.3,
+    38.0
+   ]
+  },
+  {
    "libelle": "Colonnes",
    "rect": [
-    989.0,
-    655.0,
+    1025.0,
+    751.0,
     102.3,
     30.0
    ]
@@ -50,100 +59,139 @@
   {
    "libelle": "Exporter",
    "rect": [
-    1099.3,
-    655.0,
+    1135.3,
+    751.0,
     97.1,
     30.0
    ]
   },
   {
-   "libelle": "Consulter",
-   "icone": true,
+   "libelle": "Nouvelle prestation",
    "rect": [
-    1327.0,
-    783.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Tarifer",
-   "icone": true,
-   "rect": [
-    1367.0,
-    783.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    844.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Tarifer",
-   "icone": true,
-   "rect": [
-    1367.0,
-    844.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    905.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Tarifer",
-   "icone": true,
-   "rect": [
-    1367.0,
-    905.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Consulter",
-   "icone": true,
-   "rect": [
-    1327.0,
-    966.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Tarifer",
-   "icone": true,
-   "rect": [
-    1367.0,
-    966.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
+    41.0,
     793.0,
-    16.0,
-    16.0
+    160.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    994.0,
+    36.0,
+    36.0
    ]
   },
   {
@@ -151,27 +199,7 @@
    "case": true,
    "rect": [
     37.0,
-    854.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    915.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    976.0,
+    931.0,
     16.0,
     16.0
    ]
@@ -179,6 +207,12 @@
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -199,7 +233,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -221,61 +255,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -289,73 +341,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   106.2,
+   83.8,
    36.0
   ],
   "domaine-Soins": [
-   114.2,
+   91.8,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.5,
+   256.1,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.3,
+   481.7,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   489.5,
+  "domaine-Caisse": [
+   583.5,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.9,
+   850.6,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.9,
+   905.6,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   834.6,
+   1032.8,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.7,
+  "raccourci-Assistant": [
+   1361.0,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.7,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.0,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -394,10 +464,10 @@
    43.6,
    17.0
   ],
-  "fil-lien:2": [
-   166.5,
+  "fil-lien:1": [
+   91.6,
    116.0,
-   132.1,
+   193.1,
    17.0
   ],
   "titre-page": [
@@ -407,7 +477,7 @@
    28.0
   ],
   "importer-tarifs": [
-   1124.1,
+   907.1,
    141.0,
    113.3,
    38.0
@@ -452,7 +522,7 @@
    24.0,
    439.0,
    1392.0,
-   1463.0
+   1615.0
   ],
   "kit:onglets-barre": [
    24.0,
@@ -508,63 +578,111 @@
    99.5,
    42.0
   ],
-  "kit:tableau": [
+  "cft:revision-lot": [
    24.0,
    638.0,
+   208.3,
+   38.0
+  ],
+  "kit:tableau": [
+   24.0,
+   688.0,
    1392.0,
-   1264.0
+   1366.0
   ],
   "kit:tableau-barre": [
    25.0,
-   639.0,
+   689.0,
    1390.0,
-   63.0
+   145.0
   ],
   "kit:tableau-recherche": [
    41.0,
-   651.0,
+   701.0,
    320.0,
    38.0
   ],
+  "cft:nouvelle:prestations": [
+   41.0,
+   793.0,
+   160.2,
+   28.0
+  ],
   "kit:tableau-table": [
    25.0,
-   702.0,
+   834.0,
    1390.0,
-   1144.0
+   1164.0
   ],
   "kit:tableau-entete": [
    65.0,
-   718.0,
+   850.0,
    83.6,
    37.0
   ],
   "kit:tableau-ligne": [
-   1311.0,
-   773.0,
-   104.0,
+   1151.0,
+   911.0,
+   264.0,
    57.0
   ],
+  "cft:modifier:ABCG": [
+   1207.0,
+   921.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ABCG": [
+   1247.0,
+   921.0,
+   36.0,
+   36.0
+  ],
   "cft:tarifer:ABCG": [
+   1287.0,
+   921.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ABCG": [
+   1327.0,
+   921.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ABCG": [
    1367.0,
-   783.0,
+   921.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ABCM": [
+   1207.0,
+   994.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ABCM": [
+   1247.0,
+   994.0,
    36.0,
    36.0
   ],
   "cft:tarifer:ABCM": [
-   1367.0,
-   844.0,
+   1287.0,
+   994.0,
    36.0,
    36.0
   ],
-  "cft:tarifer:ABCP": [
-   1367.0,
-   905.0,
+  "groupe-taxe:ABCM": [
+   1327.0,
+   994.0,
    36.0,
    36.0
   ],
-  "cft:tarifer:ABCTP": [
+  "cft:centre:ABCM": [
    1367.0,
-   966.0,
+   994.0,
    36.0,
    36.0
   ],
@@ -585,25 +703,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -612,7 +748,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -621,7 +757,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -640,7 +776,7 @@
    "message": "État du prix",
    "rect": [
     369.0,
-    651.0,
+    701.0,
     320.0,
     38.0
    ]
@@ -649,16 +785,70 @@
    "message": "Couverture",
    "rect": [
     697.0,
-    651.0,
+    701.0,
     284.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Code",
+   "rect": [
+    989.0,
+    701.0,
+    144.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Service",
+   "rect": [
+    41.0,
+    747.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Catégorie",
+   "rect": [
+    369.0,
+    747.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe",
+   "rect": [
+    697.0,
+    747.0,
+    320.0,
     38.0
    ]
   },
   {
    "message": "Consulter",
    "rect": [
-    1327.0,
-    783.0,
+    1167.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    921.0,
     36.0,
     36.0
    ]
@@ -666,8 +856,26 @@
   {
    "message": "Tarifer",
    "rect": [
+    1287.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    921.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
     1367.0,
-    783.0,
+    921.0,
     36.0,
     36.0
    ]
@@ -675,8 +883,26 @@
   {
    "message": "Consulter",
    "rect": [
-    1327.0,
-    844.0,
+    1167.0,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    994.0,
     36.0,
     36.0
    ]
@@ -684,44 +910,26 @@
   {
    "message": "Tarifer",
    "rect": [
-    1367.0,
-    844.0,
+    1287.0,
+    994.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Consulter",
+   "message": "Groupe de taxe DGI",
    "rect": [
     1327.0,
-    905.0,
+    994.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Tarifer",
+   "message": "Centre de coût",
    "rect": [
     1367.0,
-    905.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Consulter",
-   "rect": [
-    1327.0,
-    966.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Tarifer",
-   "rect": [
-    1367.0,
-    966.0,
+    994.0,
     36.0,
     36.0
    ]

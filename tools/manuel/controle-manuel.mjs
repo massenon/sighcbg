@@ -164,14 +164,15 @@ for (const f of feuilles) {
     for (const sel of m[1].split(',').map((s) => s.trim().replace(/\s+/g, ' '))) tailles.set(sel, { pt, fichier: f.split(/[\\/]/).slice(-2).join('/') });
   }
 }
-const MIN_GENERAL = 10.5;
+// Minimums ABAISSÉS d'un cran (Direction, 29/11 puis 01/12/2026 : « réduire la taille des textes » des manuels) : corps 10,5 pt, tableaux 9 pt, légendes 8,5 pt, le reste 8,5 pt.
+const MIN_GENERAL = 8.5;
 for (const [sel, { pt, fichier }] of tailles) {
   if (sel === '.marqueur-page') continue; // marqueur de pagination invisible (1 px, blanc, masqué au rendu final)
   let min = MIN_GENERAL;
-  if (sel === 'html') min = 12;
-  else if (/(^|[ >])(table|th|td)\b|\.tableau|table\./.test(sel) && !/code/.test(sel)) min = 11;
-  else if (/figcaption/.test(sel)) min = 10.5;
-  // Les minimums de la Direction (12 / 11 / 10,5 pt) sont ceux du manuel administrateur ; la feuille commune du manuel d'utilisation (11,5 pt) ne les suit pas : un manuel par profil la reprend telle quelle.
+  if (sel === 'html') min = 10.5;
+  else if (/(^|[ >])(table|th|td)\b|\.tableau|table\./.test(sel) && !/code/.test(sel)) min = 9;
+  else if (/figcaption/.test(sel)) min = 8.5;
+  // Ces minimums (10,5 / 9 / 8,5 pt) sont ceux du manuel administrateur ; la feuille commune du manuel d'utilisation (10 pt) ne les suit pas : un manuel par profil la reprend telle quelle.
   if (pt < min && !profil) echec('police', `${sel} { font-size: ${pt} pt } sous le minimum de ${min} pt (${fichier})`);
 }
 if (!tailles.has('html')) echec('police', 'aucune taille de police sur « html » (corps du texte)');

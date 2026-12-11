@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Http;
  */
 class PiloteTwilio implements PiloteConfigurable
 {
-    public function __construct(private readonly array $reglages)
-    {
-    }
+    public function __construct(private readonly array $reglages) {}
 
     public function nom(): string
     {

@@ -7,6 +7,7 @@ library;
 
 
 import '../format/js.dart';
+import '../caisse/prise_en_charge_personnel.dart';
 import '../format/recherche.dart' show trierPar;
 import 'documents_fiscaux.dart';
 
@@ -166,7 +167,7 @@ List<CpcComparaisonMois> cpcComparaison(CpcExercice2025 e, Iterable<Map<String, 
           final caAnnee = facturesActives.where((f) {
             final d = DateTime.tryParse('${f['date']}');
             return d != null && d.year == annee && d.month == i + 1;
-          }).fold(0.0, (a, f) => a + _n(f['montantTTC']));
+          }).fold(0.0, (a, f) => a + montantImputeDeLaPiece(f));
           final ca2025 = e.chiffreAffaires[i];
           return CpcComparaisonMois('${e.mois[i][0].toUpperCase()}${e.mois[i].substring(1)}', ca2025, caAnnee, caAnnee - ca2025,
               ca2025 != 0 ? arrondiJs((caAnnee - ca2025) / ca2025 * 100).toInt() : 0);

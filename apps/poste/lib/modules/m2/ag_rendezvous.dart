@@ -7,7 +7,9 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../shell/contexte_ecran.dart';
+import 'ag_circuit_vue.dart';
 import 'ag_commun.dart';
 import 'img_commun.dart' show styleMono;
 
@@ -36,6 +38,7 @@ class EcranCrudAg extends StatefulWidget {
     this.taillePage = 12,
     this.titreFiche,
     this.sousTitreFiche,
+    this.actionsSupp,
   });
 
   final String collection;
@@ -59,6 +62,9 @@ class EcranCrudAg extends StatefulWidget {
   final int taillePage;
   final String Function(Fiche)? titreFiche;
   final String Function(Fiche)? sousTitreFiche;
+
+  /// Les gestes PROPRES à l'écran sur une fiche active (ligne du tableau et pied du tiroir) : chaque écran décide de leur présence (droits, état).
+  final List<Widget> Function(BuildContext ecran, Fiche f)? actionsSupp;
 
   @override
   State<EcranCrudAg> createState() => _EtatCrudAg();
@@ -113,6 +119,7 @@ class _EtatCrudAg extends State<EcranCrudAg> {
         largeurMax: 672,
         corps: widget.detail?.call(ecran, f) ?? const SizedBox(),
         pied: (fermer) => [
+              ...?widget.actionsSupp?.call(ecran, f),
               if (widget.etat != null)
                 BoutonSigh(
                     libelle: 'Imprimer',
@@ -166,7 +173,7 @@ class _EtatCrudAg extends State<EcranCrudAg> {
       lignes: lignes,
       filtres: widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: !archive,
+      selectionnable: !archive || peutSuppressionDefinitive(c),
       nomExport: widget.collection,
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
@@ -185,7 +192,7 @@ class _EtatCrudAg extends State<EcranCrudAg> {
       // « Imprimer la sélection » : celle du tableau commun (geste réservé, journal) ; la pièce de sélection propre à l'écran est conservée (E3503).
       imprimerSelectionTableau: (_, sel) => _imprimerSelection(ecran, sel),
       actionsGroupe: archive
-          ? null
+          ? actionsGroupeSuppressionDefinitive(ecran, c, col)
           : (context, sel, effacer) => [
                 if (c.droit.annuler)
                   BoutonSigh(
@@ -209,12 +216,14 @@ class _EtatCrudAg extends State<EcranCrudAg> {
                       ToastsSigh.afficher(ecran, 'Enregistrement restauré.',
                           type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ecran, col, f),
             ]
           : [
               BoutonIcone(
                   icone: LucideIcons.eye,
                   libelle: 'Consulter',
                   onPressed: () => _fiche(ecran, f)),
+              ...?widget.actionsSupp?.call(ecran, f),
               if (widget.etat != null)
                 BoutonIcone(
                     icone: LucideIcons.printer,
@@ -399,8 +408,19 @@ class EcranRendezVous extends StatelessWidget with EcranMaquette {
             libelle: 'Statut',
             texte: (r) => '${r['statut'] ?? ''}',
             rendu: (_, r) => statutBadge(r['statut'])),
+        // Le statut de facturation (06/12/2026) : lu sur les factures, jamais saisi ; « — » tant que la personne n'est pas venue.
+        ColonneTableau(
+            cle: 'facturation',
+            libelle: 'Facturation',
+            texte: (r) => texteFacturationAg(c, r),
+            rendu: (_, r) => badgeFacturationAg(c, r)),
       ],
       filtres: [
+        FiltreTableau(
+            nom: 'facturation',
+            libelle: 'Facturation',
+            options: [for (final f in agFacturations) OptionChamp(f.code, f.libelle)],
+            correspond: (r, v) => agFiltreFacturation(r, v, c.magasin.collection('factures').actives)),
         const FiltreTableau(nom: 'statut', libelle: 'Statut', options: [
           OptionChamp('planifiee', 'Planifiée'),
           OptionChamp('en_cours', 'En cours'),
@@ -472,7 +492,7 @@ class _Honores extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) {
-      return const VideSigh('Aucun rendez-vous honoré.', icone: LucideIcons.circleCheck);
+      return const CorpsVideSigh('Aucun rendez-vous honoré.', icone: LucideIcons.circleCheck);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const NoteSigh(

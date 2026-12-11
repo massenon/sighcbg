@@ -126,7 +126,9 @@ double sangValeurReference(FicheSang p) => _n(p['stock']) * _n(p['prixAchat']);
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 /// Disponible : ni périmée (l'ÉTAT enregistré, pas la date — écart E201) ni réservée.
-bool sangPocheDisponible(FicheSang p) => p['etat'] != 'perime' && !_vrai(p['reserve']);
+/// Une poche en quarantaine, délivrée, transfusée ou détruite (statut écrit par les gestes de la banque de sang, 08/12/2026) n'est jamais disponible.
+bool sangPocheDisponible(FicheSang p) =>
+    p['etat'] != 'perime' && !_vrai(p['reserve']) && !const {'quarantaine', 'reserve', 'delivre', 'transfuse', 'detruit'}.contains(p['statutPoche']);
 
 class SangKpisBanque {
   const SangKpisBanque(this.enStock, this.disponibles, this.alerte, this.perimees);

@@ -445,5 +445,39 @@ void imprimerDossierComplet(BuildContext ctx, Fiche p) {
         ('Groupe sanguin', a.texteSi('groupe_serologies', patVrai(p['groupeSanguin']) ? '${p['groupeSanguin']}' : '—')),
       ],
       blocs: blocsDossierComplet(c, p),
-      signatures: const [Signature('Le Secrétaire Médical'), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]);
+      signatures: const [Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]);
+}
+
+/// LA CARTE PATIENT (Direction, 06/12/2026) : l'identité, le code du dossier, le groupe sanguin, les allergies, la couverture et la personne à prévenir — sur une
+/// pièce imprimée à découper. Ce que le profil ne peut pas lire n'y figure pas : la mention réservée le remplace. Aucun QR n'y est encore porté.
+void imprimerCartePatient(BuildContext ctx, Fiche p) {
+  final c = ContexteEcran.of(ctx);
+  final a = AccesSensible.de(c);
+  final b = patBandeau(p);
+  String t(Object? v) => patVrai(v) ? '$v' : '—';
+  imprimerM1(ctx,
+      titre: 'Carte patient',
+      sousTitre: 'Dossier ${p['code']}',
+      cartouche: [
+        ('Patient', '${p['nom']} ${p['prenom']}'),
+        ('Code dossier', '${p['code']}'),
+        ('Sexe', p['sexe'] == 'F' ? 'Féminin' : 'Masculin'),
+        ('Né(e) le', a.texteSi('identite_detaillee', patVrai(p['dateNaissance']) ? dateFrM1(p['dateNaissance']) : ageTexte(p, c.aujourdhui))),
+      ],
+      blocs: [
+        BlocTableau(
+            TableauEtat(colonnes: [
+              ColonneEtat(libelle: 'Rubrique', valeur: (l) => l['k']),
+              ColonneEtat(libelle: 'Information', valeur: (l) => l['v']),
+            ], lignes: [
+              {'k': 'Groupe sanguin et rhésus', 'v': a.texteSi('groupe_serologies', b.groupeSanguin ?? 'non renseigné')},
+              {'k': 'Allergies', 'v': a.texteSi('allergies_traitements', b.allergies.isEmpty ? 'Aucune allergie connue' : b.allergies.join(', '))},
+              {'k': 'Maladies chroniques', 'v': a.texteSi('antecedents', b.chroniques.isEmpty ? '—' : b.chroniques.join(', '))},
+              {'k': 'Téléphone', 'v': a.texteSi('coordonnees', t(p['telephone']))},
+              {'k': 'Personne à prévenir', 'v': a.texteSi('coordonnees', [t(p['personneAPrevenir']), if (patVrai(p['telephonePersonneAPrevenir'])) '${p['telephonePersonneAPrevenir']}'].join(' — '))},
+              {'k': 'Couverture', 'v': a.texteSi('couverture_assurance', patVrai(p['assureur']) ? '${p['assureurNom'] ?? p['assureur']}${patVrai(p['numeroPolice']) ? ' — police ${p['numeroPolice']}' : ''}' : (patVrai(p['personnelId']) ? 'Personnel de la clinique' : 'Non assuré'))},
+            ]),
+            titre: 'Carte du patient'),
+        const BlocTexte('À présenter à chaque venue. En cas de perte, la signaler à l’accueil : le code du dossier ne change jamais.', italique: true),
+      ]);
 }

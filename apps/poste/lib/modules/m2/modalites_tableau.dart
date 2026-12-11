@@ -6,6 +6,8 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'cr_commun.dart';
 import 'cr_saisie.dart';
+import 'img_commun.dart' show AvisCatalogueImagerieVide, dansPeriodeImagerie, plagesCalendrierImagerie;
+import 'img_galerie.dart' show ajouterCliche;
 
 /// `ecranTableauImagerie(o)` — UNE fabrique, CINQ modalités (vague 61) : radiographie, mammographie, scanner et IRM se branchent sur le socle de
 /// l'échographie (même compte rendu par variables, même rendu au prescripteur, même registre des demandes, même verrou de caisse). Seul change le
@@ -49,7 +51,7 @@ class EcranTableauImagerie extends StatelessWidget with EcranMaquette {
     final demandes = colDemandesImagerie(m);
     final mod = modaliteOuInconnue(modalite);
     return ListenableBuilder(
-      listenable: Listenable.merge([col, demandes]),
+      listenable: Listenable.merge([col, demandes, m.collection('examensImagerie')]),
       builder: (context, _) {
         final examens = examensImagerie(m);
         final rows = crsDeModalite(modalite, col.actives, examens);
@@ -86,12 +88,10 @@ class EcranTableauImagerie extends StatelessWidget with EcranMaquette {
                 const SizedBox(height: 16),
                 NoteSigh(sansBalises(noteEcran!), icone: LucideIcons.penLine),
               ],
-              if (mod.aValider != null) ...[
+              // Aucun examen de cette modalité au catalogue (Direction, 06/12/2026) : le tableau le DIT et montre où le créer, avant même « Nouveau compte rendu ».
+              if (ex.isEmpty) ...[
                 const SizedBox(height: 16),
-                NoteSigh(
-                    'Examens et variables proposés, à valider. Aucun modèle de compte rendu de ${mod.label.toLowerCase()} n’a été remis : le catalogue suit la pratique radiologique courante et reste administrable depuis le catalogue de l’imagerie. Les tarifs sont des tarifs d’attente, à arrêter par la Direction. Les images elles-mêmes ne sont pas stockées au format DICOM : le logiciel tient la demande, le compte rendu et les clichés joints à la galerie.',
-                    ton: TonSigh.attention,
-                    icone: LucideIcons.flaskConical),
+                AvisCatalogueImagerieVide(contexte: c, modalite: mod.label),
               ],
               const SizedBox(height: 16),
               TableauSigh(
@@ -108,6 +108,16 @@ class EcranTableauImagerie extends StatelessWidget with EcranMaquette {
                   const FiltreTableau(nom: 'statut', libelle: 'État', options: [
                     OptionChamp('rendu', 'Rendu'),
                     OptionChamp('brouillon', 'En rédaction'),
+                  ]),
+                  // La PÉRIODE (Direction, 06/12/2026) : la date du compte rendu, vue du jour du poste.
+                  FiltreTableau(
+                      nom: 'periode',
+                      libelle: 'Période',
+                      options: plagesCalendrierImagerie,
+                      correspond: (r, v) => dansPeriodeImagerie(r['date'], v, c.aujourdhui)),
+                  // Qui a réalisé l'examen (Direction, 06/12/2026) : les noms portés par les comptes rendus du tableau.
+                  FiltreTableau(nom: 'realisateur', libelle: 'Réalisé par', options: [
+                    for (final n in {for (final r in rows) if ('${r['realisateur'] ?? ''}'.isNotEmpty) '${r['realisateur']}'}.toList()..sort(comparerNaturel)) OptionChamp(n)
                   ]),
                 ],
                 actions: [
@@ -144,16 +154,27 @@ class EcranTableauImagerie extends StatelessWidget with EcranMaquette {
                           : const BadgeSigh('En rédaction',
                               ton: TonSigh.attention)),
                 ],
+                archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'compte rendu', archiver: (f, motif) {
+                  col.mettreAJour(f['id'], {'_motifArchivage': motif});
+                  return col.archiver(f['id']);
+                }),
                 actionsLigne: (ctx, r) => [
                   BoutonIcone(
                       icone: LucideIcons.printer,
                       libelle: 'Imprimer le compte rendu',
                       onPressed: () => imprimerCR(ctx, r)),
-                  if (c.droit.editer && r['statut'] != 'rendu') ...[
+                  // Le PDF par « Enregistrer sous », ouvert sur Téléchargements (Direction, 06/12/2026).
+                  BoutonIcone(
+                      icone: LucideIcons.fileDown,
+                      libelle: 'Télécharger le compte rendu (PDF)',
+                      onPressed: () => telechargerCR(ctx, r)),
+                  // Un compte rendu SIGNÉ (08/12/2026) ne se réécrit plus : « Poursuivre la saisie » est absent ; il se rend encore au prescripteur.
+                  if (c.droit.editer && !crVerrouille(r))
                     BoutonIcone(
                         icone: LucideIcons.pencil,
                         libelle: 'Poursuivre la saisie',
                         onPressed: () => saisirCR(c, r, retour: c.ecranId)),
+                  if (c.droit.editer && r['statut'] != 'rendu') ...[
                     BoutonIcone(
                         icone: LucideIcons.send,
                         libelle: 'Rendre au prescripteur',
@@ -163,6 +184,18 @@ class EcranTableauImagerie extends StatelessWidget with EcranMaquette {
                       icone: LucideIcons.eye,
                       libelle: 'Consulter',
                       onPressed: () => consulterCR(ctx, r)),
+                  // IMPORTER LES CLICHÉS depuis le tableau (Direction, 06/12/2026) : patient, examen, compte rendu et demande repris ; ABSENT sans le droit d'écrire.
+                  if (c.droit.editer)
+                    BoutonIcone(
+                        key: Key('img:importer-cliches:${r['id']}'),
+                        icone: LucideIcons.imagePlus,
+                        libelle: 'Importer des clichés',
+                        onPressed: () => ajouterCliche(ctx, c, initial: {
+                              'patientCode': r['patientCode'],
+                              'crReference': r['reference'],
+                              'examen': r['examen'],
+                              'demandeImagerieId': r['demandeImagerieId'],
+                            })),
                   if (c.droit.annuler)
                     BoutonIcone(
                         icone: LucideIcons.archive,
@@ -185,10 +218,9 @@ const echographieTableau = EcranTableauImagerie(
   titreEcran: 'Tableau Échographie',
   descriptionEcran:
       'Comptes rendus d’échographie et d’électrocardiogramme, saisis par variables et rendus au prescripteur.',
-  regleEcran:
-      'Les résultats se saisissent par <strong>listes de choix</strong> — c’est la demande écrite de l’échographiste ; les <strong>mesures se saisissent en texte</strong>, et un champ de précision n’apparaît que lorsque la valeur l’appelle (« Autre », « hétérogène »). Seule la <strong>Conclusion</strong> reste en texte libre — « Annexes » a été retirée à sa demande (14/09/2026). Le compte rendu porte le <strong>prescripteur</strong>, le <strong>réalisateur</strong> et la <strong>provenance</strong>.',
-  noteEcran:
-      'Les listes de choix pré-insérées viennent du <strong>brouillon manuscrit de l’échographiste</strong>, des cinq comptes rendus réels et de ses <strong>corrections du 14/09/2026</strong>. Deux ou trois sacs gestationnels déclarés font paraître autant de blocs de sac, repliables.',
+  // Bandeau retiré (Direction, 01/12/2026) : l'écran ne porte plus de texte de règle.
+  regleEcran: '',
+  // Note de l'échographiste retirée (Direction, 01/12/2026).
   indicationHint:
       'Ce que le prescripteur cherche — « Kyste ovarien ? », « RAU », « Terme », « Croissance ».',
 );

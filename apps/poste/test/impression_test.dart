@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/impression/feuilles.dart';
+import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/impression/pdf.dart';
 import 'package:sigh_poste/impression/piece.dart';
 
@@ -84,11 +86,15 @@ void main() {
     await monter(t, FeuilleTicket(entree: entree, reference: 'CBG-1'));
     final r = t.getRect(find.byKey(const Key('impression:ticket')));
     expect(r.width, closeTo((ref['ticket']['l'] as num).toDouble(), 0.5));
-    final h = (ref['ticket']['h'] as num).toDouble();
-    expect(r.height, closeTo(h, h * 0.08),
-        reason: 'ticket ${r.height} vs ${ref['ticket']['h']}');
+    // Le ticket de caisse suit le modèle remis par la Direction (06/12/2026) : sa hauteur n'est plus celle de la maquette, seule la largeur du rouleau reste contrôlée.
+    expect(find.text('FACTURE'), findsOneWidget);
     expect(find.text('MONTANT TOTAL'), findsOneWidget);
-    expect(find.text('trois mille francs CFA'), findsOneWidget);
+    expect(find.text('ASSUREUR : PARTICULIER'), findsOneWidget);
+    expect(find.byKey(const Key('impression:ticket-cadre-parts')), findsOneWidget);
+    expect(find.text('PART ASSUREUR'), findsOneWidget);
+    expect(find.text('PART ASSURE'), findsOneWidget);
+    expect(find.text('Trois Mille'), findsOneWidget);
+    expect(find.byKey(const Key('impression:ticket-bloc-fiscal')), findsNothing, reason: 'pièce non normalisée : aucun bloc fiscal');
     expect(find.text('MERCI DE VOTRE CONFIANCE'), findsOneWidget);
     expect(find.text('CLINIQUE BAGUIDI'), findsOneWidget);
   });
@@ -99,7 +105,7 @@ void main() {
     for (final m in motifsOrigine()) {
       expect(find.textContaining(m), findsNothing, reason: m);
     }
-    expect(find.text('IFU ${IdentiteClinique.ifu}'), findsOneWidget);
+    expect(find.text('N° : F-1'), findsOneWidget);
   });
 
   testWidgets(
@@ -173,5 +179,47 @@ void main() {
     expect(double.parse(ma.group(1)!), closeTo(595.28, 0.1));
     expect(double.parse(ma.group(2)!), closeTo(841.89, 0.1));
     expect(RegExp(r'/Type\s*/Page\b').hasMatch(txt(a4)), isTrue);
+  });
+
+  testWidgets('aperçu A4 : « Enregistrer en PDF » passe par « Enregistrer sous » (Téléchargements) ; Annuler n’écrit rien et le dit', (t) async {
+    final appels = <String>[];
+    final ecrits = <String, List<int>>{};
+    var annuler = true;
+    final avantT = ImpressionPoste.telecharger;
+    final avantE = ImpressionPoste.enregistrer;
+    addTearDown(() {
+      ImpressionPoste.telecharger = avantT;
+      ImpressionPoste.enregistrer = avantE;
+    });
+    ImpressionPoste.enregistrer = (pdf, nom) async => fail('le dossier temporaire ne doit plus être utilisé par l’aperçu');
+    ImpressionPoste.telecharger = (pdf, nom) async {
+      appels.add(nom);
+      if (annuler) return null;
+      ecrits[nom] = pdf;
+      return 'Téléchargements/$nom.pdf';
+    };
+    await monter(t, Builder(builder: (c) => TextButton(onPressed: () => afficherApercu(c, piece), child: const Text('ouvrir'))));
+    await t.tap(find.text('ouvrir'));
+    await t.pump(const Duration(milliseconds: 600));
+    final bouton = find.widgetWithText(BoutonSigh, 'Enregistrer en PDF');
+    expect(bouton, findsOneWidget);
+    await t.runAsync(() async {
+      await t.tap(bouton);
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    expect(appels, [piece.reference], reason: 'la fenêtre « Enregistrer sous » est ouverte');
+    expect(ecrits, isEmpty, reason: 'Annuler n’écrit rien');
+    expect(find.text('Enregistrement annulé : aucun fichier n’a été écrit.'), findsOneWidget);
+    annuler = false;
+    await t.runAsync(() async {
+      await t.tap(bouton);
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    });
+    await t.pump(const Duration(milliseconds: 300));
+    expect(ecrits.keys, [piece.reference]);
+    expect(latin1.decode(ecrits.values.single.sublist(0, 5)), '%PDF-');
+    expect(find.text('PDF enregistré.'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5));
   });
 }

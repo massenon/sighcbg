@@ -129,7 +129,33 @@ const ecartsAssumes = <String, List<String>>{
   // Écart voulu (21/11/2026) : le plan du site compte les écrans du manifeste ; le poste en compte deux de plus que la maquette (« Opérateurs GSM », « Tarifs de consultation »).
   // Écart voulu (23/11/2026) : l'écran des tarifs « Certificats médicaux » s'appelle « Tarifs des certificats & attestations » (nom commun avec l'écran des pièces, décision de la Direction).
   // Écart voulu (21/11/2026) : « Validation Direction » s'appelle « Validation de la paie » au ruban, au plan du site et à l'écran.
-  'plan-du-site': ['écrans métier recensés au manifeste, plus', 'validation direction', 'certificats médicaux'],
+  // Écart voulu (Direction, 07/12/2026) : l'écran « Espace patient » est retiré de la navigation (fermeture réversible) ; le plan du site ne le recense plus.
+  // Écarts voulus (Direction, 08/12/2026) : la tarification passe à l'Accueil avec une seule entrée par écran (« Tarifs et prix » y porte le libellé de la rangée,
+  // « Référentiel tarifaire public ») ; « Catalogue tarifaire » et « Catalogue des prestations » quittent la navigation ; « Tarifs des certificats & attestations »
+  // s'appelle « Registre des certificats délivrés ».
+  'plan-du-site': [
+    'écrans métier recensés au manifeste, plus',
+    'validation direction',
+    'certificats médicaux',
+    'baseline',
+    'espace patient',
+    'catalogue des prestations',
+    'tarifs des certificats & attestations',
+    'tarifs et prix',
+    'catalogue tarifaire',
+    // ADAPTÉ (passe d'intégration du 09/12/2026) — décisions de la Direction du 08/12/2026 (soir et nuit) et du 09/12/2026 : rangées redécoupées en méga-menus par les
+    // « rubans par parcours » (Maternité, Caisse, Compta, Administration, Système ont de nouveaux titres) ; écrans fusionnés en onglets (« Avances sur salaire »,
+    // « Papier à en-tête officiel ») ; « Mon espace » et « Mon compte » passent au menu du profil (RD-N42).
+    'maternité, naissances & décès',
+    'facturation & caisse',
+    'comptabilité syscohada',
+    'administration & ambulance',
+    'configuration clinique',
+    'mon espace',
+    'avances sur salaire',
+    'papier à en-tête officiel',
+    'mon compte',
+  ],
 };
 
 const ecrans = ['index', 'auth-forgot', 'auth-reset', 'auth-2fa', 'auth-lock', 'error-404', 'error-403', 'plan-du-site', 'enquete-publique'];

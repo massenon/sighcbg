@@ -89,11 +89,12 @@ void main() {
     test('les BROUILLONS sont archivés comme les autres, jamais validés au passage', () {
       final ecr = m.collection('ecritures').toutes;
       final brouillons = ecr.where((e) => e['statutAvantArchivage'] == 'brouillon');
-      expect(brouillons.length, 642);
+      // 644 depuis le 07/12/2026 : l'avoir d'une facture d'assuré réduit DEUX créances (compagnie 411120 et patient), une ligne de plus par avoir du jeu (deux avoirs).
+      expect(brouillons.length, 644);
       expect(brouillons.every((e) => e['statut'] == 'archive' && e['validePar'] == null && e['valideLe'] == null), isTrue);
       expect(ecr.where((e) => e['statut'] == 'validee'), isEmpty, reason: 'rien n\'est (re)validé');
       expect(bilan.totalBrouillons, brouillonsAvant);
-      expect(bilan.brouillons['ecritures'], 642);
+      expect(bilan.brouillons['ecritures'], 644);
       expect(bilan.brouillons['resultatsImagerie'], 6);
     });
 

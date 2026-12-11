@@ -45,7 +45,9 @@ PieceA4 pieceFactureTiers(
   final graine = graineDe(f);
   return PieceA4(
     identite: i,
-    titre: mecefActif ? 'Facture à une entreprise — normalisée' : 'Facture à une entreprise',
+    // Tant que la pièce n'est pas certifiée (module fermé, boîtier ou e-MECeF non actif), elle est une PRO-FORMA, titre compris (règle du 10/12/2026).
+    titre: certifiee ? 'Facture à une entreprise — normalisée' : 'Facture à une entreprise — pro-forma',
+    filigrane: certifiee ? null : 'Pro-forma',
     sousTitre: '${f['numero']}${certifiee ? ' — ${f['numeroMecef']}' : ''}',
     reference: reference,
     utilisateur: utilisateur,
@@ -80,13 +82,14 @@ PieceA4 pieceFactureTiers(
           {'k': 'AIB ${f['aibTaux']} % (acompte sur impôt, retenu à l’acheteur sur le hors taxes)', 'v': m(mt.aib)},
           {'k': 'NET À PAYER (hors taxes + AIB)', 'v': m(mt.net)},
           if (f['montantDu'] != null && n(f['montantDu']) != mt.net) {'k': 'MONTANT DÛ PAR LE TIERS (mode « base moins AIB retenu »)', 'v': m(f['montantDu'])},
-          if (mecefActif) {'k': 'Base normalisée MECeF', 'v': m(mt.base)},
+          if (certifiee) {'k': 'Base normalisée MECeF', 'v': m(mt.base)},
         ]))
       else
         BlocTexte('Montants non calculables : ${calcul.refus?.motif ?? ''}', gras: true),
       if (f['aibMotif'] != null && '${f['aibMotif']}'.isNotEmpty) BlocTexte('Taux d’AIB : ${f['aibMotif']}', italique: true),
       if (mt != null) BlocTexte('${i.formuleArrete} : ${montantEnLettres(mt.net)}.', gras: true),
       BlocTexte(rattachementFactureTiers(f), italique: true),
+      if (!certifiee) BlocTexte(mentionFactureProFormaNonNormalisee(f, mecefEnService: mecefActif), gras: true),
       if (avoirsActifs.isNotEmpty) ...[
         BlocTableau(
             TableauEtat(libelleTotal: 'TOTAL DES AVOIRS', colonnes: [

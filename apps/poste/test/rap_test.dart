@@ -8,6 +8,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
+import 'aide_part_personnel.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
 import 'aide_signataires.dart';
@@ -27,7 +28,8 @@ String _s(Object? v) => '$v'.replaceAll(RegExp(r'[\s  ]'), '');
 final _aout = DateTime(2026, 8, 16, 10);
 
 /// Le jeu COMPLET du poste : les vecteurs ont été tirés de l'écran réel monté sur ce jeu (le jeu sobre est un sous-ensemble).
-Magasin _m() => Magasin.depuisDossier(Magasin.collectionsDuJeu);
+// Factures : part du personnel retirée, comme la maquette les comptait (écart voulu, `aide_part_personnel.dart`).
+Magasin _m() => commeLaMaquette(Magasin.depuisDossier(Magasin.collectionsDuJeu));
 
 /// Un texte affiché, espaces insécables et fines neutralisées.
 Finder _txt(Object? attendu) => find.byWidgetPredicate(
@@ -178,9 +180,9 @@ void main() {
         expect(find.text('${x['libelle']}'), findsOneWidget,
             reason: '${x['libelle']}');
       }
-      expect(_txt(k[0]['valeur']), findsOneWidget);
-      expect(_txt(k[1]['valeur']), findsOneWidget);
-      expect(_txt(k[2]['valeur']), findsOneWidget);
+      expect(find.descendant(of: find.byType(KpiGrilleSigh), matching: _txt(k[0]['valeur'])), findsOneWidget);
+      expect(find.descendant(of: find.byType(KpiGrilleSigh), matching: _txt(k[1]['valeur'])), findsOneWidget);
+      expect(find.descendant(of: find.byType(KpiGrilleSigh), matching: _txt(k[2]['valeur'])), findsOneWidget);
       expect(find.text('${k[0]['indice']}'), findsOneWidget);
       expect(find.text('${k[3]['valeur']}'), findsWidgets);
       expect(find.text('Un patient, une ligne'), findsOneWidget);
@@ -269,7 +271,7 @@ void main() {
       expect(find.text('${et['titre']}'), findsWidgets);
       expect(find.text('${et['sousTitre']}'), findsOneWidget);
       expect(find.text('CUMUL GLOBAL'), findsOneWidget);
-      expect(find.text(intituleSigne(m, PaiQualite.daf, 'La Directrice Administrative')), findsOneWidget);
+      expect(find.text('La Direction'), findsOneWidget);
       expect(find.text(intituleSigne(m, PaiQualite.comptable, 'Le Comptable')), findsOneWidget);
       expect(find.byKey(const Key('impression:filtres')), findsOneWidget);
       expect(find.textContaining('Périodicité : Mensuel', findRichText: true),
@@ -349,7 +351,7 @@ void main() {
       expect(find.text('ACTIVITÉ'), findsOneWidget);
       expect(find.text('FINANCIER'), findsOneWidget);
       expect(find.text('Le Rédacteur'), findsOneWidget);
-      expect(find.text(intituleSigne(_m(), PaiQualite.daf, 'La Directrice Administrative')), findsOneWidget);
+      expect(find.text('La Direction'), findsOneWidget);
       expect(find.text(intituleSigne(_m(), PaiQualite.directeurMedical, 'Le Directeur Médical')), findsOneWidget);
       expect(
           find.textContaining('Destinataire : Usage interne',
@@ -491,61 +493,38 @@ void main() {
   });
 
   group('rapports-historique', () {
+    // VAGUE 2 (Direction, 06/12/2026) : l'historique ne lit QUE le journal d'audit ; les soixante éditions de démonstration de la maquette sont retirées.
     casM14(
-        '60 éditions de démonstration (graine 3221) : indicateurs, colonnes, graphiques — comme la maquette',
+        'plus aucune édition inventée : un journal vide donne un historique vide, qui le dit',
         (t) async {
       final m = _m();
       await _ouvrir(t, m, 'rapports-historique',
           horloge: DateTime(2026, 10, 30, 10));
-      final att = _o(_v['historiqueJeu']);
-      for (final x in _l(att['kpis'])) {
-        expect(find.text('${x['libelle']}'), findsOneWidget);
-        expect(_txt(x['valeur']), findsWidgets, reason: '${x['libelle']}');
-      }
-      for (final x in [
-        'RÉF. DOCUMENT',
-        'HORODATAGE',
-        'ÉTAT ÉDITÉ',
-        'MODULE',
-        'FORMAT',
-        'GÉNÉRÉ PAR',
-        'POSTE'
-      ]) {
-        expect(find.text(x), findsOneWidget, reason: x);
-      }
+      expect(find.text('Éditions enregistrées'), findsOneWidget);
+      expect(find.textContaining('Aucune édition au journal'), findsOneWidget);
       expect(find.text('Éditions par module'), findsOneWidget);
       expect(find.text('États les plus édités'), findsOneWidget);
       expect(
           find.textContaining(
               'conformément à l’exigence de traçabilité'),
           findsOneWidget);
-      // La première ligne est la plus récente du vecteur.
-      expect(
-          find.text('${_l(att['lignes']).first['reference']}'.replaceFirst(RegExp(r'^CBG-'), '${IdentiteClinique.sigle}-')), findsOneWidget,
-          reason: 'la maquette numérote sous le sigle CBG, le poste sous le sigle de la clinique');
     });
 
     casM14(
-        'les éditions archivées entrent en tête de liste de lecture et dans les indicateurs ; aucune commande d\'écriture',
+        'les éditions archivées entrent au journal avec l’utilisateur, l’état et le format ; aucune commande d\'écriture',
         (t) async {
       final m = _m();
       m.utilisateur = 'TACHEDI Arialu';
-      m.journaliser('Impression', 'RAP', 'Document', 'CBG-20261030-0042', null,
-          {'titre': 'Point mensuel'});
+      m.journaliser('Impression', 'RAP', 'Document', 'ED-20261030-0042', null,
+          {'titre': 'Point mensuel', 'format': 'PDF', 'role': 'admin'});
       await _ouvrir(t, m, 'rapports-historique',
           horloge: DateTime(2026, 10, 30, 10));
-      final rows = rapEditions(
-          m.collection('audit').toutes,
-          [
-            for (final p in m.collection('personnel').actives)
-              '${p['nomComplet']}'
-          ],
-          DateTime(2026, 10, 30, 10));
-      expect(rows.length, 60);
-      expect(rows.where((r) => r['reference'] == 'CBG-20261030-0042'),
-          hasLength(1));
-      final st = rapStatsHistorique(rows, DateTime(2026, 10, 30, 10));
-      expect(find.text('${st.ceMois}'), findsWidgets);
+      final rows = admEditionsDuJournal(m.collection('audit').toutes);
+      expect(rows.length, 1);
+      expect(rows.single['etat'], 'Point mensuel');
+      expect(rows.single['role'], 'admin');
+      expect(find.text('ED-20261030-0042'), findsWidgets);
+      expect(find.text('Point mensuel'), findsWidgets);
       // Écran en lecture seule : ni création, ni modification, ni archivage.
       for (final x in [
         'Nouvelle',
@@ -571,13 +550,7 @@ void main() {
       final ref = '${a['reference']}';
       await t.pump(const Duration(seconds: 10));
       await _ouvrir(t, m, 'rapports-historique');
-      final rows = rapEditions(
-          m.collection('audit').toutes,
-          [
-            for (final p in m.collection('personnel').actives)
-              '${p['nomComplet']}'
-          ],
-          _aout);
+      final rows = admEditionsDuJournal(m.collection('audit').toutes);
       expect(
           rows.any((r) =>
               r['reference'] == ref &&

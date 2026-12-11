@@ -127,7 +127,6 @@ class SourceFauxMra implements SourceMra {
   String? dernierService;
 
   /// La durée de validité QUE LA MÈRE ANNONCE avec le code (réglage de la mère) ; `null` : elle n'annonce rien.
-  int? validiteSecondes = 1200;
   @override
   Map<String, Object?> derniereAttribution = const {};
   final List<(String, Map<String, Object?>)> gestesAppairage = [];
@@ -143,14 +142,14 @@ class SourceFauxMra implements SourceMra {
   Future<CodeEmis> codeAppareilEmis(String etiquette, {String? profil, Map<String, Object?> attribution = const {}}) async {
     dernierProfilPoste = profil;
     derniereAttribution = attribution;
-    return CodeEmis(code: await codeAppareil(etiquette), validiteSecondes: validiteSecondes);
+    return CodeEmis(code: await codeAppareil(etiquette));
   }
   @override
   Future<CodeMobileEmis> codeMobileEmis(String etiquette, {required String profil, String? fonction, String? service, Map<String, Object?> attribution = const {}}) async {
     derniereAttribution = attribution;
     dernierService = service;
     final r = await codeMobile(etiquette, profil: profil, fonction: fonction);
-    return CodeMobileEmis(code: r.code, cle: r.cle, validiteSecondes: validiteSecondes);
+    return CodeMobileEmis(code: r.code, cle: r.cle);
   }
   @override
   Future<void> revoquer(String uuid) => _geste('revoquer $uuid', null);
@@ -268,11 +267,11 @@ void main() {
     EtatMere etatCrud() => EtatMere(
         epoch: 1, seqMax: 9, repSeq: 9, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null,
         codes: [
-          CodeEnAttente(ref: 'r-1', etiquette: 'Labo 1', role: 'fileul', profil: 'laborantin', utilisateur: 'USR009', utilisateurLibelle: 'Ama Labo (Laborantin)', creeLe: _t0, expire: _t0.add(const Duration(minutes: 15))),
+          CodeEnAttente(ref: 'r-1', etiquette: 'Labo 1', role: 'fileul', profil: 'laborantin', utilisateur: 'USR009', utilisateurLibelle: 'Ama Labo (Laborantin)', creeLe: _t0),
         ],
         codesClos: [
-          CodeEnAttente(ref: 'r-2', etiquette: 'Accueil 2', role: 'fileul', profil: 'reception', expire: _t0.subtract(const Duration(hours: 2)), creeLe: _t0.subtract(const Duration(hours: 3))),
-          CodeEnAttente(ref: 'r-3', etiquette: 'Tel Garde', role: 'mobile', profil: 'soignant', fonction: 'infirmier', annule: true, motif: 'Erreur de nom', expire: _t0.subtract(const Duration(hours: 1))),
+          CodeEnAttente(ref: 'r-2', etiquette: 'Accueil 2', role: 'fileul', profil: 'reception', annule: true, motif: 'Remplacé', creeLe: _t0.subtract(const Duration(hours: 3))),
+          CodeEnAttente(ref: 'r-3', etiquette: 'Tel Garde', role: 'mobile', profil: 'soignant', fonction: 'infirmier', annule: true, motif: 'Erreur de nom'),
         ],
         appareils: [
           Appareil(uuid: 'u-1', etiquette: 'Compta', role: 'fileul', etat: 'actif', dernierContact: _t0.subtract(const Duration(minutes: 2)), derniereSeq: 9, deriveMs: 0, profil: 'comptable',
@@ -286,9 +285,9 @@ void main() {
       expect(find.text('Appairage des postes et des mobiles'), findsOneWidget);
       expect(find.text('Ama Labo (Laborantin)'), findsOneWidget);
       expect(find.text('Déjà Appairé (Comptable)'), findsOneWidget);
-      expect(find.textContaining('Code émis (expire'), findsOneWidget);
-      expect(find.text('Code expiré'), findsOneWidget);
-      expect(find.text('Code annulé'), findsOneWidget);
+      expect(find.text('Code émis'), findsOneWidget);
+      expect(find.textContaining('expire'), findsNothing);
+      expect(find.text('Code annulé'), findsNWidgets(2));
       expect(find.text('Appairé'), findsOneWidget);
       expect(find.text('Révoqué'), findsOneWidget);
       expect(find.textContaining('Poste remplacé'), findsOneWidget, reason: 'le motif de révocation reste lisible (ligne archivée, jamais supprimée)');
@@ -555,13 +554,13 @@ void main() {
       final s = SourceFauxMra()
         ..etatMere = EtatMere(
             epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null,
-            codes: [CodeEnAttente(etiquette: 'Caisse 2', role: 'fileul', profil: 'caissier', expire: _t0.add(const Duration(minutes: 20)))],
+            codes: [CodeEnAttente(etiquette: 'Caisse 2', role: 'fileul', profil: 'caissier')],
             appareils: [
               Appareil(uuid: 'u-1', etiquette: 'Compta', role: 'fileul', etat: 'actif', dernierContact: null, derniereSeq: 0, deriveMs: 0, profil: 'comptable', appaireLe: _t0.subtract(const Duration(hours: 1))),
             ]);
       await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier());
       expect(find.text('Caisse 2'), findsOneWidget, reason: 'la ligne du code émis existe avant tout appairage');
-      expect(find.textContaining('Code émis (expire'), findsOneWidget);
+      expect(find.text('Code émis'), findsOneWidget);
       expect(find.text('ABCD2345'), findsNothing);
       expect(find.text('Appairé'), findsOneWidget);
       expect(find.text('Comptable'), findsOneWidget, reason: 'le profil du poste est le libellé du rôle de la matrice');
@@ -572,7 +571,7 @@ void main() {
           epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null, codes: const [],
           appareils: [app('u-1', 'Compta', 'fileul'), app('u-9', 'Caisse 2', 'fileul', profil: 'caissier')]);
       await toucher(t, find.byKey(const Key('mra-actualiser')));
-      expect(find.textContaining('Code émis (expire'), findsNothing, reason: 'le code saisi n\'est plus en attente');
+      expect(find.text('Code émis'), findsNothing, reason: 'le code saisi n\'est plus en attente');
       expect(find.text('Appairé'), findsNWidgets(2));
       await fin(t);
     });
@@ -581,14 +580,14 @@ void main() {
       final s = SourceFauxMra()
         ..etatMere = EtatMere(
             epoch: 1, seqMax: 5, repSeq: 5, conflitsOuverts: 0, alertes: const [], derives: const [], bloques: const [], reinitOuverte: false, restauration: null,
-            codesClos: [CodeEnAttente(ref: 'r-3', etiquette: 'Telephone essai', role: 'mobile', profil: 'soignant', fonction: 'medecin', annule: true, motif: 'relais injoignable : code jamais émis', expire: _t0)],
+            codesClos: [CodeEnAttente(ref: 'r-3', etiquette: 'Telephone essai', role: 'mobile', profil: 'soignant', fonction: 'medecin', annule: true, motif: 'relais injoignable : code jamais émis')],
             appareils: [app('u-1', 'Compta', 'fileul')]);
       await monter(t, EcranMraAppareils(source: s, maintenant: () => _t0), donnees: DonneesNavigation.depuisDossier(), taille: const Size(1900, 1100));
       String entete(String l) => l.toUpperCase();
       for (final l in ['Appareil', 'Type', 'Utilisateur système', 'Profil et fonction', 'État', 'Dernier échange', 'Retard']) {
         expect(find.text(entete(l)), findsOneWidget, reason: 'colonne essentielle « $l » affichée par défaut');
       }
-      for (final l in ['Code émis le', 'Appairé le', 'Première connexion', 'Mot de passe défini', 'Échéance ou motif', 'Chemin', 'Horloge', 'Version']) {
+      for (final l in ['Code émis le', 'Appairé le', 'Première connexion', 'Mot de passe défini', 'Motif', 'Chemin', 'Horloge', 'Version']) {
         expect(find.text(entete(l)), findsNothing, reason: 'colonne secondaire « $l » masquée par défaut');
       }
       expect(find.text('Motif : relais injoignable : code jamais émis'), findsOneWidget, reason: 'un code annulé est un refus nommé : son motif se lit sous l’état');
@@ -724,24 +723,20 @@ void main() {
       await toucher(t, bouton('Appairer un poste'));
       await t.enterText(champNom(), 'Réception');
       await toucher(t, bouton('Générer le code'));
-      expect(t.widget<Text>(find.byKey(const Key('mra-validite'))).data, 'À usage unique, valable 20 minutes.', reason: '1200 s annoncées par la mère');
-      expect(find.textContaining('15 minutes'), findsNothing);
+      expect(t.widget<Text>(find.byKey(const Key('mra-validite'))).data, 'À usage unique : le code reste valable jusqu’à son utilisation ou son annulation.', reason: 'aucune durée de validité (03/12/2026)');
+      expect(find.textContaining('minutes'), findsNothing);
       await toucher(t, bouton('Fermer'));
 
       await toucher(t, bouton('Appairer un mobile'));
       await t.enterText(champNom(), 'Dr Yoro 3');
-      src.validiteSecondes = 5400;
       await toucher(t, bouton('Générer le code'));
-      expect(t.widget<Text>(find.byKey(const Key('mra-validite'))).data, 'À usage unique, valable 90 minutes.', reason: 'la valeur change avec le réglage de la mère');
+      expect(t.widget<Text>(find.byKey(const Key('mra-validite'))).data, 'À usage unique : le code reste valable jusqu’à son utilisation ou son annulation.');
       await toucher(t, bouton('Fermer'));
 
-      src.validiteSecondes = null;
       await toucher(t, bouton('Appairer un poste'));
       await t.enterText(champNom(), 'Pharmacie');
       await toucher(t, bouton('Générer le code'));
-      final dit = t.widget<Text>(find.byKey(const Key('mra-validite'))).data!;
-      expect(dit, contains('n’est pas communiquée par la mère'));
-      expect(dit, isNot(contains('minutes')), reason: 'aucun nombre supposé');
+      expect(t.widget<Text>(find.byKey(const Key('mra-validite'))).data!, isNot(contains('expire')));
       await toucher(t, bouton('Fermer'));
       await fin(t);
     });

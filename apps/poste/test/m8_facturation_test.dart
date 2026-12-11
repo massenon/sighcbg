@@ -10,6 +10,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_recap_encaissement.dart';
 
 /// Émission de facture : le moteur (`emettreFacture`) est rejoué sur 24 vecteurs de l'écran réel de la maquette ; ici, l'ÉCRAN — ce que l'agent voit,
 /// ce qu'il peut faire, et ce qui est écrit au magasin.
@@ -60,6 +61,7 @@ Future<void> toucher(WidgetTester t, Finder f) async {
   await t.pump(const Duration(milliseconds: 300));
   await t.tap(f);
   await t.pump(const Duration(milliseconds: 300));
+  await confirmerRecapSiOuvert(t, f);
 }
 
 /// Ouvre la liste dont le résumé affiche [courant] et y choisit [cible].
@@ -198,8 +200,9 @@ void main() {
     final b = int.parse(RegExp(r'(\d{5})-B').firstMatch('${nouvelles[1]['numero']}')!.group(1)!);
     expect(b, a + 1);
     expect(nouvelles[0]['numeroPolice'], isNotNull);
-    // La base MECeF ne porte que ce que le patient a réglé.
-    expect(nouvelles[0]['baseMecef'], nouvelles[0]['montantPaye']);
+    // La base MECeF est la facture ENTIÈRE (Direction, 06/12/2026) : le total de la pièce, part de l'assureur comprise, plus la seule part réglée par le patient.
+    expect(n(nouvelles[0]['baseMecef']), n(nouvelles[0]['montantTTC']));
+    expect(n(nouvelles[0]['baseMecef']), greaterThan(n(nouvelles[0]['montantPaye'])));
     // E2260 : « Enregistrer et encaisser » pose l'écriture de chaque pièce : 571 du réglé, 411 de la part assureur, 706 du total, équilibrée.
     for (final p in nouvelles) {
       final ecr = m.collection('ecritures').actives.where((e) => e['pieceId'] == p['id']).toList();
@@ -220,7 +223,8 @@ void main() {
     final avant = m.collection('factures').actives.length;
     await ouvrir(t, m);
     await ajouterLibre(t, 'Soin', '1000');
-    await toucher(t, find.widgetWithText(BoutonSigh, 'Facture pro-forma'));
+    // Utilisateur, 09/12/2026 : la commande est dans la fenêtre du récapitulatif.
+    await toucherDepuisRecap(t, 'recap:proforma');
     final f = m.collection('factures').actives.first;
     expect(m.collection('factures').actives.length, avant + 1);
     expect(f['numero'], startsWith('PRO-2026-'));
@@ -247,13 +251,16 @@ void main() {
     expect(n(m.collection('produits').parId(mv['produitId'])!['stockDetail']), avant);
   });
 
-  cas('ticket de caisse : aperçu du rouleau 80 mm, base MECeF = part patient',
+  cas('ticket de caisse : aperçu du rouleau 80 mm, le montant total est la base (facture entière)',
       (t) async {
     await ouvrir(t, magasin());
     await ajouterLibre(t, 'Soin', '1000');
-    await toucher(t, find.widgetWithText(BoutonSigh, 'Ticket de caisse'));
+    // Utilisateur, 09/12/2026 : la commande est dans la fenêtre du récapitulatif.
+    await toucherDepuisRecap(t, 'recap:ticket');
     expect(find.byKey(const Key('impression:ticket')), findsOneWidget);
-    expect(find.textContaining('BASE MECeF'), findsWidgets);
+    // Le modèle de ticket de la Direction (06/12/2026) n'imprime plus de ligne « BASE MECeF » : la facture ENTIÈRE est normalisée, le « MONTANT TOTAL » est la base.
+    expect(find.textContaining('MONTANT TOTAL'), findsWidgets);
+    expect(find.textContaining('BASE MECeF'), findsNothing);
   });
 
   cas('RBAC : un profil qui ne fait que lire voit l\'écran sans pouvoir émettre',
@@ -262,6 +269,18 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Enregistrer et encaisser'), findsNothing);
     expect(find.widgetWithText(BoutonSigh, 'Facture pro-forma'), findsNothing);
     expect(find.widgetWithText(BoutonSigh, 'Nouvelle nature'), findsNothing);
-    expect(find.widgetWithText(BoutonSigh, 'Ticket de caisse'), findsOneWidget);
+    // Utilisateur, 09/12/2026 : le ticket est dans la fenêtre du récapitulatif, qui ne s'ouvre qu'avec le droit d'écrire ; plus rien au bloc « Actions » pour la lecture seule
+    // (sans droit d'écrire, aucune prestation ne s'ajoute : le ticket n'y avait rien à imprimer).
+    expect(find.widgetWithText(BoutonSigh, 'Ticket de caisse'), findsNothing);
+    expect(find.widgetWithText(BoutonSigh, 'Régler en plusieurs modes'), findsNothing);
+  });
+
+  cas('bloc « Actions » : seul « Enregistrer et encaisser » ; les trois commandes secondaires sont dans le récapitulatif (utilisateur, 09/12/2026)', (t) async {
+    await ouvrir(t, magasin());
+    for (final l in const ['Régler en plusieurs modes', 'Facture pro-forma', 'Ticket de caisse']) {
+      expect(find.widgetWithText(BoutonSigh, l), findsNothing, reason: l);
+    }
+    expect(find.byKey(const Key('multi:ouvrir')), findsNothing);
+    expect(find.byKey(const Key('facturation:enregistrer-encaisser')), findsOneWidget);
   });
 }

@@ -11,6 +11,8 @@ import '../../shell/gestes_ecran.dart';
 import '../../sync/configuration_sync.dart' show ApplicateurConfiguration;
 import '../../sync/service_validations_deposees.dart';
 import 'cfa_commun.dart';
+import 'cfg_liste_reglable.dart';
+import 'cfg_regles_versionnees.dart';
 
 /// L'onglet « Paramètres » de « Paramètres système » (lot L0, décision de la Direction du 09/11/2026) : TOUT ce qui est paramétrable se règle ici, est ENREGISTRÉ
 /// EN BASE avec un défaut semé, et se VERSIONNE PAR DATE. Un réglage n'écrase jamais l'ancien : il ajoute une version à partir d'une date d'effet, de sorte que
@@ -20,7 +22,13 @@ import 'cfa_commun.dart';
 /// le journal et les consulte (la commande de réglage y est absente, et la collection refuse l'écriture). Le panneau web du relais n'en montre aucun : il ne
 /// voit jamais leur contenu (enveloppes chiffrées).
 class PanneauParametres extends StatelessWidget {
-  const PanneauParametres({super.key, required this.c, required this.estMere});
+  const PanneauParametres({super.key, required this.c, required this.estMere, this.seulementCles, this.droitEcriture});
+
+  /// Le droit d'écrire ces réglages quand il n'est pas celui de l'écran qui les embarque (un geste réservé : le taux des parts assurées pour qui émet une facture à une entreprise).
+  final bool? droitEcriture;
+
+  /// N'afficher que ces réglages (sans les notes générales) : un écran métier qui embarque ses propres paramètres datés (les taux de l'AIB, 01/12/2026).
+  final Set<String>? seulementCles;
   final ContexteEcran c;
   final bool estMere;
 
@@ -42,10 +50,10 @@ class PanneauParametres extends StatelessWidget {
     final service = _service();
     final aujourdhui = parametreDateIso(c.aujourdhui);
     return ListenableBuilder(
-        listenable: Listenable.merge([c.magasin.collection(parCollectionParametres), c.magasin.collection(parCollectionUsages)]),
+        listenable: Listenable.merge([c.magasin.collection(parCollectionParametres), c.magasin.collection(parCollectionUsages), c.magasin.collection(colValidationsParametres)]),
         builder: (ctx, _) {
           final familles = service.parFamille(aujourdhui);
-          final peutRegler = estMere && c.droit.editer;
+          final peutRegler = estMere && (droitEcriture ?? c.droit.editer);
           return cfaPile([
             cfaLectureSeule(c),
             if (!estMere) NoteSigh(ApplicateurConfiguration.motifGarde, ton: TonSigh.info, icone: LucideIcons.lock),
@@ -53,7 +61,7 @@ class PanneauParametres extends StatelessWidget {
                 'Un réglage ajoute une version à partir d’une date d’effet : la valeur en vigueur se lit à la date de la pièce, jamais à celle du jour. Une valeur déjà utilisée par une pièce ne se réécrit pas. Les paramètres voyagent chiffrés vers le relais, qui ne les lit pas.',
                 ton: TonSigh.info,
                 icone: LucideIcons.history),
-            for (final e in familles.entries)
+            for (final e in seulementCles == null ? familles.entries : [for (final f in familles.entries) MapEntry(f.key, [for (final p in f.value) if (seulementCles!.contains(p.definition.cle)) p])].where((f) => f.value.isNotEmpty))
               // une famille qui a son PROPRE écran (copie hors site : droit, motif, refus nommés) n'est pas montrée ici : le panneau générique contournerait ses règles
               if (!parFamillesReglageDedie.contains(e.key))
               cfaSection(
@@ -108,18 +116,28 @@ class _Carte extends StatelessWidget {
       ? 'Défaut semé'
       : (p.dateEffet == null ? 'Défaut semé (version 0)' : 'Version ${p.version}, effective depuis le ${_dateFr(p.dateEffet!)}');
 
+  /// LE STATUT « Validé » / « À valider » de la version en vigueur (Configuration v2, 07/12/2026), lu dans `validationsParametres`.
+  StatutParametre get _statut => statutParametre(d.cle, service.versions(d.cle), c.magasin.collection(colValidationsParametres).toutes, aujourdhui, definition: d);
+
   @override
   Widget build(BuildContext context) {
+    final statut = _statut;
     return CarteSigh(
         titre: d.libelle.isEmpty ? d.cle : d.libelle,
         child: cfaPile([
           DescListeSigh([
             ('Valeur en vigueur aujourd’hui', cfaGras(_libelleValeur(d, p.valeur))),
+            ('Statut', Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [badgeStatutParametre(statut, key: Key('parametre:statut:${d.cle}')), cfaDiscret(statut.motif)])),
             ('Origine', _origine),
             ('Défaut', _libelleValeur(d, d.defaut)),
             ('Prochaine version', p.prochaine == null ? 'Aucune' : '${_libelleValeur(d, p.prochaine!.valeur)} à partir du ${_dateFr(p.prochaine!.dateEffet!)}'),
             ('Clé', cfaCode(d.cle)),
           ]),
+          // Bornes vitales (Direction, 08/12/2026) : les bornes en vigueur dites en clair, une ligne par borne (niveau, sexe, tranche d'âge, contexte), avec ce qui reste à valider.
+          if (d.cle == cleBornesVitales) ...[
+            for (final b in patBornesVitalesRegles(p.valeur)) cfaDiscret(b.lisible),
+            if ('${p.valeur ?? ''}'.trim() == patBornesVitalesProposees) cfaDiscret(patBornesVitalesMention),
+          ],
           if (d.aide.isNotEmpty) cfaDiscret(d.aide),
           if (!d.branche)
             BadgeSigh('Enregistré, pas encore appliqué par l’écran concerné (${d.appliquePar ?? 'lot à venir'})', ton: TonSigh.attention),
@@ -133,11 +151,36 @@ class _Carte extends StatelessWidget {
                 key: Key('parametre:reserve:${d.cle}'),
                 ton: TonSigh.attention,
                 icone: LucideIcons.lock),
+          // L2 (Direction, 09/12/2026) : une LISTE réglable se règle par un vrai CRUD (ajouter, modifier, réordonner, archiver), une version datée par enregistrement.
+          if (listesReglablesCrud.contains(d.cle))
+            for (final e in lireListeReglable(p.valeur ?? d.defaut)) if (e.archive) cfaDiscret('Archivé (lisible sur les fiches, plus proposé) : ${e.libelle}'),
           Row(children: [
-            if (peutRegler)
+            if (peutRegler && listesReglablesCrud.contains(d.cle) && !sousGeste)
+              BoutonSigh(
+                  key: Key('parametre:liste:${d.cle}'),
+                  libelle: 'Gérer la liste',
+                  icone: LucideIcons.listOrdered,
+                  taille: TailleBouton.sm,
+                  onPressed: () => gererListeReglable(context, definition: d, valeur: p.valeur, dateDuJour: aujourdhui, enregistrer: (texte, dateEffet, motif) {
+                        final r = service.regler(d.cle, texte, dateEffet, motif: motif, detientGeste: (g) => gestePeutEcran(c, g));
+                        return r.ok ? null : RefusListe('LISTE_VERSION_REFUSEE', r.refus!.motif, r.refus!.geste);
+                      }))
+            else if (peutRegler)
               BoutonSigh(libelle: 'Régler à partir d’une date', icone: LucideIcons.slidersHorizontal, taille: TailleBouton.sm, onPressed: () => _regler(context)),
             if (peutRegler) const SizedBox(width: 8),
             BoutonSigh(libelle: 'Historique (${p.nbVersions})', icone: LucideIcons.history, variante: VarianteBouton.secondaire, taille: TailleBouton.sm, onPressed: () => _historique(context)),
+            // « Valider » (Configuration v2, 07/12/2026) : ABSENT sans le droit de régler ce paramètre, sur un poste rattaché, ou quand la version en vigueur est déjà validée.
+            // I (09/12/2026) : aussi sur une valeur adoptée « à contresigner », pour le professionnel nommé et l'administrateur.
+            if ((!statut.valide || statut.aContresigner) && peutValiderParametre(c, d, aContresigner: statut.aContresigner)) ...[
+              const SizedBox(width: 8),
+              BoutonSigh(
+                  key: Key('parametre:valider:${d.cle}'),
+                  libelle: 'Valider',
+                  icone: LucideIcons.badgeCheck,
+                  variante: VarianteBouton.secondaire,
+                  taille: TailleBouton.sm,
+                  onPressed: () => validerParametre(context, c, d.cle)),
+            ],
           ]),
         ], espace: 10));
   }
@@ -160,6 +203,11 @@ class _Carte extends StatelessWidget {
                         ('Effective depuis', v.dateEffet == null ? 'toujours' : _dateFr(v.dateEffet!)),
                         ('Réglée par', v.auteur),
                         if (v.motif != null) ('Motif', v.motif),
+                        ('Validation', () {
+                          final val = c.magasin.collection(colValidationsParametres).toutes.where((f) => f['versionId'] == v.id && f['statut'] != 'archive').firstOrNull;
+                          // K4 (Direction, 09/12/2026) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA ».
+                          return val == null ? statutParametreAValider : mentionValidation(val);
+                        }()),
                       ])),
               ]),
         pied: (fermer) => [BoutonSigh(libelle: 'Fermer', variante: VarianteBouton.secondaire, onPressed: fermer)]);
@@ -177,6 +225,9 @@ class _Carte extends StatelessWidget {
             requis: true,
             options: [for (final k in d.choix ?? const <String>[]) OptionChamp(k, d.libellesChoix[k] ?? k)]),
         TypeParametre.entier || TypeParametre.nombre => const ChampDef(nom: 'valeur', libelle: 'Nouvelle valeur', type: TypeChamp.nombre, requis: true),
+        // Les bornes vitales tiennent sur plusieurs entrées : une zone de texte (08/12/2026).
+        TypeParametre.texte when d.cle == cleBornesVitales =>
+          const ChampDef(nom: 'valeur', libelle: 'Nouvelle valeur', type: TypeChamp.textarea, requis: true, col: ColChamp.plein, aide: 'Entrées « clé[.qualificatifs]=min-max » séparées par « ; » (voir l’aide du réglage).'),
         TypeParametre.texte => const ChampDef(nom: 'valeur', libelle: 'Nouvelle valeur', requis: true),
       },
       const ChampDef(
@@ -208,6 +259,13 @@ class _Carte extends StatelessWidget {
                     final valeur = _convertir(saisie['valeur']);
                     if (valeur == null) {
                       ToastsSigh.afficher(ctx, 'La valeur saisie n’est pas du bon type.', type: TypeToast.erreur, detail: 'Saisir ${_typeLisible(d.type)}.');
+                      return;
+                    }
+                    // Bornes vitales : une entrée illisible est REFUSÉE en la nommant (rien n'est écrit).
+                    final erreurs = d.cle == cleBornesVitales ? patBornesVitalesErreurs(valeur.$1) : const <String>[];
+                    if (erreurs.isNotEmpty) {
+                      ToastsSigh.afficher(ctx, 'BORNES_ILLISIBLES : ${erreurs.length} entrée(s) illisible(s).',
+                          type: TypeToast.erreur, detail: '${erreurs.join(' ; ')}. Corriger ces entrées (format dans l’aide du réglage).', duree: const Duration(seconds: 12));
                       return;
                     }
                     if (sousGeste) {

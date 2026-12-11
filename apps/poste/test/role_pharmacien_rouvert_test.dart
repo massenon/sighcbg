@@ -87,7 +87,8 @@ void verifierPerimetre(DonneesNavigation dn, DroitsGestes g) {
     expect(mat.peutEditer('pharmacien', e), isTrue, reason: '$e (écriture)');
   }
   // Les dossiers utiles à la dispensation : en LECTURE SEULE.
-  for (final e in ['m1-patients', 'm1-patient-profil', 'm1-antecedents', 'm2-ordonnances', 'm2-prescriptions']) {
+  // ADAPTÉ (décision de la Direction du 08/12/2026 au soir) : « Prescriptions » est un ONGLET d'« Ordonnances & prescriptions » (`ecransFusionnesEnOnglets`), mesuré par l'écran qui reste.
+  for (final e in ['m1-patients', 'm1-patient-profil', 'm1-antecedents', 'm2-ordonnances']) {
     expect(mat.peutVoir('pharmacien', e), isTrue, reason: e);
     expect(mat.peutEditer('pharmacien', e), isFalse, reason: '$e en lecture seule');
   }

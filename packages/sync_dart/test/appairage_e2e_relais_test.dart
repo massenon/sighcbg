@@ -273,7 +273,7 @@ void main() {
       expect(ligne['profil'], 'caisse_pharmacie', reason: 'le profil du code est enregistré avec le poste');
     });
 
-    test('un POSTE : code expiré, code déjà utilisé, code inconnu : refus nommés ; la liste du tableau garde les codes en attente', () async {
+    test('un POSTE : code déjà utilisé : refus nommé ; la liste du tableau garde les codes en attente', () async {
       final code = await chez('POST', '/admin/code', {'etiquette': 'Poste B', 'role': 'fileul', 'profil': 'comptable'});
       final etat = await chez('GET', '/admin/etat');
       final attente = (etat['codes'] as List?) ?? const [];

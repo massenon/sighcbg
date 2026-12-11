@@ -337,7 +337,7 @@ void main() {
       final reserve = a.repondre('tout le dossier de CBG/101/26', cx('chirurgien', fichesSensibles: const [
         {'id': 'S', 'role': 'chirurgien', 'donneesSensibles': {'hospitalisation_soins': false}}
       ]));
-      expect(tout(reserve), contains('Information réservée'));
+      expect(tout(reserve), contains('Information restreinte'));
       expect([for (final l in reserve.tableau?.lignes ?? const <List<String>>[]) l.first], isNot(contains('Compte rendu opératoire')));
     });
     test('aide (I26) et définitions (I27) : « pas de fiche » tant qu’aucune fiche n’est validée — jamais une réponse de mémoire', () {

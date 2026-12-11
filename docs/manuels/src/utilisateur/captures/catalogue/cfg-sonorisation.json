@@ -1,0 +1,17 @@
+{
+ "id": "cfg-sonorisation",
+ "titre": "Sonorisation",
+ "libelle": "Sonorisation",
+ "domaine": "Système",
+ "module": "CFG",
+ "moduleLibelle": "Règles & paramètres",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "cfg-sonorisation"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1336
+}

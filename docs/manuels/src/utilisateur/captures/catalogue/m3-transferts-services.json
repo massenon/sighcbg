@@ -1,0 +1,17 @@
+{
+ "id": "m3-transferts-services",
+ "titre": "Transferts entre services",
+ "libelle": "Transferts entre services",
+ "domaine": "Hospitalisation",
+ "module": "M3",
+ "moduleLibelle": "Hospitalisation & surveillance",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m3-transferts-services"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 928
+}

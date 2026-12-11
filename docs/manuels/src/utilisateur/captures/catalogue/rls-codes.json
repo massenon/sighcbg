@@ -2,7 +2,7 @@
  "id": "rls-codes",
  "titre": "Codes d’appairage",
  "libelle": "Codes d’appairage",
- "domaine": "Relais en ligne",
+ "domaine": "Poste mère",
  "module": "RLS",
  "moduleLibelle": "Relais en ligne (apps/web)",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 520
+ "dureeMs": 791
 }

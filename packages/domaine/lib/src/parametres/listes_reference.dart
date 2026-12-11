@@ -63,16 +63,33 @@ class ListesReference {
     ];
     final r = Parametres.resoudre(cle, versions, date, definition: d);
     final lue = decouper(r.ok ? r.valeur!.valeur : null);
-    return lue.isNotEmpty ? lue : semence(cle);
+    // L2 (Direction, 09/12/2026) : un élément ARCHIVÉ (« ~… », `listes_crud.dart`) reste dans le réglage mais n'est plus proposé.
+    return lue.isNotEmpty ? [for (final x in lue) if (!x.startsWith(_archive)) x] : semence(cle);
+  }
+
+  static const String _archive = '~';
+
+  /// TOUTES les entrées de la liste [cle] en vigueur aujourd'hui, archivées comprises (tilde ôté) : pour LIRE le libellé d'une fiche qui porte un code archivé.
+  static List<EntreeReference> _entreesAvecArchives(String cle) {
+    final d = definitionDeParametre(cle);
+    if (d == null) throw ArgumentError('liste de référence inconnue : $cle');
+    final versions = [
+      for (final f in _fiches?.call() ?? const <Map<String, Object?>>[])
+        if (f['statut'] != 'archive' && f['cle'] == cle) Parametre.fromJson(f)
+    ];
+    final r = Parametres.resoudre(cle, versions, _date(_horloge()), definition: d);
+    final lue = decouper(r.ok ? r.valeur!.valeur : null);
+    return [for (final v in lue.isNotEmpty ? lue : semence(cle)) EntreeReference.lire(v.startsWith(_archive) ? v.substring(1) : v)];
   }
 
   /// Les entrées CODÉES de la liste [cle] en vigueur aujourd'hui (`code=Libellé|ton`). Mêmes règles de version datée et de repli que [valeurs].
   static List<EntreeReference> entrees(String cle) => [for (final v in valeurs(cle)) EntreeReference.lire(v)];
 
-  /// Le libellé d'affichage du [code] dans la liste [cle] ; le code lui-même si la liste ne le connaît pas (jamais un blanc : une donnée ancienne reste lisible).
+  /// Le libellé d'affichage du [code] dans la liste [cle] ; le code lui-même si la liste ne le connaît pas (jamais un blanc : une donnée ancienne reste lisible). Un élément
+  /// ARCHIVÉ (L2, 09/12/2026) se lit toujours.
   static String libelleDe(String cle, Object? code) {
     final c = '${code ?? ''}';
-    for (final e in entrees(cle)) {
+    for (final e in _entreesAvecArchives(cle)) {
       if (e.code == c) return e.libelle;
     }
     return c;
@@ -81,7 +98,7 @@ class ListesReference {
   /// Le nom du ton du [code] dans la liste [cle] ; vide si la liste ne le connaît pas ou ne lui en donne pas.
   static String tonDe(String cle, Object? code) {
     final c = '${code ?? ''}';
-    for (final e in entrees(cle)) {
+    for (final e in _entreesAvecArchives(cle)) {
       if (e.code == c) return e.ton;
     }
     return '';

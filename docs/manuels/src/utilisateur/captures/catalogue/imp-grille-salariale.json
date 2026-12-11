@@ -9,9 +9,9 @@
  "mode": "fileul",
  "capture": true,
  "ecransAffiches": [
-  "dash-admin"
+  "imp-grille-salariale"
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 595
+ "dureeMs": 909
 }

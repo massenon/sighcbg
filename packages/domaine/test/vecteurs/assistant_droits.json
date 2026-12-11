@@ -113,7 +113,7 @@
     "stock": true,
     "comptabilite": true,
     "laboratoire": true,
-    "medecin": true,
+    "medecin": false,
     "daf": true,
     "direction": true,
     "administrateur": true,
@@ -157,7 +157,7 @@
     "stock": true,
     "comptabilite": true,
     "laboratoire": true,
-    "medecin": true,
+    "medecin": false,
     "daf": true,
     "direction": true,
     "administrateur": true,
@@ -179,7 +179,7 @@
     "stock": true,
     "comptabilite": true,
     "laboratoire": false,
-    "medecin": true,
+    "medecin": false,
     "daf": true,
     "direction": true,
     "administrateur": true,
@@ -200,7 +200,7 @@
     "stock": true,
     "comptabilite": true,
     "laboratoire": false,
-    "medecin": true,
+    "medecin": false,
     "daf": true,
     "direction": true,
     "administrateur": true,
@@ -222,7 +222,7 @@
     "stock": true,
     "comptabilite": true,
     "laboratoire": false,
-    "medecin": true,
+    "medecin": false,
     "daf": true,
     "direction": true,
     "administrateur": true,
@@ -764,6 +764,430 @@
    "ecrans": [
     "m14-sauvegardes",
     "mere-sauvegardes"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": false,
+    "daf": true,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": false,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I37",
+   "ecrans": [
+    "m4-maternite",
+    "m4-accouchements",
+    "m4-cpn"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I38",
+   "ecrans": [
+    "m4-naissances"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I39",
+   "ecrans": [
+    "m12-depenses"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": true,
+    "laboratoire": false,
+    "medecin": false,
+    "daf": true,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": false,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I40",
+   "ecrans": [
+    "cfg-types-piece"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": false,
+    "daf": true,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": false,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I41",
+   "ecrans": [
+    "m12-seuil-rentabilite"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": true,
+    "laboratoire": false,
+    "medecin": false,
+    "daf": true,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": false,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I42",
+   "ecrans": [
+    "m4-dossier-obstetrical",
+    "m4-cpn"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I43",
+   "ecrans": [
+    "m4-accouchements",
+    "m4-partogramme"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I44",
+   "ecrans": [
+    "m4-ptme"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I45",
+   "ecrans": [
+    "m4-planification",
+    "m4-sonu",
+    "m4-deces"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I46",
+   "ecrans": [
+    "m3-surveillance",
+    "m3-admissions"
+   ],
+   "profils": {
+    "reception": true,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I47",
+   "ecrans": [
+    "m2-file-attente",
+    "m2-salle-soins"
+   ],
+   "profils": {
+    "reception": true,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I48",
+   "ecrans": [
+    "m2-pathologies",
+    "m2-dossiers-consultation"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I49",
+   "ecrans": [
+    "m13-evenements",
+    "m3-soins"
+   ],
+   "profils": {
+    "reception": true,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": true,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": false,
+    "agent_administratif": true
+   }
+  },
+  {
+   "intention": "I50",
+   "ecrans": [
+    "m5-resultats"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": true,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": true,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I51",
+   "ecrans": [
+    "m3-cpa",
+    "m3-bloc-cro",
+    "m3-cr-anesthesie",
+    "m3-bloc-checklist"
+   ],
+   "profils": {
+    "reception": true,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I52",
+   "ecrans": [
+    "m2-imagerie-cr",
+    "m2-imagerie",
+    "m2-echographie-galerie"
+   ],
+   "profils": {
+    "reception": true,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I53",
+   "ecrans": [
+    "m3-transfusion",
+    "m5-banque-sang",
+    "m5-donneurs"
+   ],
+   "profils": {
+    "reception": true,
+    "caisse": false,
+    "stock": false,
+    "comptabilite": false,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": false,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I54",
+   "ecrans": [
+    "m6-dispensation",
+    "m6-lots",
+    "m6-pharmacie-interne",
+    "m3-soins"
+   ],
+   "profils": {
+    "reception": true,
+    "caisse": true,
+    "stock": true,
+    "comptabilite": true,
+    "laboratoire": false,
+    "medecin": true,
+    "daf": true,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": true,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I55",
+   "ecrans": [
+    "m7-livraisons",
+    "m7-receptions",
+    "m7-pv-reception-consommables",
+    "m7-pv-reception-reactifs",
+    "m7-ecarts"
+   ],
+   "profils": {
+    "reception": false,
+    "caisse": false,
+    "stock": true,
+    "comptabilite": true,
+    "laboratoire": true,
+    "medecin": false,
+    "daf": true,
+    "direction": true,
+    "administrateur": true,
+    "infirmier": false,
+    "sage_femme": false,
+    "agent_administratif": false
+   }
+  },
+  {
+   "intention": "I56",
+   "ecrans": [
+    "dash-direction"
    ],
    "profils": {
     "reception": false,

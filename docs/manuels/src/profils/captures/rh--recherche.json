@@ -9,37 +9,64 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Fiches de poste",
+   "libelle": "Assurance du personnel",
    "rect": [
-    907.5,
+    749.5,
     141.0,
-    163.6,
+    222.3,
     38.0
    ]
   },
   {
-   "libelle": "Personnel",
+   "libelle": "Agents et ayants droit",
    "rect": [
-    1079.2,
+    979.9,
     141.0,
-    123.4,
+    205.8,
     38.0
    ]
   },
   {
-   "libelle": "Ressources humaines",
+   "libelle": "Assurance du personnel",
    "rect": [
-    1210.5,
+    1193.7,
     141.0,
-    205.5,
+    222.3,
     38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    356.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    356.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    356.0,
+    99.5,
+    30.0
    ]
   },
   {
    "libelle": "Fermer",
    "icone": true,
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0
@@ -48,6 +75,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -68,7 +101,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -90,61 +123,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   986.6,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1026.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1070.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1176.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1201.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1216.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1236.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1262.0,
    0.0,
    166.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1308.0,
    14.5,
    98.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1308.0,
    28.5,
    84.7,
    13.0
@@ -158,25 +203,37 @@
   "domaine-Logistique": [
    8.0,
    60.0,
-   126.2,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   109.7,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   134.2,
+   212.7,
    60.0,
-   74.1,
+   55.0,
    36.0
   ],
   "domaine-Administration": [
-   208.3,
+   267.7,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   362.9,
+   395.0,
    60.0,
-   110.2,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   499.3,
+   60.0,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -218,7 +275,7 @@
   "fil-lien:2": [
    132.8,
    116.0,
-   128.9,
+   120.5,
    17.0
   ],
   "titre-page": [
@@ -227,57 +284,123 @@
    432.0,
    28.0
   ],
-  "kit:carte-entete": [
+  "kit:carte-corps": [
    25.0,
    234.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   254.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   254.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   254.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   254.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:service": [
+   1066.5,
+   254.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:fonction": [
+   45.0,
+   326.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:typeContrat": [
+   385.5,
+   326.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   356.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:tableau-bord-rh": [
+   912.0,
+   356.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:tableau-bord-rh": [
+   1021.1,
+   356.0,
+   99.5,
+   30.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   424.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   248.0,
+   438.0,
    1350.0,
    20.0
   ],
-  "kit:carte-corps": [
-   25.0,
-   283.0,
-   1390.0,
-   112.0
-  ],
   "kit:kpi": [
    24.0,
-   412.0,
+   602.0,
    339.0,
    106.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   429.0,
+   619.0,
    73.1,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   449.0,
+   639.0,
    14.9,
    32.0
   ],
   "kit:kpi-indice": [
    41.0,
-   485.0,
-   169.2,
+   675.0,
+   197.4,
    16.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   429.0,
+   619.0,
    36.0,
    36.0
   ],
+  "kit:synthese": [
+   24.0,
+   708.0,
+   1392.0,
+   24.0
+  ],
   "graphique:anneau": [
    749.0,
-   722.0,
+   818.0,
    497.4,
    260.0
   ],
@@ -294,137 +417,146 @@
    16.0
   ],
   "kit:modale-panneau": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
-   301.0
+   896.0,
+   316.0
   ],
   "kit:modale-entete": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
+   896.0,
    69.0
   ],
   "kit:modale-titre": [
-   404.0,
+   292.0,
    64.0,
    148.0,
    24.0
   ],
   "kit:modale-corps": [
-   384.0,
+   272.0,
    117.0,
-   672.0,
-   232.0
+   896.0,
+   247.0
   ],
   "recherche-champ": [
-   404.0,
+   292.0,
    133.0,
-   632.0,
+   856.0,
    48.0
   ],
   "recherche-type:patient": [
-   404.0,
+   292.0,
    189.0,
    77.2,
    30.0
   ],
   "recherche-type:facture": [
-   487.2,
+   375.2,
    189.0,
    80.4,
    30.0
   ],
   "recherche-type:fournisseur": [
-   573.6,
+   461.6,
    189.0,
    103.4,
    30.0
   ],
   "recherche-type:compagnie": [
-   683.1,
+   571.1,
    189.0,
    101.2,
    30.0
   ],
   "recherche-type:agent": [
-   790.3,
+   678.3,
    189.0,
    87.6,
    30.0
   ],
   "recherche-type:produit": [
-   883.9,
+   771.9,
    189.0,
    106.3,
    30.0
   ],
   "recherche-type:acte": [
-   404.0,
-   223.0,
+   884.2,
+   189.0,
    64.6,
    30.0
   ],
   "recherche-type:piece": [
-   474.6,
-   223.0,
+   954.8,
+   189.0,
    89.8,
    30.0
   ],
   "recherche-type:resultat": [
-   570.4,
-   223.0,
+   1050.7,
+   189.0,
    83.4,
    30.0
   ],
   "recherche-type:prescripteur": [
-   659.8,
+   292.0,
    223.0,
    106.0,
    30.0
   ],
   "recherche-type:analyse": [
-   771.8,
+   404.0,
    223.0,
    82.9,
    30.0
   ],
   "recherche-type:compte": [
-   860.8,
+   492.9,
    223.0,
    82.0,
    30.0
   ],
-  "recherche-aucun": [
-   620.2,
-   289.0,
-   199.5,
-   20.0
+  "resultat:cfg-parametres-poste:Paramètres de ce poste": [
+   292.0,
+   295.0,
+   856.0,
+   53.0
   ]
  },
  "infobulles": [
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    986.6,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1026.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1070.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1176.0,
     10.0,
     36.0,
     36.0
@@ -433,7 +565,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1216.0,
     10.0,
     36.0,
     36.0
@@ -442,7 +574,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1262.0,
     0.0,
     166.0,
     56.0
@@ -460,7 +592,7 @@
   {
    "message": "Fermer",
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0

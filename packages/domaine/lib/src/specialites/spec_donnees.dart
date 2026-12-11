@@ -1,4 +1,4 @@
-/// LES QUATORZE SPÉCIALITÉS DE LA CLINIQUE BAGUIDI « L'AS DU CŒUR » (PRD P0-12) — la donnée qui sème la collection `specialites`.
+/// LES QUATORZE SPÉCIALITÉS LIVRÉES (PRD P0-12) — la donnée qui sème la collection `specialites`.
 ///
 /// UNE SEULE MÉCANIQUE PILOTÉE PAR DES DONNÉES : une spécialité est une FICHE, pas un module. Ajouter une quinzième spécialité, c'est ajouter une fiche
 /// (code, libellé, modèle de consultation) depuis l'écran « Spécialités » : le ruban, le hub, le formulaire de consultation, l'agenda, la file et les
@@ -12,13 +12,21 @@
 /// La médecine du travail est la seule spécialité qui ajoute des écrans propres (visites, entreprises clientes, conventions).
 ///
 /// Le contenu est arrêté par la Direction de la clinique (consigne du 09/11/2026) : aucune fiche n'est marquée « à valider ». Aucune donnée d'identité
-/// réelle ne figure ici : les praticiens rattachés se désignent depuis l'écran, par leur fiche du personnel.
+/// réelle ne figure ici — ni nom de clinique, ni praticien : la provenance écrite sur les fiches est NEUTRE (07/12/2026), les praticiens rattachés se
+/// désignent depuis l'écran, par leur fiche du personnel.
+///
+/// LES AIDES DE CALCUL (07/12/2026) : une fiche DÉCLARE ses outils (`outils` : réfraction, posologie, IPSS, DAS28, séances, vaccination, bilan du travail…) ;
+/// leurs questions sont des questions du modèle comme les autres, et les calculs vivent dans `spec_calculs.dart`. Le seuil d'alerte des séances
+/// (`seancesAlerteAvant`) est un PARAMÈTRE de la fiche, vide par défaut (alerte à l'épuisement) : aucune valeur n'est inventée.
 library;
+
+import '../hospitalisation/bloc_regles.dart' show blocAsa;
+import '../hospitalisation/hos_regles.dart' show hosGlasgow;
 
 typedef FicheSpec = Map<String, Object?>;
 
-/// La provenance écrite sur chaque fiche semée.
-const specSource = 'Spécialité de la Clinique Baguidi — modèle de consultation arrêté par la Direction';
+/// La provenance écrite sur chaque fiche semée : NEUTRE, sans nom de clinique (07/12/2026) — le même logiciel sert plusieurs établissements.
+const specSource = 'Modèle de consultation livré — tenu par la Direction depuis l’écran « Spécialités »';
 
 /// Un champ de modèle. `type` : `texte` · `longtexte` · `nombre` · `choix` · `oui_non` · `date`.
 Map<String, Object?> _q(String code, String libelle, String type,
@@ -51,6 +59,7 @@ Map<String, Object?> _spec(
   List<String> actes = const [],
   String? acteConsultation = 'CH01',
   List<Map<String, String>> renvoi = const [],
+  List<String> outils = const [],
 }) =>
     {
       'id': 'SPE${ordre.toString().padLeft(2, '0')}',
@@ -64,6 +73,7 @@ Map<String, Object?> _spec(
       'actes': actes,
       if (acteConsultation != null) 'acteConsultation': acteConsultation,
       if (renvoi.isNotEmpty) 'renvoi': renvoi,
+      if (outils.isNotEmpty) 'outils': outils,
       'modele': modele,
       'source': specSource,
     };
@@ -88,6 +98,16 @@ List<FicheSpec> specFichesDeBase() => [
                   options: ['Bruit', 'Poussières', 'Produits chimiques', 'Manutention', 'Travail sur écran', 'Conduite', 'Aucun risque particulier']),
               _q('port_epi', 'Équipements de protection portés', 'oui_non', options: _oui),
             ]),
+            _s('Bilan biométrique', [
+              _q('vision_od', 'Acuité visuelle œil droit', 'texte'),
+              _q('vision_og', 'Acuité visuelle œil gauche', 'texte'),
+              _q('audiogramme', 'Audiogramme', 'choix', options: ['Normal', 'Perte légère', 'Perte moyenne', 'Perte sévère', 'Non réalisé']),
+              _q('audiogramme_detail', 'Audiogramme : observations', 'texte', plein: true),
+              _q('spiro_vems', 'Spirométrie : VEMS', 'nombre', unite: 'l', min: 0, max: 10),
+              _q('spiro_cvf', 'Spirométrie : capacité vitale forcée', 'nombre', unite: 'l', min: 0, max: 10),
+              _q('spiro_conclusion', 'Spirométrie : conclusion', 'choix',
+                  options: ['Normale', 'Syndrome obstructif', 'Syndrome restrictif', 'Syndrome mixte', 'Non réalisée']),
+            ]),
             _s('Appréciation', [
               _q('aptitude', 'Avis sur l’aptitude', 'choix',
                   options: ['Apte', 'Apte avec aménagement de poste', 'Inapte temporaire', 'Inapte définitif'], requis: true),
@@ -96,6 +116,7 @@ List<FicheSpec> specFichesDeBase() => [
           ], appareils: ['cardio_vasculaire', 'pleuro_pulmonaire', 'locomoteur', 'orl']),
           actes: ['MT01', 'MT02', 'MT03', 'MT04', 'MT05'],
           acteConsultation: null,
+          outils: ['bilan_travail'],
           renvoi: [
             {'ecran': 'm2-mdt-visites', 'libelle': 'Visites de médecine du travail'},
             {'ecran': 'm2-mdt-entreprises', 'libelle': 'Entreprises clientes et salariés'},
@@ -115,10 +136,14 @@ List<FicheSpec> specFichesDeBase() => [
               _q('population', 'Population concernée', 'texte'),
               _q('depistage', 'Dépistage réalisé', 'oui_non', options: _oui),
               _q('vaccin', 'Vaccin administré', 'texte'),
+              _q('vaccin_lot', 'Numéro de lot du vaccin', 'texte'),
+              _q('vaccin_dose', 'Dose', 'choix', options: ['1re dose', '2e dose', '3e dose', 'Rappel', 'Dose unique']),
+              _q('rappel_date', 'Date du prochain rappel', 'date'),
               _q('conseils', 'Conseils donnés', 'longtexte', plein: true),
             ]),
           ], antecedents: false),
-          acteConsultation: null),
+          acteConsultation: null,
+          outils: ['vaccination']),
       _spec(
           3,
           'gynecologie',
@@ -142,7 +167,8 @@ List<FicheSpec> specFichesDeBase() => [
             {'ecran': 'm4-maternite', 'libelle': 'Suivi de maternité'},
             {'ecran': 'm4-planification', 'libelle': 'Planification familiale'},
             {'ecran': 'dash-maternite', 'libelle': 'Tableau de bord de la maternité'},
-          ]),
+          ],
+          outils: ['grossesse']),
       _spec(
           4,
           'chirurgie',
@@ -164,7 +190,8 @@ List<FicheSpec> specFichesDeBase() => [
             {'ecran': 'm3-bloc-cro', 'libelle': 'Compte rendu opératoire'},
             {'ecran': 'm3-cr-anesthesie', 'libelle': 'Compte rendu d’anesthésie'},
             {'ecran': 'dash-chirurgien', 'libelle': 'Tableau de bord du chirurgien'},
-          ]),
+          ],
+          outils: ['asa']),
       _spec(
           5,
           'urologie',
@@ -178,8 +205,19 @@ List<FicheSpec> specFichesDeBase() => [
               _q('jet', 'Jet urinaire', 'choix', options: ['Normal', 'Faible', 'Interrompu', 'Goutte à goutte']),
               _q('psa', 'PSA', 'nombre', unite: 'ng/ml', min: 0, max: 1000),
             ]),
+            _s('Score IPSS (chaque item de 0 à 5)', [
+              _q('ipss_1', 'Vidange incomplète', 'nombre', min: 0, max: 5),
+              _q('ipss_2', 'Fréquence (moins de 2 heures)', 'nombre', min: 0, max: 5),
+              _q('ipss_3', 'Miction intermittente', 'nombre', min: 0, max: 5),
+              _q('ipss_4', 'Besoin urgent', 'nombre', min: 0, max: 5),
+              _q('ipss_5', 'Jet faible', 'nombre', min: 0, max: 5),
+              _q('ipss_6', 'Poussée abdominale', 'nombre', min: 0, max: 5),
+              _q('ipss_7', 'Levers nocturnes', 'nombre', min: 0, max: 5),
+              _q('ipss_qdv', 'Qualité de vie liée aux symptômes (0 à 6)', 'nombre', min: 0, max: 6),
+            ]),
           ], appareils: ['genito_urinaire', 'hepato_gastro_digestif']),
-          actes: ['IM05', 'CH07']),
+          actes: ['IM05', 'CH07'],
+          outils: ['ipss']),
       _spec(
           6,
           'rhumatologie',
@@ -194,8 +232,16 @@ List<FicheSpec> specFichesDeBase() => [
               _q('type_douleur', 'Type de douleur', 'choix', options: ['Mécanique', 'Inflammatoire', 'Mixte']),
               _q('gene', 'Gêne fonctionnelle', 'longtexte', plein: true),
             ]),
+            _s('Score DAS28', [
+              _q('das_nad', 'Articulations douloureuses (sur 28)', 'nombre', min: 0, max: 28),
+              _q('das_nag', 'Articulations gonflées (sur 28)', 'nombre', min: 0, max: 28),
+              _q('das_egp', 'Appréciation globale du patient', 'nombre', unite: 'mm', min: 0, max: 100),
+              _q('das_vs', 'Vitesse de sédimentation', 'nombre', unite: 'mm', min: 0, max: 200),
+              _q('das_crp', 'CRP', 'nombre', unite: 'mg/l', min: 0, max: 500),
+            ]),
           ], appareils: ['locomoteur']),
-          actes: ['CH11', 'CH12']),
+          actes: ['CH11', 'CH12'],
+          outils: ['das28']),
       _spec(
           7,
           'ophtalmologie',
@@ -212,8 +258,19 @@ List<FicheSpec> specFichesDeBase() => [
               _q('correction', 'Correction optique portée', 'oui_non', options: _oui),
               _q('fond_oeil', 'Fond d’œil', 'longtexte', plein: true),
             ]),
+            _s('Réfraction', [
+              _q('sph_od', 'Œil droit : sphère', 'nombre', unite: 'δ', min: -30, max: 30),
+              _q('cyl_od', 'Œil droit : cylindre', 'nombre', unite: 'δ', min: -10, max: 10),
+              _q('axe_od', 'Œil droit : axe', 'nombre', unite: '°', min: 0, max: 180),
+              _q('sph_og', 'Œil gauche : sphère', 'nombre', unite: 'δ', min: -30, max: 30),
+              _q('cyl_og', 'Œil gauche : cylindre', 'nombre', unite: 'δ', min: -10, max: 10),
+              _q('axe_og', 'Œil gauche : axe', 'nombre', unite: '°', min: 0, max: 180),
+              _q('addition', 'Addition (vision de près)', 'nombre', unite: 'δ', min: 0, max: 4),
+              _q('type_verres', 'Correction prescrite', 'choix', options: ['Verres unifocaux', 'Verres progressifs', 'Lentilles']),
+            ]),
           ]),
-          acteConsultation: 'CH01'),
+          acteConsultation: 'CH01',
+          outils: ['refraction', 'acuite']),
       _spec(
           8,
           'orthophonie',
@@ -230,7 +287,8 @@ List<FicheSpec> specFichesDeBase() => [
               _q('seances_prevues', 'Séances prévues', 'nombre', min: 0, max: 200),
             ]),
           ], appareils: ['orl', 'neurologie']),
-          acteConsultation: 'CH01'),
+          acteConsultation: 'CH01',
+          outils: ['seances', 'accord_m9']),
       _spec(
           9,
           'endocrinologie',
@@ -248,7 +306,8 @@ List<FicheSpec> specFichesDeBase() => [
               _q('traitement', 'Traitement en cours', 'longtexte', plein: true),
             ]),
           ], appareils: ['cardio_vasculaire', 'hepato_gastro_digestif']),
-          acteConsultation: 'CH01'),
+          acteConsultation: 'CH01',
+          outils: ['suivi_metabolique']),
       _spec(
           10,
           'pediatrie',
@@ -267,8 +326,15 @@ List<FicheSpec> specFichesDeBase() => [
               _q('vaccins', 'Statut vaccinal', 'choix', options: ['À jour', 'Incomplet', 'Inconnu']),
               _q('developpement', 'Développement psychomoteur', 'texte', plein: true),
             ]),
+            _s('Aide au calcul de posologie (jamais une prescription)', [
+              _q('poso_produit', 'Médicament considéré', 'texte'),
+              _q('poso_mgkg', 'Dose retenue par le praticien', 'nombre', unite: 'mg/kg/j', min: 0, max: 1000),
+              _q('poso_prises', 'Nombre de prises par jour', 'nombre', min: 1, max: 12),
+              _q('poso_max', 'Dose maximale par jour', 'nombre', unite: 'mg', min: 0, max: 100000),
+            ]),
           ], appareils: ['pleuro_pulmonaire', 'orl', 'hepato_gastro_digestif', 'peau_phaneres']),
-          acteConsultation: 'CH01'),
+          acteConsultation: 'CH01',
+          outils: ['posologie', 'croissance']),
       _spec(
           11,
           'neurologie',
@@ -284,7 +350,8 @@ List<FicheSpec> specFichesDeBase() => [
               _q('eeg', 'Électroencéphalogramme demandé', 'oui_non', options: _oui),
             ]),
           ], appareils: ['neurologie']),
-          acteConsultation: 'CH01'),
+          acteConsultation: 'CH01',
+          outils: ['glasgow', 'force']),
       _spec(
           12,
           'cardiologie',
@@ -302,7 +369,8 @@ List<FicheSpec> specFichesDeBase() => [
             ]),
           ], appareils: ['cardio_vasculaire', 'pleuro_pulmonaire']),
           actes: ['MG03', 'MG04'],
-          acteConsultation: 'CH01'),
+          acteConsultation: 'CH01',
+          outils: ['ecg']),
       _spec(
           13,
           'kinesitherapie',
@@ -319,7 +387,8 @@ List<FicheSpec> specFichesDeBase() => [
               _q('seances_prevues', 'Séances prévues', 'nombre', min: 0, max: 200),
             ]),
           ], appareils: ['locomoteur'], antecedents: false),
-          acteConsultation: 'CH01'),
+          acteConsultation: 'CH01',
+          outils: ['seances', 'accord_m9']),
       _spec(
           14,
           'imagerie',
@@ -342,3 +411,109 @@ List<FicheSpec> specFichesDeBase() => [
             {'ecran': 'm2-echographie-galerie', 'libelle': 'Galerie des clichés'},
           ]),
     ];
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// LES QUESTIONS APPORTÉES PAR LES OUTILS (Spécification Spécialités, Direction, 08/12/2026) — données semées avec les fiches
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Le caractère d'une intervention (liste semée ; la seconde valeur est l'urgence, lue par `specAsa` pour le suffixe « E »).
+const specCaracteresIntervention = ['Programmée', 'Urgence'];
+
+/// L'échelle de force musculaire du Medical Research Council : une cote de 0 à 5, son libellé publié (l'indice est la cote).
+const specLibellesForceMrc = [
+  'Aucune contraction',
+  'Contraction visible, sans mouvement',
+  'Mouvement possible sans la pesanteur',
+  'Mouvement contre la pesanteur',
+  'Mouvement contre une résistance partielle',
+  'Force normale',
+];
+
+/// L'INTERPRÉTATION DE L'EVA (0 à 10) : borne basse incluse de chaque bande → libellé. Bandes usuelles publiées, cohérentes avec les bornes vitales proposées par la
+/// Direction le 08/12/2026 (alerte dès 4, modérée ; sévère dès 7).
+const specBandesEva = <(num, String)>[(0, 'Absence de douleur'), (1, 'Douleur légère'), (4, 'Douleur modérée'), (7, 'Douleur sévère')];
+
+/// La mention écrite À CÔTÉ de chaque seuil proposé (garde-fou validé par la Direction le 08/12/2026). Validations du 08/12/2026 (registre VM-02) : les seuils semés
+/// sont ADOPTÉS par la Direction, la contresignature du médecin chef reste à recueillir.
+const specMentionSeuilPropose = 'adopté par la Direction, à contresigner par le médecin chef';
+
+/// LES SEUILS PROPOSÉS (Direction, 08/12/2026 : PSA, HbA1c, PIO), par code de question du modèle : seuil d'alerte (valeur strictement au-dessus), unité, libellé et
+/// provenance. PROPOSÉS, à valider par le médecin chef : la fiche de la spécialité peut les régler (`seuils` : code → valeur), et l'écran dit toujours la mention.
+const specSeuilsProposes = <String, ({num seuil, String unite, String libelle, String source})>{
+  'psa': (seuil: 4, unite: 'ng/ml', libelle: 'PSA', source: 'seuil usuel de la littérature urologique'),
+  'hba1c': (seuil: 7, unite: '%', libelle: 'Hémoglobine glyquée', source: 'objectif usuel du diabète de type 2'),
+  'tension_od': (seuil: 21, unite: 'mmHg', libelle: 'Pression intraoculaire, œil droit', source: 'limite haute usuelle de la normale'),
+  'tension_og': (seuil: 21, unite: 'mmHg', libelle: 'Pression intraoculaire, œil gauche', source: 'limite haute usuelle de la normale'),
+};
+
+/// Les tables de référence qu'un outil demande et qui ne sont PAS embarquées hors ligne dans le dépôt (Direction, 08/12/2026 : sinon mention « à fournir », aucune donnée
+/// inventée). Une table livrée un jour se déclare ici à `true`, avec sa source et sa licence.
+const specTablesReference = <String, ({String libelle, bool embarquee})>{
+  'croissance_oms': (libelle: 'Courbes de croissance de l’OMS', embarquee: false),
+  'calendrier_pev': (libelle: 'Calendrier vaccinal national (PEV)', embarquee: false),
+};
+
+String _aideAxeGlasgow(int i) => [for (final it in hosGlasgow[i].$2) '${it.$2} ${it.$1.toLowerCase()}'].join(' · ');
+
+/// LES SECTIONS QU'UN OUTIL APPORTE au formulaire de consultation (outil → section), lues par `specModeleEffectif` (spec_socle.dart). Les bornes sont celles de la
+/// définition de l'échelle (Glasgow, MRC, EVA) ou de simples gardes de saisie (une hauteur utérine de 500 cm est une faute de frappe) : aucune n'est un seuil clinique.
+Map<String, Map<String, Object?>> specSectionsDesOutils() => {
+      'glasgow': {
+        'titre': 'Score de Glasgow (calculé)',
+        'champs': [
+          _q('glasgow_y', 'Ouverture des yeux (1 à 4)', 'nombre', min: 1, max: 4, aide: _aideAxeGlasgow(0)),
+          _q('glasgow_v', 'Réponse verbale (1 à 5)', 'nombre', min: 1, max: 5, aide: _aideAxeGlasgow(1)),
+          _q('glasgow_m', 'Réponse motrice (1 à 6)', 'nombre', min: 1, max: 6, aide: _aideAxeGlasgow(2)),
+        ],
+      },
+      'force': {
+        'titre': 'Examen neurologique',
+        'champs': [
+          _q('force_msd', 'Force membre supérieur droit (0 à 5)', 'nombre', min: 0, max: specLibellesForceMrc.length - 1),
+          _q('force_msg', 'Force membre supérieur gauche (0 à 5)', 'nombre', min: 0, max: specLibellesForceMrc.length - 1),
+          _q('force_mid', 'Force membre inférieur droit (0 à 5)', 'nombre', min: 0, max: specLibellesForceMrc.length - 1),
+          _q('force_mig', 'Force membre inférieur gauche (0 à 5)', 'nombre', min: 0, max: specLibellesForceMrc.length - 1),
+          _q('reflexes', 'Réflexes ostéotendineux', 'texte'),
+          _q('sensibilite', 'Sensibilité', 'texte'),
+          _q('paires_craniennes', 'Paires crâniennes', 'texte', plein: true),
+        ],
+      },
+      'asa': {
+        'titre': 'Bilan préopératoire',
+        'champs': [
+          _q('intervention', 'Intervention envisagée', 'texte', plein: true),
+          _q('asa', 'Classe ASA', 'choix', options: [for (final o in blocAsa) o.label]),
+          _q('urgence', 'Caractère', 'choix', options: specCaracteresIntervention),
+          _q('consentement', 'Consentement éclairé recueilli', 'oui_non', options: _oui),
+          _q('etape_chirurgie', 'Étape', 'choix', options: const ['Pré-opératoire', 'Opéré', 'Suivi post-opératoire']),
+        ],
+      },
+      'eva': {
+        'titre': 'Douleur',
+        'champs': [_q('eva', 'Douleur (EVA, 0 à 10)', 'nombre', min: 0, max: 10)],
+      },
+      'accord_m9': {
+        'titre': 'Prise en charge de l’assurance (accord préalable)',
+        'champs': [
+          _q('accord_reference', 'Référence de l’accord préalable', 'texte'),
+          _q('seances_accordees', 'Séances accordées par l’assurance', 'nombre', min: 0, max: 200),
+          _q('fin_serie', 'Rééducation terminée (série clôturée)', 'oui_non', options: _oui),
+        ],
+      },
+      'acuite': {
+        'titre': 'Vision de près et mesures',
+        'champs': [
+          _q('avp_od', 'Acuité visuelle de près œil droit', 'texte'),
+          _q('avp_og', 'Acuité visuelle de près œil gauche', 'texte'),
+          _q('ecart_pupillaire', 'Écart pupillaire', 'nombre', unite: 'mm', min: 0, max: 90),
+        ],
+      },
+      'grossesse': {
+        'titre': 'Suivi de grossesse',
+        'champs': [
+          _q('cpn_rang', 'Consultation prénatale numéro', 'nombre', min: 1, max: 20),
+          _q('hauteur_uterine', 'Hauteur utérine', 'nombre', unite: 'cm', min: 0, max: 60),
+          _q('bcf', 'Bruits du cœur fœtal', 'nombre', unite: 'bpm', min: 0, max: 300),
+        ],
+      },
+    };

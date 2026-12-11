@@ -9,6 +9,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'hos_commun.dart';
+import 'hos_temperature_imprimee.dart';
 
 /// `m3-feuille-temperature` — « Feuille de température » : le relevé numérique des constantes d'un patient HOSPITALISÉ (tension, fréquence cardiaque,
 /// saturation, diurèse, poids, taille, fréquence respiratoire, traitement), la courbe de température (axe borné 35–41 °C), la courbe cardiaque et la
@@ -95,6 +96,10 @@ class _EtatTemperature extends State<EcranFeuilleTemperature> {
     super.dispose();
   }
 
+  /// Les anomalies d'un relevé, lues des bornes RÉGLÉES à la date du jour (une source : `patAnomaliesReleve`).
+  static List<String> anomaliesReleve(ContexteEcran c, Fiche r) =>
+      patAnomaliesReleve(r, reglageTexteA(c.magasin.collection(parCollectionParametres).toutes, cleBornesVitales, iso(c.aujourdhui)));
+
   Color _couleurTemperature(num? t) =>
       t == null ? JetonsShell.slate700 : (t >= 38 ? JetonsShell.danger600 : (t < 36 ? JetonsShell.info600 : JetonsShell.slate700));
 
@@ -148,7 +153,24 @@ class _EtatTemperature extends State<EcranFeuilleTemperature> {
         : null;
   }
 
-  void _imprimer(BuildContext ctx, Fiche courant, List<Fiche> rel) {
+  /// LA FEUILLE DE TEMPÉRATURE PAPIER de la clinique (Direction, 29/11/2026) : cartouche d'identité, grille de sept jours (matin, midi, soir), échelles TA, pouls, T, FR et diurèse, lignes libres, nom de
+  /// l'infirmier ; les relevés du patient s'y reportent.
+  void _imprimerFeuille(BuildContext ctx, Fiche courant, List<Fiche> rel) {
+    final c = ContexteEcran.of(ctx);
+    final patient = c.magasin.collection('patients').parId(courant['patientId']);
+    afficherApercu(
+        ctx,
+        PieceA4(
+            titre: 'FEUILLE DE TEMPÉRATURE',
+            blocs: blocsFeuilleTemperature(admission: courant, patient: patient, releves: rel, auj: c.aujourdhui),
+            lieuDate: false,
+            reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+            utilisateur: acteur(c).nom,
+            edite: c.aujourdhui));
+  }
+
+  /// Le tableau des relevés, un par ligne (date, heure, constantes, traitement), du plus ancien au plus récent.
+  void _imprimerTableau(BuildContext ctx, Fiche courant, List<Fiche> rel) {
     final c = ContexteEcran.of(ctx);
     final asc = trierPar(rel, (r) => '${r['date']} ${r['heure']}');
     afficherApercu(
@@ -201,14 +223,14 @@ class _EtatTemperature extends State<EcranFeuilleTemperature> {
       builder: (context, _) {
         final ec = hosEnCours(adm.actives);
         if (ec.isEmpty) {
-          return CarteSigh(
-              child: VideSigh('Aucun patient hospitalisé actuellement.',
-                  indice: 'La feuille de température se saisit pour les patients en cours d’hospitalisation.',
-                  icone: LucideIcons.bed,
-                  action: BoutonSigh(
-                      libelle: 'Créer une admission',
-                      icone: LucideIcons.userPlus,
-                      onPressed: () => c.aller('m3-admissions'))));
+          // Direction, 01/12/2026 : l'état vide remplit le corps, bouton principal dans la carte.
+          return CorpsVideSigh('Aucun patient hospitalisé actuellement.',
+              indice: 'La feuille de température se saisit pour les patients en cours d’hospitalisation.',
+              icone: LucideIcons.bed,
+              action: BoutonSigh(
+                  libelle: 'Créer une admission',
+                  icone: LucideIcons.userPlus,
+                  onPressed: () => c.aller('m3-admissions')));
         }
         final sel = _selecteur(ec);
         return ListenableBuilder(
@@ -241,7 +263,13 @@ class _EtatTemperature extends State<EcranFeuilleTemperature> {
                     libelle: 'Imprimer la feuille',
                     icone: LucideIcons.printer,
                     variante: VarianteBouton.secondaire,
-                    onPressed: () => _imprimer(context, courant, rel)),
+                    onPressed: () => _imprimerFeuille(context, courant, rel)),
+                const SizedBox(width: 12),
+                BoutonSigh(
+                    libelle: 'Imprimer le tableau',
+                    icone: LucideIcons.table,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => _imprimerTableau(context, courant, rel)),
               ])),
               const SizedBox(height: 16),
               CarteSigh(
@@ -258,15 +286,14 @@ class _EtatTemperature extends State<EcranFeuilleTemperature> {
                   ])),
               const SizedBox(height: 16),
               if (rel.isEmpty)
-                CarteSigh(
-                    child: VideSigh('Aucun relevé enregistré pour ce patient.',
+                CorpsVideSigh('Aucun relevé enregistré pour ce patient.',
                         icone: LucideIcons.thermometer,
                         action: c.droit.editer
                             ? BoutonSigh(
                                 libelle: 'Saisir le premier relevé',
                                 icone: LucideIcons.plus,
                                 onPressed: () => _saisie(context, courant))
-                            : null))
+                            : null)
               else ...[
                 deuxColonnes(
                   CarteSigh(
@@ -290,6 +317,7 @@ class _EtatTemperature extends State<EcranFeuilleTemperature> {
                 ),
                 const SizedBox(height: 16),
                 TableauSigh(
+                  archivage: ArchivageLot(collection: releves, droit: c.droit.annuler, entite: 'relevé'),
                   titre: 'Relevés de constantes',
                   lignes: rel,
                   recherche: false,
@@ -339,6 +367,24 @@ class _EtatTemperature extends State<EcranFeuilleTemperature> {
                         cle: 'poids', libelle: 'Poids (kg)', droite: true, texte: (r) => EcranFeuilleTemperature._n(r['poids'])),
                     const ColonneTableau(cle: 'traitement', libelle: 'Traitement'),
                     const ColonneTableau(cle: 'saisiPar', libelle: 'Saisi par'),
+                    // L'ALERTE du relevé (Spécification Hospitalisation & Bloc, 08/12/2026) : bornes réglées `constantes.bornesVitales` (température dès 38,5 °C et SpO₂ sous
+                    // 92 % en critique : proposé, à valider par le médecin chef) et règle existante ; critique en rouge, alerte en orange.
+                    ColonneTableau(
+                        cle: 'alerte',
+                        libelle: 'Alerte',
+                        texte: (r) => anomaliesReleve(c, r).join(', '),
+                        rendu: (_, r) {
+                          final a = anomaliesReleve(c, r);
+                          if (a.isEmpty) return const Text('—');
+                          return BadgeSigh(a.join(', '), key: Key('temperature:alerte:${r['id']}'), ton: patAnomalieCritique(a) ? TonSigh.danger : TonSigh.attention);
+                        }),
+                  ],
+                  filtres: [
+                    FiltreTableau(
+                        nom: 'horsNormes',
+                        libelle: 'Constantes',
+                        options: const [OptionChamp('hors', 'Hors normes'), OptionChamp('critique', 'Critiques')],
+                        correspond: (r, v) => v == 'critique' ? patAnomalieCritique(anomaliesReleve(c, r)) : anomaliesReleve(c, r).isNotEmpty),
                   ],
                   actionsLigne: (ctx, r) => [
                     if (c.droit.annuler)

@@ -10,7 +10,9 @@ import '../../shell/contexte_ecran.dart';
 import '../m1/commun_m1.dart' show imprimerM1;
 import '../../impression/piece.dart' show BlocTexte, Signature, blocTexteOuRiche;
 import 'ag_commun.dart';
+import 'cs_commun.dart' show CsNav;
 import 'sp_commun.dart';
+import 'sp_socle.dart';
 
 /// LES QUATRE ÉCRANS GÉNÉRIQUES DES SPÉCIALITÉS (PRD P0-12) — hub, consultation, agenda et file, statistiques. Chacun reçoit le CODE d'une spécialité et
 /// lit sa fiche dans la collection `specialites` : aucun n'est écrit pour une spécialité en particulier. Une quinzième fiche les fait naître, sans code.
@@ -232,8 +234,10 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
             for (final x in m.collection('consultations').actives)
               if (specDeLaConsultation(x) == code && x['statut'] == 'terminee') x
           ], (x) => x['date'], descendant: true);
+          final jour = iso(c.aujourdhui);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             TableauSigh(
+              archivage: ArchivageLot(collection: m.collection('consultations'), droit: c.droit.annuler, entite: 'consultation', archiver: effetArchivageAvecMotif(m.collection('consultations'))),
               titre: 'Consultations — ${libelleSpec(fiche)}',
               lignes: rows,
               taillePage: 10,
@@ -243,13 +247,62 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
               indiceVide: c.droit.editer ? 'Utiliser « Nouvelle consultation » : le formulaire naît du modèle de la spécialité.' : null,
               triInitial: 'date',
               sensInitial: 'desc',
+              // LES FILTRES AVANCÉS (07/12/2026) : période, praticien (par son identifiant RH, ou son nom pour les fiches d'avant), statut de facturation ; le patient se
+              // cherche par la recherche ; l'export suit les filtres.
+              filtres: [
+                FiltreTableau(
+                    nom: 'periode',
+                    libelle: 'Période',
+                    options: const [OptionChamp('jour', 'Aujourd’hui'), OptionChamp('mois', 'Ce mois'), OptionChamp('annee', 'Cette année')],
+                    correspond: (r, v) => specFiltrer([r], du: _debutPeriode(v, c.aujourdhui), au: jour).isNotEmpty),
+                FiltreTableau(
+                    nom: 'praticien',
+                    libelle: 'Praticien',
+                    options: [
+                      for (final p in praticiensDe(m, fiche)) OptionChamp('${p['personnelId'] ?? p['id']}', '${p['nomComplet']}'),
+                    ],
+                    // Par l'identifiant ; une fiche écrite avant l'identifiant se retrouve par le nom du praticien.
+                    correspond: (r, v) => specVrai(r['medecinId'])
+                        ? '${r['medecinId']}' == v
+                        : r['medecin'] == praticiensDe(m, fiche).where((p) => '${p['personnelId'] ?? p['id']}' == v).map((p) => p['nomComplet']).firstOrNull),
+                FiltreTableau(
+                    nom: 'statutFacturation',
+                    libelle: 'Statut',
+                    options: [for (final s in specStatutsConsultation.entries) OptionChamp(s.key, s.value)],
+                    correspond: (r, v) => specStatutConsultation(r) == v),
+                // Spécification Spécialités, Direction, 08/12/2026 : le patient, l'état du compte rendu et, pour une rééducation par séances, l'état de la série.
+                FiltreTableau(
+                    nom: 'patient',
+                    libelle: 'Patient',
+                    options: [for (final e in {for (final x in rows) '${x['patientCode']}': '${x['patient']}'}.entries) OptionChamp(e.key, '${e.value} — ${e.key}')],
+                    correspond: (r, v) => '${r['patientCode']}' == v),
+                FiltreTableau(
+                    nom: 'statutCr',
+                    libelle: 'Compte rendu',
+                    options: [for (final s in specStatutsCr.entries) OptionChamp(s.key, s.value)],
+                    correspond: (r, v) => specStatutCr(r) == v),
+                if (specOutilsDe(fiche).contains('seances'))
+                  FiltreTableau(
+                      nom: 'suiviSeances',
+                      libelle: 'Série de séances',
+                      options: [for (final s in specStatutsSuiviSeances.entries) if (s.key != 'sans_prescription') OptionChamp(s.key, s.value)],
+                      correspond: (r, v) => _suivi(m, fiche, r).statut == v),
+              ],
               actions: [
                 if (c.droit.editer)
                   BoutonSigh(
-                      libelle: 'Nouvelle consultation',
+                      libelle: specOutilsDe(fiche).contains('seances') ? 'Nouveau bilan' : 'Nouvelle consultation',
                       icone: LucideIcons.plus,
                       taille: TailleBouton.sm,
                       onPressed: () => ouvrirConsultationSpec(context, fiche)),
+                if (c.droit.editer && specOutilsDe(fiche).contains('seances'))
+                  BoutonSigh(
+                      key: const Key('spec:pointer'),
+                      libelle: 'Pointer une séance',
+                      icone: LucideIcons.listChecks,
+                      taille: TailleBouton.sm,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () => ouvrirConsultationSpec(context, fiche, preRempli: const {'motif': 'Séance de rééducation'})),
               ],
               alClicLigne: (r) => _detail(context, fiche, r),
               colonnes: [
@@ -259,6 +312,8 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
                 const ColonneTableau(cle: 'medecin', libelle: 'Praticien'),
                 const ColonneTableau(cle: 'motif', libelle: 'Motif'),
                 const ColonneTableau(cle: 'diagnostic', libelle: 'Diagnostic'),
+                ColonneTableau(cle: 'statutFacturation', libelle: 'Statut', valeur: (r) => specStatutConsultation(r), texte: (r) => specStatutsConsultation[specStatutConsultation(r)] ?? ''),
+                ColonneTableau(cle: 'statutCr', libelle: 'Compte rendu', valeur: (r) => specStatutCr(r), texte: (r) => specCrValide(r) ? 'Validé' : 'À valider'),
               ],
               actionsLigne: (ctx, r) => [
                 BoutonIcone(icone: LucideIcons.eye, libelle: 'Voir la consultation', onPressed: () => _detail(context, fiche, r)),
@@ -270,14 +325,22 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
 
   void _detail(BuildContext ecran, Fiche spec, Fiche r) {
     final c = ContexteEcran.of(ecran);
-    final lisibles = specReponsesLisibles(spec['modele'], (r['reponses'] as Map?)?.cast<String, Object?>() ?? const {});
+    final lisibles = specReponsesLisibles(specModeleEffectif(spec), (r['reponses'] as Map?)?.cast<String, Object?>() ?? const {});
     final examens = (r['examensPhysiques'] as Map?)?.cast<String, Object?>() ?? const {};
     final ants = (r['antecedentsSaisis'] as Map?)?.cast<String, Object?>() ?? const {};
+    final reponses = (r['reponses'] as Map?)?.cast<String, Object?>() ?? const {};
+    final outils = specOutilsDe(spec);
+    final aides = specAidesDeCalcul(c.magasin, spec, r, aujourdhui: c.aujourdhui);
+    final cst = constantesAccueil(c.magasin, r);
     afficherTiroir<void>(ecran,
         titre: '${r['patient']}',
         sousTitre: '${r['reference'] ?? ''} — ${libelleSpec(spec)}',
         largeurMax: 672,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // LE SOCLE COMMUN DU POSTE (Spécification Spécialités, 08/12/2026) : alerte clinique du dossier, constantes de l'accueil, état du compte rendu, onglets de
+          // prescription — ce que le praticien lit d'abord.
+          ...socleCliniqueSpec(ecran, c, consultation: r, retour: specIdEcran('${spec['code']}', SpecVue.consultation), constantes: cst),
+          const SizedBox(height: 12),
           DescListeSigh([
             ('Patient', '${r['patient']} — ${r['patientCode']}'),
             ('Date', dateHeureFr(r['date'])),
@@ -324,8 +387,60 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
                 if (specVrai(ants[nom])) (libelle, ants[nom]),
             ]),
           ],
+          if (aides.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            CarteSigh(key: const Key('spec:aides'), titre: 'Aides de calcul', child: DescListeSigh([for (final a in aides) (a.$1, a.$2)])),
+          ],
+          ..._actionsDuPoste(ecran, c, spec, r),
         ]),
         pied: (fermer) => [
+              // Le compte rendu se complète puis se VALIDE : il est alors verrouillé (refus nommé CR_VERROUILLE) ; les commandes sont absentes sans le droit d'écrire.
+              if (c.droit.editer && !specCrValide(r))
+                BoutonSigh(
+                    key: const Key('spec:cr-modifier'),
+                    libelle: 'Modifier le compte rendu',
+                    icone: LucideIcons.pencil,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () {
+                      fermer();
+                      _modifierCr(ecran, r);
+                    }),
+              if (c.droit.editer && !specCrValide(r))
+                BoutonSigh(
+                    key: const Key('spec:cr-valider'),
+                    libelle: 'Valider le compte rendu',
+                    icone: LucideIcons.lock,
+                    onPressed: () {
+                      try {
+                        final annuler = validerCrSpec(c, r);
+                        fermer();
+                        ToastsSigh.afficher(ecran, 'Compte rendu validé : il est verrouillé.', type: TypeToast.succes, annuler: annuler, messageAnnulation: 'Validation annulée.');
+                      } on RefusSpec catch (e) {
+                        ToastsSigh.afficher(ecran, e.message, type: TypeToast.erreur);
+                      }
+                    }),
+              if (outils.contains('refraction') && specChampsRefraction.any((k) => specVrai(reponses[k])))
+                BoutonSigh(
+                    libelle: 'Ordonnance de lunettes',
+                    icone: LucideIcons.glasses,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => imprimerM1(ecran,
+                        titre: 'ORDONNANCE DE VERRES CORRECTEURS',
+                        sousTitre: 'Réf. ${r['reference'] ?? ''}',
+                        cartouche: [('Patient', '${r['patient']}'), ('Dossier', '${r['patientCode']}'), ('Date', dateHeureFr(r['date']))],
+                        blocs: [
+                          BlocTexte('Œil droit : ${specFormuleVerre(reponses['sph_od'], reponses['cyl_od'], reponses['axe_od'])}', gras: true),
+                          BlocTexte('Œil gauche : ${specFormuleVerre(reponses['sph_og'], reponses['cyl_og'], reponses['axe_og'])}', gras: true),
+                          if (specVrai(reponses['addition'])) BlocTexte('Addition : +${'${reponses['addition']}'.replaceAll('.', ',')}'),
+                          if (specVrai(reponses['type_verres'])) BlocTexte('Correction : ${reponses['type_verres']}'),
+                        ],
+                        signatures: [Signature('Le Praticien', nom: '${r['medecin']}', mention: 'Signature et cachet')])),
+              if (outils.contains('vaccination') && specVrai(reponses['vaccin']))
+                BoutonSigh(
+                    libelle: 'Certificat de vaccination',
+                    icone: LucideIcons.syringe,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => _certificatVaccination(ecran, spec, r)),
               BoutonSigh(
                   libelle: 'Imprimer',
                   icone: LucideIcons.printer,
@@ -340,11 +455,17 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
                         ('Praticien', '${r['medecin']}'),
                       ],
                       blocs: [
+                        if (cst != null) BlocTexte('Constantes de l’accueil : $cst'),
                         BlocTexte('Motif : ${r['motif'] ?? ''}'),
                         for (final l in lisibles) BlocTexte('${l.libelle} : ${l.valeur}'),
+                        for (final a in aides) BlocTexte('${a.$1} : ${a.$2}'),
                         BlocTexte('Diagnostic : ${r['diagnostic'] ?? ''}', gras: true),
                         // La conduite à tenir est un texte rédigé : imprimée avec sa mise en forme (titres, listes, gras) quand elle la porte, sinon son texte brut.
                         if (specVrai(r['conduite'])) ...[const BlocTexte('Conduite à tenir :', gras: true), blocTexteOuRiche(r, 'conduite')],
+                        // L'état du compte rendu se dit sur la pièce : validé (verrouillé) ou provisoire (08/12/2026).
+                        BlocTexte(specCrValide(r)
+                            ? 'Compte rendu validé le ${dateHeureFr(r['valideLe'])}${specVrai(r['validePar']) ? ' par ${r['validePar']}' : ''} — verrouillé.'
+                            : 'Compte rendu PROVISOIRE : non validé.'),
                       ],
                       signatures: [Signature('Le Praticien', nom: '${r['medecin']}', mention: 'Signature et cachet')])),
               if (c.droit.annuler)
@@ -369,6 +490,320 @@ class EcranSpecialiteConsultation extends StatelessWidget with EcranMaquette {
   }
 }
 
+/// Le début de la période d'un filtre (`jour`, `mois`, `annee`), au jour ISO.
+String _debutPeriode(String v, DateTime auj) => switch (v) {
+      'jour' => iso(auj),
+      'mois' => iso(DateTime(auj.year, auj.month)),
+      _ => iso(DateTime(auj.year)),
+    };
+
+/// Les DERNIÈRES constantes relevées à l'accueil pour le patient de la consultation (registre `constantes`), au plus tard le jour de la consultation ; null sans relevé.
+String? constantesAccueil(Magasin m, Fiche consultation) {
+  final jour = '${consultation['date'] ?? ''}';
+  final l = trierPar<Fiche>([
+    for (final x in m.collection('constantes').actives)
+      if ((x['patientCode'] == consultation['patientCode'] || (specVrai(x['patientId']) && x['patientId'] == consultation['patientId'])) &&
+          (jour.length < 10 || '${x['dateHeure'] ?? ''}'.compareTo('${jour.substring(0, 10)}T23:59') <= 0))
+        x
+  ], (x) => x['dateHeure'], descendant: true);
+  final cst = l.firstOrNull;
+  if (cst == null) return null;
+  final parts = [
+    if (cst['temperature'] != null) '${cst['temperature']} °C',
+    if (hosTensionAffichee(cst) case final t?) 'TA $t',
+    if (cst['pouls'] != null) 'pouls ${cst['pouls']}',
+    if (cst['spo2'] != null) 'SpO₂ ${cst['spo2']} %',
+    if (cst['poids'] != null) '${cst['poids']} kg',
+    if (cst['taille'] != null) '${cst['taille']} cm',
+  ];
+  return '${dateHeureFr(cst['dateHeure'])}${parts.isEmpty ? '' : ' — ${parts.join(' · ')}'}';
+}
+
+/// LES AIDES DE CALCUL d'une consultation, selon les OUTILS que la fiche déclare (aucune spécialité nommée ici) : scores (IPSS, DAS28), aide de posologie, réfraction, séances,
+/// rappel de vaccination, suivi métabolique. Un score incomplet est dit « non calculable », jamais zéro.
+List<(String, String)> specAidesDeCalcul(Magasin m, Fiche spec, Fiche r, {required DateTime aujourdhui}) {
+  final rep = (r['reponses'] as Map?)?.cast<String, Object?>() ?? const {};
+  final out = <(String, String)>[];
+  for (final o in specOutilsDe(spec)) {
+    switch (o) {
+      case 'ipss':
+        final s = specIpss(rep);
+        out.add(('Score IPSS', s.score == null ? 'non calculable — ${s.refus!.motif}' : '${s.score} / 35 — ${s.severite}'));
+      case 'das28':
+        final s = specDas28(nad: rep['das_nad'], nag: rep['das_nag'], egp: rep['das_egp'], vs: rep['das_vs'], crp: rep['das_crp']);
+        out.add(('Score DAS28', s.score == null ? 'non calculable — ${s.refus!.motif}' : '${s.score!.toStringAsFixed(2).replaceAll('.', ',')} (${s.formule}) — ${s.activite}'));
+      case 'posologie':
+        if (!specVrai(rep['poso_mgkg'])) break;
+        // Pédiatrie sécurisée (08/12/2026) : le médicament qui correspond à une allergie du dossier BLOQUE l'aide (aucun résultat n'est montré).
+        final bloque = specRefusPosologieAllergie(patientParCode(m, r['patientCode']), rep);
+        if (bloque != null) {
+          out.add(('Posologie au poids', 'bloquée — ${bloque.motif} (${bloque.code})'));
+          break;
+        }
+        final s = specPosologie(poidsKg: rep['poids'], mgParKg: rep['poso_mgkg'], prises: rep['poso_prises'], doseMaxMg: rep['poso_max']);
+        out.add((
+          'Posologie au poids${specVrai(rep['poso_produit']) ? ' (${rep['poso_produit']})' : ''}',
+          s.doseMg == null
+              ? 'non calculable — ${s.refus!.motif}'
+              : '${nombre(s.doseMg!)} mg par jour${s.parPriseMg == null ? '' : ', soit ${nombre(s.parPriseMg!)} mg par prise'}${s.plafonnee ? ' (plafonnée à la dose maximale saisie)' : ''}. $specAvertissementPosologie'
+        ));
+      case 'refraction':
+        if (!specChampsRefraction.any((k) => specVrai(rep[k]))) break;
+        out.add(('Réfraction œil droit', specFormuleVerre(rep['sph_od'], rep['cyl_od'], rep['axe_od'])));
+        out.add(('Réfraction œil gauche', specFormuleVerre(rep['sph_og'], rep['cyl_og'], rep['axe_og'])));
+      case 'seances':
+        final s = _suivi(m, spec, r);
+        final e = s.etat;
+        out.add((
+          'Séances',
+          e.prescrites == null
+              ? '${e.faites} pointée(s) — ${specLibelleStatutSeances(e.statut)}'
+              : '${e.faites} / ${e.prescrites} — ${specStatutsSuiviSeances[s.statut]}${e.alerte && e.statut == 'en_cours' ? ' — renouvellement à demander (reste ${e.restantes})' : ''}'
+        ));
+        // Le compteur de l'accord préalable de l'assurance : il décroît à chaque séance pointée (08/12/2026).
+        if (s.accordees != null) {
+          out.add((
+            'Accord de l’assurance',
+            '${s.accordees} séance(s) accordée(s)${s.accordReference == null ? '' : ' (accord ${s.accordReference})'} — reste ${s.restantesAccord}${s.demande != null ? ' — renouvellement demandé le ${dateHeureFr(s.demande!['demandeLe'])}' : ''}'
+          ));
+        } else if (specOutilsDe(spec).contains('accord_m9') && e.prescrites != null) {
+          out.add(('Accord de l’assurance', 'non saisi : aucun quota contrôlé'));
+        }
+      case 'glasgow':
+        final g = specGlasgow(rep);
+        if (g.refus?.code == 'GLASGOW_INCOMPLET' && !specAxesGlasgow.any((k) => specVrai(rep[k]))) break;
+        out.add(('Score de Glasgow', g.score == null ? 'non calculable — ${g.refus!.motif}' : '${g.score} / 15 — ${g.niveau}'));
+      case 'force':
+        for (final (k, l) in const [('force_msd', 'membre supérieur droit'), ('force_msg', 'membre supérieur gauche'), ('force_mid', 'membre inférieur droit'), ('force_mig', 'membre inférieur gauche')]) {
+          if (rep[k] == null) continue;
+          final f = specForceMrc(rep[k]);
+          out.add(('Force $l', f.cote == null ? 'non calculable — ${f.refus!.motif}' : '${f.cote} / 5 — ${f.libelle}'));
+        }
+      case 'asa':
+        if (!specVrai(rep['asa'])) break;
+        final a = specAsa(rep['asa'], urgence: rep['urgence']);
+        out.add(('Classe ASA', a.classe == null ? 'non calculable — ${a.refus!.motif}' : 'ASA ${a.classe}'));
+        out.add(('Consentement éclairé', specVrai(rep['consentement']) ? '${rep['consentement']}' : 'non renseigné'));
+      case 'eva':
+        if (rep['eva'] == null) break;
+        final ev = specEva(rep['eva']);
+        out.add(('Douleur (EVA)', ev.valeur == null ? 'non calculable — ${ev.refus!.motif}' : '${nombre(ev.valeur!)} / 10 — ${ev.interpretation}'));
+      case 'grossesse':
+        if (!specVrai(rep['ddr'])) break;
+        // La durée de référence est un PARAMÈTRE de la fiche (`dpaJours`) ; vide, le paramètre `maternite.dpaJours` (280 jours par défaut, Direction 09/12/2026, à valider par
+        // le médecin chef) ; réglé à 0 : la date prévue n'est pas calculée, et c'est dit.
+        final t = specTermeGrossesse(rep['ddr'],
+            jour: '${r['date'] ?? ''}',
+            joursReference: matDureeReferenceGrossesse([spec],
+                reglage: reglageTexteA(m.collection(parCollectionParametres).toutes, cleMatDpaJours, iso(aujourdhui))));
+        if (t.semaines == null) {
+          out.add(('Terme', 'non calculable — ${t.refus!.motif}'));
+        } else {
+          out.add(('Terme', '${t.semaines} SA ${t.jours} j'));
+          out.add((
+            'Date prévue d’accouchement',
+            t.dpa == null ? 'non calculée — ${t.refus!.motif}' : '${dateFR(DateTime.parse(t.dpa!))} (durée de référence de la fiche : proposée, à valider par le médecin)'
+          ));
+        }
+      case 'croissance':
+        // Les courbes de l'OMS et le calendrier du PEV ne sont PAS embarqués : la structure est prête, les tables sont « à fournir » (aucune valeur inventée).
+        out.add(('Courbes de croissance', 'poids, taille et périmètre crânien relevés — ${specEtatTableReference('croissance_oms')}'));
+        out.add(('Calendrier vaccinal', specEtatTableReference('calendrier_pev')));
+      case 'vaccination':
+        if (!specVrai(rep['vaccin'])) break;
+        out.add(('Vaccination', '${rep['vaccin']}${specVrai(rep['vaccin_lot']) ? ' — lot ${rep['vaccin_lot']}' : ' — numéro de lot non saisi'}'));
+        if (specVrai(rep['rappel_date'])) {
+          out.add(('Prochain rappel', '${dateFR(DateTime.parse('${rep['rappel_date']}'.substring(0, 10)))} — ${specLibelleRappel(specStatutRappel(rep['rappel_date'], iso(aujourdhui), delaiAlerteJours: (spec['rappelAlerteJours'] as num?)?.toInt()))}'));
+        }
+      case 'suivi_metabolique':
+        final suivi = trierPar<Fiche>([
+          for (final x in m.collection('consultations').actives)
+            if (x['patientCode'] == r['patientCode'] && x['specialite'] == spec['code'] && x['statut'] == 'terminee') x
+        ], (x) => x['date']);
+        String serie(String k) => [
+              for (final x in suivi)
+                if (specVrai(((x['reponses'] as Map?) ?? const {})[k])) '${((x['reponses'] as Map)[k])}'
+            ].join(' → ');
+        final h = serie('hba1c'), p = serie('poids');
+        if (h.isNotEmpty) out.add(('Évolution de l’HbA1c (%)', h));
+        if (p.isNotEmpty) out.add(('Évolution du poids (kg)', p));
+    }
+  }
+  // LES SEUILS PROPOSÉS (PSA, HbA1c, PIO — Direction, 08/12/2026) : lus pour toute question du modèle qui en porte un, quelle que soit la spécialité ; la mention
+  // (`specMentionSeuilPropose` : « adopté par la Direction, à contresigner par le médecin chef », 08/12/2026) est écrite à côté de CHAQUE seuil.
+  for (final code in specSeuilsProposes.keys) {
+    final s = specLectureSeuil(code, rep[code], fiche: spec);
+    if (s == null) continue;
+    out.add((
+      s.libelle,
+      '${nombre(nombreOuZero(rep[code]))} ${s.unite} — ${s.depasse ? 'au-dessus' : 'au-dessous'} du seuil de ${nombre(s.seuil)} ${s.unite} (${s.mention})'
+    ));
+  }
+  return out;
+}
+
+/// Le suivi de la série de séances du patient d'une consultation (outil « séances »).
+SpecSuiviSeances _suivi(Magasin m, Fiche spec, Fiche r) => specSuiviSeances(m.collection('consultations').actives,
+    patientCode: '${r['patientCode']}', specialite: '${spec['code']}', alerteAvant: (spec['seancesAlerteAvant'] as num?)?.toInt());
+
+/// LES ACTIONS PROPRES AU POSTE, selon les OUTILS de la fiche (aucune spécialité nommée) : pointer la séance suivante et demander le renouvellement de l'accord de l'assurance
+/// (séances), joindre le tracé d'ECG (documents du patient), certificat d'acuité visuelle, programmer au bloc. Une commande que le profil n'ouvre pas est ABSENTE.
+List<Widget> _actionsDuPoste(BuildContext ecran, ContexteEcran c, Fiche spec, Fiche r) {
+  final outils = specOutilsDe(spec);
+  final rep = (r['reponses'] as Map?)?.cast<String, Object?>() ?? const {};
+  bool ouvre(String id) => c.ouvre?.call(id) ?? true;
+  final retour = specIdEcran('${spec['code']}', SpecVue.consultation);
+  final boutons = <Widget>[
+    if (c.droit.editer && outils.contains('seances'))
+      BoutonSigh(
+          key: const Key('spec:pointer-patient'),
+          libelle: 'Pointer la séance suivante',
+          icone: LucideIcons.listChecks,
+          taille: TailleBouton.sm,
+          variante: VarianteBouton.secondaire,
+          onPressed: () {
+            Navigator.of(ecran).maybePop();
+            ouvrirConsultationSpec(ecran, spec,
+                preRempli: {'patientCode': r['patientCode'], 'medecin': valeurPraticien(c.magasin, spec, r), 'motif': 'Séance de rééducation', 'diagnostic': r['diagnostic']});
+          }),
+    if (c.droit.editer && outils.contains('accord_m9') && () {
+      final s = _suivi(c.magasin, spec, r);
+      return s.statut == 'a_renouveler' && s.demande == null;
+    }())
+      BoutonSigh(
+          key: const Key('spec:renouvellement'),
+          libelle: 'Demander le renouvellement de la prise en charge',
+          icone: LucideIcons.send,
+          taille: TailleBouton.sm,
+          variante: VarianteBouton.secondaire,
+          onPressed: () => _demanderRenouvellement(ecran, spec, r)),
+    if (outils.contains('ecg') && c.droit.editer && ouvre('m1-documents'))
+      BoutonSigh(
+          key: const Key('spec:joindre-ecg'),
+          libelle: 'Joindre le tracé ECG',
+          icone: LucideIcons.paperclip,
+          taille: TailleBouton.sm,
+          variante: VarianteBouton.secondaire,
+          onPressed: () {
+            Navigator.of(ecran).maybePop();
+            c.aller('m1-documents');
+          }),
+    if ((outils.contains('acuite') || outils.contains('refraction')) && (specVrai(rep['av_od']) || specVrai(rep['av_og'])))
+      BoutonSigh(
+          key: const Key('spec:certificat-acuite'),
+          libelle: 'Certificat d’acuité visuelle',
+          icone: LucideIcons.eye,
+          taille: TailleBouton.sm,
+          variante: VarianteBouton.secondaire,
+          onPressed: () => imprimerM1(ecran,
+              titre: 'CERTIFICAT D’ACUITÉ VISUELLE',
+              sousTitre: 'Réf. ${r['reference'] ?? ''}',
+              cartouche: [('Patient', '${r['patient']}'), ('Dossier', '${r['patientCode']}'), ('Date', dateHeureFr(r['date']))],
+              blocs: [
+                BlocTexte('Vision de loin — œil droit : ${rep['av_od'] ?? '—'} ; œil gauche : ${rep['av_og'] ?? '—'}', gras: true),
+                if (specVrai(rep['avp_od']) || specVrai(rep['avp_og'])) BlocTexte('Vision de près — œil droit : ${rep['avp_od'] ?? '—'} ; œil gauche : ${rep['avp_og'] ?? '—'}'),
+                if (specVrai(rep['correction'])) BlocTexte('Correction optique portée : ${rep['correction']}'),
+              ],
+              signatures: [Signature('Le Praticien', nom: '${r['medecin']}', mention: 'Signature et cachet')])),
+    if (outils.contains('asa') && c.droit.editer && ouvre('m3-bloc-programmation'))
+      BoutonSigh(
+          key: const Key('spec:programmer-bloc'),
+          libelle: 'Programmer au bloc',
+          icone: LucideIcons.calendarPlus,
+          taille: TailleBouton.sm,
+          variante: VarianteBouton.secondaire,
+          onPressed: () {
+            CsNav.retour = retour;
+            Navigator.of(ecran).maybePop();
+            c.aller('m3-bloc-programmation');
+          }),
+  ];
+  if (boutons.isEmpty) return const [];
+  return [
+    const SizedBox(height: 12),
+    CarteSigh(key: const Key('spec:actions-poste'), titre: 'Actions du poste', child: Wrap(spacing: 8, runSpacing: 8, children: boutons)),
+  ];
+}
+
+/// La demande de renouvellement de la prise en charge (nombre de séances demandées) : écrite sur la consultation qui ouvre la série, refus nommé sinon.
+void _demanderRenouvellement(BuildContext ecran, Fiche spec, Fiche r) {
+  final c = ContexteEcran.of(ecran);
+  final ctl = ControleurFormulaire(const [ChampDef(nom: 'seances', libelle: 'Séances demandées', type: TypeChamp.nombre, requis: true)]);
+  afficherModale<void>(ecran,
+      titre: 'Renouvellement de la prise en charge — ${r['patient']}',
+      taille: TailleModale.sm,
+      corps: FormulaireSigh(controleur: ctl),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                libelle: 'Enregistrer la demande',
+                icone: LucideIcons.send,
+                onPressed: () {
+                  final v = ctl.valider();
+                  if (v == null) return;
+                  try {
+                    final annuler = demanderRenouvellementSpec(c, spec, '${r['patientCode']}', v['seances']);
+                    fermer();
+                    ToastsSigh.afficher(ecran, 'Renouvellement demandé : la série porte la demande.', type: TypeToast.succes, annuler: annuler, messageAnnulation: 'Demande annulée.');
+                  } on RefusSpec catch (e) {
+                    ToastsSigh.afficher(ecran, e.message, type: TypeToast.erreur);
+                  }
+                }),
+          ]);
+}
+
+/// La modification de la conclusion d'un compte rendu NON validé (diagnostic, conduite à tenir).
+void _modifierCr(BuildContext ecran, Fiche r) {
+  final c = ContexteEcran.of(ecran);
+  final ctl = ControleurFormulaire(const [
+    ChampDef(nom: 'diagnostic', libelle: 'Diagnostic retenu', requis: true, col: ColChamp.plein),
+    ChampDef(nom: 'conduite', libelle: 'Conduite à tenir', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 3, col: ColChamp.plein),
+  ], {'diagnostic': r['diagnostic'], ...initialRiches(r, ['conduite'])});
+  afficherModale<void>(ecran,
+      titre: 'Modifier le compte rendu — ${r['patient']}',
+      taille: TailleModale.md,
+      corps: FormulaireSigh(controleur: ctl),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                libelle: 'Enregistrer',
+                icone: LucideIcons.save,
+                onPressed: () {
+                  final v = ctl.valider();
+                  if (v == null) return;
+                  try {
+                    final annuler = modifierCrSpec(c, r, diagnostic: '${v['diagnostic'] ?? ''}', conduite: '${v['conduite'] ?? ''}', conduiteRiche: '${v['conduiteRiche'] ?? ''}');
+                    fermer();
+                    ToastsSigh.afficher(ecran, 'Compte rendu modifié.', type: TypeToast.succes, annuler: annuler);
+                  } on RefusSpec catch (e) {
+                    ToastsSigh.afficher(ecran, e.message, type: TypeToast.erreur);
+                  }
+                }),
+          ]);
+}
+
+/// LE CERTIFICAT (CARNET) DE VACCINATION : toutes les vaccinations du patient dans la spécialité, avec le numéro de lot, la dose et le rappel.
+void _certificatVaccination(BuildContext ecran, Fiche spec, Fiche r) {
+  final c = ContexteEcran.of(ecran);
+  final vacc = trierPar<Fiche>([
+    for (final x in c.magasin.collection('consultations').actives)
+      if (x['patientCode'] == r['patientCode'] && x['specialite'] == spec['code'] && x['statut'] == 'terminee' && specVrai(((x['reponses'] as Map?) ?? const {})['vaccin'])) x
+  ], (x) => x['date']);
+  imprimerM1(ecran,
+      titre: 'CERTIFICAT DE VACCINATION',
+      sousTitre: '${r['patient']} — ${r['patientCode']}',
+      cartouche: [('Patient', '${r['patient']}'), ('Dossier', '${r['patientCode']}')],
+      blocs: [
+        for (final x in vacc)
+          () {
+            final q = ((x['reponses'] as Map?) ?? const {}).cast<String, Object?>();
+            return BlocTexte(
+                '${dateHeureFr(x['date'])} — ${q['vaccin']}${specVrai(q['vaccin_dose']) ? ' (${q['vaccin_dose']})' : ''} — lot ${specVrai(q['vaccin_lot']) ? q['vaccin_lot'] : 'non saisi'}${specVrai(q['rappel_date']) ? ' — rappel le ${dateFR(DateTime.parse('${q['rappel_date']}'.substring(0, 10)))}' : ''}');
+          }(),
+      ],
+      signatures: [Signature('Le Praticien', nom: '${r['medecin']}', mention: 'Signature et cachet')]);
+}
+
 bool specVrai(Object? v) => v != null && v != '' && v != false && v != 0;
 
 String dateHeureFr(Object? v) {
@@ -377,7 +812,8 @@ String dateHeureFr(Object? v) {
 }
 
 /// La modale de la nouvelle consultation : le formulaire naît du modèle de la fiche. [rdv] : le rendez-vous honoré — il devient la consultation.
-Future<void> ouvrirConsultationSpec(BuildContext ecran, Fiche spec, {Fiche? rdv}) {
+/// [preRempli] : des valeurs de départ (séance pointée depuis la série : patient, praticien, motif, diagnostic) — la saisie reste celle du formulaire, rien n'est écrit d'avance.
+Future<void> ouvrirConsultationSpec(BuildContext ecran, Fiche spec, {Fiche? rdv, Map<String, Object?> preRempli = const {}}) {
   final c = ContexteEcran.of(ecran);
   final m = c.magasin;
   final champs = champsConsultationSpec(m, spec, rdv: rdv);
@@ -399,7 +835,9 @@ Future<void> ouvrirConsultationSpec(BuildContext ecran, Fiche spec, {Fiche? rdv}
   ];
   final ctl = ControleurFormulaire(liste, {
     'date': rdv != null ? agIsoLocal(rdv['date']) : dateHeureLocale(c.aujourdhui),
-    if (rdv != null) ...{'patientCode': rdv['patientCode'], 'medecin': rdv['medecin'], 'motif': rdv['motif']},
+    for (final e in preRempli.entries)
+      if (e.value != null) e.key: e.value,
+    if (rdv != null) ...{'patientCode': rdv['patientCode'], 'medecin': valeurPraticien(m, spec, rdv) ?? rdv['medecin'], 'motif': rdv['motif']},
   });
   return afficherModale<void>(ecran,
       titre: 'Nouvelle consultation — ${libelleSpec(spec)}',
@@ -560,8 +998,10 @@ class EcranSpecialiteAgenda extends StatelessWidget with EcranMaquette {
                       return;
                     }
                     final col = c.magasin.collection('consultations');
-                    final r = agNouveauRendezVous({...v, 'type': specTypeConsultation}, patients: patientsAg(c), existantes: col.toutes);
-                    final ins = col.inserer({...r, 'specialite': '${spec['code']}', 'specialiteLibelle': libelleSpec(spec)}, prefixe: 'CON');
+                    // Le praticien choisi par son IDENTIFIANT : le nom s'écrit sur le rendez-vous, l'identifiant le suit (homonymes).
+                    final p = praticienChoisi(c.magasin, spec, v['medecin']);
+                    final r = agNouveauRendezVous({...v, 'medecin': p.nom, 'type': specTypeConsultation}, patients: patientsAg(c), existantes: col.toutes);
+                    final ins = col.inserer({...r, if (p.id != null) 'medecinId': p.id, 'specialite': '${spec['code']}', 'specialiteLibelle': libelleSpec(spec)}, prefixe: 'CON');
                     fermer();
                     ToastsSigh.afficher(ecran, 'Rendez-vous enregistré.',
                         type: TypeToast.succes, detail: '${r['patient']} — ${libelleSpec(spec)}', messageAnnulation: 'Rendez-vous annulé.', annuler: ins.annuler);
@@ -648,7 +1088,7 @@ class EcranSpecialiteAgenda extends StatelessWidget with EcranMaquette {
                         patientCode: '${v['patientCode']}',
                         priorite: '${v['priorite']}',
                         motif: '${v['motif']}',
-                        praticien: specVrai(v['praticien']) ? '${v['praticien']}' : null,
+                        praticien: specVrai(v['praticien']) ? praticienChoisi(c.magasin, spec, v['praticien']).nom : null,
                         patients: patientsAg(c),
                         tous: col.toutes,
                         maintenant: c.aujourdhui);
@@ -732,7 +1172,7 @@ class _EtatStats extends State<EcranSpecialiteStats> {
             ]),
             const SizedBox(height: 16),
             if (s.consultations == 0)
-              const VideSigh('Aucune consultation enregistrée sur cette période.', icone: LucideIcons.chartColumn)
+              const CorpsVideSigh('Aucune consultation enregistrée sur cette période.', icone: LucideIcons.chartColumn)
             else
               LayoutBuilder(builder: (_, w) {
                 final deux = w.maxWidth >= 900;

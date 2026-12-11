@@ -22,6 +22,7 @@
 library;
 
 import '../droits/gestes_reserves.dart' show DroitsGestes, gesteApprovisionnerCaisse, gesteCaisseQualifierEcart, gesteCaisseSession, gesteCaisseValiderBonRetour, gesteCaisseValiderCloture;
+import 'avoir.dart' show montantCreditDeLAvoir;
 import 'comptes_caisse.dart';
 import '../format/js.dart';
 import '../numerotation/numerotation.dart';
@@ -105,6 +106,9 @@ const String codeTropPercuMontant = 'TROP_PERCU_MONTANT_INVALIDE';
 const String codeTropPercuDossier = 'TROP_PERCU_DOSSIER_REQUIS';
 const String codeBonRecuRequis = 'BON_RECU_REQUIS';
 const String codeBonValidationFinanciere = 'BON_VALIDATION_MOTIF_FINANCIER';
+
+/// VD-18 (Direction, 08/12/2026, nuit) : celui qui PROPOSE un bon de remboursement ne le VALIDE jamais lui-même, quel que soit son rôle, Direction comprise.
+const String codeBonValideurEstAuteur = 'BON_VALIDEUR_EST_AUTEUR';
 
 /// Un refus nommé : le code, ce qui s'est passé, le geste qui corrige (RG : un refus se nomme).
 class RefusSession {
@@ -221,10 +225,11 @@ ResultatBilletage totalBilletage(Map<String, Object?> billetage, List<Coupure> c
 // OUVERTURE
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
-/// Les types de versement qui sont de l'ESPÈCE : ceux dont le compte de trésorerie est le compte de la caisse.
+/// Les types de versement qui sont de l'ESPÈCE : ceux dont le compte de trésorerie est un compte de CAISSE (racine 571 : la caisse en vigueur, 571100 depuis la validation du
+/// comptable du 07/12/2026, et les fiches semées avant au 571000).
 Set<String> codesTypesEspeces(Iterable<Map<String, Object?>> typesFiches) => {
       for (final t in typesVersementEnService(typesFiches))
-        if (t.compte == compteCaisse) t.code
+        if (t.compte == compteCaisse || t.compte.startsWith('571')) t.code
     };
 
 /// La session OUVERTE de ce caissier à ce poste (la caisse ne se verrouille que si elle manque), ou `null`. [poste] vide : seul le caissier compte.
@@ -259,6 +264,8 @@ RefusSession? refusSessionRequise(Iterable<Map<String, Object?>> sessions, {requ
     }
     if (derniere == null || '${s['fermeLe'] ?? ''}'.compareTo('${derniere['fermeLe'] ?? ''}') > 0) derniere = s;
   }
+  // Un identifiant de session nouveau (rempli d'office chaque jour, CAISSE-date : Direction, 01/12/2026) n'a pas de clôture précédente : on compare alors au poste.
+  if (derniere == null && tiroir.isNotEmpty) return montantAttenduOuverture(sessions, poste: poste);
   if (derniere == null) return (montant: null, source: 'aucun', sessionPrecedente: null, aConfirmer: false);
   return (montant: _n(derniere['montantReel']).toInt(), source: 'cloture_precedente', sessionPrecedente: '${derniere['id']}', aConfirmer: derniere['statut'] == statutSessionEnAttente);
 }
@@ -300,42 +307,18 @@ ResultatSession ouvrirSession({
   String tiroir = '',
   bool rapide = false,
   String motifRapide = '',
+  int? totalDeclare,
 }) {
-  if (!gestes.peut(role, gesteCaisseSession)) {
-    return _r(codeSessionGesteReserve, 'Ouvrir ou clôturer une session de caisse est le geste réservé « Tenir sa caisse » : votre rôle ne le détient pas.', geste: gesteCaisseSession);
-  }
-  final deja = sessionOuverteDe(sessions, utilisateur: utilisateur);
-  if (deja != null) {
-    return _r(codeSessionDejaOuverte, 'Vous avez déjà une session ouverte (${deja['numero'] ?? deja['id']}${'${deja['poste'] ?? ''}'.isEmpty ? '' : ' au poste ${deja['poste']}'}) : une seule à la fois.', geste: 'Clôturer la session ouverte avant d’en ouvrir une autre.');
-  }
+  // Aucun refus de rôle, de session déjà ouverte, de guichet ou de tiroir (Direction, 30/11/2026) : une caisse s'ouvre toujours ; plusieurs sessions par guichet sont permises, le tiroir est facultatif.
   final tiroirId = tiroir.trim();
   if (rapide && motifRapide.trim().isEmpty) {
     return _r(codeOuvertureRapideMotif, 'Une ouverture rapide (fond 0) se motive : le motif dit pourquoi l’encaissement ne pouvait pas attendre le comptage.', geste: 'Écrire le motif de l’ouverture rapide.');
   }
-  if (tiroirId.isNotEmpty) {
-    for (final s in sessions) {
-      if (_actif(s) && s['statut'] == statutSessionOuverte && '${s['tiroir'] ?? ''}' == tiroirId) {
-        return _r(codeSessionTiroirDejaUtilise, 'Le tiroir « $tiroirId » porte déjà la session ${s['numero'] ?? s['id']} (${s['utilisateurNom'] ?? s['utilisateur']}) : un tiroir n’a qu’une session à la fois.', geste: 'Choisir un autre tiroir, ou faire clôturer la session en cours.');
-      }
-    }
+  // « Fond de caisse » À L'OUVERTURE aussi (Direction, 01/12/2026) : UN SEUL montant, sans saisie par coupure, comme à la clôture.
+  if (totalDeclare != null && totalDeclare < 0) {
+    return _r(codeBilletageQuantiteInvalide, 'Le fond de caisse doit être un montant positif ou nul.', geste: 'Corriger le montant.');
   }
-  if (poste.isNotEmpty) {
-    for (final s in sessions) {
-      if (_actif(s) && s['statut'] == statutSessionOuverte && '${s['poste'] ?? ''}' == poste) {
-        if (!plusieursParGuichet) {
-          return _r(codePosteDejaOuvert, 'Ce poste a déjà une session ouverte (${s['numero'] ?? s['id']}, ${s['utilisateurNom'] ?? s['utilisateur']}) : un guichet n’a qu’une session à la fois.',
-              geste: 'Faire clôturer la session en cours à ce poste, ou autoriser plusieurs sessions par guichet (réglage de clinique « caisse.plusieursSessionsParGuichet », chaque session avec son tiroir).');
-        }
-        if (tiroirId.isEmpty) {
-          return _r(codeSessionTiroirRequis, 'Ce guichet porte déjà la session ${s['numero'] ?? s['id']} : une deuxième session n’y est permise qu’avec son propre tiroir (un tiroir = une session).', geste: 'Renseigner l’identifiant du tiroir.');
-        }
-        if ('${s['tiroir'] ?? ''}'.isEmpty) {
-          return _r(codeSessionTiroirRequis, 'La session ${s['numero'] ?? s['id']} de ce guichet n’a pas de tiroir identifié : on ne partage pas un tiroir inconnu entre deux sessions.', geste: 'Faire clôturer la session en cours à ce poste.');
-        }
-      }
-    }
-  }
-  final b = rapide ? const ResultatBilletage() : totalBilletage(billetage, coupures);
+  final b = rapide ? const ResultatBilletage() : (totalDeclare != null ? ResultatBilletage(total: totalDeclare) : totalBilletage(billetage, coupures));
   if (!b.ok) return ResultatSession(refus: b.refus);
   final attendu = montantAttenduOuverture(sessions, poste: poste, fondFixe: fondFixe, tiroir: tiroirId);
   final ecart = rapide || attendu.montant == null ? null : b.total - attendu.montant!;
@@ -527,17 +510,19 @@ ResultatSession cloturerSession({
   Iterable<Map<String, Object?>> typesFiches = const [],
   String motifEcart = '',
   ComptesCaisse comptes = const ComptesCaisse(),
+  int? totalDeclare,
 }) {
-  if (!gestes.peut(role, gesteCaisseSession)) {
-    return _r(codeSessionGesteReserve, 'Clôturer une session de caisse est le geste réservé « Tenir sa caisse » : votre rôle ne le détient pas.', geste: gesteCaisseSession);
-  }
   if (session['statut'] != statutSessionOuverte) {
     return _r(codeSessionNonOuverte, 'La session ${session['numero'] ?? session['id']} n’est pas ouverte (${session['statut']}).', geste: 'Choisir une session ouverte.');
   }
   if ('${session['utilisateur']}' != utilisateur) {
     return _r(codeSessionAutreCaissier, 'La session ${session['numero'] ?? session['id']} est celle de ${session['utilisateurNom'] ?? session['utilisateur']} : chacun clôture la sienne.', geste: 'Faire clôturer par le caissier de la session.');
   }
-  final b = totalBilletage(billetage, coupures);
+  // « Fond de caisse » : à la clôture, le caissier saisit UN SEUL montant, le total compté (Direction, 30/11/2026) ; le billetage par coupure reste possible (ouverture, ou clôture sans montant total).
+  if (totalDeclare != null && totalDeclare < 0) {
+    return _r(codeBilletageQuantiteInvalide, 'Le fond de caisse compté doit être un montant positif ou nul.', geste: 'Corriger le montant compté.');
+  }
+  final b = totalDeclare != null ? ResultatBilletage(total: totalDeclare) : totalBilletage(billetage, coupures);
   if (!b.ok) return ResultatSession(refus: b.refus);
   final t = totauxSession(session, versements: versements, mouvements: mouvements, typesFiches: typesFiches);
   final ecart = b.total - t.theorique;
@@ -579,9 +564,7 @@ ResultatSession validerCloture({
   String observation = '',
   String nomUtilisateur = '',
 }) {
-  if ('${session['utilisateur']}' == utilisateur) {
-    return _r(codeClotureValideeParSonAgent, 'La session ${session['numero'] ?? session['id']} est la vôtre : on ne valide jamais sa propre clôture (le caissier clôture seul, la Direction ou le comptable valide).', geste: 'Faire valider par la Direction ou le comptable.');
-  }
+  // On peut valider sa propre clôture (Direction, 30/11/2026) : plus de refus `CLOTURE_VALIDEE_PAR_SON_AGENT` ; le geste « Valider une clôture de caisse » reste celui du rôle.
   if (!gestes.peut(role, gesteCaisseValiderCloture)) {
     return _r(codeSessionGesteReserve, 'Valider la clôture d’une session de caisse est le geste réservé « Valider une clôture de caisse » : votre rôle ne le détient pas.', geste: gesteCaisseValiderCloture);
   }
@@ -660,7 +643,8 @@ ResultatBon proposerBon({
   final avoirId = '${avoir['id']}';
   final engage = bons.where((b) => '${b['avoirId']}' == avoirId && b['statut'] != statutBonRefuse && b['statutArchive'] != true && b['statut'] != 'archive').fold<num>(0, (a, b) => a + _n(b['montant']));
   final rembourse = dejaRembourseSurAvoir(avoirId, mouvements);
-  final reste = _n(avoir['montant']) - (engage > rembourse ? engage : rembourse);
+  // Seule la tranche « trop-payé » de l'avoir se rembourse (07/12/2026).
+  final reste = montantCreditDeLAvoir(avoir) - (engage > rembourse ? engage : rembourse);
   if (montant > reste) {
     return _rb(codeBonDepasseAvoir, 'Le bon (${_fcfa(montant)}) dépasse ce que l’avoir ${avoir['reference']} laisse à rembourser (${_fcfa(reste < 0 ? 0 : reste)}) : pas de double remboursement.', geste: 'Réduire le montant.');
   }
@@ -687,7 +671,13 @@ ResultatBon proposerBon({
   });
 }
 
-/// VALIDE (ou REFUSE) un bon : geste réservé (pharmacien, comptable d'origine ; la fiche de rôle règle).
+/// Le bon a-t-il été proposé par [utilisateur] ? Même nom, sans casse ni espaces de bord ; un bon sans auteur n'est à personne.
+bool bonProposePar(Map<String, Object?> bon, String utilisateur) {
+  final a = '${bon['propositionPar'] ?? ''}'.trim().toLowerCase();
+  return a.isNotEmpty && a == utilisateur.trim().toLowerCase();
+}
+
+/// VALIDE (ou REFUSE) un bon : geste réservé (pharmacien, comptable d'origine ; la fiche de rôle règle). Jamais par l'auteur de la proposition (VD-18).
 ResultatBon validerBon({
   required Map<String, Object?> bon,
   required String utilisateur,
@@ -710,6 +700,11 @@ ResultatBon validerBon({
   }
   if (refuser && motifRefus.trim().isEmpty) {
     return _rb(codeBonMotifInconnu, 'Un refus de bon se motive.', geste: 'Écrire le motif du refus.');
+  }
+  // VD-18 (08/12/2026, nuit) : jamais l'auteur de la proposition, aucun rôle n'en est dispensé (la Direction comprise). Refuser son propre bon reste permis (il ne décaisse rien).
+  if (!refuser && bonProposePar(bon, utilisateur)) {
+    return _rb(codeBonValideurEstAuteur, 'Le bon ${bon['numero'] ?? bon['id']} a été proposé par vous : celui qui propose un bon ne le valide jamais lui-même, quel que soit son rôle.',
+        geste: 'Faire valider le bon par une autre personne qui détient le geste « Valider un bon de retour ».');
   }
   return ResultatBon(fiche: {
     ...bon,
@@ -891,7 +886,7 @@ num creditPatientDisponible(String patientId, Iterable<Map<String, Object?>> avo
   num credit = 0;
   for (final a in avoirs) {
     if (a['statut'] == 'archive' || '${a['patientId']}' != patientId || a['remboursement'] == 'especes') continue;
-    credit += _n(a['montant']);
+    credit += montantCreditDeLAvoir(a);
   }
   final bonsRetenus = <String>{};
   if (bons != null) {
@@ -1069,9 +1064,7 @@ ResultatMouvement qualifierEcart({
   if (!gestes.peut(role, gesteCaisseQualifierEcart)) {
     return _rm(codeEcartGesteReserve, 'Qualifier un écart de caisse est le geste réservé « Qualifier un écart de caisse » : votre rôle ne le détient pas.', geste: gesteCaisseQualifierEcart);
   }
-  if ('${session['utilisateur']}' == utilisateur) {
-    return _rm(codeEcartParSonAgent, 'L’écart de la session ${session['numero'] ?? session['id']} est celui de votre propre caisse : l’agent de la session ne qualifie jamais son écart.', geste: 'Faire qualifier l’écart par le comptable.');
-  }
+  // L'agent de la session peut qualifier son propre écart (Direction, 30/11/2026) : plus de refus `ECART_QUALIFIE_PAR_SON_AGENT`.
   if (session['statut'] == statutSessionOuverte) {
     return _rm(codeEcartSessionOuverte, 'La session ${session['numero'] ?? session['id']} est encore ouverte : son écart n’existe qu’à la clôture.', geste: 'Attendre la clôture.');
   }
@@ -1190,7 +1183,7 @@ List<({String patientId, String patient, num solde, int plusAncienJours, String 
   }
 
   for (final a in avoirs) {
-    if (a['statut'] != 'archive' && a['remboursement'] != 'especes') noter(a['patientId'], a['date'], a['patient']);
+    if (a['statut'] != 'archive' && montantCreditDeLAvoir(a) > 0) noter(a['patientId'], a['date'], a['patient']);
   }
   for (final x in mouvements) {
     if (x['sens'] == sensTropPercu && x['statut'] != 'archive') noter(x['patientId'], x['date'], x['patient']);
@@ -1209,15 +1202,6 @@ List<({String patientId, String patient, num solde, int plusAncienJours, String 
 
 const String codeSessionCloturee = 'SESSION_CLOTUREE_REJEU';
 
-/// La MÈRE refuse au rejeu un encaissement (versement ou mouvement de caisse) daté APRÈS la clôture de sa session : une session close ne reçoit plus rien. [session] : la fiche de la session
-/// que l'opération nomme, telle que la mère la détient (`null` : inconnue, rien à juger). La régularisation d'écart du comptable, posée après coup, n'est pas un encaissement : elle passe.
-RefusSession? refusRejeuSessionCloturee(String collection, Map<String, Object?> champs, Map<String, Object?>? session) {
-  if (collection != 'versements' && collection != colMouvementsCaisse) return null;
-  if (session == null || session['statut'] == statutSessionOuverte || '${session['fermeLe'] ?? ''}'.isEmpty) return null;
-  if (champs['sens'] == sensRegularisationEcart) return null;
-  final quand = '${champs['dateHeure'] ?? ''}';
-  if (quand.isEmpty || quand.compareTo('${session['fermeLe']}') <= 0) return null;
-  return RefusSession(codeSessionCloturee,
-      'La session ${session['numero'] ?? session['id']} est close depuis le ${session['fermeLe']} : un encaissement daté du $quand ne s’y rattache plus (une session close ne se réécrit jamais).',
-      geste: 'Rattacher l’opération à la session ouverte du caissier.');
-}
+/// La MÈRE n'oppose plus de refus au rejeu d'un encaissement daté APRÈS la clôture de sa session (Direction, 30/11/2026 : « enlever les restrictions ») : l'opération est acceptée, elle ne bloque pas l'exploitation.
+/// La fonction est gardée (même signature) pour les appelants ; elle rend toujours `null`.
+RefusSession? refusRejeuSessionCloturee(String collection, Map<String, Object?> champs, Map<String, Object?>? session) => null;

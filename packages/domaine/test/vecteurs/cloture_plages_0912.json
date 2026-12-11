@@ -1,0 +1,74 @@
+{
+  "_source": "L3 (Direction, 09/12/2026, VD-19) : la clôture mensuelle contrôle les plages d'écritures par poste — trous de numérotation, poste qui n'a pas synchronisé ses écritures du mois. ALERTE seulement : elle nomme le poste en cause et laisse clôturer. Postes et numéros d'ESSAI.",
+  "mois": "2026-11",
+  "cas": [
+    {
+      "nom": "aucune alerte : numérotation continue, postes synchronisés après la fin du mois",
+      "ecritures": [
+        {"numero": "CAI-2026-00010", "date": "2026-10-31"},
+        {"numero": "CAI-2026-00011", "date": "2026-11-02"},
+        {"numero": "CAI-2026-00011", "date": "2026-11-02"},
+        {"numero": "CAI-2026-00012", "date": "2026-11-30"}
+      ],
+      "postes": [{"id": "POSTE-ESSAI-A", "vuLe": "2026-12-01T08:00:00"}],
+      "alertes": []
+    },
+    {
+      "nom": "un trou dans la plage d'un poste : le poste de la plage est nommé",
+      "ecritures": [
+        {"numero": "CAI-2026-00101", "date": "2026-11-03"},
+        {"numero": "CAI-2026-00103", "date": "2026-11-04"}
+      ],
+      "plages": [{"journal": "CAI", "annee": 2026, "debut": 101, "fin": 200, "appareil": "POSTE-ESSAI-B"}],
+      "alertes": [{"code": "PLAGE_NUMEROS_MANQUANTS", "poste": "POSTE-ESSAI-B", "contient": "CAI-2026-00102"}]
+    },
+    {
+      "nom": "un numéro archivé n'est pas un trou (il ne se réutilise jamais)",
+      "ecritures": [
+        {"numero": "OD-2026-00001", "date": "2026-11-03"},
+        {"numero": "OD-2026-00002", "date": "2026-11-04", "statut": "archive"},
+        {"numero": "OD-2026-00003", "date": "2026-11-05"}
+      ],
+      "alertes": []
+    },
+    {
+      "nom": "sans plage : le poste porté par les écritures voisines",
+      "ecritures": [
+        {"numero": "CAI-2026-00020", "date": "2026-11-03", "appareil": "POSTE-ESSAI-C"},
+        {"numero": "CAI-2026-00023", "date": "2026-11-06", "appareil": "POSTE-ESSAI-C"}
+      ],
+      "alertes": [{"code": "PLAGE_NUMEROS_MANQUANTS", "poste": "POSTE-ESSAI-C", "contient": "CAI-2026-00021"}]
+    },
+    {
+      "nom": "sans plage ni poste connu : poste non identifié",
+      "ecritures": [
+        {"numero": "BQ-2026-00005", "date": "2026-11-03"},
+        {"numero": "BQ-2026-00007", "date": "2026-11-06"}
+      ],
+      "alertes": [{"code": "PLAGE_NUMEROS_MANQUANTS", "poste": "poste non identifié", "contient": "BQ-2026-00006"}]
+    },
+    {
+      "nom": "un poste qui ne s'est pas synchronisé depuis la fin du mois, un poste jamais vu",
+      "ecritures": [],
+      "postes": [
+        {"id": "POSTE-ESSAI-A", "vuLe": "2026-12-02T09:00:00"},
+        {"id": "POSTE-ESSAI-D", "vuLe": "2026-11-20T17:00:00"},
+        {"id": "POSTE-ESSAI-E"}
+      ],
+      "alertes": [
+        {"code": "POSTE_NON_SYNCHRONISE", "poste": "POSTE-ESSAI-D", "contient": "20/11/2026"},
+        {"code": "POSTE_NON_SYNCHRONISE", "poste": "POSTE-ESSAI-E", "contient": "jamais"}
+      ]
+    },
+    {
+      "nom": "les écritures d'un autre mois ou d'une autre année n'entrent pas",
+      "ecritures": [
+        {"numero": "CAI-2025-00001", "date": "2026-11-03"},
+        {"numero": "CAI-2026-00001", "date": "2026-10-03"},
+        {"numero": "CAI-2026-00009", "date": "2026-12-03"}
+      ],
+      "alertes": []
+    }
+  ],
+  "laisseCloturer": true
+}

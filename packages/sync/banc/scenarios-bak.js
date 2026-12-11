@@ -17,6 +17,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { DatabaseSync } = require('node:sqlite');
+// La mère du banc tourne-t-elle sur PostgreSQL (`banc:pg`) ? Même règle que `run.js`.
+const PG_MERE = process.env.SIGH_MERE_DB === 'pg' && !!process.env.SIGH_PG_URL;
 const { DestRelais, Chiffreur } = require('./sauvegarde-hs');
 const { DestDossier } = require('./sauvegarde-dossier');
 const R = require('./sauvegarde-regles');
@@ -173,8 +175,23 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     const copiesM = (await admin('GET', '/admin/horssite/copies?type=magasin')).json.copies;
     const cibleM = path.join(m.dir, 'restauration-magasin');
     const rM = await admin('POST', '/admin/horssite/restaurer', { type: 'magasin', copie: copiesM[0].id, cible: cibleM });
-    let nbFiches = -1; try { const bd = new DatabaseSync(path.join(cibleM, 'magasin'), { readOnly: true }); nbFiches = bd.prepare("SELECT COUNT(*) AS n FROM fiches WHERE id='bak-0'").get().n; bd.close(); } catch (x) { nbFiches = String(x.message); }
-    verifier('restauration du magasin : une base SQLite lisible qui contient la fiche posée avant la copie', rM.status === 200 && rM.json.elements === 1 && nbFiches === 1, [rM.status, rM.json, nbFiches]);
+    // La copie du magasin est celle du DÉPÔT de la mère : une base SQLite (VACUUM INTO), ou, sur PostgreSQL, l'export JSON table par table (`DepotPostgres.sauvegarder`).
+    // Les deux se relisent ici et doivent contenir la fiche posée avant la copie (banc PostgreSQL du 10/12/2026 : le scénario ne lisait que SQLite).
+    const fichierM = path.join(cibleM, 'magasin');
+    let nbFiches = -1; let formatM = '?';
+    try {
+      const tete = fs.readFileSync(fichierM).subarray(0, 16).toString('latin1');
+      if (tete.startsWith('SQLite format 3')) {
+        formatM = 'SQLite';
+        const bd = new DatabaseSync(fichierM, { readOnly: true }); nbFiches = bd.prepare("SELECT COUNT(*) AS n FROM fiches WHERE id='bak-0'").get().n; bd.close();
+      } else {
+        formatM = 'export PostgreSQL (JSON)';
+        const tables = JSON.parse(fs.readFileSync(fichierM, 'utf8'));
+        nbFiches = (tables.fiches || []).filter((f) => f.id === 'bak-0').length;
+      }
+    } catch (x) { nbFiches = String(x.message); }
+    const formatAttendu = PG_MERE ? 'export PostgreSQL (JSON)' : 'SQLite';
+    verifier(`restauration du magasin : ${PG_MERE ? 'un export PostgreSQL lisible' : 'une base SQLite lisible'} qui contient la fiche posée avant la copie`, rM.status === 200 && rM.json.elements === 1 && formatM === formatAttendu && nbFiches === 1, [rM.status, rM.json, formatM, nbFiches]);
     const cibleCli = path.join(m.dir, 'restauration-cli');
     const cli = spawnSync('node', ['--no-warnings', path.join(__dirname, 'sauvegarde-restaure.js'), JSON.stringify({ relais: destRelais.base, secret: 'secret-mere', cle: m.clePair, copie: copiesM[0].id, cible: cibleCli })], { encoding: 'utf8' });
     const sortie = (() => { try { return JSON.parse(cli.stdout.trim().split('\n').pop()); } catch (x) { return { ok: false, brut: cli.stdout + cli.stderr }; } })();

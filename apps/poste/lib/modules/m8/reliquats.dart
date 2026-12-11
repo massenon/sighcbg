@@ -4,12 +4,17 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../core/service_parametres.dart';
+import '../../donnees/lecture_factures_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../pil/filtres_tableau_bord.dart';
 import 'commun.dart';
+import 'engagement.dart';
 import 'factures.dart';
+import 'filtres_caisse.dart';
 import 'impression.dart';
+import 'paiements.dart' show ouvrirEncaissementFacture;
 
 /// `m8-reliquats` — suivi des règlements différés. Le patient qui ne peut pas payer prend un ENGAGEMENT écrit ; faute de règlement, il bascule en
 /// CLIENT INSOLVABLE : la créance reste due et tracée, elle n'est jamais effacée (RG-14).
@@ -37,16 +42,51 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
             .inDays;
   }
 
+  /// L'ÉCHÉANCE d'un reliquat : `echue` (date promise dépassée, ou une échéance de l'échéancier en retard), `a_venir`, `sans` (aucun engagement), `insolvable`.
+  static String _echeance(Fiche f, DateTime auj) {
+    if (f['insolvable'] == true) return 'insolvable';
+    final e = f['engagement'];
+    if (e is! Map) return 'sans';
+    final ech = echeancesDeFacture(f);
+    if (ech.isNotEmpty) {
+      return etatEcheancier(ech, regleDepuis: regleDepuisEngagement(f), aujourdhui: iso(auj)).any((x) => x.etat == 'en_retard') ? 'echue' : 'a_venir';
+    }
+    final d = '${e['date'] ?? ''}';
+    return d.isNotEmpty && d.compareTo(iso(auj)) < 0 ? 'echue' : 'a_venir';
+  }
+
+  static const _libellesEcheance = {'echue': 'Échéance dépassée', 'a_venir': 'Échéance à venir', 'sans': 'Sans engagement', 'insolvable': 'Client insolvable'};
+
+  /// FILTRES AVANCÉS (Direction, 08/12/2026) : les axes du registre des factures (période, patient, assureur, type de vente, statut, statut fiscal, mode de règlement,
+  /// agent qui a encaissé, service, type de prestation) lus sur les factures à reliquat, l'échéance de l'engagement et la fourchette du RESTE DÛ.
+  List<ChampDef?> _axes(ContexteEcran c) {
+    final mg = c.magasin;
+    final dues = [for (final f in mg.collection('factures').actives) if (n(f['reliquat']) > 0) f];
+    return [
+      ...axesFiltreFactures(mg, dues, lecteurFactures(mg)),
+      tbChoix('echeance', 'Échéance', 'Toutes les échéances', [for (final f in dues) _echeance(f, c.aujourdhui)], etiquette: (v) => _libellesEcheance[v] ?? v),
+      tbTexte('montantMin', 'Reste dû minimum (FCFA)'),
+      tbTexte('montantMax', 'Reste dû maximum (FCFA)'),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('factures');
-    return ListenableBuilder(
+    return FiltresTableauBord(
+      nom: 'reliquats',
+      titre: 'Reliquats de factures',
+      ecoute: col,
+      axes: _axes,
+      construire: (context, fl, sortie) => ListenableBuilder(
       listenable: col,
       builder: (context, _) {
+        final lecteur = lecteurFactures(c.magasin);
+        final filtre = filtreFacturesDe(fl);
         final rows = [
           for (final f in col.actives)
-            if (n(f['reliquat']) > 0) f
+            if (n(f['reliquat']) > 0 && lecteur.retient(f, filtre) && fl.egal('echeance', _echeance(f, c.aujourdhui)) && dansFourchetteMontant(fl, f['reliquat'])) f
         ];
         final total = rows.fold<num>(0, (a, r) => a + n(r['reliquat']));
         final patients = {for (final r in rows) r['patientId']}.length;
@@ -66,7 +106,7 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
         return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              KpiGrilleSigh(kpis: [
+              KpiGrilleSigh(kpis: sortie.kpis([
                 KpiSigh(
                     libelle: 'Factures avec reliquat',
                     valeur: nombre(rows.length),
@@ -87,7 +127,7 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
                     valeur: nombre(patients),
                     icone: LucideIcons.users,
                     ton: TonSigh.info),
-              ]),
+              ])),
               const SizedBox(height: 16),
               TableauSigh(
                 titre: 'Reliquats en cours',
@@ -126,6 +166,20 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
                               ]));
                     },
                   ),
+                  // Le règlement différé accordé à l'émission (Direction, 01/12/2026) : la ligne reprend l'engagement, sa date promise ; le suivi se fait ici.
+                  ColonneTableau(
+                      cle: 'engagement',
+                      libelle: 'Engagement',
+                      texte: (f) {
+                        if (f['engagement'] is! Map) return '—';
+                        // L'ÉCHÉANCIER À PLUSIEURS ÉCHÉANCES (06/12/2026) : le nombre d'échéances, celles déjà couvertes par les règlements, celles en retard.
+                        final ech = echeancesDeFacture(f);
+                        if (ech.isEmpty) return 'avant le ${dateDe((f['engagement'] as Map)['date'])}';
+                        final etat = etatEcheancier(ech, regleDepuis: regleDepuisEngagement(f), aujourdhui: iso(c.aujourdhui));
+                        final retard = etat.where((e) => e.etat == 'en_retard').length;
+                        final prochaine = etat.where((e) => e.etat != 'soldee').firstOrNull;
+                        return '${nombre(ech.length)} échéance(s)${prochaine == null ? '' : ' — prochaine le ${dateDe(prochaine.date)} (${money(prochaine.montant - prochaine.regle)})'}${retard == 0 ? '' : ' — ${nombre(retard)} en retard'}';
+                      }),
                 ],
                 lignes: rows,
                 taillePage: 15,
@@ -152,8 +206,16 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
                         onPressed: () => c.aller('m8-paiements')),
                 ],
                 actionsLigne: (ctx, f) => [
-                  // Un engagement ENGAGE le patient et « insolvable » change le statut de la créance : ce sont des écritures.
+                  // ENCAISSER LE SOLDE (06/12/2026) : la porte de « Paiements », en un ou plusieurs versements de modes différents ; une écriture, donc absente sans le droit.
                   if (c.droit.editer)
+                    BoutonSigh(
+                        key: Key('reliquats:encaisser:${f['id']}'),
+                        libelle: 'Encaisser',
+                        icone: LucideIcons.banknote,
+                        taille: TailleBouton.sm,
+                        onPressed: () => ouvrirEncaissementFacture(ctx, f)),
+                  // Un engagement ENGAGE le patient et « insolvable » change le statut de la créance : ce sont des écritures.
+                  if (c.droit.editer && !aEngagementALEmission(f))
                     BoutonIcone(
                         icone: LucideIcons.handshake,
                         libelle: 'Engagement de paiement',
@@ -208,6 +270,7 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
               }),
             ]);
       },
+    ),
     );
   }
 
@@ -215,26 +278,21 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
   void _engagement(BuildContext ctx, CollectionMagasin col, Fiche f) {
     final c = ContexteEcran.of(ctx);
     final dans30 = c.aujourdhui.add(Duration(days: seuilClinique(c.magasin, 'caisse.delaiEngagementPaiementJours', c.aujourdhui)));
-    final form = ControleurFormulaire(const [
-      ChampDef(
-          nom: 'modalite',
-          libelle: 'Modalité',
-          type: TypeChamp.select,
-          requis: true,
-          options: [
-            OptionChamp('unique', 'Règlement en une seule tranche'),
-            OptionChamp('echeancier', 'Échéancier en plusieurs tranches')
-          ]),
-      ChampDef(
-          nom: 'dateEngagement',
-          libelle: 'Date de règlement promise',
-          type: TypeChamp.date,
-          requis: true),
-      ChampDef(
-          nom: 'tranches',
-          libelle: 'Nombre de tranches',
-          type: TypeChamp.nombre),
-      ChampDef(nom: 'recuPar', libelle: 'Engagement reçu par', requis: true),
+    final form = ControleurFormulaire([
+      champModaliteEngagement(),
+      champDateEngagement(libelle: 'Date de règlement promise'),
+      champTranchesEngagement(condition: (controle: 'modalite', quand: ['echeancier'])),
+      // L'ÉCHÉANCIER (06/12/2026) : une échéance par ligne « date ; montant ». Proposé d'après le nombre de tranches et le pas réglé, il se CORRIGE échéance par échéance ;
+      // son total doit égaler le reste dû.
+      const ChampDef(
+          nom: 'echeances',
+          libelle: 'Échéances (une par ligne : date ; montant)',
+          type: TypeChamp.textarea,
+          lignes: 4,
+          col: ColChamp.plein,
+          condition: (controle: 'modalite', quand: ['echeancier']),
+          aide: 'Proposées à parts égales ; modifiables. Leur total doit égaler le reste dû.'),
+      const ChampDef(nom: 'recuPar', libelle: 'Engagement reçu par', requis: true),
       ChampDef(
           nom: 'observation',
           libelle: 'Observation',
@@ -245,6 +303,22 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
       'dateEngagement': iso(dans30),
       'tranches': '1',
       'recuPar': acteur(c).nom
+    });
+    final pas = seuilClinique(c.magasin, 'caisse.pasEcheancierReliquatJours', c.aujourdhui);
+    String proposition() => [
+          for (final e in proposerEcheancier(montant: n(f['reliquat']), nombre: int.tryParse('${form['tranches']}'.trim()) ?? 1, premiere: '${form['dateEngagement'] ?? ''}', pasJours: pas))
+            '${dateDe(e.date)} ; ${e.montant.round()}'
+        ].join('\n');
+    var derniere = '';
+    form.addListener(() {
+      if (form['modalite'] != 'echeancier') return;
+      final actuelle = '${form['echeances'] ?? ''}';
+      final p = proposition();
+      // La proposition suit le nombre de tranches et la première date TANT QUE le comptable n'a pas corrigé les échéances à la main.
+      if (p != derniere && (actuelle.trim().isEmpty || actuelle == derniere)) {
+        derniere = p;
+        form.poser('echeances', p);
+      }
     });
     afficherModale<void>(ctx,
         titre: 'Engagement de paiement',
@@ -278,17 +352,19 @@ class EcranReliquats extends StatelessWidget with EcranMaquette {
                     final v = form.valider();
                     if (v == null) return;
                     final echeancier = v['modalite'] == 'echeancier';
+                    final echeances = echeancier ? lireEcheancier('${v['echeances'] ?? ''}') : const <Echeance>[];
+                    if (echeancier) {
+                      final refus = refusEcheancier(echeances, reliquat: n(f['reliquat']));
+                      if (refus != null) {
+                        ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 10));
+                        return;
+                      }
+                    }
                     final annuler = col.mettreAJour(f['id'], {
                       'engagement': {
-                        'date': v['dateEngagement'],
-                        'modalite': v['modalite'],
-                        'tranches': echeancier
-                            ? (n(v['tranches']).toInt()).clamp(1, 12)
-                            : 1,
-                        'recuPar': v['recuPar'],
-                        'observation': v['observation'],
-                        'prisLe': iso(c.aujourdhui),
-                        'montant': f['reliquat'],
+                        ...engagementDeSaisie(echeancier ? {...v, 'tranches': '${echeances.length}', 'dateEngagement': echeances.first.date} : v,
+                            montant: n(f['reliquat']), recuPar: '${v['recuPar']}', prisLe: iso(c.aujourdhui)),
+                        if (echeancier) 'echeances': [for (final e in echeances) {'date': e.date, 'montant': e.montant}],
                       },
                       'insolvable': false,
                     });

@@ -134,7 +134,7 @@ class _EtatRapport extends State<OngletRapportDirection> {
     final c = ContexteEcran.of(context);
     final p = satisfactionPoste(c);
     final r = p.rapport(du: _v('rp_du'), au: _v('rp_au'), granularite: _v('rp_gran'));
-    if (r == null) return const VideSigh('Aucune enquête de satisfaction — en créer une à l’écran des enquêtes.', icone: LucideIcons.clipboardList);
+    if (r == null) return const CorpsVideSigh('Aucune enquête de satisfaction — en créer une à l’écran des enquêtes.', icone: LucideIcons.clipboardList);
     final pers = p.appreciation(du: _v('rp_du'), au: _v('rp_au'));
     Widget tableauLignes(String titre, String premiere, List<QualLigneRapport> l, String nomExport) => TableauSigh(
         titre: titre,
@@ -327,18 +327,20 @@ class OngletAppreciationPersonnel extends StatelessWidget {
           icone: LucideIcons.users),
       const SizedBox(height: 12),
       if (enq == null) ...[
-        const VideSigh('Aucun questionnaire d’appréciation du personnel.', icone: LucideIcons.clipboardList),
-        if (c.droit.editer)
-          Align(
-              alignment: Alignment.centerLeft,
-              child: BoutonSigh(
-                  libelle: 'Créer le questionnaire d’appréciation du personnel',
-                  icone: LucideIcons.plus,
-                  onPressed: () {
-                    final r = p.creerEnquetePersonnel();
-                    ToastsSigh.afficher(context, r['ok'] == true ? 'Questionnaire créé : proposition à valider par la Direction, à recueillir à l’écran des enquêtes.' : '${r['motif']}',
-                        type: r['ok'] == true ? TypeToast.succes : TypeToast.erreur);
-                  })),
+        // Direction, 01/12/2026 : le bouton de création est DANS l'état vide, centré, qui remplit la hauteur restante.
+        CorpsVideSigh('Aucun questionnaire d’appréciation du personnel.',
+            icone: LucideIcons.clipboardList,
+            indice: 'Créez le questionnaire : une appréciation par catégorie du personnel, proposée à la validation de la Direction.',
+            action: c.droit.editer
+                ? BoutonSigh(
+                    libelle: 'Créer le questionnaire d’appréciation du personnel',
+                    icone: LucideIcons.plus,
+                    onPressed: () {
+                      final r = p.creerEnquetePersonnel();
+                      ToastsSigh.afficher(context, r['ok'] == true ? 'Questionnaire créé : proposition à valider par la Direction, à recueillir à l’écran des enquêtes.' : '${r['motif']}',
+                          type: r['ok'] == true ? TypeToast.succes : TypeToast.erreur);
+                    })
+                : null),
       ] else ...[
         if (enq['aValider'] == true) const NoteSigh('Le questionnaire est une proposition à valider par la Direction.', ton: TonSigh.attention, icone: LucideIcons.circleHelp),
         const SizedBox(height: 12),

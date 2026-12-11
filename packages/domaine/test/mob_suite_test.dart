@@ -11,6 +11,9 @@ import 'package:test/test.dart';
 import 'aide_vecteurs.dart';
 
 void main() {
+  // Le blocage de 30 s après trois essais est LEVÉ par défaut (26/11/2026) ; ces essais le remettent pour éprouver le mécanisme, puis le lèvent.
+  setUpAll(() => mobPinBlocage = const Duration(seconds: 30));
+  tearDownAll(() => mobPinBlocage = Duration.zero);
   final v = lireVecteurs('mobile_suite');
   Map<String, String> saisie(Object? m) => {for (final e in (m as Map).entries) '${e.key}': '${e.value}'};
   Map<String, Object?> m(Object? o) => (o as Map).cast<String, Object?>();
@@ -307,6 +310,21 @@ void main() {
       for (final e in m(pin['accueilParProfil']).entries) {
         expect(mobAccueilDuProfil(e.key), e.value, reason: e.key);
       }
+    });
+
+    test('blocage levé (valeur par défaut) : douze mauvaises touches ne bloquent pas, le bon code ouvre aussitôt', () async {
+      mobPinBlocage = Duration.zero;
+      addTearDown(() => mobPinBlocage = const Duration(seconds: 30));
+      final p = MobPin(CoffrePinMemoire('1234'), horloge: () => maintenant);
+      for (final k in '000000000000'.split('')) {
+        await p.touche(k);
+      }
+      expect(p.etat.bloque(maintenant), isFalse);
+      expect(p.etat.essais, 0);
+      for (final k in '1234'.split('')) {
+        await p.touche(k);
+      }
+      expect(p.etat.deverrouille, isTrue);
     });
 
     test('E1656 : la page ne levait jamais le blocage (le rechargement remettait trois essais) ; le téléphone retient les essais et lève au bout de 30 s', () async {

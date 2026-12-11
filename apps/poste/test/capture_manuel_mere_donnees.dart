@@ -88,13 +88,10 @@ ClientMere clientDemo({Map<String, (int, String, String)> refus = const {}}) => 
           ];
         case '/admin/code':
           final corpsReq = jsonDecode(r.body) as Map;
-          corps = {
-            'code': corpsReq['reprise'] != null ? 'ZQ7K3M9P' : 'K7M2Q9XP',
-            'expire': maintenantDemo.add(const Duration(seconds: 900)).millisecondsSinceEpoch,
-            'validite_s': 900
-          };
+          // Un code d'appairage n'a pas de durée de validité : la mère ne rend ni `expire` ni `validite_s`.
+          corps = {'code': corpsReq['reprise'] != null ? 'ZQ7K3M9P' : 'K7M2Q9XP'};
         case '/admin/code-mobile':
-          corps = {'code': 'T4W8N2RD', 'cle': 'cle-de-clinique-affichee-dans-le-qr', 'expire': maintenantDemo.add(const Duration(seconds: 900)).millisecondsSinceEpoch, 'validite_s': 900};
+          corps = {'code': 'T4W8N2RD', 'cle': 'cle-de-clinique-affichee-dans-le-qr'};
         case '/admin/sauvegarder':
           corps = {'fichier': '/srv/sigh/sauvegardes/manuelle-1000.enc'};
         default:
@@ -128,7 +125,6 @@ class MereDemoB extends b.Faux {
     cree = _il(const Duration(days: 14));
     battement = _il(const Duration(seconds: 40));
     verifOk = true;
-    validiteCodeSecondes = 900;
     echangesV = [
       MrbEchangeRelais(quand: _il(const Duration(minutes: 1)), sens: 'dépôt', contenu: 'enveloppe de journal rang 1236, 2 048 octets chiffrés', resultat: 'Accepté'),
       MrbEchangeRelais(quand: _il(const Duration(minutes: 3)), sens: 'dépôt', contenu: 'enveloppe de journal rang 1235, 1 024 octets chiffrés', resultat: 'Accepté'),
@@ -219,7 +215,7 @@ class RepriseDemo implements SourceReprise {
   Future<List<Appareil>> appareils() async => [for (final x in appareilsDemo().where((x) => x['role'] == 'fileul')) Appareil.depuis(x)];
   @override
   Future<CodeReprise> emettre({required String uuid, required String etiquette}) async =>
-      CodeReprise(code: 'ZQ7K3M9P', expireMs: maintenantDemo.add(const Duration(seconds: 900)).millisecondsSinceEpoch, validiteSecondes: 900);
+      CodeReprise(code: 'ZQ7K3M9P');
 }
 
 /// Une source de la console de la mère (lot a) qui porte des lectures de démonstration (opérations, plages, baux, lots, et les refus que le moteur n'expose pas). Elle

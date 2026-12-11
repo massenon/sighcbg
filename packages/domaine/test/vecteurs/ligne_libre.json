@@ -1,0 +1,63 @@
+{
+  "_doc": "LA LIGNE LIBRE d'une ordonnance (Direction, 08/12/2026) : un médicament saisi en texte (nom, forme, dosage facultatifs), à la charge du patient. Imprimée sur l'ordonnance ; jamais facturée, jamais déstockée, jamais envoyée à la pharmacie, à « Nouvelle ordonnance » comme à la fiche de consultation (décision du 08/12/2026 au soir). Vecteurs écrits à la main sur la décision (aucune maquette ne porte la ligne libre) ; données d'ESSAI fictives.",
+  "jour": "2026-12-08",
+  "catalogues": {
+    "patients": [{"id": "PAT-T1", "code": "ESSAI/1/26", "nom": "ESSAI", "prenom": "Ligne", "sexe": "F", "dateNaissance": "1990-01-01", "statut": "actif"}],
+    "produits": [{"id": "PRD-T1", "code": "T1", "designation": "Comprimé d’essai", "unite": "cp", "prixAchat": 500, "stockDetail": 20, "stock": 20, "statut": "actif"}],
+    "pathologies": [{"code": "ESS-1", "libelle": "Pathologie d’essai", "statut": "actif"}],
+    "dossiers": [{"id": "DOS-T1", "statut": "actif", "patientCode": "ESSAI/1/26", "etat": "consultation", "typeVenue": "premiere", "motifVenue": "Essai", "dossierSaisiLe": "2026-12-08T09:00:00.000Z", "constantesAccueil": {}}]
+  },
+  "normalisation": [
+    {
+      "nom": "les champs sont nettoyés, la ligne porte « à la charge du patient »",
+      "entree": [{"nom": "  Vitamine C ", "forme": "cp", "dosage": " 500 mg", "quantite": 10, "posologie": "1 par jour", "duree": "10 jours"}],
+      "attendu": [{"nom": "Vitamine C", "forme": "cp", "dosage": "500 mg", "quantite": "10", "posologie": "1 par jour", "duree": "10 jours", "aLaChargeDuPatient": true}]
+    },
+    {
+      "nom": "une ligne sans nom est ignorée ; les champs absents sont vides, jamais « null »",
+      "entree": [{"nom": "   ", "dosage": "1 g"}, {"nom": "Sirop"}],
+      "attendu": [{"nom": "Sirop", "forme": "", "dosage": "", "quantite": "", "posologie": "", "duree": "", "aLaChargeDuPatient": true}]
+    },
+    {"nom": "rien à normaliser", "entree": null, "attendu": []}
+  ],
+  "libelle": [
+    {"ligne": {"nom": "Vitamine C", "forme": "cp", "dosage": "500 mg"}, "attendu": "Vitamine C cp 500 mg"},
+    {"ligne": {"nom": "Sirop", "forme": "", "dosage": ""}, "attendu": "Sirop"},
+    {"ligne": {"nom": "Pommade", "dosage": "1 %"}, "attendu": "Pommade 1 %"}
+  ],
+  "prescrire": [
+    {
+      "nom": "lignes libres seules : l’ordonnance s’écrit, sans facture, sans tâche, sans annonce à la pharmacie",
+      "params": {"patientCode": "ESSAI/1/26", "medecin": "Prescripteur d’essai", "diagnostic": "Essai", "date": "2026-12-08T10:00:00.000Z",
+        "medicaments": [], "analyses": [], "actes": [], "lignesLibres": [{"nom": "Vitamine C", "dosage": "500 mg", "posologie": "1 par jour"}]},
+      "attendu": {"montant": 0, "statutPaiement": "sans_objet", "medicaments": 0, "libres": 1, "facture": false, "lignesFacture": []}
+    },
+    {
+      "nom": "une ligne libre et un médicament du catalogue : seul le catalogue est facturé (2 × 500)",
+      "params": {"patientCode": "ESSAI/1/26", "medecin": "Prescripteur d’essai", "diagnostic": "Essai", "date": "2026-12-08T10:00:00.000Z",
+        "medicaments": [{"produitId": "PRD-T1", "quantite": 2, "posologie": "1 matin et soir", "duree": "1 jour"}], "analyses": [], "actes": [],
+        "lignesLibres": [{"nom": "Vitamine C", "dosage": "500 mg"}]},
+      "attendu": {"montant": 1000, "statutPaiement": "impayee", "medicaments": 1, "libres": 1, "facture": true, "lignesFacture": ["Comprimé d’essai"]}
+    }
+  ],
+  "fiche": [
+    {
+      "nom": "fiche de consultation, sans tarif, avec une ligne libre seule : l’ordonnance naît, sans facture ; la consultation la cite",
+      "params": {"patientCode": "ESSAI/1/26", "medecin": "Prescripteur d’essai", "date": "2026-12-08T10:00", "pathologies": ["ESS-1"], "diagnostic": "Essai", "orientation": "domicile",
+        "tarif": 0, "medicaments": [], "analyses": [], "imagerie": [], "lignesLibres": [{"nom": "Vitamine C", "dosage": "500 mg"}]},
+      "attendu": {"ordonnance": true, "libres": 1, "facture": false, "lignesFacture": []}
+    },
+    {
+      "nom": "fiche de consultation avec un médicament du catalogue et une ligne libre : la facture ne porte que le catalogue",
+      "params": {"patientCode": "ESSAI/1/26", "medecin": "Prescripteur d’essai", "date": "2026-12-08T10:00", "pathologies": ["ESS-1"], "diagnostic": "Essai", "orientation": "domicile",
+        "tarif": 0, "medicaments": [{"produitId": "PRD-T1", "quantite": 1}], "analyses": [], "imagerie": [], "lignesLibres": [{"nom": "Vitamine C", "dosage": "500 mg"}]},
+      "attendu": {"ordonnance": true, "libres": 1, "facture": true, "lignesFacture": ["Comprimé d’essai"]}
+    },
+    {
+      "nom": "fiche de consultation sans prescription ni tarif ni ligne libre : aucune ordonnance (comme avant)",
+      "params": {"patientCode": "ESSAI/1/26", "medecin": "Prescripteur d’essai", "date": "2026-12-08T10:00", "pathologies": ["ESS-1"], "diagnostic": "Essai", "orientation": "domicile",
+        "tarif": 0, "medicaments": [], "analyses": [], "imagerie": [], "lignesLibres": [{"nom": "  "}]},
+      "attendu": {"ordonnance": false, "libres": 0, "facture": false, "lignesFacture": []}
+    }
+  ]
+}

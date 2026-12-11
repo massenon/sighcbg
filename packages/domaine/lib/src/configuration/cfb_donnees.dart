@@ -20,7 +20,6 @@ const cfbSourcesVerite = <CfbSource>[
   CfbSource('Facture fournisseur SoBAPS (BL 26LNA00026)', 'Modèle du workflow achat', 'M7', 'm7-receptions', 'Intégré'),
   CfbSource('Bon d’expression de besoins (modèle vierge)', 'Workflow de demande interne', 'M7', 'm7-besoins', 'Intégré'),
   CfbSource('Classeur comptable SYSCOHADA', 'Plan comptable + journaux', 'M12', 'm12-plan-comptable', 'Intégré — partiel'),
-  CfbSource('Compte de résultat mensuel 2025', 'Baseline financière de comparaison', 'M12 / M14', 'm12-etats-financiers', 'À importer'),
   CfbSource('Planning de travail des médecins', 'Moteur de planning (garde 24h)', 'M10', 'm10-planning', 'Intégré'),
   CfbSource('Planning agents d’entretien et sécurité', 'Moteur de planning RH', 'M10', 'm10-securite-entretien', 'Intégré'),
   CfbSource('Liste des 13 compagnies d’assurance', 'Référentiel assureurs', 'M9', 'm9-compagnies', 'Intégré'),
@@ -36,7 +35,7 @@ const cfbReglesGestion = <CfbRegleGestion>[
   CfbRegleGestion('RG-01', 'Identifiant patient CBG/[n°]/[année] généré automatiquement, unique et non modifiable', 'M1', 'm1-patients'),
   CfbRegleGestion('RG-02', 'Médicaments facturés au prix d’achat, sans marge bénéficiaire', 'M6 / M8', 'm6-produits'),
   CfbRegleGestion('RG-03', 'Toute sortie de stock rattachée à un justificatif ; stock jamais négatif', 'M6', 'm6-mouvements'),
-  CfbRegleGestion('RG-04', 'Commande de stock gros validée par la Directrice Administrative', 'M7', 'm7-commandes'),
+  CfbRegleGestion('RG-04', 'Commande de stock gros validée par la Direction', 'M7', 'm7-commandes'),
   CfbRegleGestion('RG-05', 'Rangement FEFO et alertes de péremption automatiques', 'M6', 'm6-lots'),
   CfbRegleGestion('RG-06', 'Sortie d’hospitalisation conditionnée à l’apurement du solde', 'M3', 'm3-sorties'),
   CfbRegleGestion('RG-07', 'Sortie requérant signature patient, signature infirmier et constat du gardien', 'M3', 'm3-sorties'),
@@ -168,7 +167,7 @@ const cfbNotifications = <CfbNotification>[
   CfbNotification('peremption', 'Péremption proche', 'Lot arrivant à échéance sous 90 jours', 'Pharmacie, Gestionnaire de stock', true, false, false),
   CfbNotification('resultat', 'Résultat de laboratoire disponible', 'Notification au médecin prescripteur', 'Médecins', true, true, false),
   CfbNotification('facture', 'Facture générée', 'Notification à la caisse et à la comptabilité', 'Caisse, Comptabilité', true, false, false),
-  CfbNotification('commande', 'Commande à valider', 'Demande de validation', 'Directrice Administrative', true, false, true),
+  CfbNotification('commande', 'Commande à valider', 'Demande de validation', 'La Direction', true, false, true),
   CfbNotification('paie', 'Paie à valider', 'Soumission des bulletins à la Direction', 'Direction', true, false, true),
   CfbNotification('carte', 'Carte d’assurance expirée', 'Alerte à la facturation', 'Caisse', true, false, false),
   CfbNotification('mecef', 'Facture MECeF rejetée', 'Anomalie fiscale à corriger', 'Caisse, Comptabilité', true, false, true),
@@ -266,7 +265,7 @@ const cfbEssentielles = <String>[
 /// Poste : `cfbCollectionsConservees`. Mère : elle ne détient pas `specialites` (collection inconnue du moteur) et garde déjà `chambres` (essentielles du moteur).
 // 23/11/2026 : les salles d'opération et les textes de consentement du bloc sont, eux aussi, de l'organisation de l'établissement (jamais vidés avec le jeu de démonstration).
 // 23/11/2026 : les modèles de rapports éditables sont de la configuration de l'établissement (versions datées, jamais vidées avec le jeu de démonstration).
-const cfbConfigurationOrganisation = <String>['specialites', 'chambres', 'lits', 'sallesBloc', 'textesConsentementBloc', 'modelesRapports'];
+const cfbConfigurationOrganisation = <String>['specialites', 'chambres', 'lits', 'sallesBloc', 'textesConsentementBloc', 'modelesRapports', ...cfbConfigurationMereVague2];
 
 /// Les collections CONSERVÉES (essentielles) dont certaines FICHES sont du jeu de démonstration : collection -> champ qui vaut `true` sur une fiche fictive.
 /// Les prestataires externes voyagent comme de la configuration (décision du 14/11/2026), mais les douze vacataires « fictifs de démonstration » du jeu livré
@@ -321,7 +320,97 @@ const cfbActiviteHorsJeu = <String>[
   // Les éléments de référence (23/11/2026) : allergies, antécédents, natures de visite ; naissent de l'amorçage de l'écran « Éléments médicaux » ou d'une saisie libre, aucun fichier de jeu.
   'elementsReference',
   'sortiesAvisMedical',
+  // Les documents comptables numérisés (01/12/2026) : naissent à l'usage (factures, chèques, reçus scannés), aucun fichier de jeu ; le vidage et l'archivage du jeu les voient.
+  'documentsComptables',
+  // Pharmacie & stocks (Direction, 06/12/2026) : les dotations internes et les ventes au comptoir naissent à l'usage, aucun fichier de jeu.
+  'dotations',
+  'ventesComptoir',
+  // Passe d'intégration de la vague 2 (07/12/2026) : les collections d'activité nées à l'usage des chantiers du 06/12 et du 07/12 (aucun fichier de jeu) suivent le sort de l'activité.
+  'plagesBloquees',
+  'notesService',
+  'reclamations',
+  'favorisEtats',
+  'reglagesEtats',
+  'modelesRequetes',
+  'bonsPriseEnCharge',
+  'droitsAssurancePersonnel',
+  'ayantsDroitPersonnel',
+  'bonsPersonnel',
+  'demandesRemboursement',
+  'sanctionsDisciplinaires',
+  'evenementsCarriere',
+  'formationsPersonnel',
+  'operationsHygiene',
+  'avenantsContrat',
+  'campagnesEvaluation',
+  'vacationsPrestataires',
+  'publicationsPlanning',
+  'lotsPrimes',
+  'primesVariables',
+  'lotsBadges',
+  'piecesPersonnel',
 ];
+
+/// LES COLLECTIONS D'ACTIVITÉ DE LA VAGUE 2 QUI VOYAGENT ENTRE POSTES (passe d'intégration, 07/12/2026) : fiches descriptives (famille A de la mère, fusion champ à champ), jamais vers un
+/// téléphone (donnée médicale, financière ou du personnel). Une seule liste, lue par le pont du poste (`collectionsActivite`), par la table des familles de la mère et par son exclusion
+/// des téléphones. Restent PROPRES au poste, par décision motivée : les favoris des états (`favorisEtats`, choix de l'agent) ; les notifications (`notifications` : chaque poste les DÉDUIT
+/// des mêmes données, les synchroniser les doublerait) ; le lot de primes (`lotsPrimes` : sa validation doit être écrite par la mère seule, genre de dépôt à créer). Les publications du
+/// planning, versions immuables, voyagent en AJOUT SEUL ([cfbActiviteSynchroniseeAjoutSeul]).
+const cfbActiviteSynchroniseeVague2 = <String>[
+  'plagesBloquees',
+  'notesService',
+  'reclamations',
+  'reglagesEtats',
+  'modelesRequetes',
+  'bonsPriseEnCharge',
+  'dotations',
+  'ventesComptoir',
+  'droitsAssurancePersonnel',
+  'ayantsDroitPersonnel',
+  'bonsPersonnel',
+  'demandesRemboursement',
+  'sanctionsDisciplinaires',
+  'evenementsCarriere',
+  'formationsPersonnel',
+  'operationsHygiene',
+  'avenantsContrat',
+  'campagnesEvaluation',
+  'vacationsPrestataires',
+  'primesVariables',
+  'lotsBadges',
+  'piecesPersonnel',
+  // Relevé du module Configuration (07/12/2026) : collections écrites par les modules et déclarées nulle part. Caisse (remboursements, guichets et plafonds de décaissement, et ce que le
+  // parcours de caisse écrit : ordonnances, demandes d'analyses et d'imagerie), assurances (factures à la compagnie, relances), RH (contrats, évaluations, événements, participations, fiches de
+  // poste, badges, types de vacation), agenda et administration (file d'attente, réunions). Limite connue : deux postes hors ligne peuvent tirer le même numéro de facture à la compagnie
+  // (aucune plage de numéros par poste pour cette série) ; rien n'est renuméroté en silence.
+  'remboursements',
+  'guichetsCaisse',
+  'plafondsDecaissementCaisse',
+  'ordonnances',
+  'demandesAnalyses',
+  'demandesImagerie',
+  'facturesMere',
+  'relances',
+  'contrats',
+  'evaluations',
+  'evenements',
+  'participations',
+  'fichesPoste',
+  'badges',
+  'typesVacation',
+  'fileAttente',
+  'reunions',
+];
+
+/// Les collections d'activité en AJOUT SEUL (famille B de la mère) : une version écrite ne se modifie jamais ; republier = ajouter la version suivante. Jamais vers un téléphone.
+const cfbActiviteSynchroniseeAjoutSeul = <String>['publicationsPlanning'];
+
+/// LA CONFIGURATION AJOUTÉE LE 07/12/2026 (Configuration v2), écrite par la MÈRE seule (famille R) et diffusée aux postes : les catégories BI-RADS de l'imagerie et les validations
+/// des paramètres versionnés (ajout seul : une validation porte sur UNE version, elle ne se réécrit pas). Jamais vers un téléphone. Conservées au vidage du jeu de démonstration.
+/// Finitions du 07/12/2026 : les caractéristiques versionnées des fiches acte et analyse (`caracteristiquesCatalogue`, ajout seul : une modification est une nouvelle version datée).
+/// LE JETON e-MECeF DE LA CLINIQUE (décision de l'utilisateur, 10/12/2026 : un seul e-MCF et un seul jeton pour toute la clinique) : `secretsEmecef` (= `mecefColSecrets`), saisi UNE
+/// fois à la mère, diffusé aux postes desktop par ce canal de configuration (famille R, enveloppe chiffrée de la clinique), jamais vers un téléphone, jamais journalisé.
+const cfbConfigurationMereVague2 = <String>['categoriesBirads', 'validationsParametres', 'caracteristiquesCatalogue', 'secretsEmecef'];
 
 /// LA LIVRAISON SANS JEU VIDE AUSSI LES DONNÉES CHIFFRÉES DE CLINIQUE (Direction, 24/11/2026) : tarifs, catalogues, grilles, barèmes, plages, assureurs et garanties, emplacements.
 /// Ces collections sont de la configuration, mais leur CONTENU est celui de la clinique d'origine (prestations, analyses, imageries, garanties, parc technique) :
@@ -334,11 +423,12 @@ const cfbCollectionsLivreesVides = <String>[
   'tarifs',
   'versionsTarif',
   'catalogueTarifs',
-  'examensLabo',
-  'variablesLabo',
-  'plagesReactif',
-  'examensImagerie',
-  'variablesImagerie',
+  // RETIRÉS DE CETTE TABLE (Direction, 06/12/2026 : la liste « Analyse demandée » du laboratoire s'affichait vide) : `examensLabo`, `variablesLabo` et `plagesReactif` sont LIVRÉS,
+  // tels que le jeu les porte (rien d'inventé ; une valeur de référence ou une plage marquée « à valider » le reste). La grille `analyses` était déjà gardée (02/12/2026).
+  // RETIRÉS DE CETTE TABLE (Direction, 06/12/2026 : la liste des examens d'imagerie s'affichait vide) : `examensImagerie` et `variablesImagerie` sont LIVRÉS.
+  // Sur un poste installé, la liste « Examen » de « Nouveau compte rendu » (échographie, radiographie, mammographie, scanner, IRM) était muette, alors que l'exception du
+  // 02/12/2026 ([cfbFamillesTarifLivrees] : IMAGERIE) livrait déjà leurs TARIFS : un prix sans l'examen qu'il tarifie. Le catalogue et ses variables se modifient à
+  // « Configuration > Imagerie » et se rechargent par l'import « catalogue-imagerie ».
   'assureurs',
   'garanties',
   'ambulances',
@@ -350,6 +440,15 @@ const cfbCollectionsLivreesVides = <String>[
   // GARDÉS (Direction, 24/11/2026, « on les garde, on peut les modifier ») : `grillePrimes` et `historiquePrimes`, `baremeNS131` et `historiqueBareme`, `objectifsPilotage`
   // restent livrés ; ils se modifient à leur écran (versionné daté, motif, geste réservé). Ils ne sont plus dans cette table.
 ];
+
+/// EXCEPTION À LA TABLE CI-DESSUS (Direction, 02/12/2026 : « les onglets Séjours et forfaits et Examens médico-techniques du catalogue tarifaire sont vides ») : ces trois collections sont
+/// listées vides, mais la livraison sans jeu en GARDE une part, celle des familles de [cfbFamillesTarifLivrees] : la journée d'hospitalisation par type de chambre (`HO01` à `HO03`),
+/// les analyses de la grille de la clinique et leurs prix (provisoires ou proposés, tels que le jeu les porte, jamais inventés), l'imagerie tarifée. Les autres familles (consultations, actes,
+/// AMI, gynéco, certificats) restent vidées. `analyses` garde toutes ses fiches ; `versionsTarif` ne garde que les versions des prestations gardées.
+const cfbCollectionsLivreesFiltrees = <String>['tarifs', 'versionsTarif', 'analyses'];
+
+/// Les familles de prestations dont la livraison sans jeu garde les lignes tarifées (voir [cfbCollectionsLivreesFiltrees]).
+const cfbFamillesTarifLivrees = <String>['HOSPITALISATION', 'LABO', 'IMAGERIE'];
 
 /// Les référentiels statiques de `referentiels.json` que la livraison sans jeu vide : `analyses` (liste) et `garanties` (barème de remboursement). `typesChambre` (standard, VIP, VVIP : libellés sans prix) et `paramFiscal` restent.
 const cfbReferentielsLivresVides = <String>['analyses', 'garanties'];
@@ -367,6 +466,35 @@ const cfbChampsDeTestConserves = <String, List<String>>{
 
 /// `S.libelleCollection` pour les collections du jeu du poste : (module, entité) — « — » / nom technique si la table de la maquette n'en porte pas.
 const cfbLibellesCollections = <String, (String, String)>{
+  // Passe d'intégration (07/12/2026) : les collections nées des chantiers du 06/12 et du 07/12.
+  'plagesBloquees': ('M2', 'Créneaux bloqués de l’agenda'),
+  'categoriesBirads': ('M2', 'Catégories BI-RADS'),
+  'caracteristiquesCatalogue': ('CFG', 'Caractéristiques des actes et analyses'),
+  'notesService': ('M13', 'Notes de service'),
+  'reclamations': ('M13', 'Réclamations'),
+  'reglagesEtats': ('RAP', 'Réglages des états'),
+  'modelesRequetes': ('RAP', 'Requêtes sauvegardées'),
+  'favorisEtats': ('RAP', 'États favoris'),
+  'bonsPriseEnCharge': ('M9', 'Bons de prise en charge'),
+  'demandesRemboursement': ('M8', 'Demandes de remboursement'),
+  'guichetsCaisse': ('M8', 'Guichets de caisse'),
+  'plafondsDecaissementCaisse': ('M8', 'Plafonds de décaissement'),
+  'droitsAssurancePersonnel': ('M10', 'Droits à l’assurance du personnel'),
+  'ayantsDroitPersonnel': ('M10', 'Ayants droit du personnel'),
+  'bonsPersonnel': ('M10', 'Bons du personnel'),
+  'publicationsPlanning': ('M10', 'Publications du planning'),
+  'lotsPrimes': ('M10', 'Lots de primes'),
+  'primesVariables': ('M10', 'Primes variables'),
+  'lotsBadges': ('M10', 'Lots de badges'),
+  'piecesPersonnel': ('M10', 'Pièces du personnel'),
+  'sanctionsDisciplinaires': ('M10', 'Sanctions disciplinaires'),
+  'evenementsCarriere': ('M10', 'Événements de carrière'),
+  'formationsPersonnel': ('M10', 'Formations et congrès'),
+  'operationsHygiene': ('M10', 'Opérations d’hygiène'),
+  'avenantsContrat': ('M10', 'Avenants aux contrats'),
+  'campagnesEvaluation': ('M10', 'Campagnes d’évaluation'),
+  'vacationsPrestataires': ('M10', 'Vacations des prestataires'),
+  'validationsParametres': ('CFG', 'Validations des paramètres'),
   'accouchements': ('M4', 'Accouchements'),
   'actes': ('CFG', 'Catalogue des actes'),
   'administrations': ('M3', 'Administrations de traitement'),
@@ -428,6 +556,8 @@ const cfbLibellesCollections = <String, (String, String)>{
   'demandesImagerie': ('M2', 'Demandes d’imagerie'),
   'depenses': ('M12', 'Dépenses de trésorerie'),
   'dispensations': ('M6', 'Dispensations'),
+  'dotations': ('M6', 'Dotations internes de la pharmacie'),
+  'ventesComptoir': ('M6', 'Ventes au comptoir de la pharmacie'),
   'documents': ('GED', 'Bibliothèque documentaire'),
   'documentsPatient': ('M1', 'Documents numérisés du patient'),
   'donneurs': ('M5', 'Donneurs'),
@@ -531,6 +661,7 @@ const cfbLibellesCollections = <String, (String, String)>{
   'reunions': ('M13', 'Réunions'),
   'rolesBase': ('—', 'rolesBase'),
   'scoresGlasgow': ('M3', 'Scores de Glasgow'),
+  'fonctions': ('CFG', 'Fonctions des agents'),
   'secteurs': ('CFG', 'Secteurs de la clinique'),
   'soignants': ('M14', 'Prescripteurs et exécutants de soins'),
   'soins': ('M3', 'Soins'),

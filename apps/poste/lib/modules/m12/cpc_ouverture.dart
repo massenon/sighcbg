@@ -92,7 +92,7 @@ class _EtatOuverture extends State<EcranOuverture> {
                     somme: (l) => n(l['solde']) < 0 ? -n(l['solde']) : 0),
               ], lignes: lignes)),
             ],
-            signatures: [signComptable, const Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf)]));
+            signatures: [signComptable, const Signature('La Direction', qualite: PaiQualite.daf)]));
   }
 
   Future<void> _ecrire(BuildContext ctx, ContexteEcran c) async {
@@ -100,6 +100,12 @@ class _EtatOuverture extends State<EcranOuverture> {
     final r = cpcReporterANouveaux(s, _a, dejaEcrits: _dejaEcrits(c));
     if (!r.ok) {
       ToastsSigh.afficher(ctx, r.message!, type: TypeToast.erreur, detail: r.detail);
+      return;
+    }
+    // RG-10 (06/12/2026) : le report d'ouverture est contrôlé AVANT d'être écrit ; un déséquilibre refuse tout.
+    final desequilibre = cpaRefusEquilibreAuto(r.lignes, origine: 'Report des à-nouveaux');
+    if (desequilibre != null) {
+      ToastsSigh.afficher(ctx, 'Report refusé.', type: TypeToast.erreur, detail: desequilibre.message);
       return;
     }
     final ok = await confirmerSigh(ctx,
@@ -162,6 +168,26 @@ class _EtatOuverture extends State<EcranOuverture> {
                 indice: 'Compte 13 — il équilibre le report'),
           ]),
           const SizedBox(height: 16),
+          // ENTREPRISE NOUVELLE (11/12/2026) : aucun exercice à reporter ; le bilan de départ s'importe UNE fois par le jeu « soldes d'ouverture » (pièce AN équilibrée, RG-10,
+          // refus d'un second à-nouveau sur l'exercice) — le mécanisme existant, aucune liasse vide n'est engendrée.
+          if (cpcPremierExercice(c.magasin.collection(parCollectionParametres).toutes, iso(c.aujourdhui)) case (premier: true, debut: final debut)) ...[
+            NoteSigh(
+                'Premier exercice de la clinique${debut == null ? '' : ' (début d’activité le ${dateFR(DateTime.parse(debut))})'} : il n’y a pas d’exercice précédent à reporter. '
+                'Le bilan d’ouverture — capital, apports, emprunts, immobilisations de départ, trésorerie — se saisit UNE fois dans le modèle « Importer » (soldes d’ouverture, classes 1 à 5) puis s’importe : '
+                'une seule pièce d’à-nouveaux au premier jour de l’exercice, refusée si elle ne s’équilibre pas (total débit = total crédit) ou si l’exercice porte déjà un à-nouveau. Elle naît en brouillon ; la validation reste un geste humain.',
+                key: const Key('ouverture:premier'),
+                ton: TonSigh.info,
+                icone: LucideIcons.sprout),
+            const SizedBox(height: 16),
+          ],
+          // Rien au journal pour cet exercice (11/12/2026) : on le DIT, au lieu d'un « le report s'équilibre : 0 = 0 » qui se lirait comme un bilan vérifié.
+          if (s.comptes.isEmpty)
+            NoteSigh(
+                'Non calculable : le journal ne porte aucun solde de bilan (classes 1 à 5) pour l’exercice $_a. Saisir et valider les écritures de l’exercice, ou importer les soldes d’ouverture (« Importer »), puis revenir ici.',
+                key: const Key('ouverture:vide'),
+                ton: TonSigh.neutre,
+                icone: LucideIcons.info)
+          else
           s.equilibre
               ? NoteSigh(
                   'Le report s’équilibre : soldes débiteurs ${money(s.totalDebiteurs)} = soldes créditeurs ${money(s.totalCrediteurs)} + résultat ${money(s.resultat)}. L’à-nouveau peut être écrit.',

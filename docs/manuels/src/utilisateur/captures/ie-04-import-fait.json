@@ -1,0 +1,838 @@
+{
+ "nom": "ie-04-import-fait",
+ "ecran": "m1-patients",
+ "role": "reception",
+ "taille": [
+  1440.0,
+  1900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Importer",
+   "rect": [
+    928.1,
+    141.0,
+    113.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Plan de numérisation",
+   "rect": [
+    1049.4,
+    141.0,
+    199.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Patient externe",
+   "rect": [
+    1256.9,
+    141.0,
+    159.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    499.0,
+    525.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    609.3,
+    525.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Nouveau",
+   "rect": [
+    714.4,
+    526.0,
+    97.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "rect": [
+    292.0,
+    250.0,
+    77.1,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1287.0,
+    619.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    619.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1367.0,
+    619.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1287.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1367.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1287.0,
+    733.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    733.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1367.0,
+    733.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1375.0,
+    85.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    629.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    686.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    743.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1900.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   967.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1007.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.7,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1157.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1182.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1197.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1243.0,
+   0.0,
+   185.0,
+   56.0
+  ],
+  "nom-courant": [
+   1289.0,
+   14.5,
+   117.0,
+   14.0
+  ],
+  "role-courant": [
+   1289.0,
+   28.5,
+   100.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.8,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.8,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   256.1,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Logistique": [
+   385.4,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   487.1,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   590.1,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   645.0,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   772.3,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   876.6,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m1-patients|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1771.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   148.1,
+   116.0,
+   157.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   247.5,
+   28.0
+  ],
+  "importer-patients": [
+   928.1,
+   141.0,
+   113.3,
+   38.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   34.0
+  ],
+  "kit:kpi": [
+   24.0,
+   281.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   298.0,
+   88.6,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   318.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   298.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   354.0,
+   114.7,
+   16.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   403.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:liste:actif": [
+   24.0,
+   403.0,
+   169.9,
+   42.0
+  ],
+  "kit:onglet:archives": [
+   193.9,
+   403.0,
+   113.5,
+   42.0
+  ],
+  "kit:tableau": [
+   24.0,
+   462.0,
+   1392.0,
+   360.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   463.0,
+   1390.0,
+   109.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   475.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   572.0,
+   1390.0,
+   208.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   572.0,
+   172.3,
+   37.0
+  ],
+  "sensible:groupe_serologies": [
+   767.7,
+   629.0,
+   146.7,
+   16.0
+  ],
+  "kit:tableau-ligne": [
+   1271.0,
+   609.0,
+   144.0,
+   57.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   780.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   1871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1878.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   254.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   269.0,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   123.0,
+   896.0,
+   179.0
+  ],
+  "import-etape-1": [
+   292.0,
+   139.0,
+   83.7,
+   33.0
+  ],
+  "import-etape-2": [
+   664.7,
+   139.0,
+   113.6,
+   33.0
+  ],
+  "import-etape-3": [
+   1067.3,
+   139.0,
+   80.7,
+   33.0
+  ],
+  "import-resultat": [
+   292.0,
+   200.0,
+   856.0,
+   34.0
+  ],
+  "import-fermer": [
+   292.0,
+   250.0,
+   77.1,
+   36.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    967.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1007.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1157.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1197.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1243.0,
+    0.0,
+    185.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Sexe",
+   "rect": [
+    369.0,
+    475.0,
+    158.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Couverture",
+   "rect": [
+    535.0,
+    475.0,
+    228.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Prise en charge",
+   "rect": [
+    771.0,
+    475.0,
+    256.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Situation",
+   "rect": [
+    1035.0,
+    475.0,
+    172.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Tranche d’âge",
+   "rect": [
+    41.0,
+    521.0,
+    284.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Quartier",
+   "rect": [
+    333.0,
+    521.0,
+    158.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1287.0,
+    619.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1327.0,
+    619.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1367.0,
+    619.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1287.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1327.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1367.0,
+    676.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1287.0,
+    733.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1327.0,
+    733.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1367.0,
+    733.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1375.0,
+    85.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

@@ -639,12 +639,16 @@ class Mobile {
   Future<void> demarrer() async {
     _serveur = await HttpServer.bind(InternetAddress.loopbackIPv4, cfg.port);
     unawaited(boucle());
+    // ROBUSTESSE (10/12/2026) : le corps se lit DANS le `try` : un client qui coupe pendant l'envoi reçoit un refus nommé, le processus continue.
     _serveur!.listen((req) async {
-      final b = await corpsJson(req);
       int st;
       Object? out;
       try {
+        final b = await corpsJson(req);
         (st, out) = await commande('${req.method} ${req.uri.path}', b, req.uri.queryParameters);
+      } on Err catch (e) {
+        st = e.statut;
+        out = e.corps;
       } catch (e) {
         st = 500;
         out = {'code': e is _ErrRelais ? e.code : 'erreur', 'motif': '$e'};

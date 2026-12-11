@@ -8,11 +8,13 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../donnees/visa_service_poste.dart' show visaRefusValidationFinalePoste;
 import '../m4/mat_crud.dart';
+import '../visa_service_commande.dart';
 import 'pai_commun.dart';
 
 /// Heures supplémentaires et avances sur salaire : deux `K.crud` de la maquette, portés sur le CRUD de M4 (aux textes EXACTS de `K.crud`). Les règles
-/// chiffrées (taux horaire majoré, mensualité, plafond de trois mois de salaire) sont dans `packages/domaine/lib/src/paie/pai_moteur.dart`.
+/// chiffrées (taux horaire majoré, mensualité, plafond en mois de salaire, lu au paramètre daté) sont dans `packages/domaine/lib/src/paie/pai_moteur.dart`.
 ///
 /// Écarts : (E683) la maquette ne passait pas la fiche existante à `transform(v, record)` — chaque MODIFICATION renumérotait la déclaration ou l'avance
 /// (HS-0001 devenait HS-0023) ; (E684) et modifier une avance remettait « remboursé » à zéro, l'agent redevenant redevable de ce qu'il avait rendu :
@@ -59,6 +61,33 @@ class EcranHeuresSup extends StatelessWidget with EcranMaquette {
       triInitial: 'montant',
       sensInitial: 'desc',
       prefixeId: 'HEU',
+      intro: (ctx) => _introHs(ctx, c, col),
+      actionsSup: (ctx, h) => [
+        // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : « Viser » au seul chef du service de l'agent, visa actif ; absent sinon.
+        if (h['valide'] != true) ...[commandeViserService(ctx, c, 'heuresSup', h)].whereType<Widget>(),
+        if (c.droit.editer && h['valide'] != true)
+          BoutonIcone(
+              icone: LucideIcons.badgeCheck,
+              libelle: 'Valider la déclaration',
+              onPressed: () {
+                // Visa actif : la validation finale est refusée sans le visa du chef du service (refus nommé).
+                final visa = visaRefusValidationFinalePoste(c.magasin, 'heuresSup', h, c.aujourdhui);
+                if (visa != null) {
+                  ToastsSigh.afficher(ctx, 'Validation refusée (${visa.code}).', type: TypeToast.erreur, detail: '${visa.motif} ${visa.geste}');
+                  return;
+                }
+                final annuler = col.mettreAJour(h['id'], {'valide': true, 'validePar': auteurPaie(c).nom, 'dateValidation': iso(c.aujourdhui)});
+                c.magasin.journaliser('Heures supplémentaires validées', 'M11', 'HeuresSup', '${h['reference']}', null, {'heures': h['heures']});
+                ToastsSigh.afficher(ctx, 'Déclaration ${h['reference']} validée.', type: TypeToast.succes, detail: 'Elle entre au brut de ${h['periode']}.', annuler: annuler);
+              }),
+      ],
+      refuser: (saisie) => _refusMajoration(c, saisie),
+      // La case « Déclaration validée » du formulaire est une validation finale : sans visa (visa actif), refus nommé.
+      refuserFiche: (saisie, existante) {
+        if (saisie['valide'] != true || existante?['valide'] == true) return null;
+        final visa = visaRefusValidationFinalePoste(c.magasin, 'heuresSup', existante ?? const {}, c.aujourdhui);
+        return visa == null ? null : '${visa.code} : ${visa.motif} ${visa.geste}';
+      },
       kpis: (ctx, rows) => [
         KpiSigh(libelle: 'Déclarations', valeur: nombre(rows.length), icone: LucideIcons.clock),
         KpiSigh(libelle: 'Heures déclarées', valeur: nombre(rows.fold<num>(0, (a, h) => a + n(h['heures']))), icone: LucideIcons.timer, ton: TonSigh.info),
@@ -77,6 +106,7 @@ class EcranHeuresSup extends StatelessWidget with EcranMaquette {
         const ColonneTableau(cle: 'service', libelle: 'Service'),
         const ColonneTableau(cle: 'heures', libelle: 'Heures', droite: true),
         ColonneTableau(cle: 'tauxHoraire', libelle: 'Taux horaire', droite: true, texte: (h) => m(h['tauxHoraire']), rendu: (_, h) => cellMontant(n(h['tauxHoraire']))),
+        ColonneTableau(cle: 'tranche', libelle: 'Tranche', texte: (h) => h['tranche'] == null ? '—' : paiLibelleTrancheHs(h['tranche'])),
         ColonneTableau(cle: 'majoration', libelle: 'Majoration', droite: true, texte: (h) => '${paiNum(n(h['majoration']))} %', rendu: (_, h) => cellTexte('${paiNum(n(h['majoration']))} %')),
         ColonneTableau(cle: 'montant', libelle: 'Montant', droite: true, texte: (h) => m(h['montant']), rendu: (_, h) => cellMontant(n(h['montant']), fort: true)),
         const ColonneTableau(cle: 'motif', libelle: 'Motif'),
@@ -94,16 +124,22 @@ class EcranHeuresSup extends StatelessWidget with EcranMaquette {
         ChampDef(nom: 'employeId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: _optionsAgents(mag)),
         ChampDef(nom: 'periode', libelle: 'Période', type: TypeChamp.select, requis: true, options: [for (var i = 0; i < 12; i++) OptionChamp(paiPeriodeLibelle(paiAnnee(c), i))]),
         const ChampDef(nom: 'heures', libelle: 'Nombre d’heures', type: TypeChamp.nombre, requis: true),
-        const ChampDef(nom: 'majoration', libelle: 'Majoration (%)', type: TypeChamp.nombre),
+        ChampDef(nom: 'tranche', libelle: 'Tranche', type: TypeChamp.select, options: [for (final t in paiTranchesHs) OptionChamp(t.$1, t.$2)]),
+        const ChampDef(
+            nom: 'majoration',
+            libelle: 'Majoration (%)',
+            type: TypeChamp.nombre,
+            aide: 'Vide : le taux réglé pour la tranche (Paramètres > Paie). Sans taux réglé, la majoration se saisit ici.'),
         ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.select, requis: true, options: [for (final x in _motifsHs) OptionChamp(x)]),
         const ChampDef(nom: 'valide', libelle: 'Déclaration validée', type: TypeChamp.case_),
       ],
-      valeursInitiales: () => {'majoration': '25', 'valide': false, 'periode': paiPeriodeLibelle(c.aujourdhui.year, c.aujourdhui.month - 1)},
+      // La majoration n'est plus pré-remplie d'une valeur écrite dans le code : elle vient du taux RÉGLÉ de la tranche (paramètre daté), ou de la saisie.
+      valeursInitiales: () => {'tranche': 'jour', 'valide': false, 'periode': paiPeriodeLibelle(c.aujourdhui.year, c.aujourdhui.month - 1)},
       transformerExistante: (ctx, saisie, existante) {
-        final v = <String, Object?>{...saisie, 'heures': _nombre(saisie['heures']), 'majoration': _nombre(saisie['majoration'])};
+        final v = <String, Object?>{...saisie, 'heures': _nombre(saisie['heures']), 'majoration': _majoration(c, saisie)};
         return paiHeuresSupTransform(v, _agent(c, saisie['employeId']), reference: () => (existante?['reference'] as String?) ?? numeroSuivant('paie.heures-sup', date: c.aujourdhui, existants: col.toutes));
       },
-      transformer: (ctx, saisie) => paiHeuresSupTransform({...saisie, 'heures': _nombre(saisie['heures']), 'majoration': _nombre(saisie['majoration'])}, _agent(c, saisie['employeId']),
+      transformer: (ctx, saisie) => paiHeuresSupTransform({...saisie, 'heures': _nombre(saisie['heures']), 'majoration': _majoration(c, saisie)}, _agent(c, saisie['employeId']),
           reference: () => numeroSuivant('paie.heures-sup', date: c.aujourdhui, existants: col.toutes)),
       referenceToast: (f) => '${f['reference'] ?? ''}',
     );
@@ -111,6 +147,67 @@ class EcranHeuresSup extends StatelessWidget with EcranMaquette {
 }
 
 List<String> get _motifsHs => ListesReference.valeurs('listes.m11.motifsHeuresSup');
+
+/// Le taux réglé d'une tranche (paramètre daté `paie.majorationHs*`), ou `null` : non réglé, « à valider ».
+num? _tauxTranche(ContexteEcran c, Object? tranche) {
+  final t = paiTranchesHs.where((x) => x.$1 == '${tranche ?? ''}').firstOrNull;
+  return t == null ? null : paiTauxTrancheHs(parametrePaie(c, t.$3));
+}
+
+/// La majoration d'une déclaration : la saisie si elle existe, sinon le taux réglé de la tranche.
+num? _majoration(ContexteEcran c, Map<String, Object?> saisie) => _nombre(saisie['majoration']) ?? _tauxTranche(c, saisie['tranche']);
+
+/// Refus nommé : ni majoration saisie, ni taux réglé pour la tranche — aucun taux n'est supposé.
+String? _refusMajoration(ContexteEcran c, Map<String, Object?> saisie) {
+  if (_majoration(c, saisie) != null) return null;
+  return 'MAJORATION_NON_REGLEE : aucun taux n’est réglé pour la tranche « ${paiLibelleTrancheHs(saisie['tranche'] ?? 'jour')} » (à valider par la Direction). Saisir la majoration, ou la faire régler dans Paramètres > Paie.';
+}
+
+/// L'en-tête de l'écran : les taux réglés par tranche (ou « à valider ») et l'IMPORT depuis le pointage et le planning (lecture).
+Widget _introHs(BuildContext ctx, ContexteEcran c, CollectionMagasin col) {
+  final taux = [for (final t in paiTranchesHs) '${t.$2} : ${_tauxTranche(c, t.$1) == null ? 'à valider' : '${paiNum(_tauxTranche(c, t.$1)!)} %'}'].join(' · ');
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    NoteSigh('Majorations réglées — $taux. Une déclaration n’entre au brut qu’une fois validée.', ton: TonSigh.info, icone: LucideIcons.percent),
+    if (c.droit.editer) ...[
+      const SizedBox(height: 8),
+      Align(
+          alignment: Alignment.centerLeft,
+          child: BoutonSigh(
+              key: const Key('pai:hs:importer'),
+              libelle: 'Importer depuis le pointage (${paiPeriodeLibelle(paiAnnee(c), c.aujourdhui.month - 1)})',
+              icone: LucideIcons.download,
+              variante: VarianteBouton.secondaire,
+              onPressed: () => _importerHs(ctx, c, col, c.aujourdhui.month - 1))),
+    ],
+  ]);
+}
+
+/// L'IMPORT DES HEURES : les dépassements des présences validées sur les vacations planifiées du mois deviennent des déclarations « en attente de validation » (jamais payées avant).
+void _importerHs(BuildContext ctx, ContexteEcran c, CollectionMagasin col, int mois) {
+  final propositions = paiPropositionsHeuresSup(
+      presences: c.magasin.collection('presences').actives,
+      planning: c.magasin.collection('planning').actives,
+      joursFeries: c.magasin.collection(rh2ColJoursFeries).actives,
+      annee: paiAnnee(c),
+      mois: mois,
+      existantes: col.toutes);
+  if (propositions.isEmpty) {
+    ToastsSigh.afficher(ctx, 'Aucune heure supplémentaire à importer.', type: TypeToast.info, detail: 'Aucune présence validée du mois ne dépasse la vacation planifiée du jour.');
+    return;
+  }
+  final annulations = <VoidCallback>[];
+  for (final p in propositions) {
+    final f = paiHeuresSupTransform({...p, 'majoration': _tauxTranche(c, p['tranche'])}, _agent(c, p['employeId']),
+        reference: () => numeroSuivant('paie.heures-sup', date: c.aujourdhui, existants: col.toutes));
+    annulations.add(col.inserer({'statut': 'actif', ...f}, prefixe: 'HEU').annuler);
+  }
+  c.magasin.journaliser('Heures supplémentaires importées du pointage', 'M11', 'HeuresSup', paiPeriodeLibelle(paiAnnee(c), mois), null, {'declarations': propositions.length});
+  ToastsSigh.afficher(ctx, '${propositions.length} déclaration(s) importée(s).', type: TypeToast.succes, detail: 'En attente de validation ; sans taux réglé pour leur tranche, la majoration est à saisir avant validation.', annuler: () {
+    for (final u in annulations) {
+      u();
+    }
+  });
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // m11-avances
@@ -212,8 +309,15 @@ class EcranAvances extends StatelessWidget with EcranMaquette {
         const ChampDef(nom: 'statutAvance', libelle: 'Statut', type: TypeChamp.select, options: [OptionChamp('en_cours', 'En cours de remboursement'), OptionChamp('solde', 'Soldée')]),
       ],
       valeursInitiales: () => {'date': iso(c.aujourdhui), 'nbMensualites': '3', 'statutAvance': 'en_cours'},
-      // `beforeSave` : au plus trois mois de salaire — un refus se nomme, rien n'est écrit.
-      refuser: (saisie) => paiAvanceRefus(_nombre(saisie['montant']) ?? 0, _agent(c, saisie['employeId'])),
+      // `beforeSave` : JAMAIS au-delà du NET ACQUIS du mois d'octroi (Direction, 06/12/2026), puis au plus le plafond en mois de salaire (paramètre daté
+      // `paie.plafondAvanceMoisSalaire`, 3 par défaut, Configuration v2 du 07/12/2026) — un refus se nomme, rien n'est écrit.
+      refuser: (saisie) {
+        final agent = _agent(c, saisie['employeId']);
+        final date = DateTime.tryParse('${saisie['date'] ?? ''}') ?? c.aujourdhui;
+        final r = paiRefusAvanceNetAcquis(_nombre(saisie['montant']) ?? 0, netAcquisDe(c, agent, date), agent: '${agent?['nomComplet'] ?? 'l’agent'}');
+        if (r != null) return '${r.texte} ${r.geste}';
+        return paiAvanceRefus(_nombre(saisie['montant']) ?? 0, agent, plafondMois: plafondAvanceMois(parametrePaie(c, clePlafondAvanceMois, date: date)));
+      },
       transformerExistante: (ctx, saisie, existante) => paiAvanceTransform(
           {
             ...saisie,

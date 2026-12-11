@@ -172,7 +172,7 @@ void main() {
     });
 
     cas('sans le droit de modifier le référentiel des produits, la commande est ABSENTE', (t) async {
-      await monter(t, magasin(), role: 'medecin', ecran: 'm6-produit-fiche');
+      await monter(t, magasin(), role: 'comptable', ecran: 'm6-produit-fiche');
       await choisirElement(t, 'Amoxicilline');
       expect(find.byKey(const Key('fiche-produit-allergenes')), findsOneWidget);
       expect(find.byKey(const Key('fiche-produit-modifier-allergenes')), findsNothing);

@@ -1,0 +1,184 @@
+{
+ "_doc": "Vecteurs ÉCRITS À LA MAIN depuis la spécification « Pharmacie & stocks » de la Direction du 06/12/2026 (la maquette n'est pas dans ce dépôt et ne porte pas ces écrans). Ils fixent les chiffres des règles de packages/domaine/lib/src/stock/stock_v2.dart ; ils ne prouvent pas une parité. Données fictives.",
+ "jour": "2026-12-06",
+ "delais": {"urgent": 30, "preavis": 90},
+ "horizons": [30, 60, 90],
+ "tranches": [
+  {"jours": -1, "tranche": "perime", "libelle": "Périmés"},
+  {"jours": 0, "tranche": "proche", "libelle": "< 30 j"},
+  {"jours": 29, "tranche": "proche", "libelle": "< 30 j"},
+  {"jours": 30, "tranche": "a_surveiller", "libelle": "30 à 90 j"},
+  {"jours": 90, "tranche": "a_surveiller", "libelle": "30 à 90 j"},
+  {"jours": 91, "tranche": "lointain", "libelle": "> 90 j"},
+  {"jours": null, "tranche": "sans_date", "libelle": "Sans date de péremption"}
+ ],
+ "produits": [
+  {"id": "P1", "code": "MED-001", "codeBarres": "6130000000017", "designation": "Paracétamol 500 mg comprimé", "dci": "Paracétamol", "forme": "Comprimé", "categorie": "medicament", "groupeTaxe": "A", "assurance": "remboursable", "unite": "Comprimé", "prixAchat": 25, "cump": 25, "stockGros": 100, "stockDetail": 40, "stock": 140, "seuilAlerte": 50, "seuilMax": 300, "unitesParBoite": 20, "emplacement": "A1"},
+  {"id": "P2", "code": "MED-002", "designation": "Ceftriaxone 1 g injectable", "dci": "Ceftriaxone", "forme": "Injectable", "categorie": "medicament", "groupeTaxe": "A", "assurance": "exclu", "unite": "Flacon", "prixAchat": 900, "cump": 850, "stockGros": 10, "stockDetail": 4, "stock": 14, "seuilAlerte": 5, "emplacement": "F1"},
+  {"id": "P3", "code": "CMD-001", "designation": "Seringue 5 ml", "categorie": "conso_medical", "groupeTaxe": "B", "unite": "Unité", "prixAchat": 50, "cump": 50, "stockGros": 0, "stockDetail": 2, "stock": 2, "seuilAlerte": 10, "seuilMax": 60, "emplacement": "A1"},
+  {"id": "P4", "code": "MED-004", "designation": "Sirop nouveau", "categorie": "medicament", "unite": "Flacon", "stockGros": 5, "stockDetail": 5, "stock": 10}
+ ],
+ "lots": [
+  {"id": "L1", "produitId": "P1", "numeroLot": "LA", "datePeremption": "2027-06-30", "quantiteRestante": 30},
+  {"id": "L2", "produitId": "P1", "numeroLot": "LB", "datePeremption": "2027-01-15", "quantiteRestante": 8},
+  {"id": "L3", "produitId": "P1", "numeroLot": "LC", "datePeremption": "2026-11-30", "quantiteRestante": 50},
+  {"id": "L4", "produitId": "P1", "numeroLot": "LD", "datePeremption": "2026-12-20", "quantiteRestante": 12, "bloque": true},
+  {"id": "L5", "produitId": "P2", "numeroLot": "LE", "datePeremption": "2027-02-10", "quantiteRestante": 4},
+  {"id": "L6", "produitId": "P3", "numeroLot": "LF", "datePeremption": "", "quantiteRestante": 2}
+ ],
+ "echeances": {"perime": 1, "proche": 1, "a_surveiller": 2, "lointain": 1, "sans_date": 1},
+ "perimantSous": {"30": ["L4"], "60": ["L2", "L4"], "90": ["L2", "L4", "L5"]},
+ "fefo": [
+  {"produitId": "P1", "quantite": 10, "parts": [["LB", 8], ["LA", 2]]},
+  {"produitId": "P1", "quantite": 40, "parts": [["LB", 8], ["LA", 30], [null, 2]]},
+  {"produitId": "P4", "quantite": 3, "parts": [[null, 3]]}
+ ],
+ "dotation": {
+  "fiche": {"id": "DOT1", "service": "Médecine", "prescripteur": "Dr TEST", "admissionId": "ADM1", "admissionReference": "H00001", "patientId": "PAT1", "patient": "TEST Patient", "patientCode": "CBG/1/26", "lignes": [
+   {"produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "quantite": 10, "posologie": "1 cp x 3"},
+   {"produitId": "P2", "produit": "Ceftriaxone 1 g injectable", "quantite": 2}
+  ]},
+  "admissions": [{"id": "ADM1", "reference": "H00001", "statut": "en_cours"}, {"id": "ADM0", "reference": "H00000", "statut": "sortie"}],
+  "attendu": {
+   "reference": "DISP-00001",
+   "stockDetail": {"P1": 30, "P2": 2},
+   "stock": {"P1": 130, "P2": 12},
+   "lots": {"L1": 28, "L2": 0, "L5": 2},
+   "mouvements": [["P1", 8, "LB"], ["P1", 2, "LA"], ["P2", 2, "LE"]],
+   "montant": 1950
+  },
+  "refus": [
+   {"cas": "stock de détail insuffisant", "lignes": [{"produitId": "P2", "produit": "Ceftriaxone 1 g injectable", "quantite": 5}], "code": "STOCK_INSUFFISANT", "nomme": "Ceftriaxone 1 g injectable"},
+   {"cas": "deux lignes du même article se cumulent", "lignes": [{"produitId": "P2", "quantite": 3}, {"produitId": "P2", "quantite": 2}], "code": "STOCK_INSUFFISANT", "nomme": "Ceftriaxone 1 g injectable"},
+   {"cas": "aucune ligne", "lignes": [], "code": "DOTATION_VIDE"},
+   {"cas": "article inconnu", "lignes": [{"produitId": "PX", "produit": "Inconnu", "quantite": 1}], "code": "PRODUIT_INCONNU", "nomme": "Inconnu"},
+   {"cas": "quantité nulle", "lignes": [{"produitId": "P1", "quantite": 0}], "code": "QUANTITE_INVALIDE"}
+  ]
+ },
+ "seuils": [
+  {"min": "10", "max": "50", "code": null},
+  {"min": "10", "max": "", "code": null},
+  {"min": "", "max": "", "code": null},
+  {"min": "50", "max": "10", "code": "SEUIL_MAX_SOUS_MIN"},
+  {"min": "-1", "max": "", "code": "SEUIL_NEGATIF"},
+  {"min": "dix", "max": "", "code": "SEUIL_ILLISIBLE"}
+ ],
+ "filtresProduits": [
+  {"filtre": {"code": "613000"}, "ids": ["P1"]},
+  {"filtre": {"code": "med-00"}, "ids": ["P1", "P2", "P4"]},
+  {"filtre": {"dci": "ceftri"}, "ids": ["P2"]},
+  {"filtre": {"forme": "Comprimé"}, "ids": ["P1"]},
+  {"filtre": {"groupeTaxe": "B"}, "ids": ["P3"]},
+  {"filtre": {"statut": "remboursable"}, "ids": ["P1"]},
+  {"filtre": {"statut": "exclu"}, "ids": ["P2"]},
+  {"filtre": {"famille": "conso_medical", "nom": "seringue"}, "ids": ["P3"]}
+ ],
+ "commande": [
+  {"id": "P1", "trace": "sous le minimum en stock total ? non : 140 > 50", "absent": true},
+  {"id": "P3", "quantite": 58, "base": "jusqu’au seuil maximum"},
+  {"id": "P4", "absent": true}
+ ],
+ "transfertPropose": [
+  {"id": "P1", "quantite": 100, "base": "tout ce que le magasin détient"},
+  {"id": "P2", "quantite": 1, "base": "jusqu’au seuil minimum (maximum non fixé)"},
+  {"id": "P3", "absent": true}
+ ],
+ "transfert": {
+  "bon": {"id": "T1", "reference": "TR-00009", "statutTransfert": "brouillon", "lignes": [
+   {"produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "quantite": 60, "lot": "LA"},
+   {"produitId": "P2", "produit": "Ceftriaxone 1 g injectable", "quantite": 4}
+  ]},
+  "apresExpedition": {"P1": {"stockGros": 40, "stockDetail": 40, "stock": 80}, "P2": {"stockGros": 6, "stockDetail": 4, "stock": 10}},
+  "enTransit": {"P1": 60, "P2": 4},
+  "apresReception": {"P1": {"stockGros": 40, "stockDetail": 100, "stock": 140}, "P2": {"stockGros": 6, "stockDetail": 8, "stock": 14}},
+  "apresAnnulationEnTransit": {"P1": {"stockGros": 100, "stockDetail": 40, "stock": 140}, "P2": {"stockGros": 10, "stockDetail": 4, "stock": 14}},
+  "tropGrand": {"produitId": "P2", "quantite": 11, "code": "QUANTITE_SUPERIEURE_AU_DISPONIBLE", "nomme": "Ceftriaxone 1 g injectable"}
+ },
+ "deconditionnement": [
+  {"produitId": "P1", "boites": 3, "unites": 60, "apres": {"stockGros": 97, "stockDetail": 100, "stock": 197}},
+  {"produitId": "P1", "boites": 101, "code": "QUANTITE_SUPERIEURE_AU_DISPONIBLE"},
+  {"produitId": "P1", "boites": 1.5, "code": "QUANTITE_INVALIDE"},
+  {"produitId": "P2", "boites": 1, "code": "CONDITIONNEMENT_ABSENT"}
+ ],
+ "mouvements": [
+  {"id": "M1", "date": "2026-11-02", "produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "type": "entree", "quantite": 200, "stockType": "gros", "justificatif": "Bon de livraison BL-TEST-0001", "utilisateur": "AGENT Un", "lot": "LA", "nature_attendue": "achat"},
+  {"id": "M2", "date": "2026-08-01", "produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "type": "entree", "quantite": 50, "stockType": "gros", "justificatif": "Reprise du stock initial au 01/08/2026", "utilisateur": "AGENT Un", "nature_attendue": "reprise"},
+  {"id": "M3", "date": "2026-11-10", "produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "type": "transfert", "quantite": 60, "stockType": "gros", "justificatif": "Bon de transfert TR-00001", "utilisateur": "AGENT Un", "nature_attendue": "transfert"},
+  {"id": "M4", "date": "2026-11-10", "produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "type": "transfert", "quantite": 60, "stockType": "detail", "justificatif": "Bon de transfert TR-00001", "utilisateur": "AGENT Deux", "nature_attendue": "transfert"},
+  {"id": "M5", "date": "2026-11-20", "produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "type": "sortie", "quantite": 30, "stockType": "detail", "justificatif": "Facture FN-2026-00001", "utilisateur": "AGENT Deux", "nature_attendue": "vente_externe"},
+  {"id": "M6", "date": "2026-11-21", "produitId": "P2", "produit": "Ceftriaxone 1 g injectable", "type": "sortie", "quantite": 3, "stockType": "detail", "circuit": "delivrance_interne", "justificatif": "Ordonnance ORD-2026-00002", "utilisateur": "AGENT Deux", "lot": "LE", "nature_attendue": "dotation_interne"},
+  {"id": "M7", "date": "2026-11-22", "produitId": "P3", "produit": "Seringue 5 ml", "type": "sortie", "quantite": 8, "stockType": "gros", "justificatif": "Bon de besoins BEB-2026-0001", "utilisateur": "AGENT Un", "nature_attendue": "sortie_service"},
+  {"id": "M8", "date": "2026-11-25", "produitId": "P2", "produit": "Ceftriaxone 1 g injectable", "type": "casse", "quantite": 1, "stockType": "detail", "justificatif": "Constat de casse", "utilisateur": "AGENT Deux", "nature_attendue": "perte"},
+  {"id": "M9", "date": "2026-11-28", "produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "type": "entree", "quantite": 5, "stockType": "detail", "nature": "retour_patient", "justificatif": "Bon de retour sur DISP-00001", "utilisateur": "AGENT Deux", "nature_attendue": "retour_patient"},
+  {"id": "M10", "date": "2026-11-30", "produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "type": "inventaire", "quantite": 5, "stockType": "detail", "ecart": -5, "justificatif": "Inventaire INV-0003", "utilisateur": "AGENT Un", "nature_attendue": "inventaire"}
+ ],
+ "top": [["P1", 30], ["P3", 8], ["P2", 3]],
+ "repartition": {"venteExterne": 750, "dotationInterne": 2950, "pertes": 850},
+ "entreesSorties": {"entrees": 255, "sorties": 42},
+ "filtresMouvements": [
+  {"filtre": {"depot": "gros"}, "ids": ["M1", "M2", "M3", "M7"]},
+  {"filtre": {"nature": "vente_externe"}, "ids": ["M5"]},
+  {"filtre": {"type": "transfert", "utilisateur": "AGENT Deux"}, "ids": ["M4"]},
+  {"filtre": {"lot": "le"}, "ids": ["M6"]},
+  {"filtre": {"produitId": "P1", "du": "2026-11-15", "au": "2026-11-28"}, "ids": ["M5", "M9"]}
+ ],
+ "stockALaDate": [
+  {"produitId": "P1", "date": "2026-11-15", "depot": "", "quantite": 170, "incertain": false, "trace": "140 + 30 (vente) - 5 (retour) + 5 (manquant d'inventaire)"},
+  {"produitId": "P1", "date": "2026-11-05", "depot": "detail", "quantite": 10, "incertain": false, "trace": "40 - 60 (transfert reçu) + 30 - 5 + 5"},
+  {"produitId": "P1", "date": "2026-11-05", "depot": "gros", "quantite": 160, "incertain": false, "trace": "100 + 60 (transfert expédié)"},
+  {"produitId": "P2", "date": "2026-11-01", "depot": "", "quantite": 18, "incertain": false, "trace": "14 + 3 + 1"}
+ ],
+ "pointALaDate": {"date": "2026-11-15", "masquerNuls": true, "lignes": [["MED-002", 18, 850, 15300], ["MED-001", 170, 25, 4250], ["CMD-001", 10, 50, 500], ["MED-004", 10, null, null]]},
+ "inventaire": {
+  "fiche": {"reference": "INV-0009", "date": "2026-12-01", "magasin": "detail", "magasinLabel": "Stock détail (pharmacie d’urgence)", "lignes": [
+   {"code": "MED-001", "ecart": -5, "cump": 25, "valeur": -125},
+   {"code": "MED-002", "ecart": 1, "cump": 850, "valeur": 850},
+   {"code": "CMD-001", "ecart": -2, "cump": 50, "valeur": -100},
+   {"code": "MED-004", "nonCompte": true, "ecart": 0, "valeur": 0}
+  ]},
+  "impacts": [{"sens": "charge", "montant": 225}, {"sens": "produit", "montant": 850}]
+ },
+ "pertes": {
+  "controle": [
+   {"v": {"motifPerte": "casse"}, "code": null},
+   {"v": {"motifPerte": ""}, "code": "MOTIF_PERTE_ABSENT"},
+   {"v": {"motifPerte": "autre", "observation": ""}, "code": "MOTIF_PERTE_A_PRECISER"},
+   {"v": {"motifPerte": "peremption", "pvDestruction": ""}, "code": "PV_DESTRUCTION_ABSENT"},
+   {"v": {"motifPerte": "chaine_froid", "pvDestruction": "PV 3/2026"}, "code": null}
+  ],
+  "fiche": {"id": "MP1", "reference": "MVT-00001", "date": "2026-12-02", "produitId": "P2", "produit": "Ceftriaxone 1 g injectable", "type": "perte", "motifPerte": "chaine_froid", "quantite": 2, "stockType": "detail", "utilisateur": "AGENT Deux", "statutPerte": "a_valider"},
+  "impact": {"sens": "charge", "montant": 1700, "motif": "chaine_froid"}
+ },
+ "retour": {
+  "dispensation": {"id": "D1", "reference": "DISP-00007", "patientId": "PAT1", "patient": "TEST Patient", "lignes": [{"produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "quantite": 10}, {"produitId": "P2", "produit": "Ceftriaxone 1 g injectable", "quantite": 2}]},
+  "dejaRendus": [{"id": "R0", "dispensationId": "D1", "lignes": [{"produitId": "P1", "quantite": 4}]}],
+  "lignes": [{"produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "quantite": 6}],
+  "apres": {"P1": {"stockDetail": 46, "stock": 146}},
+  "trop": {"lignes": [{"produitId": "P1", "produit": "Paracétamol 500 mg comprimé", "quantite": 7}], "code": "RETOUR_SUPERIEUR_AU_DELIVRE"}
+ },
+ "suiviVentes": {
+  "lignes": [
+   {"produitId": "P1", "quantite": 30, "montant": 750, "partAssureur": 525, "partPatient": 225},
+   {"produitId": "P2", "quantite": 1, "montant": 900, "partAssureur": 0, "partPatient": 900},
+   {"produitId": "P4", "quantite": 1, "montant": 400, "partAssureur": 0, "partPatient": 400},
+   {"categorie": "consultation", "quantite": 1, "montant": 5000}
+  ],
+  "attendu": {"chiffreAffaires": 2050, "partAssureur": 525, "partAssure": 1525, "coutAchat": 1600, "lignes": 3, "sansCout": 1}
+ },
+ "import": {
+  "lignes": [
+   {"code": "NEW-001", "quantite": 10, "datePeremption": "2027-05-01"},
+   {"code": "new-001", "quantite": 5},
+   {"code": "MED-001", "quantite": 1},
+   {"code": "NEW-002", "quantite": -1, "datePeremption": "2026-01-31"},
+   {"code": "NEW-003", "quantite": 1, "datePeremption": "31/12/2027"},
+   {"code": "", "quantite": 1}
+  ],
+  "anomalies": [[2, "DOUBLON_FICHIER"], [3, "DOUBLON_REFERENTIEL"], [4, "QUANTITE_NEGATIVE"], [4, "LOT_DEJA_PERIME"], [5, "DATE_ILLISIBLE"], [6, "CODE_ABSENT"]]
+ },
+ "etiquette": {
+  "ligne": {"produit": "Paracétamol 500 mg comprimé", "quantite": 10, "posologie": "1 cp x 3 par jour", "duree": "5 jours", "lot": "LB", "peremption": "2027-01-15"},
+  "produitId": "P1",
+  "lignes": ["Paracétamol 500 mg comprimé", "Paracétamol — Comprimé", "Patient : TEST Patient", "Posologie : 1 cp x 3 par jour", "Durée : 5 jours", "Quantité : 10 Comprimé", "Lot LB — péremption 15/01/2027", "Ordonnance ORD-2026-00001", "Délivré le 06/12/2026 par AGENT Deux"]
+ }
+}

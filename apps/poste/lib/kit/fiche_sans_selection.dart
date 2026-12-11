@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'carte.dart';
+import 'corps_vide.dart';
 import 'tableau.dart';
 
 /// UNE FICHE OUVERTE SANS ÉLÉMENT CHOISI (Direction, 24/11/2026, images 150 et 151) : toutes les écrans « Fiche … » qui s'ouvrent sans sélection (depuis le ruban plutôt que depuis une liste)
@@ -49,12 +50,12 @@ class FicheSansSelectionSigh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (lignes.isEmpty) {
-      return CarteSigh(
-          child: VideSigh(videMessage,
-              key: const Key('fiche-selecteur-vide'),
-              indice: videIndice,
-              icone: videIcone,
-              action: videActions.isEmpty ? null : Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: videActions)));
+      // Direction, 01/12/2026 : l'état vide remplit la hauteur restante du corps (plus d'espace nu sous la carte).
+      return CorpsVideSigh(videMessage,
+          key: const Key('fiche-selecteur-vide'),
+          indice: videIndice,
+          icone: videIcone,
+          action: videActions.isEmpty ? null : Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: videActions));
     }
     return Column(key: const Key('fiche-selecteur'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (kpis.isNotEmpty) ...[KpiGrilleSigh(kpis: kpis), const SizedBox(height: 16)],

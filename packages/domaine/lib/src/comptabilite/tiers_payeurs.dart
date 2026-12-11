@@ -15,9 +15,9 @@ library;
 
 import '../assurances/ass_regles.dart' show AssBornes, assTrancheDe;
 import '../droits/gestes_reserves.dart';
-import '../mecef/acheteur_aib.dart';
 import '../mecef/facture_tiers_payeur.dart' show RefusTiersPayeur, colFacturesTiers, fillesDejaReclamees, serieFactureTiers, typeFactureTiersPayeur;
 import '../mecef/montants.dart';
+import 'aib_taux.dart';
 import '../numerotation/numerotation.dart';
 import 'cpd_bareme_aib.dart' show CpdFiche;
 import 'cpd_parametres_aib.dart' show CpdComptesAib, CpdParametresAib;
@@ -219,8 +219,8 @@ VerdictTiers tiersProposer({
   final t = tiersALaDate(versions, tiersCode, date);
   if (t == null) return _non('TIERS_SANS_VERSION', 'Le tiers payeur $tiersCode n’a pas de version en vigueur au $date.', 'Choisir une date postérieure à sa première version, ou poser une version.');
   final ifu = _s(t['ifu']).replaceAll(RegExp('[\\s  ]'), '');
-  if (ifu.isEmpty) return _non('IFU_ACHETEUR_REQUIS', 'L’IFU du tiers payeur est obligatoire : une facture à un tiers identifie son acheteur.', 'Poser l’IFU sur la fiche du tiers (nouvelle version datée).');
-  if (!RegExp('^\\d{$longueurIfu}\$').hasMatch(ifu)) return _non('IFU_INVALIDE', 'L’IFU du tiers (« $ifu ») doit comporter exactement $longueurIfu chiffres.', 'Corriger l’IFU du tiers payeur.');
+  // L'IFU N'EST PLUS EXIGÉ d'un tiers payeur (décision du 01/12/2026 : l'IFU ne se demande qu'au paiement des salaires et des prestations de service) ; posé, il est contrôlé.
+  if (ifu.isNotEmpty && !RegExp('^\\d{$longueurIfu}\$').hasMatch(ifu)) return _non('IFU_INVALIDE', 'L’IFU du tiers (« $ifu ») doit comporter exactement $longueurIfu chiffres.', 'Corriger l’IFU du tiers payeur.');
   if (_s(t['nom']).trim().isEmpty) return _non('NOM_ACHETEUR_ABSENT', 'Le nom du tiers payeur est obligatoire sur la pièce.', 'Renseigner le nom du tiers sur sa fiche.');
   if (demandees.isEmpty) return _non('FACTURE_TIERS_SANS_LIGNE', 'Une facture à un tiers se rattache à au moins une prestation d’un patient.', 'Choisir une ou plusieurs lignes de factures de patients.');
   final reclamees = fillesDejaReclamees(facturesMere: facturesMere, facturesTiers: [for (final f in piecesTiers) if (f['origine'] != origineFactureTiersLignes) f]);
@@ -321,8 +321,9 @@ List<Map<String, Object?>> _lignesMecef(List<Map<String, Object?>> lignes) => [
 // La décision de l'AIB (jamais le caissier)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
-/// La DÉCISION de l'AIB d'un brouillon, par un rôle qui détient `aib_tenir` : appliquer (situation choisie parmi le barème, le taux ARRÊTÉ à la date de la pièce s'en déduit) ou ne pas
-/// appliquer (motif obligatoire, taux 0). Sans taux arrêté, le refus nommé `AIB_SANS_BAREME` du barème est rendu (D1, D8) : jamais un taux commode. Une pièce émise ne se redécide pas.
+/// La DÉCISION de l'AIB d'un brouillon, par un rôle qui détient `aib_tenir` (décision du 01/12/2026) : appliquer au TAUX SAISI (décimal permis) en disant QUI la porte — la clinique
+/// l'AJOUTE à sa facture (`base_plus_aib`) ou l'assureur la RETIENT au règlement (`aib_soustrait`) : tous les assureurs ne la retiennent pas — ou ne pas appliquer (motif
+/// obligatoire, taux 0). Plus de barème, plus de refus `AIB_SANS_BAREME` (D1, D8 supprimées). Une pièce émise ne se redécide pas.
 VerdictTiers tiersDeciderAib({
   required String role,
   DroitsGestes? gestes,
@@ -330,8 +331,9 @@ VerdictTiers tiersDeciderAib({
   required Map<String, Object?> saisie,
   required String acteur,
   required String instant,
-  required Iterable<CpdFiche> situations,
-  required Iterable<CpdFiche> versions,
+  // Barème fermé (01/12/2026) : ces deux arguments ne sont plus lus ; ils restent acceptés le temps que les appelants cessent de les passer.
+  Iterable<CpdFiche> situations = const [],
+  Iterable<CpdFiche> versions = const [],
   CpdParametresAib? parametres,
 }) {
   final droit = _refusGeste(gestes, role, gesteAibTenir, 'IMPUTATION_AIB_RESERVEE', 'Décider de l’AIB d’une facture à un tiers');
@@ -350,26 +352,34 @@ VerdictTiers tiersDeciderAib({
     dec..['motif'] = motif..['taux'] = 0;
     return VerdictTiers.ok({'decision': dec});
   }
-  final date = DateTime.parse('${_jour(facture['date'])}T00:00:00');
-  final ach = acheteurNormaliseAuBareme(
-      ifu: facture['acheteurIfu'], nom: facture['acheteurNom'], situationChoisie: saisie['situation'], date: date, situations: situations, versions: versions, parametres: parametres);
-  if (ach.acheteur == null) {
-    final r = ach.refus!;
-    return _non(r.code, r.motif, r.geste);
+  final refusTaux = aibControlerTaux(saisie['taux']);
+  if (refusTaux != null) return _non('AIB_TAUX_INVALIDE', refusTaux.replaceFirst('AIB_TAUX_INVALIDE : ', ''), 'Saisir le taux de l’AIB de cette facture (exemple : 2,5).');
+  final t = aibLireTaux(saisie['taux'])!;
+  if (t == 0) return _non('AIB_TAUX_NUL', 'Appliquer l’AIB à 0 % ne retient rien.', 'Saisir le taux, ou choisir « ne pas appliquer l’AIB » avec son motif.');
+  // QUI PORTE L'AIB (01/12/2026) : dit par l'agent (la clinique l'ajoute / l'assureur la retient) ; non dit, la pièce suit le réglage de la clinique (`tiers.modeMontantDu`).
+  final mode = _s(saisie['mode']).trim();
+  if (mode.isNotEmpty && !tiersModes.contains(mode)) {
+    return _non('AIB_MODE_INCONNU', 'Le mode « $mode » n’existe pas : la clinique ajoute l’AIB à sa facture, ou l’assureur la retient au règlement.', 'Choisir l’une des deux.');
   }
   dec
-    ..['situation'] = ach.acheteur!.aibSituation
-    ..['taux'] = ach.acheteur!.aibTaux
-    ..['motifBareme'] = ach.aib.motif;
+    ..['taux'] = t == t.roundToDouble() ? t.toInt() : t;
+  if (mode.isNotEmpty) dec['mode'] = mode;
   if (motif.isNotEmpty) dec['motif'] = motif;
   return VerdictTiers.ok({'decision': dec});
 }
 
 /// Le taux d'AIB effectif d'une pièce : celui de la DÉCISION (0 si « ne pas appliquer »). Sans décision : null (le contrôle d'émission refuse).
-int? tiersTauxEffectif(FicheTiers f) {
+num? tiersTauxEffectif(FicheTiers f) {
   final dec = f['aibDecision'];
   if (dec is! Map || (dec['appliquer'] != true && dec['appliquer'] != false)) return null;
-  return dec['appliquer'] == true ? _i(dec['taux']) : 0;
+  if (dec['appliquer'] != true) return 0;
+  return aibLireTaux(dec['taux']) ?? 0;
+}
+
+/// Qui porte l'AIB d'une pièce : le mode de SA décision (01/12/2026), sinon [modeReglage] (le réglage `tiers.modeMontantDu`, pièces antérieures).
+String tiersModeDeLaPiece(FicheTiers f, String modeReglage) {
+  final dec = f['aibDecision'];
+  return dec is Map && tiersModes.contains(dec['mode']) ? '${dec['mode']}' : tiersModeDe(modeReglage);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -417,17 +427,17 @@ VerdictTiers tiersMontantsEmission(FicheTiers f, {required String mode, num taux
   final taux = tiersTauxEffectif(f);
   if (taux == null) {
     return _non('TIERS_AIB_DECISION_ABSENTE', 'L’AIB de cette facture n’est pas décidé : le logiciel propose le taux du barème, il ne l’impose jamais.',
-        'Faire poser la décision (appliquer ou non, situation) par un rôle qui détient le geste « Tenir l’AIB ».');
+        'Faire poser la décision (appliquer ou non, taux, qui la porte) par un rôle qui détient le geste « Tenir l’AIB ».');
   }
   final lignes = [for (final l in (f['lignes'] as List)) (l as Map).cast<String, Object?>()];
   final m = mecefMontants(lignes: _lignesMecef(lignes), totalAttendu: f['base'] as num, aibTaux: taux, tauxTvaCourant: tauxTvaCourant);
   if (!m.ok) return _non(m.refus!.code, m.refus!.motif, m.refus!.geste);
   final mt = m.montants!;
-  final mm = tiersModeDe(mode);
+  final mm = tiersModeDeLaPiece(f, mode);
   return VerdictTiers.ok({
     'aibTaux': taux,
     'aibMontant': mt.aib,
-    'aibSituation': (f['aibDecision'] as Map)['situation'],
+    if ((f['aibDecision'] as Map)['situation'] != null) 'aibSituation': (f['aibDecision'] as Map)['situation'],
     'montantTTC': mt.total,
     'montantHT': mt.ht,
     'tva': mt.tva,
@@ -449,7 +459,7 @@ VerdictTiers? tiersControleEmission({required String role, DroitsGestes? gestes,
   if (_s(facture['acheteurNom']).trim().isEmpty) return _non('NOM_ACHETEUR_ABSENT', 'Le nom de l’acheteur est obligatoire.', 'Renseigner le nom du tiers.');
   if (tiersTauxEffectif(facture) == null) {
     return _non('TIERS_AIB_DECISION_ABSENTE', 'Le comptable n’a pas décidé de l’AIB de cette facture : le logiciel propose le taux du barème, il ne l’impose jamais.',
-        'Faire poser la décision (appliquer ou non, situation) par un rôle qui détient le geste « Tenir l’AIB ».');
+        'Faire poser la décision (appliquer ou non, taux, qui la porte) par un rôle qui détient le geste « Tenir l’AIB ».');
   }
   return null;
 }
@@ -484,22 +494,23 @@ Map<String, Object?> _baseEcriture(FicheTiers f, String date, String libelleOrig
 
 bool _equilibre(List<Map<String, Object?>> e) => e.fold<int>(0, (n, x) => n + _i(x['debit'])) == e.fold<int>(0, (n, x) => n + _i(x['credit']));
 
-/// L'écriture de la facture à un tiers à l'émission : débit Clients du montant dû ; crédit Prestations du hors taxes, crédit TVA, crédit du compte d'AIB retenu (collecté). Équilibrée
-/// par construction (net = base + AIB, base = hors taxes + TVA) ; une pièce qui ne le serait pas est refusée (RG-10). En mode « AIB soustrait » AVEC un AIB, rien n'est écrit (D4).
+/// L'écriture de la facture à un tiers à l'émission : débit Clients du montant dû ; crédit Prestations du hors taxes, crédit TVA. Équilibrée par construction ; une pièce qui ne le
+/// serait pas est refusée (RG-10). L'AIB (décision du 01/12/2026) :
+/// * la clinique l'AJOUTE à sa facture (`base_plus_aib`) : crédit du compte d'AIB retenu ou collecté (dette envers l'État) ; dû = base + AIB ;
+/// * l'assureur la RETIENT au règlement (`aib_soustrait`) : débit du compte d'AIB SUBI (créance sur l'État, récupérable sur l'impôt sur les bénéfices) ; dû = base − AIB.
+///   L'ancienne règle (D4 : aucune écriture d'AIB subi) ne bloque plus l'écriture : la Direction veut la facture passée en comptabilité.
 EcrituresTiers ecrituresFactureTiers(FicheTiers f, {required CpdComptesAib comptes, String? compteClients, String? compteProduit, String? compteTva}) {
   final aib = _i(f['aibMontant']);
-  if (aib > 0 && tiersModeDe(f['modeMontantDu']) == tiersModeAibSoustrait) {
-    return const EcrituresTiers([],
-        nonPassee: ecritureNonPasseeAibSubi,
-        motif: 'Le tiers verse la base moins l’AIB qu’il retient : ce serait de l’AIB SUBI par la clinique, dont la Direction a décidé (D4) qu’il ne s’écrit pas. Écriture à décider avec le comptable.');
-  }
+  final retenueParLeTiers = aib > 0 && tiersModeDe(f['modeMontantDu']) == tiersModeAibSoustrait;
   final ht = _i(f['montantHT']), tva = _i(f['tva']), du = _i(f['montantDu']);
   final b = _baseEcriture(f, _jour(f['date']), 'Facture à un tiers payeur', _s(f['id']));
   final e = <Map<String, Object?>>[
     {...b, 'compte': compteClients ?? '411000', 'compteLibelle': 'Clients', 'libelle': 'Facture ${_s(f['numero'])} — ${_s(f['tiersNom'] ?? f['acheteurNom'])}', 'debit': du, 'credit': 0},
+    if (retenueParLeTiers)
+      {...b, 'compte': comptes.subi, 'compteLibelle': 'AIB subi (créance sur l’État)', 'libelle': 'AIB retenu par ${_s(f['tiersNom'] ?? f['acheteurNom'])} — ${_s(f['numero'])}', 'debit': aib, 'credit': 0},
     {...b, 'compte': compteProduit ?? '706000', 'compteLibelle': 'Prestations de services', 'libelle': 'Prise en charge par ${_s(f['tiersNom'] ?? f['acheteurNom'])} — ${_s(f['numero'])}', 'debit': 0, 'credit': ht},
     if (tva > 0) {...b, 'compte': compteTva ?? '443000', 'compteLibelle': 'État — TVA facturée', 'libelle': 'TVA — ${_s(f['numero'])}', 'debit': 0, 'credit': tva},
-    if (aib > 0) {...b, 'compte': comptes.retenu, 'compteLibelle': 'AIB retenu (dette envers l’État)', 'libelle': 'AIB collecté — ${_s(f['numero'])}', 'debit': 0, 'credit': aib},
+    if (aib > 0 && !retenueParLeTiers) {...b, 'compte': comptes.retenu, 'compteLibelle': 'AIB retenu (dette envers l’État)', 'libelle': 'AIB collecté — ${_s(f['numero'])}', 'debit': 0, 'credit': aib},
   ];
   return _equilibre(e) ? EcrituresTiers(e) : const EcrituresTiers([], nonPassee: 'desequilibre', motif: 'La pièce ne s’équilibre pas : aucune écriture n’est passée.');
 }
@@ -509,8 +520,10 @@ EcrituresTiers ecrituresFactureTiers(FicheTiers f, {required CpdComptesAib compt
 /// l'avoir n'en passe pas non plus.
 EcrituresTiers ecrituresAvoirFactureTiers(FicheTiers f, {required num montant, required String numeroAvoir, required String pieceAvoirId, required String jour, required CpdComptesAib comptes, String? compteClients, String? compteProduit, String? compteTva}) {
   final aib = _i(f['aibMontant']);
-  if (aib > 0 && tiersModeDe(f['modeMontantDu']) == tiersModeAibSoustrait) {
-    return const EcrituresTiers([], nonPassee: ecritureNonPasseeAibSubi, motif: 'La facture n’a passé aucune écriture d’AIB subi (D4) : son avoir n’en passe pas non plus.');
+  final retenueParLeTiers = aib > 0 && tiersModeDe(f['modeMontantDu']) == tiersModeAibSoustrait;
+  // Une pièce émise AVANT le 01/12/2026 en mode « AIB soustrait » n'a passé aucune écriture (ancienne D4) : son avoir n'en passe pas non plus.
+  if (retenueParLeTiers && f['ecritureStatut'] == 'non_passee') {
+    return const EcrituresTiers([], nonPassee: ecritureNonPasseeAibSubi, motif: 'La facture n’a passé aucune écriture (ancienne règle D4) : son avoir n’en passe pas non plus.');
   }
   final ttc = _n(f['montantTTC']);
   if (ttc <= 0) return const EcrituresTiers([]);
@@ -527,8 +540,9 @@ EcrituresTiers ecrituresAvoirFactureTiers(FicheTiers f, {required num montant, r
   final e = <Map<String, Object?>>[
     {...b, 'compte': compteProduit ?? '706000', 'compteLibelle': 'Prestations de services', 'libelle': 'Contre-passation — ${_s(f['numero'])}', 'debit': ht, 'credit': 0},
     if (tva > 0) {...b, 'compte': compteTva ?? '443000', 'compteLibelle': 'État — TVA facturée', 'libelle': 'TVA — avoir $numeroAvoir', 'debit': tva, 'credit': 0},
-    if (a > 0) {...b, 'compte': comptes.retenu, 'compteLibelle': 'AIB retenu (dette envers l’État)', 'libelle': 'AIB annulé — avoir $numeroAvoir', 'debit': a, 'credit': 0},
-    {...b, 'compte': compteClients ?? '411000', 'compteLibelle': 'Clients', 'libelle': 'Créance réduite — avoir $numeroAvoir', 'debit': 0, 'credit': ht + tva + a},
+    if (a > 0 && !retenueParLeTiers) {...b, 'compte': comptes.retenu, 'compteLibelle': 'AIB retenu (dette envers l’État)', 'libelle': 'AIB annulé — avoir $numeroAvoir', 'debit': a, 'credit': 0},
+    if (a > 0 && retenueParLeTiers) {...b, 'compte': comptes.subi, 'compteLibelle': 'AIB subi (créance sur l’État)', 'libelle': 'AIB subi annulé — avoir $numeroAvoir', 'debit': 0, 'credit': a},
+    {...b, 'compte': compteClients ?? '411000', 'compteLibelle': 'Clients', 'libelle': 'Créance réduite — avoir $numeroAvoir', 'debit': 0, 'credit': retenueParLeTiers ? ht + tva - a : ht + tva + a},
   ];
   return _equilibre(e) ? EcrituresTiers(e) : const EcrituresTiers([], nonPassee: 'desequilibre', motif: 'L’avoir ne s’équilibre pas : aucune écriture n’est passée.');
 }

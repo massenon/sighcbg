@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sigh_poste/core/service_parametres.dart' show serviceParametres;
 import 'package:sigh_poste/mere/client_mere.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/controleur_poste.dart';
@@ -20,7 +21,7 @@ import 'package:sigh_poste/modules/auth/acc_session.dart';
 import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show AccCompte, Agent, agentDemonstration, DroitsGestes, epRoleFileul, colFichesAide;
+import 'package:sigh_domaine/sigh_domaine.dart' show AccCompte, Agent, agentDemonstration, DroitsGestes, epRoleFileul, colFichesAide, cleEchecsDeverrouillage;
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
@@ -106,7 +107,7 @@ Geste dateChamp(String nom, String jour) => (t) async {
       await t.pump(const Duration(milliseconds: 400));
       await t.tap(find.byIcon(Icons.edit_outlined));
       await t.pump(const Duration(milliseconds: 300));
-      await t.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)).first, jour);
+      await t.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)).first, jourFr(jour));
       await t.pump();
       await t.tap(find.text('OK'));
       await t.pump(const Duration(milliseconds: 1000));
@@ -210,6 +211,14 @@ List<Cap> _brutes() => [
       ..._validationEtEnvois(),
       ..._caisseEtVerrou(),
       ..._nouveautes2411(),
+      Cap('sonorisation-ecran', 'cfg-sonorisation', taille: Size(1440, 2400)),
+      // 07/12/2026 (administration v3, passe d'intégration) : l'import du répertoire des ambulances, en fin de liste : aucun numéro ne bouge.
+      Cap('import-ambulances', 'imp-ambulances', taille: Size(1440, 1000)),
+      // 07/12/2026 (Configuration v2) : l'import des catégories BI-RADS du radiologue, en fin de liste : aucun numéro ne bouge.
+      Cap('import-birads', 'imp-birads', taille: Size(1440, 1000)),
+      // 07/12/2026 (passe d'intégration) : les imports CIM-10 et tranches d'âge, rattachés à la rangée « Importation », en fin de liste : aucun numéro ne bouge.
+      Cap('import-pathologies', 'imp-pathologies', taille: Size(1440, 1000)),
+      Cap('import-tranches-age', 'imp-tranches-age', taille: Size(1440, 1000)),
     ];
 
 
@@ -377,7 +386,11 @@ List<Cap> _caisseEtVerrou() => [
       Cap('rapprochement-lecture-seule', 'm8-rapprochement-mm', role: 'caissier', taille: Size(1440, 1100), preparer: _versementsDuJour),
       Cap('versement-superieur-au-du', 'm8-caisse', role: 'caissier', taille: Size(1440, 1400), preparer: _factureEtSession, gestes: [toucherIconeN('Encaisser', 0), choisir('versement_type', 'Espèces'), champ('versement_montant', '9000'), toucherBouton('Ajouter un versement')]),
       Cap('verrou-mot-de-passe-faux', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(1)]),
-      Cap('verrou-dix-echecs', 'aide-apropos', taille: Size(1440, 900), preparer: _comptePourVerrou, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(10)]),
+      // Depuis le 01/12/2026, aucune déconnexion par défaut (0) : la capture montre une clinique qui a RÉGLÉ le paramètre à 10.
+      Cap('verrou-dix-echecs', 'aide-apropos', taille: Size(1440, 900), preparer: (m) async {
+        await _comptePourVerrou(m);
+        serviceParametres(m, auteur: () => 'Administrateur').regler(cleEchecsDeverrouillage, 10, '2026-01-01');
+      }, sessionPour: (m) => _sessionVerrou!, gestes: [_verrouEtEchecs(10)]),
       Cap('parametre-verrou', 'cfg-systeme', mere: true, taille: Size(1440, 3800), gestes: [onglet('parametres'), vers('Mots de passe erronés au verrou avant déconnexion complète')]),
     ];
 // @@BLOCS
@@ -635,7 +648,7 @@ List<Cap> _ref() => [
       // ---- Tarifs de consultation.
       Cap('consultation-tarifs', 'm2-tarifs-consultation', taille: Size(1440, 1100)),
       Cap('consultation-tarifs-apres', 'm2-tarifs-consultation', taille: Size(1440, 1100), preparer: _valides),
-      Cap('consultation-proposer', 'm2-tarifs-consultation', taille: Size(1440, 1300), gestes: [toucherIconeN('Proposer / Modifier le prix', 0)]),
+      Cap('consultation-proposer', 'm2-tarifs-consultation', taille: Size(1440, 1300), gestes: [toucherIconeN('Éditer', 0)]),
     ];
 // @@FIN _ref
 
@@ -676,12 +689,15 @@ List<Cap> _fisc() => [
       Cap('comptabilite-taux-version', 'cfg-comptabilite', taille: Size(1440, 2400), gestes: [clique('fco:vps:nouvelle')]),
       // ---- Validation de l'AIB : synthèse et quatre étapes (comptes, base, branchement de l'IFU, barème) puis l'échéance.
       Cap('aib-synthese', 'cfg-validations-aib', taille: Size(1440, 1700)),
-      Cap('aib-bareme-arreter', 'cfg-validations-aib', taille: Size(1440, 2300), gestes: [toucherClePrefixe('aib:arreter:')]),
-      Cap('aib-bareme-refus', 'cfg-validations-aib', taille: Size(1440, 2300), gestes: [toucherClePrefixe('aib:arreter:'), clique('aib:valider:bareme')]),
-      Cap('aib-bareme-arrete', 'cfg-validations-aib', taille: Size(1440, 2300), gestes: [toucherClePrefixe('aib:arreter:'), ..._decisionAib, clique('aib:valider:bareme'), attendre(5)]),
+      // LE TAUX SE SAISIT (décision du 01/12/2026) : les trois captures de l'ancien « Arrêter ce taux » gardent leur RANG (la numérotation du manuel suit l'ordre) et montrent
+      // le nouveau circuit : les taux généraux, la retenue sur une prestation de service, les bulletins (AIB sur le salaire).
+      Cap('aib-taux-ecran', 'm12-aib', taille: Size(1440, 1700)),
+      Cap('aib-taux-prestations', 'm7-factures-fournisseurs', taille: Size(1440, 1700)),
+      Cap('aib-taux-salaires', 'm11-bulletins', taille: Size(1440, 1700)),
       Cap('aib-base', 'cfg-validations-aib', taille: Size(1440, 2000), gestes: [onglet('base')]),
       Cap('aib-base-valider', 'cfg-validations-aib', taille: Size(1440, 2000), gestes: [onglet('base'), ..._decisionAib, clique('aib:valider:base'), attendre(5)]),
-      Cap('aib-ifu', 'cfg-validations-aib', taille: Size(1440, 2200), gestes: [onglet('ifu')]),
+      // L'onglet « Branchement IFU » est retiré (01/12/2026) : la capture garde son RANG (numérotation du manuel) et montre la synthèse, le manuel ne la cite plus.
+      Cap('aib-ifu', 'cfg-validations-aib', taille: Size(1440, 2200)),
       Cap('aib-comptes', 'cfg-validations-aib', taille: Size(1440, 2200), gestes: [onglet('comptes')]),
       Cap('aib-comptes-valider', 'cfg-validations-aib', taille: Size(1440, 2200), gestes: [onglet('comptes'), ..._decisionAib, clique('aib:valider:comptes'), attendre(5)]),
       Cap('aib-echeance', 'cfg-validations-aib', taille: Size(1440, 1600), gestes: [onglet('echeance')]),
@@ -775,7 +791,8 @@ const _idsImport = [
   'imp-accueil', 'imp-patients', 'imp-personnel', 'imp-actes', 'imp-analyses', 'imp-fournisseurs', 'imp-assureurs', 'imp-souscripteurs', 'imp-plan-comptable',
   'imp-soldes-ouverture', 'imp-produits', 'imp-stock-detail', 'imp-transferts', 'imp-inventaire', 'imp-emplacements', 'imp-courriers', 'imp-natures-facture',
   'imp-centres-couts', 'imp-unites-labo', 'imp-catalogue-imagerie', 'imp-prestataires', 'imp-immobilisations', 'imp-budgets', 'imp-garanties',
-  'imp-couvertures-assurance', 'imp-tarifs-produits', 'imp-types-piece'
+  'imp-couvertures-assurance', 'imp-tarifs-produits'
+  // 'imp-types-piece' n'est PAS ici : sa capture est en fin de liste (_nouveautes2411), sinon tous les numéros suivants glisseraient d'un rang.
 ];
 
 List<Cap> _imp() => [for (final id in _idsImport) Cap('import-${id.substring(4)}', id, taille: Size(1440, 1000))];
@@ -815,4 +832,12 @@ List<Cap> _nouveautes2411() => [
       Cap('pieces-modifier-editeur-riche', 'cfg-types-piece', role: 'direction', taille: Size(1440, 1300), gestes: [rechercher('prénuptial'), toucherIconeN('Modifier', 0)]),
       // 25/11/2026 (suite) : l'import du classeur des types de pièces certifiantes (le jeu livré des types est vidé), en fin de liste.
       Cap('import-types-piece', 'imp-types-piece', role: 'direction', taille: Size(1440, 1000)),
+      // 01/12/2026 : « Paramètres de ce poste » (fileul), en fin de liste : aucun numéro ne bouge.
+      Cap('parametres-poste-fileul', 'cfg-parametres-poste', taille: Size(1440, 1600)),
     ];
+
+/// Le sélecteur est en français depuis le 05/12/2026 (`fr_FR`) : il attend jj/mm/aaaa ; les cas restent écrits mm/jj/aaaa.
+String jourFr(String mmjj) {
+  final p = mmjj.split('/');
+  return p.length == 3 ? '${p[1]}/${p[0]}/${p[2]}' : mmjj;
+}

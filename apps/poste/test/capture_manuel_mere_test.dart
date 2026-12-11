@@ -460,6 +460,11 @@ void main() {
     await t.runAsync(() => service.detecter());
     await _pomper(t, 8);
     await _toucher(t, _cle('barre-installation'));
+    // Le bloc « Validation » de l'étape 2 allonge la fenêtre : les étapes 3 et 4 et « Clore l'assistant » sont amenées à l'écran avant la capture.
+    if (find.byKey(const Key('ins:cloturer')).evaluate().isNotEmpty) {
+      await t.ensureVisible(find.byKey(const Key('ins:cloturer')));
+      await _pomper(t, 4);
+    }
     await _snap(t, 'assistant-pret-a-clore', 'ins-assistant');
     await _toucher(t, _cle('ins:cloturer'));
     await _pomper(t, 8);

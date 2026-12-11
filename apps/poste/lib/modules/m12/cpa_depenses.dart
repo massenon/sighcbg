@@ -3,6 +3,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../documents/ocr_poste.dart';
+import '../../documents/panneau_scan.dart';
+import '../../documents/service_fichiers.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/gestes_magasin.dart';
 import '../../impression/apercu.dart';
@@ -18,8 +21,10 @@ import 'cpa_commun.dart';
 /// UNE OU PLUSIEURS lignes ; le montant est LEUR SOMME. QUATRE indicateurs (la « dépense moyenne » est retirée).
 ///
 /// Écarts : E712 la référence se lit sur les dépenses existantes (la maquette lisait un compteur de page) ; E714 un exercice clos est refusé AVANT toute
-/// écriture ; E719 le journal d'une dépense par banque est `BQE`, code absent du référentiel ; E726 le poste n'a pas de sélecteur de fichier : le
-/// justificatif est désigné par le NOM du fichier joint ; E727 annuler une dépense qui vient d'être saisie archive aussi son écriture.
+/// écriture ; E719 le journal d'une dépense par banque est `BQE`, code absent du référentiel ; E726 (levé le 10/12/2026) : la FACTURE se joint en fichier (PDF
+/// ou image) par le service des pièces commun — rangée parmi les documents comptables numérisés (famille `comptable`), rattachée à la dépense par
+/// `documentId`, envoyée chez la mère, journalisée, retirée par archivage ; le nom d'un reçu papier reste saisissable ; E727 annuler une dépense qui
+/// vient d'être saisie archive aussi son écriture.
 /// Les commandes d'écriture sont ABSENTES sans le droit de l'écran : « Nouvelle dépense » et « Modifier » → `editer`, « Archiver » → `annuler`.
 class EcranDepenses extends StatefulWidget with EcranMaquette {
   const EcranDepenses({super.key});
@@ -105,6 +110,8 @@ class _EtatDepenses extends State<EcranDepenses> {
     final col = c.magasin.collection('ecritures');
     try {
       final lignes = cpaEcrituresDepense(dep, _tresorerie(c, dep['compteTresorerie']), exercices: c.magasin.collection('exercices').toutes);
+      // RG-10 (06/12/2026) : une écriture automatique déséquilibrée n'est jamais écrite, brouillon compris.
+      cpaExigerEquilibre(lignes, origine: 'Écriture de dépense');
       final posees = [for (final l in lignes) col.inserer(l, prefixe: 'ECR').fiche];
       c.magasin.journaliser('Écriture de dépense', 'M12', 'Ecriture', '${dep['reference']}', null,
           {'debit': lignes.fold<num>(0, (a, l) => a + n(l['debit'])), 'credit': lignes.fold<num>(0, (a, l) => a + n(l['credit'])), 'lignes': posees.length});
@@ -118,6 +125,13 @@ class _EtatDepenses extends State<EcranDepenses> {
       ToastsSigh.afficher(ctx, 'Écriture refusée.', type: TypeToast.erreur, detail: e.motif);
       return const [];
     }
+  }
+
+  /// Une dépense dont une ligne d'écriture est VALIDÉE est figée (écriture intangible, AUDCIF art. 19-20 ; référentiel SYSCOHADA du 07/12/2026) : ni modification ni archivage,
+  /// la correction passe par la contre-passation de l'écriture (Écritures comptables).
+  bool _figee(ContexteEcran c, Fiche r) {
+    final ids = _idsEcritures(r).map((x) => '$x').toSet();
+    return ids.isNotEmpty && c.magasin.collection('ecritures').actives.any((e) => ids.contains('${e['id']}') && e['statut'] == 'validee');
   }
 
   List<Object?> _idsEcritures(Fiche r) {
@@ -152,7 +166,8 @@ class _EtatDepenses extends State<EcranDepenses> {
         const ChampDef(
             nom: 'libelle',
             libelle: 'Objet de la pièce (facultatif)',
-            col: ColChamp.plein,
+            // Même rangée que la catégorie (demande du 10/12/2026) : deux colonnes sur grand écran, empilées sous 600 px (règle du formulaire du kit).
+            col: ColChamp.demi,
             indicatif: 'Repris de la première ligne si vide',
             aide: 'La pièce porte SES LIGNES ci-dessous : le montant total est leur somme, jamais saisi à part.'),
       ];
@@ -213,7 +228,11 @@ class _EtatDepenses extends State<EcranDepenses> {
             Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  Expanded(flex: 4, child: Text('${l['libelle']}', style: const TextStyle(fontSize: 14, height: 20 / 14))),
+                  Expanded(
+                      flex: 4,
+                      child: Text(
+                          '${l['libelle']}${l['luParMachine'] == true ? ' — $ocrMentionLuParMachine' : ''}${'${l['compteCharge'] ?? ''}'.isEmpty ? ' (compte de charge à choisir)' : ''}',
+                          style: TextStyle(fontSize: 14, height: 20 / 14, color: l['luParMachine'] == true ? JetonsShell.warning700 : null))),
                   Expanded(
                       flex: 1,
                       child: Text('${l['compteCharge']}', style: mono.copyWith(color: JetonsShell.slate500))),
@@ -259,7 +278,7 @@ class _EtatDepenses extends State<EcranDepenses> {
             libelle: 'Reçu / facture (nom du fichier joint)',
             col: ColChamp.plein,
             aide:
-                'Facultatif, mais une dépense sans justificatif est signalée : c’est la première pièce qu’un contrôle réclame. Le poste ne lit pas le fichier : il en retient le nom (E726).')
+                'Facultatif, mais une dépense sans justificatif est signalée : c’est la première pièce qu’un contrôle réclame. Joindre le fichier de la facture ci-dessus ; sans fichier (reçu papier), en saisir ici la référence.')
       ], {
         'justificatif': (r?['justificatif'] as Map?)?['nom'] ?? ''
       });
@@ -270,6 +289,152 @@ class _EtatDepenses extends State<EcranDepenses> {
     return {'nom': t, 'type': t.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'};
   }
 
+  // -------------------------------------------------------------------------------------------------------------------------------------------
+  // LA FACTURE JOINTE (demande du 10/12/2026) : le mécanisme des pièces d'achat (M7) et des pertes (M6) — une fiche de document comptable numérisé
+  // (famille `comptable`), rattachée à la dépense par `documentId` ; le fichier part chez la mère par le service des pièces (nom normalisé, empreinte,
+  // journal RG-12) ; un remplacement garde l'ancienne version, un retrait la range aux versions antérieures (RG-14). Facultative : aucune règle ne l'impose.
+  // -------------------------------------------------------------------------------------------------------------------------------------------
+
+  /// Choisit le fichier de la facture (PDF ou image) et le contrôle AVANT l'enregistrement (format, taille) : un refus se nomme, rien n'est retenu.
+  Future<ScanChoisi?> _choisirFacture(BuildContext ctx, ContexteEcran c) async {
+    final f = await SelecteursScan.choisir(docFamilleComptable);
+    if (f == null || !ctx.mounted) return null;
+    final refus = docControlerDepot(
+        octets: f.octets, nomOrigine: f.nom, famille: docReglesDe(docFamilleComptable), tailleMaxReglee: ServiceFichiers.de(c.magasin).tailleMax());
+    if (refus != null) {
+      annoncerRefus(ctx, refus);
+      return null;
+    }
+    return f;
+  }
+
+  /// La fiche du document comptable de la facture d'une dépense : celle qui est rattachée, sinon créée et rattachée (`documentId`).
+  static Object? documentFacture(ContexteEcran c, Fiche dep) {
+    final docs = c.magasin.collection(famillesDocuments[docFamilleComptable]!.collection);
+    final id = dep['documentId'];
+    if (id != null && docs.parId(id) != null) return id;
+    final d = docs.inserer({
+      'type': 'Facture fournisseur',
+      'date': dep['date'],
+      'numeroPiece': dep['reference'],
+      'natureTiers': 'fournisseur',
+      'tiers': '${dep['fournisseur'] ?? ''}',
+      'montant': dep['montant'],
+      'observations': 'Facture de la dépense ${dep['reference']}${'${dep['libelle'] ?? ''}'.isEmpty ? '' : ' — ${dep['libelle']}'}',
+      'origine': 'M12',
+      'pieceDepense': dep['reference'],
+      'statut': 'actif',
+    }, prefixe: 'DCN').fiche;
+    c.magasin.collection('depenses').mettreAJour(dep['id'], {'documentId': d['id']});
+    return d['id'];
+  }
+
+  /// Le scan de la facture d'une dépense (`null` : aucun fichier joint).
+  static Map<String, Object?>? scanFacture(ContexteEcran c, Fiche dep) {
+    final id = dep['documentId'];
+    if (id == null) return null;
+    final d = c.magasin.collection(famillesDocuments[docFamilleComptable]!.collection).parId(id);
+    return d == null ? null : docScan(d);
+  }
+
+  /// Le justificatif COMPTÉ suit le fichier : joint, il vaut reçu (s'il n'y en avait pas) ; retiré, le justificatif qu'il avait posé tombe.
+  static void accorderJustificatif(ContexteEcran c, Object? depId) {
+    final col = c.magasin.collection('depenses');
+    final dep = col.parId(depId);
+    if (dep == null) return;
+    final scan = scanFacture(c, dep);
+    final j = dep['justificatif'];
+    if (scan != null && j == null) {
+      col.mettreAJour(depId, {'justificatif': {'nom': '${scan['nom']}', 'type': '${scan['mime']}', 'fichier': true}});
+    } else if (scan == null && j is Map && j['fichier'] == true) {
+      col.mettreAJour(depId, {'justificatif': null});
+    }
+  }
+
+  /// Dépose la facture choisie dans la modale, une fois la dépense écrite. Un échec ne défait pas la dépense (la facture n'est pas bloquante) : il se dit,
+  /// avec le geste (joindre depuis la fiche de la dépense).
+  Future<void> _deposerFacture(BuildContext ctx, ContexteEcran c, Object? depId, ScanChoisi f) async {
+    final dep = c.magasin.collection('depenses').parId(depId);
+    if (dep == null) return;
+    try {
+      final docId = documentFacture(c, dep);
+      final r = await ServiceFichiers.de(c.magasin).deposer(famille: docFamilleComptable, ficheId: docId, nomOrigine: f.nom, octets: f.octets);
+      accorderJustificatif(c, depId);
+      if (ctx.mounted) {
+        ToastsSigh.afficher(ctx, r.remplacement ? 'Facture remplacée : l’ancienne version est conservée.' : 'Facture jointe à la dépense.',
+            type: TypeToast.succes, detail: '${r.scan['nomNormalise']}');
+      }
+    } on DocAvertissement catch (a) {
+      if (ctx.mounted) {
+        ToastsSigh.afficher(ctx, 'Facture non jointe.', type: TypeToast.attention, detail: '${a.motif} La joindre depuis la fiche de la dépense pour confirmer.');
+      }
+    } on DocErreur catch (e) {
+      if (ctx.mounted) {
+        ToastsSigh.afficher(ctx, 'Dépense enregistrée, facture non jointe.',
+            type: TypeToast.attention, detail: '${e.motif} Code ${e.code}. ${e.geste} Puis la joindre depuis la fiche de la dépense.');
+      }
+    }
+  }
+
+  /// Le champ « Facture de la dépense » de la modale : choisir, voir le fichier retenu, l'écarter avant l'enregistrement.
+  Widget _champFacture(BuildContext ctx, ContexteEcran c, Fiche? r, ScanChoisi? choisie, void Function(ScanChoisi?) poser) {
+    final dejaJointe = r == null ? null : scanFacture(c, r);
+    final svc = ServiceFichiers.de(c.magasin);
+    return Column(key: const Key('depense:facture'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const LibelleChamp('Facture de la dépense (PDF ou image, facultatif)'),
+      if (choisie != null)
+        Row(children: [
+          const Icon(LucideIcons.paperclip, size: 16, color: JetonsShell.slate500),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text('${choisie.nom} — ${docPoids(choisie.octets.length)}${dejaJointe != null ? ' (remplacera la facture jointe)' : ''}',
+                  key: const Key('depense:facture-choisie'), style: const TextStyle(fontSize: 14, height: 20 / 14))),
+          BoutonIcone(icone: LucideIcons.x, libelle: 'Écarter le fichier choisi', onPressed: () => poser(null)),
+        ])
+      else if (dejaJointe != null)
+        Text('Facture déjà jointe : ${dejaJointe['nom']}. En choisir une autre la remplacera ; l’ancienne version reste conservée.',
+            style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)),
+      const SizedBox(height: 6),
+      BoutonSigh(
+          key: const Key('depense:joindre-facture'),
+          libelle: choisie == null && dejaJointe == null ? 'Joindre la facture' : 'Choisir un autre fichier',
+          icone: LucideIcons.paperclip,
+          taille: TailleBouton.sm,
+          variante: VarianteBouton.secondaire,
+          onPressed: () async {
+            final f = await _choisirFacture(ctx, c);
+            if (f != null) poser(f);
+          }),
+      const SizedBox(height: 6),
+      Text(
+          'PDF, JPEG ou PNG, jusqu’à ${docPoids(svc.tailleMax())}${svc.tailleMaxValidee ? '' : ' (valeur proposée, à valider)'}. Le fichier part chez la mère à l’enregistrement ; il se rouvre depuis la fiche de la dépense.',
+          style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+    ]);
+  }
+
+  /// La facture du fournisseur (facultatif) : fournisseur de la liste EXISTANTE, IFU, n° de facture, montants lus. Ce que la machine lit s'y PRÉREMPLIT (décision du 10/12/2026).
+  ControleurFormulaire _champsFacturier(ContexteEcran c, Fiche? r) => ControleurFormulaire([
+        ChampDef(
+            nom: 'fournisseurId',
+            libelle: 'Fournisseur',
+            type: TypeChamp.select,
+            sansPreselection: true,
+            col: ColChamp.demi,
+            options: [const OptionChamp('', '—'), for (final x in c.magasin.collection('fournisseurs').actives) OptionChamp('${x['id']}', '${x['nom']}')]),
+        const ChampDef(nom: 'ifuFournisseur', libelle: 'IFU du fournisseur', col: ColChamp.demi, indicatif: '13 chiffres'),
+        const ChampDef(nom: 'numeroFacture', libelle: 'N° de facture', col: ColChamp.demi),
+        const ChampDef(nom: 'montantTTC', libelle: 'Montant TTC lu (FCFA)', type: TypeChamp.nombre, col: ColChamp.demi),
+        const ChampDef(nom: 'montantHT', libelle: 'Montant HT (FCFA)', type: TypeChamp.nombre, col: ColChamp.demi),
+        const ChampDef(nom: 'montantTVA', libelle: 'TVA (FCFA)', type: TypeChamp.nombre, col: ColChamp.demi),
+      ], {
+        'fournisseurId': r?['fournisseurId'] ?? '',
+        'ifuFournisseur': r?['ifuFournisseur'] ?? '',
+        'numeroFacture': r?['numeroFacture'] ?? '',
+        'montantTTC': r?['montantTTC'] == null ? '' : '${r!['montantTTC']}',
+        'montantHT': r?['montantHT'] == null ? '' : '${r!['montantHT']}',
+        'montantTVA': r?['montantTVA'] == null ? '' : '${r!['montantTVA']}',
+      });
+
   /// La modale de saisie : [r] = `null` pour une nouvelle dépense, la fiche pour la modifier.
   void _saisie(BuildContext ctx, ContexteEcran c, {Fiche? r}) {
     final edition = r != null;
@@ -277,7 +442,10 @@ class _EtatDepenses extends State<EcranDepenses> {
         edition ? {...r, 'date': r['date']} : {'date': iso(c.aujourdhui), 'categorie': 'fonctionnement'});
     final lignes = edition ? [for (final l in cpaLignesDepense(r)) {...l}] : <Fiche>[];
     final fichier = _champJustificatif(r);
+    final facturier = _champsFacturier(c, r);
+    final lecture = LectureFactureDepense();
     final depenses = c.magasin.collection('depenses');
+    ScanChoisi? facture;
     afficherModale<void>(ctx,
         titre: edition ? 'Modifier la dépense — ${r['reference']}' : 'Nouvelle dépense',
         sousTitre: edition
@@ -289,6 +457,19 @@ class _EtatDepenses extends State<EcranDepenses> {
                   FormulaireSigh(controleur: f),
                   const SizedBox(height: 12),
                   _editeurLignes(ctx, c, lignes, maj),
+                  const SizedBox(height: 12),
+                  _champFacture(ctx, c, r, facture, (choisie) {
+                    maj(() => facture = choisie);
+                    // LECTURE AUTOMATIQUE au choix du fichier quand le moteur local est prêt (décision du 10/12/2026) ; sinon le bouton « Lire la facture ».
+                    if (choisie != null && (OcrPoste.de(c.magasin)?.pret ?? false)) lecture.lire(c, choisie, f, facturier, lignes, () => maj(() {}));
+                  }),
+                  const SizedBox(height: 8),
+                  // LA LECTURE DE LA FACTURE PAR LA MACHINE (décision de l'utilisateur du 10/12/2026) : locale (Tesseract), jamais un service en ligne ; les champs trouvés sont
+                  // PRÉREMPLIS et marqués « lu par la machine — à vérifier » ; le comptable corrige puis enregistre lui-même.
+                  lecture.construire(c, facture, () => lecture.lire(c, facture!, f, facturier, lignes, () => maj(() {}))),
+                  const SizedBox(height: 12),
+                  const LibelleChamp('Facture du fournisseur (facultatif)'),
+                  FormulaireSigh(controleur: facturier),
                   const SizedBox(height: 12),
                   if (edition && r['justificatif'] != null) ...[
                     NoteSigh(
@@ -306,6 +487,33 @@ class _EtatDepenses extends State<EcranDepenses> {
                   onPressed: () {
                     final v = f.valider();
                     if (v == null) return;
+                    // Une ligne PRÉREMPLIE par la machine n'a pas de compte de charge : le comptable le choisit (rien n'est imputé à sa place).
+                    if (lignes.any((l) => '${l['compteCharge'] ?? ''}'.isEmpty)) {
+                      ToastsSigh.afficher(ctx, 'Compte de charge à choisir.',
+                          type: TypeToast.erreur, detail: 'Une ligne lue par la machine n’a pas encore son compte de charge : la modifier pour le choisir (COMPTE_CHARGE_REQUIS).');
+                      return;
+                    }
+                    final vf = facturier.valider();
+                    if (vf == null) return;
+                    final refusIfu = '${vf['ifuFournisseur'] ?? ''}'.trim().isEmpty || RegExp(r'^\d{13}$').hasMatch('${vf['ifuFournisseur']}'.replaceAll(' ', ''))
+                        ? null
+                        : 'L’IFU saisi n’a pas 13 chiffres (IFU_INVALIDE) : le corriger ou le vider.';
+                    if (refusIfu != null) {
+                      ToastsSigh.afficher(ctx, 'IFU du fournisseur invalide.', type: TypeToast.erreur, detail: refusIfu);
+                      return;
+                    }
+                    final four = c.magasin.collection('fournisseurs').parId(vf['fournisseurId']);
+                    num? nb(Object? x) => num.tryParse('${x ?? ''}'.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.'));
+                    final champsFacture = <String, Object?>{
+                      'fournisseurId': four?['id'],
+                      'fournisseur': four?['nom'],
+                      'ifuFournisseur': '${vf['ifuFournisseur'] ?? ''}'.replaceAll(' ', '').isEmpty ? null : '${vf['ifuFournisseur']}'.replaceAll(' ', ''),
+                      'numeroFacture': '${vf['numeroFacture'] ?? ''}'.trim().isEmpty ? null : '${vf['numeroFacture']}'.trim(),
+                      'montantTTC': nb(vf['montantTTC']),
+                      'montantHT': nb(vf['montantHT']),
+                      'montantTVA': nb(vf['montantTVA']),
+                      if (lecture.extraction != null) 'extractionOcr': lecture.trace(c, v, champsFactureLus: vf, lignes: lignes),
+                    };
                     final CpaTotauxDepense t;
                     try {
                       t = cpaTotauxDepense('${v['libelle'] ?? ''}', lignes);
@@ -336,6 +544,7 @@ class _EtatDepenses extends State<EcranDepenses> {
                         'compteTresorerie': '${v['compteTresorerie']}',
                         'categorie': '${v['categorie']}',
                         'justificatif': _justificatif('${fichier['justificatif']}', null),
+                        ...champsFacture,
                         'saisiPar': acteur(c).nom.isEmpty ? 'Utilisateur' : acteur(c).nom,
                         'saisiLe': iso(c.aujourdhui),
                         'statut': 'actif',
@@ -348,19 +557,23 @@ class _EtatDepenses extends State<EcranDepenses> {
                         return;
                       }
                       depenses.mettreAJour(rec['id'], {'ecritureId': ids.first, 'ecritureIds': ids});
+                      lecture.journaliser(c, rec);
                       fermer();
                       ToastsSigh.afficher(ctx, 'Dépense enregistrée.',
                           type: TypeToast.succes,
                           detail:
-                              '${money(rec['montant'])} en ${t.lignes.length} ligne(s) — écriture ${ids.isNotEmpty ? 'en brouillon, à valider' : 'non posée'}${rec['justificatif'] != null ? '' : ' · sans justificatif'}',
+                              '${money(rec['montant'])} en ${t.lignes.length} ligne(s) — écriture ${ids.isNotEmpty ? 'en brouillon, à valider' : 'non posée'}${rec['justificatif'] != null || facture != null ? '' : ' · sans justificatif'}',
                           annuler: () {
-                            // E727 : annuler la saisie archive la dépense ET son écriture, jamais l'une sans l'autre.
+                            // E727 : annuler la saisie archive la dépense ET son écriture, jamais l'une sans l'autre ; la fiche de sa facture aussi (RG-14).
+                            final docId = depenses.parId(rec['id'])?['documentId'];
                             depenses.archiver(rec['id']);
                             for (final id in ids) {
                               c.magasin.collection('ecritures').archiver(id);
                             }
+                            if (docId != null) c.magasin.collection(famillesDocuments[docFamilleComptable]!.collection).archiver(docId);
                           },
                           messageAnnulation: 'Dépense annulée.');
+                      if (facture != null) _deposerFacture(ctx, c, rec['id'], facture!);
                     } else {
                       final annulerMaj = depenses.mettreAJour(r['id'], {
                         'date': '${v['date']}',
@@ -371,6 +584,7 @@ class _EtatDepenses extends State<EcranDepenses> {
                         'compteTresorerie': '${v['compteTresorerie']}',
                         'categorie': '${v['categorie']}',
                         'justificatif': _justificatif('${fichier['justificatif']}', r['justificatif'] as Fiche?),
+                        ...champsFacture,
                       });
                       // La NOUVELLE écriture se pose d'abord : refusée, rien ne change (la dépense est rétablie, l'ancienne écriture reste).
                       final ids = _poser(ctx, c, depenses.parId(r['id'])!);
@@ -385,9 +599,11 @@ class _EtatDepenses extends State<EcranDepenses> {
                         c.magasin.collection('ecritures').archiver(id);
                       }
                       depenses.mettreAJour(r['id'], {'ecritureId': ids.first, 'ecritureIds': ids});
+                      lecture.journaliser(c, depenses.parId(r['id']) ?? r);
                       fermer();
                       ToastsSigh.afficher(ctx, 'Dépense modifiée.',
                           type: TypeToast.succes, detail: 'L’écriture a été refaite et repart en brouillon.');
+                      if (facture != null) _deposerFacture(ctx, c, r['id'], facture!);
                     }
                   }),
             ]);
@@ -401,16 +617,25 @@ class _EtatDepenses extends State<EcranDepenses> {
         libelleOk: 'Archiver',
         dangereux: true);
     if (!ok || !ctx.mounted) return;
+    final annuler = _effetArchiver(c, r);
+    ToastsSigh.afficher(ctx, 'Dépense archivée.', type: TypeToast.succes, annuler: annuler, messageAnnulation: 'Archivage annulé.');
+  }
+
+  /// L'écriture d'archivage d'une dépense (elle et ses écritures) : commune à la commande de ligne et à l'archivage de la sélection.
+  VoidCallback _effetArchiver(ContexteEcran c, Fiche r) {
     final ids = _idsEcritures(r);
+    final docs = c.magasin.collection(famillesDocuments[docFamilleComptable]!.collection);
     final undo = [
       c.magasin.collection('depenses').archiver(r['id']),
       for (final id in ids) c.magasin.collection('ecritures').archiver(id),
+      // La fiche de sa facture suit la dépense aux archives (RG-14) : le fichier reste chez la mère.
+      if (r['documentId'] != null && docs.parId(r['documentId'])?['statut'] == 'actif') docs.archiver(r['documentId']),
     ];
-    ToastsSigh.afficher(ctx, 'Dépense archivée.', type: TypeToast.succes, annuler: () {
+    return () {
       for (final u in undo) {
         u();
       }
-    }, messageAnnulation: 'Archivage annulé.');
+    };
   }
 
   // -------------------------------------------------------------------------------------------------------------------------------------------
@@ -431,6 +656,7 @@ class _EtatDepenses extends State<EcranDepenses> {
             ('Compte de trésorerie', tres != null ? '${tres['intitule']} (${tres['compteComptable']})' : '—'),
             ('Catégorie de gestion', cpaCategorieDepenseLibelle(r['categorie'])),
             ('Justificatif', r['justificatif'] != null ? '${(r['justificatif'] as Map)['nom']}' : 'AUCUN — charge contestable'),
+            ('Facture jointe', scanFacture(c, r) != null ? 'Oui — ${scanFacture(c, r)!['nomNormalise']}' : 'Aucun fichier'),
             ('Saisie par', '${r['saisiPar'] ?? '—'} le ${dateDe(r['saisiLe'] ?? r['date'])}'),
             ('Écriture', r['ecritureId'] != null ? '${r['ecritureId']} — en brouillon jusqu’à validation' : 'non posée'),
           ]),
@@ -444,8 +670,11 @@ class _EtatDepenses extends State<EcranDepenses> {
                 ColonneMini('Montant', (l) => m(l['montant']), droite: true),
               ], lignes: lignes)),
           const SizedBox(height: 16),
+          // La facture se ROUVRE ici (aperçu, ouvrir, télécharger), se joint ou se remplace (droit d'éditer), se retire par archivage (droit d'annuler).
+          CarteSigh(titre: 'Facture de la dépense', child: FactureDepense(c: c, depense: r)),
+          const SizedBox(height: 16),
           NoteSigh(
-              'Un débit par ligne de charge, un crédit de trésorerie du total (${tres != null ? tres['compteComptable'] : '571000'}). Écriture équilibrée, en brouillon : la validation comptable reste un geste humain.',
+              'Un débit par ligne de charge, un crédit de trésorerie du total (${tres != null ? tres['compteComptable'] : compteCaisse}). Écriture équilibrée, en brouillon : la validation comptable reste un geste humain.',
               icone: LucideIcons.scale),
         ]),
         pied: (fermer) => [
@@ -486,7 +715,7 @@ class _EtatDepenses extends State<EcranDepenses> {
               ], lignes: [
                 for (final l in lignes) {'compte': l['compteCharge'], 'libelle': l['libelle'], 'debit': l['montant'], 'credit': 0},
                 {
-                  'compte': tres != null ? tres['compteComptable'] : '571000',
+                  'compte': tres != null ? tres['compteComptable'] : compteCaisse,
                   'libelle': 'Décaissement — ${tres != null ? tres['intitule'] : 'trésorerie'}',
                   'debit': 0,
                   'credit': r['montant'],
@@ -498,7 +727,7 @@ class _EtatDepenses extends State<EcranDepenses> {
             signatures: const [
               Signature('Le bénéficiaire'),
               Signature('Le Comptable', qualite: PaiQualite.comptable),
-              Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf),
+              Signature('La Direction', qualite: PaiQualite.daf),
             ]));
   }
 
@@ -534,7 +763,7 @@ class _EtatDepenses extends State<EcranDepenses> {
             ],
             signatures: const [
               Signature('Le Comptable', qualite: PaiQualite.comptable),
-              Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf),
+              Signature('La Direction', qualite: PaiQualite.daf),
             ]));
   }
 
@@ -610,6 +839,17 @@ class _EtatDepenses extends State<EcranDepenses> {
           const SizedBox(height: 16),
           TableauSigh(
             lignes: rows,
+            archivage: ArchivageLot(
+                collection: c.magasin.collection('depenses'),
+                droit: droit.annuler,
+                entite: 'dépense',
+                refuser: (f) => _figee(c, f)
+                    ? const RefusArchivage(
+                        code: cpaCodeEcritureIntangible,
+                        motif: 'L’écriture de cette dépense est validée : elle est intangible, la dépense ne s’archive plus.',
+                        geste: 'Contre-passer l’écriture depuis « Écritures comptables » (motif obligatoire), puis saisir la dépense juste.')
+                    : null,
+                archiver: (f, _) => _effetArchiver(c, f)),
             nomExport: 'depenses-journalieres',
             taillePage: 15,
             triInitial: 'date',
@@ -645,9 +885,10 @@ class _EtatDepenses extends State<EcranDepenses> {
             ],
             actionsLigne: (ctx, r) => [
               BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _consulter(context, c, r)),
-              if (droit.editer)
+              // Écriture validée : « Modifier » et « Archiver » sont ABSENTS (jamais grisés) ; la correction passe par la contre-passation.
+              if (droit.editer && !_figee(c, r))
                 BoutonIcone(icone: LucideIcons.pencilLine, libelle: 'Modifier', onPressed: () => _saisie(context, c, r: r)),
-              if (droit.annuler)
+              if (droit.annuler && !_figee(c, r))
                 BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => _archiver(context, c, r)),
               BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer la pièce', onPressed: () => _imprimerPiece(context, c, r)),
             ],
@@ -741,5 +982,216 @@ class _EtatDepenses extends State<EcranDepenses> {
         ]);
       },
     );
+  }
+}
+
+/// LA FACTURE D'UNE DÉPENSE dans sa fiche : sans fiche de document, « Joindre la facture » la crée (droit d'éditer) ; ensuite, le panneau du scan du kit
+/// (aperçu, ouvrir, télécharger, remplacer, retirer — commandes absentes sans le droit). Le justificatif compté suit le fichier.
+class FactureDepense extends StatefulWidget {
+  const FactureDepense({super.key, required this.c, required this.depense});
+  final ContexteEcran c;
+  final Fiche depense;
+
+  @override
+  State<FactureDepense> createState() => _EtatFactureDepense();
+}
+
+class _EtatFactureDepense extends State<FactureDepense> {
+  Object? _documentId;
+
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.depense['documentId'];
+    _documentId = id != null && widget.c.magasin.collection(famillesDocuments[docFamilleComptable]!.collection).parId(id) != null ? id : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    if (_documentId == null) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const VideSigh('Aucune facture jointe à cette dépense.', icone: LucideIcons.paperclip),
+        if (c.droit.editer) ...[
+          const SizedBox(height: 8),
+          Align(
+              alignment: Alignment.centerLeft,
+              child: BoutonSigh(
+                  key: const Key('depense:fiche-joindre-facture'),
+                  libelle: 'Joindre la facture',
+                  icone: LucideIcons.paperclip,
+                  variante: VarianteBouton.secondaire,
+                  taille: TailleBouton.sm,
+                  onPressed: () => setState(() => _documentId = _EtatDepenses.documentFacture(c, c.magasin.collection('depenses').parId(widget.depense['id']) ?? widget.depense)))),
+        ],
+      ]);
+    }
+    return PanneauScan(
+        famille: docFamilleComptable,
+        ficheId: _documentId,
+        peutDeposer: c.droit.editer,
+        peutRetirer: c.droit.annuler,
+        surChangement: () => _EtatDepenses.accorderJustificatif(c, widget.depense['id']));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// LA LECTURE DE LA FACTURE PAR LA MACHINE (décision de l'utilisateur du 10/12/2026)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// PRÉREMPLIT la modale « Nouvelle dépense » de ce que la machine a lu ([e], règles du DOMAINE `ocrExtraireFacture`) : la date, la facture du fournisseur (fournisseur rapproché
+/// de la liste existante, IFU, n°, montants) et, quand la pièce n'a encore aucune ligne, les lignes lues (sinon une ligne du TTC). Les lignes préremplies n'ont PAS de compte de
+/// charge : le comptable le choisit. Un champ non trouvé n'est pas touché (il reste vide) ; rien n'est enregistré ici. Rend les champs préremplis.
+List<String> preremplirDepense(ExtractionFacture e, ControleurFormulaire depense, ControleurFormulaire facturier, List<Map<String, Object?>> lignes) {
+  final poses = <String>[];
+  String n(num v) => v == v.truncateToDouble() ? '${v.toInt()}' : '$v';
+  if (e.date != null) {
+    depense.poser('date', e.date);
+    poses.add('date');
+  }
+  if (e.fournisseurId != null) {
+    facturier.poser('fournisseurId', '${e.fournisseurId}');
+    poses.add('fournisseur');
+  }
+  if (e.ifu != null) {
+    facturier.poser('ifuFournisseur', e.ifu);
+    poses.add('ifu');
+  }
+  if (e.numero != null) {
+    facturier.poser('numeroFacture', e.numero);
+    poses.add('numero');
+  }
+  for (final (k, v) in [('montantTTC', e.ttc), ('montantHT', e.ht), ('montantTVA', e.tva)]) {
+    if (v == null) continue;
+    facturier.poser(k, n(v));
+    poses.add(switch (k) { 'montantTTC' => 'ttc', 'montantHT' => 'ht', _ => 'tva' });
+  }
+  if (lignes.isEmpty) {
+    if (e.lignes.isNotEmpty) {
+      for (final l in e.lignes) {
+        lignes.add({'libelle': l.libelle, 'compteCharge': '', 'montant': l.montant, 'luParMachine': true});
+      }
+      poses.add('lignes');
+    } else if (e.ttc != null) {
+      final objet = ['Facture', if (e.numero != null) 'n° ${e.numero}', if (e.fournisseurNom != null) '— ${e.fournisseurNom}'].join(' ');
+      lignes.add({'libelle': objet, 'compteCharge': '', 'montant': e.ttc, 'luParMachine': true});
+    }
+  }
+  return poses;
+}
+
+/// L'état de la lecture de la facture jointe dans la modale : à la demande (« Lire la facture ») ou automatique au choix du fichier quand le moteur est prêt ; pendant la lecture
+/// l'écran le dit ; sans moteur installé, il le dit aussi. La TRACE (RG-12) : qui a validé, et quels champs lus ont été corrigés (`ocrChampsCorriges`).
+class LectureFactureDepense {
+  ExtractionFacture? extraction;
+  List<String> preremplis = const [];
+  String? etat;
+  bool enCours = false;
+  String? moteur;
+
+  static const sansMoteur = 'Aucun moteur de lecture installé sur ce poste : la facture reste à saisir à la main.';
+
+  Future<void> lire(ContexteEcran c, ScanChoisi f, ControleurFormulaire depense, ControleurFormulaire facturier, List<Map<String, Object?>> lignes, VoidCallback maj) async {
+    final o = OcrPoste.de(c.magasin);
+    if (o == null || !o.pret) {
+      etat = o == null || !o.moteurInstalle ? sansMoteur : 'La lecture des scans est désactivée au réglage (poste mère) : la facture reste à saisir à la main.';
+      maj();
+      return;
+    }
+    enCours = true;
+    etat = 'Lecture de la facture en cours (moteur local)…';
+    maj();
+    final r = await o.lireOctets(f.octets);
+    enCours = false;
+    if (!r.ok) {
+      etat = 'Lecture impossible : ${r.refus!.motif} (${r.refus!.code}). La facture reste à saisir à la main.';
+      maj();
+      return;
+    }
+    final e = ocrExtraireFacture(r.texte, fournisseurs: c.magasin.collection('fournisseurs').actives, ifusExclus: [IdentiteClinique.ifu]);
+    extraction = e;
+    moteur = o.moteurActif?.libelle;
+    preremplis = preremplirDepense(e, depense, facturier, lignes);
+    etat = e.vide ? 'La machine n’a reconnu aucun champ : la facture reste à saisir à la main.' : null;
+    maj();
+  }
+
+  /// Le bloc de la lecture : le bouton « Lire la facture » (un fichier choisi), l'état, puis ce qui a été prérempli et ce qui est resté vide.
+  Widget construire(ContexteEcran c, ScanChoisi? f, VoidCallback lancer) {
+    final e = extraction;
+    return Column(key: const Key('depense:lecture'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (f != null && !enCours)
+        BoutonSigh(
+            key: const Key('depense:lire-facture'),
+            libelle: 'Lire la facture',
+            icone: LucideIcons.scanText,
+            taille: TailleBouton.sm,
+            variante: VarianteBouton.secondaire,
+            onPressed: lancer),
+      // Sans moteur prêt, l'écran le dit dès que le fichier est choisi (la lecture automatique n'a pas eu lieu).
+      if (f != null && etat == null && extraction == null && !(OcrPoste.de(c.magasin)?.pret ?? false))
+        Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(OcrPoste.de(c.magasin)?.moteurInstalle ?? false ? 'La lecture des scans est désactivée au réglage (poste mère) : la facture reste à saisir à la main.' : sansMoteur,
+                key: const Key('depense:lecture-sans-moteur'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12))),
+      if (etat != null)
+        Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              if (enCours) const Padding(padding: EdgeInsets.only(right: 8), child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))),
+              Expanded(child: Text(etat!, key: const Key('depense:lecture-etat'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12))),
+            ])),
+      if (e != null && !e.vide) ...[
+        const SizedBox(height: 6),
+        NoteSigh(
+            'Lu par la machine — à vérifier : ${[for (final k in e.champsTrouves) ocrLibellesChampsFacture[k] ?? k].join(', ')}. Corriger ce qui est faux, choisir le compte de charge des lignes, puis enregistrer.'
+            '${e.douteux.isEmpty ? '' : ' Laissé vide : ${[for (final d in e.douteux) d.motif].join(' ')}'}',
+            key: const Key('depense:lu-par-la-machine'),
+            ton: TonSigh.attention,
+            icone: LucideIcons.scanText),
+      ],
+    ]);
+  }
+
+  /// La trace posée sur la dépense : ce que la machine a lu, les champs CORRIGÉS par le comptable, qui a validé et quand (RG-12).
+  Map<String, Object?> trace(ContexteEcran c, Map<String, Object?> saisie, {required Map<String, Object?> champsFactureLus, required List<Map<String, Object?>> lignes}) {
+    final e = extraction!;
+    num? nb(Object? x) => num.tryParse('${x ?? ''}'.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.'));
+    final lu = <String, Object?>{
+      'date': e.date,
+      'fournisseurId': e.fournisseurId,
+      'ifu': e.ifu,
+      'numero': e.numero,
+      'ttc': e.ttc,
+      'ht': e.ht,
+      'tva': e.tva,
+      'lignes': e.lignes.isEmpty ? null : e.lignes.fold<num>(0, (a, l) => a + l.montant),
+    };
+    final enregistre = <String, Object?>{
+      'date': saisie['date'],
+      'fournisseurId': champsFactureLus['fournisseurId'],
+      'ifu': '${champsFactureLus['ifuFournisseur'] ?? ''}'.replaceAll(' ', ''),
+      'numero': champsFactureLus['numeroFacture'],
+      'ttc': nb(champsFactureLus['montantTTC']),
+      'ht': nb(champsFactureLus['montantHT']),
+      'tva': nb(champsFactureLus['montantTVA']),
+      'lignes': lignes.fold<num>(0, (a, l) => a + (nb(l['montant']) ?? 0)),
+    };
+    return {
+      'lu': e.versJson(),
+      'champsPreremplis': preremplis,
+      'corriges': ocrChampsCorriges(lu, enregistre),
+      'moteur': moteur,
+      'validePar': acteur(c).nom.isEmpty ? c.utilisateur : acteur(c).nom,
+      'valideLe': c.aujourdhui.toIso8601String(),
+    };
+  }
+
+  /// Le journal (RG-12) : une ligne quand une dépense est enregistrée après une lecture par la machine.
+  void journaliser(ContexteEcran c, Map<String, Object?> dep) {
+    final t = dep['extractionOcr'];
+    if (t is! Map) return;
+    c.magasin.journaliser('Facture lue par la machine, vérifiée et enregistrée', 'M12', 'Depense', '${dep['reference'] ?? dep['id']}', {'lu': t['champsPreremplis']},
+        {'corriges': t['corriges'], 'validePar': t['validePar']});
   }
 }

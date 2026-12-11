@@ -67,6 +67,9 @@ export function lireCouverture(neutre = false, sortie = null) {
 
 /** Le texte de gauche du pied de page : celui du manuel, suivi de l'éditeur et de la maîtrise d'œuvre quand la couverture est réelle (échappé). */
 export function textePied(pied, couverture) {
+  // Le pied dit exactement « SIGH-CBG — Manuel d’utilisation » (Direction, 25/11/2026) : l'éditeur et la maîtrise d'œuvre sont sur la page de garde, plus au pied.
+  return pied;
+  // eslint-disable-next-line no-unreachable
   if (!couverture.reelle) return pied;
   const d = couverture.donnees;
   const parts = [d.editeur?.nom && `Éditeur : ${esc(d.editeur.nom)}`, d.maitriseOeuvre?.nom && `Maîtrise d’œuvre : ${esc(d.maitriseOeuvre.nom)}`].filter(Boolean);
@@ -77,8 +80,7 @@ export function textePied(pied, couverture) {
 export function htmlGarde(couverture) {
   const version = `<div class="garde-version">${esc(couverture.version)}</div>`;
   if (!couverture.reelle) {
-    return `<div class="garde">${version}<div class="garde-blocs"><div class="bloc editeur neutre"><div class="etiquette">ÉDITEUR</div>`
-      + '<div class="detail">Éditeur : voir l’écran <strong>Contactez l’éditeur du logiciel</strong>.</div></div></div></div>';
+    return `<div class="garde">${version}</div>`;
   }
   const d = couverture.donnees;
   const e = d.editeur, a = d.editeurAdditionnel, m = d.maitriseOeuvre;

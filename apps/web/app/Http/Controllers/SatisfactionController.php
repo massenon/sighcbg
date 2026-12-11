@@ -92,7 +92,7 @@ class SatisfactionController extends Controller
     /** En-têtes des réponses publiques : aucune ressource externe, aucun cadre, aucun référent (le jeton est dans l'adresse), aucun cache. */
     private function entetes(Response|JsonResponse $rep): Response|JsonResponse
     {
-        $rep->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+        $rep->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
         $rep->headers->set('Referrer-Policy', 'no-referrer');
         $rep->headers->set('Cache-Control', 'no-store');
         $rep->headers->set('X-Robots-Tag', 'noindex, nofollow');
@@ -287,8 +287,17 @@ class SatisfactionController extends Controller
         if (! config('relais.banc')) {
             $this->refus(404, 'route_inconnue');
         }
-        // Recule l'expiration d'un lien (essai de l'expiration sans attendre un jour).
-        DB::table('satisfaction_liens')->where('ref', (string) $r->input('ref'))->update(['expire_le' => (string) $r->input('expire_le')]);
+        // Recule l'expiration d'un lien (essai de l'expiration sans attendre un jour) et, décision AV, sa date de révocation (essai du refus `lien_revoque` du lendemain).
+        $maj = [];
+        if ($r->has('expire_le')) {
+            $maj['expire_le'] = (string) $r->input('expire_le');
+        }
+        if ($r->has('revoque_le')) {
+            $maj['revoque_le'] = (int) $r->input('revoque_le');
+        }
+        if ($maj !== []) {
+            DB::table('satisfaction_liens')->where('ref', (string) $r->input('ref'))->update($maj);
+        }
 
         return response()->json(['ok' => true]);
     }

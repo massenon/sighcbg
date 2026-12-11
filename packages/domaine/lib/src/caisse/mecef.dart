@@ -22,6 +22,7 @@ import '../impression/etat.dart';
 import '../paie/pai_baremes.dart';
 import '../mecef/etats.dart';
 import 'avoir.dart';
+import 'prise_en_charge_personnel.dart' show montantImputeDeLaPiece, partPersonnelDeLaPiece;
 import '../parametres/enumerations.dart';
 
 /// Un régime de TVA du référentiel `PARAM_FISCAL.regimesTva`.
@@ -60,8 +61,9 @@ class ParamFiscal {
     this.regimeTva = 'exonere',
     this.regimes = regimesTvaSemence,
     this.libelleTva = 'TVA 18 %',
-    this.tauxAib = 1,
-    this.libelleAib = 'AIB 1 %',
+    // DÉCISION DU 01/12/2026 : l'AIB est un TAUX SAISI, aucun barème ni taux semé. La pièce n'en porte que si un taux a été saisi (`aibTaux` de la pièce) ; sans saisie, 0.
+    this.tauxAib = 0,
+    this.libelleAib = 'AIB',
     this.codeAib = 'AIB2',
     this.mentionExoneration =
         'Opérations exonérées de TVA — produits et actes de santé.',
@@ -110,8 +112,9 @@ class ParamFiscal {
           RegimeTva('${(r as Map)['id']}', '${r['label']}', r['taux'] as num)
       ],
       libelleTva: '${tva['libelle'] ?? 'TVA 18 %'}',
-      tauxAib: (aib['taux'] as num?) ?? 1,
-      libelleAib: '${aib['libelle'] ?? 'AIB 1 %'}',
+      // Le taux et le libellé d'AIB de l'ancien référentiel (« AIB 1 % ») ne sont plus lus : l'AIB se saisit à la pièce (décision du 01/12/2026).
+      tauxAib: 0,
+      libelleAib: 'AIB',
       codeAib: '${aib['code'] ?? 'AIB2'}',
       mentionExoneration: '${j['mentionExoneration']}',
       mentionMontant: '${j['mentionMontant']}',
@@ -237,10 +240,14 @@ class FactureNormalisee {
 /// net à payer est le TTC, quel que soit le taux que la pièce porterait encore. Faux par défaut : la pièce de la maquette (AIB du régime ou choisi), rejouée par
 /// les vecteurs `mecef.json`, qui reste celle d'une vente à un tiers payeur.
 FactureNormalisee factureNormalisee(Map<String, Object?> f, ParamFiscal p, {bool facturePatient = false}) {
-  var dec = decomposer(nombreOuZero(f['montantTTC']), p);
+  // LA PART DU PERSONNEL (soins gratuits, hors chiffre d'affaires, décision du 06/12/2026) n'entre ni dans le total ni dans le net à payer de la pièce normalisée : la base
+  // est la facture entière HORS part du personnel. Une pièce sans part du personnel garde son total, au franc près.
+  final personnel = partPersonnelDeLaPiece(f);
+  final impute = personnel > 0 ? montantImputeDeLaPiece(f) : nombreOuZero(f['montantTTC']);
+  var dec = decomposer(impute, p);
   // Le taux d'AIB choisi à l'encaissement gouverne la pièce ; sans choix, celui du régime (E2299). Facture patient : aucun AIB (E3772).
   final aibChoisi = f['aibTaux'];
-  final surcharge = !facturePatient && aibChoisi is num && aibChoisi != p.tauxAib;
+  final surcharge = !facturePatient && aibChoisi is num && aibChoisi > 0 && aibChoisi != p.tauxAib;
   if (facturePatient) dec = Decomposition(dec.ht, dec.tva, 0, dec.ttc, dec.ttc);
   if (surcharge) {
     final aib = arrondiJs(dec.ht * aibChoisi / 100);
@@ -286,9 +293,10 @@ FactureNormalisee factureNormalisee(Map<String, Object?> f, ParamFiscal p, {bool
       ColonneEtat(libelle: 'Montant', valeur: (r) => r['v'], droite: true),
     ], lignes: [
       {'k': p.libelleTva, 'v': m(dec.tva)},
-      if (!facturePatient)
+      // L'AIB ne s'imprime que s'il a été SAISI sur la pièce (jamais un taux figé, décision du 01/12/2026).
+      if (!facturePatient && surcharge)
         {
-          'k': '${surcharge ? 'AIB $aibChoisi %' : p.libelleAib} (${p.codeAib})',
+          'k': 'AIB $aibChoisi % (${p.codeAib})',
           'v': m(dec.aib)
         },
     ]),
@@ -297,7 +305,8 @@ FactureNormalisee factureNormalisee(Map<String, Object?> f, ParamFiscal p, {bool
       ColonneEtat(libelle: 'Montant', valeur: (r) => r['v'], droite: true),
     ], lignes: [
       {'k': 'TOTAL HT', 'v': m(dec.ht)},
-      {'k': 'TOTAL TTC', 'v': m(nombreOuZero(f['montantTTC']))},
+      if (personnel > 0) {'k': 'Prise en charge du personnel (gratuite, hors base)', 'v': '− ${m(personnel)}'},
+      {'k': 'TOTAL TTC', 'v': m(impute)},
       {'k': 'NET À PAYER', 'v': m(dec.net)},
     ]),
     netAPayer: dec.net,
@@ -314,11 +323,10 @@ FactureNormalisee factureNormalisee(Map<String, Object?> f, ParamFiscal p, {bool
 
 /// `IFU client` imprimé (E14, corrigé le 31/10/2026) : celui du CLIENT, porté par la pièce (`ifuClient`) ou par son dossier (`ifu`), et VIDE s'il est
 /// inconnu. Jamais celui de la clinique : une pièce fiscale qui désigne le mauvais identifiant est un défaut réel.
-String ifuClientDe(Map<String, Object?> facture, [Map<String, Object?>? patient]) {
-  final pce = '${facture['ifuClient'] ?? ''}';
-  if (pce.isNotEmpty) return pce;
-  return '${patient?['ifu'] ?? ''}';
-}
+///
+/// UN PATIENT N'A PAS D'IFU (décision du 01/12/2026 : ni IFU ni AIB pour un patient, interne ou externe) : le dossier du patient n'est plus lu ; seule une pièce
+/// qui porte elle-même un acheteur (`ifuClient`) en imprime un. [patient] reste accepté pour les appelants, il n'est plus consulté.
+String ifuClientDe(Map<String, Object?> facture, [Map<String, Object?>? patient]) => '${facture['ifuClient'] ?? ''}';
 
 // --- synchronisation --------------------------------------------------------------------------------------------------
 List<(String, String)> get codesRejet => enumCodesRejet.paires;
@@ -392,8 +400,9 @@ class RefusAvoirMecef implements Exception {
 
 List<String> get motifsAvoirMecef => ListesReference.valeurs('listes.mecef.motifsAvoir');
 
-/// Un avoir MECeF émis : l'avoir du moteur unique (fiche, contre-passation, cumul de la facture) et la fiche telle que la maquette la relit après la
-/// transmission d'office (`statutMecef: valide`, `mecef: true` : l'identifiant est posé par l'appelant via [numeroMecefSimule]).
+/// Un avoir MECeF émis : l'avoir du moteur unique (fiche, contre-passation, cumul de la facture) et la fiche marquée `mecef: true`. UNE PIÈCE NON TRANSMISE NE SE DIT JAMAIS
+/// « TRANSMISE » (Direction, 06/12/2026) : la fiche garde le statut que le moteur lui a donné (`en_attente` pour une facture normalisée) ; elle ne devient `valide` qu'avec le
+/// code que l'appareil ou la DGI lui REND (transmission de la facture d'avoir par le poste). La maquette la disait `valide` d'office : écart corrigé.
 class AvoirMecefEmis {
   const AvoirMecefEmis({required this.emission, required this.fiche});
   final AvoirEmis emission;
@@ -438,7 +447,8 @@ AvoirMecefEmis avoirMecef({
       ],
       motif: '${saisie['motif']}',
       observations: '${saisie['observations'] ?? ''}',
-      remboursement: 'creance',
+      // Un client libre n'a pas de crédit patient (RL-CL-09) : remboursement direct en caisse.
+      remboursement: facture['clientLibre'] == true ? 'especes' : 'creance',
       origine: 'mecef',
       date: '${saisie['date']}',
       horodatage: horodatage,
@@ -449,7 +459,7 @@ AvoirMecefEmis avoirMecef({
       compteCreance: compteCreance,
     );
     return AvoirMecefEmis(
-        emission: e, fiche: {...e.avoir, 'mecef': true, 'statutMecef': 'valide'});
+        emission: e, fiche: {...e.avoir, 'mecef': true});
   } on RefusAvoir catch (r) {
     throw RefusAvoirMecef(r.motif);
   }

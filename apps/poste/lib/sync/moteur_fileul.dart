@@ -29,6 +29,12 @@ class MoteurFileul {
 
   String get uuid => _fileul.uuid;
 
+  /// La clé de la clinique remise par la mère dans le canal local chiffré (10/12/2026) : 64 caractères hexadécimaux, `''` tant qu'elle n'est pas reçue.
+  String get cleCliniqueRecue => _fileul.cleCliniqueRecue;
+
+  /// Le moteur se sait-il coupé de sa mère EN CE MOMENT (dernier tour en échec) ? Lu sans attendre (numérotation des registres hors ligne, 10/12/2026).
+  bool get horsLigneMaintenant => _fileul.etat.horsLigne;
+
   /// Le FORMAT des données que ce poste déclare à la mère (en-tête `X-Sigh-Schema`, BG 2 et BG 5) : celui de son magasin, explicitement migré. Par défaut, celui du logiciel.
   set schemaDonnees(int Function()? f) => _fileul.schemaDonnees = f;
 
@@ -64,6 +70,11 @@ class MoteurFileul {
   /// Le client des scans de ce poste (dépôt et lecture chez la mère, blocs scellés par la clé de clinique). `cleClinique` : la clé en hexadécimal (64 caractères) ; vide, le
   /// client refuse en le disant (`CLE_ABSENTE`).
   ClientFichiers clientFichiers(String famille, {String? cleClinique}) => _fileul.clientFichiers(famille: famille, cleClinique: cleClinique);
+
+  /// Remet une demande de contact de l'éditeur à la mère (11/12/2026), par le chemin du poste : canal local chiffré, ou boîte chiffrée du relais. Rend (statut, corps) ;
+  /// un refus est nommé, jamais levé.
+  Future<(int, Map<String, Object?>)> envoyerContactEditeur(Map<String, Object?> contact) =>
+      _fileul.envoyerContactEditeur(contact);
 
   /// La base de synchronisation du poste, vue par la transcription des prescriptions du mobile (E1559).
   SourcePiecesMobile get pieces => SourcePiecesFileul(_fileul);

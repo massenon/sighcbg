@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Prêts et avances",
+   "libelle": "Tableau de bord paie",
    "rect": [
-    882.9,
+    829.2,
     141.0,
-    168.9,
+    199.5,
     38.0
    ]
   },
   {
-   "libelle": "Tableau de bord paie",
+   "libelle": "Heures supplémentaires",
    "rect": [
-    1059.8,
+    1036.7,
     141.0,
-    199.5,
+    222.5,
     38.0
    ]
   },
@@ -72,10 +72,19 @@
    ]
   },
   {
+   "libelle": "Transmettre aux échéances fiscales",
+   "rect": [
+    799.4,
+    342.0,
+    301.8,
+    36.0
+   ]
+  },
+  {
    "libelle": "Confirmer",
    "rect": [
     45.0,
-    913.0,
+    721.0,
     123.9,
     38.0
    ]
@@ -84,7 +93,7 @@
    "libelle": "Nouvelle version",
    "rect": [
     176.9,
-    913.0,
+    721.0,
     169.8,
     38.0
    ]
@@ -93,7 +102,7 @@
    "libelle": "Confirmer",
    "rect": [
     45.0,
-    1148.0,
+    956.0,
     123.9,
     38.0
    ]
@@ -102,7 +111,7 @@
    "libelle": "Nouvelle version",
    "rect": [
     176.9,
-    1148.0,
+    956.0,
     169.8,
     38.0
    ]
@@ -111,7 +120,7 @@
    "libelle": "Confirmer",
    "rect": [
     45.0,
-    1689.0,
+    1497.0,
     123.9,
     38.0
    ]
@@ -120,7 +129,7 @@
    "libelle": "Nouvelle version",
    "rect": [
     176.9,
-    1689.0,
+    1497.0,
     169.8,
     38.0
    ]
@@ -129,7 +138,7 @@
    "libelle": "Confirmer",
    "rect": [
     45.0,
-    1924.0,
+    1732.0,
     123.9,
     38.0
    ]
@@ -138,16 +147,34 @@
    "libelle": "Nouvelle version",
    "rect": [
     176.9,
-    1924.0,
+    1732.0,
     169.8,
     38.0
+   ]
+  },
+  {
+   "libelle": "Régler à partir d’une date",
+   "rect": [
+    66.0,
+    2254.0,
+    194.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Historique (0)",
+   "rect": [
+    268.9,
+    2253.0,
+    128.4,
+    30.0
    ]
   },
   {
    "libelle": "Colonnes",
    "rect": [
-    667.6,
-    2016.0,
+    1089.6,
+    2398.0,
     102.3,
     30.0
    ]
@@ -155,8 +182,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    777.9,
-    2016.0,
+    1199.9,
+    2398.0,
     97.1,
     30.0
    ]
@@ -166,7 +193,7 @@
    "case": true,
    "rect": [
     37.0,
-    2138.0,
+    2520.0,
     16.0,
     16.0
    ]
@@ -176,67 +203,7 @@
    "case": true,
    "rect": [
     37.0,
-    2199.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    2260.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    2321.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    2382.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    2443.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    2504.0,
-    16.0,
-    16.0
-   ]
-  },
-  {
-   "libelle": "Sélectionner la ligne",
-   "case": true,
-   "rect": [
-    37.0,
-    2565.0,
+    2581.0,
     16.0,
     16.0
    ]
@@ -244,6 +211,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   2600.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -264,7 +237,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -286,61 +259,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   859.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   899.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   943.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1103.0,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1208.4,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1233.4,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1248.4,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1268.4,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1294.4,
    0.0,
    133.6,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1340.4,
    14.5,
    65.6,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1340.4,
    28.5,
    56.3,
    13.0
@@ -354,67 +345,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   531.3,
    60.0,
-   74.1,
+   55.0,
    36.0
   ],
   "domaine-Administration": [
-   522.4,
+   586.3,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.0,
+   713.5,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   804.2,
+  "raccourci-Assistant": [
+   817.9,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   905.3,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1044.5,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1162.4,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -489,6 +474,12 @@
    224.0,
    60.0
   ],
+  "pai:cotisations:transmettre": [
+   799.4,
+   342.0,
+   301.8,
+   36.0
+  ],
   "kit:kpi": [
    24.0,
    415.0,
@@ -519,183 +510,201 @@
    36.0,
    36.0
   ],
+  "kit:synthese": [
+   24.0,
+   521.0,
+   1392.0,
+   24.0
+  ],
   "fco:cnss": [
    24.0,
-   753.0,
+   561.0,
    1392.0,
    219.0
   ],
   "kit:carte-entete": [
    25.0,
-   754.0,
+   562.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   768.0,
+   576.0,
    1350.0,
    20.0
   ],
   "fco:cnss:version:etat": [
    45.0,
-   847.0,
+   655.0,
    1350.0,
    16.0
   ],
   "fco:cnss:etat": [
    45.0,
-   871.0,
+   679.0,
    1350.0,
    34.0
   ],
   "fco:cnss:confirmer": [
    45.0,
-   913.0,
+   721.0,
    123.9,
    38.0
   ],
   "fco:cnss:nouvelle": [
    176.9,
-   913.0,
+   721.0,
    169.8,
    38.0
   ],
   "fco:vps": [
    24.0,
-   988.0,
+   796.0,
    1392.0,
    219.0
   ],
   "fco:vps:version:etat": [
    45.0,
-   1082.0,
+   890.0,
    1350.0,
    16.0
   ],
   "fco:vps:etat": [
    45.0,
-   1106.0,
+   914.0,
    1350.0,
    34.0
   ],
   "fco:vps:confirmer": [
    45.0,
-   1148.0,
+   956.0,
    123.9,
    38.0
   ],
   "fco:vps:nouvelle": [
    176.9,
-   1148.0,
+   956.0,
    169.8,
    38.0
   ],
   "fco:bareme_its": [
    24.0,
-   1223.0,
+   1031.0,
    1392.0,
    525.0
   ],
   "fco:bareme_its:version:etat": [
    45.0,
-   1337.0,
+   1145.0,
    1350.0,
    16.0
   ],
   "fco:bareme_its:aconfirmer": [
    45.0,
-   1605.0,
+   1413.0,
    1350.0,
    34.0
   ],
   "fco:bareme_its:etat": [
    45.0,
-   1647.0,
+   1455.0,
    1350.0,
    34.0
   ],
   "fco:bareme_its:confirmer": [
    45.0,
-   1689.0,
+   1497.0,
    123.9,
    38.0
   ],
   "fco:bareme_its:nouvelle": [
    176.9,
-   1689.0,
+   1497.0,
    169.8,
    38.0
   ],
   "fco:anciennete": [
    24.0,
-   1764.0,
+   1572.0,
    1392.0,
    219.0
   ],
   "fco:anciennete:version:etat": [
    45.0,
-   1858.0,
+   1666.0,
    1350.0,
    16.0
   ],
   "fco:anciennete:etat": [
    45.0,
-   1882.0,
+   1690.0,
    1350.0,
    34.0
   ],
   "fco:anciennete:confirmer": [
    45.0,
-   1924.0,
+   1732.0,
    123.9,
    38.0
   ],
   "fco:anciennete:nouvelle": [
    176.9,
-   1924.0,
+   1732.0,
    169.8,
    38.0
   ],
+  "aib:taux-general:aib.tauxSalaires": [
+   24.0,
+   1807.0,
+   1392.0,
+   558.0
+  ],
+  "parametre:statut:aib.tauxSalaires": [
+   732.0,
+   2071.0,
+   52.7,
+   20.0
+  ],
   "cotisations:10": [
    24.0,
-   1999.0,
+   2381.0,
    1392.0,
    647.0
   ],
   "kit:tableau": [
    24.0,
-   1999.0,
+   2381.0,
    1392.0,
    647.0
   ],
   "kit:tableau-barre": [
    25.0,
-   2000.0,
+   2382.0,
    1390.0,
    63.0
   ],
   "kit:tableau-recherche": [
    339.6,
-   2012.0,
+   2394.0,
    320.0,
    38.0
   ],
   "kit:tableau-table": [
    25.0,
-   2063.0,
+   2445.0,
    1390.0,
    541.0
   ],
   "kit:tableau-entete": [
    65.0,
-   2071.0,
+   2453.0,
    117.7,
    37.0
   ],
   "kit:tableau-ligne": [
    65.0,
-   2126.0,
+   2508.0,
    117.7,
    41.0
   ],
@@ -716,34 +725,52 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
+    859.7,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    928.2,
+    899.7,
     10.0,
     36.0,
     36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    943.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1103.0,
+    15.5,
+    97.4,
+    25.0
    ]
   },
   {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1208.4,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "6 alerte(s) en attente",
+   "message": "7 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1248.4,
     10.0,
     36.0,
     36.0
@@ -752,7 +779,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1294.4,
     0.0,
     133.6,
     56.0

@@ -12,6 +12,7 @@ import 'rha_commun.dart' show voitRemunerationAgent;
 import 'rhb_commun.dart';
 import 'rhb_circuit.dart';
 import 'rhc_commun.dart';
+import 'rhe_hybrides.dart';
 
 /// `m10-securite-entretien` — « Sécurité & entretien » : le planning rotatif des agents de sécurité (garde 24 h, soirée 18 h → 8 h, repos) et d'entretien (permanence, entretien
 /// général de la journée). Les légendes sont reprises TELLES QUELLES des plannings transmis lors du cadrage. La rotation se règle ICI MÊME (une case s'ouvre au clic) et les
@@ -32,7 +33,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
       'La rotation se règle ici même : une case du planning s’ouvre au clic. Les vacations restent celles du planning validé — même collection que « Planning & gardes », donc toute modification y est immédiatement visible. Le repos de 24 h qui suit une garde reste opposable.';
 
   @override
-  Widget build(BuildContext context) => RhbEcoute(collections: const ['personnel', 'planning'], construire: _corps);
+  Widget build(BuildContext context) => RhbEcoute(collections: const ['personnel', 'planning', rh2ColHygiene], construire: _corps);
 
   static const _tonsCellule = {
     'danger': (JetonsShell.danger100, JetonsShell.danger800),
@@ -43,8 +44,14 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
     'neutral': (JetonsShell.slate100, JetonsShell.slate800),
   };
 
-  Widget _corps(BuildContext context, ContexteEcran c) {
-    final agents = rhcAgentsRotation(rhcPersonnel(c));
+  /// ÉCRAN HYBRIDE (Direction, 06/12/2026) : le planning rotatif est GARDÉ ; l'onglet « Opérations d'hygiène » s'y ajoute (bionettoyage, DASRI, rondes, liste de contrôle, incidents).
+  Widget _corps(BuildContext context, ContexteEcran c) => OngletsSigh(key: const Key('rhe:onglets-securite'), onglets: [
+        OngletDef(id: 'planning', libelle: 'Planning rotatif', construire: (ctx) => _planning(ctx, c)),
+        OngletDef(id: 'hygiene', libelle: 'Opérations d’hygiène', compte: rhbActives(c, rh2ColHygiene).length, construire: (_) => const RheHygiene()),
+      ]);
+
+  Widget _planning(BuildContext context, ContexteEcran c) {
+    final agents = rhcAgentsRotation(rhcPersonnelProposable(c));
     final planning = rhbActives(c, 'planning');
     final auj = DateTime(c.aujourdhui.year, c.aujourdhui.month, c.aujourdhui.day);
     final jours = [for (var i = 0; i < 14; i++) DateTime(auj.year, auj.month, auj.day + i - 3)];
@@ -255,8 +262,13 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
   Widget _agents(BuildContext ctx, ContexteEcran c) {
     final col = c.magasin.collection('personnel');
     return TableauSigh(
+      archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'agent', archiver: (f, motif) {
+          final u = col.archiver(f['id']);
+          rhcMotifArchivage(c, 'Employé', '${f['matricule'] ?? f['id']}', motif);
+          return u;
+        }),
       titre: 'Agents de sécurité et d’entretien',
-      lignes: rhcAgentsRotation(rhcPersonnel(c)),
+      lignes: rhcAgentsRotation(rhcPersonnelProposable(c)),
       taillePage: 15,
       nomExport: 'securite-entretien',
       actions: [

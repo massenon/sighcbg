@@ -37,10 +37,124 @@
     141.3,
     38.0
    ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    62.0,
+    594.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    402.5,
+    594.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    743.0,
+    594.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    1083.5,
+    594.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    62.0,
+    798.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    402.5,
+    778.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    743.0,
+    778.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    1083.5,
+    778.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    62.0,
+    1002.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    402.5,
+    1002.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    743.0,
+    1022.0,
+    145.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Texte en vigueur",
+   "rect": [
+    1083.5,
+    1002.0,
+    145.7,
+    30.0
+   ]
   }
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1100.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -61,7 +175,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -83,61 +197,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -151,73 +283,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   106.2,
+   83.8,
    36.0
   ],
   "domaine-Soins": [
-   114.2,
+   91.8,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.5,
+   256.1,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   363.3,
+   481.7,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   489.5,
+  "domaine-Caisse": [
+   583.5,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.9,
+   850.6,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.9,
+   905.6,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   834.6,
+   1032.8,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.7,
+  "raccourci-Assistant": [
+   1361.0,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.7,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.0,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -256,16 +406,16 @@
    43.6,
    17.0
   ],
-  "fil-lien:2": [
-   166.5,
+  "fil-lien:1": [
+   91.6,
    116.0,
-   132.1,
+   193.1,
    17.0
   ],
   "titre-page": [
    24.0,
    141.0,
-   362.5,
+   330.3,
    28.0
   ],
   "heros:cfg-certificats:cfg-types-piece": [
@@ -304,6 +454,12 @@
    36.0,
    36.0
   ],
+  "cfa:types-courants": [
+   24.0,
+   399.0,
+   1392.0,
+   1079.0
+  ],
   "kit:carte-entete": [
    25.0,
    400.0,
@@ -320,13 +476,13 @@
    25.0,
    449.0,
    1390.0,
-   692.0
+   1028.0
   ],
   "cfa:type:TPC01": [
    45.0,
    469.0,
    328.5,
-   134.0
+   172.0
   ],
   "cfa:prix-type:TPC01": [
    62.0,
@@ -334,11 +490,17 @@
    76.6,
    16.0
   ],
+  "cfa:texte:TPC01": [
+   62.0,
+   594.0,
+   145.7,
+   30.0
+  ],
   "cfa:type:TPC02": [
    385.5,
    469.0,
    328.5,
-   134.0
+   172.0
   ],
   "cfa:prix-type:TPC02": [
    402.5,
@@ -346,11 +508,17 @@
    56.7,
    16.0
   ],
+  "cfa:texte:TPC02": [
+   402.5,
+   594.0,
+   145.7,
+   30.0
+  ],
   "cfa:type:TPC03": [
    726.0,
    469.0,
    328.5,
-   134.0
+   172.0
   ],
   "cfa:prix-type:TPC03": [
    743.0,
@@ -358,11 +526,17 @@
    56.7,
    16.0
   ],
+  "cfa:texte:TPC03": [
+   743.0,
+   594.0,
+   145.7,
+   30.0
+  ],
   "cfa:type:TPC04": [
    1066.5,
    469.0,
    328.5,
-   134.0
+   172.0
   ],
   "cfa:prix-type:TPC04": [
    1083.5,
@@ -370,137 +544,179 @@
    76.6,
    16.0
   ],
+  "cfa:texte:TPC04": [
+   1083.5,
+   594.0,
+   145.7,
+   30.0
+  ],
   "cfa:type:TPC05": [
    45.0,
-   615.0,
+   653.0,
    328.5,
-   154.0
+   192.0
   ],
   "cfa:prix-type:TPC05": [
    62.0,
-   736.0,
+   774.0,
    56.7,
    16.0
+  ],
+  "cfa:texte:TPC05": [
+   62.0,
+   798.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC06": [
    385.5,
-   615.0,
+   653.0,
    328.5,
-   134.0
+   172.0
   ],
   "cfa:prix-type:TPC06": [
    402.5,
-   716.0,
+   754.0,
    76.6,
    16.0
+  ],
+  "cfa:texte:TPC06": [
+   402.5,
+   778.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC07": [
    726.0,
-   615.0,
+   653.0,
    328.5,
-   134.0
+   172.0
   ],
   "cfa:prix-type:TPC07": [
    743.0,
-   716.0,
+   754.0,
    56.7,
    16.0
+  ],
+  "cfa:texte:TPC07": [
+   743.0,
+   778.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC08": [
    1066.5,
-   615.0,
+   653.0,
    328.5,
-   134.0
+   172.0
   ],
   "cfa:prix-type:TPC08": [
    1083.5,
-   716.0,
+   754.0,
    56.7,
    16.0
+  ],
+  "cfa:texte:TPC08": [
+   1083.5,
+   778.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC09": [
    45.0,
-   781.0,
+   857.0,
    328.5,
-   154.0
+   192.0
   ],
   "cfa:prix-type:TPC09": [
    62.0,
-   902.0,
+   978.0,
    76.6,
    16.0
+  ],
+  "cfa:texte:TPC09": [
+   62.0,
+   1002.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC10": [
    385.5,
-   781.0,
+   857.0,
    328.5,
-   154.0
+   192.0
   ],
   "cfa:prix-type:TPC10": [
    402.5,
-   902.0,
+   978.0,
    76.6,
    16.0
+  ],
+  "cfa:texte:TPC10": [
+   402.5,
+   1002.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC11": [
    726.0,
-   781.0,
+   857.0,
    328.5,
-   174.0
+   212.0
   ],
   "cfa:prix-type:TPC11": [
    743.0,
-   922.0,
+   998.0,
    56.7,
    16.0
+  ],
+  "cfa:texte:TPC11": [
+   743.0,
+   1022.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC12": [
    1066.5,
-   781.0,
+   857.0,
    328.5,
-   154.0
+   192.0
   ],
   "cfa:prix-type:TPC12": [
    1083.5,
-   902.0,
+   978.0,
    76.6,
    16.0
+  ],
+  "cfa:texte:TPC12": [
+   1083.5,
+   1002.0,
+   145.7,
+   30.0
   ],
   "cfa:type:TPC13": [
    45.0,
-   967.0,
+   1081.0,
    328.5,
-   154.0
-  ],
-  "cfa:prix-type:TPC13": [
-   62.0,
-   1088.0,
-   56.7,
-   16.0
+   192.0
   ],
   "cfa:type:TPC14": [
    385.5,
-   967.0,
+   1081.0,
    328.5,
-   134.0
-  ],
-  "cfa:prix-type:TPC14": [
-   402.5,
-   1068.0,
-   56.7,
-   16.0
+   172.0
   ],
   "cfa:type:TPC15": [
    726.0,
-   967.0,
+   1081.0,
    328.5,
-   134.0
+   172.0
   ],
-  "cfa:prix-type:TPC15": [
-   743.0,
-   1068.0,
-   76.6,
-   16.0
+  "cfa:type:TPC16": [
+   1066.5,
+   1081.0,
+   328.5,
+   172.0
   ],
   "pied-legal": [
    0.0,
@@ -519,25 +735,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -546,7 +780,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -555,7 +789,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -576,7 +810,7 @@
     45.0,
     469.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
@@ -585,7 +819,7 @@
     385.5,
     469.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
@@ -594,7 +828,7 @@
     726.0,
     469.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
@@ -603,106 +837,115 @@
     1066.5,
     469.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
    "message": "Certificat médical d’hospitalisation (garde-malade)Aucun délivré",
    "rect": [
     45.0,
-    615.0,
+    653.0,
     328.5,
-    154.0
+    192.0
    ]
   },
   {
    "message": "Certificat médical de décèsAucun délivré",
    "rect": [
     385.5,
-    615.0,
+    653.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
    "message": "Certificat médical de genre de mortAucun délivré",
    "rect": [
     726.0,
-    615.0,
+    653.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
    "message": "Certificat médical prénuptialAucun délivré",
    "rect": [
     1066.5,
-    615.0,
+    653.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
    "message": "Certificat médical de coups et blessures volontairesAucun délivré",
    "rect": [
     45.0,
-    781.0,
+    857.0,
     328.5,
-    154.0
+    192.0
    ]
   },
   {
    "message": "Certificat médical de dispense aux activités physiques et sportivesAucun délivré",
    "rect": [
     385.5,
-    781.0,
+    857.0,
     328.5,
-    154.0
+    192.0
    ]
   },
   {
    "message": "Certificat médical de non contre-indication aux activités physiques et sportivesAucun délivré",
    "rect": [
     726.0,
-    781.0,
+    857.0,
     328.5,
-    174.0
+    212.0
    ]
   },
   {
    "message": "Certificat médical de visite et de contre-visiteAucun délivré",
    "rect": [
     1066.5,
-    781.0,
+    857.0,
     328.5,
-    154.0
+    192.0
    ]
   },
   {
    "message": "Certificat médical d’arrêt de travail et/ou d’hospitalisationAucun délivré",
    "rect": [
     45.0,
-    967.0,
+    1081.0,
     328.5,
-    154.0
+    192.0
    ]
   },
   {
    "message": "Sortie contre avis médicalAucun délivré",
    "rect": [
     385.5,
-    967.0,
+    1081.0,
     328.5,
-    134.0
+    172.0
    ]
   },
   {
    "message": "Fiche d’aptitude (médecine du travail)Aucun délivré",
    "rect": [
     726.0,
-    967.0,
+    1081.0,
     328.5,
-    134.0
+    172.0
+   ]
+  },
+  {
+   "message": "Certificat d’aptitudeAucun délivré",
+   "rect": [
+    1066.5,
+    1081.0,
+    328.5,
+    172.0
    ]
   }
  ],

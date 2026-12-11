@@ -17,6 +17,10 @@ import 'doc_sha256.dart';
 const String docFamilleCourrier = 'courrier';
 const String docFamillePatient = 'patient';
 
+/// La BIBLIOTHÈQUE DOCUMENTAIRE de l'établissement (vague 3, Direction, 06/12/2026) : procédures, protocoles, formulaires. Elle admet aussi Word et Excel (DOCX, XLSX),
+/// reconnus sur leurs octets (archive OOXML) ; jamais rattachée à un patient.
+const String docFamilleGed = 'ged';
+
 /// Un refus nommé : code stable, motif lisible, geste de correction (règle 4 du projet).
 class DocErreur implements Exception {
   const DocErreur(this.code, this.motif, this.geste);
@@ -45,10 +49,13 @@ class DocFormat {
 
 /// PDF, JPEG, PNG pour les deux familles. WEBP reste accepté au dossier patient seulement : le poste Baguidi le recevait déjà avant ce lot.
 const List<DocFormat> docFormats = [
-  DocFormat('pdf', 'PDF', 'application/pdf', ['pdf'], [docFamilleCourrier, docFamillePatient]),
-  DocFormat('jpeg', 'JPEG', 'image/jpeg', ['jpg', 'jpeg'], [docFamilleCourrier, docFamillePatient]),
-  DocFormat('png', 'PNG', 'image/png', ['png'], [docFamilleCourrier, docFamillePatient]),
+  DocFormat('pdf', 'PDF', 'application/pdf', ['pdf'], [docFamilleCourrier, docFamillePatient, docFamilleGed]),
+  DocFormat('jpeg', 'JPEG', 'image/jpeg', ['jpg', 'jpeg'], [docFamilleCourrier, docFamillePatient, docFamilleGed]),
+  DocFormat('png', 'PNG', 'image/png', ['png'], [docFamilleCourrier, docFamillePatient, docFamilleGed]),
   DocFormat('webp', 'WEBP', 'image/webp', ['webp'], [docFamillePatient]),
+  // Vague 3 : Word et Excel à la bibliothèque documentaire seulement.
+  DocFormat('docx', 'Word (DOCX)', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ['docx'], [docFamilleGed]),
+  DocFormat('xlsx', 'Excel (XLSX)', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ['xlsx'], [docFamilleGed]),
 ];
 
 /// Taille maximale par fichier : défaut 10 Mo, « à valider » par la Direction ; réglable en base entre un plancher et un plafond dur.
@@ -100,6 +107,16 @@ DocFormat? docFormatDesOctets(List<int> o) {
     id = 'png';
   } else if (debut([0x52, 0x49, 0x46, 0x46]) && debut([0x57, 0x45, 0x42, 0x50], 8)) {
     id = 'webp';
+  } else if (debut([0x50, 0x4b, 0x03, 0x04])) {
+    // Une archive OOXML (vague 3) : le nom de ses parties dit sa nature (« word/ » ou « xl/ ») ; une autre archive ZIP n'est pas un document admis.
+    final noms = String.fromCharCodes(o.length > 4 * 1024 * 1024 ? o.sublist(0, 4 * 1024 * 1024) : o);
+    if (noms.contains('word/')) {
+      id = 'docx';
+    } else if (noms.contains('xl/')) {
+      id = 'xlsx';
+    } else {
+      return null;
+    }
   } else {
     return null;
   }
@@ -168,7 +185,7 @@ String docNomNormalise({required String famille, required Map<String, Object?> f
 }
 
 final RegExp _nomCourrier = RegExp(r'^\d{4}-\d{2}-\d{2}_(ARR|DEP)_\d{4,}(_v\d{1,3})?\.(pdf|jpg|png)$');
-final RegExp _nomPatient = RegExp(r'^\d{4}-\d{2}-\d{2}_[A-Za-z0-9]+(-[A-Za-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*_\d{3,}(_v\d{1,3})?\.(pdf|jpg|png|webp)$');
+final RegExp _nomPatient = RegExp(r'^\d{4}-\d{2}-\d{2}_[A-Za-z0-9]+(-[A-Za-z0-9]+)*_[a-z0-9]+(-[a-z0-9]+)*_\d{3,}(_v\d{1,3})?\.(pdf|jpg|png|webp|docx|xlsx)$');
 
 /// Le nom est-il STRICTEMENT normalisé ? La mère n'écrit jamais un fichier sous un autre nom : aucun séparateur de chemin, aucun `..`, aucun nom libre.
 bool docNomNormaliseValide(String nom) => nom.length <= 120 && (_nomCourrier.hasMatch(nom) || _nomPatient.hasMatch(nom));
@@ -191,6 +208,8 @@ const Map<String, List<String>> docCategoriesDesTypes = {
   'Facture': ['notes_consultation'],
   'Pièce d’identité': ['identite_detaillee'],
   'Carte d’assurance': ['couverture_assurance'],
+  // La photo du patient (06/12/2026) : une donnée d'identité, lue à l'accueil comme la pièce d'identité.
+  'Photo du patient': ['identite_detaillee'],
   'Certificat médical': ['notes_consultation'],
   // « Autres » (23/11/2026) : document sans type propre, rangé au niveau de l'ordonnance (PROVISOIRE, à valider par la Direction).
   'Autres': ['notes_consultation'],

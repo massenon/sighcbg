@@ -251,8 +251,9 @@ void main() {
       Future<List<String>> collectionsRecues(String role, Map<String, Object?> extra) async {
         final code = (await appel('POST', '/admin/code', corps: {'etiquette': role, 'role': role, ...extra}, entetes: {'x-admin': 'secret-test'}))['code'];
         final uuid = 'dev-$role';
-        final jetons = await appel('POST', '/appairage', corps: {'code': code, 'uuid': uuid, 'plateforme': 'test'});
-        final pull = await appel('GET', '/sync/pull?depuis=0&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+        // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+        final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuid, 'POST', '/appairage', corps: {'code': code, 'uuid': uuid, 'plateforme': 'test'}, code: '$code');
+        final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuid, 'GET', '/sync/pull?depuis=0&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
         return [for (final o in (pull['ops'] as List)) '${(o as Map)['collection']}'];
       }
 
@@ -318,7 +319,7 @@ void main() {
       }
       final avantV2 = cpaComptesALaDate(mf.collection('parametresAib').actives, DateTime(2026, 10, 30));
       final apresV2 = cpaComptesALaDate(mf.collection('parametresAib').actives, DateTime(2026, 11, 15));
-      expect([avantV2.subi, avantV2.aConfirmer, apresV2.subi, apresV2.aConfirmer], ['4492', true, '4491', false],
+      expect([avantV2.subi, avantV2.aConfirmer, apresV2.subi, apresV2.aConfirmer], [cpdCompteAibSubi, true, '4491', false],
           reason: 'la graine reste « à confirmer » ; la version validée sur la mère lève le marquage à sa date, sur le fileul aussi');
       expect(mf.collection('audit').toutes, isEmpty, reason: 'la mère a déjà journalisé');
       // le fileul REFUSE d'écrire un paramètre (réglé sur la mère)

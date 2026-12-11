@@ -54,9 +54,10 @@ void main() {
     expect(fusionnerOrdonnance({...ancien}, ancien, ord([ligne('A'), ligne('B')]))['statutDispensation'], 'servie');
   });
 
-  test('le marqueur est LOCAL (il ne voyage pas) ; les ordonnances ne voyagent pas encore : la délivrance n’a lieu que sur le poste qui tient l’ordonnance', () {
+  // Passe d'intégration (07/12/2026, relevé du module Configuration) : les ordonnances VOYAGENT désormais entre postes ; la règle ci-dessus s'applique d'office (une ligne délivrée ne
+  // redevient jamais à délivrer) et le cas hors ligne passe de « impossible » à « détecté » (marqueur local `delivranceEnDoublon`).
+  test('le marqueur est LOCAL (il ne voyage pas) ; les ordonnances voyagent et leur fusion ligne à ligne s’applique', () {
     expect(marqueursLocaux, contains('delivranceEnDoublon'));
-    // Constat consigné (E3305) : si cet ensemble change, la règle ci-dessus s'applique d'office et le cas hors ligne passe de « impossible » à « détecté ».
-    expect(collectionsActivite.contains('ordonnances'), isFalse);
+    expect(collectionsActivite.contains('ordonnances'), isTrue);
   });
 }

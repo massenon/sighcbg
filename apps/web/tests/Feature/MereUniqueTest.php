@@ -26,44 +26,44 @@ class MereUniqueTest extends TestCase
 
     public function test_la_premiere_mere_s_active_et_peut_se_redeclarer(): void
     {
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF'], $this->h())->assertOk();
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF'], $this->h())->assertOk();
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction'], $this->h())->assertOk();
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction'], $this->h())->assertOk();
         $this->assertSame(1, DB::table('relais_audit')->where('action', 'mere_activee')->count(), 'une seule entrée d\'audit');
     }
 
     public function test_une_seconde_mere_est_refusee_en_nommant_la_premiere(): void
     {
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF'], $this->h())->assertOk();
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction'], $this->h())->assertOk();
         $r = $this->postJson('/mere/activer', ['uuid' => 'M2', 'etiquette' => 'Poste caisse'], $this->h());
         $r->assertStatus(409)->assertJsonPath('code', 'mere_deja_active');
-        $this->assertStringContainsString('Serveur DAF', $r->json('motif'));
+        $this->assertStringContainsString('Serveur Direction', $r->json('motif'));
     }
 
     public function test_une_mere_vivante_ne_peut_pas_etre_remplacee_meme_explicitement(): void
     {
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF'], $this->h())->assertOk();
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction'], $this->h())->assertOk();
         $this->postJson('/mere/battement', [], $this->h())->assertOk();
-        $this->postJson('/mere/activer', ['uuid' => 'M2', 'etiquette' => 'Nouveau', 'remplacer' => true, 'confirmation' => 'Serveur DAF'], $this->h())->assertStatus(409)->assertJsonPath('code', 'mere_vivante');
+        $this->postJson('/mere/activer', ['uuid' => 'M2', 'etiquette' => 'Nouveau', 'remplacer' => true, 'confirmation' => 'Serveur Direction'], $this->h())->assertStatus(409)->assertJsonPath('code', 'mere_vivante');
         $this->assertSame(1, DB::table('relais_audit')->where('action', 'mere_remplacement_refuse')->count(), 'le refus est journalisé au relais');
     }
 
     public function test_une_mere_silencieuse_peut_etre_remplacee_explicitement_et_c_est_journalise(): void
     {
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF'], $this->h())->assertOk();
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction'], $this->h())->assertOk();
         DB::table('relais_meta')->updateOrInsert(['k' => 'battement'], ['v' => (string) ((int) (microtime(true) * 1000) - 600000)]);
         $this->postJson('/mere/activer', ['uuid' => 'M2', 'etiquette' => 'Nouveau serveur'], $this->h())->assertStatus(409)->assertJsonPath('code', 'mere_deja_active')
-            ->assertJsonPath('etiquette_actuelle', 'Serveur DAF')->assertJsonPath('silencieuse', true);
-        $this->postJson('/mere/activer', ['uuid' => 'M2', 'etiquette' => 'Nouveau serveur', 'remplacer' => true, 'confirmation' => ' serveur daf '], $this->h())->assertOk();
+            ->assertJsonPath('etiquette_actuelle', 'Serveur Direction')->assertJsonPath('silencieuse', true);
+        $this->postJson('/mere/activer', ['uuid' => 'M2', 'etiquette' => 'Nouveau serveur', 'remplacer' => true, 'confirmation' => ' serveur direction '], $this->h())->assertOk();
         $this->assertSame(1, DB::table('relais_audit')->where('action', 'mere_remplacee')->count());
-        $this->assertSame('Serveur DAF → Nouveau serveur', DB::table('relais_audit')->where('action', 'mere_remplacee')->value('detail'));
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF'], $this->h())->assertStatus(409)->assertJsonPath('silencieuse', false);
+        $this->assertSame('Serveur Direction → Nouveau serveur', DB::table('relais_audit')->where('action', 'mere_remplacee')->value('detail'));
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction'], $this->h())->assertStatus(409)->assertJsonPath('silencieuse', false);
         // La nouvelle mère passe pour vivante dès son activation : l'ancienne ne peut pas la remplacer à son tour.
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF', 'remplacer' => true, 'confirmation' => 'Nouveau serveur'], $this->h())->assertStatus(409)->assertJsonPath('code', 'mere_vivante');
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction', 'remplacer' => true, 'confirmation' => 'Nouveau serveur'], $this->h())->assertStatus(409)->assertJsonPath('code', 'mere_vivante');
     }
 
     public function test_un_remplacement_sans_le_nom_de_l_ancienne_mere_est_refuse_et_journalise(): void
     {
-        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur DAF'], $this->h())->assertOk();
+        $this->postJson('/mere/activer', ['uuid' => 'M1', 'etiquette' => 'Serveur Direction'], $this->h())->assertOk();
         DB::table('relais_meta')->updateOrInsert(['k' => 'battement'], ['v' => (string) ((int) (microtime(true) * 1000) - 600000)]);
         $r = $this->postJson('/mere/activer', ['uuid' => 'M2', 'etiquette' => 'Nouveau', 'remplacer' => true, 'confirmation' => 'Autre nom'], $this->h());
         $r->assertStatus(422)->assertJsonPath('code', 'confirmation_remplacement_invalide');

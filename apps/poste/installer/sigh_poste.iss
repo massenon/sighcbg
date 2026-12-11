@@ -1,4 +1,4 @@
-; =============================================================================
+﻿; =============================================================================
 ;  SIGH-CBG Poste : installateur Windows (Inno Setup 6), Clinique Baguidi
 ;
 ;  Compile par build_windows.bat, qui passe la version lue dans pubspec.yaml :
@@ -52,7 +52,7 @@
 #endif
 
 #define AppName "SIGH-CBG Poste"
-#define AppPublisher "Clinique Baguidi L'As de Coeur"
+#define AppPublisher "Clinique Baguidi L'As du Cœur"
 #define AppExeName "sigh_poste.exe"
 #define SetupBaseName "SIGH_Poste_Setup"
 #define SourceDir AddBackslash(SourcePath) + "..\build\windows\x64\runner\Release"
@@ -123,6 +123,13 @@ Source: "{#OcrDir}\*"; DestDir: "{app}\ocr"; Flags: ignoreversion recursesubdirs
 Source: "{#GraineEditeur}"; DestDir: "{app}"; Flags: ignoreversion
 #else
   #pragma message "ATTENTION : installer\donnees-editeur.json absent : coordonnees de l'editeur 'A saisir' a l'installation."
+#endif
+
+; LES AGENTS ET LEURS COMPTES (decision de la Direction, 25/11/2026) : installer\donnees-agents.json, ecrit par tool\preparer_agents.dart (fichier PRIVE hors depot, ignore par git) ; il ne porte que
+; les empreintes des mots de passe, jamais les mots de passe. Pose a cote de l'executable ; la mere l'ecrit une seule fois a son premier demarrage.
+#define GraineAgents AddBackslash(SourcePath) + "donnees-agents.json"
+#if FileExists(GraineAgents)
+Source: "{#GraineAgents}"; DestDir: "{app}"; Flags: ignoreversion
 #endif
 
 [Icons]
@@ -516,11 +523,13 @@ begin
   Refus := RefusMiseAJour();
   if Refus <> '' then
   begin
-    MsgBox(
+    // SuppressibleMsgBox : en /VERYSILENT /SUPPRESSMSGBOXES, le refus est journalise et l'installation s'arrete au lieu d'attendre un clic que personne ne fera (constate le 30/11/2026).
+    SuppressibleMsgBox(
       'Mise a jour BLOQUEE : ' + Refus + #13#10 + #13#10 +
-      'Avant de mettre a jour, ouvrez SIGH-CBG, onglet Parametres, « Export, import et mise a jour », puis « Preparer la mise a jour » : une sauvegarde verifiee et un export portable de moins de quelques heures sont exiges (le delai est un reglage de la clinique).' + #13#10 + #13#10 +
+      'Avant de mettre a jour, ouvrez SIGH-CBG et cliquez "Preparer la mise a jour" : sur un poste fileul, l''utilisateur du poste le fait lui-meme (onglet Parametres, "Parametres de ce poste") ; sur le poste mere, onglet Parametres, "Export, import et mise a jour". Une sauvegarde verifiee et un export portable de moins de quelques heures sont exiges (le delai est un reglage de la clinique).' + #13#10 + #13#10 +
       'En cas de force majeure, un administrateur peut lever le blocage depuis l''application (geste reserve, motif ecrit et journalise).',
-      mbError, MB_OK);
+      mbError, MB_OK, IDOK);
+    Log('Mise a jour BLOQUEE : ' + Refus);
     Result := False;
   end;
 end;

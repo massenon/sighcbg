@@ -37,7 +37,7 @@ void main() {
       }
       await toucher(t, find.text('Facture mensuelle').first);
       await t.pumpAndSettle();
-      expect(find.textContaining('Relevé et facture se recoupent pour les 1 souscripteur(s) du mois'), findsOneWidget);
+      expect(find.textContaining('Relevé et facture se recoupent'), findsNothing);
       expect(find.text('Facture mensuelle — DAYO ASSURANCE, juillet 2026'), findsOneWidget);
       expect(texteSp('46 378'), findsWidgets);
     });
@@ -47,9 +47,9 @@ void main() {
       await regler(t, 'ASK ASSURANCE BENIN', 7);
       expect(kpis(t), ['0', '0', '0 FCFA', '0 FCFA']);
       expect(find.text('Aucune prestation assurée pour cette compagnie sur le mois choisi.'), findsOneWidget);
-      // Design du kit (Direction, 25/11/2026, image 189) : l'état vide est un VideSigh DANS une CarteSigh, comme sur les autres écrans.
-      expect(find.descendant(of: find.byKey(const Key('releve:vide')), matching: find.byType(VideSigh)), findsOneWidget);
-      expect(find.ancestor(of: find.byType(VideSigh), matching: find.byType(CarteSigh)), findsWidgets);
+      // Direction, 01/12/2026 : l'état vide est le CORPS de l'écran (CorpsVideSigh, carte pleine hauteur), plus une carte posée sous la barre d'outils.
+      expect(find.byKey(const Key('releve:vide')), findsOneWidget);
+      expect(find.byType(CorpsVideSigh), findsOneWidget);
       await toucher(t, find.text('Éditer le relevé'));
       expect(find.text('Aucune prestation à relever sur ce mois.'), findsOneWidget);
       await toucher(t, find.text('Éditer la facture mensuelle'));
@@ -230,12 +230,14 @@ void main() {
       expect(f['etat'], 'reglee');
       expect((f['reglements'] as List).map((x) => (x as Map)['montant']), [1000, 29140]);
       expect(find.text('Facture mère soldée.'), findsOneWidget);
-      // Une écriture PAR règlement : débit 521000 Banque, crédit 411110, brouillon, équilibrée (RG-10).
+      // Une écriture PAR règlement : débit 521000 Banque, crédit créance de la compagnie, brouillon, équilibrée (RG-10).
       final ecr = m.collection('ecritures').toutes.where((e) => e['pieceId'] == id).toList();
       expect(ecr.length, 4);
       expect(ecr.every((e) => e['statut'] == 'brouillon' && e['journal'] == 'BQ'), isTrue);
-      expect(ecr.where((e) => e['compte'] == '521000').fold<num>(0, (a, e) => a + (e['debit'] as num)), 30140);
-      expect(ecr.where((e) => e['compte'] == '411110').fold<num>(0, (a, e) => a + (e['credit'] as num)), 30140);
+      // La banque : racine 521 (banques locales 521100, validé par le comptable le 07/12/2026).
+      expect(ecr.where((e) => '${e['compte']}'.startsWith('521')).fold<num>(0, (a, e) => a + (e['debit'] as num)), 30140);
+      // Référentiel SYSCOHADA (Direction, 07/12/2026, à valider par le comptable) : le crédit va à la créance de la COMPAGNIE.
+      expect(ecr.where((e) => e['compte'] == cpaCompteCreanceCompagnieGraine).fold<num>(0, (a, e) => a + (e['credit'] as num)), 30140);
       // Soldée : la commande disparaît.
       await toucher(t, find.text('Factures mères émises').first);
       await t.pumpAndSettle();
@@ -249,7 +251,7 @@ void main() {
       await toucher(t, find.text('Factures mères émises').first);
       await t.pumpAndSettle();
       expect(find.text('Enregistrer le règlement'), findsNothing);
-      expect(find.byTooltip('Réimprimer la facture mère'), findsWidgets);
+      expect(find.widgetWithText(BoutonSigh, 'Imprimer'), findsWidgets);
     });
 
     cas('l’aperçu d’une pièce non émise le dit', (t) async {

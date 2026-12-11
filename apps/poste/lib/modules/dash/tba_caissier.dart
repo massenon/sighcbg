@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m10/rhc_assurance_m10.dart' show apOuvrirVerification, apPeutExecuterBon;
 import 'tba_commun.dart';
 
 /// `dash-caissier` — « Tableau de bord — Caisse » : la file de l'encaissement. Le caissier ne choisit pas ce qu'il fait — la file le lui dit ; la
@@ -39,6 +41,16 @@ class EcranDashCaissier extends StatelessWidget with EcranMaquette {
               ('m8-reliquats', 'coins', 'Reliquats', 'Restes à recouvrer'),
               ('m8-caisse', 'calculator', 'État de caisse', 'Arrêté journalier à imprimer'),
             ]),
+            // « Vérifier un bon M10 » (relevé du 07/12/2026) : la modale du module M10 ; ABSENTE pour un profil qui ne peut pas l'exécuter.
+            if (apPeutExecuterBon(c))
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: BoutonSigh(
+                      key: const Key('dash:verifier-bon:caisse'),
+                      libelle: 'Vérifier un bon',
+                      icone: LucideIcons.scanLine,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () => apOuvrirVerification(context, c))),
             tbaCarte('Ce que vous faites ici — vos parcours', const ParcoursSigh(_parcours)),
           ],
           kpis: d.kpis,
@@ -111,6 +123,6 @@ const _parcours = [
     EtapeTba('Éditer l’arrêté de caisse', ecran: 'm8-caisse'),
     EtapeTba('Vérifier le point des ventes du jour',
         ecran: 'm6-point-ventes', detail: 'Le détail par client : c’est là qu’un écart de caisse se retrouve.'),
-    EtapeTba('Remettre à la Direction', poste: 'DAF'),
+    EtapeTba('Remettre à la Direction', poste: 'Direction'),
   ]),
 ];

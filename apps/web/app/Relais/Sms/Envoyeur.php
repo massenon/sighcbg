@@ -20,7 +20,7 @@ class Envoyeur
         }
 
         return match ((string) config('relais.sms.pilote', 'journal')) {
-            'journal' => new PiloteJournal(),
+            'journal' => new PiloteJournal,
             'http' => new PiloteHttp((array) config('relais.sms.http', [])),
             'twilio' => new PiloteTwilio((array) config('relais.sms.twilio', [])),
             'vonage' => new PiloteVonage((array) config('relais.sms.vonage', [])),

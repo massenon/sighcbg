@@ -14,6 +14,7 @@ import '../referentiels/periodes.dart';
 import '../referentiels/regles.dart' show joursEntre;
 import 'cpa_referentiels.dart' show CpaFiche;
 import 'cpb_donnees.dart';
+import 'cpc_etats_journal.dart' show cpcLiasseOuGabarit;
 import 'documents_fiscaux.dart';
 
 double _n(Object? v) => nombreOuZero(v);
@@ -62,12 +63,13 @@ List<CpbLigneFormulaire> _lignes(Object? liste) => [
 /// `L.RESULTAT` et `L.FLUX`.
 ///
 /// Les lignes se lisent de la liasse IMPORTÉE EN BASE ([DocumentsFiscaux.liasse]) ; elles sont mémorisées tant que la liasse en force est la même, et se reconstruisent quand un
-/// nouvel import prend le relais.
+/// nouvel import prend le relais. Sans liasse importée, les lignes sont celles du GABARIT du formulaire ([cpcLiasseOuGabarit], 11/12/2026) : mêmes références et préfixes,
+/// aucun montant déposé — les colonnes se calculent alors depuis le journal.
 Object? _liasseMemo;
 List<CpbLigneFormulaire>? _resultatMemo, _fluxMemo;
 
 void _synchroniser() {
-  final l = DocumentsFiscaux.liasse;
+  final l = cpcLiasseOuGabarit;
   if (!identical(l, _liasseMemo)) {
     _liasseMemo = l;
     _resultatMemo = _lignes(l['RESULTAT']);

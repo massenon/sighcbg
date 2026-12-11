@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_parametres.dart' show seuilClinique;
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -11,6 +12,10 @@ import 'rha_commun.dart';
 import 'rhb_commun.dart';
 import 'rhc_badge_carte.dart';
 import 'rhc_commun.dart';
+import 'rhe_complements.dart' show rheCleBadges, rheRefusCleBadgesAbsente, rheRenouvelerCleBadges, rheBadgesARerediter, rheReediterBadge;
+import '../../core/service_installation.dart';
+import '../../shell/gestes_ecran.dart' show gestePeutEcran;
+import 'rhf_dossier.dart' show rhfAjouterALaPlanche, rhfDeclarerPerdu;
 
 /// `m10-badges` — « Badges du personnel » : UN badge par agent, sa validité, sa remise, son retrait. Le badge est une PIÈCE IMPRIMÉE rattachée à un agent : sa place est
 /// M10, jamais un module nouveau (un module séparé aurait créé une seconde vérité sur l'identité du personnel). Un badge SE RETIRE, il ne se supprime pas (RG-14) : la
@@ -42,7 +47,7 @@ class _EtatBadges extends State<EcranBadges> {
     final actifs = [for (final b in tous) if (rhcEtatBadge(b['etat']).actif) b];
     final retires = [for (final b in tous) if (!rhcEtatBadge(b['etat']).actif) b];
     final expirant = rhcBadgesExpirant(actifs, c.aujourdhui);
-    final sansBadge = rhcAgentsSansBadge(rhcPersonnel(c), actifs);
+    final sansBadge = rhcAgentsSansBadge(rhcPersonnelProposable(c), actifs);
     final aEditer = actifs.where((b) => b['etat'] != 'remis').length;
     return rhbEspace([
       KpiGrilleSigh(kpis: [
@@ -50,13 +55,6 @@ class _EtatBadges extends State<EcranBadges> {
         KpiSigh(libelle: 'Remis à l’agent', valeur: nombre(actifs.where((b) => b['etat'] == 'remis').length), icone: LucideIcons.handCoins, ton: TonSigh.succes),
         KpiSigh(libelle: 'À éditer ou à remettre', valeur: nombre(aEditer), icone: LucideIcons.printer, ton: TonSigh.attention),
         KpiSigh(libelle: 'Expirent sous 60 jours', valeur: nombre(expirant.length), icone: LucideIcons.calendarClock, ton: expirant.isNotEmpty ? TonSigh.attention : TonSigh.neutre),
-        KpiSigh(libelle: 'Retirés (perte, départ)', valeur: nombre(retires.length), icone: LucideIcons.archive, ton: TonSigh.neutre),
-        KpiSigh(
-            libelle: 'Agents sans badge',
-            valeur: nombre(sansBadge.length),
-            icone: LucideIcons.userX,
-            ton: sansBadge.isNotEmpty ? TonSigh.danger : TonSigh.succes,
-            indice: 'Effectif rapproché du registre'),
       ]),
       OngletsSigh(onglets: [
         OngletDef(id: 'badges', libelle: 'Badges en cours (${actifs.length})', construire: (ctx) => _tableau(ctx, c, actifs, false)),
@@ -85,6 +83,43 @@ class _EtatBadges extends State<EcranBadges> {
       actions: [
         if (!retire && c.droit.editer)
           BoutonSigh(libelle: 'Émettre un badge', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _emettre(ctx, c, null)),
+        // RENOUVELER LA CLÉ DES BADGES (10/12/2026) : à la mère seulement, geste réservé « Régler le personnel » ; tracé, la nouvelle clé chiffrée et diffusée ; les badges signés par
+        // l'ancienne sont marqués à rééditer (commande ABSENTE sans le geste, jamais grisée).
+        if (!retire && !ServiceInstallation.de(c.magasin).rattache && gestePeutEcran(c, gesteRhRegler))
+          BoutonSigh(
+              key: const Key('rhc:renouveler-cle-badges'),
+              libelle: 'Renouveler la clé des badges',
+              icone: LucideIcons.keyRound,
+              variante: VarianteBouton.secondaire,
+              taille: TailleBouton.sm,
+              onPressed: () async {
+                final ok = await confirmerSigh(ctx,
+                    titre: 'Renouveler la clé des badges',
+                    message: 'Une nouvelle clé de signature remplace l’ancienne sur tous les postes. Les badges déjà émis ne se vérifieront plus : ils seront listés « à rééditer ».',
+                    libelleOk: 'Renouveler',
+                    dangereux: true);
+                if (!ok || !ctx.mounted) return;
+                final r = rheRenouvelerCleBadges(c.magasin, motif: 'Renouvellement demandé à l’écran des badges par ${acteur(c).nom}');
+                if (r.refus != null) {
+                  ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste);
+                  return;
+                }
+                ToastsSigh.afficher(ctx, 'Clé des badges renouvelée.', type: TypeToast.succes, detail: '${r.aRerediter.length} badge(s) à rééditer.');
+              }),
+        if (!retire && c.droit.editer && rheBadgesARerediter(c.magasin).isNotEmpty)
+          BoutonSigh(
+              key: const Key('rhc:rerediter-badges'),
+              libelle: 'Rééditer les badges (${rheBadgesARerediter(c.magasin).length})',
+              icone: LucideIcons.printer,
+              taille: TailleBouton.sm,
+              onPressed: () {
+                var n = 0;
+                for (final b in rheBadgesARerediter(c.magasin)) {
+                  if (rheReediterBadge(c.magasin, b)) n++;
+                }
+                ToastsSigh.afficher(ctx, n == 0 ? '${rheRefusCleBadgesAbsente.code} : ${rheRefusCleBadgesAbsente.motif}' : '$n badge(s) réédité(s) avec la nouvelle clé : à réimprimer.',
+                    type: n == 0 ? TypeToast.erreur : TypeToast.succes);
+              }),
       ],
       colonnes: [
         ColonneTableau(
@@ -133,6 +168,9 @@ class _EtatBadges extends State<EcranBadges> {
           BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer la carte', onPressed: () => _imprimer(ctx, c, b)),
           if (c.droit.editer && b['etat'] != 'remis') BoutonIcone(icone: LucideIcons.handCoins, libelle: 'Marquer remis à l’agent', onPressed: () => _marquerRemis(ctx, c, b)),
           if (c.droit.annuler) BoutonIcone(icone: LucideIcons.ban, libelle: 'Retirer le badge', onPressed: () => _retirer(ctx, c, b)),
+          // PERTE DÉCLARÉE et PLANCHE PRÉPARÉE (Direction, 06/12/2026).
+          if (c.droit.annuler) BoutonIcone(icone: LucideIcons.searchX, libelle: 'Déclarer perdu', onPressed: () => rhfDeclarerPerdu(ctx, c, b)),
+          if (c.droit.editer) BoutonIcone(icone: LucideIcons.layoutGrid, libelle: 'Ajouter à la planche', onPressed: () => rhfAjouterALaPlanche(ctx, c, b)),
         ] else if (c.droit.editer)
           BoutonIcone(icone: LucideIcons.rotateCcw, libelle: 'Émettre un remplacement', onPressed: () => _emettre(ctx, c, '${b['personnelId']}')),
       ],
@@ -183,17 +221,24 @@ class _EtatBadges extends State<EcranBadges> {
       return;
     }
     final col = c.magasin.collection('badges');
+    // La durée de validité EN VIGUEUR (paramètre daté `rh.validiteBadgeMois`, Direction, 06/12/2026) : jamais un nombre de mois écrit ici.
+    final dureeMois = seuilClinique(c.magasin, 'rh.validiteBadgeMois', c.aujourdhui);
     final ctl = ControleurFormulaire([
       ChampDef(nom: 'personnelId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: rhaOptionsEmployes(c.magasin)),
       ChampDef(nom: 'modeleId', libelle: 'Modèle de badge', type: TypeChamp.select, requis: true, options: [for (final m in modeles) OptionChamp('${m['id']}', '${m['libelle']}')]),
       const ChampDef(nom: 'emisLe', libelle: 'Date d’émission', type: TypeChamp.date, requis: true),
-      const ChampDef(nom: 'expireLe', libelle: 'Valable jusqu’au', type: TypeChamp.date, requis: true, aide: 'Proposé à 24 mois — durée d’attente, à arrêter par la Direction.'),
+      ChampDef(
+          nom: 'expireLe',
+          libelle: 'Valable jusqu’au',
+          type: TypeChamp.date,
+          requis: true,
+          aide: 'Proposé selon la durée de validité réglée ($dureeMois mois) : « Paramètres système », « Badge du personnel : durée de validité ».'),
       ChampDef(nom: 'etat', libelle: 'État à l’émission', type: TypeChamp.select, requis: true, options: [for (final e in rhcEtatsBadge) if (e.actif) OptionChamp(e.id, e.label)]),
     ], {
       'personnelId': personnelId ?? '',
       'modeleId': rhcModeleParDefaut(modeles)?['id'],
       'emisLe': iso(c.aujourdhui),
-      'expireLe': rhcExpirationDepuis(c.aujourdhui),
+      'expireLe': rhcExpirationDepuis(c.aujourdhui, dureeMois: dureeMois),
       'etat': 'a_editer',
     });
     afficherModale<void>(ctx,
@@ -203,8 +248,8 @@ class _EtatBadges extends State<EcranBadges> {
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           FormulaireSigh(controleur: ctl),
           const SizedBox(height: 12),
-          // E744 : le poste n'a pas de sélecteur de fichier (E726) — la photographie se COLLE sur la carte imprimée, et la carte le dit (« PHOTO À COLLER »).
-          const NoteSigh('La photographie de l’agent n’est pas chargée à l’écran : la carte imprimée porte le cadre « PHOTO À COLLER » (le poste n’a pas encore de sélecteur de fichier).',
+          // PHOTOGRAPHIE (Direction, 06/12/2026) : celle enregistrée à la fiche de l'agent est reprise sur le badge ; sans elle, la carte imprimée porte « PHOTO À COLLER ».
+          const NoteSigh('La photographie enregistrée à la fiche de l’agent (onglet « Dossier & départ ») est reprise sur le badge. Sans photographie, la carte imprimée porte le cadre « PHOTO À COLLER ».',
               ton: TonSigh.neutre, icone: LucideIcons.image),
           const SizedBox(height: 12),
           const NoteSigh('Le code QR portera le matricule et le numéro de série, rien d’autre. Un QR qui porterait le nom en clair remplacerait un contrôle par une simple lecture.',
@@ -234,6 +279,11 @@ class _EtatBadges extends State<EcranBadges> {
                           type: TypeToast.erreur, detail: 'Deux badges valides pour un même agent laisseraient une carte circuler sans titulaire.');
                       return;
                     }
+                    // Sans la clé de la clinique (poste rattaché qui ne l'a pas encore reçue), le badge ne s'émet pas : refus nommé, rien n'est écrit.
+                    if (rheCleBadges(c.magasin) == null) {
+                      ToastsSigh.afficher(ctx, '${rheRefusCleBadgesAbsente.code} : ${rheRefusCleBadgesAbsente.motif}', type: TypeToast.erreur, detail: rheRefusCleBadgesAbsente.geste);
+                      return;
+                    }
                     final etat = '${v['etat']}';
                     final r = col.inserer({
                       'statut': 'actif',
@@ -244,6 +294,7 @@ class _EtatBadges extends State<EcranBadges> {
                       'poste': a['poste'],
                       'service': a['service'],
                       'modeleId': v['modeleId'],
+                      if ('${a['photo'] ?? ''}'.isNotEmpty) 'photo': a['photo'],
                       'emisLe': v['emisLe'],
                       'expireLe': v['expireLe'],
                       'etat': etat,
@@ -252,6 +303,8 @@ class _EtatBadges extends State<EcranBadges> {
                       '_creePar': acteur(c).nom,
                       '_creeLe': c.aujourdhui.toIso8601String(),
                     }, prefixe: 'BDG');
+                    // QR SIGNÉ (Direction, 06/12/2026) : le jeton dérive de la clé de vérification du poste et de la charge (matricule, numéro de série) ; il est écrit sur le badge.
+                    col.mettreAJour(r.fiche['id'], {'jeton': rh2JetonBadge(rheCleBadges(c.magasin)!, rhcBadgeQR(r.fiche))}, journaliser: false);
                     fermer();
                     ToastsSigh.afficher(ctx, 'Badge ${r.fiche['numero']} émis.', type: TypeToast.succes, detail: '${a['nomComplet']}', annuler: r.annuler, messageAnnulation: 'Émission annulée.');
                   }),
@@ -313,7 +366,7 @@ class _EtatBadges extends State<EcranBadges> {
   void _fiche(BuildContext ctx, ContexteEcran c, Fiche b) {
     final mod = rhcModeleDe(c, b);
     final v = rhcVerdictBadge(b, c.aujourdhui);
-    final charge = rhcBadgeQR(b);
+    final charge = rh2ChargeBadge(rhcBadgeQR(b), b['jeton'], octetsMax: rhcQrOctetsMax);
     afficherTiroir<void>(ctx,
         titre: '${b['numero']}',
         sousTitre: '${b['agent']}',
@@ -343,7 +396,8 @@ class _EtatBadges extends State<EcranBadges> {
                   rhcBadge(v.label, v.ton),
                   Padding(padding: const EdgeInsets.only(top: 4), child: Text(v.message, style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14))),
                   Padding(padding: const EdgeInsets.only(top: 8), child: Text(charge, style: const TextStyle(fontFamily: 'LiberationMono', fontSize: 12, height: 16 / 12, color: JetonsShell.slate400))),
-                  const Text('Le code ne porte que le matricule et le numéro de série.', style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
+                  Text('${b['jeton'] ?? ''}'.isEmpty ? 'Le code ne porte que le matricule et le numéro de série. Badge émis avant la signature des badges : à rééditer pour obtenir un jeton de vérification.' : 'Le code porte le matricule, le numéro de série et un jeton de vérification signé par ce poste.',
+                      style: const TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
                 ])),
               ])),
         ]),

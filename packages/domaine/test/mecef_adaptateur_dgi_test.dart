@@ -233,7 +233,8 @@ void main() {
 
   test('un avoir exige sa référence et passe par avoir()', () async {
     final a = rest(const ReponseHttpMecef(200, {'uid': 'x'}));
-    final av = _depuis(entree, modif: {'type': 'FA', 'reference': 'uid-origine'});
+    // La référence est un code MECeF/DGI (24 caractères sans tirets, spécification v1.0 p. 9 ; tranché le 10/12/2026) : valeur fictive.
+    final av = _depuis(entree, modif: {'type': 'FA', 'reference': 'ABCD-EFGH-IJKL-MNOP-QRST-UVWX'});
     expect((await a.avoir(av)).uid, 'x');
     await expectLater(a.ouvrirFacture(av), throwsA(isA<ErreurMecef>()));
     await expectLater(a.avoir(_depuis(entree)), throwsA(isA<ErreurMecef>()));

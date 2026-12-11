@@ -2,6 +2,7 @@
 // connexion »). Une VRAIE mère et un vrai fileul : « Modifier » l'utilisateur attribué rend un code UNE fois ; la mère n'en garde que l'empreinte Argon2id ; le poste la reçoit à son prochain échange,
 // ne garde plus le compte de l'ancien utilisateur ; la première connexion du nouveau efface l'empreinte à la mère ; journal et cloche sans secret. Les téléphones appairés avant l'utilisateur attribué
 // sont dits « à réappairer » (code PIN). Données fictives.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -44,12 +45,16 @@ void main() {
   setUp(() async {
     tmp = Directory.systemTemp.createTempSync('sigh-reattribution-');
     relais = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    // ARRÊT PROPRE (10/12/2026) : une requête de la mère peut être en vol quand le relais d'essai s'arrête ; sa lecture ou sa réponse échoue alors. L'échec est gardé ICI (il ne remonte
+    // plus dans la zone du test, où il faisait échouer un test pourtant juste).
     relais.listen((req) async {
-      await utf8.decoder.bind(req).join();
-      req.response.headers.contentType = ContentType.json;
-      req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
-      await req.response.close();
-    });
+      try {
+        await utf8.decoder.bind(req).join();
+        req.response.headers.contentType = ContentType.json;
+        req.response.write(req.uri.path == '/mere/appareils' ? '{"appareils":[]}' : '{}');
+        await req.response.close();
+      } catch (_) {/* relais d'essai arrêté pendant la requête */}
+    }, onError: (Object _) {});
     mere = await Mere.creer(ConfigMere(port: 0, dbChemin: ':memory:', admin: 'adm', dossierSauvegardes: '${tmp.path}/s', relais: 'http://127.0.0.1:${relais.port}'));
     await mere.demarrer();
     base = 'http://127.0.0.1:${mere.portEcoute}';
@@ -61,8 +66,13 @@ void main() {
   });
 
   tearDown(() async {
+    // La mère s'arrête D'ABORD (plus aucune requête nouvelle vers le relais) ; le relais se ferme ensuite en laissant finir ce qui est en vol, de force seulement après 5 s.
     await mere.arreter();
-    await relais.close(force: true);
+    try {
+      await relais.close().timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      await relais.close(force: true);
+    }
     try {
       tmp.deleteSync(recursive: true);
     } catch (_) {}
@@ -119,7 +129,7 @@ void main() {
   });
 
   test('un téléphone appairé AVANT son utilisateur attribué est dit « à réappairer » (il garde le code PIN)', () async {
-    final c = await chez('POST', '/admin/code', {'etiquette': 'Téléphone', 'role': 'mobile', 'profil': 'soignant', 'fonction': 'infirmier'});
+    final c = await chez('POST', '/admin/code', {'etiquette': 'Téléphone', 'role': 'mobile', 'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
     final ref = (await mere.base.select('SELECT ref FROM codes WHERE code=?', ['${c['code']}'])).first['ref'];
     await mere.base.exec("INSERT INTO appareils(uuid,etiquette,role,etat,code_ref,utilisateur,utilisateur_libelle) VALUES('T1','Téléphone','mobile','actif',?,'USR002','Agent Fictif Ancien')", [ref]);
     final etat = await chez('GET', '/admin/etat');

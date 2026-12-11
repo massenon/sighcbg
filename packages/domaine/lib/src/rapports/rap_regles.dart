@@ -10,6 +10,7 @@ import '../administration/adm_regles.dart' show admAleatoire;
 import '../configuration/cfb_donnees.dart' show cfbGroupesArticles;
 import '../format/format_fr.dart';
 import '../format/js.dart';
+import '../caisse/prise_en_charge_personnel.dart';
 import '../format/recherche.dart';
 import '../impression/etat.dart';
 import '../impression/identite.dart';
@@ -197,7 +198,7 @@ List<RapPoste> rapAgreger(List<RapFiche> factures, Iterable<RapFiche> produits, 
         'nature' => rapOu(f['type'], '—'),
         _ => rapOu(f['assureur'], 'Sans assurance'),
       };
-      final g = ajouter(v, nombreOuZero(f['montantTTC']), (f['lignes'] is List ? (f['lignes'] as List).length : 0).toDouble());
+      final g = ajouter(v, montantImputeDeLaPiece(f), (f['lignes'] is List ? (f['lignes'] as List).length : 0).toDouble());
       g.pieces++;
       g.assureur += nombreOuZero(f['partAssurance']);
       g.patient += f['partPatient'] != null ? nombreOuZero(f['partPatient']) : nombreOuZero(f['montantTTC']);
@@ -318,7 +319,7 @@ List<(String, String)> rapDonneesSection(String id, RapSources s) {
       ];
     case 'financier':
       return [
-        ('Chiffre d’affaires', money(_somme(s.factures, (f) => f['montantTTC']))),
+        ('Chiffre d’affaires', money(_somme(s.factures, montantImputeDeLaPiece))),
         ('Montant encaissé', money(_somme(s.factures, (f) => f['montantPaye']))),
         ('Reste à recouvrer', money(_somme(s.factures, (f) => f['reliquat']))),
         ('Nombre de factures', num_(n(s.factures))),

@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rap_commun.dart';
+import 'rap_favoris.dart';
 
 /// `rapports-bibliotheque` — « Bibliothèque des états » : le catalogue de tous les états et rapports éditables (CDCT §21), chacun avec l'accès direct à
 /// l'écran qui sait le produire, plus les mentions de l'en-tête officiel UNIQUE et le pied de page normalisé.
@@ -54,6 +55,9 @@ class EcranRapBibliotheque extends StatelessWidget with EcranMaquette {
             ton: TonSigh.neutre,
             indice: 'Brand Configuration Center'),
       ]),
+      const SizedBox(height: 16),
+      // Vague 3 (Direction, 06/12/2026) : les favoris de l'utilisateur, la périodicité et le format réglés.
+      const CarteFavorisEtats(),
       const SizedBox(height: 16),
       LayoutBuilder(builder: (context, k) {
         final mentions = _Mentions(
@@ -129,7 +133,7 @@ class _Mentions extends StatelessWidget {
         ('Adresse postale', IdentiteClinique.bp),
         ('Téléphones', IdentiteClinique.telephones.join('  /  ')),
         ('Adresse électronique', IdentiteClinique.email),
-        ('Autorisation d’ouverture', IdentiteClinique.autorisation),
+        ('Autorisation d’ouverture', IdentiteClinique.autorisationOuverture),
         (
           'IFU',
           Text(IdentiteClinique.ifu,
@@ -159,7 +163,15 @@ class _Tuile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    return ListenableBuilder(
+        listenable: Listenable.merge([colFavorisEtats(c.magasin), colReglagesEtats(c.magasin)]),
+        builder: (context, _) => _contenu(context, c));
+  }
+
+  Widget _contenu(BuildContext context, ContexteEcran c) {
     final ok = e.disponible;
+    final favori = rapFavorisDe(colFavorisEtats(c.magasin).actives, acteurNom(c)).contains(e.etat);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -178,11 +190,21 @@ class _Tuile extends StatelessWidget {
                 color: ok ? TonSigh.succes.icone600 : JetonsShell.slate400)),
         const SizedBox(width: 12),
         Expanded(
-            child: Text(e.etat,
-                style: const TextStyle(
-                    color: JetonsShell.slate700,
-                    fontSize: 14,
-                    height: 20 / 14))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(e.etat,
+              style: const TextStyle(
+                  color: JetonsShell.slate700,
+                  fontSize: 14,
+                  height: 20 / 14)),
+          Text(rapLigneReglage(c.magasin, e.etat),
+              style: const TextStyle(color: JetonsShell.slate400, fontSize: 11, height: 15 / 11)),
+        ])),
+        BoutonIcone(
+            icone: favori ? LucideIcons.starOff : LucideIcons.star,
+            libelle: favori ? 'Retirer des favoris' : 'Ajouter aux favoris',
+            onPressed: () => rapBasculerFavori(context, e.etat)),
+        if (c.droit.editer)
+          BoutonIcone(icone: LucideIcons.slidersHorizontal, libelle: 'Régler la périodicité', onPressed: () => rapReglerEtat(context, e.etat)),
         const SizedBox(width: 12),
         if (ok)
           BoutonSigh(

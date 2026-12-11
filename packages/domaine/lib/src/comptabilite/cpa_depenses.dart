@@ -9,6 +9,7 @@
 library;
 
 import '../format/js.dart';
+import '../caisse/encaissement.dart' show compteCaisse;
 import 'cpa_ecritures.dart';
 import 'cpa_referentiels.dart';
 import '../numerotation/numerotation.dart';
@@ -77,7 +78,7 @@ List<CpaFiche> cpaEcrituresDepense(CpaFiche dep, CpaFiche? tresorerie, {Iterable
       },
     {
       ...base,
-      'compte': tresorerie != null ? tresorerie['compteComptable'] : '571000',
+      'compte': tresorerie != null ? tresorerie['compteComptable'] : compteCaisse,
       'compteLibelle': tresorerie != null ? intitule : 'Caisse',
       'libelle': 'Décaissement — ${tresorerie != null ? intitule : 'trésorerie'}',
       'debit': 0,

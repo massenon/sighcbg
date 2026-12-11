@@ -74,6 +74,13 @@ const Map<String, ({String champ, String marqueur})> champsNumero = {
   // PLANNING (17/11/2026) : la référence humaine d'un congé ou d'un ordre de mission (`CG-…`, `OM-…`) se prend dans la série du poste ; deux postes hors ligne peuvent en donner la même : jamais corrigée en silence.
   'conges': (champ: 'reference', marqueur: 'numeroEnDoublon'),
   'missions': (champ: 'reference', marqueur: 'numeroEnDoublon'),
+  // LES REGISTRES NUMÉROTÉS (10/12/2026) : la mère attribue le rang définitif d'un numéro provisoire ; un numéro définitif venu d'un poste d'une version antérieure peut encore doubler
+  // celui d'un autre poste : jamais renuméroté en silence, MARQUÉ ici (et consigné à la mère).
+  'naissances': (champ: 'reference', marqueur: 'numeroEnDoublon'),
+  'accouchements': (champ: 'reference', marqueur: 'numeroEnDoublon'),
+  'deces': (champ: 'reference', marqueur: 'numeroEnDoublon'),
+  'registreSONU': (champ: 'reference', marqueur: 'numeroEnDoublon'),
+  'avortements': (champ: 'numeroOrdre', marqueur: 'numeroEnDoublon'),
 };
 
 String _j(Object? o) => jsonEncode(o);

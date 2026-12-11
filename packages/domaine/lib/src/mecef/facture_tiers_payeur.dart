@@ -18,7 +18,7 @@ import '../comptabilite/cpd_bareme_aib.dart' show CpdFiche;
 import '../comptabilite/cpd_parametres_aib.dart' show CpdParametresAib;
 import '../droits/gestes_reserves.dart';
 import '../numerotation/numerotation.dart';
-import 'acheteur_aib.dart';
+import '../comptabilite/aib_taux.dart';
 import 'montants.dart';
 
 /// La collection des factures à une entreprise (propre à M9). Elle voyage entre les postes (famille A de la mère, jamais vers un téléphone) mais ne s'ÉCRIT que sur la mère :
@@ -74,14 +74,17 @@ String _montant(num n) => n.toStringAsFixed(n.truncateToDouble() == n ? 0 : 2).r
 String _iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// ÉMETTRE une facture à une entreprise : le refus nommé, ou la fiche à écrire. Ordre des contrôles : le geste ; la ligne du relevé ; les filles déjà réclamées ; l'acheteur (IFU et
-/// nom, tous deux obligatoires pour un tiers payeur) ; la situation d'AIB CHOISIE ; le taux du barème arrêté ; les montants de la normalisation (entiers, total cohérent).
+/// nom : le nom est obligatoire, l'IFU ne l'est plus — décision du 01/12/2026) ; le TAUX D'AIB SAISI (décimal permis, 0 = pas d'AIB) et QUI la porte (la clinique l'ajoute, ou
+/// l'assureur la retient au règlement) ; les montants de la normalisation (entiers, total cohérent). Plus de barème ni de situation.
 VerdictFactureTiers emettreFactureTiersPayeur({
   required String role,
   DroitsGestes? gestes,
   bool fileul = false,
   required Object? acheteurIfu,
   required Object? acheteurNom,
-  required Object? situationChoisie,
+  Object? situationChoisie,
+  Object? aibTaux,
+  String? aibMode,
   required String compagnieCode,
   required String compagnieNom,
   required String periode,
@@ -91,8 +94,8 @@ VerdictFactureTiers emettreFactureTiersPayeur({
   Iterable<Map<String, Object?>> facturesTiers = const [],
   Iterable<Map<String, Object?>> facturesMere = const [],
   required DateTime date,
-  required Iterable<CpdFiche> situations,
-  required Iterable<CpdFiche> versions,
+  Iterable<CpdFiche> situations = const [],
+  Iterable<CpdFiche> versions = const [],
   CpdParametresAib? parametres,
   num tauxTvaCourant = 0,
   required String auteur,
@@ -105,7 +108,7 @@ VerdictFactureTiers emettreFactureTiersPayeur({
   }
   if (role.isEmpty || !(gestes ?? gestesOrigine()).peut(role, gesteFactureTiersEmettre)) {
     return non('TIERS_PAYEUR_RESERVE', 'Émettre une facture à une entreprise est un geste réservé (« Émettre une facture à une entreprise ») que votre rôle ne détient pas.',
-        'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
+        'Demander au comptable ou à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
   }
   // BE 1 (Direction, 23/11/2026) : le caissier émet, il ne décide JAMAIS de l'AIB. Choisir la situation de l'acheteur est le geste de l'AIB (`aib_tenir`) : sans lui, la pièce se propose en
   // brouillon (nouvelle pièce, lignes d'un patient) et un détenteur du geste décide ; ici, où la situation se choisit à l'émission, le refus est nommé.
@@ -130,21 +133,21 @@ VerdictFactureTiers emettreFactureTiersPayeur({
   }
   final ifu = '${acheteurIfu ?? ''}'.replaceAll(RegExp('[\\s  ]'), '');
   final nom = '${acheteurNom ?? ''}'.trim();
-  if (ifu.isEmpty) {
-    return non('IFU_ACHETEUR_REQUIS', 'L’IFU de l’entreprise est obligatoire : une facture à un tiers payeur identifie son acheteur.', 'Saisir l’IFU de l’entreprise (13 chiffres).');
+  if (ifu.isNotEmpty && !RegExp('^\\d{${(parametres ?? CpdParametresAib.graine).longueurIfu}}\$').hasMatch(ifu)) {
+    return non('IFU_INVALIDE', 'L’IFU de l’entreprise (« $ifu ») doit comporter exactement ${(parametres ?? CpdParametresAib.graine).longueurIfu} chiffres.', 'Corriger l’IFU, ou le laisser vide.');
   }
   if (nom.isEmpty) {
-    return non('NOM_ACHETEUR_ABSENT', 'Le nom de l’entreprise est obligatoire : il accompagne son IFU sur la pièce normalisée.', 'Saisir le nom de l’entreprise qui porte cet IFU.');
+    return non('NOM_ACHETEUR_ABSENT', 'Le nom de l’entreprise est obligatoire sur la pièce.', 'Saisir le nom de l’entreprise.');
   }
-  final situation = '${situationChoisie ?? ''}'.trim();
-  if (situation.isEmpty) {
-    return non('AIB_SITUATION_A_CHOISIR', 'La situation de l’acheteur au barème de l’AIB n’est jamais présumée : le comptable la choisit.',
-        'Choisir la situation de l’entreprise dans la liste du barème (Paramètres, « Acompte sur impôt (AIB) »).');
-  }
-  final ach = acheteurNormaliseAuBareme(ifu: ifu, nom: nom, situationChoisie: situation, date: date, situations: situations, versions: versions, parametres: parametres);
-  if (ach.acheteur == null) {
-    final r = ach.refus!;
-    return non(r.code, r.motif, r.geste);
+  // LE TAUX SE SAISIT (décision du 01/12/2026) : vide = pas d'AIB ; sinon un pourcentage de 0 à 100, décimal permis, et l'on dit QUI la porte.
+  final tauxVide = '${aibTaux ?? ''}'.trim().isEmpty;
+  final refusTaux = tauxVide ? null : aibControlerTaux(aibTaux);
+  if (refusTaux != null) return non('AIB_TAUX_INVALIDE', refusTaux.replaceFirst('AIB_TAUX_INVALIDE : ', ''), 'Saisir le taux de l’AIB (exemple : 2,5), ou laisser vide : pas d’AIB.');
+  final t0 = tauxVide ? 0 : aibLireTaux(aibTaux)!;
+  final taux = t0 == t0.roundToDouble() ? t0.toInt() : t0;
+  final mode = (aibMode ?? '').trim();
+  if (taux != 0 && mode != 'base_plus_aib' && mode != 'aib_soustrait') {
+    return non('AIB_MODE_ABSENT', 'Qui porte l’AIB n’est pas dit : la clinique l’ajoute à sa facture, ou l’assureur la retient au règlement.', 'Choisir l’une des deux.');
   }
   final designation = 'Prise en charge des soins — ${ligne.souscripteur} (${compagnieNom.isEmpty ? compagnieCode : compagnieNom}, $periodeLibelle)';
   final m = mecefMontants(
@@ -152,7 +155,7 @@ VerdictFactureTiers emettreFactureTiersPayeur({
         {'id': 'L001', 'designation': designation, 'quantite': 1, 'prixUnitaire': montant, 'montantBrut': montant, 'remise': 0, 'partAssureur': 0, 'partPersonnel': 0}
       ],
       totalAttendu: montant,
-      aibTaux: ach.acheteur!.aibTaux,
+      aibTaux: taux,
       tauxTvaCourant: tauxTvaCourant);
   if (!m.ok) {
     final r = m.refus!;
@@ -168,10 +171,11 @@ VerdictFactureTiers emettreFactureTiersPayeur({
     'date': _iso(date),
     'acheteurIfu': ifu,
     'acheteurNom': nom,
-    'aibSituation': ach.acheteur!.aibSituation,
-    'aibTaux': ach.acheteur!.aibTaux,
-    'aibMotif': ach.aib.motif,
+    'aibTaux': taux,
+    if (taux != 0) 'aibMode': mode,
+    'aibMotif': taux == 0 ? 'Pas d’AIB.' : 'Taux saisi à l’émission : ${aibLibelleTaux(taux)}, ${mode == 'aib_soustrait' ? 'retenue par l’assureur au règlement' : 'ajoutée à la facture par la clinique'}.',
     'aibMontant': mt.aib,
+    if (taux != 0 && mode == 'aib_soustrait') 'montantDu': mt.base - mt.aib,
     'montantTTC': mt.total,
     'montantHT': mt.ht,
     'tva': mt.tva,

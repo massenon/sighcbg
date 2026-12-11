@@ -85,7 +85,7 @@ La Direction demande d'implémenter tout ce qui manque : (1) sauvegarde vérifi�
 ## 13. Règlement en plusieurs versements, modes différents (Direction de Baguidi, 20/11/2026)
 Un patient peut régler UNE facture en autant de versements que nécessaire, de modes différents (ex. Mobile Money puis espèces).
 1. **Nombre de versements** : autant que nécessaire. Les TYPES de versement et leurs MODALITÉS sont des paramètres (liste réglable dans les Paramètres), jamais en dur.
-2. **Pas de différé multi-jours** : le règlement mixte se fait LE MÊME JOUR ; la facture ne se solde pas sur plusieurs jours (la règle existante des restes dus d'un autre jour n'est pas étendue).
+2. **Pas de différé multi-jours** : le règlement mixte se fait LE MÊME JOUR ; la facture ne se solde pas sur plusieurs jours (la règle existante des restes dus d'un autre jour n'est pas étendue). *Précisé le 01/12/2026 : le règlement mixte reste d'un jour ; le reste dû d'une facture peut être différé par un engagement de paiement daté posé à l'émission, accordé par un geste réservé (voir DECISIONS-2026-11-21.md, section du 01/12/2026).*
 3. **Prestations bloquées** : règle gardée — une prestation (examen, délivrance…) n'est débloquée que lorsque SA ligne est entièrement payée.
 4. **Mobile Money** : la liste des opérateurs est PARAMÉTRABLE (CRUD) ; la référence de transaction est saisie à la main (aucune intégration API).
 5. **Assurés ou non** : le règlement en plusieurs versements concerne la part du PATIENT, pour les assurés comme pour les non-assurés.

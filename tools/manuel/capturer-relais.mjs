@@ -66,13 +66,15 @@ export const INVENTAIRE = [
   { page: 'opacite', route: 'panneau.opacite', png: ['30-opacite'] },
   { page: 'parametres', route: 'panneau.parametres', png: ['31-parametres', '32-parametres-synchro', '33-parametres-smtp', '34-parametres-smtp-enregistre', '35-parametres-smtp-test', '36-parametres-smtp-echec', '37-parametres-recuperation', '38-parametres-coffre-envoye'] },
   { page: 'hebergement', route: 'panneau.hebergement', png: ['39-hebergement'] },
+  { page: 'securite', route: 'panneau.securite', png: ['51-securite'] },
   { page: 'sauvegarde', route: 'panneau.sauvegarde', png: ['40-sauvegarde', '41-sauvegarde-export', '42-sauvegarde-horssite', '43-sauvegarde-limites-refus'] },
   { page: 'satisfaction', route: null, png: ['44-satisfaction', '45-satisfaction-etroite', '46-satisfaction-merci', '47-satisfaction-invalide'] },
   { page: 'menu-etroit', route: null, png: ['48-menu-tiroir-etroit'] },
   { page: 'deconnexion', route: null, png: ['49-deconnexion', '50-erreur-404'] },
 ];
 // Routes GET du panneau qui ne sont pas des pages : points d'API JSON appelés par la page elle-même (couverts par la page qui les appelle).
-const ROUTES_SANS_PAGE = new Set(['panneau.consultation.appareils', 'panneau.consultation.enveloppes', 'panneau.consultation.reglage', 'panneau.smtp']);
+// `panneau.totp` : saisie du code de la double authentification, servie seulement à une session dont la double authentification est ACTIVE (le relais jetable n'en active aucune) : pas de capture.
+const ROUTES_SANS_PAGE = new Set(['panneau.consultation.appareils', 'panneau.consultation.enveloppes', 'panneau.consultation.reglage', 'panneau.smtp', 'panneau.totp']);
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------
 const journal = (m) => console.log(`[relais-manuel] ${m}`);
@@ -439,11 +441,14 @@ async function capturer() {
       if (c && existsSync(join(base, c, 'chrome-win', 'chrome.exe'))) exe = join(base, c, 'chrome-win', 'chrome.exe');
     }
   }
-  try { navigateur = await chromium.launch(); } catch (e) {
+  // CHROMIUM_EXE désigné l'emporte : la page de satisfaction exige Web Crypto X25519, absent des Chromium antérieurs à la version 137.
+  if (process.env.CHROMIUM_EXE) navigateur = await chromium.launch({ executablePath: process.env.CHROMIUM_EXE });
+  else try { navigateur = await chromium.launch(); } catch (e) {
     if (!exe) throw e;
     navigateur = await chromium.launch({ executablePath: exe });
   }
-  contexte = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: 'Africa/Porto-Novo', colorScheme: 'light' });
+  // bypassCSP : la politique de sécurité du relais (script-src sans 'unsafe-eval') refuse l'évaluation des attentes `waitForFunction` de Playwright ; la capture n'en dépend pas.
+  contexte = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, bypassCSP: true, locale: 'fr-FR', timezoneId: 'Africa/Porto-Novo', colorScheme: 'light' });
   page = await contexte.newPage();
   page.on('dialog', (d) => d.accept());
 
@@ -451,7 +456,7 @@ async function capturer() {
   await aller('/panneau/connexion');
   await figer(nomDe('01-connexion'), { hmin: 900, hmax: 900 });
   {
-    const etroit = await navigateur.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'fr-FR', colorScheme: 'light' });
+    const etroit = await navigateur.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, bypassCSP: true, locale: 'fr-FR', colorScheme: 'light' });
     const p2 = await etroit.newPage();
     const ancien = page; page = p2;
     await aller('/panneau/connexion');
@@ -608,6 +613,8 @@ async function capturer() {
   // --- Hébergement, sauvegardes ----------------------------------------------------------------------------------------------------------------
   await aller('/panneau/hebergement');
   await figer(nomDe('39-hebergement'));
+  await aller('/panneau/securite');
+  await figer(nomDe('51-securite'));
   await aller('/panneau/sauvegarde');
   await figer(nomDe('40-sauvegarde'), { hmax: 1300 });
   await page.click('button:has-text("Exporter maintenant")');
@@ -620,7 +627,7 @@ async function capturer() {
   await figer(nomDe('43-sauvegarde-limites-refus'), { region: '#hors-site' });
 
   // --- Pages publiques -------------------------------------------------------------------------------------------------------------------------
-  const publique = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'fr-FR', colorScheme: 'light' });
+  const publique = await navigateur.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, bypassCSP: true, locale: 'fr-FR', colorScheme: 'light' });
   const pp = await publique.newPage();
   const sauve = page; page = pp;
   await aller(`/satisfaction/${JETON_SATISFACTION}`);
@@ -641,7 +648,7 @@ async function capturer() {
 
   // --- Menu étroit, SMS Vonage (paramètres manquants), déconnexion, erreur ---------------------------------------------------------------------
   {
-    const etroit = await navigateur.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'fr-FR', colorScheme: 'light' });
+    const etroit = await navigateur.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, bypassCSP: true, locale: 'fr-FR', colorScheme: 'light' });
     const p2 = await etroit.newPage();
     const ancien = page; page = p2;
     await seConnecter(NOUVEAU_MDP);

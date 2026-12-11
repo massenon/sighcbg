@@ -7,7 +7,7 @@ library;
 
 import 'definitions.dart';
 import 'parametres.dart';
-import '../rh/rhc_regles.dart' show rhcCleMontantStandard, rhcMontantStandardSemence;
+import '../rh/rhc_regles.dart' show rhcCleMontantStandard, rhcCleCotisationFusionnee;
 import '../administration/adm_regles.dart' show admCleForfaitAmbulance, admClePrixKmAmbulance, admForfaitAmbulanceSemence, admPrixKmAmbulanceSemence;
 
 const String cleDelaiPreavisPeremption = 'stock.delaiPreavisPeremptionJours';
@@ -97,6 +97,13 @@ int joursArticlesImmobilesA(Iterable<Map<String, Object?>> fichesParametres, Str
   return (borne1: balanceAgeeAssureurBorne1Semee, borne2: balanceAgeeAssureurBorne2Semee);
 }
 
+/// Un TAUX GÉNÉRAL DE L'AIB en vigueur à [date] (`aib.tauxSalaires`, `aib.tauxPrestations`, décision du 01/12/2026) : la version datée qui s'applique, 0 sans version
+/// (aucune AIB : aucun taux n'est inventé). Une valeur illisible ou hors de 0 à 100 vaut aussi 0.
+num aibTauxGeneralA(Iterable<Map<String, Object?>> fichesParametres, String cle, String date) {
+  final v = _valeurA(fichesParametres, cle, date);
+  return v is num && v.isFinite && v >= 0 && v <= 100 ? v : 0;
+}
+
 /// Le mode du montant dû par un tiers EN VIGUEUR à [date] (`tiers.modeMontantDu`, BE 2) : la version datée qui s'applique, sinon « base + AIB » (valeur d'attente, à valider).
 String tiersModeMontantDuA(Iterable<Map<String, Object?>> fichesParametres, String date) {
   final v = _valeurA(fichesParametres, 'tiers.modeMontantDu', date);
@@ -122,11 +129,16 @@ List<({String libelle, int min, int? max})> tranchesBalanceAgeePatient(int borne
   ];
 }
 
-/// La participation standard par agent aux événements du personnel EN VIGUEUR à [date] (paramètre `rh.participationStandardParAgent`, lot 1 de l'inventaire des valeurs
-/// en dur) : la version datée qui s'applique, sinon la graine (1 000 F). Une valeur illisible ou négative retombe sur la graine.
-int participationStandardA(Iterable<Map<String, Object?>> fichesParametres, String date) {
-  final n = _entier(_valeurA(fichesParametres, rhcCleMontantStandard, date));
-  return n != null && n >= 0 ? n : rhcMontantStandardSemence;
+/// La COTISATION DES ÉVÉNEMENTS (participation standard par agent) EN VIGUEUR à [date] (paramètre `rh.participationStandardParAgent`, fusionné le 07/12/2026 avec
+/// `rh.cotisationEvenements`) : la version datée qui s'applique ; à défaut, celle de l'ancienne clé (historique conservé). `null` : MONTANT NON FIXÉ (défaut vide, à valider par
+/// la Direction) — aucun montant n'est supposé. Une valeur illisible, nulle ou négative ne fixe rien.
+int? participationStandardA(Iterable<Map<String, Object?>> fichesParametres, String date) {
+  for (final cle in const [rhcCleMontantStandard, rhcCleCotisationFusionnee]) {
+    final v = _valeurA(fichesParametres, cle, date);
+    final n = _entier(v is String ? num.tryParse(v.trim().replaceAll(' ', '')) : v);
+    if (n != null && n > 0) return n;
+  }
+  return null;
 }
 
 /// Le tarif d'une course d'ambulance sans montant saisi EN VIGUEUR à [date] (paramètres `ambulance.forfaitCourse` et `ambulance.prixKilometre`, propositions à valider, lot 1) :

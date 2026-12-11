@@ -1,7 +1,15 @@
 {
+ "domaine/lib/src/achats/achats_v2.dart": {
+  "lectures": 4,
+  "ecritures": 1
+ },
  "domaine/lib/src/achats/besoins.dart": {
   "lectures": 2,
   "ecritures": 1
+ },
+ "domaine/lib/src/administration/adm_v2.dart": {
+  "lectures": 1,
+  "ecritures": 0
  },
  "domaine/lib/src/assistant/ast_executeurs.dart": {
   "lectures": 1,
@@ -22,6 +30,10 @@
  "domaine/lib/src/consultation/cs_moteur.dart": {
   "lectures": 3,
   "ecritures": 0
+ },
+ "domaine/lib/src/dotations/dot_regles.dart": {
+  "lectures": 0,
+  "ecritures": 1
  },
  "domaine/lib/src/import/jeux_import.dart": {
   "lectures": 0,
@@ -67,13 +79,21 @@
   "lectures": 3,
   "ecritures": 1
  },
+ "domaine/lib/src/stock/stock_v2.dart": {
+  "lectures": 0,
+  "ecritures": 1
+ },
+ "domaine/lib/src/stock/stock_v4.dart": {
+  "lectures": 1,
+  "ecritures": 0
+ },
  "domaine/lib/src/tarifs/tarifs_produits.dart": {
   "lectures": 16,
   "ecritures": 4
  },
  "lib/donnees/tarifs_poste.dart": {
   "lectures": 2,
-  "ecritures": 3
+  "ecritures": 4
  },
  "lib/modules/cfg/tarifs_ecran.dart": {
   "lectures": 2,
@@ -92,11 +112,11 @@
   "ecritures": 0
  },
  "lib/modules/m2/cs_ordonnances.dart": {
-  "lectures": 2,
+  "lectures": 5,
   "ecritures": 0
  },
  "lib/modules/m6/stock_commun.dart": {
-  "lectures": 4,
+  "lectures": 7,
   "ecritures": 0
  },
  "lib/modules/m6/stock_prix_achat.dart": {
@@ -110,6 +130,10 @@
  "lib/modules/m7/besoins_commun.dart": {
   "lectures": 3,
   "ecritures": 0
+ },
+ "lib/modules/m7/besoins_receptions.dart": {
+  "lectures": 0,
+  "ecritures": 1
  },
  "lib/modules/m8/facturation.dart": {
   "lectures": 1,

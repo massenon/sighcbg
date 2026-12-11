@@ -72,7 +72,34 @@
    ]
   },
   {
-   "libelle": "Sélectionner un dossier patient, WABI Kadidja — CBG/1/26 — Dépôt",
+   "libelle": "Imprimer la carte patient",
+   "rect": [
+    24.0,
+    714.0,
+    192.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer le dossier complet",
+   "rect": [
+    224.7,
+    714.0,
+    212.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la situation du patient",
+   "rect": [
+    445.4,
+    714.0,
+    231.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner un dossier patient, WABI Kadidja — CBG/001/26 — Dépôt",
    "case": true,
    "rect": [
     45.0,
@@ -84,6 +111,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -200,49 +233,49 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.8,
+   71.8,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.2,
+   162.9,
    60.0,
-   156.9,
+   129.2,
    36.0
   ],
   "domaine-Logistique": [
-   363.1,
+   292.1,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   489.3,
+   393.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.3,
+   448.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   717.9,
+   576.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   845.1,
+  "raccourci-Assistant": [
+   680.4,
    60.0,
-   99.1,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -315,23 +348,47 @@
    24.0,
    447.0,
    1392.0,
-   737.0
+   885.0
+  ],
+  "m1:bandeau-alerte": [
+   24.0,
+   447.0,
+   917.3,
+   40.0
   ],
   "kit:carte-entete": [
    25.0,
-   448.0,
+   504.0,
    915.3,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   462.0,
+   518.0,
    875.3,
    20.0
   ],
+  "m1:imprimer-carte": [
+   24.0,
+   714.0,
+   192.7,
+   30.0
+  ],
+  "m1:imprimer-dossier": [
+   224.7,
+   714.0,
+   212.6,
+   30.0
+  ],
+  "m1:imprimer-situation": [
+   445.4,
+   714.0,
+   231.8,
+   30.0
+  ],
   "sensible:notes_consultation": [
    45.0,
-   732.0,
+   830.0,
    875.3,
    16.0
   ],
@@ -353,61 +410,61 @@
    416.7,
    36.0
   ],
-  "m1:rubrique:antecedents": [
+  "m1:rubrique:synthese": [
    978.3,
    637.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:soins": [
+  "m1:rubrique:historique": [
    978.3,
    677.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:hospi": [
+  "m1:rubrique:antecedents": [
    978.3,
    717.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:maternite": [
+  "m1:rubrique:soins": [
    978.3,
    757.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:laboratoire": [
+  "m1:rubrique:hospi": [
    978.3,
    797.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:imagerie": [
+  "m1:rubrique:maternite": [
    978.3,
    837.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:ordonnances": [
+  "m1:rubrique:laboratoire": [
    978.3,
    877.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:domicile": [
+  "m1:rubrique:imagerie": [
    978.3,
    917.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:financier": [
+  "m1:rubrique:ordonnances": [
    978.3,
    957.0,
    416.7,
    36.0
   ],
-  "m1:rubrique:assurance": [
+  "m1:rubrique:domicile": [
    978.3,
    997.0,
    416.7,

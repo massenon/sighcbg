@@ -1,5 +1,5 @@
-// LA CAISSE PAR SESSIONS (BK, Direction, 23/11/2026) : la mère refuse au REJEU un encaissement daté APRÈS la clôture de sa session ; un encaissement daté avant la clôture, ou une pièce d'une session
-// ouverte, passe. VRAIE mère, VRAI fileul.
+// LA CAISSE PAR SESSIONS (BK, Direction, 23/11/2026) — RESTRICTIONS RETIRÉES (Direction, 30/11/2026 : « enlever les restrictions ») : la mère ACCEPTE au rejeu un encaissement daté
+// après la clôture de sa session, comme celui daté avant ; rien ne bloque l'exploitation. VRAIE mère, VRAI fileul.
 import 'dart:convert';
 import 'dart:io';
 
@@ -32,7 +32,7 @@ void main() {
 
   Map<String, Object?> creer(String collection, String id, Map<String, Object?> champs) => {'type': 'creer', 'collection': collection, 'fiche': id, 'champs': champs};
 
-  test('un versement daté après la clôture de sa session est refusé par la mère ; avant la clôture, accepté', () async {
+  test('un versement daté après la clôture de sa session est ACCEPTÉ par la mère (30/11/2026), comme celui daté avant', () async {
     final mere = await Mere.creer(ConfigMere(port: 0, dbChemin: '${tmp.path}/m.db', admin: 'adm', dossierSauvegardes: '${tmp.path}/sauv'));
     await mere.demarrer();
     addTearDown(mere.arreter);
@@ -52,7 +52,7 @@ void main() {
     Future<int> n(String collection, String id) async => (await mere.base.select('SELECT COUNT(*) AS n FROM fiches WHERE collection=? AND id=?', [collection, id])).first['n'] as int;
     expect(await n('sessionsCaisse', 'S1'), 1);
     expect(await n('versements', 'V-AVANT'), 1, reason: 'daté avant la clôture');
-    expect(await n('versements', 'V-APRES'), 0, reason: 'daté après la clôture : refusé au rejeu');
+    expect(await n('versements', 'V-APRES'), 1, reason: 'daté après la clôture : accepté (plus de refus, Direction, 30/11/2026)');
     expect(await n('mouvementsCaisse', 'M-REGUL'), 1, reason: 'la régularisation d’écart du comptable n’est pas un encaissement');
   });
 }

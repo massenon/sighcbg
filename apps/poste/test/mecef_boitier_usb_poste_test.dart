@@ -246,4 +246,22 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Tester le boîtier'), findsNothing);
     expect(find.byKey(const Key('kit:champ:voie')), findsNothing);
   });
+
+  casM14('POSTE DE CAISSE (26/11/2026) : le caissier n’a pas la configuration fiscale mais l’écran « Boîtier de ce poste » : il teste le boîtier, il ne règle rien', (t) async {
+    final m = magasin();
+    sondePourTests = FauxPorts(['COM3']);
+    await ouvrirM14(t, m, 'mecef-boitier', role: 'caissier', horloge: aujourdhui);
+    expect(find.text('Boîtier de ce poste'), findsWidgets);
+    expect(find.byKey(const Key('mecef:boitier-usb')), findsOneWidget);
+    expect(find.widgetWithText(BoutonSigh, 'Tester le boîtier'), findsOneWidget, reason: 'le test se fait au poste de caisse où le boîtier est branché');
+    expect(find.widgetWithText(BoutonSigh, 'Enregistrer la liaison'), findsNothing, reason: 'rien ne se règle ici : la liaison se règle sur la mère');
+    expect(find.textContaining('Modifier les paramètres fiscaux'), findsNothing, reason: 'la configuration fiscale n’est pas sur cet écran');
+    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Tester le boîtier'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('mecef:boitier-usb:resultat')), findsOneWidget);
+    // Le caissier n'ouvre toujours pas la configuration fiscale.
+    final nav = donneesNav.aChaud(m);
+    expect(nav.matrice.peutVoir('caissier', 'mecef-config'), isFalse);
+    expect(nav.matrice.peutVoir('caissier', 'mecef-boitier'), isTrue);
+  });
 }

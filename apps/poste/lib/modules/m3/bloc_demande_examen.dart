@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/lecture_factures_poste.dart' show avecServiceDesLignes;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/apercu.dart';
@@ -11,6 +12,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m2/img_commun.dart' show nouvelIdImagerie;
 import '../m5/cat_commun.dart' show collectionAnalyses;
+import '../m5/dem_commun.dart' show libellePraticien, praticiensPrescripteurs;
 import '../m1/commun_m1.dart' show bandeauLectureSeule;
 import 'bloc_commun.dart';
 
@@ -46,7 +48,8 @@ class EcranDemandeExamen extends StatelessWidget with EcranMaquette {
   }
 
   static List<ChampDef> champs(Magasin m) {
-    final analyses = collectionAnalyses(m).actives;
+    // Une analyse SUSPENDUE pour rupture de réactif est absente de la demande (Spécification Laboratoire, 08/12/2026).
+    final analyses = collectionAnalyses(m).actives.where((a) => a['suspendue'] != true);
     return [
       ChampDef(
           nom: 'patientCode',
@@ -67,17 +70,15 @@ class EcranDemandeExamen extends StatelessWidget with EcranMaquette {
           requis: true,
           options: [for (final s in blocServicesDemandeurs) OptionChamp(s.id, s.label)]),
       ChampDef(nom: 'prescripteur', libelle: 'Prescripteur', type: TypeChamp.select, requis: true, options: [
-        for (final x in m.collection('soignants').actives)
-          if (x['prescrit'] == true) OptionChamp('${x['nomComplet']}', '${x['nomComplet']} — ${x['poste']}'),
+        // Qui peut prescrire un examen : la fonction partagée du laboratoire et de l'imagerie (soignants habilités ET personnel saisi en RH, 06/12/2026).
+        for (final p in praticiensPrescripteurs(m)) OptionChamp(p.nom, libellePraticien(p)),
         const OptionChamp(blocPrescripteurExterne, '— Prescripteur extérieur à la clinique —'),
       ]),
       const ChampDef(
           nom: 'prescripteurExterne',
           libelle: 'Prescripteur extérieur — nom, qualification et structure',
           col: ColChamp.plein,
-          condition: (controle: 'prescripteur', quand: [blocPrescripteurExterne]),
-          aide:
-              'Ex. : Dr SAZO Asounouta, médecin généraliste, Centre de santé de Perma. C’est ce qui permet de lui renvoyer le compte rendu.'),
+          condition: (controle: 'prescripteur', quand: [blocPrescripteurExterne])),
       const ChampDef(
           nom: 'indication',
           libelle: 'Indication clinique',
@@ -131,10 +132,12 @@ class EcranDemandeExamen extends StatelessWidget with EcranMaquette {
         nouvelId: nouvelIdImagerie,
         date: c.aujourdhui,
         patientRepertoire: pt);
+    // La FACTURE DE SORTIE (02/12/2026) : la demande porte le séjour du patient hospitalisé (facultatif) ; payée à la caisse, elle n'est jamais refacturée à la sortie.
+    final enCours = hosEnCours(m.collection('admissions').actives).where((a) => '${a['patientId']}' == '${pt['id']}').toList();
     for (final d in r.demandes) {
-      m.collection('demandesAnalyses').inserer(d, prefixe: 'DEM');
+      m.collection('demandesAnalyses').inserer(enCours.length == 1 ? {...d, 'admissionId': enCours.first['id']} : d, prefixe: 'DEM');
     }
-    m.collection('factures').inserer(r.facture, prefixe: 'FAC');
+    m.collection('factures').inserer(avecServiceDesLignes(m, r.facture), prefixe: 'FAC');
     for (final t in r.taches) {
       m.collection('taches').inserer(t, prefixe: 'TCH');
     }

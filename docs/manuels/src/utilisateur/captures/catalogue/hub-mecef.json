@@ -2,7 +2,7 @@
  "id": "hub-mecef",
  "titre": "MECeF — Facture normalisée",
  "libelle": "MECeF — Facture normalisée",
- "domaine": "Finances",
+ "domaine": "Compta",
  "module": "MECEF",
  "moduleLibelle": "MECeF — Facture normalisée",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 2330
+ "dureeMs": 513
 }

@@ -47,8 +47,8 @@ void main() {
     final p = base.proposer(m, code, role: 'responsable_assurance');
     expect(p['ok'], isTrue, reason: '$p');
     expect(base.tp(m, 'responsable_assurance').emettre(p['id'])['code'], 'TIERS_AIB_DECISION_ABSENTE', reason: 'il émet, mais n\'a pas décidé de l\'AIB');
-    expect(base.tp(m, 'responsable_assurance').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'})['ok'], isFalse);
-    base.tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+    expect(base.tp(m, 'responsable_assurance').deciderAib(p['id'], {'appliquer': true, 'taux': '5'})['ok'], isFalse);
+    base.tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'});
     final e = base.tp(m, 'responsable_assurance').emettre(p['id']);
     expect(e['ok'], isTrue, reason: '$e');
     expect(m.collection(d.colFacturesTiers).parId(p['id'])!['statut'], 'actif');

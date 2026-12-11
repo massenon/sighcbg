@@ -9,6 +9,9 @@ import '../numerotation/numerotation.dart';
 
 export 'adm_notes_donnees.dart';
 export 'pta.dart';
+export 'adm_v2.dart';
+export 'adm_v3.dart';
+export 'adm_import_ambulances.dart';
 
 /// RÈGLES DE M13 — ADMINISTRATION & AMBULANCE : courriers, réunions, événements, plan annuel, notes de service, interventions d'ambulance,
 /// répertoire des ambulances, parc technique. Portées de `prototype_html/assets/js/modules/m13-administration.js` et rejouées sur les vecteurs
@@ -349,6 +352,8 @@ const List<AdmDisponibilite> admDisponibilites = [
   AdmDisponibilite('disponible', 'Disponible', 'success', 1),
   AdmDisponibilite('en_course', 'En course', 'warning', 2),
   AdmDisponibilite('indisponible', 'Indisponible', 'danger', 3),
+  // Vague 2 (Direction, 06/12/2026) : un véhicule en maintenance n'est pas engagé dans une mission.
+  AdmDisponibilite('maintenance', 'En maintenance', 'danger', 4),
 ];
 
 /// Un type inconnu retombe sur « Transporteur privé », une disponibilité inconnue sur « Indisponible » (le plus prudent).

@@ -7,6 +7,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/identifiants.dart';
+import 'package:sigh_poste/core/service_parametres.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
@@ -31,6 +32,14 @@ final auj = DateTime(2026, 10, 31, 10);
 const secret = 'Clinique#Parakou26';
 
 Magasin magasin() => Magasin.depuisDossier([...Magasin.collectionsDuJeu]);
+
+/// La Direction a réglé un verrou de 15 minutes (la valeur semée est 0 : aucun verrou).
+Magasin magasinAvecVerrou() {
+  final m = magasin();
+  final r = serviceParametres(m, auteur: () => 'Direction', horloge: () => DateTime(2026, 1, 1)).regler(cleDureeVerrouCompte, 15, '2026-01-01', motif: 'Essai du verrou');
+  expect(r.ok, isTrue, reason: '${r.refus}');
+  return m;
+}
 
 /// L'agent du compte `identifiant` du jeu, construit comme à la connexion.
 Agent agentDe(Magasin m, String identifiant) {
@@ -268,7 +277,7 @@ void main() {
     });
 
     test('vérification : le bon mot de passe passe, un mauvais non ; un mauvais compte les échecs sur la fiche du compte ET celle des identifiants', () async {
-      final m = magasin();
+      final m = magasinAvecVerrou();
       final s = ServiceIdentifiants.de(m);
       await s.definir('USR003', secret, par: 'test', doitChanger: false, maintenant: auj);
       Future<ResultatConnexion> essai(String mdp, DateTime t0) =>
@@ -283,8 +292,20 @@ void main() {
       expect(m.collection('utilisateurs').parId('USR003')!['echecs'], 0);
     });
 
-    test('le verrou tombe à l\'heure dite : quinze minutes plus tard, le bon mot de passe passe de nouveau', () async {
+    test('verrou réglé à 0 (valeur semée) : trois mauvais mots de passe ne bloquent pas, le bon passe aussitôt', () async {
       final m = magasin();
+      final s = ServiceIdentifiants.de(m);
+      await s.definir('USR003', secret, par: 'test', doitChanger: false, maintenant: auj);
+      for (var i = 0; i < 4; i++) {
+        final r = await s.verifier(identifiant: 'a.kalou', motDePasse: 'mauvais$i', rolesArchives: const {}, libelleRole: (r) => r, maintenant: auj);
+        expect(r.verrouJusqua, isNull);
+      }
+      expect(accVerrouJusqua(s.fiche('USR003')!, auj), isNull);
+      expect((await s.verifier(identifiant: 'a.kalou', motDePasse: secret, rolesArchives: const {}, libelleRole: (r) => r, maintenant: auj)).accepte, isTrue);
+    });
+
+    test('le verrou tombe à l\'heure dite : quinze minutes plus tard, le bon mot de passe passe de nouveau', () async {
+      final m = magasinAvecVerrou();
       final s = ServiceIdentifiants.de(m);
       await s.definir('USR003', secret, par: 'test', doitChanger: false, maintenant: auj);
       Future<ResultatConnexion> essai(String mdp, DateTime t0) =>
@@ -300,7 +321,7 @@ void main() {
     });
 
     test('un nouveau mot de passe défini par l\'administrateur LÈVE le verrou', () async {
-      final m = magasin();
+      final m = magasinAvecVerrou();
       final s = ServiceIdentifiants.de(m);
       await s.definir('USR003', secret, par: 'test', doitChanger: false, maintenant: auj);
       for (var i = 0; i < 3; i++) {

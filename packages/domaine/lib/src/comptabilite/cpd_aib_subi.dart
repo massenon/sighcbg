@@ -45,6 +45,8 @@ String _f(num n) {
   return '${n < 0 ? '-' : ''}$b';
 }
 
+// Gardée pour une réouverture du barème (fermeture réversible) : le signal de taux était son seul appelant.
+// ignore: unused_element
 String _dateFr(String iso) => '${iso.substring(8, 10)}/${iso.substring(5, 7)}/${iso.substring(0, 4)}';
 
 /// L'AIB FACTURÉ n'est-il pas renseigné du tout (les trois champs vides) ? Il est facultatif : vide, il n'y a rien à contrôler.
@@ -53,7 +55,7 @@ bool cpdAibFactureVide({Object? montant, Object? taux, Object? base}) => _vide(m
 /// Le contrôle de l'AIB facturé à la SAISIE : un message de refus nommé, ou `null`.
 ///
 /// * les trois champs vont ensemble (montant, taux, base hors taxes) : tous vides (facultatif) ou tous renseignés ;
-/// * montants ENTIERS (le poste calcule au franc), strictement positifs ; taux entier de 1 à 100 ;
+/// * montants ENTIERS (le poste calcule au franc), strictement positifs ; taux de 0 à 100 exclu, DÉCIMAL permis (décision du 01/12/2026), deux décimales au plus ;
 /// * COHÉRENCE : montant = base × taux / 100, arrondi au franc ([cpdMontantAib]) ;
 /// * la base ne dépasse pas le montant facturé de la pièce quand celui-ci est connu.
 String? cpdControlerAibFacture({Object? montant, Object? taux, Object? base, Object? montantFacture}) {
@@ -68,11 +70,13 @@ String? cpdControlerAibFacture({Object? montant, Object? taux, Object? base, Obj
   if (m != m.roundToDouble() || b != b.roundToDouble()) {
     return 'AIB_FACTURE_NON_ENTIER : les montants de l\'AIB facturé (montant et base hors taxes) s\'écrivent en francs entiers.';
   }
-  if (t != t.roundToDouble() || t < 1 || t > 100) return 'AIB_FACTURE_TAUX_INVALIDE : le taux de l\'AIB facturé (« ${'${taux ?? ''}'.trim()} ») est un pourcentage entier de 1 à 100.';
+  if (t <= 0 || t > 100 || (t * 100).roundToDouble() != t * 100) {
+    return 'AIB_FACTURE_TAUX_INVALIDE : le taux de l\'AIB facturé (« ${'${taux ?? ''}'.trim()} ») est un pourcentage de 0 à 100 (décimal permis, deux décimales au plus).';
+  }
   if (m <= 0 || b <= 0) return 'AIB_FACTURE_MONTANT_NUL : le montant et la base hors taxes de l\'AIB facturé sont strictement positifs.';
   final attendu = cpdMontantAib(b, t);
   if (attendu != m.round()) {
-    return 'AIB_FACTURE_INCOHERENT : ${t.round()} % de ${_f(b)} (base hors taxes) font ${_f(attendu)}, et non ${_f(m)} — corriger le montant, le taux ou la base.';
+    return 'AIB_FACTURE_INCOHERENT : ${t == t.roundToDouble() ? t.round() : '$t'.replaceAll('.', ',')} % de ${_f(b)} (base hors taxes) font ${_f(attendu)}, et non ${_f(m)} — corriger le montant, le taux ou la base.';
   }
   final f = _nombre(montantFacture);
   if (f != null && f > 0 && b > f) {
@@ -84,21 +88,14 @@ String? cpdControlerAibFacture({Object? montant, Object? taux, Object? base, Obj
 /// La fiche `aibFacture` à écrire sur la facture, ou `null` (champs vides : l'AIB facturé se RETIRE). Suppose [cpdControlerAibFacture] passé.
 Map<String, Object?>? cpdAibFactureDepuisSaisie({Object? montant, Object? taux, Object? base}) {
   if (cpdAibFactureVide(montant: montant, taux: taux, base: base)) return null;
-  return {'montant': _nombre(montant)!.round(), 'taux': _nombre(taux)!.round(), 'baseHt': _nombre(base)!.round()};
+  final t = _nombre(taux)!;
+  return {'montant': _nombre(montant)!.round(), 'taux': t == t.roundToDouble() ? t.round() : t, 'baseHt': _nombre(base)!.round()};
 }
 
-/// Le SIGNAL « taux non arrêté au barème » : `null` quand [taux] est celui d'une version ARRÊTÉE du barème en vigueur à [date] (n'importe quelle situation :
-/// l'AIB facturé l'a été à la situation du fournisseur, que le poste ne connaît pas) ; sinon la phrase qui le dit, avec ce qui est arrêté. Ne bloque rien.
-String? cpdSignalTauxAibFacture(Iterable<CpdFiche> situations, Iterable<CpdFiche> versions, num taux, DateTime date) {
-  final arretes = <num>{
-    for (final b in cpdBaremeEnVigueur(situations, versions, date))
-      if (b.reponse.taux != null) b.reponse.taux!,
-  };
-  if (arretes.contains(taux)) return null;
-  final jour = _dateFr(isoJour(date));
-  final dit = arretes.isEmpty ? 'aucun taux n\'est arrêté' : 'arrêté${arretes.length > 1 ? 's' : ''} : ${(arretes.toList()..sort()).map((t) => '${t == t.roundToDouble() ? t.toInt() : t} %').join(', ')}';
-  return 'Taux non arrêté au barème : ${taux == taux.roundToDouble() ? taux.toInt() : taux} % ne correspond à aucune version arrêtée du barème en vigueur au $jour ($dit). L\'AIB facturé est constaté tel que le fournisseur l\'a facturé ; la Direction arrête le barème aux Paramètres.';
-}
+/// BARÈME FERMÉ (décision du 01/12/2026, retrait achevé le 06/12/2026) : le taux de l'AIB se SAISIT, il ne se compare plus à aucun barème. Cette fonction ne
+/// signale donc plus rien (`null`, toujours) ; elle reste pour les appelants et pour une réouverture (fermeture réversible : le barème et son moteur,
+/// `cpd_bareme_aib.dart`, ne sont pas supprimés). Une fiche ancienne qui porte `signalTaux` le garde, sans effet.
+String? cpdSignalTauxAibFacture(Iterable<CpdFiche> situations, Iterable<CpdFiche> versions, num taux, DateTime date) => null;
 
 /// Le contrôle AVANT « Constater l'AIB subi » : un message de refus nommé, ou `null`. Une facture archivée n'en reçoit pas, il faut un AIB facturé
 /// cohérent, et une facture ne porte QU'UN AIB subi (la corriger passe par une nouvelle pièce, jamais en la réécrivant).
@@ -131,7 +128,8 @@ CpdAibSubiConstate cpdConstaterAibSubi({
   if (refus != null) throw RefusAibSubi(refus);
   final a = (facture['aibFacture'] as Map).cast<String, Object?>();
   final montant = _nombre(a['montant'])!.round();
-  final taux = _nombre(a['taux'])!.round();
+  final t0 = _nombre(a['taux'])!;
+  final taux = t0 == t0.roundToDouble() ? t0.round() : t0;
   final reference = '${facture['reference'] ?? facture['id']}';
   final fournisseur = '${facture['fournisseurNom'] ?? facture['fournisseur'] ?? ''}';
   final jour = isoJour(date);

@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Visites aux hospitalisés",
+   "libelle": "Plan des lits",
    "rect": [
-    782.5,
-    497.0,
-    216.3,
+    920.1,
+    319.0,
+    137.3,
     38.0
    ]
   },
   {
-   "libelle": "Sorties d’hospitalisation",
+   "libelle": "Chambres & lits",
    "rect": [
-    1006.7,
-    497.0,
-    220.8,
+    1065.3,
+    319.0,
+    162.2,
     38.0
    ]
   },
@@ -30,7 +30,7 @@
    "libelle": "Hospitalisés et lits",
    "rect": [
     1235.6,
-    497.0,
+    319.0,
     180.4,
     38.0
    ]
@@ -38,8 +38,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    1063.0,
-    815.0,
+    961.0,
+    683.0,
     102.3,
     30.0
    ]
@@ -47,8 +47,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    1173.3,
-    815.0,
+    1071.3,
+    683.0,
     97.1,
     30.0
    ]
@@ -56,15 +56,121 @@
   {
    "libelle": "Nouveau",
    "rect": [
-    1278.4,
-    816.0,
+    1176.4,
+    684.0,
     97.2,
     28.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    854.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    854.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1327.0,
+    854.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    854.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    805.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    864.5,
+    16.0,
+    16.0
    ]
   }
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -85,7 +191,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -107,55 +213,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   1032.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1072.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1116.7,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1222.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1247.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1262.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1308.0,
    0.0,
    120.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1354.0,
    14.5,
    52.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1354.0,
    28.5,
    44.7,
    13.0
@@ -169,61 +287,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   158.6,
+   130.8,
+   36.0
+  ],
+  "domaine-Maternité": [
+   386.2,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   364.3,
+   482.6,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   490.5,
+   584.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   564.5,
+   639.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   719.1,
+   766.5,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   846.3,
+  "raccourci-Assistant": [
+   870.9,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   947.4,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1086.7,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -248,409 +366,247 @@
    0.0,
    100.0,
    1440.0,
-   356.0
+   178.0
   ],
-  "pastille-m2-specialites": [
+  "pastille-m3-poste-soins": [
    248.0,
    104.0,
-   121.5,
-   32.0
-  ],
-  "pastille-spec-medecine-travail": [
-   371.5,
-   104.0,
-   181.8,
-   32.0
-  ],
-  "pastille-spec-sante-publique": [
-   555.3,
-   104.0,
-   149.4,
-   32.0
-  ],
-  "pastille-spec-gynecologie": [
-   706.7,
-   104.0,
-   132.8,
-   32.0
-  ],
-  "pastille-spec-chirurgie": [
-   841.5,
-   104.0,
-   109.9,
-   32.0
-  ],
-  "pastille-spec-urologie": [
-   953.3,
-   104.0,
-   104.8,
-   32.0
-  ],
-  "pastille-spec-rhumatologie": [
-   1060.1,
-   104.0,
-   140.5,
-   32.0
-  ],
-  "pastille-spec-ophtalmologie": [
-   1202.6,
-   104.0,
-   146.3,
-   32.0
-  ],
-  "pastille-spec-orthophonie": [
-   248.0,
-   136.0,
-   132.3,
-   32.0
-  ],
-  "pastille-spec-endocrinologie": [
-   382.3,
-   136.0,
-   149.6,
-   32.0
-  ],
-  "pastille-spec-pediatrie": [
-   533.9,
-   136.0,
-   107.7,
-   32.0
-  ],
-  "pastille-spec-neurologie": [
-   643.6,
-   136.0,
-   121.8,
-   32.0
-  ],
-  "pastille-spec-cardiologie": [
-   767.5,
-   136.0,
-   125.2,
-   32.0
-  ],
-  "pastille-spec-kinesitherapie": [
-   894.6,
-   136.0,
-   145.0,
-   32.0
-  ],
-  "pastille-spec-imagerie": [
-   1041.6,
-   136.0,
-   106.7,
-   32.0
-  ],
-  "pastille-m2-mdt-visites": [
-   248.0,
-   177.0,
-   252.6,
-   32.0
-  ],
-  "pastille-m2-mdt-entreprises": [
-   502.6,
-   177.0,
-   256.6,
-   32.0
-  ],
-  "pastille-m2-mdt-conventions": [
-   761.1,
-   177.0,
-   201.9,
+   225.7,
    32.0
   ],
   "pastille-m3-admissions": [
-   248.0,
-   218.0,
-   125.6,
-   32.0
-  ],
-  "pastille-m3-poste-soins": [
-   375.6,
-   218.0,
-   246.3,
+   475.7,
+   104.0,
+   117.5,
    32.0
   ],
   "pastille-m3-observation": [
-   623.9,
-   218.0,
-   186.0,
+   595.1,
+   104.0,
+   171.6,
+   32.0
+  ],
+  "pastille-m3-transmissions": [
+   768.7,
+   104.0,
+   204.1,
    32.0
   ],
   "pastille-m3-feuille-temperature": [
-   811.8,
-   218.0,
-   200.4,
+   974.8,
+   104.0,
+   184.5,
+   32.0
+  ],
+  "pastille-m3-surveillance": [
+   1161.4,
+   104.0,
+   177.3,
+   32.0
+  ],
+  "pastille-m3-evaluations-infirmieres": [
+   248.0,
+   136.0,
+   186.4,
+   32.0
+  ],
+  "pastille-m3-glasgow": [
+   436.4,
+   136.0,
+   158.6,
+   32.0
+  ],
+  "pastille-m3-bilan-hydrique": [
+   597.0,
+   136.0,
+   188.3,
    32.0
   ],
   "pastille-m3-soins": [
-   1014.2,
-   218.0,
-   152.9,
+   787.2,
+   136.0,
+   142.0,
    32.0
   ],
   "pastille-m3-administrations": [
-   1169.2,
-   218.0,
-   256.0,
+   931.2,
+   136.0,
+   234.4,
    32.0
   ],
-  "pastille-m3-bloc-programmation": [
+  "pastille-m3-bons-pansements": [
+   1167.7,
+   136.0,
+   168.7,
+   32.0
+  ],
+  "pastille-m3-demande-examen": [
    248.0,
-   250.0,
-   206.4,
+   168.0,
+   167.7,
+   32.0
+  ],
+  "pastille-m3-transfusion": [
+   417.7,
+   168.0,
+   224.4,
+   32.0
+  ],
+  "pastille-m3-transferts-services": [
+   644.1,
+   168.0,
+   200.8,
+   32.0
+  ],
+  "pastille-m3-rapport": [
+   846.9,
+   168.0,
+   147.3,
    32.0
   ],
   "pastille-m3-cpa": [
-   456.4,
-   250.0,
-   258.2,
+   248.0,
+   209.0,
+   236.3,
    32.0
   ],
-  "pastille-m3-bloc-cro": [
-   716.6,
-   250.0,
-   241.6,
-   32.0
-  ],
-  "pastille-m3-cr-anesthesie": [
-   960.3,
-   250.0,
-   249.9,
+  "pastille-m3-bloc-programmation": [
+   486.3,
+   209.0,
+   189.9,
    32.0
   ],
   "pastille-m3-bloc-checklist": [
-   1212.1,
-   250.0,
-   187.4,
+   678.3,
+   209.0,
+   172.9,
+   32.0
+  ],
+  "pastille-m3-cr-anesthesie": [
+   853.2,
+   209.0,
+   228.9,
+   32.0
+  ],
+  "pastille-m3-bloc-cro": [
+   1084.0,
+   209.0,
+   221.5,
    32.0
   ],
   "pastille-m3-bloc-dossier": [
    248.0,
-   282.0,
-   173.2,
-   32.0
-  ],
-  "pastille-m3-demande-examen": [
-   423.2,
-   282.0,
-   181.7,
-   32.0
-  ],
-  "pastille-m3-bons-pansements": [
-   607.0,
-   282.0,
-   182.7,
-   32.0
-  ],
-  "pastille-m3-surveillance": [
-   791.7,
-   282.0,
-   192.3,
-   32.0
-  ],
-  "pastille-m3-transfusion": [
-   986.0,
-   282.0,
-   244.8,
-   32.0
-  ],
-  "pastille-m3-glasgow": [
-   1232.9,
-   282.0,
-   171.5,
-   32.0
-  ],
-  "pastille-m3-rapport": [
-   248.0,
-   314.0,
-   158.9,
-   32.0
-  ],
-  "pastille-m4-dossier-obstetrical": [
-   248.0,
-   355.0,
-   175.6,
-   32.0
-  ],
-  "pastille-m4-maternite": [
-   425.6,
-   355.0,
-   149.1,
-   32.0
-  ],
-  "pastille-m4-cpn": [
-   576.7,
-   355.0,
-   206.7,
-   32.0
-  ],
-  "pastille-m4-partogramme": [
-   785.4,
-   355.0,
-   139.3,
-   32.0
-  ],
-  "pastille-m4-accouchements": [
-   926.7,
-   355.0,
-   157.5,
-   32.0
-  ],
-  "pastille-m4-dossier-bebe": [
-   1086.2,
-   355.0,
-   298.8,
-   32.0
-  ],
-  "pastille-m4-cpon": [
-   248.0,
-   387.0,
-   284.8,
-   32.0
-  ],
-  "pastille-m4-planification": [
-   534.8,
-   387.0,
-   192.4,
-   32.0
-  ],
-  "pastille-m4-sonu": [
-   729.2,
-   387.0,
-   224.2,
-   32.0
-  ],
-  "pastille-m4-ptme": [
-   955.3,
-   387.0,
-   147.3,
-   32.0
-  ],
-  "pastille-m4-soins-curatifs": [
-   1104.7,
-   387.0,
-   291.0,
-   32.0
-  ],
-  "pastille-m4-comptes-rendus": [
-   248.0,
-   419.0,
-   249.9,
-   32.0
-  ],
-  "pastille-m4-naissances": [
-   499.9,
-   419.0,
-   212.8,
-   32.0
-  ],
-  "pastille-m4-deces": [
-   714.8,
-   419.0,
-   177.9,
+   241.0,
+   160.2,
    32.0
   ],
   "m3-admissions|fileul": [
    0.0,
-   456.0,
+   278.0,
    1440.0,
-   415.0
+   593.0
   ],
   "fil-ariane": [
    24.0,
-   472.0,
+   294.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   472.0,
+   294.0,
    43.6,
    17.0
   ],
-  "fil-lien:1": [
-   91.6,
-   472.0,
-   87.2,
+  "fil-lien:2": [
+   202.8,
+   294.0,
+   173.4,
    17.0
   ],
   "titre-page": [
    24.0,
-   497.0,
+   319.0,
    121.3,
    28.0
   ],
   "kit:note": [
    24.0,
-   587.0,
+   409.0,
    1392.0,
    34.0
   ],
   "kit:kpi": [
    24.0,
-   637.0,
+   459.0,
    339.0,
    86.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   654.0,
+   476.0,
    147.0,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   674.0,
+   496.0,
    14.9,
    32.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   654.0,
+   476.0,
    36.0,
    36.0
   ],
   "kit:onglets-barre": [
    24.0,
-   739.0,
+   561.0,
    1392.0,
    43.0
   ],
   "kit:onglet:liste:actif": [
    24.0,
-   739.0,
+   561.0,
    205.4,
    42.0
   ],
   "kit:onglet:archives": [
    229.4,
-   739.0,
+   561.0,
    113.5,
    42.0
   ],
   "kit:tableau": [
    24.0,
-   798.0,
+   620.0,
    1392.0,
-   278.0
+   324.0
   ],
   "kit:tableau-barre": [
    25.0,
-   799.0,
+   621.0,
    1390.0,
-   63.0
+   109.0
   ],
   "kit:tableau-recherche": [
    41.0,
-   811.0,
+   633.0,
    320.0,
    38.0
   ],
   "kit:tableau-table": [
    25.0,
-   862.0,
+   730.0,
    1390.0,
    172.0
+  ],
+  "kit:tableau-ligne": [
+   1231.0,
+   785.0,
+   184.0,
+   57.0
   ],
   "pied-legal": [
    0.0,
@@ -669,25 +625,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    1032.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1072.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1116.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1222.0,
     10.0,
     36.0,
     36.0
@@ -696,7 +661,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1262.0,
     10.0,
     36.0,
     36.0
@@ -705,7 +670,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1308.0,
     0.0,
     120.0,
     56.0
@@ -724,16 +689,16 @@
    "message": "Statut",
    "rect": [
     369.0,
-    811.0,
-    158.0,
+    633.0,
+    284.0,
     38.0
    ]
   },
   {
    "message": "Type de chambre",
    "rect": [
-    535.0,
-    811.0,
+    661.0,
+    633.0,
     256.0,
     38.0
    ]
@@ -741,10 +706,109 @@
   {
    "message": "Prise en charge",
    "rect": [
-    799.0,
-    811.0,
+    925.0,
+    633.0,
     256.0,
     38.0
+   ]
+  },
+  {
+   "message": "Service",
+   "rect": [
+    41.0,
+    679.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Médecin responsable",
+   "rect": [
+    369.0,
+    679.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Couverture",
+   "rect": [
+    697.0,
+    679.0,
+    256.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1327.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    795.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    854.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    854.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1327.0,
+    854.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    854.5,
+    36.0,
+    36.0
    ]
   }
  ],

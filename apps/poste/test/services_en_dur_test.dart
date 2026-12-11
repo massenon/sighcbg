@@ -8,6 +8,10 @@ const _champsService = ['service', 'affecteA', 'serviceDemandeur'];
 
 /// Les écrans dont le champ « service » est un CODE d'énumération structurelle du laboratoire / du bloc (libellé réglable) ou une valeur tirée des demandes : écart connu, nommé.
 const _exceptions = {
+  // (09/12/2026, passe d'intégration) Dotations & action sociale (Direction, 08/12/2026) : le « service » d'une prise en charge sociale est le GROUPE DE PRESTATION
+  // facturé (`dotSecteurs` = `groupesPrestation`, codes structurels de la facturation), pas un service de l'organisation.
+  'lib/modules/dot/dons_gratuites.dart',
+  'lib/modules/dot/stats_dotations.dart',
   'lib/modules/m3/bloc_demande_examen.dart',
   'lib/modules/m5/res_stats.dart',
   'lib/modules/pil/pil_clinique.dart',

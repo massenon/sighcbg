@@ -32,10 +32,6 @@ String repNomPoste(RepPoste p) => p.etiquette.trim().isEmpty ? p.uuid : p.etique
 /// L'étiquette proposée au poste NEUF : celle du poste qu'il remplace (le poste garde son nom ; l'agent peut la changer).
 String repEtiquetteProposee(RepPoste ancien) => ancien.etiquette.trim();
 
-/// La clé du RÉGLAGE de la mère : la durée de validité, en MINUTES, d'un code d'appairage (poste ordinaire, mobile, reprise d'un poste). Daté, borné (`min`/`max` de la définition) ; la mère le lit
-/// à CHAQUE émission et RENVOIE la durée avec le code (`validite_s`) : aucun écran ne l'écrit (consigne de la Direction du 18/11/2026 : plus de valeur en dur).
-const String cleValiditeCodeAppairage = 'mere.validiteCodeAppairageMinutes';
-
 /// LE DÉLAI D'UNE RÉPONSE DU RELAIS (millisecondes, 24/11/2026 : « rien en dur ») : la mère (pont) et le téléphone attendent le relais au plus ce délai avant de conclure « réseau ».
 /// Réglage daté de la clinique (famille « mere »), lu par la mère ; le téléphone reçoit la valeur injectée ou, à défaut, la valeur d'attente de la définition.
 const String cleDelaiReponseRelais = 'relais.delaiReponseMs';
@@ -60,34 +56,9 @@ const String cleTrancheRelaisFileul = 'sync.trancheRelaisFileul';
 /// Le chemin d'un fileul tiré d'une valeur brute (réglage lu dans les paramètres confirmés du poste) : une valeur inconnue retombe sur le défaut de la définition, jamais sur un chemin deviné.
 String cheminFileulDe(Object? valeur, {required String defaut}) => valeur is String && cheminsFileul.contains(valeur) ? valeur : defaut;
 
-/// Durée de validité lisible, à partir des SECONDES que la mère annonce (`validite_s`) : « 15 minutes », « 1 heure », « 90 secondes ». Jamais une valeur supposée : une durée absente ou
-/// non positive rend `null`, et l'écran dit « durée non communiquée par la mère ».
-String? repDureeLisible(int? secondes) {
-  if (secondes == null || secondes <= 0) return null;
-  String u(int n, String un, String plusieurs) => '$n ${n > 1 ? plusieurs : un}';
-  if (secondes % 3600 == 0) return u(secondes ~/ 3600, 'heure', 'heures');
-  if (secondes % 60 == 0) return u(secondes ~/ 60, 'minute', 'minutes');
-  if (secondes < 120) return u(secondes, 'seconde', 'secondes');
-  return u((secondes / 60).ceil(), 'minute', 'minutes');
-}
-
-/// La phrase que les écrans d'appairage disent d'un code émis : la durée est CELLE QUE LA MÈRE ANNONCE (`validite_s`), jamais un nombre écrit dans l'écran. Une mère qui n'annonce rien : l'écran le dit.
-String repPhraseValiditeCode(int? secondes) {
-  final d = repDureeLisible(secondes);
-  return d == null
-      ? 'À usage unique. La durée de validité n’est pas communiquée par la mère : le code expire quand elle le décide.'
-      : 'À usage unique, valable $d.';
-}
-
-/// Temps restant avant l'expiration que la mère a posée (`expire`, ms epoch) ; jamais négatif.
-Duration repTempsRestant(int expireMs, int maintenantMs) => Duration(milliseconds: expireMs > maintenantMs ? expireMs - maintenantMs : 0);
-
-/// « 12 min 05 s » : le compte à rebours d'un code affiché.
-String repCompteARebours(Duration d) {
-  final s = d.inSeconds < 0 ? 0 : d.inSeconds;
-  if (s >= 3600) return '${s ~/ 3600} h ${((s % 3600) ~/ 60).toString().padLeft(2, '0')} min';
-  return '${s ~/ 60} min ${(s % 60).toString().padLeft(2, '0')} s';
-}
+/// La phrase que les écrans d'appairage disent d'un code émis. Un code d'appairage n'a PAS de durée de validité (Direction, 03/12/2026) : à usage unique, il reste valable tant qu'il
+/// n'est ni utilisé ni annulé.
+String repPhraseValiditeCode() => 'À usage unique : le code reste valable jusqu’à son utilisation ou son annulation.';
 
 /// Un refus LISIBLE : ce qui s'est passé, et le geste qui le corrige. Le code est celui de la mère, repris tel quel (jamais reformulé en un autre).
 typedef RepRefus = ({String code, String motif, String geste});
@@ -101,6 +72,7 @@ RepRefus repRefus(String code, {String motifMere = ''}) {
     case 'deja_repris':
       return (code: code, motif: 'Ce poste a déjà été repris par un autre poste : ses plages de numéros et ses baux ne sont plus les siens.', geste: 'Reprenez le poste qui l’a remplacé (c’est lui qui porte désormais ces plages), ou appairez un poste ordinaire.');
     case 'code_expire':
+      // Refus HÉRITÉ : une mère d'avant le 03/12/2026 pouvait encore le dire ; plus aucune n'en émet.
       return (code: code, motif: 'Ce code de reprise a expiré.', geste: 'Générez-en un nouveau sur la mère (écran « Reprise d’un poste »), puis saisissez-le sur le poste neuf.');
     case 'code_utilise':
       return (code: code, motif: 'Ce code de reprise a déjà servi (usage unique).', geste: 'Générez-en un nouveau sur la mère si le poste neuf n’est pas encore appairé.');
@@ -136,10 +108,8 @@ String repPhraseRepriseFaite(RepRepriseFaite r) {
       'et a révoqué l’ancien poste (il reste au registre). Les saisies de la file de l’ancien poste, si son export a été repris ici, partent à la mère sans doublon.';
 }
 
-/// Ce que le poste mère écrit au JOURNAL quand un code de reprise est émis : QUI est repris, jusqu'à quand le code vaut. JAMAIS le code lui-même, ni rien dont on le déduirait.
-Map<String, Object?> repJournalEmission({required String uuidAncien, required String etiquetteAncien, int? expireMs, int? validiteSecondes}) => {
+/// Ce que le poste mère écrit au JOURNAL quand un code de reprise est émis : QUI est repris. JAMAIS le code lui-même, ni rien dont on le déduirait.
+Map<String, Object?> repJournalEmission({required String uuidAncien, required String etiquetteAncien}) => {
       'poste': uuidAncien,
       'etiquette': etiquetteAncien,
-      if (expireMs != null) 'expire': expireMs,
-      if (validiteSecondes != null) 'validite_s': validiteSecondes,
     };

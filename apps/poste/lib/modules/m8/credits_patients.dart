@@ -45,7 +45,7 @@ class EcranCreditsPatients extends StatelessWidget with EcranMaquette {
               'patient': a['patient'] ?? '—',
               'patientCode': a['patientCode'] ?? '',
               'solde': solde,
-              'avoirs': avoirs.where((x) => '${x['patientId']}' == id && x['remboursement'] != 'especes').length,
+              'avoirs': avoirs.where((x) => '${x['patientId']}' == id && montantCreditDeLAvoir(x) > 0).length,
               'age': age[id]?.plusAncienJours,
             });
           }
@@ -59,6 +59,19 @@ class EcranCreditsPatients extends StatelessWidget with EcranMaquette {
             KpiGrilleSigh(kpis: [
               KpiSigh(libelle: 'Patients avec un crédit', valeur: nombre(lignes.where((l) => n(l['solde']) > 0).length), icone: LucideIcons.wallet),
               KpiSigh(libelle: 'Crédit total à rendre', valeur: money(total < 0 ? 0 : total), icone: LucideIcons.coins, ton: total > 0 ? TonSigh.attention : TonSigh.succes),
+              // Indicateurs du 11/12/2026 (`kpi_ecrans.dart` du domaine), sur le mois en cours : les remboursements en caisse (mouvements « remboursement ») et le crédit
+              // imputé sur une pièce (versements vivants de type « Crédit patient ») ; « — » sans mouvement.
+              KpiSigh(
+                  libelle: 'Remboursés ce mois',
+                  valeur: kpiTexteMontant(kpiSomme(mvts, champMontant: 'montant', champDate: 'date', periode: kpiMois(c.aujourdhui), champ: 'sens', valeurs: const [sensRemboursement])),
+                  icone: LucideIcons.handCoins,
+                  ton: TonSigh.info),
+              KpiSigh(
+                  libelle: 'Imputés sur une pièce',
+                  valeur: kpiTexteMontant(kpiEncaisse(mg.collection(colVersements).toutes, periode: kpiMois(c.aujourdhui), types: const [codeTypeCreditPatient])),
+                  icone: LucideIcons.receipt,
+                  ton: TonSigh.succes,
+                  indice: 'ce mois'),
             ]),
             const SizedBox(height: 12),
             if (peutTenir && ouverte != null)
@@ -148,6 +161,12 @@ class EcranCreditsPatients extends StatelessWidget with EcranMaquette {
                     if (v == null) return;
                     final montant = n(num.tryParse('${v['montant']}'.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.')));
                     final rendre = '${v['choix']}' == choixRendre;
+                    // RL-CL-06 (Direction, 06/12/2026) : sans dossier nominatif, aucun crédit patient : refus nommé, rien n'est écrit.
+                    if (!rendre && '${v['patient'] ?? ''}'.isEmpty) {
+                      final refus = refusCreditClientLibre(const {})!;
+                      ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 10));
+                      return;
+                    }
                     final r = rendre
                         ? SessionCaissePoste.rendreTropPercu(c.magasin, role: c.role, montant: montant, maintenant: c.magasin.horloge(), motif: '${v['motif'] ?? ''}')
                         : SessionCaissePoste.conserverTropPercu(c.magasin, '${v['patient'] ?? ''}', role: c.role, montant: montant, maintenant: c.magasin.horloge(), motif: '${v['motif'] ?? ''}');
@@ -164,7 +183,7 @@ class EcranCreditsPatients extends StatelessWidget with EcranMaquette {
 
   /// Le remboursement d'un crédit : un BON de retour sur l'un des avoirs du patient (le bon se valide, puis se paie à « Bons de retour et remboursements »).
   void _proposer(BuildContext ctx, ContexteEcran c, Map<String, Object?> l) {
-    final avoirs = c.magasin.collection('avoirs').actives.where((a) => '${a['patientId']}' == '${l['patientId']}' && a['remboursement'] != 'especes').toList();
+    final avoirs = c.magasin.collection('avoirs').actives.where((a) => '${a['patientId']}' == '${l['patientId']}' && montantCreditDeLAvoir(a) > 0).toList();
     final tropPercus = c.magasin.collection(colMouvementsCaisse).actives.where((x) => x['sens'] == sensTropPercu && '${x['patientId']}' == '${l['patientId']}').toList();
     final form = ControleurFormulaire([
       ChampDef(
@@ -174,7 +193,7 @@ class EcranCreditsPatients extends StatelessWidget with EcranMaquette {
           requis: true,
           col: ColChamp.plein,
           options: [
-            for (final a in avoirs) OptionChamp('avoir:${a['id']}', 'Avoir ${a['reference']} — ${a['factureNumero']} — ${money(a['montant'])}'),
+            for (final a in avoirs) OptionChamp('avoir:${a['id']}', 'Avoir ${a['reference']} — ${a['factureNumero']} — ${money(montantCreditDeLAvoir(a))}'),
             for (final x in tropPercus) OptionChamp('tp:${x['id']}', 'Trop-perçu ${x['numero']} — reçu ${x['factureNumero'] ?? '—'} — ${money(x['montant'])}'),
           ]),
       ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.select, requis: true, options: [for (final e in motifsRemboursement.entries) OptionChamp(e.key, e.value)]),

@@ -3,14 +3,32 @@ library;
 
 import '../format/js.dart';
 import '../impression/identite.dart';
+import '../numerotation/numerotation.dart' show Numerotation;
 
 /// RG-01 — `C.codePatient(ordre, annee)` : `<SIGLE>/[n° d'ordre]/[année sur 2 chiffres]` (`CBG/12/26`). Le préfixe est le SIGLE de la clinique
 /// ([IdentiteClinique.sigle]), jamais écrit en dur. Le code attribué ne se modifie jamais : cette fonction est appelée à la création, jamais à
 /// l'affichage.
+///
+/// FORMAT DU 09/12/2026 (Direction) : la série `patients.dossiers` du référentiel de numérotation ([serieDossiersPatients]) — `<sigle>/001/27`, rang à
+/// largeur MINIMALE (3 chiffres ; 999 puis 1000, jamais tronqué), année sur 2 chiffres après le rang, remise à 1 le 1er janvier ; réglable par version
+/// datée. Les codes déjà attribués à l'ancienne forme (`…/7/26`) ne sont JAMAIS réécrits et restent lus ([lireCodePatient]).
+/// [annee] : l'année sur 4 chiffres (ou 2 : `26` → 2026, siècle du calendrier en cours).
 String codePatient(Object ordre, Object annee) {
-  final a = annee.toString();
-  final yy = a.length > 2 ? a.substring(a.length - 2) : a;
-  return '${IdentiteClinique.sigle}/${_texte(ordre)}/$yy';
+  final Object rang = ordre is int
+      ? ordre
+      : (ordre is double && ordre == ordre.truncateToDouble())
+          ? ordre.toInt()
+          : (int.tryParse(_texte(ordre)) ?? _texte(ordre));
+  return Numerotation.serie(serieDossiersPatients).formater(an: _anneeDuCode(annee), rang: rang);
+}
+
+/// La série du référentiel de numérotation qui porte le code patient.
+const String serieDossiersPatients = 'patients.dossiers';
+
+int _anneeDuCode(Object annee) {
+  final v = annee is num ? annee.toInt() : int.tryParse(annee.toString().trim());
+  if (v == null) return DateTime.now().year;
+  return v < 100 ? (DateTime.now().year ~/ 100) * 100 + v : v;
 }
 
 /// RG-01 — L'ANNÉE D'UN CODE DE DOSSIER EST CELLE DE LA CRÉATION DU DOSSIER (lot 0, E3830), jamais celle du jour où la synchronisation l'attribue : un dossier
@@ -33,9 +51,30 @@ int anneeDeSerie(String deuxChiffres, DateTime reference) => (reference.year ~/ 
 final RegExp reCodePatient = RegExp(r'^[A-Z]{2,6}/?(\d+)/(\d{2})$');
 
 /// Lit un code patient : (rang, année sur deux chiffres), ou `null` s'il n'a pas la forme d'un code.
+/// Lit l'ancienne forme (`…/7/26`, `…7/26`) ET la nouvelle (`…/007/26`) : même rang. Une forme réglée autrement par une version datée de la série
+/// (séparateur, année sur 4 chiffres, année avant le rang) se lit par la série elle-même, toutes versions comprises.
 ({int rang, String annee})? lireCodePatient(Object? code) {
-  final m = reCodePatient.firstMatch('${code ?? ''}');
-  return m == null ? null : (rang: int.parse(m.group(1)!), annee: m.group(2)!);
+  final s = '${code ?? ''}';
+  final m = reCodePatient.firstMatch(s);
+  if (m != null) return (rang: int.parse(m.group(1)!), annee: m.group(2)!);
+  if (s.isEmpty) return null;
+  for (final serie in Numerotation.toutesLesVersions(serieDossiersPatients)) {
+    final l = serie.lire(s);
+    if (l != null && l.annee.length >= 2) return (rang: l.rang, annee: l.annee.substring(l.annee.length - 2));
+  }
+  return null;
+}
+
+/// Deux codes patient désignent-ils le MÊME numéro de dossier ? Égaux au caractère près, ou même sigle, même rang et même année (`CLI/7/26` et
+/// `CLI/007/26`) : un code ne s'attribue jamais deux fois sous deux écritures (RG-01).
+bool memeCodePatient(Object? a, Object? b) {
+  final x = '${a ?? ''}'.trim().toUpperCase(), y = '${b ?? ''}'.trim().toUpperCase();
+  if (x.isEmpty || y.isEmpty) return false;
+  if (x == y) return true;
+  final lx = lireCodePatient(x), ly = lireCodePatient(y);
+  if (lx == null || ly == null || lx.rang != ly.rang || lx.annee != ly.annee) return false;
+  String tete(String c) => RegExp(r'^[^0-9]*').firstMatch(c)!.group(0)!.replaceAll('/', '');
+  return tete(x) == tete(y);
 }
 
 String _texte(Object v) => v is double && v == v.truncateToDouble()

@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:sigh_sync/src/canal_local.dart' show appelCanalLocal;
 import 'package:sigh_sync/src/fileul.dart';
 import 'package:sigh_sync/src/mere.dart';
 import 'package:test/test.dart';
@@ -102,7 +103,10 @@ void main() {
       // Le code a servi : ni une nouvelle clé, ni un appairage local.
       final encore = await chez('POST', '/admin/code-relais', {'ref': c['ref']});
       expect(encore['code'], 'code_utilise');
-      final local = await chez('POST', '/appairage', {'code': c['code'], 'uuid': 'autre-poste'});
+      // Un appairage local EN CLAIR est refusé (canal local chiffré, 10/12/2026) ; dans le canal, le code consommé est nommé.
+      final clair = await chez('POST', '/appairage', {'code': c['code'], 'uuid': 'autre-poste'});
+      expect(clair['code'], 'enveloppe_requise');
+      final (_, local) = await appelCanalLocal('http://127.0.0.1:${mere.portEcoute}', 'autre-poste', 'POST', '/appairage', corps: {'code': c['code'], 'uuid': 'autre-poste'}, code: '${c['code']}');
       expect(local['code'], 'code_utilise');
     });
 

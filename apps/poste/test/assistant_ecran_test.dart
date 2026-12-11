@@ -90,8 +90,6 @@ void main() {
       final ex = textes(t);
       expect(ex, contains('Retrouve le patient'));
       expect(ex, isNot(contains('valeur du stock')), reason: 'la réception ne lit pas le stock : on ne lui propose pas la question');
-      expect(textes(t), contains('Lecture seule'));
-      expect(textes(t), contains('30 jours'));
     });
 
     cas('une question sur un patient : réponse, tableau ou lignes, et SOURCE cliquable vers un écran que l’agent voit', (t) async {

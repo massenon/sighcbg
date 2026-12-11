@@ -1,0 +1,1223 @@
+{
+ "nom": "radiologie--312-comptes-rendus-imagerie",
+ "ecran": "m2-comptes-rendus-imagerie",
+ "role": "responsable_radiologie",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Nouveau compte rendu",
+   "rect": [
+    915.2,
+    141.0,
+    213.8,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modèles",
+   "rect": [
+    1137.0,
+    141.0,
+    113.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Venues du jour",
+   "rect": [
+    1258.1,
+    141.0,
+    157.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    404.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    404.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    404.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    628.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    628.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1207.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Poursuivre la saisie",
+   "icone": true,
+   "rect": [
+    1247.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le compte rendu (PDF)",
+   "icone": true,
+   "rect": [
+    1327.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1207.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Poursuivre la saisie",
+   "icone": true,
+   "rect": [
+    1247.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le compte rendu (PDF)",
+   "icone": true,
+   "rect": [
+    1327.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1207.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Poursuivre la saisie",
+   "icone": true,
+   "rect": [
+    1247.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le compte rendu (PDF)",
+   "icone": true,
+   "rect": [
+    1327.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1207.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Poursuivre la saisie",
+   "icone": true,
+   "rect": [
+    1247.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le compte rendu (PDF)",
+   "icone": true,
+   "rect": [
+    1327.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1207.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Poursuivre la saisie",
+   "icone": true,
+   "rect": [
+    1247.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Télécharger le compte rendu (PDF)",
+   "icone": true,
+   "rect": [
+    1327.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    734.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    795.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    856.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    917.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    978.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   940.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   980.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   124.0,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.7,
+   36.0
+  ],
+  "domaine-Logistique": [
+   256.1,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   357.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   460.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   515.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   643.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   747.4,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m2-comptes-rendus-imagerie|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   168.8,
+   116.0,
+   108.4,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   292.3,
+   28.0
+  ],
+  "crimg:nouveau": [
+   915.2,
+   141.0,
+   213.8,
+   36.0
+  ],
+  "crimg:modeles": [
+   1137.0,
+   141.0,
+   113.2,
+   38.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   34.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   282.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:modalite": [
+   1066.5,
+   302.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:etat": [
+   45.0,
+   374.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:radiologue": [
+   385.5,
+   374.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   404.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:comptes-rendus-imagerie": [
+   912.0,
+   404.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:comptes-rendus-imagerie": [
+   1021.1,
+   404.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   471.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   488.0,
+   49.5,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   508.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   488.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   579.0,
+   1392.0,
+   16.0
+  ],
+  "liste:comptes-rendus-imagerie": [
+   24.0,
+   611.0,
+   1392.0,
+   889.0
+  ],
+  "kit:tableau": [
+   24.0,
+   611.0,
+   1392.0,
+   889.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   612.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   624.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   675.0,
+   1390.0,
+   769.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   675.0,
+   105.9,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1191.0,
+   714.0,
+   224.0,
+   57.0
+  ],
+  "crimg:voir:IMG00017": [
+   1207.0,
+   724.0,
+   36.0,
+   36.0
+  ],
+  "crimg:saisir:IMG00017": [
+   1247.0,
+   724.0,
+   36.0,
+   36.0
+  ],
+  "crimg:imprimer:IMG00017": [
+   1287.0,
+   724.0,
+   36.0,
+   36.0
+  ],
+  "crimg:pdf:IMG00017": [
+   1327.0,
+   724.0,
+   36.0,
+   36.0
+  ],
+  "crimg:archiver:IMG00017": [
+   1367.0,
+   724.0,
+   36.0,
+   36.0
+  ],
+  "crimg:voir:IMG00016": [
+   1207.0,
+   785.0,
+   36.0,
+   36.0
+  ],
+  "crimg:saisir:IMG00016": [
+   1247.0,
+   785.0,
+   36.0,
+   36.0
+  ],
+  "crimg:imprimer:IMG00016": [
+   1287.0,
+   785.0,
+   36.0,
+   36.0
+  ],
+  "crimg:pdf:IMG00016": [
+   1327.0,
+   785.0,
+   36.0,
+   36.0
+  ],
+  "crimg:archiver:IMG00016": [
+   1367.0,
+   785.0,
+   36.0,
+   36.0
+  ],
+  "crimg:voir:IMG00015": [
+   1207.0,
+   846.0,
+   36.0,
+   36.0
+  ],
+  "crimg:saisir:IMG00015": [
+   1247.0,
+   846.0,
+   36.0,
+   36.0
+  ],
+  "crimg:imprimer:IMG00015": [
+   1287.0,
+   846.0,
+   36.0,
+   36.0
+  ],
+  "crimg:pdf:IMG00015": [
+   1327.0,
+   846.0,
+   36.0,
+   36.0
+  ],
+  "crimg:archiver:IMG00015": [
+   1367.0,
+   846.0,
+   36.0,
+   36.0
+  ],
+  "crimg:voir:IMG00014": [
+   1207.0,
+   907.0,
+   36.0,
+   36.0
+  ],
+  "crimg:saisir:IMG00014": [
+   1247.0,
+   907.0,
+   36.0,
+   36.0
+  ],
+  "crimg:imprimer:IMG00014": [
+   1287.0,
+   907.0,
+   36.0,
+   36.0
+  ],
+  "crimg:pdf:IMG00014": [
+   1327.0,
+   907.0,
+   36.0,
+   36.0
+  ],
+  "crimg:archiver:IMG00014": [
+   1367.0,
+   907.0,
+   36.0,
+   36.0
+  ],
+  "crimg:voir:IMG00013": [
+   1207.0,
+   968.0,
+   36.0,
+   36.0
+  ],
+  "crimg:saisir:IMG00013": [
+   1247.0,
+   968.0,
+   36.0,
+   36.0
+  ],
+  "crimg:imprimer:IMG00013": [
+   1287.0,
+   968.0,
+   36.0,
+   36.0
+  ],
+  "crimg:pdf:IMG00013": [
+   1327.0,
+   968.0,
+   36.0,
+   36.0
+  ],
+  "crimg:archiver:IMG00013": [
+   1367.0,
+   968.0,
+   36.0,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    940.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    980.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1207.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Poursuivre la saisie",
+   "rect": [
+    1247.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer",
+   "rect": [
+    1287.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le compte rendu (PDF)",
+   "rect": [
+    1327.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    724.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1207.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Poursuivre la saisie",
+   "rect": [
+    1247.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer",
+   "rect": [
+    1287.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le compte rendu (PDF)",
+   "rect": [
+    1327.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    785.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1207.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Poursuivre la saisie",
+   "rect": [
+    1247.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer",
+   "rect": [
+    1287.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le compte rendu (PDF)",
+   "rect": [
+    1327.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    846.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1207.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Poursuivre la saisie",
+   "rect": [
+    1247.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer",
+   "rect": [
+    1287.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le compte rendu (PDF)",
+   "rect": [
+    1327.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    907.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1207.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Poursuivre la saisie",
+   "rect": [
+    1247.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer",
+   "rect": [
+    1287.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Télécharger le compte rendu (PDF)",
+   "rect": [
+    1327.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    968.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

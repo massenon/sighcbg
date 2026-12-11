@@ -1,5 +1,5 @@
 {
- "_doc": "ENGENDRÉ par prototype_html/build/vecteurs-emission.js — l'écran m8-facturation piloté. Ne pas éditer.",
+ "_doc": "ENGENDRÉ par prototype_html/build/vecteurs-emission.js — l'écran m8-facturation piloté. Ne pas éditer. RECALCULÉ le 06/12/2026 (décision de la Direction « Normalisation MECeF » : la base est la FACTURE ENTIÈRE, part de l'assureur comprise, hors part du personnel) : la maquette n'est pas dans ce dépôt, seuls les champs de la base ont été recalculés.",
  "cas": [
   {
    "entree": {
@@ -201,7 +201,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00232",
-     "baseMecef": 1200,
+     "baseMecef": 3000,
      "patientId": "PATxmvux6yz9c89is",
      "patient": "EMISSION NA",
      "patientCode": "NA",
@@ -431,7 +431,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00234",
-     "baseMecef": 0,
+     "baseMecef": 1000,
      "patientId": "PATxmvux6yz9c89is",
      "patient": "EMISSION NA",
      "patientCode": "NA",
@@ -976,7 +976,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00237-A",
-     "baseMecef": 1000,
+     "baseMecef": 5000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -1151,7 +1151,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00240-B",
-     "baseMecef": 0,
+     "baseMecef": 2000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -1206,7 +1206,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00239-A",
-     "baseMecef": 100,
+     "baseMecef": 5000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -1369,7 +1369,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00242-B",
-     "baseMecef": 500,
+     "baseMecef": 2000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -1424,7 +1424,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00241-A",
-     "baseMecef": 1000,
+     "baseMecef": 5000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -1704,7 +1704,7 @@
   },
   {
    "entree": {
-    "nom": "assuré : tout est couvert → une pièce, base MECeF sur la part patient",
+    "nom": "assuré : tout est couvert → une pièce, base MECeF sur la facture entière",
     "patient": {
      "id": "PATxmvux6yz9gnu1w",
      "statut": "actif",
@@ -1811,7 +1811,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00243",
-     "baseMecef": 1000,
+     "baseMecef": 7000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -1898,7 +1898,7 @@
   },
   {
    "entree": {
-    "nom": "assuré : analyses 100 % → part patient nulle, MECeF en attente",
+    "nom": "assuré : analyses 100 % → part patient nulle, normalisée sur la facture entière",
     "patient": {
      "id": "PATxmvux6yz9gnu1w",
      "statut": "actif",
@@ -1993,7 +1993,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00244",
-     "baseMecef": 0,
+     "baseMecef": 2000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -2043,7 +2043,7 @@
      "aibTaux": 1,
      "_creePar": "BICHIASI Cezoune Sichovian",
      "_creeLe": "2026-10-30T12:00:01.164Z",
-     "mecef": false
+     "mecef": true
     }
    ]
   },
@@ -2674,7 +2674,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00249",
-     "baseMecef": 800,
+     "baseMecef": 4000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -3280,7 +3280,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00252-A",
-     "baseMecef": 800,
+     "baseMecef": 4000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",
@@ -3657,7 +3657,7 @@
     {
      "statut": "actif",
      "numero": "FN-2026-00254-A",
-     "baseMecef": 1300,
+     "baseMecef": 6000,
      "patientId": "PATxmvux6yz9gnu1w",
      "patient": "EMISSION ASS",
      "patientCode": "ASS",

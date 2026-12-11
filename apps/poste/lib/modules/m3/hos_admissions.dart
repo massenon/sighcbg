@@ -3,13 +3,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/chambres_poste.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/stock_crud.dart';
 import 'hos_commun.dart';
+import 'hos_etat_lits_vue.dart';
 
 /// `m3-admissions` — « Admissions » : registre d'hospitalisation, un lit ne portant qu'UNE admission active (refus nommé). Création et correction en
 /// modale, fiche en tiroir avec le solde (RG-06), bon d'admission imprimable. Règles : `hosConstruireAdmission`, `hosRefusAdmission`,
@@ -53,6 +56,9 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
             requis: true,
             options: optionsLits(
                 m.collection('admissions').actives, fiche?['lit'] as String?)),
+        // Le SERVICE et le MÉDECIN RESPONSABLE (Direction, 07/12/2026) : le service de la liste unique de la clinique, le médecin lu du personnel (agents sortis exclus).
+        ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, options: optionsServices(existants: [fiche?['service']])),
+        ChampDef(nom: 'medecinResponsable', libelle: 'Médecin responsable', type: TypeChamp.select, options: optionsMedecinsActifsHos(m)),
         ChampDef(
             nom: 'infirmier',
             libelle: 'Infirmier référent',
@@ -85,7 +91,54 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
             type: TypeChamp.textarea,
             lignes: 2,
             col: ColChamp.plein),
+        // LA CAUTION D'HOSPITALISATION (Direction, 07/12/2026) : versée à l'admission par l'opération de caisse « Caution d'hospitalisation » (session de caisse ouverte, patient
+        // obligatoire), déduite de la facture de sortie. Le montant n'est jamais proposé par le logiciel : la clinique le fixe. Vide : aucune caution.
+        if (fiche == null) ...[
+          const ChampDef.section('Couverture et caution'),
+          const ChampDef(
+              nom: 'cautionMontant',
+              libelle: 'Caution versée à l’admission (FCFA)',
+              type: TypeChamp.nombre,
+              aide: 'Encaissée par l’opération de caisse « Caution d’hospitalisation » de votre session ouverte ; déduite de la facture de sortie. Vide : aucune caution.',
+              valider: _validerCaution),
+        ],
       ];
+
+  static String? _validerCaution(Object? v, Map<String, Object?> _) => hosRefusMontantCaution(v)?.motif;
+
+  /// LA COUVERTURE du patient à l'admission : l'assurance EN FORCE à la date (RG-09), sinon l'ayant droit de l'assurance du personnel, sinon particulier.
+  static ({String code, String libelle, String detail, bool cautionConseillee}) couverture(Magasin m, Object? patientId, DateTime jour) {
+    final p = m.collection('patients').parId(patientId);
+    final a = couvertureALaDate(p, m.collection('couverturesAssurance').actives.toList(), iso(jour));
+    final m10 = m.collection(colAyantsDroitPersonnel).actives.any((x) => '${x['patientId']}' == '$patientId' && '$patientId'.isNotEmpty);
+    return hosCouvertureAdmission(assurance: a, membreM10: m10);
+  }
+
+  /// La caution du patient : versée, imputée, disponible (opérations de caisse « Caution d'hospitalisation » et versements qui l'imputent).
+  static ({num versee, num imputee, num disponible, List<String> operations}) caution(Magasin m, Object? patientId) =>
+      hosCautionDuPatient(patientId, m.collection(colMouvementsCaisse).toutes, m.collection(colVersements).toutes);
+
+  /// APRÈS LA CRÉATION d'une admission : la caution saisie s'ENCAISSE par l'opération de caisse existante (fonction de M8 : session ouverte, geste « Tenir sa caisse »,
+  /// patient obligatoire, écriture équilibrée). Un refus de la caisse est DIT (code, motif, geste) : l'admission reste, la caution est à verser à la caisse.
+  static String? encaisserCaution(BuildContext ctx, ContexteEcran c, Fiche a) {
+    final montant = num.tryParse('${a['cautionMontant'] ?? ''}'.replaceAll(RegExp(r'[\s\u00A0\u202F]'), '').replaceAll(',', '.'));
+    if (montant == null || montant <= 0) return null;
+    final m = c.magasin;
+    final r = SessionCaissePoste.operationLibre(m,
+        role: c.role,
+        categorie: hosCategorieCaution,
+        montant: montant,
+        motif: 'Caution du séjour ${a['reference'] ?? a['id']}',
+        compteContrepartie: SessionCaissePoste.comptes(m, c.aujourdhui).creditPatient,
+        maintenant: m.horloge(),
+        patientId: '${a['patientId'] ?? ''}');
+    if (!r.ok) {
+      m.collection('admissions').mettreAJour(a['id'], {'cautionAVerser': montant});
+      return 'caution NON encaissée — ${r.refus!.code} : ${r.refus!.motif} ${r.refus!.geste}';
+    }
+    m.collection('admissions').mettreAJour(a['id'], {'cautionMouvementId': r.mouvement!['id'], 'cautionNumero': r.mouvement!['numero']});
+    return 'caution ${money(montant)} encaissée (${r.mouvement!['numero']})';
+  }
 
   static Widget detail(BuildContext context, Fiche a) {
     final c = ContexteEcran.of(context);
@@ -106,8 +159,23 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
         ('Symptômes', acces.masquerSi('notes_consultation', a['symptomes'])),
         ('Prise en charge', statutBadge(a['priseEnCharge'])),
         ('Infirmier référent', a['infirmier']),
+        if ('${a['service'] ?? ''}'.isNotEmpty) ('Service', a['service']),
+        if ('${a['medecinResponsable'] ?? ''}'.isNotEmpty) ('Médecin responsable', a['medecinResponsable']),
         ('Statut', statutBadge(a['statut'])),
       ]),
+      const SizedBox(height: 16),
+      () {
+        // Le CONTRÔLE DE COUVERTURE et la CAUTION (Direction, 07/12/2026).
+        final cv = couverture(c.magasin, a['patientId'], auj);
+        final ca = caution(c.magasin, a['patientId']);
+        return NoteSigh(
+            'Couverture : ${cv.libelle} — ${cv.detail}'
+            '${ca.versee > 0 ? ' Caution versée : ${money(ca.versee)}, disponible : ${money(ca.disponible)} (déduite de la facture de sortie).' : (cv.cautionConseillee ? ' Aucune caution versée.' : '')}'
+            '${a['cautionAVerser'] != null && ca.versee <= 0 ? ' Caution de ${money(a['cautionAVerser'])} à verser à la caisse.' : ''}',
+            key: const Key('admission:couverture'),
+            ton: cv.cautionConseillee && ca.versee <= 0 ? TonSigh.attention : TonSigh.info,
+            icone: LucideIcons.shieldCheck);
+      }(),
       if (a['statut'] == 'en_cours') ...[
         const SizedBox(height: 16),
         solde > 0
@@ -142,6 +210,8 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
         ('Lit affecté', '${a['lit'] ?? ''}'),
         ('Chambre', hosLibelleTypeChambre(a['typeChambre'])),
         ('Infirmier référent', '${a['infirmier'] ?? ''}'),
+        if ('${a['medecinResponsable'] ?? ''}'.isNotEmpty) ('Médecin responsable', '${a['medecinResponsable']}'),
+        if ('${a['service'] ?? ''}'.isNotEmpty) ('Service', '${a['service']}'),
       ],
       tableaux: [
         TableauEtat(colonnes: [
@@ -177,6 +247,7 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
 
   Widget _corps(BuildContext context) {
     final c = ContexteEcran.of(context);
+    ChambresPoste.assurer(c.magasin);
     final col = c.magasin.collection('admissions');
     return ListenableBuilder(
       listenable: col,
@@ -269,20 +340,29 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
               texte: (a) => statutsMetier['${a['statut']}']?.$1 ?? '${a['statut']}',
               rendu: (_, a) => statutBadge(a['statut'])),
         ],
-        filtres: const [
-          FiltreTableau(nom: 'statut', libelle: 'Statut', options: [
+        filtres: [
+          const FiltreTableau(nom: 'statut', libelle: 'Statut', options: [
             OptionChamp('en_cours', 'En cours'),
+            OptionChamp(hosStatutAttenteLit, 'En attente de lit'),
             OptionChamp('sortie', 'Sorti')
           ]),
-          FiltreTableau(nom: 'typeChambre', libelle: 'Type de chambre', options: [
+          const FiltreTableau(nom: 'typeChambre', libelle: 'Type de chambre', options: [
             OptionChamp('standard', 'Standard'),
             OptionChamp('vip', 'VIP'),
             OptionChamp('vvip', 'VVIP')
           ]),
-          FiltreTableau(nom: 'priseEnCharge', libelle: 'Prise en charge', options: [
+          const FiltreTableau(nom: 'priseEnCharge', libelle: 'Prise en charge', options: [
             OptionChamp('moins_8h', 'Moins de 8h'),
             OptionChamp('plus_8h', 'Plus de 8h')
           ]),
+          // Filtres avancés (Direction, 07/12/2026) : service, médecin responsable, couverture.
+          FiltreTableau(nom: 'service', libelle: 'Service', options: optionsServices(existants: [for (final a in col.actives) a['service']])),
+          FiltreTableau(nom: 'medecinResponsable', libelle: 'Médecin responsable', options: optionsMedecinsActifsHos(c.magasin)),
+          FiltreTableau(
+              nom: 'couverture',
+              libelle: 'Couverture',
+              options: [for (final e in hosLibellesCouverture.entries) OptionChamp(e.key, e.value)],
+              correspond: (a, v) => couverture(c.magasin, a['patientId'], c.aujourdhui).code == v),
         ],
         kpis: (ctx, rows) {
           final k = hosKpisAdmissions(rows, c.aujourdhui);
@@ -321,14 +401,20 @@ class EcranAdmissions extends StatelessWidget with EcranMaquette {
             c.magasin.collection('patients').actives,
             col.toutes,
             reference: referenceSuivante),
-        transformerExistante: (ctx, v, existante) => hosConstruireAdmission(
-            v,
-            existante,
-            c.magasin.collection('patients').actives,
-            col.toutes,
-            reference: referenceSuivante),
+        // ATTRIBUER UN LIT (VD-24) : une admission « en attente de lit » qui reçoit un lit passe « en cours » à cette date (les journées comptent à partir de là).
+        transformerExistante: (ctx, v, existante) => {
+              ...hosConstruireAdmission(
+                  v,
+                  existante,
+                  c.magasin.collection('patients').actives,
+                  col.toutes,
+                  reference: referenceSuivante),
+              if (existante != null) ...hosPatchAttributionLit(existante, lit: '${v['lit'] ?? ''}', jour: iso(c.aujourdhui)),
+            },
+        apresCreation: (ctx, a) => encaisserCaution(ctx, c, a),
+        // Un lit à nettoyer ou hors service ne reçoit pas d'admission (06/12/2026) ; l'admission qui l'occupe déjà se corrige librement.
         refuserExistante: (v, existante) =>
-            hosRefusAdmission('${v['lit']}', existante, col.actives),
+            hosRefusAdmission('${v['lit']}', existante, col.actives) ?? ('${existante?['lit']}' == '${v['lit']}' ? null : refusLitNonDisponible(c.magasin, v['lit'])),
         detail: detail,
         titreDetail: (a) => '${a['patient'] ?? a['id']}',
         sousTitreDetail: (a) => '${a['reference'] ?? a['id']}',

@@ -55,7 +55,7 @@ function liste(c) {
 /* Séries annuelles (E3830) : la plage de l'appairage ne code que les dossiers de SON année ; sinon un numéro provisoire, que la mère remplace. */
 function prochainNumero(annee) {
   const d = +meta('plage_prochain', 0); const f = +meta('plage_fin', -1);
-  if (d && d <= f && +meta('plage_annee', 0) === annee) { setMeta('plage_prochain', d + 1); return `CBG/${d}/${String(annee).slice(-2)}`; }
+  if (d && d <= f && +meta('plage_annee', 0) === annee) { setMeta('plage_prochain', d + 1); return `CBG/${String(d).padStart(3, '0')}/${String(annee).slice(-2)}`; } // format du 09/12/2026 : rang sur 3 chiffres au moins
   return 'PROV-' + crypto.randomBytes(4).toString('hex');
 }
 function ecrire(cmd) {

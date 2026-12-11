@@ -45,17 +45,27 @@ class SessionCaissePoste {
     return d.ComptesCaisse.depuis((cle) => s.valeur(cle, d.parametreDateIso(date)));
   }
 
-  /// Le réglage de clinique « plusieurs sessions par guichet » (non par défaut) : seul un `true` explicite le permet.
-  static bool plusieursParGuichet(Magasin m, DateTime date) => serviceParametres(m, auteur: () => 'lecture').valeur(d.cleCaissePlusieursSessionsParGuichet, d.parametreDateIso(date)) == true;
+  /// Le réglage de clinique « plusieurs sessions par guichet » (oui par défaut, Direction 30/11/2026) : seul un `false` explicite le retire.
+  static bool plusieursParGuichet(Magasin m, DateTime date) => serviceParametres(m, auteur: () => 'lecture').valeur(d.cleCaissePlusieursSessionsParGuichet, d.parametreDateIso(date)) != false;
 
   static int fondFixe(Magasin m, DateTime date) => seuilClinique(m, 'caisse.fondDeCaisseFixe', date);
   static int reserveLiquidite(Magasin m, DateTime date) => seuilClinique(m, 'caisse.reserveLiquidite', date);
   static String compteCoffre(Magasin m, DateTime date) => '${serviceParametres(m, auteur: () => 'lecture').valeur('caisse.compteCoffre', d.parametreDateIso(date)) ?? ''}'.trim();
 
   /// La fiche à poser sur un journal (versement, contre-passation) de la session ouverte : `sessionId`, sans toucher la fiche d'origine.
+  ///
+  /// Un VERSEMENT y reçoit aussi son CAISSIER (Direction, 06/12/2026) : `encaissePar` (le nom de l'agent connecté) et `encaisseParId` (son compte), pour que le registre
+  /// des factures se filtre par caissier. Une contre-passation n'encaisse rien : elle n'en porte pas (son auteur reste `caissier`).
   static Fiche rattacher(Magasin m, Fiche fiche) {
     final s = ouverte(m);
-    return s == null ? fiche : {...fiche, 'sessionId': s['id']};
+    return {
+      ...fiche,
+      if (s != null) 'sessionId': s['id'],
+      if (fiche['sens'] == d.sensVersement && '${fiche[d.champEncaissePar] ?? ''}'.isEmpty) ...{
+        d.champEncaissePar: m.utilisateur,
+        if (m.cleActeur.isNotEmpty && m.cleActeur != m.utilisateur) d.champEncaisseParId: m.cleActeur,
+      },
+    };
   }
 
   /// L'identifiant naît à l'insertion (préfixé de l'étiquette du poste) : un identifiant vide rendu par le domaine est retiré.
@@ -65,7 +75,7 @@ class SessionCaissePoste {
 
   /// OUVRE la caisse. Une session valide est écrite ; l'écart d'ouverture est dit par les alertes du résultat.
   static d.ResultatSession ouvrir(Magasin m,
-      {required String role, required Map<String, Object?> billetage, required DateTime maintenant, String motifEcart = '', String tiroir = '', bool rapide = false, String motifRapide = ''}) {
+      {required String role, required Map<String, Object?> billetage, required DateTime maintenant, String motifEcart = '', String tiroir = '', bool rapide = false, String motifRapide = '', int? totalDeclare}) {
     final r = d.ouvrirSession(
       sessions: m.collection(d.colSessionsCaisse).toutes,
       id: '',
@@ -83,6 +93,7 @@ class SessionCaissePoste {
       tiroir: tiroir,
       rapide: rapide,
       motifRapide: motifRapide,
+      totalDeclare: totalDeclare,
     );
     if (!r.ok) return r;
     final ins = m.collection(d.colSessionsCaisse).inserer(_sansId(r.fiche!), prefixe: 'SES');
@@ -92,7 +103,21 @@ class SessionCaissePoste {
   }
 
   /// CLÔTURE la session ouverte : comptage, écart, EN_ATTENTE_VALIDATION.
-  static d.ResultatSession cloturer(Magasin m, Fiche session, {required String role, required Map<String, Object?> billetage, required DateTime maintenant, String motifEcart = ''}) {
+  ///
+  /// [declares] (06/12/2026) : les totaux DÉCLARÉS par type hors espèces (TPE, Mobile Money : ticket de télécollecte, solde marchand). L'écart par modalité est
+  /// calculé par le domaine ([d.ecartsClotureParModalite]) AVANT la clôture et gardé sur la session (`ecartsModalites`) ; un écart non motivé est refusé.
+  static d.ResultatSession cloturer(Magasin m, Fiche session,
+      {required String role, required Map<String, Object?> billetage, required DateTime maintenant, String motifEcart = '', int? totalDeclare, Map<String, num?> declares = const {}}) {
+    final especes = totalDeclare ?? (billetage.isEmpty ? null : d.totalBilletage(billetage, coupures(m)).total);
+    final ecarts = d.ecartsClotureParModalite(
+        session: session,
+        versements: m.collection(d.colVersements).toutes,
+        mouvements: m.collection(d.colMouvementsCaisse).toutes,
+        typesFiches: m.collection(d.colTypesVersement).toutes,
+        especesComptees: especes,
+        declares: declares);
+    final refusModalite = d.refusClotureEcartsModalites(ecarts, motif: motifEcart);
+    if (refusModalite != null) return d.ResultatSession(refus: refusModalite);
     final r = d.cloturerSession(
       session: session,
       utilisateur: m.cleActeur,
@@ -106,15 +131,31 @@ class SessionCaissePoste {
       typesFiches: m.collection(d.colTypesVersement).toutes,
       motifEcart: motifEcart,
       comptes: comptes(m, maintenant),
+      totalDeclare: totalDeclare,
     );
     if (!r.ok) return r;
-    m.collection(d.colSessionsCaisse).mettreAJour(session['id'], {for (final e in r.fiche!.entries) if (e.key != 'id') e.key: e.value});
+    // RG-10 (Direction, 06/12/2026) : l'écriture de l'écart passe le contrôle commun d'équilibre avant toute écriture.
+    final desequilibre = d.cpaRefusEquilibreAuto(r.ecritures, origine: 'Écriture de l’écart de caisse');
+    if (desequilibre != null) return d.ResultatSession(refus: d.RefusSession(desequilibre.code, desequilibre.motif, geste: desequilibre.geste));
+    m.collection(d.colSessionsCaisse).mettreAJour(session['id'], {
+      for (final e in r.fiche!.entries) if (e.key != 'id') e.key: e.value,
+      'ecartsModalites': [for (final e in ecarts) e.enFiche()],
+      // Un écart hors espèces se motive aussi : le motif est gardé même quand le tiroir est juste.
+      if (motifEcart.trim().isNotEmpty) 'motifEcart': motifEcart.trim(),
+    });
     // L'écart repose au compte d'ATTENTE tant que le comptable ne l'a pas qualifié : écriture équilibrée en brouillon.
     for (final e in r.ecritures) {
       m.collection('ecritures').inserer(e, prefixe: 'ECR');
     }
     m.journaliser('Clôture de caisse', 'M8', 'Session de caisse', '${session['numero']}', null,
-        {'theorique': r.fiche!['montantTheorique'], 'reel': r.fiche!['montantReel'], 'ecart': r.fiche!['ecart'], if (r.fiche!['motifEcart'] != null) 'motif': r.fiche!['motifEcart']});
+        {
+          'theorique': r.fiche!['montantTheorique'],
+          'reel': r.fiche!['montantReel'],
+          'ecart': r.fiche!['ecart'],
+          if (motifEcart.trim().isNotEmpty) 'motif': motifEcart.trim(),
+          for (final e in ecarts)
+            if (!e.especes && e.declare != null) 'declare_${e.type}': e.declare,
+        });
     return d.ResultatSession(fiche: m.collection(d.colSessionsCaisse).parId(session['id']), alertes: r.alertes);
   }
 
@@ -158,6 +199,9 @@ class SessionCaissePoste {
   }
 
   static d.ResultatMouvement _ecrire(Magasin m, d.ResultatMouvement r, String action, String entite) {
+    // RG-10 : l'écriture d'une opération de caisse passe le contrôle commun d'équilibre ; déséquilibrée, ni le mouvement ni l'écriture ne s'écrivent.
+    final desequilibre = d.cpaRefusEquilibreAuto(r.ecritures, origine: 'Écriture d’une opération de caisse');
+    if (desequilibre != null) return d.ResultatMouvement(refus: d.RefusSession(desequilibre.code, desequilibre.motif, geste: desequilibre.geste));
     final ins = m.collection(d.colMouvementsCaisse).inserer(_sansId(r.mouvement!), prefixe: 'MVC');
     for (final e in r.ecritures) {
       m.collection('ecritures').inserer(e, prefixe: 'ECR');
@@ -286,6 +330,96 @@ class SessionCaissePoste {
     );
     if (!r.ok) return r;
     return _ecrire(m, r, 'Alimentation de caisse', 'Mouvement de caisse');
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // OPÉRATIONS LIBRES, GUICHETS, PLAFOND DE DÉCAISSEMENT, DEMANDES DE REMBOURSEMENT (06/12/2026)
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  /// Le PLAFOND de décaissement EN VIGUEUR du caissier connecté (fiche datée des paramètres de caisse), ou `null` : aucun plafond réglé pour lui.
+  static num? plafondDecaissement(Magasin m, DateTime date) =>
+      d.plafondDecaissementDe(m.collection(d.colPlafondsDecaissement).toutes, caissier: m.cleActeur, date: d.parametreDateIso(date));
+
+  /// Le GUICHET auquel ce poste est rattaché (paramètres de caisse), ou `null` : non rattaché.
+  static Fiche? guichet(Magasin m) => d.guichetDuPoste(m.collection(d.colGuichetsCaisse).toutes, m.poste);
+
+  /// PASSE UNE OPÉRATION LIBRE (entrée ou sortie d'espèces hors facture) dans la session ouverte : mouvement de journal, écriture équilibrée en brouillon, RG-12.
+  static d.ResultatMouvement operationLibre(Magasin m,
+      {required String role,
+      required String categorie,
+      required num montant,
+      required String motif,
+      required String compteContrepartie,
+      required DateTime maintenant,
+      String piece = '',
+      String patientId = ''}) {
+    final p = patientId.isEmpty ? null : m.collection('patients').parId(patientId);
+    final r = d.enregistrerOperationLibre(
+      session: ouverte(m),
+      utilisateur: m.cleActeur,
+      nomUtilisateur: m.utilisateur,
+      role: role,
+      gestes: _gestes(m),
+      mouvements: m.collection(d.colMouvementsCaisse).toutes,
+      versements: m.collection(d.colVersements).toutes,
+      typesFiches: m.collection(d.colTypesVersement).toutes,
+      planComptable: m.collection('comptes').actives,
+      id: '',
+      categorie: categorie,
+      montant: montant,
+      motif: motif,
+      compteContrepartie: compteContrepartie,
+      maintenant: maintenant.toIso8601String(),
+      piece: piece,
+      patientId: patientId,
+      patient: p == null ? '' : '${p['nom'] ?? ''} ${p['prenom'] ?? ''}'.trim(),
+      plafond: plafondDecaissement(m, maintenant),
+    );
+    if (!r.ok) return r;
+    // L'écriture porte l'identifiant du mouvement ÉCRIT (il naît à l'insertion) : la pièce comptable se retrouve.
+    final ins = m.collection(d.colMouvementsCaisse).inserer(_sansId(r.mouvement!), prefixe: 'MVC');
+    for (final e in r.ecritures) {
+      m.collection('ecritures').inserer({...e, 'pieceId': ins.fiche['id']}, prefixe: 'ECR');
+    }
+    m.journaliser('Opération de caisse', 'M8', 'Mouvement de caisse', '${ins.fiche['numero']}', null,
+        {'categorie': ins.fiche['categorie'], 'montant': ins.fiche['montant'], 'session': ins.fiche['sessionId'], 'contrepartie': ins.fiche['compteContrepartie'], if ('${ins.fiche['pieceJustificative'] ?? ''}'.isNotEmpty) 'piece': ins.fiche['pieceJustificative']});
+    return d.ResultatMouvement(mouvement: ins.fiche, ecritures: r.ecritures);
+  }
+
+  /// CRÉE ou MODIFIE un guichet (geste `caisse_parametres`). Refus nommé, ou `null`.
+  static d.RefusSession? enregistrerGuichet(Magasin m, {required String role, required String libelle, String service = '', List<String> postes = const [], required DateTime maintenant, String? id}) {
+    final col = m.collection(d.colGuichetsCaisse);
+    final refus = d.refusGuichet(gestes: _gestes(m), role: role, libelle: libelle, existants: col.toutes, idExclu: id);
+    if (refus != null) return refus;
+    final fiche = d.ficheGuichet(libelle: libelle, service: service, postes: postes, depuis: d.parametreDateIso(maintenant), auteur: m.utilisateur);
+    if (id == null) {
+      final ins = col.inserer(fiche, prefixe: 'GCH');
+      m.journaliser('Création d’un guichet de caisse', 'M8', 'Guichet de caisse', '${ins.fiche['libelle']}', null, {'service': service, 'postes': postes.join(', ')});
+    } else {
+      col.mettreAJour(id, {...fiche, 'service': service.trim()}..remove('statut'));
+      m.journaliser('Modification d’un guichet de caisse', 'M8', 'Guichet de caisse', libelle.trim(), null, {'service': service, 'postes': postes.join(', ')});
+    }
+    return null;
+  }
+
+  /// ARCHIVE un guichet (RG-14, annulable par la restauration).
+  static d.RefusSession? archiverGuichet(Magasin m, String id, {required String role, bool restaurer = false}) {
+    final refus = d.refusParametresCaisse(_gestes(m), role);
+    if (refus != null) return refus;
+    final col = m.collection(d.colGuichetsCaisse);
+    restaurer ? col.restaurer(id) : col.archiver(id);
+    m.journaliser(restaurer ? 'Restauration d’un guichet de caisse' : 'Archivage d’un guichet de caisse', 'M8', 'Guichet de caisse', id, null, null);
+    return null;
+  }
+
+  /// POSE un plafond de décaissement DATÉ pour un caissier : une nouvelle fiche (l'ancienne reste, l'historique se lit). Refus nommé, ou `null`.
+  static d.RefusSession? poserPlafond(Magasin m, {required String role, required String caissier, required String nomCaissier, required Object? montant, required String depuis}) {
+    final refus = d.refusPlafond(gestes: _gestes(m), role: role, caissier: caissier, montant: montant, depuis: depuis);
+    if (refus != null) return refus;
+    final v = d.nombreOuZero(montant).toInt();
+    m.collection(d.colPlafondsDecaissement).inserer({'caissier': caissier, 'caissierNom': nomCaissier, 'montant': v, 'depuis': depuis, 'auteur': m.utilisateur, 'statut': 'actif'}, prefixe: 'PLD');
+    m.journaliser('Plafond de décaissement réglé', 'M8', 'Plafond de décaissement', nomCaissier.isEmpty ? caissier : nomCaissier, null, {'montant': v, 'depuis': depuis});
+    return null;
   }
 
   // ---------------------------------------------------------------------------------------------------------------------------------------------

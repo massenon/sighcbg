@@ -79,7 +79,7 @@ class Comptabilite {
       piece: '${ff['reference']}',
       lignes: [
         {'compte': '401000', 'debit': m, 'credit': 0},
-        {'compte': '521000', 'debit': 0, 'credit': m},
+        {'compte': '521100', 'debit': 0, 'credit': m},
       ],
       statut: 'brouillon',
       exercice: 2026,

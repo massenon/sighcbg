@@ -6,6 +6,8 @@ import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'flux_commun.dart';
+import 'v2_pharmacie_externe.dart';
+import 'v2_pharmacie_interne.dart';
 
 /// Les DEUX pharmacies (`ecranPharmacie` de m6-stock.js). Le 25/08/2026 la Direction a tranché : la clinique distingue deux ordonnances, donc deux circuits — ils
 /// n'ont ni le même justificatif de sortie, ni le même destinataire, ni le même rythme. La **pharmacie interne** sert les soins d'urgence administrés SUR PLACE : le
@@ -26,6 +28,10 @@ abstract class EcranPharmacie extends StatelessWidget with EcranMaquette {
   final String voie;
 
   String get note;
+
+  /// Spécification du 06/12/2026 : ce que l'écran porte EN PLUS du circuit des ordonnances réglées (les dotations à la pharmacie interne, la vente au comptoir à
+  /// la pharmacie externe). Posé SOUS le tableau des lignes à délivrer, qui ne change pas.
+  Widget get complement;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +169,8 @@ abstract class EcranPharmacie extends StatelessWidget with EcranMaquette {
               ];
             },
           ),
+          const SizedBox(height: 24),
+          complement,
         ]);
       },
     );
@@ -210,6 +218,9 @@ class EcranPharmacieInterne extends EcranPharmacie {
       'Le produit ne quitte pas la clinique : il est délivré à la salle de soins, qui l’administre. Il n’y a pas de vente au comptoir — la sortie de stock est justifiée par une prescription, pas par un ticket. Le stock ne devient jamais négatif : le refus nomme l’article.';
 
   @override
+  Widget get complement => const SectionDotations();
+
+  @override
   String get note =>
       'Cette pharmacie sert les soins d’urgence administrés sur place. Les produits partent vers la salle de soins, jamais vers le patient directement — c’est le personnel soignant qui les administre, et la traçabilité de l’administration relève de la prescription de soins.';
 }
@@ -227,6 +238,9 @@ class EcranPharmacieExterne extends EcranPharmacie {
   @override
   String get regle =>
       'Le patient emporte son traitement. La délivrance suppose une ordonnance réglée — c’est la même règle qu’au laboratoire et en salle de soins. Toute sortie porte son justificatif, et le stock ne devient jamais négatif.';
+
+  @override
+  Widget get complement => const SectionComptoir();
 
   @override
   String get note =>

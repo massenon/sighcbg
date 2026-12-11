@@ -20,6 +20,7 @@ import '../comptabilite/tiers_payeurs.dart' show colTiersPayeurs, colReglementsT
 import 'facture_tiers_payeur.dart';
 import 'facture_tiers_suite.dart';
 import 'montants.dart' show validerAcheteurMecef;
+import '../comptabilite/aib_taux.dart';
 
 /// Le genre de dépôt d'une demande sur une facture à une entreprise.
 const String valGenreFactureTiers = 'facture_tiers';
@@ -104,7 +105,7 @@ VerdictDepot factureTiersDeposer({
   if (action != factureTiersActionTransmettre) {
     if (role.isEmpty || !gestes.peut(role, action == factureTiersActionAvoir ? gesteCorrigerFactureTiers : gesteFactureTiersEmettre)) {
       return refus('TIERS_PAYEUR_RESERVE', 'Demander une facture à une entreprise ou son avoir est le geste réservé « Émettre une facture à une entreprise » : votre rôle ne le détient pas.',
-          'Demander au comptable ou à la DAF, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
+          'Demander au comptable ou à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».');
     }
   }
   // BE 1 : choisir la situation d'AIB est le geste de l'AIB ; le caissier émet mais ne décide jamais.
@@ -117,16 +118,21 @@ VerdictDepot factureTiersDeposer({
         return refus('RELEVE_VIDE', 'La demande ne désigne pas $libelle : la pièce naît d’une ligne du relevé de M9.', 'Choisir la ligne du relevé (compagnie, périodicité, souscripteur).');
       }
     }
+    // L'IFU n'est plus exigé d'un tiers payeur (décision du 01/12/2026) ; posé, il est contrôlé.
     final ifu = '${charge['ifu'] ?? ''}'.replaceAll(RegExp('[\\s  ]'), '');
-    if (ifu.isEmpty) return refus('IFU_ACHETEUR_REQUIS', 'L’IFU de l’entreprise est obligatoire : une facture à un tiers payeur identifie son acheteur.', 'Saisir l’IFU de l’entreprise (13 chiffres).');
     final v = validerAcheteurMecef(ifu: ifu, nom: charge['nom']);
     if (v.refus != null) return refus(v.refus!.code, v.refus!.motif, v.refus!.geste);
     if ('${charge['nom'] ?? ''}'.trim().isEmpty) {
       return refus('NOM_ACHETEUR_ABSENT', 'Le nom de l’entreprise est obligatoire : il accompagne son IFU sur la pièce normalisée.', 'Saisir le nom de l’entreprise qui porte cet IFU.');
     }
-    if ('${charge['situation'] ?? ''}'.trim().isEmpty) {
-      return refus('AIB_SITUATION_A_CHOISIR', 'La situation de l’acheteur au barème de l’AIB n’est jamais présumée : le comptable la choisit.',
-          'Choisir la situation de l’entreprise dans la liste du barème (Paramètres, « Acompte sur impôt (AIB) »).');
+    // LE TAUX SE SAISIT (décision du 01/12/2026) : vide = pas d'AIB ; sinon un pourcentage décimal de 0 à 100, et l'on dit qui la porte.
+    final taux = '${charge['aibTaux'] ?? ''}'.trim();
+    if (taux.isNotEmpty) {
+      final r = aibControlerTaux(taux);
+      if (r != null) return refus('AIB_TAUX_INVALIDE', r.replaceFirst('AIB_TAUX_INVALIDE : ', ''), 'Saisir le taux de l’AIB (exemple : 2,5), ou laisser vide : pas d’AIB.');
+      if (aibLireTaux(taux) != 0 && charge['aibMode'] != 'base_plus_aib' && charge['aibMode'] != 'aib_soustrait') {
+        return refus('AIB_MODE_ABSENT', 'Qui porte l’AIB n’est pas dit : la clinique l’ajoute à sa facture, ou l’assureur la retient au règlement.', 'Choisir l’une des deux.');
+      }
     }
   } else {
     if ('${charge['factureId'] ?? ''}'.trim().isEmpty || facture == null || facture['type'] != typeFactureTiersPayeur) {

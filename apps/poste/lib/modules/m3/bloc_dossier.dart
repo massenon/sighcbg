@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../donnees/bloc_programmation_poste.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/prestations_sejour_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
@@ -218,6 +219,8 @@ class DossierOperatoireVue extends StatelessWidget {
           final etapes = parcoursDe(m, i);
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _Entete(c: c, i: i, etapes: etapes, alChanger: alChanger),
+            const SizedBox(height: 12),
+            _Forfait(c: c, i: i),
             const SizedBox(height: 16),
             OngletsSigh(onglets: [
               for (final (id, libelle) in [for (final p in blocPhasesParcours) (p.id, p.libelle)])
@@ -239,12 +242,48 @@ class _Entete extends StatelessWidget {
   final VoidCallback? alChanger;
 
   void _etat(BuildContext ctx, String vers) {
+    final alertes = BlocProgrammationPoste.securiteTransition(c.magasin, i, vers).alertes;
     final refus = BlocProgrammationPoste.changerEtat(c.magasin, i, vers, role: c.role);
     if (refus != null) {
       ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 10));
       return;
     }
     ToastsSigh.afficher(ctx, 'Intervention ${blocEtatLibelle(vers).toLowerCase()}.', type: TypeToast.succes, detail: '${i['reference']}');
+    for (final a in alertes) {
+      ToastsSigh.afficher(ctx, '${a.code} : ${a.motif}', type: TypeToast.attention, detail: 'Intervention urgente : signalé, non refusé.', duree: const Duration(seconds: 10));
+    }
+  }
+
+  /// TRACER UN IMPLANT (Spécification Hospitalisation & Bloc, 08/12/2026) : désignation, numéro de lot obligatoire (refus `LOT_IMPLANT_REQUIS`), quantité.
+  void _implant(BuildContext ctx) {
+    final ctl = ControleurFormulaire(const [
+      ChampDef(nom: 'designation', libelle: 'Dispositif implanté', requis: true, col: ColChamp.plein),
+      ChampDef(nom: 'lot', libelle: 'Numéro de lot', requis: true),
+      ChampDef(nom: 'quantite', libelle: 'Quantité', type: TypeChamp.nombre),
+    ], const {'quantite': 1});
+    afficherModale<void>(ctx,
+        titre: 'Tracer un implant',
+        sousTitre: '${i['reference']} — ${i['patient']}',
+        corps: FormulaireSigh(controleur: ctl),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('dossier:implant:ok'),
+                  libelle: 'Enregistrer',
+                  icone: LucideIcons.check,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final refus = BlocProgrammationPoste.tracerImplant(c.magasin, i,
+                        designation: '${v['designation'] ?? ''}', lot: '${v['lot'] ?? ''}', quantite: num.tryParse('${v['quantite'] ?? ''}') ?? 1);
+                    if (refus != null) {
+                      ToastsSigh.afficher(ctx, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste);
+                      return;
+                    }
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Implant tracé.', type: TypeToast.succes, detail: '${v['designation']} — lot ${v['lot']}');
+                  }),
+            ]);
   }
 
   @override
@@ -287,6 +326,8 @@ class _Entete extends StatelessWidget {
         ('Date et heure', '${dateBloc(i['date'])} ${i['heure']} — ${i['dureeMinutes']} min'),
         ('Équipe', equipe.isEmpty ? null : equipe),
         if ('${i['motifAnnulation'] ?? ''}'.isNotEmpty) ('Motif d’annulation', i['motifAnnulation']),
+        // Traçabilité des implants (Spécification Hospitalisation & Bloc, 08/12/2026) : numéro de lot obligatoire.
+        if (blocImplants(i).isNotEmpty) ('Implants (lot)', [for (final x in blocImplants(i)) '${x['designation']} — lot ${x['lot']} × ${x['quantite'] ?? 1}'].join(' · ')),
       ]),
       const SizedBox(height: 12),
       if (!annulee)
@@ -311,6 +352,13 @@ class _Entete extends StatelessWidget {
           BoutonSigh(key: const Key('dossier:demarrer'), libelle: 'Démarrer l’intervention', icone: LucideIcons.play, onPressed: () => _etat(context, blocEtatEnCours)),
         if (c.droit.editer && etat == blocEtatEnCours)
           BoutonSigh(key: const Key('dossier:terminer'), libelle: 'Terminer l’intervention', icone: LucideIcons.circleCheck, onPressed: () => _etat(context, blocEtatTerminee)),
+        if (c.droit.editer && (etat == blocEtatEnCours || etat == blocEtatTerminee))
+          BoutonSigh(
+              key: const Key('dossier:implant'),
+              libelle: 'Tracer un implant',
+              icone: LucideIcons.tag,
+              variante: VarianteBouton.secondaire,
+              onPressed: () => _implant(context)),
       ]),
     ]));
   }
@@ -494,5 +542,34 @@ class _Consentement extends StatelessWidget {
       if (texte != null && blocTexteEstValide(texte) && !peut)
         const NoteSigh('Votre rôle ne détient pas le geste réservé « Faire signer le consentement éclairé d’une intervention ».', key: Key('consentement:sans-droit')),
     ]);
+  }
+}
+
+
+/// LE FORFAIT OPÉRATOIRE AU PANIER DU SÉJOUR (Direction, 07/12/2026) : une intervention TERMINÉE porte son acte, son anesthésie et ses consommables au panier (facture de sortie du
+/// séjour, ou du patient ambulatoire) ; ici, ce qui y est, ce qui est déjà facturé, et ce qui est écarté (forfait césarienne : jamais deux forfaits).
+class _Forfait extends StatelessWidget {
+  const _Forfait({required this.c, required this.i});
+  final ContexteEcran c;
+  final Fiche i;
+
+  @override
+  Widget build(BuildContext context) {
+    if (i['etat'] != blocEtatTerminee) {
+      return const NoteSigh('Le forfait opératoire entre au panier du séjour à la fin de l’intervention (état « Terminée »).', icone: LucideIcons.receipt);
+    }
+    final ecartees = <HosPrestationDoublon>[];
+    final lignes = [
+      for (final p in PrestationsSejourPoste.candidats(c.magasin, aujourdhui: c.aujourdhui, ecartees: ecartees))
+        if (p['collection'] == colInterventionsBloc && '${p['id']}'.startsWith('${i['id']}#')) p
+    ];
+    final mien = [for (final e in ecartees) if ('${e.prestation['id']}'.startsWith('${i['id']}#')) e];
+    final facturees = lignes.where((p) => '${p['factureId'] ?? ''}'.isNotEmpty).length;
+    return NoteSigh(
+        '${'${i['admissionId'] ?? ''}'.isNotEmpty ? 'Au panier du séjour' : 'À facturer au patient (ambulatoire)'} : ${lignes.length} ligne(s) (acte, anesthésie, consommables), dont $facturees déjà facturée(s).'
+        '${mien.isEmpty ? '' : ' ${mien.map((e) => e.motif).join(' ')}'}',
+        key: const Key('dossier:forfait'),
+        ton: mien.isEmpty ? TonSigh.info : TonSigh.attention,
+        icone: LucideIcons.receipt);
   }
 }

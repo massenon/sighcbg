@@ -1,0 +1,69 @@
+{
+  "_source": "Décisions de l'utilisateur du 10/12/2026 (compléments de la maternité, DECISIONS-2026-11-21.md, A-FAIRE.md RD-18 à RD-21). Vecteurs écrits À LA MAIN ; patientes, montants et lots d'ESSAI (fictifs). Les seuils viennent du réglage passé, jamais du code.",
+  "enfants": [
+    {"nom": "unique, né vivant", "accouchement": {"nouveauNeSexe": "F", "nouveauNePoids": "3,1", "nouveauNeVivant": true}, "attendu": [{"rang": 1, "sexe": "F", "poids": 3.1, "vivant": true, "mortNeType": null}]},
+    {"nom": "jumeaux, issue du 2e vide : elle suit le 1er", "accouchement": {"nouveauNeSexe": "M", "nouveauNeVivant": true, "nouveauNe2Sexe": "F"}, "attendu": [{"rang": 1, "sexe": "M", "poids": null, "vivant": true, "mortNeType": null}, {"rang": 2, "sexe": "F", "poids": null, "vivant": true, "mortNeType": null}]},
+    {"nom": "triplés, le 3e mort-né macéré", "accouchement": {"nombreEnfants": "3", "nouveauNeSexe": "M", "nouveauNeVivant": true, "nouveauNe2Sexe": "M", "nouveauNe2Issue": "vivant", "nouveauNe3Sexe": "F", "nouveauNe3Poids": 1.2, "nouveauNe3Issue": "mort_ne_macere"},
+     "attendu": [{"rang": 1, "sexe": "M", "poids": null, "vivant": true, "mortNeType": null}, {"rang": 2, "sexe": "M", "poids": null, "vivant": true, "mortNeType": null}, {"rang": 3, "sexe": "F", "poids": 1.2, "vivant": false, "mortNeType": "macere"}]},
+    {"nom": "un 4e saisi puis le nombre ramené à 3 : il n'est pas déclaré", "accouchement": {"nombreEnfants": "3", "nouveauNeSexe": "M", "nouveauNe2Sexe": "F", "nouveauNe3Sexe": "F", "nouveauNe4Sexe": "M"}, "attendu": [{"rang": 1, "sexe": "M", "poids": null, "vivant": true, "mortNeType": null}, {"rang": 2, "sexe": "F", "poids": null, "vivant": true, "mortNeType": null}, {"rang": 3, "sexe": "F", "poids": null, "vivant": true, "mortNeType": null}]},
+    {"nom": "unique mort-né frais", "accouchement": {"nouveauNeSexe": "F", "nouveauNeVivant": false, "nouveauNeMortNe": "frais"}, "attendu": [{"rang": 1, "sexe": "F", "poids": null, "vivant": false, "mortNeType": "frais"}]},
+    {"nom": "aucun enfant déclaré", "accouchement": {}, "attendu": []}
+  ],
+  "issues": [
+    {"naissance": {"vivant": true}, "attendu": "Né vivant"},
+    {"naissance": {"vivant": false, "mortNeType": "frais"}, "attendu": "Mort-né frais"},
+    {"naissance": {"vivant": false, "mortNeType": "macere"}, "attendu": "Mort-né macéré"},
+    {"naissance": {"vivant": false}, "attendu": "Mort-né (frais ou macéré non précisé)"}
+  ],
+  "preEclampsie": [
+    {"nom": "bornes réglées, tension normale, albumine négative", "reglage": "tas.18-a=90-139; tad.18-a=60-89; tas.18-a.critique=-179", "patiente": {"sexe": "F", "dateNaissance": "1995-01-01"}, "tas": 130, "tad": 85, "proteinurie": "—", "attendu": {"alerte": false, "bornesReglees": true}},
+    {"nom": "systolique au-delà du maximum réglé", "reglage": "tas.18-a=90-139; tad.18-a=60-89", "patiente": {"sexe": "F", "dateNaissance": "1995-01-01"}, "tas": 140, "tad": 85, "proteinurie": "—", "attendu": {"alerte": true, "bornesReglees": true, "contient": "TA systolique"}},
+    {"nom": "au maximum exactement : pas d'alerte (borne comprise)", "reglage": "tas.18-a=90-139; tad.18-a=60-89", "patiente": {"sexe": "F", "dateNaissance": "1995-01-01"}, "tas": 139, "tad": 89, "proteinurie": "", "attendu": {"alerte": false, "bornesReglees": true}},
+    {"nom": "diastolique au-delà et albumine ++", "reglage": "tas.18-a=90-139; tad.18-a=60-89", "patiente": {"sexe": "F", "dateNaissance": "1995-01-01"}, "tas": 120, "tad": 95, "proteinurie": "++", "attendu": {"alerte": true, "bornesReglees": true, "contient": "protéinurie"}},
+    {"nom": "sans borne réglée : seule la protéinurie est jugée", "reglage": "", "patiente": {"sexe": "F", "dateNaissance": "1995-01-01"}, "tas": 170, "tad": 110, "proteinurie": "—", "attendu": {"alerte": false, "bornesReglees": false}},
+    {"nom": "âge inconnu : l'entrée qualifiée d'âge ne s'applique pas", "reglage": "tas.18-a=90-139", "patiente": {"sexe": "F"}, "tas": 150, "tad": 80, "proteinurie": "", "attendu": {"alerte": false, "bornesReglees": false}}
+  ],
+  "codesPtme": [
+    {"nom": "premier code de l'année", "existants": [], "date": "2026-12-10", "format": "PTME-C{n}/{aaaa}", "attendu": {"code": "PTME-C0001/2026", "rang": 1}},
+    {"nom": "suite de l'année, archivés compris", "existants": [{"rangCodeConfidentiel": 3, "anneeCodeConfidentiel": 2026}, {"rangCodeConfidentiel": 7, "anneeCodeConfidentiel": "2026", "statut": "archive"}, {"rangCodeConfidentiel": 12, "anneeCodeConfidentiel": 2025}], "date": "2026-12-10", "format": "PTME-C{n}/{aaaa}", "attendu": {"code": "PTME-C0008/2026", "rang": 8}},
+    {"nom": "nouvelle année : repart à 1", "existants": [{"rangCodeConfidentiel": 9, "anneeCodeConfidentiel": 2026}], "date": "2027-01-02", "format": "PTME-C{n}/{aaaa}", "attendu": {"code": "PTME-C0001/2027", "rang": 1}},
+    {"nom": "format illisible : la graine", "existants": [], "date": "2026-03-01", "format": "SANS-RANG", "attendu": {"code": "PTME-C0001/2026", "rang": 1}}
+  ],
+  "imputation": {
+    "comptes": "706110=accouchements; 706120=CPN, CPoN et PF; 706130=hospitalisation et suites de couches",
+    "cas": [
+      {"nom": "accouchement seul : tout le produit au premier sous-compte, centre Maternité",
+       "facture": {"lignes": [{"id": "L1", "designation": "Accouchement eutocique", "categorie": "maternite", "montant": 50000}]},
+       "ecriture": [{"compte": "571000", "debit": 50000.0, "credit": 0.0}, {"compte": "706000", "debit": 0.0, "credit": 50000.0}],
+       "attendu": [{"compte": "571000", "debit": 50000, "credit": 0, "centreCout": null}, {"compte": "706110", "debit": 0, "credit": 50000, "centreCout": "maternite"}]},
+      {"nom": "pièce mixte : maternité et laboratoire au prorata, en francs entiers",
+       "facture": {"lignes": [{"id": "L1", "designation": "Consultation prénatale (CPN)", "categorie": "maternite", "montant": 2000}, {"id": "L2", "designation": "NFS", "categorie": "analyse", "montant": 1000}]},
+       "ecriture": [{"compte": "571000", "debit": 1000.0, "credit": 0.0}, {"compte": "706000", "debit": 0.0, "credit": 1000.0}],
+       "attendu": [{"compte": "571000", "debit": 1000, "credit": 0, "centreCout": null}, {"compte": "706120", "debit": 0, "credit": 666, "centreCout": "maternite"}, {"compte": "706000", "debit": 0, "credit": 334, "centreCout": null}]},
+      {"nom": "séjour sur un lit de la maternité : les journées au troisième sous-compte",
+       "sejourMaternite": true,
+       "facture": {"lignes": [{"id": "L1", "designation": "Journée d'hospitalisation — chambre standard", "categorie": "hospitalisation", "montant": 30000}]},
+       "ecriture": [{"compte": "571000", "debit": 30000.0, "credit": 0.0}, {"compte": "706000", "debit": 0.0, "credit": 30000.0}],
+       "attendu": [{"compte": "571000", "debit": 30000, "credit": 0, "centreCout": null}, {"compte": "706130", "debit": 0, "credit": 30000, "centreCout": "maternite"}]},
+      {"nom": "aucune ligne de la maternité : l'écriture ressort telle quelle",
+       "facture": {"lignes": [{"id": "L1", "designation": "NFS", "categorie": "analyse", "montant": 4000}]},
+       "ecriture": [{"compte": "571000", "debit": 4000.0, "credit": 0.0}, {"compte": "706000", "debit": 0.0, "credit": 4000.0}],
+       "attendu": [{"compte": "571000", "debit": 4000, "credit": 0, "centreCout": null}, {"compte": "706000", "debit": 0, "credit": 4000, "centreCout": null}]},
+      {"nom": "contre-passation : le débit du produit suit les mêmes sous-comptes",
+       "facture": {"lignes": [{"id": "L1", "designation": "Césarienne", "categorie": "maternite", "montant": 150000}]},
+       "ecriture": [{"compte": "706000", "debit": 150000.0, "credit": 0.0}, {"compte": "571000", "debit": 0.0, "credit": 150000.0}],
+       "attendu": [{"compte": "706110", "debit": 150000, "credit": 0, "centreCout": "maternite"}, {"compte": "571000", "debit": 0, "credit": 150000, "centreCout": null}]},
+      {"nom": "acte de la maternité sans sous-compte reconnu : compte des prestations, centre Maternité",
+       "facture": {"lignes": [{"id": "L1", "designation": "Échographie de contrôle", "categorie": "maternite", "montant": 15000}]},
+       "ecriture": [{"compte": "571000", "debit": 15000.0, "credit": 0.0}, {"compte": "706000", "debit": 0.0, "credit": 15000.0}],
+       "attendu": [{"compte": "571000", "debit": 15000, "credit": 0, "centreCout": null}, {"compte": "706000", "debit": 0, "credit": 15000, "centreCout": "maternite"}]}
+    ]
+  },
+  "rhesus": [
+    {"mere": "O+", "procreateur": "A-", "alerte": false},
+    {"mere": "O-", "procreateur": "A+", "alerte": true},
+    {"mere": "B-", "procreateur": "", "alerte": true},
+    {"mere": "B-", "procreateur": "AB-", "alerte": false},
+    {"mere": "", "procreateur": "A+", "alerte": false}
+  ]
+}

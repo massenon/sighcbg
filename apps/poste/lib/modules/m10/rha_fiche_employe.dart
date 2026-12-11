@@ -16,6 +16,7 @@ import 'rha_carriere.dart' show OngletCarriereAgent, voitCarriere;
 import 'rha_remuneration.dart' show OngletRemunerationAgent;
 import 'rha_commun.dart';
 import 'rha_planning_individuel.dart';
+import 'rhe_complements.dart' show OngletDossierAgent;
 
 /// `ficheEmploye(e)` de la maquette : le bandeau de l'agent puis SIX onglets — informations, planning du mois, primes NS 132, présences & congés,
 /// évaluations & sanctions, assurances du personnel — plus, depuis le 16/11/2026, l'onglet « Planning individuel » (régime effectif, calendrier, régime individuel). Servie par le tiroir de `m10-personnel` ET par la page `m10-employe-profil`.
@@ -82,6 +83,8 @@ class FicheEmploye extends StatelessWidget {
         OngletDef(id: 'presences', libelle: 'Présences & congés', construire: (_) => _presences(e)),
         OngletDef(id: 'evaluations', libelle: 'Évaluations & sanctions', construire: (_) => remuneration ? _evaluations(e) : const MentionRemunerationReservee()),
         OngletDef(id: 'assurances', libelle: 'Assurances', construire: (_) => remuneration ? _assurances(e) : const MentionRemunerationReservee()),
+        // DOSSIER & DÉPART (Direction, 06/12/2026) : clôture du départ (cascade), compte utilisateur lié, contacts d'urgence, pièces du dossier. Jamais à la portée d'équipe.
+        if (!reserve) OngletDef(id: 'dossier', libelle: 'Dossier & départ', construire: (_) => OngletDossierAgent(agent: agent, c: c, ctx: ctx)),
       ]),
     ]);
   }
@@ -166,6 +169,7 @@ class FicheEmploye extends StatelessWidget {
           ('Date d’embauche', res ? remunerationReservee : rhaDateFR(e['dateEmbauche']) + (e['dateEmbaucheProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : '')),
           ('Ancienneté', res ? remunerationReservee : rhaAncienneteLongue(e['dateEmbauche'], auj)),
           ('Numéro CNSS', remuneration ? '${e['cnss'] ?? ''}${e['cnssProvisoire'] == true ? ' (à renseigner : valeur d’attente à confirmer)' : ''}' : remunerationReservee),
+          ('IFU', '${e['ifu'] ?? ''}'.trim().isEmpty ? 'Non renseigné (facultatif)' : '${e['ifu']}'),
           ('Téléphone', e['telephone'] as String?),
           ('Situation matrimoniale', e['situation'] as String?),
           // Champs FACULTATIFS du dossier (réponses de la Direction du 24/11/2026) : vides, « — ».
@@ -367,6 +371,7 @@ class FicheEmploye extends StatelessWidget {
                               initiales: {'dateDebut': iso(c.aujourdhui), 'taux': '80', 'beneficiaires': '0'},
                               fiche: transformer)),
                   ],
+                  archivage: ArchivageLot(collection: col, droit: c.droit.annuler),
                   actionsLigne: (context, x) => admActionsLigne(ctx, c, col, x,
                       modifier: (f) => admSaisir(ctx, col: col, champs: _champsAss, titreCreation: '', entite: 'Couverture', existante: f, fiche: transformer)),
                 ),

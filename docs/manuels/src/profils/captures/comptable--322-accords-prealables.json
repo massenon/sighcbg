@@ -1,0 +1,905 @@
+{
+ "nom": "comptable--322-accords-prealables",
+ "ecran": "m9-accords-prealables",
+ "role": "comptable",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Nouvelle demande",
+   "rect": [
+    750.7,
+    141.0,
+    181.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tableau de bord assurances",
+   "rect": [
+    939.7,
+    141.0,
+    249.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Assurances & Créances",
+   "rect": [
+    1197.2,
+    141.0,
+    218.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    1066.5,
+    440.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1252.5,
+    440.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    45.0,
+    482.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    706.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    706.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Fiche du bon",
+   "icone": true,
+   "rect": [
+    1247.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Accorder (réponse de la compagnie)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Refuser (réponse de la compagnie)",
+   "icone": true,
+   "rect": [
+    1327.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la demande",
+   "icone": true,
+   "rect": [
+    1367.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche du bon",
+   "icone": true,
+   "rect": [
+    1247.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Accorder (réponse de la compagnie)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Refuser (réponse de la compagnie)",
+   "icone": true,
+   "rect": [
+    1327.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la demande",
+   "icone": true,
+   "rect": [
+    1367.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fiche du bon",
+   "icone": true,
+   "rect": [
+    1247.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Renouveler",
+   "icone": true,
+   "rect": [
+    1287.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Joindre la réponse",
+   "icone": true,
+   "rect": [
+    1327.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la demande",
+   "icone": true,
+   "rect": [
+    1367.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    812.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    873.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    934.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   859.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   899.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   943.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1103.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1208.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1233.4,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1248.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1268.4,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1294.4,
+   0.0,
+   133.6,
+   56.0
+  ],
+  "nom-courant": [
+   1340.4,
+   14.5,
+   65.6,
+   14.0
+  ],
+  "role-courant": [
+   1340.4,
+   28.5,
+   56.3,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   162.4,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   264.1,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   104.0,
+   36.0
+  ],
+  "domaine-RH": [
+   532.3,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   587.2,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   714.4,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   818.8,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m9-accords-prealables|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   178.1,
+   116.0,
+   140.5,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   199.4,
+   28.0
+  ],
+  "ap:nouveau": [
+   750.7,
+   141.0,
+   181.0,
+   36.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   50.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   318.0,
+   1390.0,
+   214.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:compagnie": [
+   1066.5,
+   338.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:statutLu": [
+   45.0,
+   410.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:proche": [
+   385.5,
+   410.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:acte": [
+   726.0,
+   410.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   1066.5,
+   440.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:accords-prealables": [
+   1252.5,
+   440.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:accords-prealables": [
+   45.0,
+   482.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   549.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   566.0,
+   60.0,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   586.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   566.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   657.0,
+   1392.0,
+   16.0
+  ],
+  "liste:accords-prealables": [
+   24.0,
+   689.0,
+   1392.0,
+   326.0
+  ],
+  "kit:tableau": [
+   24.0,
+   689.0,
+   1392.0,
+   326.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   690.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   702.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   753.0,
+   1390.0,
+   220.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   753.0,
+   137.3,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1231.0,
+   792.0,
+   184.0,
+   57.0
+  ],
+  "ap:voir:BPC-DEMO-2": [
+   1247.0,
+   802.0,
+   36.0,
+   36.0
+  ],
+  "ap:accorder:BPC-DEMO-2": [
+   1287.0,
+   802.0,
+   36.0,
+   36.0
+  ],
+  "ap:refuser:BPC-DEMO-2": [
+   1327.0,
+   802.0,
+   36.0,
+   36.0
+  ],
+  "ap:imprimer:BPC-DEMO-2": [
+   1367.0,
+   802.0,
+   36.0,
+   36.0
+  ],
+  "ap:voir:BPC-DEMO-1": [
+   1247.0,
+   863.0,
+   36.0,
+   36.0
+  ],
+  "ap:accorder:BPC-DEMO-1": [
+   1287.0,
+   863.0,
+   36.0,
+   36.0
+  ],
+  "ap:refuser:BPC-DEMO-1": [
+   1327.0,
+   863.0,
+   36.0,
+   36.0
+  ],
+  "ap:imprimer:BPC-DEMO-1": [
+   1367.0,
+   863.0,
+   36.0,
+   36.0
+  ],
+  "ap:voir:BPC-DEMO-3": [
+   1247.0,
+   924.0,
+   36.0,
+   36.0
+  ],
+  "ap:renouveler:BPC-DEMO-3": [
+   1287.0,
+   924.0,
+   36.0,
+   36.0
+  ],
+  "ap:joindre:BPC-DEMO-3": [
+   1327.0,
+   924.0,
+   36.0,
+   36.0
+  ],
+  "ap:imprimer:BPC-DEMO-3": [
+   1367.0,
+   924.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   973.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    859.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    899.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    943.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1103.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1208.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "7 alerte(s) en attente",
+   "rect": [
+    1248.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1294.4,
+    0.0,
+    133.6,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Fiche du bon",
+   "rect": [
+    1247.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Accorder (réponse de la compagnie)",
+   "rect": [
+    1287.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Refuser (réponse de la compagnie)",
+   "rect": [
+    1327.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la demande",
+   "rect": [
+    1367.0,
+    802.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche du bon",
+   "rect": [
+    1247.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Accorder (réponse de la compagnie)",
+   "rect": [
+    1287.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Refuser (réponse de la compagnie)",
+   "rect": [
+    1327.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la demande",
+   "rect": [
+    1367.0,
+    863.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fiche du bon",
+   "rect": [
+    1247.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Renouveler",
+   "rect": [
+    1287.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Joindre la réponse",
+   "rect": [
+    1327.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la demande",
+   "rect": [
+    1367.0,
+    924.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

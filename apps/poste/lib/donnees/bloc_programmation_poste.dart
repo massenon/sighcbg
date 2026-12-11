@@ -80,6 +80,12 @@ class BlocProgrammationPoste {
       'urgence': v['urgence'],
       'equipe': equipe,
       'remarques': '${v['remarques'] ?? ''}'.trim(),
+      // La FACTURE DE SORTIE (02/12/2026) : le séjour (celui de l'admission en cours du patient, sinon aucun : le bloc se facture alors au patient ambulatoire), l'acte tarifé, l'anesthésie
+      // et les consommables du bloc (facultatifs : absents, la ligne est signalée « sans prix », jamais facturée à zéro).
+      'admissionId': '${saisie['admissionId'] ?? ''}'.isNotEmpty ? saisie['admissionId'] : _admissionEnCours(m, v['patientId']),
+      'codePrestation': '${saisie['codePrestation'] ?? ''}'.trim(),
+      'codeAnesthesie': '${saisie['codeAnesthesie'] ?? ''}'.trim(),
+      'consommables': consommablesDeTexte('${saisie['consommablesTexte'] ?? ''}'),
     };
     if (existante != null) {
       col.mettreAJour(existante['id'], champs);
@@ -97,16 +103,62 @@ class BlocProgrammationPoste {
     return (fiche: ins.fiche, refus: const [], alertes: r.alertes);
   }
 
+  /// L'identifiant de l'admission EN COURS du patient (le séjour que le bloc rejoint), `null` s'il n'est pas hospitalisé.
+  static String? _admissionEnCours(Magasin m, Object? patientId) {
+    if (patientId == null) return null;
+    final ec = d.hosEnCours(m.collection('admissions').actives).where((a) => '${a['patientId']}' == '$patientId').toList();
+    return ec.length == 1 ? '${ec.first['id']}' : null;
+  }
+
+  /// Les consommables saisis (« CODE x quantité », une ligne chacun) : `[{code, quantite}]`. Une ligne illisible est ignorée ; une quantité absente vaut 1.
+  static List<Map<String, Object?>> consommablesDeTexte(String texte) => [
+        for (final l in texte.split('\n'))
+          if (RegExp(r'^\s*(\S+?)\s*(?:[x×*]\s*([0-9]+(?:[.,][0-9]+)?))?\s*$').firstMatch(l) case final x?)
+            {'code': x.group(1), 'quantite': x.group(2) == null ? 1 : (num.tryParse(x.group(2)!.replaceAll(',', '.')) ?? 1), 'nature': 'consommable'}
+      ];
+
   /// Le consentement valable de l'intervention, `null` s'il n'y en a pas.
   static Fiche? consentementValable(Magasin m, Object? interventionId) => d.blocConsentementValable('$interventionId', m.collection(d.colConsentementsBloc).actives);
+
+  /// LA SÉCURITÉ d'une transition (Spécification Hospitalisation & Bloc, Direction, 08/12/2026) : la CPA et la check-liste de sortie rattachées comme au dossier opératoire
+  /// (`blocDossierOperatoire`), les exigences et la validité lues des paramètres datés (graines proposées, à valider). Une urgence n'est pas refusée : les constats sont rendus en alertes.
+  static ({d.RefusProgrammationBloc? refus, List<d.RefusProgrammationBloc> alertes}) securiteTransition(Magasin m, Fiche intervention, String vers) {
+    final params = m.collection(d.parCollectionParametres).toutes;
+    final jour = d.iso(m.horloge());
+    final etapes = d.blocDossierOperatoire(intervention, cpa: m.collection('cpa').actives, checklists: m.collection('checklistsBloc').actives);
+    Fiche? etape(String id) => etapes.firstWhere((e) => e.id == id).fiche;
+    return d.blocSecuriteTransition(intervention, vers,
+        cpa: etape('cpa'),
+        checklistSortie: etape('checklist_sortie'),
+        cpaValiditeJours: d.hosSecuriteEntier(d.reglageTexteA(params, d.cleCpaValiditeJours, jour), d.cleCpaValiditeJours),
+        exigerCpa: d.hosSecuriteBooleen(d.reglageTexteA(params, d.cleBlocExigerCpa, jour), d.cleBlocExigerCpa),
+        exigerChecklist: d.hosSecuriteBooleen(d.reglageTexteA(params, d.cleBlocExigerChecklistSortie, jour), d.cleBlocExigerChecklistSortie));
+  }
+
+  /// TRACE UN IMPLANT posé pendant l'intervention (désignation, numéro de lot obligatoire, quantité) : refus nommé sans lot ; journalisé (RG-12). L'implant s'ajoute, rien n'est réécrit.
+  static d.RefusProgrammationBloc? tracerImplant(Magasin m, Fiche intervention, {required String designation, required String lot, num quantite = 1}) {
+    final implant = {'designation': designation.trim(), 'lot': lot.trim(), 'quantite': quantite, 'par': m.utilisateur, 'le': m.horloge().toIso8601String()};
+    final refus = d.blocRefusImplant(implant);
+    if (refus != null) return refus;
+    m.collection(d.colInterventionsBloc).mettreAJour(intervention['id'], {'implants': [...d.blocImplants(intervention), implant]});
+    m.journaliser('Bloc : implant tracé', 'M3', 'Intervention', '${intervention['reference']}', null, {'designation': implant['designation'], 'lot': implant['lot']});
+    return null;
+  }
 
   /// DÉMARRE, TERMINE ou ANNULE une intervention. L'annulation relève du geste réservé « Annuler une intervention » et se motive ; démarrer sans consentement signé est refusé (sauf urgence).
   static d.RefusProgrammationBloc? changerEtat(Magasin m, Fiche intervention, String vers, {required String role, String? motif}) {
     if (vers == d.blocEtatAnnulee && !gestesDuMagasin(m).peut(role, d.gesteBlocAnnuler)) return _refusGeste('Annuler une intervention programmée');
     final refus = d.blocRefusTransition(intervention, vers, motif: motif, consentementSigne: consentementValable(m, intervention['id']) != null);
     if (refus != null) return refus;
+    // Spécification Hospitalisation & Bloc (Direction, 08/12/2026) : CPA apte et valable au démarrage, check-liste de sortie complète et lot de chaque implant à la fin.
+    final securite = securiteTransition(m, intervention, vers);
+    if (securite.refus != null) return securite.refus;
     final maintenant = m.horloge().toIso8601String();
+    // Direction, 08/12/2026 (nuit) : CPA absente ou périmée, check-liste incomplète = ALERTE seulement (graines « alerte ») : la transition passe, les alertes sont TRACÉES sur la
+    // fiche (code et motif) et au journal ; rien n'est refusé.
+    final alertes = [for (final a in securite.alertes) {'code': a.code, 'motif': a.motif, 'transition': vers, 'le': m.horloge().toIso8601String()}];
     m.collection(d.colInterventionsBloc).mettreAJour(intervention['id'], {
+      if (alertes.isNotEmpty) 'alertesSecurite': [...((intervention['alertesSecurite'] as List?) ?? const []), ...alertes],
       'etat': vers,
       if (vers == d.blocEtatEnCours) 'demarreLe': maintenant,
       if (vers == d.blocEtatTerminee) 'termineLe': maintenant,

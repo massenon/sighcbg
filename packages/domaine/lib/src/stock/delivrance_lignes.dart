@@ -218,13 +218,17 @@ List<LigneStock> couvertureStock(List<LigneOrdonnanceDelivrance> aServir, Iterab
 String motifStockInsuffisant(LigneStock m) =>
     'Délivrance refusée — stock insuffisant sur « ${m.ligne['produit']} » : ${nombre(m.disponible)} en rayon pour ${nombre(m.ligne['quantite'])} demandé(s).';
 
-/// Le lot FEFO (RG-05) d'un produit : le premier à périmer, hors périmé (statut ou date passée) et hors épuisé ; null sans lot.
+/// Le lot FEFO (RG-05) d'un produit : le premier à périmer, hors périmé (statut ou date passée), hors épuisé et hors lot bloqué (quarantaine) ; null sans lot.
 Map<String, Object?>? lotFefo(Object? produitId, Iterable<Map<String, Object?>> lots, String jour) {
   final candidats = [
     for (final x in lots)
       if (x['produitId'] == produitId &&
           x['statut'] != 'perime' &&
           x['statut'] != 'archive' &&
+          // Un lot en QUARANTAINE (bloqué, 06/12/2026) ne sort plus : le lot suivant prend sa place.
+          x['bloque'] != true &&
+          // Un lot reçu en DON (Dotations, 08/12/2026) ne sort pas par la délivrance payante : il ne se remet que gratuitement, à un bénéficiaire.
+          x['origineStock'] != 'don' &&
           _n(x['quantiteRestante']) > 0 &&
           !(_vrai(x['datePeremption']) && '${x['datePeremption']}'.compareTo(jour) < 0))
         x
@@ -476,6 +480,8 @@ DelivranceLignes delivrerLignes({
       'date': instant,
       'ordonnanceId': ordonnance['id'],
       'ordonnanceNumero': ordonnance['numero'],
+      // La FACTURE DE SORTIE (02/12/2026) : la dispensation porte le séjour de l'ordonnance (facultatif), pour que la sortie la retrouve.
+      if ('${ordonnance['admissionId'] ?? ''}'.isNotEmpty) 'admissionId': ordonnance['admissionId'],
       'patientId': ordonnance['patientId'],
       'patient': ordonnance['patient'],
       'patientCode': ordonnance['patientCode'],

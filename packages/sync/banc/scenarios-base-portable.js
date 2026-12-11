@@ -8,7 +8,7 @@
         (aucun doublon, mêmes codes), la file se vide ;
      4. sans la reprise (un code ordinaire), les mêmes saisies sont refusées EN NOMMANT (`numero_hors_plage`) : elles ne se perdent pas en silence, elles se listent à traiter — c'est la preuve que
         la reprise d'identité est nécessaire et non décorative ;
-     5. un code de reprise vers un poste inconnu est refusé en nommant (`appareil_inconnu`) ; un poste déjà repris ne se reprend pas une seconde fois (`deja_repris`) ; le code est rendu avec sa durée de validité ;
+     5. un code de reprise vers un poste inconnu est refusé en nommant (`appareil_inconnu`) ; un poste déjà repris ne se reprend pas une seconde fois (`deja_repris`) ; le code est rendu sans durée de validité (il n'expire pas) ;
      6. la mère rapporte ce qu'elle a repris (poste remplacé, plages, baux).
    Le chiffrement du fichier d'export et sa vérification sont prouvés par les tests Dart (`export_portable_test.dart`) : le banc, lui, mène la RESYNCHRONISATION. */
 module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
@@ -42,7 +42,7 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     const inconnu = await m.mere.admin('POST', '/admin/code', { etiquette: 'X', role: 'fileul', reprise: 'poste-qui-n-existe-pas' });
     verifier('un code de reprise vers un poste inconnu est refusé en le nommant (appareil_inconnu)', inconnu.status === 404 && inconnu.json.code === 'appareil_inconnu', inconnu.json);
     const { json: c } = await m.mere.admin('POST', '/admin/code', { etiquette: 'Poste neuf', role: 'fileul', reprise: f1.uuid });
-    verifier('le code est rendu avec SA durée de validité (lue de la mère, jamais écrite dans la console) et son instant d\'expiration', typeof c.code === 'string' && c.code.length >= 8 && Number.isInteger(c.validite_s) && c.validite_s > 0 && c.expire > Date.now() && c.expire <= Date.now() + c.validite_s * 1000 + 1000, c);
+    verifier('le code est rendu SANS durée de validité ni échéance (décision de la Direction : usage unique, annulable, sans expiration)', typeof c.code === 'string' && c.code.length >= 8 && c.validite_s === undefined && c.expire === undefined, c);
     const { json: cDouble } = await m.mere.admin('POST', '/admin/code', { etiquette: 'Poste neuf (second code)', role: 'fileul', reprise: f1.uuid });
     m.reseau.regler('ouvert');
     const ap = await f2.post('/appairer', { code: c.code });

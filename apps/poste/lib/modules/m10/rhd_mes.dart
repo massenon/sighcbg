@@ -11,6 +11,7 @@ import '../../shell/gestes_ecran.dart';
 import 'rha_planning_individuel.dart' show CarteRegimeEffectif;
 import 'rhb_commun.dart';
 import 'rhc_commun.dart';
+import 'rhf_complements.dart' show RhfMesDemandes;
 
 /// `m10-mes`, « Mon espace » (lot L7, Direction, 09/11/2026, Planning Q5, Q6, Q8) : l'espace « Mes » de l'agent, ses dix-sept rubriques, en LECTURE. Ouvert à tout agent
 /// connecté sous son propre compte (`universel` au manifeste), y compris sur un POSTE PARTAGÉ en secours. Chaque rubrique est lue par `EspaceMesPoste.lire` (domaine
@@ -29,7 +30,7 @@ class EcranMes extends StatefulWidget with EcranMaquette {
       'Mes informations d’agent, en lecture : poste, paie, contrat, planning, présences, congés, missions, primes, événements, assurance, notes de service, agenda.';
   @override
   String get regle =>
-      'Cet espace montre vos données et celles d’aucun autre agent. Il se lit, il ne se saisit pas : chaque demande reste à son écran. Sur un poste partagé, ouvrez votre propre session ; le compte d’un poste n’a pas d’espace « Mes ». À la déconnexion, l’affichage est vidé ; au verrou, seule la rubrique ouverte est gardée. La fiche de paie est la pièce émise, jamais recalculée.';
+      'Cet espace montre vos données et celles d’aucun autre agent. Il se lit ; seules vos demandes (congé, échange de garde) s’y saisissent et partent à la validation. Sur un poste partagé, ouvrez votre propre session ; le compte d’un poste n’a pas d’espace « Mes ». À la déconnexion, l’affichage est vidé ; au verrou, seule la rubrique ouverte est gardée. La fiche de paie est la pièce émise, jamais recalculée.';
 
   @override
   State<EcranMes> createState() => _EtatMes();
@@ -88,6 +89,8 @@ class _EtatMes extends State<EcranMes> {
     final courante = rubriqueMes(MesAffichage.rubrique)?.id ?? rubriquesMes.first.id;
     return rhbEspace([
       if (peutRegler) _carteCopie(context, c, e),
+      // LES DEMANDES DE L'AGENT (Direction, 06/12/2026) : congé, échange de garde, planning et attestation enregistrés par « Enregistrer sous ». Elles partent à validation.
+      if (a.agent != null) RhfMesDemandes(agent: a.agent!),
       LayoutBuilder(builder: (ctx, w) {
         final liste = _liste(c, e, courante);
         final contenu = _rubrique(context, c, e, courante);

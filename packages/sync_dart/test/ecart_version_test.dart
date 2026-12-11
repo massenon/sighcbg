@@ -72,15 +72,26 @@ void main() {
 
   test('le code HTTP est 426 et le corps nomme le refus ; un fileul qui ne déclare rien n\'est pas refusé', () async {
     final code = (await http('POST', '/admin/code', corps: {'role': 'fileul', 'etiquette': 'X'}))['code'];
-    final r = await http('POST', '/appairage', corps: {'code': code, 'uuid': 'u-neuf'}, entetes: {'x-sigh-schema': '9'});
+    // Le canal local chiffré (10/12/2026) : un appairage EN CLAIR est refusé en nommant (`enveloppe_requise`) ; le format des données voyage DANS l'enveloppe.
+    final clair = await http('POST', '/appairage', corps: {'code': code, 'uuid': 'u-neuf'}, entetes: {'x-sigh-schema': '$schemaDonneesCourant'});
+    expect(clair['statut'], 426);
+    expect(clair['code'], 'enveloppe_requise');
+    expect(clair['geste'], contains('Mettre à jour ce poste'));
+    final adresse = 'http://127.0.0.1:${mere.portEcoute}';
+    Future<Map<String, Object?>> canal(String methode, String chemin, {Map<String, Object?>? corps, String? jeton, String? code, String? schema}) async {
+      final (st, j) = await appelCanalLocal(adresse, 'u-neuf', methode, chemin, corps: corps, jeton: jeton, code: code, schema: schema);
+      return {'statut': st, ...j};
+    }
+
+    final r = await canal('POST', '/appairage', corps: {'code': code, 'uuid': 'u-neuf'}, code: '$code', schema: '9');
     expect(r['statut'], 426);
     expect(r['code'], 'ECART_VERSION_FILEUL_RECENT');
     expect(r['motif'], contains('mère se met à jour d’abord'));
     // Le code n'a pas été consommé : le même fileul, mis au bon format, s'appaire.
-    final ok = await http('POST', '/appairage', corps: {'code': code, 'uuid': 'u-neuf'}, entetes: {'x-sigh-schema': '$schemaDonneesCourant'});
+    final ok = await canal('POST', '/appairage', corps: {'code': code, 'uuid': 'u-neuf'}, code: '$code', schema: '$schemaDonneesCourant');
     expect(ok['statut'], 200);
-    final jeton = ok['jeton'];
-    final sans = await http('GET', '/sync/pull?depuis=0&epoch=1', entetes: {'Authorization': 'Bearer $jeton'});
+    final jeton = '${ok['jeton']}';
+    final sans = await canal('GET', '/sync/pull?depuis=0&epoch=1', jeton: jeton);
     expect(sans['statut'], isNot(426), reason: 'sans en-tête, on ne devine pas le format');
   });
 

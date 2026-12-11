@@ -29,7 +29,7 @@ void main() {
     });
 
     test('forme juridique, autorisation d’ouverture et formule de politesse : VIDES (non renseignées par la Direction)', () {
-      expect(IdentiteClinique.forme, '');
+      expect(IdentiteClinique.forme, 'Établissement');
       expect(IdentiteClinique.autorisation, '');
       expect(IdentiteClinique.formulePolitesse, 'Votre bien-être est notre raison d’être.');
       expect(IdentiteClinique.rccmDate, '19/03/2009');
@@ -76,7 +76,7 @@ void main() {
 
     test('le sigle surchargé préfixe les codes, les pièces et le nom du logiciel', () {
       IdentiteClinique.appliquer({'sigle': 'XYZ'});
-      expect(codePatient(12, 2026), 'XYZ/12/26');
+      expect(codePatient(12, 2026), 'XYZ/012/26'); // format du 09/12/2026 : rang sur 3 chiffres au moins
       expect(IdentiteClinique.logiciel, 'SIGH-XYZ');
       expect(IdentiteClinique.prefixeFichier, 'sigh-xyz');
     });
@@ -163,7 +163,20 @@ void main() {
         {'code': 'CBG/40/26', 'statut': 'actif'},
         {'code': 'CBG/3/26', 'statut': 'actif'},
       ];
-      expect(patProchainCode(p, DateTime(2026, 11, 6)), 'CBG/41/26');
+      expect(patProchainCode(p, DateTime(2026, 11, 6)), 'CBG/041/26');
+    });
+  });
+
+  group('autorisation d’ouverture (26/11/2026)', () {
+    test('sans saisie, l’écran reprend le n° d’enregistrement ; l’en-tête ne répète pas le même numéro', () {
+      expect(IdentiteClinique.autorisation, '');
+      expect(IdentiteClinique.autorisationOuverture, IdentiteClinique.enregistrement);
+      expect(IdentiteClinique.ligneAutorisation, '');
+      IdentiteClinique.appliquer({'autorisation': IdentiteClinique.enregistrement});
+      expect(IdentiteClinique.ligneAutorisation, '', reason: 'même numéro : une seule ligne imprimée');
+      IdentiteClinique.appliquer({'autorisation': 'N° 012/MS'});
+      expect(IdentiteClinique.autorisationOuverture, 'N° 012/MS');
+      expect(IdentiteClinique.ligneAutorisation, contains('N° 012/MS'));
     });
   });
 }

@@ -1,0 +1,159 @@
+{
+  "_source": "Soins › Urgences & santé publique : Urgences, Maladies à déclaration obligatoire, Vaccinations (tous âges), Suivi des maladies chroniques (Direction, 08/12/2026 ; LOTS-ECRANS-2026-12-08.md). Vecteurs écrits à la main ; données d'ESSAI fictives, aucun nom réel. Listes et délais : propositions à valider par le médecin chef.",
+  "urgences": {
+    "passages": [
+      {"id": "U1", "dateHeure": "2026-12-08T08:00:00", "box": "Box 1", "medecin": "", "statut": "actif"},
+      {"id": "U2", "dateHeure": "2026-12-08T08:30:00", "box": "Box 2", "medecin": "Médecin Essai", "statut": "actif"},
+      {"id": "U3", "dateHeure": "2026-12-08T07:00:00", "box": "Box 3", "medecin": "Médecin Essai", "decision": "sortie", "decisionLe": "2026-12-08T08:30:00", "statut": "actif"},
+      {"id": "U4", "dateHeure": "2026-12-08T06:00:00", "medecin": "Médecin Essai", "decision": "hospitalisation", "decisionLe": "2026-12-08T06:30:00", "statut": "actif"},
+      {"id": "U5", "dateHeure": "2026-12-08T05:00:00", "box": "Box 4", "statut": "archive"}
+    ],
+    "etats": {"U1": "attente_medecin", "U2": "pris_en_charge", "U3": "decide", "U4": "decide"},
+    "presents": ["U1", "U2"],
+    "occupes": ["Box 1", "Box 2"],
+    "dureeMoyenne": 60,
+    "boxes": ["Box 1", "Box 2", "Box 3"],
+    "refusBox": [
+      {"nom": "box libre", "passage": "U1", "box": "Box 3", "code": null},
+      {"nom": "box occupé par un autre présent", "passage": "U1", "box": "Box 2", "code": "URG_BOX_OCCUPE"},
+      {"nom": "box hors liste", "passage": "U1", "box": "Box 9", "code": "URG_BOX_INCONNU"},
+      {"nom": "passage décidé", "passage": "U3", "box": "Box 3", "code": "URG_DEJA_DECIDE"}
+    ],
+    "refusArrivee": [
+      {"nom": "complet", "motif": "Douleur thoracique", "priorite": "urgent", "code": null},
+      {"nom": "sans motif", "motif": "", "priorite": "urgent", "code": "URG_MOTIF_REQUIS"},
+      {"nom": "priorité inconnue", "motif": "Chute", "priorite": "rouge", "code": "URG_PRIORITE_INCONNUE"}
+    ],
+    "refusDecision": [
+      {"nom": "sortie décidée", "passage": "U2", "decision": "sortie", "medecin": "Médecin Essai", "destination": "", "code": null},
+      {"nom": "transfert sans destination", "passage": "U2", "decision": "transfert", "medecin": "Médecin Essai", "destination": "", "code": "URG_TRANSFERT_DESTINATION"},
+      {"nom": "sans médecin", "passage": "U1", "decision": "sortie", "medecin": "", "destination": "", "code": "URG_MEDECIN_REQUIS"},
+      {"nom": "décision inconnue", "passage": "U2", "decision": "fuite", "medecin": "Médecin Essai", "destination": "", "code": "URG_DECISION_INCONNUE"},
+      {"nom": "déjà décidé", "passage": "U3", "decision": "sortie", "medecin": "Médecin Essai", "destination": "", "code": "URG_DEJA_DECIDE"}
+    ]
+  },
+  "mdo": {
+    "referentiel": [
+      {"id": "PA1", "code": "A00", "libelle": "Choléra", "notifiable": true},
+      {"id": "PA2", "code": "J06", "libelle": "Infection respiratoire aiguë", "notifiable": false},
+      {"id": "PA3", "code": "A39", "libelle": "Méningite à méningocoques", "notifiable": true},
+      {"id": "PA4", "code": "A80", "libelle": "Poliomyélite", "notifiable": true, "statut": "archive"}
+    ],
+    "liste": ["Choléra", "Rougeole"],
+    "maladies": ["Choléra", "Méningite à méningocoques", "Rougeole"],
+    "consultations": [
+      {"id": "C1", "pathologies": ["A00"], "date": "2026-12-07"},
+      {"id": "C2", "pathologies": ["J06"], "date": "2026-12-07"},
+      {"id": "C3", "diagnosticCode": "A39", "date": "2026-12-08"},
+      {"id": "C4", "pathologies": ["A00"], "date": "2026-12-08"},
+      {"id": "C5", "pathologies": ["A80"], "date": "2026-12-08"}
+    ],
+    "declarations": [
+      {"id": "D1", "consultationId": "C4", "maladie": "Choléra", "patient": "Patient Essai Un", "dateDebutSignes": "2026-12-06", "classification": "suspect", "dateHeure": "2026-12-08T09:00:00"},
+      {"id": "D2", "maladie": "Rougeole", "patient": "Patient Essai Deux", "dateHeure": "2026-12-07T10:00:00"},
+      {"id": "D3", "maladie": "Choléra", "patient": "Patient Essai Trois", "dateDebutSignes": "2026-12-01", "classification": "confirme", "dateHeure": "2026-12-08T11:00:00", "transmiseLe": "2026-12-08T12:00:00"},
+      {"id": "D4", "maladie": "Choléra", "patient": "Patient Essai Quatre", "dateHeure": "2026-11-30T11:00:00"}
+    ],
+    "aDeclarer": ["C1", "C3"],
+    "statuts": {"D1": "a_transmettre", "D2": "a_completer", "D3": "transmise", "D4": "a_completer"},
+    "semaines": [
+      {"date": "2026-12-08", "semaine": "2026-S50"},
+      {"date": "2026-12-07T10:00:00", "semaine": "2026-S50"},
+      {"date": "2026-11-30", "semaine": "2026-S49"},
+      {"date": "2027-01-01", "semaine": "2026-S53"},
+      {"date": "2026-01-01", "semaine": "2026-S01"}
+    ],
+    "registre": {"semaine": "2026-S50", "lignes": [{"maladie": "Choléra", "cas": 2, "transmis": 1}, {"maladie": "Rougeole", "cas": 1, "transmis": 0}]},
+    "refusTransmettre": [
+      {"nom": "fiche complète", "declaration": "D1", "moyen": "Téléphone au district", "code": null},
+      {"nom": "sans moyen", "declaration": "D1", "moyen": "", "code": "MDO_MOYEN_REQUIS"},
+      {"nom": "fiche incomplète", "declaration": "D2", "moyen": "Courrier", "code": "MDO_FICHE_INCOMPLETE"},
+      {"nom": "déjà transmise", "declaration": "D3", "moyen": "Courrier", "code": "MDO_DEJA_TRANSMISE"}
+    ],
+    "refusDeclarer": [
+      {"nom": "maladie du référentiel", "maladie": "Méningite à méningocoques", "patient": "Patient Essai", "code": null},
+      {"nom": "maladie de la liste, casse indifférente", "maladie": "rougeole", "patient": "Patient Essai", "code": null},
+      {"nom": "maladie non déclarable", "maladie": "Infection respiratoire aiguë", "patient": "Patient Essai", "code": "MDO_MALADIE_INCONNUE"},
+      {"nom": "sans patient", "maladie": "Choléra", "patient": "", "code": "MDO_PATIENT_REQUIS"}
+    ]
+  },
+  "vaccinations": {
+    "jour": "2026-12-08",
+    "fiches": [
+      {"id": "V1", "patientCode": "E/1/26", "vaccin": "Hépatite B", "statut": "fait", "date": "2026-10-01", "rappel": "2026-11-01"},
+      {"id": "V2", "patientCode": "E/1/26", "vaccin": "Hépatite B", "statut": "fait", "date": "2026-11-03", "rappel": "2026-12-20"},
+      {"id": "V3", "patientCode": "E/2/26", "vaccin": "Rage", "statut": "fait", "date": "2026-11-20", "rappel": "2026-12-01"},
+      {"id": "V4", "patientCode": "E/3/26", "vaccin": "Td", "statut": "fait", "date": "2026-06-01", "rappel": "2027-06-01"},
+      {"id": "V5", "patientCode": "E/4/26", "vaccin": "BCG", "statut": "fait", "date": "2026-12-08"}
+    ],
+    "etats": {"V1": "fait", "V2": "du_ce_mois", "V3": "en_retard", "V4": "a_venir", "V5": "sans_rappel"},
+    "refus": [
+      {"nom": "fait, complet", "statut": "fait", "vaccin": "BCG", "patient": "E/1/26", "date": "2026-12-08", "lot": "L-1", "rappel": "", "motif": "", "code": null},
+      {"nom": "sans lot", "statut": "fait", "vaccin": "BCG", "patient": "E/1/26", "date": "2026-12-08", "lot": "", "rappel": "", "motif": "", "code": "VAC_LOT_REQUIS"},
+      {"nom": "date future", "statut": "fait", "vaccin": "BCG", "patient": "E/1/26", "date": "2026-12-09", "lot": "L-1", "rappel": "", "motif": "", "code": "VAC_DATE_FUTURE"},
+      {"nom": "rappel avant la dose", "statut": "fait", "vaccin": "BCG", "patient": "E/1/26", "date": "2026-12-08", "lot": "L-1", "rappel": "2026-12-08", "motif": "", "code": "VAC_RAPPEL_AVANT"},
+      {"nom": "sans vaccin", "statut": "fait", "vaccin": "", "patient": "E/1/26", "date": "2026-12-08", "lot": "L-1", "rappel": "", "motif": "", "code": "VAC_VACCIN_REQUIS"},
+      {"nom": "sans patient", "statut": "fait", "vaccin": "BCG", "patient": "", "date": "2026-12-08", "lot": "L-1", "rappel": "", "motif": "", "code": "VAC_PATIENT_REQUIS"},
+      {"nom": "reporté sans motif", "statut": "reporte", "vaccin": "BCG", "patient": "E/1/26", "date": "", "lot": "", "rappel": "2026-12-20", "motif": "", "code": "VAC_MOTIF_REQUIS"},
+      {"nom": "reporté à une date passée", "statut": "reporte", "vaccin": "BCG", "patient": "E/1/26", "date": "", "lot": "", "rappel": "2026-12-01", "motif": "Fièvre", "code": "VAC_REPORT_DATE"},
+      {"nom": "reporté, complet", "statut": "reporte", "vaccin": "BCG", "patient": "E/1/26", "date": "", "lot": "", "rappel": "2026-12-20", "motif": "Fièvre", "code": null}
+    ],
+    "refusReporter": [
+      {"nom": "report valable", "fiche": "V3", "date": "2026-12-15", "motif": "Patient absent", "code": null},
+      {"nom": "sans rappel", "fiche": "V5", "date": "2026-12-15", "motif": "Patient absent", "code": "VAC_SANS_RAPPEL"},
+      {"nom": "sans motif", "fiche": "V3", "date": "2026-12-15", "motif": "", "code": "VAC_MOTIF_REQUIS"},
+      {"nom": "date passée", "fiche": "V3", "date": "2026-12-08", "motif": "Patient absent", "code": "VAC_REPORT_DATE"}
+    ]
+  },
+  "chroniques": {
+    "jour": "2026-12-08",
+    "delai": 90,
+    "consultations": [
+      {"id": "C1", "patientCode": "K/1/26", "date": "2026-12-02T09:00:00"},
+      {"id": "C2", "patientCode": "K/1/26", "date": "2026-07-01T09:00:00"},
+      {"id": "C3", "patientCode": "K/2/26", "date": "2026-05-01T09:00:00"},
+      {"id": "C4", "patientCode": "K/3/26", "date": "2026-12-05T09:00:00", "statut": "archive"},
+      {"id": "C5", "patientCode": "K/9/26", "date": "2026-12-05T09:00:00"}
+    ],
+    "suivis": [
+      {"id": "S1", "patientCode": "K/1/26", "maladie": "Diabète", "etat": "actif", "prochaineVisite": "2027-01-10"},
+      {"id": "S2", "patientCode": "K/2/26", "maladie": "Hypertension artérielle", "etat": "actif"},
+      {"id": "S3", "patientCode": "K/3/26", "maladie": "Asthme", "etat": "actif", "prochaineVisite": "2026-08-01"},
+      {"id": "S4", "patientCode": "K/4/26", "maladie": "Épilepsie", "etat": "sorti", "prochaineVisite": "2026-01-01"},
+      {"id": "S5", "patientCode": "K/5/26", "maladie": "Asthme", "etat": "actif"}
+    ],
+    "attendu": {
+      "S1": {"derniere": "2026-12-02", "perdu": false},
+      "S2": {"derniere": "2026-05-01", "perdu": true},
+      "S3": {"derniere": "", "perdu": true},
+      "S4": {"derniere": "", "perdu": false},
+      "S5": {"derniere": "", "perdu": false}
+    },
+    "visitesDuMois": {"mois": "2026-12", "nombre": 1},
+    "refusInscrire": [
+      {"nom": "nouvelle inscription", "patient": "K/2/26", "maladie": "Diabète", "code": null},
+      {"nom": "déjà suivi (casse indifférente)", "patient": "K/1/26", "maladie": "diabète", "code": "CHR_DEJA_SUIVI"},
+      {"nom": "réinscription après sortie", "patient": "K/4/26", "maladie": "Épilepsie", "code": null},
+      {"nom": "sans patient", "patient": "", "maladie": "Diabète", "code": "CHR_PATIENT_REQUIS"},
+      {"nom": "sans maladie", "patient": "K/2/26", "maladie": "", "code": "CHR_MALADIE_REQUISE"}
+    ],
+    "refusPlanifier": [
+      {"nom": "date à venir", "suivi": "S2", "date": "2026-12-20", "code": null},
+      {"nom": "aujourd'hui", "suivi": "S2", "date": "2026-12-08", "code": null},
+      {"nom": "date passée", "suivi": "S2", "date": "2026-12-01", "code": "CHR_DATE_PASSEE"},
+      {"nom": "sorti", "suivi": "S4", "date": "2026-12-20", "code": "CHR_SORTI"}
+    ],
+    "refusSortir": [
+      {"nom": "motif écrit", "suivi": "S2", "motif": "Transféré", "code": null},
+      {"nom": "sans motif", "suivi": "S2", "motif": "", "code": "CHR_SORTIE_MOTIF"},
+      {"nom": "déjà sorti", "suivi": "S4", "motif": "Décédé", "code": "CHR_SORTI"}
+    ],
+    "patients": [
+      {"id": "P1", "code": "K/1/26", "maladiesChroniques": "Diabète"},
+      {"id": "P6", "code": "K/6/26", "maladiesChroniques": "Hypertension artérielle; Asthme"},
+      {"id": "P7", "code": "K/7/26", "maladiesChroniques": ["Drépanocytose"]},
+      {"id": "P8", "code": "K/8/26"}
+    ],
+    "sansSuivi": [{"code": "K/6/26", "maladies": ["Hypertension artérielle", "Asthme"]}, {"code": "K/7/26", "maladies": ["Drépanocytose"]}]
+  }
+}

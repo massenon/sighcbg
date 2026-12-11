@@ -19,9 +19,17 @@ const _n = 'Format repris du code au 16/11/2026 (proposition à valider).';
 /// déjà émises sous l'ancien gardent leur numéro, et leurs rangs restent lus (`prefixesAnterieurs`) pour que le registre ne redonne jamais un rang déjà pris.
 const _nSepare = 'Préfixe PROPRE à ce registre depuis le 17/11/2026 (il partageait l’ancien avec une autre série) : proposition à valider ; les numéros déjà émis ne changent pas.';
 
+/// LES FORMATS DÉCIDÉS PAR LA DIRECTION LE 09/12/2026 (remplacent VD-14) : rang à largeur MINIMALE (999 puis 1000, jamais tronqué), année sur 2 chiffres
+/// APRÈS le rang, remise à 1 le 1er janvier ; préfixe, largeur, année et séparateur réglables par une version datée (`seriesNumerotation`). Ces semences
+/// ne sont plus « à valider ». Les numéros déjà émis sous l'ancien format ne changent JAMAIS (RG-01) ; ceux du même format restent lus (`…/7/26` comme `…/007/26`).
+// RD-N77 (09/12/2026) : la note ne porte plus de date (la date d'une version de série est sa date d'effet, `seriesNumerotation`).
+const _nDirection0912 = 'Format décidé par la Direction (graine) :rang à largeur minimale, année sur 2 chiffres après le rang, remise à 1 le 1er janvier ; réglable par version datée. Les numéros déjà émis ne changent pas.';
+
 /// Les semences, dans l'ordre des modules.
 const List<SerieNumerotation> seriesNumerotationSemence = [
   // M1 Patients & DMI
+  // Le code patient (RG-01) : `<sigle>/001/27`, le préfixe est le SIGLE de la clinique en vigueur (jamais écrit ici).
+  SerieNumerotation(code: 'patients.dossiers', libelle: 'Dossiers patients (code patient)', module: 'M1', prefixe: '', prefixeSigle: true, separateur: '/', annee: anneeCourte, positionAnnee: anneeApres, largeur: 3, remiseAnnuelle: true, champ: 'code', aValider: false, note: _nDirection0912),
   SerieNumerotation(code: 'patients.constantes', libelle: 'Relevés de constantes', module: 'M1', prefixe: 'CST', largeur: 5, note: _n),
   SerieNumerotation(code: 'patients.documents', libelle: 'Documents du dossier patient (GED)', module: 'M1', prefixe: 'GED', largeur: 5, note: _n),
   SerieNumerotation(code: 'patients.fiches-reference', libelle: 'Fiches de référence', module: 'M1', prefixe: 'REF', largeur: 5, champ: 'numero', note: _n),
@@ -40,6 +48,9 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'imagerie.demandes', libelle: 'Demandes d’imagerie', module: 'M2', prefixe: 'IME', largeur: 5, note: _n),
   SerieNumerotation(code: 'imagerie.comptes-rendus', libelle: 'Comptes rendus d’imagerie', module: 'M2', prefixe: 'IMG', largeur: 4, note: _n),
   SerieNumerotation(code: 'imagerie.factures', libelle: 'Factures d’imagerie (patient adressé)', module: 'M2', prefixe: 'FI', annee: anneeLongue, largeur: 5, champ: 'numero', note: _n),
+  // Suite du lot 1 des écrans (Direction, 08/12/2026) : passages aux urgences, déclarations obligatoires (format proposé, à valider).
+  SerieNumerotation(code: 'urgences.passages', libelle: 'Passages aux urgences', module: 'M2', prefixe: 'URG', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 08/12/2026 pour les passages aux urgences (proposition à valider).'),
+  SerieNumerotation(code: 'sante-publique.declarations', libelle: 'Déclarations de maladies à déclaration obligatoire', module: 'M2', prefixe: 'MDO', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 08/12/2026 pour les déclarations obligatoires (proposition à valider).'),
   // M3 Hospitalisation & bloc
   SerieNumerotation(code: 'hospitalisation.observations', libelle: 'Mises en observation', module: 'M3', prefixe: 'OBS', annee: anneeLongue, largeur: 4, note: _n),
   SerieNumerotation(code: 'hospitalisation.admissions', libelle: 'Admissions', module: 'M3', prefixe: 'H', separateur: '', largeur: 5, note: _n),
@@ -55,8 +66,10 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'bloc.consentements', libelle: 'Consentements éclairés du bloc', module: 'M3', prefixe: 'CSE', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   // M4 Maternité
   SerieNumerotation(code: 'maternite.partogrammes', libelle: 'Partogrammes', module: 'M4', prefixe: 'PARTO', largeur: 4, note: _n),
-  SerieNumerotation(code: 'maternite.accouchements', libelle: 'Accouchements', module: 'M4', prefixe: 'ACC', largeur: 4, note: _n),
-  SerieNumerotation(code: 'maternite.naissances', libelle: 'Naissances', module: 'M4', prefixe: 'NAI', largeur: 4, note: _n),
+  // Accouchements `A/001/26`, naissances `N/0001/26` (Direction, 09/12/2026 ; avant : `ACC-0001`, `NAI-0001`, numéros émis inchangés).
+  // J1 (Direction, 09/12/2026) : le nouveau format CONTINUE après les numéros déjà donnés l'année sous l'ancien (`anterieursSansAnnee`).
+  SerieNumerotation(code: 'maternite.accouchements', libelle: 'Accouchements', module: 'M4', prefixe: 'A', separateur: '/', annee: anneeCourte, positionAnnee: anneeApres, largeur: 3, remiseAnnuelle: true, aValider: false, note: _nDirection0912, anterieursSansAnnee: ['ACC-']),
+  SerieNumerotation(code: 'maternite.naissances', libelle: 'Naissances', module: 'M4', prefixe: 'N', separateur: '/', annee: anneeCourte, positionAnnee: anneeApres, largeur: 4, remiseAnnuelle: true, aValider: false, note: _nDirection0912, anterieursSansAnnee: ['NAI-']),
   SerieNumerotation(code: 'maternite.deces', libelle: 'Décès', module: 'M4', prefixe: 'DEC', largeur: 4, note: _n),
   SerieNumerotation(code: 'maternite.cpn', libelle: 'Consultations prénatales (CPN)', module: 'M4', prefixe: 'CPN', largeur: 4, note: _n),
   SerieNumerotation(code: 'maternite.cpon', libelle: 'Consultations postnatales (CPoN)', module: 'M4', prefixe: 'CPO', largeur: 4, note: _n),
@@ -69,6 +82,7 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'labo.demandes', libelle: 'Demandes d’analyses', module: 'M5', prefixe: 'LAB', largeur: 5, note: _n),
   SerieNumerotation(code: 'labo.reactifs', libelle: 'Codes des réactifs du laboratoire', module: 'M5', prefixe: 'REA', largeur: 4, champ: 'code', prefixesAnterieurs: ['LAB-'], note: _nSepare),
   SerieNumerotation(code: 'labo.donneurs', libelle: 'Donneurs de sang', module: 'M5', prefixe: 'DON', largeur: 4, note: _n),
+  SerieNumerotation(code: 'labo.bordereaux-sous-traitance', libelle: 'Bordereaux d’analyses sous-traitées', module: 'M5', prefixe: 'BST', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 08/12/2026 pour les bordereaux de sous-traitance (proposition à valider).'),
   // M6 Pharmacie & stocks
   SerieNumerotation(code: 'stock.produits', libelle: 'Codes des produits', module: 'M6', prefixe: 'PRD', largeur: 4, champ: 'code', note: _n),
   SerieNumerotation(code: 'stock.dispensations', libelle: 'Dispensations', module: 'M6', prefixe: 'DISP', largeur: 5, note: _n),
@@ -76,10 +90,12 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'stock.mouvements', libelle: 'Mouvements de stock', module: 'M6', prefixe: 'M', separateur: '', largeur: 6, note: _n),
   SerieNumerotation(code: 'stock.pertes', libelle: 'Pertes déclarées (mouvements)', module: 'M6', prefixe: 'MVT', largeur: 5, note: _n),
   SerieNumerotation(code: 'stock.inventaires', libelle: 'Inventaires', module: 'M6', prefixe: 'INV', largeur: 4, note: _n),
+  SerieNumerotation(code: 'stock.rappels-lots', libelle: 'Rappels de lots', module: 'M6', prefixe: 'RAL', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 09/12/2026 pour les rappels de lots (proposition à valider).'),
   // M7 Achats & fournisseurs
   SerieNumerotation(code: 'achats.besoins', libelle: 'Bons d’expression de besoins', module: 'M7', prefixe: 'BEB', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'achats.commandes', libelle: 'Bons de commande', module: 'M7', prefixe: 'BC', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'achats.livraisons', libelle: 'Bons de livraison', module: 'M7', prefixe: 'BL', largeur: 5, note: _n),
+  SerieNumerotation(code: 'achats.retours-fournisseurs', libelle: 'Retours fournisseurs', module: 'M7', prefixe: 'RTF', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 09/12/2026 pour les retours fournisseurs (proposition à valider).'),
   SerieNumerotation(code: 'achats.pv-consommables', libelle: 'PV de réception des consommables', module: 'M7', prefixe: 'PV-CON', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'achats.pv-reactifs', libelle: 'PV de réception des réactifs', module: 'M7', prefixe: 'PV-REA', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   // M8 Facturation & caisse
@@ -100,6 +116,7 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'assurances.relances', libelle: 'Relances des assureurs', module: 'M9', prefixe: 'REL', largeur: 4, note: _n),
   SerieNumerotation(code: 'assurances.factures-meres', libelle: 'Factures mères', module: 'M9', prefixe: 'FM', annee: anneeLongue, largeur: 4, champ: 'numero', note: _n),
   SerieNumerotation(code: 'assurances.reglements', libelle: 'Règlements des factures mères (journal BQ)', module: 'M9', prefixe: 'BQ', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: _n),
+  SerieNumerotation(code: 'assurances.recouvrement', libelle: 'Pièces de recouvrement des créances d’assurance : report sur le patient, perte sur créance (journal OD)', module: 'M9', prefixe: 'RCA', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: _n),
   // M10 RH
   SerieNumerotation(code: 'rh.conges', libelle: 'Congés', module: 'M10', prefixe: 'CG', largeur: 4, note: _n),
   SerieNumerotation(code: 'rh.contrats', libelle: 'Contrats', module: 'M10', prefixe: 'CT', largeur: 4, note: _n),
@@ -110,6 +127,15 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'rh.securite-entretien', libelle: 'Matricules du personnel de sécurité et d’entretien', module: 'M10', prefixe: 'SE', largeur: 3, champ: 'matricule', note: _n),
   SerieNumerotation(code: 'rh.ordres-mission', libelle: 'Ordres de mission', module: 'M10', prefixe: 'OM', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'rh.badges', libelle: 'Badges du personnel', module: 'M10', prefixe: 'BDG', annee: anneeLongue, positionAnnee: anneeApres, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: _n),
+  // Ressources humaines, écrans hybrides et compléments (Direction, 06/12/2026) : séries propres, préfixe et largeur réglables comme toute série.
+  SerieNumerotation(code: 'rh.sanctions-disciplinaires', libelle: 'Sanctions disciplinaires', module: 'M10', prefixe: 'SDI', largeur: 4, note: _n),
+  SerieNumerotation(code: 'rh.evenements-carriere', libelle: 'Événements de carrière', module: 'M10', prefixe: 'ECA', largeur: 4, note: _n),
+  SerieNumerotation(code: 'rh.formations', libelle: 'Formations et congrès', module: 'M10', prefixe: 'FCG', largeur: 4, note: _n),
+  SerieNumerotation(code: 'rh.operations-hygiene', libelle: 'Opérations d’hygiène', module: 'M10', prefixe: 'HYG', largeur: 4, note: _n),
+  SerieNumerotation(code: 'rh.incidents-hygiene', libelle: 'Incidents d’hygiène et de sécurité', module: 'M10', prefixe: 'INH', largeur: 4, note: _n),
+  SerieNumerotation(code: 'rh.avenants', libelle: 'Avenants aux contrats', module: 'M10', prefixe: 'AVN', largeur: 4, note: _n),
+  // Bons de prise en charge du personnel (M10, Direction, 06/12/2026) : série PROPRE, jamais celle des factures ; préfixe et largeur réglables comme toute série.
+  SerieNumerotation(code: 'rh.bons-personnel', libelle: 'Bons de prise en charge du personnel (M10)', module: 'M10', prefixe: 'PEC-M10', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, champ: 'numero', note: _n),
   // M11 Paie
   SerieNumerotation(code: 'paie.bulletins', libelle: 'Bulletins de paie (registre)', module: 'M11', prefixe: 'BUL', largeur: 5, prefixesAnterieurs: ['BP-'], note: _nSepare),
   SerieNumerotation(code: 'paie.bulletins-agent', libelle: 'Bulletin d’un agent (matricule et mois)', module: 'M11', prefixe: 'BP', genre: genreDerive, note: _n),
@@ -133,10 +159,16 @@ const List<SerieNumerotation> seriesNumerotationSemence = [
   SerieNumerotation(code: 'adm.courriers-arrivee', libelle: 'Courriers arrivée', module: 'M13', prefixe: 'ARR', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'adm.courriers-depart', libelle: 'Courriers départ', module: 'M13', prefixe: 'COU', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, prefixesAnterieurs: ['DEP-'], note: _nSepare),
   SerieNumerotation(code: 'adm.evenements', libelle: 'Événements de l’établissement', module: 'M13', prefixe: 'EVE', largeur: 4, prefixesAnterieurs: ['EVT-'], note: _nSepare),
+  SerieNumerotation(code: 'qualite.evenements-indesirables', libelle: 'Événements indésirables', module: 'M13', prefixe: 'EIN', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, champ: 'numero', note: 'Série créée le 09/12/2026 pour les événements indésirables (proposition à valider).'),
   SerieNumerotation(code: 'adm.reunions', libelle: 'Réunions', module: 'M13', prefixe: 'RU', annee: anneeLongue, largeur: 3, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'adm.ambulance', libelle: 'Missions d’ambulance', module: 'M13', prefixe: 'AM', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'adm.materiel', libelle: 'Parc technique (équipements)', module: 'M13', prefixe: 'EQ', largeur: 3, note: _n),
+  // Vague 2 (Direction, 06/12/2026) : les notes de service rédigées au logiciel et les réclamations des patients.
+  SerieNumerotation(code: 'adm.notes-service', libelle: 'Notes de service', module: 'M13', prefixe: 'NS', annee: anneeLongue, largeur: 3, remiseAnnuelle: true, note: _n),
+  SerieNumerotation(code: 'qualite.reclamations', libelle: 'Réclamations', module: 'M13', prefixe: 'REC', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'qualite.enquetes', libelle: 'Enquêtes de satisfaction', module: 'M13', prefixe: 'ENQ', largeur: 3, note: _n),
+  // Vague 3 (Direction, 06/12/2026) : les documents rédigés dans la bibliothèque documentaire (même format que les documents du jeu, DOC-AAAA-NNNNN).
+  SerieNumerotation(code: 'ged.documents', libelle: 'Documents de la bibliothèque', module: 'M13', prefixe: 'DOC', annee: anneeLongue, largeur: 5, remiseAnnuelle: true, note: _n),
   SerieNumerotation(code: 'mdt.fiches-aptitude', libelle: 'Fiches d’aptitude (médecine du travail)', module: 'M13', prefixe: 'FA', annee: anneeCourte, positionAnnee: anneeApres, separateurAnnee: '/', largeur: 4, remiseAnnuelle: true, note: _n),
   // M14 Sécurité & accès
   SerieNumerotation(code: 'acces.support', libelle: 'Demandes de support', module: 'M14', prefixe: 'SUP', annee: anneeLongue, largeur: 4, remiseAnnuelle: true, note: _n),

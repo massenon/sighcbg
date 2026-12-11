@@ -3,12 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/facture_tiers_poste.dart';
-import '../../donnees/magasin.dart';
 import '../../donnees/tiers_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/identite_poste.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../m12/aib_taux_carte.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../m9/facture_tiers_piece.dart';
@@ -41,6 +41,12 @@ class EcranFacturesTiers extends StatelessWidget with EcranMaquette {
   }
 }
 
+/// Le taux général de l'AIB sur les parts assurées en vigueur à la date de la pièce (décision du 01/12/2026), proposé dans la décision ; vide s'il n'est pas réglé (0).
+String _tauxPropose(ContexteEcran c, Object? date) {
+  final t = aibTauxGeneralA(c.magasin.collection(parCollectionParametres).toutes, aibCleTauxAssurances, isoJour(date ?? c.aujourdhui));
+  return t == 0 ? '' : aibLibelleTaux(t).replaceAll(' %', '');
+}
+
 TiersPoste tiersPoste(ContexteEcran c) => TiersPoste(c.magasin, role: c.role, horloge: () => c.aujourdhui, auteur: acteur(c).nom, gestes: droitsGestesEcran(c));
 
 void _refus(BuildContext ctx, String titre, Map<String, Object?> r) =>
@@ -62,6 +68,9 @@ class _Corps extends StatelessWidget {
         KpiSigh(libelle: 'Créances sur les tiers', valeur: money(b['total'] as int), icone: LucideIcons.hourglass, ton: (b['total'] as int) > 0 ? TonSigh.attention : TonSigh.neutre),
         KpiSigh(libelle: 'Règlements non lettrés', valeur: money(b['nonLettre'] as int), icone: LucideIcons.arrowLeftRight, ton: (b['nonLettre'] as int) > 0 ? TonSigh.attention : TonSigh.neutre),
       ]),
+      const SizedBox(height: 16),
+      // Le taux général de l'AIB sur les parts assurées (décision du 01/12/2026), proposé à chaque facture : la caisse et l'assurance le règlent ici.
+      const CarteTauxAib(cles: {aibCleTauxAssurances}, titre: 'Taux général de l’AIB sur les parts assurées', geste: gesteFactureTiersEmettre),
       const SizedBox(height: 16),
       OngletsSigh(onglets: [
         OngletDef(id: 'factures', libelle: 'Factures', compte: pieces.length, construire: (ctx) => _Factures(c: c, pieces: pieces)),
@@ -98,7 +107,6 @@ class _Factures extends StatelessWidget {
   }
 
   void _decider(BuildContext ctx, Map<String, Object?> f) {
-    final situations = c.magasin.collection('situationsAib').actives;
     final form = ControleurFormulaire([
       const ChampDef(
           nom: 'appliquer',
@@ -107,15 +115,28 @@ class _Factures extends StatelessWidget {
           requis: true,
           col: ColChamp.plein,
           options: [OptionChamp('', '— à décider : le logiciel ne décide jamais —'), OptionChamp('oui', 'Appliquer l’AIB'), OptionChamp('non', 'Ne pas appliquer l’AIB (motif obligatoire)')]),
-      ChampDef(
-          nom: 'situation',
-          libelle: 'Situation de l’acheteur (barème)',
+      // LE TAUX SE SAISIT (décision du 01/12/2026) : un champ numérique, décimal permis ; plus de barème ni de situation.
+      const ChampDef(
+          nom: 'taux',
+          libelle: 'Taux de l’AIB (%)',
+          type: TypeChamp.nombre,
+          col: ColChamp.demi,
+          condition: (controle: 'appliquer', quand: ['oui']),
+          aide: 'Saisir le taux de cette facture (exemple : 2,5).'),
+      const ChampDef(
+          nom: 'mode',
+          libelle: 'Qui porte l’AIB',
           type: TypeChamp.select,
-          col: ColChamp.plein,
-          options: [const OptionChamp('', '— à choisir —'), for (final s in situations) OptionChamp('${s['code']}', '${s['libelle'] ?? s['code']}')],
-          aide: 'Le taux est celui du barème ARRÊTÉ à la date de la pièce ; un taux non arrêté ne s’applique jamais.'),
+          col: ColChamp.demi,
+          condition: (controle: 'appliquer', quand: ['oui']),
+          options: [
+            OptionChamp('', '— à dire —'),
+            OptionChamp('base_plus_aib', 'La clinique l’ajoute à sa facture'),
+            OptionChamp('aib_soustrait', 'L’assureur la retient au règlement'),
+          ],
+          aide: 'Tous les assureurs ne retiennent pas l’AIB : certains paient toute la part assurée, d’autres paient le net en la retenant.'),
       const ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein),
-    ], {'appliquer': '', 'situation': ''});
+    ], {'appliquer': '', 'taux': _tauxPropose(c, f['date']), 'mode': ''});
     afficherModale<void>(ctx,
         titre: 'AIB de la facture à ${f['tiersNom']}',
         sousTitre: '${money(f['base'])} — pièce du ${dateDe(f['date'])}',
@@ -132,7 +153,8 @@ class _Factures extends StatelessWidget {
                     final oui = v['appliquer'] == 'oui', non = v['appliquer'] == 'non';
                     final r = tiersPoste(c).deciderAib(f['id'], {
                       if (oui || non) 'appliquer': oui,
-                      'situation': '${v['situation'] ?? ''}',
+                      'taux': '${v['taux'] ?? ''}',
+                      'mode': '${v['mode'] ?? ''}',
                       'motif': '${v['motif'] ?? ''}',
                     });
                     if (r['ok'] != true) {
@@ -445,7 +467,7 @@ class _Tiers extends StatelessWidget {
   void _fiche(BuildContext ctx, {Map<String, Object?>? existant}) {
     final form = ControleurFormulaire([
       const ChampDef(nom: 'nom', libelle: 'Nom du tiers', col: ColChamp.plein, requis: true),
-      const ChampDef(nom: 'ifu', libelle: 'IFU (13 chiffres)', col: ColChamp.demi, aide: 'Exigé à la première facture.'),
+      const ChampDef(nom: 'ifu', libelle: 'IFU (13 chiffres)', col: ColChamp.demi, aide: 'Facultatif.'),
       ChampDef(
           nom: 'type', libelle: 'Type', type: TypeChamp.select, col: ColChamp.demi, requis: true, options: [for (final t in tiersTypes) OptionChamp(t, t)]),
       const ChampDef(nom: 'delaiPaiementJours', libelle: 'Délai de paiement (jours)', type: TypeChamp.nombre, col: ColChamp.demi, aide: 'Vide : l’échéance est « non calculable ».'),

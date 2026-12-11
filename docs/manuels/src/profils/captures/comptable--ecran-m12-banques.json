@@ -11,34 +11,34 @@
   {
    "libelle": "Tableau de bord comptable",
    "rect": [
-    703.6,
+    741.3,
     141.0,
     243.0,
     38.0
    ]
   },
   {
-   "libelle": "Plan comptable OHADA",
+   "libelle": "Dépenses journalières",
    "rect": [
-    954.6,
+    992.3,
     141.0,
-    216.8,
+    208.5,
     38.0
    ]
   },
   {
-   "libelle": "Comptabilité SYSCOHADA",
+   "libelle": "Comptabilité courante",
    "rect": [
-    1179.4,
+    1208.8,
     141.0,
-    236.6,
+    207.2,
     38.0
    ]
   },
   {
    "libelle": "Colonnes",
    "rect": [
-    616.8,
+    1011.6,
     352.0,
     102.3,
     30.0
@@ -47,7 +47,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    727.0,
+    1121.9,
     352.0,
     97.1,
     30.0
@@ -56,7 +56,7 @@
   {
    "libelle": "Nouveau",
    "rect": [
-    832.1,
+    1227.0,
     353.0,
     97.2,
     28.0
@@ -65,7 +65,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    963.5,
+    1082.6,
     568.0,
     102.3,
     30.0
@@ -74,7 +74,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    1073.8,
+    1192.8,
     568.0,
     97.1,
     30.0
@@ -118,6 +118,12 @@
    1440.0,
    1000.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -133,7 +139,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -155,61 +161,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   859.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   899.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   943.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1103.0,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1208.4,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1233.4,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1248.4,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1268.4,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1294.4,
    0.0,
    133.6,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1340.4,
    14.5,
    65.6,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1340.4,
    28.5,
    56.3,
    13.0
@@ -223,67 +247,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   117.2,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   86.0,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   531.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   586.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.7,
+   714.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   906.0,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1045.2,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1163.1,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -323,9 +341,9 @@
    17.0
   ],
   "fil-lien:2": [
-   168.7,
+   161.7,
    116.0,
-   155.5,
+   130.3,
    17.0
   ],
   "titre-page": [
@@ -441,34 +459,52 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
+    859.7,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    928.2,
+    899.7,
     10.0,
     36.0,
     36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    943.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1103.0,
+    15.5,
+    97.4,
+    25.0
    ]
   },
   {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1208.4,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "6 alerte(s) en attente",
+   "message": "7 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1248.4,
     10.0,
     36.0,
     36.0
@@ -477,7 +513,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1294.4,
     0.0,
     133.6,
     56.0
@@ -513,7 +549,7 @@
   {
    "message": "Banque",
    "rect": [
-    617.5,
+    517.0,
     564.0,
     144.0,
     38.0
@@ -522,7 +558,7 @@
   {
    "message": "Résultat",
    "rect": [
-    769.5,
+    669.0,
     564.0,
     186.0,
     38.0

@@ -8,13 +8,16 @@ import '../../core/service_parametres.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/mecef_poste.dart' show modeMecefDuPoste, modeleBoitierDuPoste;
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../m5/cat_commun.dart' show collectionAnalyses;
+import 'filtres_tableau_bord.dart';
 import 'pil_commun.dart';
+import 'pil_filtres_stats.dart' show pilChampChoix;
 
 /// Les TABLEAUX de la Direction : dash-direction (pilotage stratégique), dash-admin (supervision technique), dash-da (« Statistiques de la Direction ») et
 /// dash-croise (« Tableau de bord dynamique croisé »). Les règles vivent dans `pilotage/pil_tableaux.dart` du domaine, rejouées sur les vecteurs des écrans
@@ -74,7 +77,10 @@ class PilPremierRegard extends StatelessWidget {
 /// Le widget BFR posé sur les deux tableaux de la Direction (`widgetBFR`) : il ne calcule rien — `cpcBfr` fait foi, ici comme en M12. Un composant non
 /// amorcé SE DIT : un BFR amputé de ses dettes est surestimé.
 class PilWidgetBfr extends StatelessWidget {
-  const PilWidgetBfr({super.key});
+  const PilWidgetBfr({super.key, this.enSynthese = false});
+
+  /// Les quatre indicateurs du BFR en ligne de synthèse (et non en cartes) : sur un écran dont les quatre cartes sont déjà prises (Direction, 07/12/2026).
+  final bool enSynthese;
 
   @override
   Widget build(BuildContext context) {
@@ -82,10 +88,12 @@ class PilWidgetBfr extends StatelessWidget {
     return ListenableBuilder(
       listenable: pilEcoute(c, _registresBfr),
       builder: (context, _) {
+        // Relevé du 07/12/2026 : le reste dû RÉEL des compagnies (factures à la compagnie lues) et le stock au PAMP.
         final b = cpcBfr(
             factures: pilActives(c, 'factures'),
             produits: pilActives(c, 'produits'),
             facturesFournisseurs: pilActives(c, 'facturesFournisseurs'),
+            meres: pilActives(c, 'facturesMere'),
             auj: c.aujourdhui);
         final ind = pilIndicateurs(
             factures: pilActives(c, 'factures'),
@@ -95,13 +103,14 @@ class PilWidgetBfr extends StatelessWidget {
             admissions: pilActives(c, 'admissions'),
             facturesMere: pilActives(c, 'facturesMere'),
             objectifs: pilActives(c, 'objectifsPilotage'),
-            auj: c.aujourdhui);
+            auj: c.aujourdhui,
+            resteDuReel: true);
         final enAlerte = ind.where((x) => x.etat == 'alerte').toList();
         final indispo = ind.where((x) => x.etat == 'indisponible').length;
         return CarteSigh(
             titre: 'Trésorerie & besoin en fonds de roulement',
             child: pilPile([
-              pilKpis(pilKpisBfr(b), const [LucideIcons.scale, LucideIcons.handCoins, LucideIcons.package, LucideIcons.fileMinus2]),
+              if (enSynthese) pilSynthese(pilKpisBfr(b)) else pilKpis(pilKpisBfr(b), const [LucideIcons.scale, LucideIcons.handCoins, LucideIcons.package, LucideIcons.fileMinus2]),
               if (enAlerte.isNotEmpty)
                 pilNote('${enAlerte.length} indicateur(s) au-delà du seuil d’alerte : ${enAlerte.map((x) => x.label).join(' · ')}.', ton: TonSigh.danger, icone: LucideIcons.siren)
               else if (indispo == 0)
@@ -144,7 +153,8 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
         BoutonSigh(key: const Key('pil:rapport-direction'), libelle: 'Éditer le rapport de direction', icone: LucideIcons.printer, onPressed: () => _rapport(context)),
       ];
 
-  static PilDirection calculer(ContexteEcran c) => pilDirection(
+  /// [periode] : la période choisie au bandeau, comparée à la même période N-1 ; absente, le mois courant.
+  static PilDirection calculer(ContexteEcran c, {({DateTime debut, DateTime fin})? periode}) => pilDirection(
       factures: pilActives(c, 'factures'),
       consultations: pilActives(c, 'consultations'),
       produits: pilActives(c, 'produits'),
@@ -161,7 +171,17 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
       typesVersement: c.magasin.collection('typesVersement').toutes,
       auj: c.aujourdhui,
       libelleMode: _libelleMode,
-      refMois: c.aujourdhui);
+      refMois: c.aujourdhui,
+      // Relevé du 07/12/2026 : reste dû réel des compagnies, stock au PAMP, encours M9, prise en charge M10, trésorerie, période et N-1.
+      resteDuReel: true,
+      periode: periode,
+      depenses: pilActives(c, 'depenses'));
+
+  static ({DateTime debut, DateTime fin})? _periode(FiltreTb f, DateTime auj) {
+    if (!f.periodeActive) return null;
+    final d = DateTime.tryParse(f.du), a = DateTime.tryParse(f.au);
+    return (debut: d ?? DateTime(2000), fin: a ?? auj);
+  }
 
     /// `D.MODES_PAIEMENT` : un mode inconnu (ou absent) s'affiche tel quel — « undefined » pour une facture sans mode (E1001, porté fidèlement).
   static String _libelleMode(String k) => enumModesPaiement.libelles[k] ?? k;
@@ -191,18 +211,23 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
                 ],
                 lignes: [for (final l in d.lignesRapport) {'k': l.$1, 'v': l.$2}])),
           ],
-          signatures: const [Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical), Signature('La Directrice Administrative', qualite: PaiQualite.daf)],
+          signatures: const [Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical), Signature('La Direction', qualite: PaiQualite.daf)],
         ));
   }
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    return ListenableBuilder(
-      listenable: pilEcoute(c, ['factures', 'consultations', 'produits', 'patients', 'admissions', 'personnel', 'lots', 'echeancesFiscales', ..._registresBfr]),
-      builder: (context, _) {
-        final d = calculer(c);
+    return FiltresTableauBord(
+      nom: 'tableau-direction',
+      titre: titre,
+      ecoute: pilEcoute(c, ['factures', 'consultations', 'produits', 'patients', 'admissions', 'personnel', 'lots', 'echeancesFiscales', 'depenses', ..._registresBfr]),
+      construire: (context, filtre, sortie) {
+        final d = calculer(c, periode: _periode(filtre, c.aujourdhui));
         final v = d.vue;
+        for (final k in v.kpis) {
+          sortie.ligne('Indicateur', k.libelle, k.valeur);
+        }
         Widget alerte(String texte, String ecran, IconData ic, TonSigh ton) => InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => c.aller(ecran),
@@ -216,7 +241,7 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
                   Icon(LucideIcons.arrowRight, size: 14, color: ton.icone600),
                 ])));
         final alertes = [
-          if (d.ruptures > 0) alerte('${d.ruptures} produit(s) sous le seuil d’alerte', 'm6-alertes', LucideIcons.trendingDown, TonSigh.danger),
+          if (d.ruptures > 0) alerte('${d.ruptures} produit(s) sous le seuil d’alerte (stock total : détail + gros, rupture comprise)', 'm6-alertes', LucideIcons.trendingDown, TonSigh.danger),
           if (d.perimes > 0) alerte('${d.perimes} lot(s) périmé(s) à retourner', 'm6-lots', LucideIcons.octagonAlert, TonSigh.danger),
           if (d.peremptionProche > 0) alerte('${d.peremptionProche} lot(s) à péremption proche (FEFO)', 'm6-lots', LucideIcons.clock, TonSigh.attention),
         ];
@@ -237,24 +262,47 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
               ecran: 'm12-echeances',
               lienLibelle: 'Voir les échéances',
               note: 'Une échéance dépassée engage la clinique, elle ne se rattrape pas — c’est ce qui prime sur le chiffre du jour.'),
-          _acces(c, const [
-            RaccourciDef(id: 'm12-etats-financiers', icone: LucideIcons.bookOpenCheck, libelle: 'États financiers', detail: 'Bilan, compte de résultat'),
-            RaccourciDef(id: 'm11-validation', icone: LucideIcons.badgeCheck, libelle: 'Validation de la paie', detail: 'Soumise par les RH'),
-            RaccourciDef(id: 'm7-commandes', icone: LucideIcons.truck, libelle: 'Commandes à valider', detail: 'Validation DA'),
-            RaccourciDef(id: 'm14-audit', icone: LucideIcons.scrollText, libelle: 'Journal d’audit', detail: 'Traçabilité des actions'),
+          // La corbeille unique des décisions (M13) : le lien n'existe que si l'écran est ouvert au profil. Posé AVANT les accès : la rangée de compteurs suit les accès au rythme
+          // du kit (un bouton entre deux blocs creusait l'écart, `kpi_rangees_test`).
+          if (c.ouvre?.call('adm-validations') ?? true)
+            Align(
+                alignment: Alignment.centerLeft,
+                child: BoutonSigh(
+                    key: const Key('pil:corbeille-decisions'),
+                    libelle: 'Décisions en attente',
+                    icone: LucideIcons.inbox,
+                    taille: TailleBouton.sm,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => c.aller('adm-validations'))),
+          _acces(c, [
+            const RaccourciDef(id: 'm12-etats-financiers', icone: LucideIcons.bookOpenCheck, libelle: 'États financiers', detail: 'Bilan, compte de résultat'),
+            const RaccourciDef(id: 'm11-validation', icone: LucideIcons.badgeCheck, libelle: 'Validation de la paie', detail: 'Soumise par les RH'),
+            // Le rôle qui valide les commandes : libellé réglable (point E, 09/12/2026).
+            RaccourciDef(id: 'm7-commandes', icone: LucideIcons.truck, libelle: 'Commandes à valider', detail: 'Validation ${LibellesRoles.libelle(roleArbitreBesoins)}'),
+            const RaccourciDef(id: 'm14-audit', icone: LucideIcons.scrollText, libelle: 'Journal d’audit', detail: 'Traçabilité des actions'),
           ]),
-          pilKpis(v.kpis.take(8).toList(), const [
-            LucideIcons.trendingUp,
-            LucideIcons.wallet,
-            LucideIcons.handCoins,
-            LucideIcons.package,
-            LucideIcons.users,
-            LucideIcons.stethoscope,
-            LucideIcons.bedDouble,
-            LucideIcons.usersRound,
-          ]),
+          // QUATRE CARTES AU PLUS, SANS EXCEPTION (Direction, 07/12/2026) : le chiffre d'affaires, la trésorerie (à défaut l'encaissé), le reste à recouvrer et l'encours des
+          // compagnies (à défaut la valeur du stock). Les autres indicateurs se lisent dans la ligne de synthèse ; le BFR garde son bloc ; l'export les porte tous, comme avant.
+          ...() {
+            PilKpi? par(String l) => v.kpis.where((k) => k.libelle == l).firstOrNull;
+            final cartes = <PilKpi>[
+              if (v.kpis.isNotEmpty) v.kpis.first,
+              if ((par('Trésorerie de la période') ?? par('Montant encaissé')) case final k?) k,
+              if (par('Reste à recouvrer') case final k?) k,
+              if ((par('Encours des compagnies (M9)') ?? par('Valeur du stock')) case final k?) k,
+            ];
+            // Les quatre indicateurs du BFR (rangs 8 à 11 de la vue du domaine, `pilKpisBfr`) ont leur propre bloc (`PilWidgetBfr`).
+            final bfr = v.kpis.length > 8 ? v.kpis.sublist(8, math.min(12, v.kpis.length)).toSet() : <PilKpi>{};
+            return [
+              pilKpis(cartes, const [LucideIcons.trendingUp, LucideIcons.landmark, LucideIcons.handCoins, LucideIcons.fileClock]),
+              pilSynthese([
+                for (final k in v.kpis)
+                  if (!cartes.contains(k) && !bfr.contains(k)) k
+              ]),
+            ];
+          }(),
           // Le BFR précède les graphiques : la Direction décide d'un financement avant de commenter une courbe.
-          const PilWidgetBfr(),
+          const PilWidgetBfr(enSynthese: true),
           pilDeux(CarteSigh(titre: 'Évolution du chiffre d’affaires (12 mois)', child: pilGraphique(v.graphiques[0])),
               CarteSigh(titre: 'Recettes par activité', child: pilGraphique(v.graphiques[1]))),
           pilDeux(CarteSigh(titre: 'Activité — consultations et hospitalisations', child: pilGraphique(v.graphiques[2])),
@@ -273,10 +321,44 @@ class EcranDirection extends StatelessWidget with EcranMaquette {
 /// `dash-admin` — « Tableau de bord — Administration système » : comptes, sessions, journal d'audit, sauvegardes et intégrité des référentiels. L'administrateur
 /// veille sur les accès : une tentative de connexion refusée est le signal qu'il voit en premier.
 ///
-/// Écart E1003 : la maquette ÉCRIT « Dernière sauvegarde — Aujourd'hui, 02h00 automatique » (une constante, pas un état de sauvegarde). Porté fidèlement ;
-/// l'état réel des sauvegardes se lit à `m14-sauvegardes`.
+/// Écart E1003 : la maquette ÉCRIT « Dernière sauvegarde — Aujourd'hui, 02h00 automatique » (une constante). Corrigé le 07/12/2026 : l'indicateur lit la
+/// dernière sauvegarde réellement écrite par ce poste (registre `fichiersSauvegarde`) et dit « Aucune » s'il n'y en a pas ; le détail reste à `m14-sauvegardes`.
 class EcranAdmin extends StatelessWidget with EcranMaquette {
   const EcranAdmin({super.key});
+
+  /// Relevé du 07/12/2026 : l'état de la certification e-MCF (mode et boîtier LUS en base, pièces en attente ou en erreur) et les accès au test du boîtier, à
+  /// la transmission et à la file de synchronisation. Chaque lien n'existe que si l'écran est ouvert au profil.
+  static Widget _carteMecefSynchro(ContexteEcran c) {
+    final fs = pilActives(c, 'factures');
+    final attente = fs.where((f) => f['statutMecef'] == 'en_attente').length;
+    final erreur = fs.where((f) => const ['rejete', 'a_verifier', 'expiree'].contains(f['statutMecef'])).length;
+    final modele = modeleBoitierDuPoste(c.magasin, c.aujourdhui);
+    bool ouvert(String id) => c.ouvre?.call(id) ?? true;
+    Widget lien(String id, String libelle, IconData ic) => BoutonSigh(
+        key: Key('pil:admin-lien:$id'), libelle: libelle, icone: ic, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => c.aller(id));
+    return CarteSigh(
+        titre: 'Certification e-MCF et synchronisation',
+        child: pilPile([
+          // Quatre cartes au plus par écran (07/12/2026) : les cartes de l'écran sont celles du système ; la certification se lit en synthèse.
+          pilSynthese([
+            PilKpi('Mode de certification', modeMecefDuPoste(c.magasin, c.aujourdhui), indice: modele == null ? 'Boîtier : à renseigner' : 'Boîtier : $modele', ton: 'navy'),
+            PilKpi('Pièces pro-forma', nombre(attente), ton: attente > 0 ? 'attention' : 'succes'),
+            PilKpi('Pièces en erreur (rejet, à vérifier, expirée)', nombre(erreur), ton: erreur > 0 ? 'danger' : 'succes'),
+          ]),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            if (ouvert('mecef-config')) lien('mecef-config', 'Tester le boîtier', LucideIcons.usb),
+            if (ouvert('mecef-transmission')) lien('mecef-transmission', 'Transmission & réponses', LucideIcons.send),
+            if (ouvert('cfg-synchronisation')) lien('cfg-synchronisation', 'File de synchronisation', LucideIcons.refreshCw),
+            if (ouvert('m14-audit')) lien('m14-audit', 'Journal filtré et export', LucideIcons.scrollText),
+          ]),
+        ]));
+  }
+
+  static Map<String, Object?>? _derniereSauvegarde(ContexteEcran c) {
+    final l = [for (final f in c.magasin.collection('fichiersSauvegarde').toutes) if (f['statut'] != 'archive') f]
+      ..sort((a, b) => '${b['date']} ${b['heure']}'.compareTo('${a['date']} ${a['heure']}'));
+    return l.isEmpty ? null : l.first;
+  }
 
   @override
   String get titre => 'Tableau de bord — Administration système';
@@ -288,7 +370,7 @@ class EcranAdmin extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: pilEcoute(c, ['personnel', 'utilisateurs', 'audit', 'patients', 'produits', 'assureurs', 'analyses', 'tentativesConnexion']),
+      listenable: pilEcoute(c, ['personnel', 'utilisateurs', 'audit', 'patients', 'produits', 'assureurs', 'analyses', 'tentativesConnexion', 'fichiersSauvegarde']),
       builder: (context, _) {
         final audit = pilActives(c, 'audit');
         final v = pilAdmin(
@@ -300,7 +382,10 @@ class EcranAdmin extends StatelessWidget with EcranMaquette {
             assureurs: pilActives(c, 'assureurs').length,
             comptes: cpaPlanEnFiches().length,
             // Les comptes RÉELS du magasin (24/11/2026), ceux que liste l'écran Utilisateurs : jamais un compteur figé ni le nombre d'agents.
-            comptesUtilisateurs: pilActives(c, 'utilisateurs').length);
+            comptesUtilisateurs: pilActives(c, 'utilisateurs').length,
+            // Relevé du 07/12/2026 : la dernière sauvegarde RÉELLEMENT écrite (registre `fichiersSauvegarde`), plus une constante.
+            lireSauvegardes: true,
+            derniereSauvegarde: _derniereSauvegarde(c));
         final tentatives = pilActives(c, 'tentativesConnexion').length;
         return pilPile([
           PilPremierRegard(
@@ -335,6 +420,7 @@ class EcranAdmin extends StatelessWidget with EcranMaquette {
                 ColonneMini('Entité', (a) => '${a['entite'] ?? ''}'),
                 ColonneMini('Poste', (a) => '${a['poste'] ?? ''}'),
               ])),
+          _carteMecefSynchro(c),
           pilDeux(CarteSigh(titre: 'Intégrité des référentiels', child: PilClassementSigh(v.classements.first.items)),
               CarteSigh(titre: 'Répartition des actions par module', child: pilGraphique(v.graphiques.first))),
         ]);
@@ -428,12 +514,15 @@ class _EtatDa extends State<EcranDa> {
     ]));
   }
 
+  /// Les pièces retenues par le bandeau (pôle, clientèle) : posées à chaque construction, lues par les onglets.
+  List<Map<String, Object?>>? _fs;
+
   Widget _panneau(ContexteEcran c, String code, String libelle) {
     final ancre = _ancres[code] ?? c.aujourdhui;
     final p = pilPanneauDa(
         code: code,
         ancre: ancre,
-        factures: pilActives(c, 'factures'),
+        factures: _fs ?? pilActives(c, 'factures'),
         demandesAnalyses: pilActives(c, 'demandesAnalyses'),
         consultations: pilActives(c, 'consultations'));
     return pilPile([
@@ -477,10 +566,20 @@ class _EtatDa extends State<EcranDa> {
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    return ListenableBuilder(
-      listenable: Listenable.merge([pilEcoute(c, ['factures', 'demandesAnalyses', 'consultations', 'depenses', ..._registresBfr]), _plage]),
-      builder: (context, _) {
-        final fs = pilActives(c, 'factures');
+    // Relevé du 07/12/2026 : filtres pôle et clientèle (M9 / M10 / particulier), taux de recouvrement et de rejet, export et impression (PDF) du bandeau.
+    final secteurs = secteursDesActes(TarifsPoste.actesPourSecteurs(c.magasin));
+    return FiltresTableauBord(
+      nom: 'statistiques-direction',
+      titre: widget.titre,
+      periode: false,
+      ecoute: Listenable.merge([pilEcoute(c, ['factures', 'demandesAnalyses', 'consultations', 'depenses', ..._registresBfr]), _plage]),
+      axes: (c) => [
+        pilChampChoix('pole', 'Pôle', 'Tous les pôles', [for (final g in groupesPrestation) g.id], etiquette: (id) => groupesPrestation.firstWhere((g) => g.id == id).label),
+        pilChampChoix('clientele', 'Clientèle', 'Toutes les clientèles', [for (final x in pilClientelesDa) x.$1], etiquette: (id) => pilClientelesDa.firstWhere((x) => x.$1 == id).$2),
+      ],
+      construire: (context, filtre, sortie) {
+        final fs = pilFiltrerDa(pilActives(c, 'factures'), clientele: filtre['clientele'], pole: filtre['pole'], secteurParCode: secteurs);
+        _fs = fs;
         final jourIso = iso(c.aujourdhui);
         final jour = pilMesuresDa(
             factures: fs,
@@ -488,6 +587,19 @@ class _EtatDa extends State<EcranDa> {
             consultations: pilActives(c, 'consultations'),
             filtre: (d) => pilJour(d) == jourIso);
         final du = pilBorne(_plage, 'du'), au = pilBorne(_plage, 'au');
+        // Les taux se lisent sur la plage libre si elle est posée, sinon sur le mois courant.
+        final b = pilBornesDa('mois', c.aujourdhui);
+        final dansTaux = du.isNotEmpty || au.isNotEmpty ? (Object? d) => pilDansPlage(d, du, au) : pilEntre(iso(b.debut), iso(DateTime(b.fin.year, b.fin.month, b.fin.day + 1)));
+        final mTaux = pilMesuresDa(factures: fs, demandesAnalyses: const [], consultations: const [], filtre: dansTaux);
+        final recouvrement = pilTauxRecouvrement(mTaux), rejet = pilTauxRejet(pilActives(c, 'facturesMere'), dansTaux);
+        final kpisTaux = [
+          PilKpi('Taux de recouvrement', recouvrement == null ? 'Non calculable' : pourcent(recouvrement),
+              indice: '${du.isNotEmpty || au.isNotEmpty ? 'Plage libre' : 'Mois courant'} : encaissé ${money(mTaux.encaisse)} sur ${money(mTaux.caFacture)}', ton: 'succes'),
+          PilKpi('Taux de rejet des compagnies', rejet == null ? 'Non calculable' : pourcent(rejet), indice: 'Montants rejetés au lettrage / réclamé', ton: 'attention'),
+        ];
+        for (final k in [...pilKpisCaisseDuJour(jour), ...kpisTaux]) {
+          sortie.ligne('Indicateur', k.libelle, k.valeur);
+        }
         return pilPile([
           CarteSigh(
               child: Wrap(spacing: 12, runSpacing: 12, children: [
@@ -495,9 +607,10 @@ class _EtatDa extends State<EcranDa> {
             SizedBox(width: 220, child: PilChamp(_plage, 'au')),
           ])),
           if (du.isNotEmpty || au.isNotEmpty)
-            pilKpis(pilKpisPlageDa(fs, pilActives(c, 'depenses'), du, au), const [LucideIcons.receipt, LucideIcons.fileText, LucideIcons.coins, LucideIcons.wallet]),
+            // Quatre cartes au plus par écran (Direction, 07/12/2026) : les cartes sont celles de la caisse du jour ; la plage, le BFR et les taux se lisent en synthèse.
+            pilSynthese(pilKpisPlageDa(fs, pilActives(c, 'depenses'), du, au)),
           // La caisse du jour dit ce qui est RENTRÉ ; le BFR dit ce qu'il reste à financer. La DAF a besoin des deux, et dans cet ordre.
-          const PilWidgetBfr(),
+          const PilWidgetBfr(enSynthese: true),
           PilPremierRegard(
               valeur: jour.encaisse,
               unite: 'FCFA encaissés aujourd’hui',
@@ -507,8 +620,9 @@ class _EtatDa extends State<EcranDa> {
               icone: LucideIcons.banknote,
               ecran: 'm8-caisse',
               lienLibelle: 'Point de caisse',
-              note: 'Activité 25 de la description de poste : « faire le point journalier de la caisse en l’absence de la DA ou à sa demande ».'),
+              note: 'Activité 25 de la description de poste : « faire le point journalier de la caisse en l’absence de la Direction ou à sa demande ».'),
           pilKpis(pilKpisCaisseDuJour(jour), const [LucideIcons.banknote, LucideIcons.receipt, LucideIcons.handCoins, LucideIcons.flaskConical]),
+          pilSynthese(kpisTaux),
           pilNote(
               'Le facturé et l’encaissé sont deux grandeurs distinctes : la première est un chiffre d’affaires, la seconde de la trésorerie. Les confondre ferait prendre une créance pour de l’argent en caisse.',
               icone: LucideIcons.arrowLeftRight),
@@ -618,26 +732,51 @@ class _EtatCroise extends State<EcranCroise> {
     'gardes': LucideIcons.calendarClock,
   };
 
+  /// LES FILTRES AVANCÉS (décision de l'utilisateur du 10/12/2026) : le service et la fonction de l'agent, appliqués AVANT le croisement aux registres qui portent ces données
+  /// (une fiche sans service ou sans fonction n'est pas écartée : le filtre ne la concerne pas), la période restant le choix « Période » du croisement ; « Exporter » (Excel) et « Imprimer » (aperçu, PDF) du
+  /// bandeau commun sortent ce que l'écran montre, filtres en tête.
+  static List<Fiche> _filtrer(FiltreTb fl, List<Fiche> l, {bool date = true}) => [
+        for (final r in l)
+          if ((!date || () {
+                final d = r['date'] ?? r['dateHeure'] ?? r['dateDemande'] ?? r['dateCreation'];
+                return d == null || fl.dansPeriode(d);
+              }()) &&
+              (r['service'] == null || fl.egal('service', r['service'])) &&
+              (r['fonction'] == null || fl.egal('fonction', r['fonction'])))
+            r
+      ];
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    return ListenableBuilder(
-      listenable: pilEcoute(c, ['consultations', 'prescriptions', 'demandesAnalyses', 'mouvements', 'produits', 'factures', 'patients', 'personnel', 'actes', 'administrations', 'planning']),
-      builder: (context, _) {
+    return FiltresTableauBord(
+      nom: 'tableau-croise',
+      titre: 'Tableau de bord dynamique croisé',
+      // La PÉRIODE reste le choix « Période » du croisement (fenêtre glissante, « Tout l’historique ») : un second champ de période ferait double emploi.
+      periode: false,
+      ecoute: pilEcoute(c, ['consultations', 'prescriptions', 'demandesAnalyses', 'mouvements', 'produits', 'factures', 'patients', 'personnel', 'actes', 'administrations', 'planning']),
+      axes: (c) {
+        final personnel = pilActives(c, 'personnel');
+        return [
+          tbChoix('service', 'Service', 'Tous les services', {...tbDistincts(personnel, 'service'), ...tbDistincts(pilActives(c, 'consultations'), 'service')}),
+          tbChoix('fonction', 'Fonction de l’agent', 'Toutes les fonctions', tbDistincts(personnel, 'fonction'), etiquette: tbLibelleCode),
+        ];
+      },
+      construire: (context, fl, sortie) {
         final s = _src;
         final d = PilDonneesCroise(
             auj: c.aujourdhui,
-            consultations: pilActives(c, 'consultations'),
-            prescriptions: pilActives(c, 'prescriptions'),
-            demandesAnalyses: pilActives(c, 'demandesAnalyses'),
-            mouvements: pilActives(c, 'mouvements'),
+            consultations: _filtrer(fl, pilActives(c, 'consultations')),
+            prescriptions: _filtrer(fl, pilActives(c, 'prescriptions')),
+            demandesAnalyses: _filtrer(fl, pilActives(c, 'demandesAnalyses')),
+            mouvements: _filtrer(fl, pilActives(c, 'mouvements')),
             produits: pilActives(c, 'produits'),
-            factures: pilActives(c, 'factures'),
-            patients: pilActives(c, 'patients'),
-            personnel: pilActives(c, 'personnel'),
+            factures: _filtrer(fl, pilActives(c, 'factures')),
+            patients: _filtrer(fl, pilActives(c, 'patients')),
+            personnel: _filtrer(fl, pilActives(c, 'personnel'), date: false),
             actes: TarifsPoste.actesPourSecteurs(c.magasin),
-            administrations: pilActives(c, 'administrations'),
-            planning: pilActives(c, 'planning'));
+            administrations: _filtrer(fl, pilActives(c, 'administrations')),
+            planning: _filtrer(fl, pilActives(c, 'planning')));
         final r = pilCroiser(source: s, donnees: d, lignes: _lignes, colonnes: _colonnes, mesure: _mesure, periode: _periode);
         final libPeriode = pilPeriodesCroise.firstWhere((p) => p.$1 == _periode).$2;
         String fmt(num x) => r.mesure.unite == 'FCFA' ? money(x) : nombre(x);
@@ -647,6 +786,16 @@ class _EtatCroise extends State<EcranCroise> {
           PilKpi(r.mesure.libelle, pilTexteMesure(r.mesure, r.total), ton: 'succes'),
           PilKpi('Croisement', '${nombre(r.lignes.length)} × ${nombre(r.colonnes.length)}', indice: 'lignes × colonnes'),
         ];
+        // Ce que « Exporter » et « Imprimer » du bandeau sortent : les indicateurs, puis une ligne par cellule du croisement.
+        for (final k in kpis) {
+          sortie.ligne('Indicateur', k.libelle, k.valeur);
+        }
+        for (final l in pilCroiseOrdre(r)) {
+          for (final col in r.colonnes.isEmpty ? const <String>[''] : r.colonnes) {
+            final v = col.isEmpty ? r.totalLigne(l) : (r.table[l]![col] ?? 0);
+            if (v != 0) sortie.ligne(s.axes[_lignes]!.libelle, l, fmt(v), serie: col);
+          }
+        }
         return pilPile([
           CarteSigh(
               titre: 'Construire le croisement',

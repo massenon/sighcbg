@@ -20,18 +20,9 @@
   {
    "libelle": "Relances",
    "rect": [
-    647.8,
-    271.0,
+    530.3,
+    291.0,
     98.2,
-    28.0
-   ]
-  },
-  {
-   "libelle": "Créances",
-   "rect": [
-    62.0,
-    843.0,
-    100.8,
     28.0
    ]
   },
@@ -54,10 +45,28 @@
    ]
   },
   {
+   "libelle": "Voir",
+   "rect": [
+    931.0,
+    286.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Acquitter",
+   "rect": [
+    931.0,
+    320.0,
+    92.0,
+    28.0
+   ]
+  },
+  {
    "libelle": "Fermer",
    "rect": [
     956.9,
-    344.0,
+    456.0,
     79.1,
     38.0
    ]
@@ -80,6 +89,12 @@
    1440.0,
    900.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -95,7 +110,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -117,61 +132,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   939.5,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   979.5,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1023.5,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1128.9,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1153.9,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1168.9,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1188.9,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1214.9,
    0.0,
    213.1,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1260.9,
    14.5,
    145.1,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1260.9,
    28.5,
    124.6,
    13.0
@@ -185,55 +212,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   531.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   586.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   676.9,
+   713.5,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.5,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   906.0,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -286,74 +319,68 @@
   ],
   "tbb:premier-regard": [
    24.0,
-   233.0,
+   253.0,
    1392.0,
    104.0
   ],
   "tbb:regard-ligne": [
    89.0,
-   268.0,
+   288.0,
    425.3,
    32.0
   ],
   "tbb:regard-note": [
    89.0,
-   304.0,
-   542.8,
+   324.0,
+   273.9,
    16.0
   ],
   "kit:carte-entete": [
    25.0,
-   358.0,
+   378.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   372.0,
+   392.0,
    1350.0,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   407.0,
+   427.0,
    1390.0,
-   112.0
+   216.0
   ],
   "tbb:parcours:Recouvrer la part d’un assureur": [
    45.0,
-   610.0,
+   734.0,
    667.0,
    278.0
   ],
   "tbb:etape:Contrôler la carte de l’assuré": [
    90.0,
-   675.0,
+   799.0,
    199.6,
    20.0
   ],
-  "tbb:etape:Émettre la facture assureur": [
+  "tbb:etape:Émettre le relevé et la facture du mois": [
    90.0,
-   719.0,
-   187.4,
+   843.0,
+   261.3,
    20.0
   ],
   "tbb:etape:Suivre la créance par ancienneté": [
    90.0,
-   747.0,
+   871.0,
    227.4,
    20.0
   ],
   "tbb:etape:Relancer la compagnie": [
    90.0,
-   775.0,
+   899.0,
    157.5,
-   20.0
-  ],
-  "tbb:etape:L’encaissement est passé en comptabilité": [
-   90.0,
-   803.0,
-   285.1,
    20.0
   ],
   "pied-legal": [
@@ -372,7 +399,7 @@
    384.0,
    48.0,
    672.0,
-   346.0
+   458.0
   ],
   "kit:modale-entete": [
    384.0,
@@ -390,29 +417,47 @@
    384.0,
    117.0,
    672.0,
-   214.0
+   326.0
   ],
-  "notif-ligne:groupe:creance_agee|critique": [
+  "notif-ligne:creance:NSIA": [
    404.0,
    161.0,
    632.0,
    112.0
   ],
-  "notif-voir:groupe:creance_agee|critique": [
+  "notif-voir:creance:NSIA": [
    931.0,
    174.0,
    92.0,
    30.0
   ],
-  "notif-acquitter:groupe:creance_agee|critique": [
+  "notif-acquitter:creance:NSIA": [
    931.0,
    208.0,
    92.0,
    28.0
   ],
+  "notif-ligne:creance:SANLAM": [
+   404.0,
+   273.0,
+   632.0,
+   112.0
+  ],
+  "notif-voir:creance:SANLAM": [
+   931.0,
+   286.0,
+   92.0,
+   30.0
+  ],
+  "notif-acquitter:creance:SANLAM": [
+   931.0,
+   320.0,
+   92.0,
+   28.0
+  ],
   "kit:modale-pied": [
    384.0,
-   331.0,
+   443.0,
    672.0,
    63.0
   ]
@@ -421,34 +466,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
+    939.5,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    928.2,
+    979.5,
     10.0,
     36.0,
     36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1023.5,
+    15.5,
+    97.4,
+    25.0
    ]
   },
   {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1128.9,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "2 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1168.9,
     10.0,
     36.0,
     36.0
@@ -457,7 +511,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1214.9,
     0.0,
     213.1,
     56.0

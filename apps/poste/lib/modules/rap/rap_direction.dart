@@ -129,7 +129,7 @@ class _VueDirectionState extends State<_VueDirection> {
           ]),
           tableaux: [rapTableauDirection(rows, axe)],
           signatures: const [
-            Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+            Signature('La Direction', qualite: PaiQualite.daf),
             Signature('Le Comptable', qualite: PaiQualite.comptable),
           ],
         ));
@@ -193,7 +193,7 @@ class _VueDirectionState extends State<_VueDirection> {
                   KpiSigh(
                       libelle: 'Point ${b.libelle.toLowerCase()}',
                       valeur: money(fac.fold<double>(
-                          0, (t, f) => t + nombreOuZero(f['montantTTC']))),
+                          0, (t, f) => t + montantImputeDeLaPiece(f))),
                       icone: LucideIcons.chartNoAxesCombined,
                       ton: TonSigh.navy,
                       indice: '${b.debutFR} → ${b.finFR}'),
@@ -215,6 +215,8 @@ class _VueDirectionState extends State<_VueDirection> {
                       ton: TonSigh.neutre,
                       indice: axe.detail),
                 ]),
+                const SizedBox(height: 16),
+                _Synthese(bornes: b),
                 if (axe.id == 'groupe') ...[
                   const SizedBox(height: 16),
                   const NoteSigh(
@@ -287,4 +289,103 @@ class _VueDirectionState extends State<_VueDirection> {
 
   static const TextStyle _normal =
       TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14);
+}
+
+/// LA SYNTHÈSE DE GESTION (vague 2, Direction, 06/12/2026) : chiffre d'affaires et encaissements, encours et taux de rejet des assurances, masse salariale et sa
+/// part des recettes, fréquentation par service, valeur du stock au PAMP, satisfaction — la période choisie comparée à la MÊME période de l'année précédente
+/// (`admSyntheseDirection`, domaine). Rapport de gestion en PDF (« Enregistrer sous ») ; export du tableau par le bouton d'export commun.
+class _Synthese extends StatelessWidget {
+  const _Synthese({required this.bornes});
+  final RapBornes bornes;
+
+  static int _anMoins(int ms) {
+    final d = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+    return DateTime.utc(d.year - 1, d.month, d.day, d.hour, d.minute).millisecondsSinceEpoch;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final m = c.magasin;
+    final noms = ['factures', 'facturesMere', 'bulletins', 'consultations', 'produits', 'reponsesEnquetes'];
+    return ListenableBuilder(
+        listenable: Listenable.merge([for (final n in noms) m.collection(n)]),
+        builder: (context, _) {
+          if (bornes.debutMs == null || bornes.finMs == null) return const SizedBox.shrink();
+          final n = (debut: bornes.debutMs!, fin: bornes.finMs! + 86399999);
+          final n1 = (debut: _anMoins(n.debut), fin: _anMoins(n.fin));
+          final s = admSyntheseDirection(
+              factures: m.collection('factures').actives,
+              facturesMere: m.collection('facturesMere').actives,
+              bulletins: m.collection('bulletins').actives,
+              consultations: m.collection('consultations').actives,
+              produits: m.collection('produits').actives,
+              reponses: m.collection('reponsesEnquetes').actives,
+              n: n,
+              n1: n1);
+          final lignes = [
+            for (final l in s.lignes)
+              <String, Object?>{'indicateur': l.libelle, 'n': l.formater(l.n), 'n1': l.formater(l.n1), 'variation': l.variationTexte, 'note': l.note ?? ''}
+          ];
+          final freq = [for (final f in s.frequentation) <String, Object?>{'service': f.service, 'n': f.n, 'n1': f.n1}];
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TableauSigh(
+              titre: 'Synthèse de gestion — ${bornes.debutFR} au ${bornes.finFR}, comparée à N-1',
+              lignes: lignes,
+              taillePage: 20,
+              nomExport: 'synthese-gestion-direction',
+              actions: [
+                BoutonSigh(
+                    libelle: 'Rapport de gestion (PDF)',
+                    icone: LucideIcons.fileDown,
+                    taille: TailleBouton.sm,
+                    onPressed: () => rapApercu(
+                        context,
+                        PieceA4(
+                          titre: 'Rapport de gestion',
+                          sousTitre: '${bornes.debutFR} au ${bornes.finFR} — comparaison avec la même période de l’année précédente',
+                          reference: rapReference(c),
+                          utilisateur: acteur(c).nom,
+                          edite: c.aujourdhui,
+                          cartouche: [('Période', '${bornes.debutFR} au ${bornes.finFR}'), ('Édité le', dateFR(c.aujourdhui))],
+                          tableaux: [
+                            TableauEtat(colonnes: [
+                              ColonneEtat(libelle: 'Indicateur', valeur: (r) => r['indicateur']),
+                              ColonneEtat(libelle: 'Période', droite: true, valeur: (r) => r['n']),
+                              ColonneEtat(libelle: 'Même période N-1', droite: true, valeur: (r) => r['n1']),
+                              ColonneEtat(libelle: 'Variation', droite: true, valeur: (r) => r['variation']),
+                            ], lignes: lignes),
+                            TableauEtat(colonnes: [
+                              ColonneEtat(libelle: 'Fréquentation par service', valeur: (r) => r['service']),
+                              ColonneEtat(libelle: 'Consultations', droite: true, valeur: (r) => r['n'], somme: (r) => r['n'] as num),
+                              ColonneEtat(libelle: 'N-1', droite: true, valeur: (r) => r['n1'], somme: (r) => r['n1'] as num),
+                            ], lignes: freq),
+                          ],
+                          signatures: const [Signature('La Direction', qualite: PaiQualite.daf), Signature('Le Comptable', qualite: PaiQualite.comptable)],
+                        ))),
+              ],
+              colonnes: [
+                const ColonneTableau(cle: 'indicateur', libelle: 'Indicateur'),
+                const ColonneTableau(cle: 'n', libelle: 'Période', droite: true),
+                const ColonneTableau(cle: 'n1', libelle: 'Même période N-1', droite: true),
+                const ColonneTableau(cle: 'variation', libelle: 'Variation', droite: true),
+                const ColonneTableau(cle: 'note', libelle: 'Remarque'),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TableauSigh(
+              titre: 'Fréquentation par service (consultations)',
+              lignes: freq,
+              taillePage: 15,
+              nomExport: 'frequentation-par-service',
+              messageVide: 'Aucune consultation sur les deux périodes.',
+              colonnes: [
+                const ColonneTableau(cle: 'service', libelle: 'Service'),
+                ColonneTableau(cle: 'n', libelle: 'Période', droite: true, texte: (r) => nombre(r['n'])),
+                ColonneTableau(cle: 'n1', libelle: 'N-1', droite: true, texte: (r) => nombre(r['n1'])),
+              ],
+            ),
+          ]);
+        });
+  }
 }

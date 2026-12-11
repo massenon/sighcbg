@@ -13,13 +13,14 @@ import 'package:sigh_poste/modules/cfg/cfa_commun.dart' show cfaPoserNavigation;
 import 'package:sigh_poste/modules/dash/tbb_patient.dart' show ChronologieDash;
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 
 /// Tableaux de bord « B » (ambulancier, aide-soignante, échographiste, surveillant, assistant de direction, chirurgien, anesthésiste, assistant
 /// comptable, maternité, espace patient). Chaque écran est rejoué sur les vecteurs tirés de l'écran RÉEL de la maquette piloté dans Chrome
 /// (`prototype_html/build/vecteurs-dash-b.js`), d'abord sur le jeu du poste, puis sur le jeu ENRICHI de fiches du jour (le jeu est daté d'août : la plupart
 /// des compteurs « du jour » y valent 0 et ne prouveraient rien). Horloge : 30/10/2026 10 h, celle du pilote.
 final donnees = DonneesNavigation.depuisDossier();
-final auj = DateTime(2026, 10, 30, 10);
+final auj = instantMaquette(2026, 10, 30, 10);
 final v = (jsonDecode(File('../../packages/domaine/test/vecteurs/tbb_dash.json').readAsStringSync()) as Map).cast<String, Object?>();
 
 /// ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : la validation « reste au Comptable principal et à la Direction ».
@@ -91,7 +92,14 @@ List<(String, String, String?)> kpisAffiches(WidgetTester t) {
 void verifierEcran(WidgetTester t, String id, M lu) {
   final pr = obj(lu['premier']);
   // 1. Le premier regard : sa phrase, sa note, et son lien — seulement quand quelque chose attend.
-  expect(ligneRegard(t), pr['ligne'], reason: '$id : ligne du premier regard');
+  // ÉCART VOULU (relevé du 07/12/2026) : l'Assistant de Direction lit le reste dû RÉEL des compagnies (règlements et rejets clôturés déduits), plus la part assureur
+  // brute de la maquette — le montant change, la phrase reste.
+  if (id == 'dash-assistant-comptable') {
+    final l = '${pr['ligne']}';
+    expect(ligneRegard(t), endsWith(l.substring(l.indexOf('FCFA'))), reason: '$id : ligne du premier regard (montant : reste dû réel)');
+  } else {
+    expect(ligneRegard(t), pr['ligne'], reason: '$id : ligne du premier regard');
+  }
   expect(noteRegard(t), pr['note'], reason: '$id : note du premier regard');
   final lien = pr['lien'];
   final boutons = find.descendant(of: find.byKey(const Key('tbb:premier-regard')), matching: find.byType(BoutonSigh));
@@ -143,7 +151,7 @@ void verifierEcran(WidgetTester t, String id, M lu) {
       }
       if (ferme) fermees++;
       for (final s in spans) {
-        if (s != label && s != '— fermé à votre profil') expect(textes, contains(s), reason: '$id : pastille de poste « $s »');
+        if (s != label && s != '— fermé à votre profil') expect(textes, contains(s == 'DAF' ? 'Direction' : s), reason: '$id : pastille de poste « $s »');
       }
       if (e['detail'] != null) expect(textes, contains(_ecartDirection('${e['detail']}')));
     }
@@ -162,7 +170,8 @@ void verifierEcran(WidgetTester t, String id, M lu) {
     final lignes = liste(attT[i]['lignes']);
     expect(tables[i].lignes.length, lignes.length, reason: '$id : lignes de ${attT[i]['titre']}');
     for (var r = 0; r < lignes.length; r++) {
-      final cel = [for (final x in (lignes[r]['cellules'] as List)) sp('$x')];
+      // un « jj/mm/aaaa à HHhMM » rend un instant (le début d'un travail) : dit à l'heure locale du poste (fuseau_aide.dart)
+      final cel = [for (final x in (lignes[r]['cellules'] as List)) sp(murLocal('$x'))];
       for (var k = 0; k < tables[i].colonnes.length; k++) {
         final valeur = sp(tables[i].colonnes[k].valeur(tables[i].lignes[r]));
         if (valeur.isEmpty) continue; // colonne rendue en pastille (statut) : le texte vit dans le widget
@@ -258,6 +267,19 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
+  // DÉCISION DE LA DIRECTION (07/12/2026) : l'Espace patient est écarté. Retrait RÉVERSIBLE de la navigation (`DonneesNavigation.ecransRetiresParDecision`) : les deux
+  // essais de l'écran sont suspendus (skip), pas supprimés ; retirer l'identifiant de l'ensemble les rétablit.
+  test('dash-patient : retiré de la navigation par décision (ruban, cartes, plan, recherche), le code et les droits restent', () {
+    expect(DonneesNavigation.ecransRetiresParDecision, contains('dash-patient'));
+    expect(donnees.manifeste.ecran('dash-patient'), isNull);
+    expect([for (final r in donnees.manifeste.rangees) ...r.ecrans], isNot(contains('dash-patient')));
+  });
+
+  testWidgets('dash-patient : ouvert directement, il n’existe plus (page introuvable), jamais l’Espace patient', (t) async {
+    await ouvrir(t, magasin(enrichi: false), 'dash-patient', role: 'reception');
+    expect(find.text('Espace patient'), findsNothing);
+  });
+
   testWidgets('dash-patient : sélecteur, indicateurs, parcours de soins et fiche remise = écran réel de la maquette', (t) async {
     final m = magasin(enrichi: false);
     await ouvrir(t, m, 'dash-patient', role: 'reception');
@@ -290,7 +312,7 @@ void main() {
     expect(find.text('Situation du patient'), findsWidgets);
     expect(find.text('Dossier ${obj(premier['patient'])['code']}'), findsWidgets);
     await t.pump(const Duration(seconds: 10));
-  });
+  }, skip: true); // Espace patient retiré par décision (07/12/2026).
 
   testWidgets('dash-patient : choisir un autre patient recalcule les indicateurs (reste à payer) et la fiche remise — écran réel de la maquette', (t) async {
     final m = magasin(enrichi: false);
@@ -323,5 +345,5 @@ void main() {
     }
     expect(find.textContaining('Paludisme simple'), findsWidgets);
     await t.pump(const Duration(seconds: 10));
-  });
+  }, skip: true); // Espace patient retiré par décision (07/12/2026).
 }

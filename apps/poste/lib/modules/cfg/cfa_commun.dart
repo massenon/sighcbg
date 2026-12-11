@@ -17,7 +17,7 @@ import '../m4/mat_commun.dart';
 /// saisie en modale, archivage annulable (RG-14). Les RÈGLES sont dans `packages/domaine/lib/src/configuration/cfa_regles.dart`, rejouées sur les
 /// vecteurs de la maquette ; ces fichiers ne font que les mettre en page.
 
-const cfaSignDa = Signature('La Directrice Administrative', qualite: PaiQualite.daf);
+const cfaSignDa = Signature('La Direction', qualite: PaiQualite.daf);
 const cfaSignDm = Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical);
 
 IconData cfaIcone(String nom) => switch (nom) {
@@ -260,6 +260,8 @@ class CfaTableau extends StatelessWidget {
     this.largeurTiroir = 672,
     this.validation,
     this.archivage,
+    this.refusArchivage,
+    this.effetArchivage,
     this.peutEcrire,
     this.sigle,
   });
@@ -301,6 +303,12 @@ class CfaTableau extends StatelessWidget {
   final String messageVide;
   final bool archivable;
 
+  /// La GARDE de l'archivage d'une ligne (un type déjà utilisé, un poste porteur…) : le refus nommé (code, motif, geste) ou `null`. La même garde vaut pour la commande de ligne ET pour l'archivage de la sélection.
+  final RefusArchivage? Function(Fiche)? refusArchivage;
+
+  /// L'écriture d'archivage d'UNE fiche quand elle fait plus que [CollectionMagasin.archiver] (réaffecter les sous-postes) : elle rend l'annulation. Partagée avec l'archivage de la sélection.
+  final VoidCallback Function(CollectionMagasin, Fiche)? effetArchivage;
+
   /// `false` : la commande « Modifier » générique est absente (l'appelant fournit la sienne par [actionsLigneSup] : les postes de l'organigramme passent par le moteur du domaine).
   final bool modifiable;
   final TailleModale taille;
@@ -339,6 +347,14 @@ class CfaTableau extends StatelessWidget {
             sensInitial: sensInitial,
             nomExport: nomExport,
             messageVide: messageVide,
+            archivage: archivable && peutArchiver
+                ? ArchivageLot(
+                    collection: col,
+                    droit: true,
+                    refuser: refusArchivage,
+                    archiver: effetArchivage == null ? null : (f, _) => effetArchivage!(col, f),
+                    entite: entite)
+                : null,
             actions: [
               if (creer && peutEditer)
                 BoutonSigh(
@@ -392,7 +408,13 @@ class CfaTableau extends StatelessWidget {
                         validation: validation,
                         sigle: sigle,
                         apresModification: apresModification)),
-              if (archivable && peutArchiver) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => (archivage ?? cfaArchiver)(ctx2, col, f)),
+              if (archivable && peutArchiver) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () {
+                if (refusArchivage?.call(f) case final r?) {
+                  ToastsSigh.afficher(ctx2, 'Archivage refusé : ${r.motif}', type: TypeToast.erreur, detail: '${r.code} — ${r.geste}', duree: const Duration(seconds: 12));
+                  return;
+                }
+                (archivage ?? cfaArchiver)(ctx2, col, f);
+              }),
               ...?actionsLigneApres?.call(ctx2, f),
             ],
           );

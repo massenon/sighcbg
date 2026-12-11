@@ -1,0 +1,17 @@
+{
+ "id": "m10-assurance-fiche",
+ "titre": "Fiche agent et famille",
+ "libelle": "Fiche agent et famille",
+ "domaine": "Assurance",
+ "module": "M10",
+ "moduleLibelle": "Assurance du personnel",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m10-assurance-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 819
+}

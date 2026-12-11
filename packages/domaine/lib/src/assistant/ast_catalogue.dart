@@ -12,6 +12,8 @@ library;
 
 import 'ast_texte.dart';
 
+part 'ast_catalogue_domaines.dart';
+
 /// Un indice de reconnaissance : une ou plusieurs formes consécutives (`*` final = préfixe), et son poids (1 indice, 2 net, 3 fort, 4 et plus décisif).
 typedef IndiceAst = (String, int);
 
@@ -31,6 +33,7 @@ class IntentionAst {
     this.refus = const ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
     this.actif = true,
     this.exemple = '',
+    this.ecransSources = const [],
   });
 
   final String id;
@@ -57,7 +60,19 @@ class IntentionAst {
   final List<String> refus;
   final bool actif;
   final String exemple;
+
+  /// Les écrans que la réponse CITE comme source (liens) quand ils ne sont pas des écrans de lecture : écrans AJOUTÉS par le poste (hors manifeste engendré, 10/12/2026), qui portent
+  /// les droits d'un écran de lecture de l'intention (leur écran modèle, `DonneesNavigation.ecransAjoutes` : garde `assistant_ecrans_connus_test` du poste), ou écrans des états
+  /// imprimés vers lesquels l'intention renvoie. Ils ne donnent AUCUN droit : le droit reste celui de [ecransLecture].
+  final List<String> ecransSources;
 }
+
+/// Les écrans que l'assistant CONNAÎT : ceux qu'une intention lit ou cite, et ceux vers lesquels un refus d'écriture renvoie. Le poste éprouve que tout écran de sa navigation y
+/// figure ou en est exclu avec son motif (`assistant_ecrans_connus_test`, décision du 10/12/2026).
+Set<String> ecransConnusAst(CatalogueAst c) => {
+      for (final i in c.intentions.values) ...[...i.ecransLecture, ...i.ecransSources],
+      for (final e in ecransEcritureAst) e.ecran,
+    };
 
 /// Les refus et réactions NOMMÉS : un code, ce qui est dit, et le geste proposé. Aucun refus n'est muet.
 class RefusAst {
@@ -115,7 +130,7 @@ const List<({List<String> mots, String ecran})> ecransEcritureAst = [
 ];
 
 
-/// Les 36 lignes du tableau de couverture, toutes LIVRÉES : I26 et I27 répondent « pas de fiche » tant qu'aucune fiche n'est validée ; I28 à I36 viennent de la relecture des 100
+/// Les 55 lignes du tableau de couverture, toutes LIVRÉES (I37 à I41, puis I42 à I55 [catalogueAstDomaines] : décisions de l'utilisateur du 10/12/2026) : I26 et I27 répondent « pas de fiche » tant qu'aucune fiche n'est validée ; I28 à I36 viennent de la relecture des 100
 /// questions d'agents (16/11/2026), chacune lue sur un écran existant et sous le droit de cet écran.
 const List<IntentionAst> catalogueAstDefaut = [
   IntentionAst(
@@ -272,6 +287,8 @@ const List<IntentionAst> catalogueAstDefaut = [
     statut: 'calculable',
     raison: 'Le dernier inventaire porte son état, le nombre d’écarts, leur valeur et ses lignes.',
     indices: [('inventaire', 5), ('ecarts', 2), ('non comptes', 4), ('comptage', 3)],
+    // La feuille de comptage (10/12/2026) : l'inventaire en cours se saisit et se lit là, aux droits de l'écran des inventaires.
+    ecransSources: ['m6-inventaire-feuille'],
     historique: true,
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
     exemple: 'Où en est le dernier inventaire ?',
@@ -292,6 +309,8 @@ const List<IntentionAst> catalogueAstDefaut = [
         'et le solde comptable des comptes 401 (écritures VALIDÉES, crédit moins débit). Chaque chiffre n’est donné que si l’agent voit son écran ; sans les deux, l’écart est « non calculable ». '
         'Sans nom de fournisseur, la dette est GLOBALE. Un téléphone absent se dit « non renseigné ».',
     indices: [('fournisseur*', 5), ('livraisons', 2), ('livraison', 2), ('coordonnees', 2), ('contact', 1), ('devons', 3), ('doit on', 2), ('dette fournisseur*', 6), ('dettes fournisseur*', 6), ('dette envers', 5), ('dettes', 3), ('401', 3)],
+    // La fiche d'une facture fournisseur (écran ajouté, aux droits du registre des factures fournisseurs) : citée, jamais un droit de plus (10/12/2026).
+    ecransSources: ['m7-facture-fournisseur-fiche'],
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT', 'HOMONYMES', 'NON_CALCULABLE'],
     exemple: 'Que devons-nous au fournisseur EXEMPLE/Fournisseur ?',
   ),
@@ -450,8 +469,14 @@ const List<IntentionAst> catalogueAstDefaut = [
     ecransLecture: ['rapports-bibliotheque'],
     sources: ['packages/domaine/lib/src/rapports/rap_regles.dart (bibliothèque des états)', 'écrans `rapports-bibliotheque`, `rapports-generateur`, `m8-recettes`, `m6-point-stock`'],
     statut: 'calculable',
-    raison: 'L’assistant n’imprime rien : il nomme l’état et son écran (lien profond, si l’agent le voit). Le droit de l’état visé est celui de son écran.',
-    indices: [('imprime*', 7), ('rapport*', 7), ('etat de', 2), ('etat des', 2), ('etat du', 2), ('rouleau', 3), ('80 mm', 2), ('genere*', 2), ('pdf', 3)],
+    raison: 'L’assistant n’imprime rien : il nomme l’état et son écran (lien profond, si l’agent le voit). Le droit de l’état visé est celui de son écran. '
+        'Les fiches de soins imprimées (10/12/2026 : feuille de température, fiche de surveillance, fiche de surveillance transfusionnelle) renvoient à leur écran.',
+    indices: [
+      ('imprime*', 7), ('rapport*', 7), ('etat de', 2), ('etat des', 2), ('etat du', 2), ('rouleau', 3), ('80 mm', 2), ('genere*', 2), ('pdf', 3),
+      // Les fiches de soins imprimées (Direction, 10/12/2026) : chacune s'imprime depuis SON écran.
+      ('feuille de temperature', 6), ('fiche de surveillance', 6), ('surveillance transfusionnelle', 7),
+    ],
+    ecransSources: ['m3-feuille-temperature', 'm3-surveillance', 'm3-transfusion', 'm8-recettes', 'm6-point-stock', 'm6-point-ventes', 'm9-creances', 'm6-inventaire', 'm12-balance', 'm12-compte-resultat', 'm8-factures'],
     refus: ['LECTURE_NON_AUTORISEE', 'ENVOI_EXTERNE_REFUSE'],
     exemple: 'Je veux imprimer l’état des recettes du mois',
   ),
@@ -631,6 +656,89 @@ const List<IntentionAst> catalogueAstDefaut = [
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
     exemple: 'Quand a été faite la dernière sauvegarde ?',
   ),
+  // --- Intentions AJOUTÉES le 10/12/2026 (décision de l'utilisateur : l'Assistant intègre les nouveaux écrans et les nouvelles données). Chacune lit un écran existant, sous son droit. ---
+  IntentionAst(
+    id: 'I37',
+    groupe: 'Maternité (M4)',
+    libelle: 'Activité de la maternité : hospitalisation, suites de couches, avortements, SAA, demandes d’imagerie',
+    ecransLecture: ['m4-maternite', 'm4-accouchements', 'm4-cpn'],
+    ecransSources: ['m4-hospitalisation', 'm4-suites-couches', 'm4-avortements', 'm4-saa', 'm4-demande-imagerie'],
+    sources: [
+      'packages/domaine/lib/src/maternite/mat_passerelles.dart : matLitDeMaternite ; collection `admissions` (origine maternite, statut, dateEntree)',
+      'collections `suitesCouches` (entree, etat), `avortements` (dateAdmission), `soinsApresAvortement` (avortementId), `demandesImagerie` (origineMaternite, statut)',
+    ],
+    statut: 'calculable',
+    raison: 'Les cinq écrans de la maternité du 08/12/2026 sont des écrans AJOUTÉS par le poste, aux droits de leur écran modèle (`m4-maternite`, `m4-accouchements`, `m4-cpn`) : chaque compte n’est donné que si '
+        'l’agent voit son écran, et seulement avec la catégorie « données obstétricales ». Des comptes, jamais un nom ; le registre PTME n’est jamais lu.',
+    indices: [
+      ('suites de couches', 8), ('suite de couches', 8), ('suites couches', 7), ('post partum', 6), ('avortement*', 7), ('saa', 7), ('soins apres avortement', 10),
+      ('hospitalisation maternite', 8), ('grossesse* pathologique*', 8), ('imagerie de la maternite', 8),
+    ],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
+    exemple: 'Combien d’avortements et de suites de couches ce mois-ci ?',
+  ),
+  IntentionAst(
+    id: 'I38',
+    groupe: 'Maternité (M4)',
+    libelle: 'Registre des naissances d’une période et numéros d’ordre',
+    ecransLecture: ['m4-naissances'],
+    sources: ['packages/domaine/lib/src/maternite/mat_specification.dart : matNumeroNaissance ; collection `naissances` (dateHeure, vivant, numeroOrdre, rangOrdre, anneeOrdre)'],
+    statut: 'calculable',
+    raison: 'Le registre des naissances, filtré sur la période : nombre, issue, et le numéro d’ordre annuel porté par chaque naissance (décision de la Direction), jamais recalculé ni deviné. '
+        'Aucun nom ; la catégorie « données obstétricales » est exigée.',
+    indices: [('naissances', 6), ('registre des naissances', 9), ('numero d ordre', 6), ('numeros d ordre', 6), ('nouveau nes', 4), ('mort nes', 5), ('mort ne', 5)],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
+    exemple: 'Combien de naissances au registre ce mois-ci ?',
+  ),
+  IntentionAst(
+    id: 'I39',
+    groupe: 'Comptabilité (M12)',
+    libelle: 'Dépenses d’une période et leurs justificatifs (facture jointe)',
+    ecransLecture: ['m12-depenses'],
+    sources: ['collection `depenses` : date, reference, montant, documentId (facture jointe, fiche de `documentsComptables`), justificatif (référence d’un reçu papier)'],
+    statut: 'calculable',
+    raison: 'Une dépense a une facture JOINTE quand un document comptable lui est rattaché (`documentId`) ; une référence de reçu seule est dite à part ; une dépense sans justificatif est signalée, jamais refusée.',
+    indices: [('depense*', 6), ('facture jointe', 7), ('factures jointes', 7), ('sans justificatif', 7), ('justificatif*', 5), ('sans facture', 5)],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'PERIODE_FUTURE', 'AUCUN_RESULTAT'],
+    exemple: 'Quelles dépenses du mois n’ont pas de facture jointe ?',
+  ),
+  IntentionAst(
+    id: 'I40',
+    groupe: 'Certificats (CFG)',
+    libelle: 'Modèles de texte des certificats : à contresigner, et qui contresigne',
+    ecransLecture: ['cfg-types-piece'],
+    sources: [
+      'packages/domaine/lib/src/patients/pat_certificat_texte.dart : patModeleEnVigueur, colModelesCertificat ; collection `modelesCertificat` (trame, version, dateEffet, aValider, valideRole) et `typesPiece`',
+      'packages/domaine/lib/src/droits/gestes_reserves.dart : gesteCertificatTextesContresigner, DroitsGestes (qui détient le geste, matrice en force ; libellés de rôle réglés)',
+    ],
+    statut: 'calculable',
+    raison: 'La version en vigueur de chaque modèle de texte, et sa mention « à contresigner » (décision du 10/12/2026). Les contresignataires sont les titulaires du geste réservé, lus dans la matrice en force et nommés '
+        'par leur libellé de rôle RÉGLÉ (point E, 09/12/2026) ; aucun rôle écrit ici. Le texte n’est jamais recopié.',
+    indices: [('contresign*', 7), ('modele* de certificat*', 8), ('modele* de texte', 7), ('texte* des certificats', 7), ('texte en vigueur', 6), ('modeles proposes', 6)],
+    refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
+    exemple: 'Quels modèles de certificat restent à contresigner ?',
+  ),
+  IntentionAst(
+    id: 'I41',
+    groupe: 'Comptabilité (M12)',
+    libelle: 'Répartition des charges fixes et variables (seuil de rentabilité)',
+    ecransLecture: ['m12-seuil-rentabilite'],
+    sources: [
+      'packages/domaine/lib/src/comptabilite/cpb_feuillets.dart : cpbChargesParNature, cpbNatureCharge ; collections `ecritures` (écritures validées, classe 6) et `reglages` (fiche naturesCharges : corrections de la clinique)',
+    ],
+    statut: 'calculable',
+    raison: 'Le MÊME calcul que l’écran du seuil de rentabilité : chaque compte de charge validé de la période va aux charges fixes ou variables selon le référentiel, ou la correction de la clinique. '
+        'Les brouillons sont comptés à part ; le seuil lui-même se lit à l’écran.',
+    indices: [('charges fixes', 8), ('charges variables', 8), ('fixes et variables', 8), ('seuil de rentabilite', 9), ('point mort', 7), ('repartition des charges', 8)],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'PERIODE_FUTURE', 'AUCUN_RESULTAT'],
+    exemple: 'Quelle est la répartition des charges fixes et variables du mois ?',
+  ),
+  // I42 à I55 (décision de l'utilisateur du 10/12/2026 : maternité, soins et urgences, laboratoire, bloc, imagerie, banque de sang, pharmacie et achats).
+  ...catalogueAstDomaines,
 ];
 
 /// Le catalogue en force : celui du code, corrigé par les lignes de la collection `assistantIntentions` (ajouts de synonymes bornés, désactivation). Une ligne ne crée
@@ -663,7 +771,7 @@ class CatalogueAst {
       }
       out.add(IntentionAst(
         id: i.id, groupe: i.groupe, libelle: i.libelle, ecransLecture: i.ecransLecture, sources: i.sources, statut: i.statut, raison: i.raison,
-        indices: [...i.indices, ...extra], requis: i.requis, futurOk: i.futurOk, historique: i.historique, refus: i.refus, exemple: i.exemple,
+        indices: [...i.indices, ...extra], requis: i.requis, futurOk: i.futurOk, historique: i.historique, refus: i.refus, exemple: i.exemple, ecransSources: i.ecransSources,
         // une intention non disponible ne se réactive pas par une ligne : son exécuteur n'existe pas
         actif: i.statut == 'non_disponible' ? false : (s['actif'] != false) && i.actif,
       ));

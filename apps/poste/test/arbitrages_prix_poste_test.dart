@@ -182,8 +182,8 @@ void main() {
       final assure = TarifsPoste.prixGrille(m, 'CERT-APT-2', aujourdhui: jour, assure: true);
       expect([assure.montant, assure.reserveSos], [5000, true], reason: 'couverture SOS seule');
       final v = TarifsPoste.lire(m).versionsDe('CERT-APT-2').single;
-      expect([v['statut'], v['dateEffet'], v['provisoire'], v['origine']], ['valide', '2026-11-16', true, 'note-direction']);
-      expect('${v['motif']}', contains('à confirmer'));
+      expect([v['statut'], v['dateEffet'], v['provisoire'], v['origine']], ['valide', '2026-11-16', null, 'note-direction']);
+      expect('${v['motif']}', contains('validé par la Direction'));
       expect(m.collection('catalogueTarifs').parId('TAR152')!['code'], 'CERT-APT-2', reason: 'la ligne « Certificat d’aptitude » à 5 000 est rattachée');
       expect(m.collection('catalogueTarifs').parId('TAR147')!['code'], 'CERT-APT');
       expect(TarifsPoste.doublonsPrix(m).where((x) => x.code == 'CERT-APT'), isEmpty, reason: 'le doublon est résolu par la décision');

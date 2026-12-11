@@ -291,7 +291,8 @@ class _EtatStatsRh extends State<EcranStatsRh> {
         return pilPile([
           bandeau,
           KpiGrilleSigh(kpis: [
-            for (final (i, t) in tuiles.indexed)
+            // Direction, 01/12/2026 : quatre cartes, jamais cinq ni six (l’ancienneté moyenne et la masse salariale du mois restent calculées ; la masse salariale a son bloc plus bas).
+            for (final (i, t) in tuiles.where((x) => x.id != 'anciennete_moyenne' && x.id != 'masse_salariale_mois').indexed)
               KpiSigh(
                   libelle: t.libelle,
                   valeur: t.texte,

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
@@ -95,12 +96,12 @@ void main() {
       expect(find.byKey(const Key('tarifs-consultation:sans-prix')), findsOneWidget);
     });
 
-    cas('« Proposer / Modifier le prix » ouvre la modale de « Tarifs et prix » ; le Oui met le prix en vigueur et l\'écran le relit', (t) async {
+    cas('« Éditer » ouvre la modale de « Tarifs et prix » ; le Oui met le prix en vigueur et l\'écran le relit', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm2-tarifs-consultation', role: 'admin');
       await t.enterText(find.byType(TextField).first, 'Consultation généraliste');
       await t.pump(const Duration(milliseconds: 400));
-      await toucher(t, find.byTooltip('Proposer / Modifier le prix').first);
+      await toucher(t, find.byTooltip('Éditer').first);
       expect(find.text('Proposer un changement de prix'), findsOneWidget);
       expect(find.textContaining('MG01'), findsWidgets);
       await saisir(t, 'prixNonAssure', '6000');
@@ -116,7 +117,7 @@ void main() {
       await ouvrir(t, m, 'm2-tarifs-consultation', role: 'admin');
       await t.enterText(find.byType(TextField).first, 'Santé publique');
       await t.pump(const Duration(milliseconds: 400));
-      await toucher(t, find.byTooltip('Proposer / Modifier le prix').first);
+      await toucher(t, find.byTooltip('Éditer').first);
       expect(find.text('Fixer le prix'), findsWidgets);
       expect(find.text('Nouvelle prestation'), findsNothing);
       final libelle = t.widget<TextField>(find.descendant(of: find.byKey(const Key('kit:champ:libelle')), matching: find.byType(TextField)));
@@ -127,26 +128,29 @@ void main() {
       final m = magasin();
       await ouvrir(t, m, 'm2-tarifs-consultation', role: 'medecin');
       expect(find.text('Consultation généraliste'), findsOneWidget, reason: 'la lecture est celle de « Consultations »');
-      expect(aTooltip('Proposer / Modifier le prix'), isFalse, reason: 'une commande interdite est absente, jamais grisée');
+      expect(aTooltip('Éditer'), isFalse, reason: 'une commande interdite est absente, jamais grisée');
+      expect(aTooltip('Archiver'), isFalse);
+      expect(find.byKey(const Key('tarifs-consultation:ajouter')), findsNothing, reason: '« Ajouter » est absent sans le geste');
       expect(find.textContaining('Lecture seule'), findsOneWidget);
 
       await ouvrir(t, m, 'm2-tarifs-consultation', role: 'da');
       expect(find.text('Consultation généraliste'), findsOneWidget);
-      expect(aTooltip('Proposer / Modifier le prix'), isTrue);
+      expect(aTooltip('Éditer'), isTrue);
+      expect(aTooltip('Archiver'), isTrue, reason: 'un type porté par une prestation de prix s’archive');
+      expect(find.byKey(const Key('tarifs-consultation:ajouter')), findsOneWidget);
 
       await ouvrir(t, m, 'm2-tarifs-consultation', role: 'caissier');
       expect(find.text('Consultation généraliste'), findsNothing, reason: 'un profil qui n\'ouvre ni « Consultations » ni « Tarifs et prix » n\'a pas l\'écran');
     });
 
-    test('au ruban : à côté de « Consultations » et dans la configuration clinique, sans toucher au manifeste', () {
+    // 08/12/2026 (Direction, doublon de « Tarifs et prix ») : l'écran quitte la navigation ; il reste au manifeste adapté (son adresse s'ouvre) avec ses droits.
+    test('hors navigation depuis le 08/12/2026 : aucune rangée, mais l’écran et ses droits restent, sans toucher au manifeste', () {
       final nav = donnees.aChaud(magasin());
       expect(File('assets/donnees/manifeste.json').readAsStringSync().contains('m2-tarifs-consultation'), isFalse, reason: 'le manifeste de la maquette n\'est pas modifié à la main : l\'adaptation passe par adapterManifeste');
       final e = nav.manifeste.ecran('m2-tarifs-consultation')!;
       expect(e.label, 'Tarifs de consultation');
-      final rangees = nav.manifeste.rangees.where((r) => r.ecrans.contains('m2-tarifs-consultation')).toList();
-      expect(rangees.map((r) => r.code).toList(), containsAll(['M2', 'CFG']));
-      final m2 = rangees.firstWhere((r) => r.code == 'M2');
-      expect(m2.ecrans, contains('m2-consultations'));
+      expect(nav.manifeste.rangees.where((r) => r.ecrans.contains('m2-tarifs-consultation')), isEmpty);
+      expect(DonneesNavigation.ecransHorsNavigation, contains('m2-tarifs-consultation'));
       expect(nav.matrice.peutVoir('medecin', 'm2-tarifs-consultation'), isTrue);
       expect(nav.matrice.peutVoir('da', 'm2-tarifs-consultation'), isTrue);
       expect(nav.matrice.peutVoir('caissier', 'm2-tarifs-consultation'), isFalse);

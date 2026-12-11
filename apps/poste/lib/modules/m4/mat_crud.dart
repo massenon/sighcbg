@@ -8,6 +8,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import 'mat_commun.dart';
@@ -33,6 +34,7 @@ class CrudMat extends StatefulWidget {
     this.titreDetail,
     this.sousTitreDetail,
     this.refuser,
+    this.refuserFiche,
     this.filtres = const [],
     this.triInitial,
     this.sensInitial = 'asc',
@@ -55,7 +57,19 @@ class CrudMat extends StatefulWidget {
     this.actionsSup,
     this.rechercheExtra,
     this.detailSup,
+    this.verrouillee,
+    this.synthese,
+    this.apresCreation,
   });
+
+  /// Le document est-il VERROUILLÉ (validé, Direction, 07/12/2026) ? « Modifier » est alors ABSENT (jamais grisé) : un document validé se corrige par un nouveau document.
+  final bool Function(Fiche)? verrouillee;
+
+  /// Les indicateurs au-delà des quatre cartes (Direction, 07/12/2026 : quatre cartes au plus) : une ligne de synthèse sous la grille, « libellé : valeur ».
+  final List<(String, String)> Function(BuildContext, List<Fiche> actives)? synthese;
+
+  /// Ce que la création pose APRÈS l'insertion (le dossier du nouveau-né, le lit libéré par un décès) : rend l'annulation de ces écritures et un message, ou `null`.
+  final ({VoidCallback? annuler, String? message})? Function(BuildContext, Fiche)? apresCreation;
 
   /// Un bloc posé SOUS la fiche détaillée (le panneau du scan d'un courrier) : la fiche par défaut reste, le bloc s'y ajoute.
   final Widget Function(BuildContext, Fiche)? detailSup;
@@ -83,6 +97,9 @@ class CrudMat extends StatefulWidget {
 
   /// `beforeSave` : motif du refus, ou `null`.
   final String? Function(Map<String, Object?>)? refuser;
+
+  /// Comme [refuser], mais la fiche en cours de modification est connue (`null` à la création) : un contrôle d'unicité ne compare pas la fiche à elle-même.
+  final String? Function(Map<String, Object?>, Fiche? existante)? refuserFiche;
   /// Sans `detail`, la fiche est celle de `K.crud` : les colonnes (libellé, texte), puis les champs du formulaire qui n'y figurent pas.
   final Widget Function(BuildContext, Fiche)? detail;
   final String Function(Fiche)? titreDetail;
@@ -303,7 +320,7 @@ class _CrudMatState extends State<CrudMat> {
                           type: TypeToast.erreur);
                       return;
                     }
-                    final motif = widget.refuser?.call(saisie);
+                    final motif = widget.refuser?.call(saisie) ?? widget.refuserFiche?.call(saisie, existante);
                     if (motif != null) {
                       ToastsSigh.afficher(ctx, motif, type: TypeToast.erreur);
                       return;
@@ -339,10 +356,17 @@ class _CrudMatState extends State<CrudMat> {
                         '_creePar': acteur(c).nom,
                         '_creeLe': c.aujourdhui.toIso8601String(),
                       }, prefixe: widget.prefixeId);
+                      final suite = widget.apresCreation?.call(ctx, r.fiche);
                       ToastsSigh.afficher(ctx, entiteCreee(widget.entite),
                           type: TypeToast.succes,
-                          detail: widget.referenceToast?.call(r.fiche),
-                          annuler: r.annuler);
+                          detail: suite?.message == null
+                              ? widget.referenceToast?.call(r.fiche)
+                              : [widget.referenceToast?.call(r.fiche), suite!.message].where((x) => x != null && x.isNotEmpty).join(' — '),
+                          duree: suite?.message == null ? null : const Duration(seconds: 8),
+                          annuler: () {
+                            suite?.annuler?.call();
+                            r.annuler();
+                          });
                     } else {
                       // VIDER un champ optionnel EFFACE la valeur : `matSansNuls` retire la clé du patch, et `mettreAJour` ne touche pas
                       // une clé absente (la maquette efface, par `sansNuls` à la sérialisation). Une clé saisie vide et absente du patch
@@ -385,7 +409,7 @@ class _CrudMatState extends State<CrudMat> {
                     icone: LucideIcons.printer,
                     variante: VarianteBouton.secondaire,
                     onPressed: () => widget.etat!(ctx, f)),
-              if (c.droit.editer)
+              if (c.droit.editer && !(widget.verrouillee?.call(f) ?? false))
                 BoutonSigh(
                     libelle: 'Modifier',
                     icone: LucideIcons.pencil,
@@ -420,7 +444,7 @@ class _CrudMatState extends State<CrudMat> {
       lignes: lignes,
       filtres: archive ? const [] : widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: !archive,
+      selectionnable: !archive || peutSuppressionDefinitive(c),
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
@@ -449,7 +473,7 @@ class _CrudMatState extends State<CrudMat> {
       // « Imprimer la sélection » : celle du tableau commun (geste réservé, journal) ; la pièce de sélection propre à l'écran est conservée (E3503).
       imprimerSelectionTableau: (_, sel) => _imprimerSelection(ctx, sel),
       actionsGroupe: archive
-          ? null
+          ? actionsGroupeSuppressionDefinitive(ctx, c, widget.collection)
           : (context, sel, effacer) => [
                 if (c.droit.annuler)
                   BoutonSigh(
@@ -473,6 +497,7 @@ class _CrudMatState extends State<CrudMat> {
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.',
                           type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, widget.collection, f),
             ]
           : [
               BoutonIcone(
@@ -486,7 +511,7 @@ class _CrudMatState extends State<CrudMat> {
                     icone: LucideIcons.printer,
                     libelle: 'Imprimer l’état',
                     onPressed: () => widget.etat!(ctx, f)),
-              if (c.droit.editer)
+              if (c.droit.editer && !(widget.verrouillee?.call(f) ?? false))
                 BoutonIcone(
                     icone: LucideIcons.pencil,
                     libelle: 'Modifier',
@@ -513,7 +538,10 @@ class _CrudMatState extends State<CrudMat> {
                 ton: TonSigh.attention)),
       Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: KpiGrilleSigh(kpis: widget.kpis(context, actives))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            KpiGrilleSigh(kpis: widget.kpis(context, actives)),
+            if (widget.synthese != null) SyntheseSigh(elements: widget.synthese!(context, actives)),
+          ])),
       if (widget.intro != null)
         Padding(padding: const EdgeInsets.only(bottom: 16), child: widget.intro!(context)),
       if (widget.plageChamp != null)

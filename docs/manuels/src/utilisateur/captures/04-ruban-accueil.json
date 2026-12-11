@@ -9,19 +9,10 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Espace patient",
-   "rect": [
-    1007.6,
-    378.0,
-    156.7,
-    38.0
-   ]
-  },
-  {
    "libelle": "Tableaux de bord par poste",
    "rect": [
     1172.3,
-    378.0,
+    431.0,
     243.7,
     38.0
    ]
@@ -29,6 +20,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -49,7 +46,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -71,55 +68,67 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   967.7,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   1007.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.7,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1157.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1182.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1197.0,
    10.0,
    36.0,
    36.0
   ],
   "barre-profil": [
-   1163.6,
+   1243.0,
    0.0,
    185.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1289.0,
    14.5,
    117.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1289.0,
    28.5,
    100.8,
    13.0
@@ -133,55 +142,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   106.2,
+   83.8,
    36.0
   ],
   "domaine-Soins": [
-   114.2,
+   91.8,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   206.5,
+   256.1,
    60.0,
-   156.9,
+   129.2,
    36.0
   ],
   "domaine-Logistique": [
-   363.3,
+   385.4,
    60.0,
-   126.2,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   487.1,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   489.5,
+   590.1,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   563.5,
+   645.0,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   718.2,
+   772.3,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   846.1,
+  "raccourci-Assistant": [
+   877.3,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   947.2,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -206,197 +221,209 @@
    0.0,
    100.0,
    1440.0,
-   237.0
+   290.0
   ],
-  "pastille-m2-agenda": [
+  "pastille-m2-venues-jour": [
    248.0,
    104.0,
-   99.6,
+   139.1,
    32.0
   ],
-  "pastille-m2-rendezvous": [
-   349.6,
+  "pastille-m2-tri-arrivee": [
+   389.1,
    104.0,
-   198.8,
-   32.0
-  ],
-  "pastille-m2-file-attente": [
-   550.4,
-   104.0,
-   134.7,
-   32.0
-  ],
-  "pastille-m2-file-cabinet": [
-   687.0,
-   104.0,
-   152.9,
-   32.0
-  ],
-  "pastille-m2-agenda-medecin": [
-   841.9,
-   104.0,
-   183.9,
-   32.0
-  ],
-  "pastille-m2-affichage": [
-   1027.8,
-   104.0,
-   228.0,
-   32.0
-  ],
-  "pastille-m2-domicile": [
-   248.0,
-   136.0,
-   268.7,
-   32.0
-  ],
-  "pastille-m2-registre-appels": [
-   518.7,
-   136.0,
-   181.8,
-   32.0
-  ],
-  "pastille-m2-consultations": [
-   702.5,
-   136.0,
-   140.9,
-   32.0
-  ],
-  "pastille-m2-tarifs-consultation": [
-   845.5,
-   136.0,
-   195.2,
-   32.0
-  ],
-  "pastille-m3-visites-patients": [
-   248.0,
-   177.0,
-   206.7,
-   32.0
-  ],
-  "pastille-m3-sorties": [
-   456.7,
-   177.0,
-   211.0,
-   32.0
-  ],
-  "pastille-m3-sortie-avis-medical": [
-   669.7,
-   177.0,
-   224.8,
-   32.0
-  ],
-  "pastille-m3-plan-lits": [
-   896.6,
-   177.0,
-   129.3,
-   32.0
-  ],
-  "pastille-m3-chambres": [
-   1027.9,
-   177.0,
-   154.0,
+   126.9,
    32.0
   ],
   "pastille-m1-patients": [
    248.0,
-   218.0,
-   206.2,
-   32.0
-  ],
-  "pastille-m1-constantes": [
-   456.2,
-   218.0,
-   196.6,
+   145.0,
+   189.7,
    32.0
   ],
   "pastille-m1-externe": [
-   654.8,
+   439.7,
+   145.0,
+   140.1,
+   32.0
+  ],
+  "pastille-m1-constantes": [
+   581.8,
+   145.0,
+   181.2,
+   32.0
+  ],
+  "pastille-m2-registre-appels": [
+   248.0,
+   186.0,
+   167.9,
+   32.0
+  ],
+  "pastille-m2-agenda": [
+   417.9,
+   186.0,
+   94.1,
+   32.0
+  ],
+  "pastille-m2-rendezvous": [
+   514.0,
+   186.0,
+   183.1,
+   32.0
+  ],
+  "pastille-m2-file-attente": [
+   699.1,
+   186.0,
+   125.6,
+   32.0
+  ],
+  "pastille-m2-affichage": [
+   826.7,
+   186.0,
+   209.3,
+   32.0
+  ],
+  "pastille-m2-file-cabinet": [
+   1038.1,
+   186.0,
+   142.0,
+   32.0
+  ],
+  "pastille-m2-agenda-medecin": [
+   1182.1,
+   186.0,
+   169.7,
+   32.0
+  ],
+  "pastille-m2-consultations": [
+   248.0,
    218.0,
-   150.8,
+   131.2,
+   32.0
+  ],
+  "pastille-m2-domicile": [
+   381.2,
+   218.0,
+   245.8,
+   32.0
+  ],
+  "pastille-m3-plan-lits": [
+   248.0,
+   259.0,
+   120.9,
+   32.0
+  ],
+  "pastille-m3-chambres": [
+   370.9,
+   259.0,
+   143.0,
+   32.0
+  ],
+  "pastille-m3-visites-patients": [
+   515.8,
+   259.0,
+   190.3,
+   32.0
+  ],
+  "pastille-m3-sorties": [
+   708.1,
+   259.0,
+   194.1,
+   32.0
+  ],
+  "pastille-m3-sortie-avis-medical": [
+   904.2,
+   259.0,
+   206.5,
    32.0
   ],
   "pastille-m13-courriers": [
    248.0,
-   259.0,
-   232.4,
+   300.0,
+   213.3,
    32.0
   ],
   "pastille-m13-repertoire-ambulances": [
-   482.4,
-   259.0,
-   233.9,
+   463.3,
+   300.0,
+   214.6,
    32.0
   ],
   "pastille-cfg-tarifs": [
    248.0,
-   300.0,
-   133.2,
+   341.0,
+   124.4,
    32.0
   ],
-  "pastille-cfg-catalogue": [
-   383.2,
-   300.0,
-   173.9,
+  "pastille-cfg-acte-fiche": [
+   374.4,
+   341.0,
+   184.6,
+   32.0
+  ],
+  "pastille-cfg-analyse-fiche": [
+   561.0,
+   341.0,
+   131.4,
    32.0
   ],
   "pastille-cfg-certificats": [
-   559.1,
-   300.0,
-   284.8,
+   694.4,
+   341.0,
+   241.0,
    32.0
   ],
   "dash-receptionniste|fileul": [
    0.0,
-   337.0,
+   390.0,
    1440.0,
-   534.0
+   481.0
   ],
   "fil-ariane": [
    24.0,
-   353.0,
+   406.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   353.0,
+   406.0,
    43.6,
    17.0
   ],
   "fil-lien:2": [
    163.4,
-   353.0,
+   406.0,
    162.3,
    17.0
   ],
   "titre-page": [
    24.0,
-   378.0,
+   431.0,
    279.8,
    28.0
   ],
   "tba:premier-regard": [
    24.0,
-   470.0,
+   523.0,
    1392.0,
    116.0
   ],
   "kit:carte-entete": [
    25.0,
-   607.0,
+   660.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   621.0,
+   674.0,
    1350.0,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   656.0,
+   709.0,
    1390.0,
    192.0
   ],
@@ -417,25 +444,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    967.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1007.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1157.0,
     10.0,
     36.0,
     36.0
@@ -444,7 +480,7 @@
   {
    "message": "Notifications : aucune alerte en attente",
    "rect": [
-    1117.6,
+    1197.0,
     10.0,
     36.0,
     36.0
@@ -453,7 +489,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1243.0,
     0.0,
     185.0,
     56.0

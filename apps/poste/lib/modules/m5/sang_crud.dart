@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../shell/contexte_ecran.dart';
 
 /// `SIGH.kit.crud()` pour les registres de la banque de sang (donneurs) : la copie fidèle de `CrudStock` (m6), aux textes EXACTS de `K.crud` de la
@@ -266,7 +267,7 @@ class _CrudSangState extends State<CrudSang> {
       lignes: lignes,
       filtres: archive ? const [] : widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: !archive,
+      selectionnable: !archive || peutSuppressionDefinitive(c),
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
@@ -292,7 +293,7 @@ class _CrudSangState extends State<CrudSang> {
       // « Imprimer la sélection » : celle du tableau commun (geste réservé, journal) ; la pièce de sélection propre à l'écran est conservée (E3503).
       imprimerSelectionTableau: (_, sel) => _imprimerSelection(ctx, sel),
       actionsGroupe: archive
-          ? null
+          ? actionsGroupeSuppressionDefinitive(ctx, c, widget.collection)
           : (context, sel, effacer) => [
                 if (c.droit.annuler)
                   BoutonSigh(
@@ -316,6 +317,7 @@ class _CrudSangState extends State<CrudSang> {
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.',
                           type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, widget.collection, f),
             ]
           : [
               BoutonIcone(

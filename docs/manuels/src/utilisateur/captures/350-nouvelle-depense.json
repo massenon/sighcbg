@@ -1,0 +1,1672 @@
+{
+ "nom": "350-nouvelle-depense",
+ "ecran": "m12-depenses",
+ "role": "comptable",
+ "taille": [
+  1440.0,
+  1300.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    817.6,
+    119.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    927.9,
+    119.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Nouvelle dépense",
+   "rect": [
+    1033.0,
+    116.0,
+    176.4,
+    36.0
+   ]
+  },
+  {
+   "libelle": "État des dépenses",
+   "rect": [
+    1217.4,
+    115.0,
+    181.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Page précédente",
+   "rect": [
+    1256.1,
+    1139.0,
+    38.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "1",
+   "rect": [
+    1298.1,
+    1140.0,
+    25.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "2",
+   "rect": [
+    1327.4,
+    1139.0,
+    29.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Page suivante",
+   "rect": [
+    1361.0,
+    1139.0,
+    38.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Ajouter une ligne",
+   "rect": [
+    305.0,
+    418.0,
+    147.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Joindre la facture",
+   "rect": [
+    292.0,
+    501.0,
+    150.9,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    927.6,
+    706.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer",
+   "rect": [
+    1019.7,
+    706.0,
+    128.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1247.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1287.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1327.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    717.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    717.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    778.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    778.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    841.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    841.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    900.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    900.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    957.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    957.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1018.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1018.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1079.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la pièce",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1079.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    241.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    304.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    365.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    424.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    483.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    542.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    605.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    668.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    727.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    788.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    851.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    910.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    967.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1028.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1089.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   859.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   899.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   943.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1103.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1208.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1233.4,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1248.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1268.4,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1294.4,
+   0.0,
+   133.6,
+   56.0
+  ],
+  "nom-courant": [
+   1340.4,
+   14.5,
+   65.6,
+   14.0
+  ],
+  "role-courant": [
+   1340.4,
+   28.5,
+   56.3,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   162.4,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   264.1,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   86.0,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   531.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   586.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   714.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   818.4,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m12-depenses|fileul|exonull": [
+   0.0,
+   100.0,
+   1440.0,
+   1171.0
+  ],
+  "kit:kpi": [
+   24.0,
+   -86.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-indice": [
+   41.0,
+   -13.0,
+   59.6,
+   16.0
+  ],
+  "kit:note": [
+   24.0,
+   36.0,
+   1392.0,
+   50.0
+  ],
+  "kit:tableau": [
+   24.0,
+   102.0,
+   1392.0,
+   1080.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   103.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   115.0,
+   122.8,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   166.0,
+   1390.0,
+   960.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   174.0,
+   105.9,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1231.0,
+   221.0,
+   184.0,
+   57.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   1126.0,
+   1390.0,
+   55.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   1199.0,
+   686.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   1213.0,
+   646.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   1248.0,
+   686.0,
+   300.0
+  ],
+  "graphique:en barres": [
+   45.0,
+   1268.0,
+   646.0,
+   218.8
+  ],
+  "graphique:anneau": [
+   749.0,
+   1268.0,
+   412.4,
+   260.0
+  ],
+  "pied-legal": [
+   0.0,
+   1271.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1278.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   708.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   143.0,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   123.0,
+   896.0,
+   570.0
+  ],
+  "kit:formulaire": [
+   292.0,
+   139.0,
+   856.0,
+   192.0
+  ],
+  "kit:champ:date": [
+   292.0,
+   139.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:compteTresorerie": [
+   728.0,
+   139.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:categorie": [
+   292.0,
+   235.0,
+   420.0,
+   96.0
+  ],
+  "kit:champ:libelle": [
+   728.0,
+   235.0,
+   420.0,
+   96.0
+  ],
+  "depense:facture": [
+   292.0,
+   473.0,
+   856.0,
+   96.0
+  ],
+  "depense:joindre-facture": [
+   292.0,
+   501.0,
+   150.9,
+   30.0
+  ],
+  "kit:champ:justificatif": [
+   292.0,
+   581.0,
+   856.0,
+   96.0
+  ],
+  "kit:modale-pied": [
+   272.0,
+   693.0,
+   896.0,
+   63.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    859.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    899.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    943.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1103.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1208.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "7 alerte(s) en attente",
+   "rect": [
+    1248.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1294.4,
+    0.0,
+    133.6,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Catégorie de dépenses",
+   "rect": [
+    171.8,
+    115.0,
+    122.8,
+    38.0
+   ]
+  },
+  {
+   "message": "Compte de charge",
+   "rect": [
+    302.5,
+    115.0,
+    122.8,
+    38.0
+   ]
+  },
+  {
+   "message": "Trésorerie",
+   "rect": [
+    433.3,
+    115.0,
+    122.8,
+    38.0
+   ]
+  },
+  {
+   "message": "Justificatif",
+   "rect": [
+    564.1,
+    115.0,
+    122.8,
+    38.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    231.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    294.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    414.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    473.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    532.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    595.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1247.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1287.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1327.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    658.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    717.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    717.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    778.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    778.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    841.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    841.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    900.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    900.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    957.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    957.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    1018.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    1018.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    1079.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer la pièce",
+   "rect": [
+    1367.0,
+    1079.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

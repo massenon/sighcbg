@@ -9,6 +9,7 @@ import '../../shell/contexte_ecran.dart';
 import '../m4/mat_commun.dart';
 import '../m4/mat_crud.dart';
 import 'rha_commun.dart';
+import 'rhe_complements.dart' show RheVieContrat, rheActionsContrat, rheStatutContrat, rheStatutContratTexte;
 
 /// `m10-contrats` — contrats de travail (nature, durée, période d'essai, échéances). La RÉFÉRENCE est la suivante de la série lue sur les contrats
 /// existants (archivés compris) et reste celle de la fiche à la modification — la maquette la tirait d'un compteur de page (E620).
@@ -56,6 +57,8 @@ class EcranContrats extends StatelessWidget with EcranMaquette {
               return BadgeSigh(e.texte, ton: matTon(e.ton!));
             }),
         const ColonneTableau(cle: 'essai', libelle: 'Période d’essai'),
+        // LE STATUT calculé (Direction, 06/12/2026) : en cours, essai, à échéance, expiré, résilié.
+        ColonneTableau(cle: 'statutCalcule', libelle: 'Statut', triable: false, texte: (r) => rheStatutContratTexte(c, r), rendu: (_, r) => rheStatutContrat(c, r)),
         ColonneTableau(cle: 'salaire', libelle: 'Salaire', droite: true, texte: (r) => remuneration ? money(r['salaire'], avecDevise: false) : 'Masqué'),
       ],
       champs: (m) => [
@@ -70,6 +73,9 @@ class EcranContrats extends StatelessWidget with EcranMaquette {
       transformer: (ctx, v) => fiche(ctx, v, null),
       transformerExistante: fiche,
       referenceToast: (f) => '${f['reference'] ?? ''}',
+      // LA VIE DU CONTRAT (Direction, 06/12/2026) : avenant, renouvellement, résiliation avec motif ; le détail montre l'historique.
+      actionsSup: (ctx, r) => rheActionsContrat(ctx, c, r),
+      detailSup: (ctx, r) => RheVieContrat(contrat: r),
       filtres: [FiltreTableau(nom: 'nature', libelle: 'Nature', options: rhaOptions(rhaNaturesContrat))],
       kpis: (ctx, rows) => rhaKpisW(rhaKpisContrats(rows, c.aujourdhui), const [LucideIcons.fileSignature, LucideIcons.shieldCheck, LucideIcons.clock, LucideIcons.calendarClock]),
       etat: !remuneration ? null : (ctx, r) => matImprimer(ctx,
@@ -84,7 +90,7 @@ class EcranContrats extends StatelessWidget with EcranMaquette {
             ('Date de début', rhaDateFR(r['dateDebut'])),
           ],
           blocs: [
-            BlocTexte('Entre la ${IdentiteClinique.nom}, représentée par sa Directrice Administrative, ci-après dénommée « l’Employeur », d’une part,'),
+            BlocTexte('Entre la ${IdentiteClinique.nom}, représentée par sa Direction, ci-après dénommée « l’Employeur », d’une part,'),
             BlocTexte('Et ${r['employe']}, matricule ${r['matricule']}, ci-après dénommé(e) « l’Employé(e) », d’autre part,'),
             const BlocTexte('Il a été convenu ce qui suit :', gras: true),
             BlocTableau(TableauEtat(colonnes: [

@@ -54,6 +54,16 @@ List<(String, String)> kpis(WidgetTester t) {
   return [for (var i = 0; i < l.length; i++) (l[i], v[i])];
 }
 
+/// Direction, 01/12/2026 : quatre cartes, jamais cinq. Direction, 07/12/2026 : « Venues du jour » est RÉTABLI en carte et la règle des quatre cartes vaut sans exception :
+/// « Clôturés » quitte les cartes de « Dossiers de consultation » pour la ligne de synthèse sous la grille (libellé et valeur toujours à l'écran).
+const _retires = <String, Set<String>>{
+  'm2-dossiers-consultation': {'clôturés'},
+  // Direction, 08/12/2026 : la carte « Rappels de facturation » quitte la fiche de consultation et « Nouvelle ordonnance » (les règles demeurent).
+  'm2-consultation-fiche': {'rappels de facturation'},
+  // Direction, 08/12/2026 au soir : « Annuler » du formulaire devient « Abandonner l'ordonnance » (celui de la fenêtre de récapitulatif ramène au formulaire).
+  'm2-ordonnance-nouvelle': {'rappels de facturation', 'annuler'},
+};
+
 void main() {
   setUpAll(chargerPolices);
 
@@ -62,7 +72,7 @@ void main() {
       final f = (jsonDecode(File('../../docs/architecture/ecrans/$id.json').readAsStringSync()) as Map).cast<String, Object?>();
       await ouvrir(t, magasin(), id);
       final p = comparerContenu(id, f, textesVisibles(t));
-      expect(p.manquants, isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
+      expect([for (final x in p.manquants) if (!(_retires[id] ?? const <String>{}).contains(x)) x], isEmpty, reason: '$id : ${p.presents}/${p.attendus}');
       await t.pump(const Duration(seconds: 10));
     });
   }
@@ -72,7 +82,7 @@ void main() {
       await ouvrir(t, magasin(), id);
       final att = [
         for (final k in ((vecteurs['ecrans'] as Map)[id] as Map)['kpis'] as List)
-          ((k as Map)['label'] as String, k['valeur'] as String)
+          if (!(_retires[id] ?? const <String>{}).contains(((k as Map)['label'] as String).toLowerCase())) ((k)['label'] as String, k['valeur'] as String)
       ];
       String n(String s) => s.replaceAll(RegExp(r'\s'), '');
       expect([for (final k in kpis(t)) (k.$1, n(k.$2))], [for (final k in att) (k.$1, n(k.$2))]);

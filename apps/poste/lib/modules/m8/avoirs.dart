@@ -3,7 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import 'dart:async';
+
+import '../../donnees/avenant_mere_poste.dart';
+import '../../donnees/emecef_poste.dart';
+import '../../donnees/journal_fiscal_poste.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/mecef_poste.dart';
 import '../../donnees/session_caisse_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/identite_poste.dart';
@@ -63,7 +69,7 @@ PieceA4 pieceAvoir(Fiche a,
     ],
     signatures: const [
       Signature('Le Comptable', qualite: PaiQualite.comptable),
-      Signature('La Directrice de l’Administration et des Finances',
+      Signature('La Direction',
           qualite: PaiQualite.daf),
     ],
   );
@@ -104,7 +110,14 @@ Widget detailAvoir(Fiche a) {
       ('Suite donnée', _suite(a['remboursement'])),
       (
         'Registre MECeF',
-        stat == 'sans_objet' ? 'Sans objet (pièce non transmise)' : (stat ?? '—')
+        // Une pièce non transmise ne se dit jamais « transmise » (06/12/2026) : seul un avoir qui porte le code RENDU par l'appareil ou la DGI est « normalisé ».
+        stat == 'sans_objet'
+            ? 'Sans objet (pièce non transmise)'
+            : (stat == 'valide' && '${a['numeroMecef'] ?? ''}'.isNotEmpty
+                ? 'Avoir normalisé — code ${a['codeMecefDgi'] ?? a['numeroMecef']}${a['mecefSimule'] == true ? ' ($mentionMecefDemonstration)' : ''}'
+                : (stat == 'en_attente' || stat == 'valide'
+                    ? 'En attente de transmission (facture d’avoir non encore certifiée)${'${a['motifRefusMecef'] ?? ''}'.isEmpty ? '' : ' — ${a['codeRetour']} : ${a['motifRefusMecef']}'}'
+                    : (stat == 'rejete' ? 'Refusé par la DGI — ${a['codeRetour'] ?? ''} : ${a['motifRefusMecef'] ?? ''}' : (stat ?? '—'))))
       ),
       ('Émis par', a['emisPar'] ?? '—'),
     ]),
@@ -138,7 +151,7 @@ class EcranFactureAvoir extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une pièce émise ne se modifie ni ne se supprime — depuis la phase 5, la caisse n’annule plus (matrice cible) : la correction passe par l’avoir, pièce numérotée qui nomme ses lignes, contre-passe la recette en brouillon et alimente le registre MECeF. Une facture consolidée dans une mère émise est figée : l’avoir est refusé en nommant la mère.';
+      'Une pièce émise ne se modifie ni ne se supprime — depuis la phase 5, la caisse n’annule plus (matrice cible) : la correction passe par l’avoir, pièce numérotée qui nomme ses lignes, contre-passe la recette en brouillon et alimente le registre MECeF. Une facture reprise dans une facture mensuelle déjà émise reçoit son avoir : un avenant à cette facture mensuelle le reprend, avec l’écart à régler avec l’assureur.';
 
   @override
   Widget build(BuildContext context) {
@@ -418,6 +431,13 @@ class _EtatModaleAvoir extends State<_ModaleAvoir> {
             }
           ];
     final m = c.magasin;
+    // LA CHAÎNE DE LA DOUBLE ASSURANCE : l'avoir d'une facture de rang 1 est refusé (nommé) si sa facture complémentaire a déjà été réglée ; sinon il la BLOQUE.
+    final refusChaine = refusAvoirChaine(fac, m.collection('factures').actives);
+    if (refusChaine != null) {
+      ToastsSigh.afficher(widget.ecran, '${refusChaine.code} : ${refusChaine.motif}', type: TypeToast.erreur, detail: refusChaine.geste, duree: const Duration(seconds: 12));
+      return;
+    }
+    final liee = factureComplementaireDe(fac, m.collection('factures').actives);
     final avoirs = m.collection('avoirs');
     final idAvoir = idAvoirSuivant(m);
     final AvoirEmis r;
@@ -435,6 +455,8 @@ class _EtatModaleAvoir extends State<_ModaleAvoir> {
         mecefActif: mecefEnService(m),
         facturesMere: m.collection('facturesMere').actives,
         avoirs: avoirs.actives,
+        // AVENANT AUTOMATIQUE (décision de l'utilisateur du 10/12/2026) : une pièce reprise dans une facture mensuelle émise reçoit son avoir ; l'avenant le reprend ci-dessous.
+        avenantAutomatique: true,
         // (d) L'avoir débite le compte de produit (706) ou le compte de rabais/avoir que le comptable a réglé aux paramètres de caisse.
         compteProduit: SessionCaissePoste.comptes(m, c.aujourdhui).produitAvoir,
         // OPTION A (Direction, 23/11/2026) : un avoir non remboursé en espèces est une dette envers le patient (crédit patient, 4191), jamais une créance 411 que le logiciel n'a pas écrite.
@@ -450,12 +472,35 @@ class _EtatModaleAvoir extends State<_ModaleAvoir> {
     // B10 : le moteur est UNIQUE ; l'écriture (fiche, contre-passation en brouillon, cumul porté par la facture, journal) est partagée.
     final ecrit = ecrireAvoirEmis(m, fac, r, idAvoir);
     final ins = ecrit;
+    // L'AVOIR D'UNE FACTURE NORMALISÉE EST RÉELLEMENT TRANSMIS (Direction, 06/12/2026) : envoyé comme facture d'avoir (référence : le code MECeF de la facture), il reçoit son
+    // propre code. Hors mode e-MECeF, aucun appareil ne l'émet : il reste « en attente », et le journal fiscal le dit ; il ne se dit jamais « transmis ».
+    if (r.avoir['statutMecef'] == 'en_attente') {
+      if (modeMecefDuPoste(m, c.aujourdhui) == 'emecef') {
+        unawaited(transmettreAvoirEmecef(m, idAvoir, maintenant: c.aujourdhui));
+      } else {
+        final ad = adaptateurDuPoste(m, c.aujourdhui);
+        journaliserEvenementFiscal(m,
+            type: jfAvoir, facture: '${r.avoir['reference']}', resultat: 'en attente : ${ad.refus?.code ?? 'appareil'}', detail: 'Avoir de ${fac['numero']}. ${ad.refus?.motif ?? ''}'.trim(), maintenant: c.aujourdhui);
+      }
+    }
     final annulations = ecrit.annulations;
+    // L'AVENANT de la facture mensuelle émise qui reprenait la pièce (10/12/2026) : il reprend l'avoir, avec l'écart à rendre à l'assureur.
+    final av = ecrireAvenantMere(m, ancienne: fac, avoir: ins.fiche, auteur: acteur(c).nom, maintenant: c.aujourdhui);
+    if (av.annuler != null) annulations.add(av.annuler!);
+    // Rien n'est supprimé (RG-14) : la facture complémentaire reste écrite, BLOQUÉE, avec le motif, l'auteur et la date ; elle ne s'encaisse plus.
+    if (liee != null) {
+      annulations.add(m.collection('factures').mettreAJour(liee['id'], {
+        'bloquee': true,
+        'motifBlocage': 'Facture parente ${fac['numero']} annulée par l’avoir ${r.avoir['reference']}',
+        'bloqueePar': acteur(c).nom,
+        'bloqueeLe': c.aujourdhui.toIso8601String(),
+      }));
+    }
     fermer();
     ToastsSigh.afficher(widget.ecran, 'Avoir ${r.avoir['reference']} émis.',
         type: TypeToast.succes,
         detail:
-            '− ${money(r.avoir['montant'])} — contre-passation en brouillon.',
+            '− ${money(r.avoir['montant'])} — contre-passation en brouillon.${av.avenant == null ? '' : ' Repris dans l’avenant à la facture mensuelle ${av.avenant!['avenantDeNumero']}.'}',
         annuler: () {
           for (final u in annulations.reversed) {
             u();

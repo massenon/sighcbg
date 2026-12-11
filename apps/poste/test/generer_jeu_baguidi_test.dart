@@ -21,9 +21,9 @@ void main() {
     }
   });
 
-  test('le jeu livré est celui que produit le générateur, avec les 174 noms de fichier de la référence', () {
+  test('le jeu livré est celui que produit le générateur, avec les 175 noms de fichier de la référence', () {
     final reference = Directory('test/fixtures/jeu_reference').listSync().map((f) => f.uri.pathSegments.last).toSet();
-    expect(reference.length, 174); // + « affectations » et « lignesRemuneration » (module RH, lot 4, 24/11/2026 : le jeu livre ses affectations et ses lignes de rémunération fictives) ; 172 avant ce lot (un fichier ajouté sans mise à jour du compte, constaté au lot 1) ; 160 + « versements », « typesVersement » et « modalitesVersement » (règlement en plusieurs versements, 20/11/2026) + « documentsFiscaux » (la liasse déposée et le classeur de baseline, importés en base) + « fichiers » (le registre des scans par empreinte) + « tarifs » et « versionsTarif » (lot TAR) + « plansTravail », « ptaAxes », « ptaEtats », « ptaFinancements » (lot PTA)
+    expect(reference.length, 175); // + « fonctions » (fonctions des agents administrables, 25/11/2026, collection livrée vide) ; 174 avant : + « affectations » et « lignesRemuneration » (module RH, lot 4, 24/11/2026 : le jeu livre ses affectations et ses lignes de rémunération fictives) ; 172 avant ce lot (un fichier ajouté sans mise à jour du compte, constaté au lot 1) ; 160 + « versements », « typesVersement » et « modalitesVersement » (règlement en plusieurs versements, 20/11/2026) + « documentsFiscaux » (la liasse déposée et le classeur de baseline, importés en base) + « fichiers » (le registre des scans par empreinte) + « tarifs » et « versionsTarif » (lot TAR) + « plansTravail », « ptaAxes », « ptaEtats », « ptaFinancements » (lot PTA)
     expect(a.keys.toSet(), reference);
     for (final e in a.entries) {
       expect(File('assets/donnees/jeu/${e.key}').readAsStringSync().replaceAll('\r\n', '\n'), e.value, reason: '${e.key} : relancer flutter test tool/generer_jeu_baguidi.dart');
@@ -74,13 +74,17 @@ void main() {
     expect(c.map((x) => x['num']).toSet().length, c.length);
   });
 
-  test('tarifs : AUCUN prix ni version de prix (21/11/2026), le référentiel reste, cinq actes de médecine du travail sans prix', () {
+  test('tarifs : aucun prix hérité (21/11/2026), seuls les 206 prix de départ de la Direction (03/12/2026), le référentiel reste, cinq actes de médecine du travail sans prix', () {
     final actes = lire(a, 'actes');
     const champs = ['prix', 'prixNonAssure', 'prixAssure', 'tarifProvisoire', 'motifPrix', 'tarifArreteLe', 'prixAValider'];
     expect(actes.any((x) => champs.any(x.containsKey)), isFalse, reason: 'aucun prix hérité dans le jeu livré');
     expect(lire(a, 'catalogueTarifs').any((x) => champs.any(x.containsKey)), isFalse);
     expect(lire(a, 'analyses').any((x) => champs.any(x.containsKey)), isFalse);
-    expect(lire(a, 'versionsTarif'), isEmpty);
+    // 03/12/2026 : le décideur pose lui-même des prix de DÉPART, validés et modifiables, pour toutes les prestations du catalogue : 3 journées, analyses, imagerie, consultations, actes, gynéco, AMI, certificats (étape `prix_depart`) ; jamais un médicament.
+    final versions = lire(a, 'versionsTarif');
+    expect(versions.length, 206);
+    expect({for (final p in lire(a, 'tarifs')) '${p['code']}'}.difference({for (final v in versions) '${v['code']}'}), isEmpty, reason: 'aucune prestation du catalogue sans prix de départ');
+    expect(versions.every((v) => v['statut'] == 'valide' && v['decidePar'] == 'Direction' && v['provisoire'] != true), isTrue);
     expect(a['actes.json']!.contains('Hérité'), isFalse);
     expect(actes.where((x) => x['secteur'] == 'Médecine du travail').map((x) => x['code']), ['MT01', 'MT02', 'MT03', 'MT04', 'MT05']);
   });
@@ -100,6 +104,6 @@ void main() {
     expect(vers['jour'], 15, reason: 'le versement des cotisations CNSS : le 15');
     expect(vers['statutArret'], 'non_arrete', reason: 'le 15 vient de guides : à confirmer auprès de la CNSS, la Direction ne l\'a pas arrêté');
     expect(obl.where((x) => x['statutArret'] == 'non_arrete').length, 1, reason: 'le reste du calendrier n\'est pas marqué');
-    expect(lire(a, 'secteurs').length, 6);
+    expect(lire(a, 'secteurs').length, 14);
   });
 }

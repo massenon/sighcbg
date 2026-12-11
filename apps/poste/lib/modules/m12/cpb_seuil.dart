@@ -183,13 +183,6 @@ class _EtatSeuil extends State<EcranSeuilRentabilite> {
                   indice: r.ca != 0 ? '${pourcent(r.variable / r.ca * 100)} du CA' : null,
                   icone: LucideIcons.activity,
                   ton: TonSigh.info),
-              KpiSigh(libelle: 'Charges fixes', valeur: money(r.fixe), icone: LucideIcons.anchor, ton: TonSigh.attention),
-              KpiSigh(
-                  libelle: 'Marge sur coût variable',
-                  valeur: money(r.marge),
-                  indice: 'taux : ${pourcent(r.taux * 100)}',
-                  icone: LucideIcons.scale,
-                  ton: TonSigh.navy),
               KpiSigh(
                   libelle: 'Seuil de rentabilité',
                   valeur: r.seuil != null ? money(r.seuil) : 'incalculable',
@@ -207,13 +200,41 @@ class _EtatSeuil extends State<EcranSeuilRentabilite> {
             grilleCartes([
               CarteSigh(
                   titre: 'Couverture des charges par le chiffre d’affaires',
-                  child: GraphiqueBarres(
-                      horizontal: true,
-                      hauteur: 240,
-                      etiquettes: const ['Chiffre d’affaires', 'Charges variables', 'Charges fixes', 'Seuil de rentabilité'],
-                      series: [
-                        SerieGraphique('Montant', [r.ca, r.variable, r.fixe, r.seuil ?? 0], couleur: tonNavy),
-                      ])),
+                  // Le seuil INCALCULABLE n'a pas de barre (jamais une barre à 0) : il est dit sous le graphique (10/12/2026).
+                  child: switch (cpbGraphiqueCouverture(r)) {
+                    final g => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        GraphiqueBarres(horizontal: true, hauteur: g.seuilIncalculable ? 200 : 240, etiquettes: g.etiquettes, series: [
+                          SerieGraphique('Montant', g.valeurs, couleur: tonNavy),
+                        ]),
+                        if (g.seuilIncalculable)
+                          const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: Text('Seuil de rentabilité : incalculable (marge sur coût variable nulle ou négative) — aucune barre.',
+                                  key: Key('seuil:graphique-incalculable'), style: TextStyle(color: JetonsShell.danger700, fontSize: 12, height: 16 / 12))),
+                      ]),
+                  }),
+              // Second graphique (demande du 10/12/2026) : la répartition des charges de la période, calculée par le domaine (`cpbRepartitionCharges`).
+              // Sans charge, ou avec un solde négatif, elle est « non calculable » et le dit : jamais un anneau vide ni un 0 % trompeur.
+              CarteSigh(
+                  key: const Key('seuil:repartition-charges'),
+                  titre: 'Répartition des charges : fixes et variables',
+                  child: switch (cpbRepartitionCharges(fixe: r.fixe, variable: r.variable)) {
+                    final rep? => GraphiqueAnneau(hauteur: 240, etiquettes: [
+                        'Charges fixes — ${money(rep.fixe)} (${pourcent(rep.partFixe)})',
+                        'Charges variables — ${money(rep.variable)} (${pourcent(rep.partVariable)})',
+                      ], valeurs: [
+                        rep.fixe,
+                        rep.variable
+                      ], couleurs: const [
+                        JetonsShell.warning500,
+                        JetonsShell.navy500
+                      ]),
+                    null => const SizedBox(
+                        height: 240,
+                        child: VideSigh(
+                            'Répartition non calculable : aucune charge sur la période, ou une nature au solde négatif. Ce n’est pas zéro : il n’y a rien à répartir.',
+                            icone: LucideIcons.chartPie)),
+                  }),
             ]),
             // La répartition est UNE pièce à valider (constante du code : la validation vit dans `validationsReferentiels`).
             Container(

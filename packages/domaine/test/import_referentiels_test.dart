@@ -212,9 +212,11 @@ void main() {
         () {
       // + 24/11/2026 (module RH, lot 4) : la grille salariale ; son écran `imp-grille-salariale` est ajouté par le poste (absent du manifeste engendré).
       // + 25/11/2026 : les types de pièces certifiantes ; leur écran `imp-types-piece` est ajouté par le poste (le jeu livré des types est vidé, l'import reste).
-      expect(jeuxImport, hasLength(28));
-      expect({for (final j in jeuxImport) j.id}, hasLength(28));
-      expect({for (final j in jeuxImport) j.ecran}, hasLength(28));
+      // + 07/12/2026 (administration v3) : le répertoire des ambulances ; son écran `imp-ambulances` est ajouté par le poste (absent du manifeste engendré).
+      // + 07/12/2026 (configuration v2) : les nomenclatures normées (CIM-10, BI-RADS, tranches d'âge) ; leurs écrans `imp-pathologies`, `imp-birads`, `imp-tranches-age` sont ajoutés par le poste.
+      expect(jeuxImport, hasLength(32));
+      expect({for (final j in jeuxImport) j.id}, hasLength(32));
+      expect({for (final j in jeuxImport) j.ecran}, hasLength(32));
       final manifeste = (jsonDecode(
               File('../referentiels/data/manifeste.json').readAsStringSync())
           as Map)['ecrans'] as List;
@@ -272,7 +274,9 @@ void main() {
         'produits',
         'fournisseurs',
         'emplacements',
-        'courriers'
+        'courriers',
+        // 07/12/2026 : le répertoire des ambulances (une ambulance déjà au répertoire se corrige à son écran, jamais par l'import).
+        'ambulances'
       });
       for (final j in sept) {
         final a = analyserLignes(

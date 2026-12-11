@@ -107,7 +107,7 @@ List<Recette> recettes() => [
             '${f['numero']}');
       }, titre: 'Ticket de caisse 80 mm'),
       // ---- MECeF
-      Recette('mecef-facture', 'MECEF', 'mecef-factures', 'da', (c, m) => imprimerFactureNormalisee(c, _un(m, 'factures', (f) => f['numeroMecef'] != null))),
+      Recette('mecef-facture', 'MECEF', 'mecef-factures', 'da', (c, m) => imprimerFactureNormalisee(c, {..._un(m, 'factures', (f) => f['numeroMecef'] != null), 'statutMecef': 'valide'})),
       // ---- M2 : ordonnance et dossier de consultation
       Recette('ordonnance', 'M2', 'm2-ordonnances', 'medecin', (c, m) => cs.imprimerOrdonnance(c, _un(m, 'ordonnances'))),
       Recette('dossier-consultation', 'M2', 'm2-dossiers-consultation', 'medecin', (c, m) => cs.imprimerDossier(c, _un(m, 'dossiersConsultation'))),

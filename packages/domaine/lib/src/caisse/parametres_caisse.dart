@@ -18,6 +18,7 @@ library;
 import '../droits/gestes_reserves.dart' show DroitsGestes, gesteCaisseAutoriserRemise, gesteCaisseParametres;
 import '../format/js.dart';
 import '../parametres/definitions.dart' show cleCaisseSeuilRemisePct, definitionDeParametre;
+import 'avoir.dart' show montantCreditDeLAvoir;
 import 'comptes_caisse.dart';
 import 'encaissement.dart' show compteCaisse;
 import 'session_caisse.dart';
@@ -147,9 +148,12 @@ RefusSession? refusRemiseExceptionnelle({
   required DroitsGestes gestes,
   String autorisePar = '',
   String roleAutorisateur = '',
+  // LE PLAFOND EN MONTANT (Direction, 08/12/2026) : au-delà de ce montant par pièce, même sous le pourcentage, la validation est exigée ; 0 = aucun plafond en montant.
+  num plafondMontant = 0,
 }) {
   final pct = pourcentageRemise(brut, remises);
-  if (remises <= 0 || remises * 100 <= seuilPct * brut) return null;
+  final auDelaMontant = plafondMontant > 0 && remises > plafondMontant;
+  if (remises <= 0 || (remises * 100 <= seuilPct * brut && !auDelaMontant)) return null;
   if (gestes.peut(role, gesteCaisseAutoriserRemise)) return null;
   if (autorisePar.trim().isNotEmpty) {
     if (roleAutorisateur.isNotEmpty && gestes.peut(roleAutorisateur, gesteCaisseAutoriserRemise)) return null;
@@ -157,11 +161,14 @@ RefusSession? refusRemiseExceptionnelle({
         geste: 'Faire autoriser la remise par un rôle qui détient le geste ${gesteCaisseAutoriserRemise}.');
   }
   return RefusSession(codeRemiseAuDela,
-      'Remise de ${_pct(pct)} % sur la pièce : elle dépasse le seuil de ${_pct(seuilPct)} % (seuil proposé, à valider par la Direction). Une remise exceptionnelle exige l’autorisation d’un rôle autorisé.',
-      geste: 'Faire autoriser la remise par un rôle qui détient le geste « Autoriser une remise exceptionnelle », ou la réduire.');
+      auDelaMontant && remises * 100 <= seuilPct * brut
+          ? 'Remise de ${_entier(remises)} F sur la facture : elle dépasse le plafond de ${_entier(plafondMontant)} F (décision de la Direction). Au-delà, seule la Direction accorde la remise.'
+          : 'Remise de ${_pct(pct)} % sur la facture : elle dépasse le plafond de ${_pct(seuilPct)} % (décision de la Direction). Au-delà, seule la Direction accorde la remise.',
+      geste: 'Faire accorder la remise par la Direction (geste « Autoriser une remise exceptionnelle »), ou la réduire sous le plafond.');
 }
 
 String _pct(num v) => (v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1)).replaceAll('.', ',');
+String _entier(num v) => v.round().toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ' ');
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // CRÉDIT PATIENT
@@ -192,7 +199,7 @@ class LigneCredit {
 /// Les patients qui ont un crédit ou un historique de crédit : l'identifiant du patient.
 Set<String> patientsAvecCredit(Iterable<Map<String, Object?>> avoirs, {Iterable<Map<String, Object?>> mouvements = const []}) => {
       for (final a in avoirs)
-        if (a['statut'] != 'archive' && a['remboursement'] != 'especes' && '${a['patientId'] ?? ''}'.isNotEmpty) '${a['patientId']}',
+        if (a['statut'] != 'archive' && montantCreditDeLAvoir(a) > 0 && '${a['patientId'] ?? ''}'.isNotEmpty) '${a['patientId']}',
       for (final x in mouvements)
         if (x['sens'] == sensTropPercu && x['statut'] != 'archive' && '${x['patientId'] ?? ''}'.isNotEmpty) '${x['patientId']}',
     };
@@ -217,8 +224,9 @@ List<LigneCredit> historiqueCredit(
 }) {
   final l = <LigneCredit>[];
   for (final a in avoirs) {
-    if (a['statut'] == 'archive' || '${a['patientId']}' != patientId || a['remboursement'] == 'especes') continue;
-    l.add(LigneCredit(date: '${a['date'] ?? ''}', nature: 'avoir', libelle: 'Avoir ${a['reference'] ?? ''} sur la facture ${a['factureNumero'] ?? ''}', montant: _n(a['montant']), reference: '${a['reference'] ?? ''}'));
+    // Seule la tranche « trop-payé » d'un avoir est un crédit (07/12/2026) : l'avoir qui solde un reste dû n'apparaît pas.
+    if (a['statut'] == 'archive' || '${a['patientId']}' != patientId || montantCreditDeLAvoir(a) <= 0) continue;
+    l.add(LigneCredit(date: '${a['date'] ?? ''}', nature: 'avoir', libelle: 'Avoir ${a['reference'] ?? ''} sur la facture ${a['factureNumero'] ?? ''}', montant: montantCreditDeLAvoir(a), reference: '${a['reference'] ?? ''}'));
   }
   for (final x in mouvements) {
     if (x['sens'] == sensTropPercu && '${x['patientId']}' == patientId && x['statut'] != 'archive') {

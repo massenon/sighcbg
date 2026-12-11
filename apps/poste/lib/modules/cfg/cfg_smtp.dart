@@ -48,10 +48,11 @@ Map<String, Object?> get smtpDefauts => {
   'delai': 20,
   'identifiant': '',
   'expediteur': '',
-  'nom': 'Clinique Baguidi',
+  // Le nom de l'expéditeur : celui de l'IDENTITÉ de la clinique (réglage d'identité en base), jamais un nom écrit ici.
+  'nom': IdentiteClinique.nomCourt,
   // L'adresse de l'identité de la clinique (réglage d'identité), jamais une adresse écrite ici.
   'repondreA': IdentiteClinique.email,
-  'repondreNom': 'Clinique Baguidi',
+  'repondreNom': IdentiteClinique.nomCourt,
 };
 
 class _EtatSmtp extends State<EcranSmtp> {

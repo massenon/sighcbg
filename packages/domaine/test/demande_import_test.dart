@@ -12,7 +12,8 @@ ProfilImport profilDe(MatriceDroits m, String role) => ProfilImport(role: role, 
 void main() {
   final base = MatriceDroits.depuisJson((jsonDecode(File('../rbac/data/rbac.json').readAsStringSync()) as Map).cast<String, Object?>());
   // Les collections que la mère seule écrit (comme `collectionsConfiguration()` du poste).
-  final deLaMere = {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres}.difference({'rolesBase', 'modulesManifeste', 'reglages', 'audit'});
+  // + la configuration du 07/12/2026 que la mère seule écrit (catégories BI-RADS, validations des paramètres), comme le poste.
+  final deLaMere = {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres, ...cfbConfigurationMereVague2}.difference({'rolesBase', 'modulesManifeste', 'reglages', 'audit'});
   final regime = RegimeDemandesImport(collectionsDeLaMere: deLaMere);
 
   List<List<Object?>> fichier(List<String> codes) => [
@@ -33,8 +34,8 @@ void main() {
   group('quels jeux passent par une demande', () {
     test('les jeux non restreints dont une cible est de la configuration de la mère — le Grand Stock y compris (lot IMP-E) ; jamais un jeu restreint', () {
       final demandables = {for (final j in jeuxImport) if (regime.exigeLaMere(j)) j.id};
-      expect(demandables, {'analyses', 'fournisseurs', 'assureurs', 'souscripteurs', 'plan-comptable', 'produits', 'emplacements', 'grand-stock', 'natures-facture', 'centres-couts', 'unites-labo', 'catalogue-imagerie', 'prestataires', 'garanties', 'personnel', 'types-piece'},
-          reason: 'mesuré : les jeux non restreints dont une cible est de la configuration de la mère, plus le PERSONNEL (P 4, 23/11/2026 : il voyage sous le droit paie de l’auteur) ; + les types de pièces certifiantes (25/11/2026, configuration)');
+      expect(demandables, {'analyses', 'fournisseurs', 'assureurs', 'souscripteurs', 'plan-comptable', 'produits', 'emplacements', 'grand-stock', 'natures-facture', 'centres-couts', 'unites-labo', 'catalogue-imagerie', 'prestataires', 'garanties', 'personnel', 'types-piece', 'ambulances', 'pathologies-cim10', 'tranches-age', 'birads'},
+          reason: 'mesuré : les jeux non restreints dont une cible est de la configuration de la mère, plus le PERSONNEL (P 4, 23/11/2026 : il voyage sous le droit paie de l’auteur) ; + les types de pièces certifiantes (25/11/2026, configuration) ; + CIM-10 et tranches d’âge (07/12/2026 : pathologies et paramètres sont de la mère ; BI-RADS le deviendra quand `categoriesBirads` sera déclarée)');
       for (final jamais in ['patients', 'soldes-ouverture', 'stock-detail', 'transferts', 'inventaire', 'courriers', 'tarifs', 'immobilisations', 'budgets', 'couvertures-assurance']) {
         expect(demandables.contains(jamais), isFalse, reason: '$jamais ne passe jamais par une demande');
       }

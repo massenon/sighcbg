@@ -42,9 +42,9 @@ class EcranOperateursGsm extends StatelessWidget with EcranMaquette {
           final aConfirmer = [for (final f in col.actives) if (operateur(f) && f['aConfirmer'] == true) f].length;
           return cfaPile([
             if (!cfaPeutRegler(c))
-              const NoteSigh('Lecture seule : régler les opérateurs est le geste réservé « Régler les types et les modalités de versement » (administrateur et Directrice Administrative d’origine).',
+              const NoteSigh('Lecture seule : régler les opérateurs est le geste réservé « Régler les types et les modalités de versement » (administrateur et Direction d’origine).',
                   ton: TonSigh.info, icone: LucideIcons.lock),
-            const NoteSigh(cfaNoteVersementsAConfirmer, ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+            const NoteSigh(cfaNoteVersementsAConfirmer, ton: TonSigh.info, icone: LucideIcons.circleCheck),
             if (mm == null)
               const NoteSigh(
                   'Aucun type « Mobile Money » en service : le caissier ne peut pas régler par Mobile Money. Le créer ou le restaurer dans Natures de facture › Types de versement.',
@@ -55,6 +55,27 @@ class EcranOperateursGsm extends StatelessWidget with EcranMaquette {
               KpiSigh(libelle: 'Opérateurs en service', valeur: '$nbOperateurs', icone: LucideIcons.smartphone, ton: TonSigh.navy),
               KpiSigh(libelle: 'À confirmer', valeur: '$aConfirmer', icone: LucideIcons.triangleAlert, ton: aConfirmer > 0 ? TonSigh.attention : TonSigh.succes),
             ]),
+            const SizedBox(height: 16),
+            // Direction, 02/12/2026 : l'écran montre aussi les MODES de règlement de la caisse (Espèces, Mobile Money et ses opérateurs MTN, Moov, Celtiis, TPE), lus de la base.
+            CarteSigh(
+                key: const Key('operateurs:modes'),
+                titre: 'Modes de règlement de la caisse',
+                child: MiniTableauSigh(colonnes: [
+                  ColonneMini('Mode', (r) => '${r['mode']}'),
+                  ColonneMini('Opérateurs', (r) => '${r['operateurs']}'),
+                  ColonneMini('Référence exigée', (r) => '${r['reference']}'),
+                  ColonneMini('Statut', (r) => '${r['statut']}'),
+                ], lignes: [
+                  for (final t in typesVersementEnService(types.toutes))
+                    {
+                      'mode': t.libelle,
+                      'operateurs': t.code == codeTypeMobileMoney
+                          ? (modalitesVersementEnService(col.toutes, type: codeTypeMobileMoney).map((m) => m.libelle).join(', ').ifEmpty('Aucun opérateur'))
+                          : '—',
+                      'reference': t.referenceExigee ? 'Oui' : 'Non',
+                      'statut': t.aConfirmer ? 'À confirmer' : 'Validé',
+                    }
+                ])),
             const SizedBox(height: 16),
             cfaInitialiserVersements(c, colModalitesVersement, modalitesVersementSemence()),
             CfaTableau(
@@ -79,6 +100,18 @@ class EcranOperateursGsm extends StatelessWidget with EcranMaquette {
                 ...cfaColonnesEtatStatut(inactif: 'Inactif'),
                 ColonneTableau(cle: 'confirmeLe', libelle: 'Confirmé le', texte: (n) => n['confirmeLe'] == null ? '—' : '${n['confirmeLe']}'.substring(0, 10).split('-').reversed.join('/')),
                 ColonneTableau(cle: 'confirmePar', libelle: 'Confirmé par', texte: (n) => '${n['confirmePar'] ?? '—'}'),
+                // Configuration v2 (07/12/2026) : code marchand, sous-compte de trésorerie 552x (à valider par le comptable), colonnes du relevé CSV de rapprochement.
+                ColonneTableau(cle: 'codeMarchand', libelle: 'Code marchand', texte: (n) => cfaVrai(n['codeMarchand']) ? '${n['codeMarchand']}' : 'À renseigner'),
+                ColonneTableau(
+                    cle: 'sousCompte',
+                    libelle: 'Sous-compte 552x',
+                    texte: (n) => cfaVrai(n['sousCompte']) ? '${n['sousCompte']} (à valider par le comptable)' : 'À valider par le comptable'),
+                ColonneTableau(
+                    cle: 'colonnesCsv',
+                    libelle: 'Colonnes du relevé CSV',
+                    texte: (n) => cfaVrai(n['colonneDate']) || cfaVrai(n['colonneMontant']) || cfaVrai(n['colonneReference'])
+                        ? 'date : ${n['colonneDate'] ?? '—'} · montant : ${n['colonneMontant'] ?? '—'} · référence : ${n['colonneReference'] ?? '—'}'
+                        : 'Non correspondues'),
               ],
               champs: (e) => [
                 ChampDef(
@@ -92,16 +125,26 @@ class EcranOperateursGsm extends StatelessWidget with EcranMaquette {
                       return doublon ? 'Cet opérateur existe déjà (archivé compris : le restaurer).' : null;
                     }),
                 const ChampDef(nom: 'actif', libelle: 'Proposé au guichet', type: TypeChamp.case_, col: ColChamp.plein),
+                const ChampDef.section('Rapprochement et comptabilité (Configuration v2)'),
+                const ChampDef(nom: 'codeMarchand', libelle: 'Code marchand', aide: 'Le numéro de marchand de la clinique chez l’opérateur, tel que le relevé le porte. Vide : à renseigner.'),
+                ChampDef(
+                    nom: 'sousCompte',
+                    libelle: 'Sous-compte de monnaie électronique (552x)',
+                    aide: 'Un sous-compte de 552 par opérateur, À VALIDER PAR LE COMPTABLE (aucun numéro n’est supposé).',
+                    valider: (v, _) => '${v ?? ''}'.trim().isEmpty || RegExp(r'^552\d*$').hasMatch('${v ?? ''}'.trim()) ? null : 'Un sous-compte de la classe 552 (552, 5521…).'),
+                const ChampDef(nom: 'colonneDate', libelle: 'Colonne « date » du relevé CSV', aide: 'L’intitulé exact de la colonne dans le fichier de l’opérateur.'),
+                const ChampDef(nom: 'colonneMontant', libelle: 'Colonne « montant » du relevé CSV'),
+                const ChampDef(nom: 'colonneReference', libelle: 'Colonne « référence de transaction » du relevé CSV'),
               ],
               valeursInitiales: () => {'actif': true},
               preparer: (f) => {...f, 'actif': f['actif'] != false},
-              // Un opérateur créé ici est « à confirmer » jusqu'à la commande « Valider » ; le corriger ne le confirme pas.
+              // Direction, 01/12/2026 : un opérateur créé ici est en service aussitôt (pas « à confirmer »).
               fiche: (s, e) => {
                 ...s,
                 'type': codeTypeMobileMoney,
                 'ordre': e?['ordre'] ?? (col.toutes.length + 1),
-                if (e == null) 'aConfirmer': true,
-                'source': e == null ? 'Saisi sur l’écran des opérateurs GSM — à confirmer (commande « Valider »).' : (e['source'] ?? 'Saisie par la Direction'),
+                if (e == null) 'aConfirmer': false,
+                'source': e == null ? 'Saisi sur l’écran des opérateurs GSM.' : (e['source'] ?? 'Saisie par la Direction'),
               },
             ),
             const SizedBox(height: 16),
@@ -109,4 +152,8 @@ class EcranOperateursGsm extends StatelessWidget with EcranMaquette {
           ]);
         });
   }
+}
+
+extension _VideOu on String {
+  String ifEmpty(String autre) => isEmpty ? autre : this;
 }

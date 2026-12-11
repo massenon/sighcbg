@@ -268,7 +268,7 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
             .rolesAvec(gesteDoubleFacteurImpose, {...secRolesDoubleFacteur, for (final r in c.donnees?.matrice.rolesBruts ?? const <Map<String, Object?>>[]) '${r['id']}'})
             .map((r) => libelleRole(m, r))
             .join(', '),
-        'source': 'La politique de sécurité nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la DAF et au Directeur Médical',
+        'source': 'La politique de sécurité nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la Direction et au Directeur Médical',
         'application': 'Appliquée à la création d’un compte (m14-utilisateurs)',
       },
     ];
@@ -503,7 +503,6 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
           m.collection('identifiants'),
         ]),
         builder: (context, _) {
-          final pol = _politique(m);
           final comptes = _lignesComptes(c);
           final actifs = comptes.where((r) => r['actif'] == true).toList();
           final tentatives = m.collection('tentativesConnexion').actives.length;
@@ -518,22 +517,11 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
                   icone: LucideIcons.lock,
                   ton: comptes.any((r) => r['bloque'] == true) ? TonSigh.danger : TonSigh.succes),
               KpiSigh(
-                  libelle: 'Mots de passe à renouveler',
-                  valeur: nombre(comptes.where((r) => r['reinit'] == true).length),
-                  icone: LucideIcons.keyRound,
-                  ton: TonSigh.attention),
-              KpiSigh(
                   libelle: 'Double facteur manquant',
                   valeur: nombre(actifs.where((r) => r['mfaExige'] == true && r['mfa'] != true).length),
                   icone: LucideIcons.shieldAlert,
                   ton: TonSigh.attention),
               KpiSigh(libelle: 'Tentatives refusées', valeur: nombre(tentatives), icone: LucideIcons.shieldX, ton: tentatives > 0 ? TonSigh.danger : TonSigh.neutre),
-              KpiSigh(
-                  libelle: 'Sessions ouvertes',
-                  valeur: nombre(ouvertes),
-                  icone: LucideIcons.monitor,
-                  ton: TonSigh.info,
-                  indice: 'Verrou à ${pol['inactiviteMin']} min'),
             ]),
             const SizedBox(height: 16),
             OngletsSigh(

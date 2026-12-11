@@ -28,6 +28,9 @@ class ConfigClinique {
   /// La valeur de la clé `port` présente mais invalide (ignorée) ; `null` : aucune.
   final Object? portIgnore;
 
+  /// Ce poste a-t-il été installé COMME MÈRE ? Le port n'est écrit que par la page « Port du service de la mère » de l'installateur (jamais sur un fileul).
+  bool get installeCommeMere => port != null;
+
   /// Le port du service de la mère que cette configuration donne (source et refus nommé compris).
   PortMere get portMere => resoudrePortMere(lu: port, brutIgnore: portIgnore);
 

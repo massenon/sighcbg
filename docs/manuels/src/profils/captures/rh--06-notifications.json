@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Pharmacie",
+   "libelle": "Surveillant",
    "rect": [
-    824.1,
+    815.8,
     141.0,
-    127.4,
+    127.6,
     38.0
    ]
   },
   {
-   "libelle": "Gestionnaire de stock",
+   "libelle": "Responsable Maternité",
    "rect": [
-    959.6,
+    951.3,
     141.0,
-    204.8,
+    213.0,
     38.0
    ]
   },
@@ -84,7 +84,7 @@
    "libelle": "Voir",
    "rect": [
     931.0,
-    286.0,
+    270.0,
     92.0,
     30.0
    ]
@@ -93,7 +93,7 @@
    "libelle": "Acquitter",
    "rect": [
     931.0,
-    320.0,
+    304.0,
     92.0,
     28.0
    ]
@@ -183,18 +183,9 @@
    "libelle": "Voir",
    "rect": [
     931.0,
-    861.0,
+    877.0,
     92.0,
     30.0
-   ]
-  },
-  {
-   "libelle": "Acquitter",
-   "rect": [
-    931.0,
-    895.0,
-    92.0,
-    28.0
    ]
   },
   {
@@ -224,6 +215,12 @@
    1440.0,
    900.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -239,7 +236,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -261,63 +258,81 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   870.6,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   910.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   954.6,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1114.0,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1219.3,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1244.3,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1259.3,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1275.8,
    12.0,
-   16.0,
+   19.6,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1305.3,
    0.0,
-   264.4,
+   122.7,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1351.3,
    14.5,
-   160.0,
+   54.7,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1351.3,
    28.5,
-   196.4,
+   46.7,
    13.0
   ],
   "onglets-domaines": [
@@ -329,73 +344,73 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   448.3,
+   531.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   522.3,
+   586.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   676.9,
+   713.5,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   804.1,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   790.8,
+   937.2,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   918.8,
+  "raccourci-Assistant": [
+   1042.3,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1019.9,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1159.2,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1277.0,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -536,39 +551,39 @@
    672.0,
    704.0
   ],
-  "notif-ligne:groupe:creance_agee|critique": [
-   404.0,
-   161.0,
-   632.0,
-   112.0
-  ],
-  "notif-voir:groupe:creance_agee|critique": [
-   931.0,
-   174.0,
-   92.0,
-   30.0
-  ],
-  "notif-acquitter:groupe:creance_agee|critique": [
-   931.0,
-   208.0,
-   92.0,
-   28.0
-  ],
   "notif-ligne:groupe:echeance_fiscale|critique": [
    404.0,
-   273.0,
+   161.0,
    632.0,
    96.0
   ],
   "notif-voir:groupe:echeance_fiscale|critique": [
    931.0,
-   286.0,
+   174.0,
    92.0,
    30.0
   ],
   "notif-acquitter:groupe:echeance_fiscale|critique": [
    931.0,
-   320.0,
+   208.0,
+   92.0,
+   28.0
+  ],
+  "notif-ligne:creance:NSIA": [
+   404.0,
+   257.0,
+   632.0,
+   112.0
+  ],
+  "notif-voir:creance:NSIA": [
+   931.0,
+   270.0,
+   92.0,
+   30.0
+  ],
+  "notif-acquitter:creance:NSIA": [
+   931.0,
+   304.0,
    92.0,
    28.0
   ],
@@ -638,41 +653,35 @@
    92.0,
    28.0
   ],
-  "notif-ligne:groupe:echeance_declaration|information": [
+  "notif-ligne:creance:SANLAM": [
    404.0,
    752.0,
    632.0,
-   96.0
+   112.0
   ],
-  "notif-voir:groupe:echeance_declaration|information": [
+  "notif-voir:creance:SANLAM": [
    931.0,
    765.0,
    92.0,
    30.0
   ],
-  "notif-acquitter:groupe:echeance_declaration|information": [
+  "notif-acquitter:creance:SANLAM": [
    931.0,
    799.0,
    92.0,
    28.0
   ],
-  "notif-ligne:groupe:a_valider_ecritures|information": [
+  "notif-ligne:groupe:echeance_declaration|information": [
    404.0,
-   848.0,
+   864.0,
    632.0,
    96.0
   ],
-  "notif-voir:groupe:a_valider_ecritures|information": [
+  "notif-voir:groupe:echeance_declaration|information": [
    931.0,
-   861.0,
+   877.0,
    92.0,
    30.0
-  ],
-  "notif-acquitter:groupe:a_valider_ecritures|information": [
-   931.0,
-   895.0,
-   92.0,
-   28.0
   ],
   "kit:modale-pied": [
    384.0,
@@ -685,34 +694,52 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
+    870.6,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    928.2,
+    910.6,
     10.0,
     36.0,
     36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    954.6,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1114.0,
+    15.5,
+    97.4,
+    25.0
    ]
   },
   {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1219.3,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "9 alerte(s) en attente",
+   "message": "10 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1259.3,
     10.0,
     36.0,
     36.0
@@ -721,9 +748,9 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1305.3,
     0.0,
-    264.4,
+    122.7,
     56.0
    ]
   },

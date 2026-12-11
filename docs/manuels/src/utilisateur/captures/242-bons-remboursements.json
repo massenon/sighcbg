@@ -11,7 +11,7 @@
   {
    "libelle": "Tableau de bord facturation",
    "rect": [
-    790.1,
+    854.0,
     141.0,
     245.5,
     38.0
@@ -20,18 +20,18 @@
   {
    "libelle": "Nouvelle facture",
    "rect": [
-    1043.6,
+    1107.5,
     141.0,
     168.1,
     38.0
    ]
   },
   {
-   "libelle": "Facturation & Caisse",
+   "libelle": "Facturation",
    "rect": [
-    1219.7,
+    1283.6,
     141.0,
-    196.3,
+    132.4,
     38.0
    ]
   },
@@ -39,7 +39,7 @@
    "libelle": "Proposer un bon de retour",
    "rect": [
     24.0,
-    471.0,
+    437.0,
     233.6,
     36.0
    ]
@@ -47,8 +47,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    556.2,
-    540.0,
+    1033.9,
+    506.0,
     102.3,
     30.0
    ]
@@ -56,8 +56,8 @@
   {
    "libelle": "Exporter",
    "rect": [
-    666.4,
-    540.0,
+    1144.2,
+    506.0,
     97.1,
     30.0
    ]
@@ -65,6 +65,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -85,7 +91,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -107,63 +113,81 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   753.0,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   793.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   837.0,
+   10.0,
+   163.6,
+   36.0
+  ],
+  "pastille-sync": [
+   1008.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1114.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1139.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1154.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1174.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1200.0,
    0.0,
-   254.2,
+   228.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1246.0,
    14.5,
    160.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1246.0,
    28.5,
-   186.2,
+   160.0,
    13.0
   ],
   "onglets-domaines": [
@@ -175,61 +199,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   117.2,
+   79.3,
+   36.0
+  ],
+  "domaine-Compta": [
+   343.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   531.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   586.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.7,
+   714.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   906.0,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1023.8,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -250,7 +274,7 @@
    1440.0,
    2.0
   ],
-  "m8-remboursements-caisse|fileul": [
+  "m8-remboursements|fileul": [
    0.0,
    100.0,
    1440.0,
@@ -269,92 +293,122 @@
    17.0
   ],
   "fil-lien:2": [
-   168.7,
+   155.2,
    116.0,
-   121.3,
+   141.6,
    17.0
   ],
   "titre-page": [
    24.0,
    141.0,
-   372.1,
+   339.9,
    28.0
   ],
-  "kit:note": [
+  "fusion:m8-remboursements:m8-remboursements-caisse": [
    24.0,
-   251.0,
+   233.0,
    1392.0,
-   82.0
+   554.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   233.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:m8-remboursements": [
+   24.0,
+   233.0,
+   71.2,
+   42.0
+  ],
+  "kit:onglet:m8-remboursements-caisse:actif": [
+   95.2,
+   233.0,
+   129.7,
+   42.0
+  ],
+  "fusion:onglet:m8-remboursements-caisse": [
+   24.0,
+   292.0,
+   1392.0,
+   495.0
+  ],
+  "fusion:description:m8-remboursements-caisse": [
+   24.0,
+   292.0,
+   1392.0,
+   19.0
   ],
   "kit:kpi": [
    24.0,
-   349.0,
+   315.0,
    339.0,
    106.0
   ],
   "kit:kpi-libelle": [
    41.0,
-   366.0,
+   332.0,
    172.8,
    16.0
   ],
   "kit:kpi-valeur": [
    41.0,
-   386.0,
+   352.0,
    14.9,
    32.0
   ],
   "kit:kpi-indice": [
    41.0,
-   422.0,
+   388.0,
    42.6,
    16.0
   ],
   "kit:kpi-pastille": [
    310.0,
-   366.0,
+   332.0,
    36.0,
    36.0
   ],
   "remboursements:proposer": [
    24.0,
-   471.0,
+   437.0,
    233.6,
    36.0
   ],
   "kit:tableau": [
    24.0,
-   523.0,
+   489.0,
    1392.0,
    298.0
   ],
   "kit:tableau-barre": [
    25.0,
-   524.0,
+   490.0,
    1390.0,
    63.0
   ],
   "kit:tableau-recherche": [
    228.2,
-   536.0,
+   502.0,
    320.0,
    38.0
   ],
   "kit:vide": [
    25.0,
-   587.0,
+   553.0,
    1390.0,
    192.0
   ],
   "kit:vide-icone": [
    696.0,
-   643.0,
+   609.0,
    48.0,
    48.0
   ],
   "kit:tableau-pied": [
    25.0,
-   779.0,
+   745.0,
    1390.0,
    41.0
   ],
@@ -375,25 +429,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    753.0,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    793.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Clôturer ma caisse",
+   "rect": [
+    837.0,
+    10.0,
+    163.6,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1008.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1114.0,
     10.0,
     36.0,
     36.0
@@ -402,7 +474,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1154.0,
     10.0,
     36.0,
     36.0
@@ -411,9 +483,9 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1200.0,
     0.0,
-    254.2,
+    228.0,
     56.0
    ]
   },

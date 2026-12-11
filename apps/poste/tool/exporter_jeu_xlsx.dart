@@ -1,6 +1,7 @@
 // L'EXPORT EN XLSX DES DONNÉES CHIFFRÉES DU JEU (Direction, 24/11/2026) : tarifs, catalogues, grilles, assureurs, garanties, produits, emplacements…
 //
-// Tourne SOUS FLUTTER (le magasin du poste importe `package:flutter`), depuis `apps/poste`, avec `TZ=UTC` :
+// Tourne SOUS FLUTTER (le magasin du poste importe `package:flutter`), depuis `apps/poste` (`TZ=UTC` n'est plus nécessaire : l'horodatage de l'archive
+// est posé en UTC par `ecrireClasseur`, mêmes octets sous tout fuseau ; vérifié le 01/12/2026 en UTC+1, les 29 classeurs et LISEZ-MOI.md identiques) :
 //
 //   SIGH_EXPORT_SORTIE=../../docs/donnees-livrees flutter test tool/exporter_jeu_xlsx.dart
 //

@@ -12,7 +12,7 @@
    "libelle": "Pharmacie",
    "rect": [
     1036.9,
-    392.0,
+    141.0,
     127.4,
     38.0
    ]
@@ -21,7 +21,7 @@
    "libelle": "Tableaux de bord par poste",
    "rect": [
     1172.3,
-    392.0,
+    141.0,
     243.7,
     38.0
    ]
@@ -29,8 +29,8 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    370.0,
-    551.0,
+    940.3,
+    300.0,
     102.3,
     30.0
    ]
@@ -38,9 +38,45 @@
   {
    "libelle": "Exporter",
    "rect": [
-    480.3,
-    551.0,
+    1050.6,
+    300.0,
     97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Page précédente",
+   "rect": [
+    1255.1,
+    870.0,
+    38.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "1",
+   "rect": [
+    1297.1,
+    871.0,
+    25.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "2",
+   "rect": [
+    1326.4,
+    870.0,
+    29.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Page suivante",
+   "rect": [
+    1360.0,
+    870.0,
+    38.0,
     30.0
    ]
   },
@@ -49,7 +85,7 @@
    "icone": true,
    "rect": [
     1366.0,
-    647.0,
+    396.0,
     36.0,
     36.0
    ]
@@ -59,7 +95,7 @@
    "icone": true,
    "rect": [
     1366.0,
-    708.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -69,7 +105,7 @@
    "icone": true,
    "rect": [
     1366.0,
-    769.0,
+    518.0,
     36.0,
     36.0
    ]
@@ -79,7 +115,7 @@
    "icone": true,
    "rect": [
     1366.0,
-    828.5,
+    577.5,
     36.0,
     36.0
    ]
@@ -89,7 +125,37 @@
    "icone": true,
    "rect": [
     1366.0,
-    886.5,
+    635.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir la caisse",
+   "icone": true,
+   "rect": [
+    1366.0,
+    693.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir la caisse",
+   "icone": true,
+   "rect": [
+    1366.0,
+    751.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir la caisse",
+   "icone": true,
+   "rect": [
+    1366.0,
+    809.5,
     36.0,
     36.0
    ]
@@ -99,7 +165,7 @@
    "case": true,
    "rect": [
     38.0,
-    657.0,
+    406.0,
     16.0,
     16.0
    ]
@@ -109,7 +175,7 @@
    "case": true,
    "rect": [
     38.0,
-    718.0,
+    467.0,
     16.0,
     16.0
    ]
@@ -119,7 +185,7 @@
    "case": true,
    "rect": [
     38.0,
-    779.0,
+    528.0,
     16.0,
     16.0
    ]
@@ -129,7 +195,7 @@
    "case": true,
    "rect": [
     38.0,
-    838.5,
+    587.5,
     16.0,
     16.0
    ]
@@ -139,7 +205,37 @@
    "case": true,
    "rect": [
     38.0,
-    896.5,
+    645.5,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    38.0,
+    703.5,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    38.0,
+    761.5,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    38.0,
+    819.5,
     16.0,
     16.0
    ]
@@ -147,6 +243,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -167,7 +269,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -189,63 +291,81 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   765.3,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   805.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   849.3,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1008.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1114.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1139.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1154.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1174.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1200.0,
    0.0,
-   254.2,
+   228.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1246.0,
    14.5,
    160.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1246.0,
    28.5,
-   186.2,
+   160.0,
    13.0
   ],
   "onglets-domaines": [
@@ -257,61 +377,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   117.2,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   531.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   586.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.7,
+   713.5,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   805.7,
+  "raccourci-Assistant": [
+   818.5,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   906.7,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1024.6,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -332,299 +452,95 @@
    1440.0,
    2.0
   ],
-  "panneau-ruban": [
+  "dash-caissier|fileul": [
    0.0,
    100.0,
    1440.0,
-   251.0
-  ],
-  "pastille-m8-dashboard": [
-   248.0,
-   104.0,
-   236.6,
-   32.0
-  ],
-  "pastille-m8-facturation": [
-   486.6,
-   104.0,
-   159.7,
-   32.0
-  ],
-  "pastille-m8-factures": [
-   648.3,
-   104.0,
-   106.2,
-   32.0
-  ],
-  "pastille-m8-facture-fiche": [
-   756.6,
-   104.0,
-   137.2,
-   32.0
-  ],
-  "pastille-m8-factures-tiers": [
-   895.7,
-   104.0,
-   174.0,
-   32.0
-  ],
-  "pastille-m8-proforma": [
-   1071.7,
-   104.0,
-   179.9,
-   32.0
-  ],
-  "pastille-m8-paiements": [
-   1253.6,
-   104.0,
-   118.1,
-   32.0
-  ],
-  "pastille-m8-reliquats": [
-   248.0,
-   136.0,
-   109.5,
-   32.0
-  ],
-  "pastille-m8-remboursements": [
-   359.5,
-   136.0,
-   262.7,
-   32.0
-  ],
-  "pastille-m8-facture-avoir": [
-   624.2,
-   136.0,
-   155.9,
-   32.0
-  ],
-  "pastille-m8-caisse": [
-   782.1,
-   136.0,
-   211.5,
-   32.0
-  ],
-  "pastille-m8-sessions-caisse": [
-   995.7,
-   136.0,
-   177.8,
-   32.0
-  ],
-  "pastille-m8-remboursements-caisse": [
-   248.0,
-   168.0,
-   285.1,
-   32.0
-  ],
-  "pastille-m8-credits-patients": [
-   535.1,
-   168.0,
-   272.1,
-   32.0
-  ],
-  "pastille-m8-operations": [
-   809.2,
-   168.0,
-   191.5,
-   32.0
-  ],
-  "pastille-m8-recettes": [
-   1002.8,
-   168.0,
-   189.8,
-   32.0
-  ],
-  "pastille-m8-etat-caisse-modalite": [
-   1194.6,
-   168.0,
-   232.4,
-   32.0
-  ],
-  "pastille-m8-rapprochement-mm": [
-   248.0,
-   200.0,
-   256.1,
-   32.0
-  ],
-  "pastille-m9-dashboard": [
-   248.0,
-   241.0,
-   240.8,
-   32.0
-  ],
-  "pastille-m9-compagnies": [
-   490.8,
-   241.0,
-   214.5,
-   32.0
-  ],
-  "pastille-m9-compagnie-fiche": [
-   707.2,
-   241.0,
-   251.3,
-   32.0
-  ],
-  "pastille-m9-assures": [
-   960.5,
-   241.0,
-   162.7,
-   32.0
-  ],
-  "pastille-m9-conventions": [
-   1125.2,
-   241.0,
-   213.8,
-   32.0
-  ],
-  "pastille-m9-prises-en-charge": [
-   248.0,
-   273.0,
-   162.0,
-   32.0
-  ],
-  "pastille-m9-factures-assureur": [
-   412.0,
-   273.0,
-   251.6,
-   32.0
-  ],
-  "pastille-m9-facture-mere": [
-   665.6,
-   273.0,
-   212.3,
-   32.0
-  ],
-  "pastille-m9-historique": [
-   880.0,
-   273.0,
-   208.0,
-   32.0
-  ],
-  "pastille-m9-creances": [
-   1090.0,
-   273.0,
-   112.2,
-   32.0
-  ],
-  "pastille-m9-relances": [
-   1204.2,
-   273.0,
-   109.0,
-   32.0
-  ],
-  "pastille-mecef-dashboard": [
-   248.0,
-   314.0,
-   199.2,
-   32.0
-  ],
-  "pastille-mecef-factures": [
-   449.2,
-   314.0,
-   193.3,
-   32.0
-  ],
-  "pastille-mecef-transmission": [
-   644.6,
-   314.0,
-   218.5,
-   32.0
-  ],
-  "pastille-mecef-avoirs": [
-   865.1,
-   314.0,
-   185.6,
-   32.0
-  ],
-  "pastille-mecef-journal": [
-   1052.7,
-   314.0,
-   215.9,
-   32.0
-  ],
-  "dash-caissier|fileul": [
-   0.0,
-   351.0,
-   1440.0,
-   520.0
+   771.0
   ],
   "fil-ariane": [
    24.0,
-   367.0,
+   116.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   367.0,
+   116.0,
    43.6,
    17.0
   ],
   "fil-lien:2": [
    163.4,
-   367.0,
+   116.0,
    162.3,
    17.0
   ],
   "titre-page": [
    24.0,
-   392.0,
+   141.0,
    269.1,
    28.0
   ],
   "kit:carte-entete": [
    25.0,
-   485.0,
+   234.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   499.0,
+   248.0,
    1350.0,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   534.0,
+   283.0,
    1390.0,
    630.0
   ],
   "kit:tableau": [
    25.0,
-   534.0,
+   283.0,
    1390.0,
    630.0
   ],
   "kit:tableau-barre": [
    26.0,
-   535.0,
+   284.0,
    1388.0,
    63.0
   ],
   "kit:tableau-recherche": [
    42.0,
-   547.0,
+   296.0,
    320.0,
    38.0
   ],
   "kit:tableau-table": [
    26.0,
-   598.0,
+   347.0,
    1388.0,
    510.0
   ],
   "kit:tableau-entete": [
    66.0,
-   598.0,
+   347.0,
    236.2,
    37.0
   ],
   "kit:tableau-ligne": [
    1331.3,
-   637.0,
+   386.0,
    82.7,
    57.0
+  ],
+  "kit:tableau-pied": [
+   26.0,
+   857.0,
+   1388.0,
+   55.0
   ],
   "pied-legal": [
    0.0,
@@ -643,25 +559,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    765.3,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    805.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    849.3,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1008.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1114.0,
     10.0,
     36.0,
     36.0
@@ -670,7 +604,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1154.0,
     10.0,
     36.0,
     36.0
@@ -679,14 +613,14 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1200.0,
     0.0,
-    254.2,
+    228.0,
     56.0
    ]
   },
   {
-   "message": "Replier le menu",
+   "message": "Déplier le menu",
    "rect": [
     1396.0,
     56.0,
@@ -698,7 +632,7 @@
    "message": "Ouvrir la caisse",
    "rect": [
     1366.0,
-    647.0,
+    396.0,
     36.0,
     36.0
    ]
@@ -707,7 +641,7 @@
    "message": "Ouvrir la caisse",
    "rect": [
     1366.0,
-    708.0,
+    457.0,
     36.0,
     36.0
    ]
@@ -716,7 +650,7 @@
    "message": "Ouvrir la caisse",
    "rect": [
     1366.0,
-    769.0,
+    518.0,
     36.0,
     36.0
    ]
@@ -725,7 +659,7 @@
    "message": "Ouvrir la caisse",
    "rect": [
     1366.0,
-    828.5,
+    577.5,
     36.0,
     36.0
    ]
@@ -734,7 +668,34 @@
    "message": "Ouvrir la caisse",
    "rect": [
     1366.0,
-    886.5,
+    635.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir la caisse",
+   "rect": [
+    1366.0,
+    693.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir la caisse",
+   "rect": [
+    1366.0,
+    751.5,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir la caisse",
+   "rect": [
+    1366.0,
+    809.5,
     36.0,
     36.0
    ]

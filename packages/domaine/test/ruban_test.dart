@@ -36,6 +36,30 @@ void main() {
       });
       continue;
     }
+    // ÉCART VOULU (Direction, 07/12/2026) : le rôle comptable est RÉGLÉ par décision (fiche `RBAC22`, reportée dans la matrice par `reporter-role-rouvert.mjs`) : son ruban
+    // n'est plus celui de la maquette ; il est mesuré sur la matrice, sans les tableaux de la Direction, le coût par agent ni la rentabilité des groupes.
+    if (role == 'comptable') {
+      test('ruban du rôle « comptable » (réglé le 07/12/2026) = les écrans que la matrice lui ouvre, sans les quatre écrans retirés', () {
+        final ids = [for (final d in manifeste.ruban(matrice, role, estMere: true)) for (final r in d.rangees) ...r.ecrans.map((e) => e.id)];
+        expect(ids, isNotEmpty);
+        for (final id in ids) {
+          expect(matrice.peutVoir(role, id), isTrue, reason: id);
+        }
+        for (final id in const ['dash-da', 'dash-croise', 'm10-cout-agent', 'm12-rentabilite-groupes']) {
+          expect(ids, isNot(contains(id)), reason: id);
+        }
+      });
+      continue;
+    }
+    // ÉCART VOULU (Direction, 08/12/2026) : l'accueil gère les couvertures à « Assurés et cartes » (m9-assures, fiche RBAC16) : son ruban est celui de la maquette PLUS cet écran.
+    if (role == 'reception') {
+      test('ruban du rôle « reception » (08/12/2026) = N.tree(reception) de la maquette, plus « Assurés et cartes »', () {
+        final attendu = [for (final d in (c['domaines'] as List)) for (final r in (d as Map)['rangees'] as List) ...((r as Map)['ecrans'] as List).cast<String>()];
+        final ids = [for (final d in manifeste.ruban(matrice, role, estMere: true)) for (final r in d.rangees) ...r.ecrans.map((e) => e.id)];
+        expect(ids.toSet(), {...attendu, 'm9-assures'});
+      });
+      continue;
+    }
     test('ruban du rôle « $role » = N.tree($role) de la maquette', () {
       final attendu = [
         for (final d in (c['domaines'] as List))

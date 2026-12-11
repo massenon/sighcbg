@@ -4,13 +4,15 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m2/praticiens_commun.dart' show praticiens, libelleDePraticien;
 import 'mat_commun.dart';
 
 /// `m4-comptes-rendus` — TROIS pièces aux rubriques propres (accouchement, planning familial, AMIU), et non un gabarit unique : un formulaire commun
 /// aurait fait remplir à la sage-femme des champs sans objet. Le rendu de chaque pièce est ENGENDRÉ depuis sa déclaration (`COMPTES_RENDUS_MATERNITE`) :
-/// ajouter une pièce demain n'exigera pas d'écrire un quatrième écran. Les actes de planification familiale sont NON COUVERTS par les assurances.
+/// ajouter une pièce demain n'exigera pas d'écrire un quatrième écran.
 class EcranComptesRendusMaternite extends StatelessWidget with EcranMaquette {
   const EcranComptesRendusMaternite({super.key});
   @override
@@ -19,7 +21,7 @@ class EcranComptesRendusMaternite extends StatelessWidget with EcranMaquette {
   String get description => 'Comptes rendus d’accouchement, de planning familial et d’AMIU.';
   @override
   String get regle =>
-      'Trois pièces distinctes, aux rubriques propres. Les actes de planification familiale sont tous non couverts par les assurances — la grille gynéco-obstétricale le porte en toutes lettres, et la facture le dit au guichet.';
+      'Trois pièces distinctes, aux rubriques propres.';
 
   static String court(Fiche m) => '${m['label']}'.replaceFirst('Compte rendu ', '');
 
@@ -43,11 +45,6 @@ class EcranComptesRendusMaternite extends StatelessWidget with EcranMaquette {
                     ton: TonSigh.info),
             ]),
             const SizedBox(height: 16),
-            matNote(
-                'Les actes de planification familiale — pose et retrait d’implant, de DIU, injectables — sont NON COUVERTS par les assurances selon la grille gynéco-obstétricale de la clinique. La patiente assurée les règle au tarif non assuré, et la facture en porte le motif.',
-                ton: TonSigh.attention,
-                icone: LucideIcons.shieldOff),
-            const SizedBox(height: 16),
             OngletsSigh(onglets: [
               for (final m in modeles)
                 OngletDef(
@@ -70,14 +67,15 @@ class EcranComptesRendusMaternite extends StatelessWidget with EcranMaquette {
 // ---- Le formulaire d'une pièce, engendré depuis sa déclaration ---------------------------------------------------------------------------------
 
 List<ChampDef> _champs(Magasin m, Fiche mod) {
-  final soignants = m.collection('soignants').actives;
+  // Les signataires : la lecture UNIQUE des praticiens (soignants habilités et agents actifs, sans doublon, sans agent sorti), Direction 07/12/2026.
+  final soignants = matPraticiens(m, personnelDabord: false);
   final femmes = [
     for (final p in trierPar([for (final x in matPatients(m)) if (x['sexe'] == 'F') x], (p) => p['code']))
       OptionChamp('${p['code']}', '${p['code']} — ${p['nom']} ${p['prenom']}')
   ];
-  OptionChamp so(Fiche x) => OptionChamp('${x['id']}', '${x['nomComplet']} — ${x['poste']}');
+  OptionChamp so(Fiche x) => OptionChamp('${x['id']}', libelleDePraticien(x));
   return [
-    ChampDef(nom: 'patientCode', libelle: 'Patiente', type: TypeChamp.select, requis: true, options: femmes),
+    ChampDef(nom: 'patientCode', libelle: 'Patiente', type: TypeChamp.select, requis: true, options: femmes, creation: matCreationPatiente),
     ChampDef(nom: 'sageFemmeId', libelle: 'Sage-femme ou médecin', type: TypeChamp.select, requis: true, options: [
       for (final x in soignants) if (matVrai(x['prescrit']) || matVrai(x['execute'])) so(x)
     ]),
@@ -121,7 +119,7 @@ List<String> _datetimes(Fiche mod) => [
         if ((r as List)[2] == 'datetime') '${r[0]}'
     ];
 
-String _nomSoignant(Magasin m, Object? id) => m.collection('soignants').actives.where((x) => x['id'] == id).map((x) => '${x['nomComplet']}').firstOrNull ?? '—';
+String _nomSoignant(Magasin m, Object? id) => praticiens(m).where((x) => '${x['id']}' == '$id').map((x) => '${x['nomComplet']}').firstOrNull ?? '—';
 
 /// Les valeurs saisies deviennent la fiche : nombres lus, dates-heures recomposées.
 Fiche _fiche(Fiche mod, Fiche v) {
@@ -143,6 +141,12 @@ class _Tableau extends StatelessWidget {
   void _saisir(BuildContext ctx, Magasin m, {Fiche? existante}) {
     final c = ContexteEcran.of(ctx);
     final col = m.collection('crMaternite');
+    // Un compte rendu VALIDÉ est verrouillé (Direction, 07/12/2026) : il ne se modifie plus.
+    final verrou = hosRefusModifierVerrouille(existante, 'compte rendu');
+    if (verrou != null) {
+      ToastsSigh.afficher(ctx, verrou.motif, type: TypeToast.erreur, detail: '${verrou.geste} (${verrou.code})');
+      return;
+    }
     final ctl = ControleurFormulaire(_champs(m, mod), existante != null ? matValeursEdition(existante, _datetimes(mod)) : const {});
     afficherModale<void>(ctx,
         titre: existante == null ? '${mod['label']}' : 'Modifier l’enregistrement',
@@ -221,13 +225,64 @@ class _Tableau extends StatelessWidget {
         ]),
       ]);
 
+  /// LE CERTIFICAT d'accouchement (pour le congé de maternité) ou de grossesse, sur l'état A4 à en-tête de la clinique connectée (« Enregistrer sous » au téléchargement).
+  /// Le texte n'avance aucune donnée médicale au-delà du fait certifié.
+  static void certificat(BuildContext ctx, Fiche r, {required bool accouchement}) {
+    final c = ContexteEcran.of(ctx);
+    final pt = matPatientDe(c.magasin, r['patientCode']);
+    final grossesse = accouchement
+        ? null
+        : c.magasin.collection('dossiersObstetricaux').actives.where((g) => '${g['patientCode']}' == '${r['patientCode']}' || ('${g['patientId'] ?? ''}'.isNotEmpty && '${g['patientId']}' == '${r['patientId']}')).lastOrNull;
+    matImprimer(ctx,
+        titre: accouchement ? 'CERTIFICAT D’ACCOUCHEMENT' : 'CERTIFICAT DE GROSSESSE',
+        sousTitre: '${r['reference']}',
+        filigrane: 'Document officiel',
+        cartouche: [
+          ('Patiente', '${r['patient'] ?? ''}'),
+          ('Dossier', '${r['patientCode'] ?? ''}'),
+          if (pt != null && '${pt['dateNaissance'] ?? ''}'.isNotEmpty) ('Née le', matDateFR(pt['dateNaissance'])),
+          ('Praticien', '${r['sageFemme'] ?? ''}'),
+        ],
+        blocs: [
+          BlocTexte(accouchement
+              ? 'Le praticien soussigné certifie que la patiente désignée ci-dessus a accouché dans l’établissement${'${r['dateAccouchement'] ?? r['dateHeure'] ?? ''}'.isEmpty ? '' : ' le ${matDateFR(r['dateAccouchement'] ?? r['dateHeure'])}'}.'
+              : 'Le praticien soussigné certifie que la patiente désignée ci-dessus est enceinte${grossesse == null || '${grossesse['dpa'] ?? ''}'.isEmpty ? '' : ', date prévue d’accouchement : ${matDateFR(grossesse['dpa'])}'}.'),
+          const BlocTexte('Certificat délivré à la demande de l’intéressée, pour servir et valoir ce que de droit.', italique: true),
+        ],
+        signatures: [Signature('Le Praticien', nom: '${r['sageFemme'] ?? ''}', mention: 'Signature et cachet')]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final m = c.magasin;
     void detail(Fiche r) => afficherTiroir<void>(context,
-        titre: '${r['reference']}', largeurMax: 672, corps: _detail(m, r), pied: (fermer) => [
-              if (c.droit.editer)
+        titre: '${r['reference']}',
+        largeurMax: 672,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (hosDocumentVerrouille(r)) ...[
+            NoteSigh('Validé et verrouillé le ${matDateHeure(r['valideLe'])} par ${r['validePar'] ?? '—'} : il ne se modifie plus.',
+                key: const Key('crm:verrouille'), ton: TonSigh.succes, icone: LucideIcons.lock),
+            const SizedBox(height: 12),
+          ],
+          _detail(m, r),
+        ]),
+        pied: (fermer) => [
+              // Les CERTIFICATS (Direction, 07/12/2026) : d'accouchement (congé de maternité) depuis un compte rendu d'accouchement, de grossesse depuis toute pièce.
+              if (mod['code'] == 'accouchement')
+                BoutonSigh(
+                    key: const Key('crm:certificat-accouchement'),
+                    libelle: 'Certificat d’accouchement (PDF)',
+                    icone: LucideIcons.fileBadge,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => certificat(context, r, accouchement: true)),
+              BoutonSigh(
+                  key: const Key('crm:certificat-grossesse'),
+                  libelle: 'Certificat de grossesse (PDF)',
+                  icone: LucideIcons.fileBadge,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => certificat(context, r, accouchement: false)),
+              if (c.droit.editer && !hosDocumentVerrouille(r)) ...[
                 BoutonSigh(
                     libelle: 'Modifier',
                     icone: LucideIcons.pencil,
@@ -236,10 +291,27 @@ class _Tableau extends StatelessWidget {
                       fermer();
                       _saisir(context, m, existante: r);
                     }),
+                BoutonSigh(
+                    key: const Key('crm:valider'),
+                    libelle: 'Valider et verrouiller',
+                    icone: LucideIcons.lock,
+                    onPressed: () {
+                      final v = hosValiderDocument(r, libelle: 'compte rendu', agent: acteur(c).nom, maintenant: c.aujourdhui);
+                      if (v.refus != null) {
+                        ToastsSigh.afficher(context, v.refus!.motif, type: TypeToast.erreur, detail: '${v.refus!.geste} (${v.refus!.code})');
+                        return;
+                      }
+                      final annuler = m.collection('crMaternite').mettreAJour(r['id'], v.patch!);
+                      m.journaliser('Validation d’un compte rendu de maternité', 'M4', 'Compte rendu', '${r['reference']}', null, {'validePar': acteur(c).nom});
+                      fermer();
+                      ToastsSigh.afficher(context, 'Compte rendu validé et verrouillé.', type: TypeToast.succes, detail: '${r['reference']}', annuler: annuler);
+                    }),
+              ],
             ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (mod['note'] != null) ...[matNote('${mod['note']}'), const SizedBox(height: 12)],
       TableauSigh(
+        archivage: ArchivageLot(collection: m.collection('crMaternite'), droit: c.droit.annuler, entite: 'compte rendu'),
         colonnes: [
           ColonneTableau(cle: 'reference', libelle: 'Référence', texte: (r) => '${r['reference'] ?? ''}'),
           ColonneTableau(cle: 'creeLe', libelle: 'Enregistré le', valeur: (r) => matMs(r['creeLe']), texte: (r) => matDateHeure(r['creeLe'])),
@@ -259,7 +331,7 @@ class _Tableau extends StatelessWidget {
         ],
         actionsLigne: (ctx, r) => [
           BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => detail(r)),
-          if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(context, m, existante: r)),
+          if (c.droit.editer && !hosDocumentVerrouille(r)) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(context, m, existante: r)),
           if (c.droit.annuler)
             BoutonIcone(
                 icone: LucideIcons.archive,

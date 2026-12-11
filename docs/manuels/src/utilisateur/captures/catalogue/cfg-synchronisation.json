@@ -2,16 +2,16 @@
  "id": "cfg-synchronisation",
  "titre": "Synchronisation",
  "libelle": "Synchronisation",
- "domaine": "Système",
+ "domaine": "Poste mère",
  "module": "CFG",
- "moduleLibelle": "Configuration Clinique",
+ "moduleLibelle": "Ce poste",
  "role": "admin",
- "mode": "fileul",
+ "mode": "mère",
  "capture": true,
  "ecransAffiches": [
   "cfg-synchronisation"
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 549
+ "dureeMs": 756
 }

@@ -38,7 +38,8 @@ ResultatFactureTiers emettreFactureTiers(
   required DateTime maintenant,
   required Object? acheteurIfu,
   required Object? acheteurNom,
-  required Object? situationChoisie,
+  Object? aibTaux,
+  String? aibMode,
   required String compagnieCode,
   required String compagnieNom,
   required String periode,
@@ -59,7 +60,8 @@ ResultatFactureTiers emettreFactureTiers(
     fileul: fileul,
     acheteurIfu: acheteurIfu,
     acheteurNom: acheteurNom,
-    situationChoisie: situationChoisie,
+    aibTaux: aibTaux,
+    aibMode: aibMode,
     compagnieCode: compagnieCode,
     compagnieNom: compagnieNom,
     periode: periode,
@@ -69,8 +71,6 @@ ResultatFactureTiers emettreFactureTiers(
     facturesTiers: m.collection(d.colFacturesTiers).toutes,
     facturesMere: m.collection('facturesMere').actives,
     date: maintenant,
-    situations: m.collection('situationsAib').actives,
-    versions: m.collection('baremeAib').actives,
     parametres: parametresAib(m, maintenant),
     auteur: auteur ?? m.utilisateur,
     note: note,
@@ -230,6 +230,12 @@ ResultatAvoirTiers emettreAvoirTiers(
     final aEcrire = statutEcr == 'passee'
         ? d.ecrituresAvoirFactureTiers(fac, montant: e.avoir['montant'] as num, numeroAvoir: '${e.avoir['reference']}', pieceAvoirId: idAvoir, jour: _iso(maintenant), comptes: comptesAib(m, maintenant)).ecritures
         : (statutEcr == 'non_passee' ? const <Map<String, Object?>>[] : e.ecritures);
+    // RG-10 (Direction, 06/12/2026) : contrôle commun d'équilibre avant toute écriture ; déséquilibrée, l'avoir est défait et le refus se nomme.
+    final desequilibre = d.cpaRefusEquilibreAuto(aEcrire, origine: 'Écriture de l’avoir à un tiers');
+    if (desequilibre != null) {
+      defaire();
+      return ResultatAvoirTiers.refus(d.RefusTiersPayeur(desequilibre.code, desequilibre.motif, desequilibre.geste));
+    }
     for (final x in aEcrire) {
       final w = ecr.inserer({...x, 'statut': 'brouillon'}, prefixe: 'ECR');
       ids.add('${w.fiche['id']}');
@@ -380,7 +386,8 @@ VerdictDemandeFactureTiers? appliquerDepotFactureTiers(Magasin m, Fiche depot, {
           maintenant: maintenant,
           acheteurIfu: charge['ifu'],
           acheteurNom: charge['nom'],
-          situationChoisie: charge['situation'],
+          aibTaux: charge['aibTaux'],
+          aibMode: '${charge['aibMode'] ?? ''}',
           compagnieCode: '${charge['compagnieCode']}',
           compagnieNom: rel.compagnieNom,
           periode: '${charge['periode']}',

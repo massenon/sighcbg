@@ -33,7 +33,13 @@ for (const a of activites) if (a.actif === false) for (const id of a.ecrans || [
 
 // Rôles en service (les rôles archivés n'ouvrent plus de session : ils ne figurent pas dans « qui y a accès »).
 const roles = rbac.roles.filter((r) => !r.archive);
-const libelleRole = Object.fromEntries(rbac.roles.map((r) => [r.id, r.label]));
+// Libellés RÉGLABLES : le défaut de l'installation (`IdentiteClinique.libellesRolesDefaut`, « id=Libellé ; … ») l'emporte sur le libellé de la matrice.
+const libellesRegles = {};
+for (const e of ((readFileSync(join(racine, 'packages/domaine/lib/src/impression/identite.dart'), 'utf8').match(/libellesRolesDefaut = '([^']*)'/) || [])[1] || '').split(';')) {
+  const [id, ...l] = e.split('=');
+  if (id && id.trim() && l.join('=').trim()) libellesRegles[id.trim()] = l.join('=').trim();
+}
+const libelleRole = Object.fromEntries(rbac.roles.map((r) => [r.id, libellesRegles[r.id] || r.label]));
 
 // Descriptions des pages d'accès et système, que la maquette ne déclare pas (ses fiches n'en relèvent que le texte affiché).
 const DESCRIPTIONS_SYSTEME = {

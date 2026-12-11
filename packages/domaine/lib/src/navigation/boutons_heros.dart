@@ -43,8 +43,9 @@ class BoutonHeroDef {
 /// La table : écran vers boutons ordonnés (trois au plus).
 const Map<String, List<BoutonHeroDef>> boutonsHerosParEcran = {
   // Pièces certifiantes : le registre, ses types, ses tarifs.
-  'm1-pieces': [BoutonHeroDef.ecran('cfg-types-piece'), BoutonHeroDef.ecran('cfg-certificats', libelle: 'Tarifs des certificats'), BoutonHeroDef.nouveau('Nouvelle pièce')],
-  'cfg-types-piece': [BoutonHeroDef.ecran('m1-pieces'), BoutonHeroDef.ecran('cfg-certificats', libelle: 'Tarifs des certificats')],
+  // 08/12/2026 : `cfg-certificats` s'appelle « Registre des certificats délivrés » (l'identifiant ne change pas).
+  'm1-pieces': [BoutonHeroDef.ecran('cfg-types-piece'), BoutonHeroDef.ecran('cfg-certificats', libelle: 'Certificats délivrés'), BoutonHeroDef.nouveau('Nouvelle pièce')],
+  'cfg-types-piece': [BoutonHeroDef.ecran('m1-pieces'), BoutonHeroDef.ecran('cfg-certificats', libelle: 'Certificats délivrés')],
   'cfg-certificats': [BoutonHeroDef.ecran('cfg-types-piece')],
   // Écrans qui gèrent un import : « Importer » parmi les trois.
   'cfg-tarifs': [BoutonHeroDef.importer('tarifs')],
@@ -65,7 +66,9 @@ const Map<String, List<BoutonHeroDef>> boutonsHerosParEcran = {
   'm9-compagnies': [BoutonHeroDef.importer('assureurs')],
   'm9-conventions': [BoutonHeroDef.importer('souscripteurs')],
   'm9-assures': [BoutonHeroDef.importer('couvertures-assurance')],
-  'm10-personnel': [BoutonHeroDef.importer('personnel')],
+  'm10-personnel': [BoutonHeroDef.importer('personnel'), BoutonHeroDef.ecran('cfg-organisation', libelle: 'Fonctions, postes et services')],
+  // Primes diverses : accès direct à la création des fonctions (une fonction créée peut recevoir une prime), Direction 26/11/2026.
+  'm10-primes': [BoutonHeroDef.ecran('cfg-organisation', libelle: 'Fonctions, postes et services')],
   'm10-prestataires': [BoutonHeroDef.importer('prestataires')],
   // Affectation de poste (module RH, lot 3, 24/11/2026) : affecter (geste réservé), le dossier du personnel, l'organigramme de la configuration.
   'm10-affectations': [

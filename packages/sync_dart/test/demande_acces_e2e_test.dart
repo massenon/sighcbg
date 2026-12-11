@@ -238,6 +238,20 @@ void main() {
     final b2 = await nouvelle('poste-f-0006', identifiant: 'spam.deux');
     await expectLater(client.operer(b2, 'deposer'), throwsA(isA<RefusDemandeAcces>().having((e) => e.refus.code, 'code', daExpediteurBloque)));
 
+    // Sans expiration par défaut (Direction, 29/11/2026) : une demande vieillie de dix ans attend toujours la décision.
+    final s = await nouvelle('poste-i-0009', identifiant: 'sans.limite');
+    await client.operer(s, 'deposer');
+    await mere!.base.exec('UPDATE demandes_acces SET cree_le=cree_le-? WHERE id=?', [10 * 365 * 24 * 3600 * 1000, s.id]);
+    await client.operer(s, 'etat');
+    expect(s.etat, daEtatEnAttente, reason: 'la durée de validité par défaut est 0 : sans expiration');
+
+    // La Direction règle une durée de 72 heures (version datée du réglage, comme la mère la reçoit).
+    final def = definitionDeParametre(daCleValiditeHeures)!;
+    final reglage = Parametre(cle: daCleValiditeHeures, famille: def.famille, type: def.type, valeur: 72, defaut: def.defaut, dateEffet: '2000-01-01', version: 1, auteur: 'Test', motif: 'essai', creeLe: '2026-11-17T08:00:00.000')
+        .toJson();
+    await mere!.base.exec('INSERT INTO fiches(collection,id,data,fieldseq,archive) VALUES(?,?,?,?,?)',
+        [parCollectionParametres, '$daCleValiditeHeures@2000-01-01@1', jsonEncode({...reglage, 'statut': 'actif'}), '{}', 0]);
+
     // Expiration (durée réglée) : la demande vieillie est expirée, au poste comme à la console.
     final x = await nouvelle('poste-g-0007', identifiant: 'lent.x');
     await client.operer(x, 'deposer');

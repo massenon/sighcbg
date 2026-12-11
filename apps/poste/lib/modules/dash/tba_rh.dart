@@ -5,8 +5,8 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'tba_commun.dart';
 
-/// `dash-rh` — « Tableau de bord — Ressources humaines » : le compte RH est FERMÉ depuis le 24/08/2026 (archivé, non supprimé) et les ressources
-/// humaines relèvent de la DAF. Le premier regard dit la décision plutôt que d'afficher un tableau comme si de rien n'était.
+/// `dash-rh` — « Tableau de bord — Ressources humaines ». Relevé du 07/12/2026 : le rôle RH est ACTIF à la clinique (« compte RH fermé » était faux, hérité de la
+/// clinique d'origine) ; le premier regard compte les demandes de congé en attente, et s'ajoutent congés en cours, contrats à échéance proche et badges.
 class EcranDashRh extends StatelessWidget with EcranMaquette {
   const EcranDashRh({super.key});
 
@@ -21,9 +21,16 @@ class EcranDashRh extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: tbaEcoute(c, ['personnel', 'planning', 'evaluations']),
+      listenable: tbaEcoute(c, ['personnel', 'planning', 'evaluations', 'conges', 'contrats', 'badges']),
       builder: (context, _) {
-        final d = tbaRh(personnel: tbaActives(c, 'personnel'), planning: tbaActives(c, 'planning'), auj: c.aujourdhui, evaluations: tbaActives(c, 'evaluations'));
+        final d = tbaRh(
+            personnel: tbaActives(c, 'personnel'),
+            planning: tbaActives(c, 'planning'),
+            auj: c.aujourdhui,
+            evaluations: tbaActives(c, 'evaluations'),
+            conges: tbaActives(c, 'conges'),
+            contrats: tbaActives(c, 'contrats'),
+            badges: tbaActives(c, 'badges'));
         return TbaDash(
           premier: d.premier,
           rapides: [
@@ -32,6 +39,9 @@ class EcranDashRh extends StatelessWidget with EcranMaquette {
               ('m10-evaluations', 'clipboard-check', 'Évaluations', '4 critères, barème de sanction'),
               ('m10-primes', 'gift', 'Primes', 'Grille par fonction'),
               ('m11-calcul', 'calculator', 'Calcul de la paie', 'CNSS, ITS, VPS'),
+              ('m10-conges', 'plane', 'Congés', 'Demandes et circuit de validation'),
+              ('m10-contrats', 'file-clock', 'Contrats', 'Échéances à suivre'),
+              ('m10-badges', 'id-card', 'Badges', 'Pointage des agents'),
             ]),
           ],
           kpis: d.kpis,

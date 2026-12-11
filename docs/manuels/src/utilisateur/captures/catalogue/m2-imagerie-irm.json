@@ -2,7 +2,7 @@
  "id": "m2-imagerie-irm",
  "titre": "Tableau IRM — imagerie par résonance magnétique",
  "libelle": "Tableau IRM",
- "domaine": "Soins",
+ "domaine": "Examens",
  "module": "M2",
  "moduleLibelle": "Imagerie médicale",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 1288
+ "dureeMs": 743
 }

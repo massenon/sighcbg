@@ -1,0 +1,328 @@
+<!-- ENGENDRÉ par engendrer-catalogue.mjs : ne pas éditer à la main -->
+<h3>Personnes et dossiers</h3>
+<div class="jeu">
+<h4>Importation du répertoire patients</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Reprise du répertoire papier : identité, coordonnées, couverture. Jamais de dossier médical.</td></tr>
+<tr><th>Où cliquer</th><td><b>Soins ➔ Patients &amp; Dossier médical ➔ Répertoire des patients</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du répertoire patients</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Accueil, Agent Administratif</td></tr>
+<tr><th>Colonnes</th><td><b>Nom</b>, <b>Prénom</b>, <b>Sexe</b> (obligatoires) ; facultatives : Code patient, Date de naissance, Âge déclaré, Téléphone, Quartier, Adresse, Personne à prévenir, Code assureur, N° de police, Date d’ouverture du dossier, Profession, Téléphone de la personne à prévenir.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Modèle d’accueil : la colonne « Code patient » (facultative) garde le code du registre papier, contrôlé (forme, unicité) ; vide, le code est attribué par le logiciel, après le plus grand numéro de l’année. Le groupe sanguin n’en fait pas partie (renseignement médical, hors du guichet).</li><li>Taille maximale du fichier : 2 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation du personnel</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Fiches des agents : matricule, identité, fonction, service, embauche. Aucune donnée de paie hors salaire de base.</td></tr>
+<tr><th>Où cliquer</th><td><b>RH ➔ Ressources humaines ➔ Personnel</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du personnel</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction</td></tr>
+<tr><th>Colonnes</th><td><b>Matricule</b>, <b>Nom</b>, <b>Prénom</b>, <b>Sexe</b>, <b>Fonction</b>, <b>Poste</b>, <b>Service</b> (obligatoires) ; facultatives : Catégorie, Date d’embauche, Téléphone, N° CNSS, Situation familiale, Date de naissance, Titre médical, Numéro d’ordre, Titre à l’organigramme, IFU de l’agent.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>Exception décidée : depuis un fileul, le personnel part à la mère en demande chiffrée, seulement si l’auteur détient le droit paie (refus <code>DROIT_PAIE_REQUIS</code>)</li><li>Colonne réservée au droit paie : « Salaire de base » (absente du modèle sans ce droit, <code>COLONNE_RESERVEE</code> si le fichier la porte)</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation de la grille salariale</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Catégories, échelons et coefficients relatifs de la grille salariale, avec une date d’effet : une NOUVELLE VERSION datée, jamais un écrasement.</td></tr>
+<tr><th>Où cliquer</th><td>Ou : <b>Système ➔ Importation de données ➔ Importation de la grille salariale</b> (page du jeu : modèle, téléversement, historique).</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin</td></tr>
+<tr><th>Colonnes</th><td><b>Catégorie (code)</b>, <b>Échelon</b>, <b>Coefficient relatif</b>, <b>Date d’effet</b> (obligatoires) ; facultatives : Intitulé de la catégorie, Durée de passage d’échelon (mois), Source.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Aucun montant dans le fichier : le salaire d’une catégorie et d’un échelon est le coefficient multiplié par la valeur de référence que la clinique saisit. Toutes les lignes portent la même date d’effet. Les échelons d’une catégorie se numérotent de 1 sans trou et leurs coefficients ne baissent pas.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation du registre des courriers</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Le registre du courrier départ et arrivée : sens, date, correspondant, objet, nature, service destinataire. Le numéro d’ordre est attribué par le logiciel (série annuelle).</td></tr>
+<tr><th>Où cliquer</th><td><b>Administration ➔ Administration &amp; Ambulance ➔ Courriers (départ / arrivée)</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du registre des courriers</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Agent Administratif</td></tr>
+<tr><th>Colonnes</th><td><b>Sens</b>, <b>Date</b>, <b>Correspondant</b>, <b>Objet</b>, <b>Service destinataire</b> (obligatoires) ; facultatives : Nature, État du traitement, Confidentialité, Accusé de réception, Observations.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » permis</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation du répertoire des ambulances</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Le répertoire des ambulances : véhicules de la clinique, structures partenaires, services publics et transporteurs, avec leurs numéros, leur disponibilité et, pour un véhicule de la clinique, son immatriculation et ses échéances d’assurance et de visite technique.</td></tr>
+<tr><th>Où cliquer</th><td>Ou : <b>Système ➔ Importation de données ➔ Importation du répertoire des ambulances</b> (page du jeu : modèle, téléversement, historique).</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Agent Administratif</td></tr>
+<tr><th>Colonnes</th><td><b>Désignation</b>, <b>Type</b> (obligatoires) ; facultatives : Téléphone, Personne à demander, Base ou localisation, Disponibilité, Immatriculation, Échéance de l’assurance, Échéance de la visite technique, Capacité et équipement, Second numéro, Observations.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » permis</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<h3>Tarifs, prix et catalogues de soins</h3>
+<div class="jeu">
+<h4>Importation des tarifs et prix</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Prix des prestations (consultations, actes, soins, analyses, imagerie, certificats) à deux colonnes, avec les trois états de la colonne assurée, une date d’effet et la décision Oui ou Non : chaque ligne qui change un prix devient une proposition, jamais une réécriture.</td></tr>
+<tr><th>Où cliquer</th><td><b>Système ➔ Configuration Clinique ➔ Catalogue tarifaire</b>, bouton <b>Importer</b> ; <b>Système ➔ Configuration Clinique ➔ Tarifs et prix</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du catalogue des actes</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code</b>, <b>Prix non assuré</b>, <b>Prix assuré</b>, <b>Date d’effet</b> (obligatoires) ; facultatives : Désignation, Famille, Secteur, Prix unique, Couverture, Valider (Oui/Non), Motif, Source, Groupe de taxe, Centre de coût.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Un import de prix ne change jamais le prix en vigueur par lui-même : la ligne devient une proposition soumise à la décision (Oui ou Non), sauf si votre rôle détient le geste de décider et que la ligne dit Oui. Réservé au poste principal : un poste rattaché propose à l’écran « Tarifs et prix ».</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation du catalogue des analyses</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Entrées du catalogue des examens (code, désignation, section). Les variables, unités et bornes ne se reprennent pas : le biologiste les valide.</td></tr>
+<tr><th>Où cliquer</th><td><b>Soins ➔ Laboratoire ➔ Catalogue des analyses</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du catalogue des analyses</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Biologiste</td></tr>
+<tr><th>Colonnes</th><td><b>Code examen</b>, <b>Désignation</b>, <b>Section</b> (obligatoires) ; facultatives : Échantillon, Délai de rendu.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Seule l’entrée du catalogue est créée. Sans variables ni bornes, un examen importé ne peut pas recevoir de résultat avant que le biologiste les ait saisies et validées.</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des unités de mesure</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Unités dans lesquelles les résultats s’expriment : symbole tel que le laboratoire l’écrit, intitulé, domaine.</td></tr>
+<tr><th>Où cliquer</th><td><b>Soins ➔ Laboratoire ➔ Unités de mesure</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des unités de mesure</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Biologiste</td></tr>
+<tr><th>Colonnes</th><td><b>Symbole</b>, <b>Intitulé complet</b>, <b>Domaine</b>.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Le symbole s’écrit comme le laboratoire le lit et ne se normalise JAMAIS : « G/l » (giga par litre) et « g/l » (gramme par litre) sont deux unités. Une unité importée naît « à confirmer » ; le biologiste médical la valide.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation du catalogue de l’imagerie</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Examens d’imagerie : code, libellé, modalité (échographie, radiographie, mammographie, scanner, IRM), voie d’abord, code tarifaire.</td></tr>
+<tr><th>Où cliquer</th><td><b>Système ➔ Configuration Clinique ➔ Catalogue de l’imagerie</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du catalogue de l’imagerie</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction</td></tr>
+<tr><th>Colonnes</th><td><b>Code examen</b>, <b>Intitulé</b>, <b>Modalité</b> (obligatoires) ; facultatives : Voie d’abord, Code tarifaire (si différent), Région anatomique, Préparation du patient.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>PROPOSITION À VALIDER : un examen importé naît « à valider » et le dit ; il ne porte AUCUNE variable de compte rendu (elles se définissent au catalogue). Le prix ne s’importe pas : il vit au référentiel tarifaire.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des types de pièces certifiantes</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Types de pièces certifiantes (certificats, attestations) : sigle, intitulé, direction émettrice, code de grille, trame, signataire, validité et texte en vigueur.</td></tr>
+<tr><th>Où cliquer</th><td><b>Système ➔ Configuration Clinique ➔ Types de pièces certifiantes</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des types de pièces certifiantes</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction</td></tr>
+<tr><th>Colonnes</th><td><b>Sigle de référence</b>, <b>Intitulé de la pièce</b>, <b>Direction émettrice</b> (obligatoires) ; facultatives : Code de grille (tarif), Trame (gabarit de texte), Exige un médecin signataire, Délai de validité (jours), Examens (codes séparés par « / »), À valider, Ce qui reste à valider, Texte en vigueur (document riche).</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Une pièce déjà tenue (même sigle, même intitulé, même direction) refuse la ligne. Le texte en vigueur est un document riche dont les variables sont celles du moteur ; il devient une version datée du jour de l’import et exige le geste « Régler les modèles de texte des certificats ». Le prix se règle à « Tarifs et prix ».</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des natures de facture</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Natures proposées à l’émission d’une facture : code, nature, secteur émetteur.</td></tr>
+<tr><th>Où cliquer</th><td><b>Système ➔ Configuration Clinique ➔ Natures de facture</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des natures de facture</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction</td></tr>
+<tr><th>Colonnes</th><td><b>Code</b>, <b>Nature de la facture</b>, <b>Secteur émetteur</b> (obligatoires) ; facultatives : Origine.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Le secteur émetteur se choisit parmi les secteurs que propose l’écran « Natures de facture » (la même liste que la saisie). Une nature importée est proposée à la caisse dès l’import.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<h3>Nomenclatures médicales</h3>
+<div class="jeu">
+<h4>Importation du référentiel des pathologies (CIM-10)</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Référentiel de morbidité : code CIM-10 (ou de la nomenclature de la clinique), libellé, chapitre, déclaration obligatoire.</td></tr>
+<tr><th>Où cliquer</th><td><b>Soins ➔ Consultations &amp; prescriptions ➔ Pathologies &amp; morbidité</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du référentiel des pathologies (CIM-10)</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code CIM-10</b>, <b>Libellé</b> (obligatoires) ; facultatives : Chapitre, Déclaration obligatoire.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Chaque pathologie importée naît « à valider » : le Directeur Médical l’arrête à l’écran « Pathologies &amp; morbidité ». Un chapitre inconnu est rangé « autres ».</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des tranches d’âge du ministère</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Tranches d’âge du rapport sanitaire : une ligne par tranche, l’âge (en années) où elle commence.</td></tr>
+<tr><th>Où cliquer</th><td>Ou : <b>Système ➔ Importation de données ➔ Importation des tranches d’âge du ministère</b> (page du jeu : modèle, téléversement, historique).</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Âge de début (ans)</b> (obligatoires) ; facultatives : Libellé (facultatif).</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Le fichier entier devient UNE nouvelle version datée du jour du réglage « Morbidité : âges de début des tranches » ; la version précédente reste pour les mois passés.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des catégories BI-RADS</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Classification BI-RADS des comptes rendus de mammographie et d’échographie mammaire : catégorie, libellé, conduite à tenir.</td></tr>
+<tr><th>Où cliquer</th><td>Ou : <b>Système ➔ Importation de données ➔ Importation des catégories BI-RADS</b> (page du jeu : modèle, téléversement, historique).</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction</td></tr>
+<tr><th>Colonnes</th><td><b>Modalité</b>, <b>Catégorie</b>, <b>Libellé</b> (obligatoires) ; facultatives : Conduite à tenir, À valider par le radiologue.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Sans import, le compte rendu propose la graine ACR 0 à 6, marquée « à valider par le radiologue » ; une catégorie importée remplace la graine pour sa modalité.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<h3>Pharmacie et stocks</h3>
+<div class="jeu">
+<h4>Importation du référentiel produits</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Le référentiel des articles : code, désignation, famille, unité, prix d’achat et prix de vente. Aucune quantité : le stock s’importe à part (stock initial).</td></tr>
+<tr><th>Où cliquer</th><td><b>Logistique ➔ Pharmacie &amp; Stocks ➔ Référentiel produits</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du référentiel produits</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code article</b>, <b>Désignation</b>, <b>Catégorie</b> (obligatoires) ; facultatives : Unité, Prix d’achat unitaire, Prix de vente unitaire, Seuil d’alerte, Emplacement, Code fournisseur, Code-barres, DCI, Forme, Groupe de taxe, Assurance, Seuil maximum, Unités par boîte, Substances / allergènes concernés.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » permis</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des prix d’achat</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Le prix d’achat des articles du référentiel produits, avec une date d’effet et la décision Oui ou Non : chaque ligne qui change un prix devient une proposition (version ajoutée), jamais une réécriture de la fiche. Le prix de vente d’un médicament suit son prix d’achat.</td></tr>
+<tr><th>Où cliquer</th><td>Ou : <b>Système ➔ Importation de données ➔ Importation des prix d’achat</b> (page du jeu : modèle, téléversement, historique).</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code article</b>, <b>Prix d’achat</b>, <b>Date d’effet</b> (obligatoires) ; facultatives : Valider (Oui/Non), Motif, Source.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Un import de prix d’achat ne change jamais le prix en vigueur par lui-même : la ligne devient une proposition soumise à la décision (Oui ou Non), sauf si votre rôle détient le geste de décider et que la ligne dit Oui. Réservé au poste principal : un poste rattaché propose à l’écran « Référentiel produits ».</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation Grand Stock</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Situation initiale du magasin central : articles, lots, péremptions, quantités et prix de revient (inventaire du Grand Stock).</td></tr>
+<tr><th>Où cliquer</th><td><b>Logistique ➔ Pharmacie &amp; Stocks ➔ Stock gros (magasin)</b>, bouton <b>Importer</b><br>Ou : <b>Logistique ➔ Pharmacie &amp; Stocks ➔ Importation Grand Stock</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code article</b>, <b>Désignation</b>, <b>Catégorie</b>, <b>Quantité</b> (obligatoires) ; facultatives : Unité, N° de lot, Date de péremption, Prix de revient unitaire, Seuil d’alerte, Emplacement, Code fournisseur.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation du stock détail initial</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>La situation de départ de la pharmacie (stock détail), article par article. Légitime UNE seule fois par article, tant qu’aucun mouvement n’existe au stock détail.</td></tr>
+<tr><th>Où cliquer</th><td><b>Logistique ➔ Pharmacie &amp; Stocks ➔ Stock détail (pharmacie)</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du stock détail initial</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code article</b>, <b>Quantité</b>.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Lot identifié par son contenu : le même fichier importé deux fois est refusé (<code>LOT_DEJA_IMPORTE</code>)</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation d’un transfert gros → détail</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Un bon de transfert du magasin vers la pharmacie, article par article. Chaque ligne est contrôlée (le stock du magasin ne devient jamais négatif) ; un seul justificatif pour tout le fichier.</td></tr>
+<tr><th>Où cliquer</th><td><b>Logistique ➔ Pharmacie &amp; Stocks ➔ Transferts gros → détail</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation d’un transfert gros → détail</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code article</b>, <b>Quantité</b>, <b>Justificatif</b>.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Lot identifié par son contenu : le même fichier importé deux fois est refusé (<code>LOT_DEJA_IMPORTE</code>)</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation d’un comptage d’inventaire</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>La feuille de comptage (jusqu’à 200 articles) : la quantité comptée par article pour UN magasin. Le comptage est une saisie ; la régularisation du stock reste un geste humain, à la feuille d’inventaire.</td></tr>
+<tr><th>Où cliquer</th><td><b>Logistique ➔ Pharmacie &amp; Stocks ➔ Inventaires</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation d’un comptage d’inventaire</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Magasin</b>, <b>Code article</b>, <b>Quantité comptée</b> (obligatoires) ; facultatives : Date du comptage.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des emplacements</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Les casiers du plan des rayons : code court et stable (celui de l’étiquette), intitulé, zone, conservation, capacité.</td></tr>
+<tr><th>Où cliquer</th><td><b>Logistique ➔ Pharmacie &amp; Stocks ➔ Étiquetage &amp; emplacements</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des emplacements</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock</td></tr>
+<tr><th>Colonnes</th><td><b>Code du casier</b>, <b>Intitulé</b>, <b>Zone</b> (obligatoires) ; facultatives : Température de conservation, Capacité (références), Allée, Étagère, Bac, Observation.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » permis</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<h3>Achats et prestataires</h3>
+<div class="jeu">
+<h4>Importation des fournisseurs</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Fournisseurs de la clinique : identité fiscale, coordonnées, délai, banque.</td></tr>
+<tr><th>Où cliquer</th><td><b>Logistique ➔ Achats &amp; Fournisseurs ➔ Fournisseurs</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des fournisseurs</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Gest. Stock, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>Code fournisseur</b>, <b>Raison sociale</b> (obligatoires) ; facultatives : Type, Ville, Adresse, Téléphone, IFU, Délai de livraison (jours), Banque, N° de compte, RCCM, Courriel, Délai de règlement (jours), Assujetti à l’AIB, Statut.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » permis</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des prestataires externes</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Intervenants extérieurs rémunérés à l’acte : nom, spécialité, téléphone, tarif par acte, IFU, facture normalisée.</td></tr>
+<tr><th>Où cliquer</th><td><b>RH ➔ Ressources humaines ➔ Prestataires externes</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des prestataires externes</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction</td></tr>
+<tr><th>Colonnes</th><td><b>Nom du prestataire</b>, <b>Spécialité / type d’acte</b>, <b>Tarif par acte (FCFA)</b> (obligatoires) ; facultatives : Téléphone, IFU du prestataire, Facture normalisée fournie.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Les actes réalisés ne s’importent pas : c’est un compteur d’activité du mois, il part de zéro. Le numéro (PE-NNNN) est attribué par le logiciel, jamais lu du fichier.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<h3>Assurances</h3>
+<div class="jeu">
+<h4>Importation des compagnies d’assurance</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Compagnies d’assurance : code, raison sociale, contacts, état de la convention, RCCM, adresse, IFU, facturation et recouvrement (mode, délai de paiement, plafond).</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Assurances &amp; Créances ➔ Compagnies partenaires</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des compagnies d’assurance</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>Code compagnie</b>, <b>Raison sociale</b> (obligatoires) ; facultatives : Téléphones, E-mail, Convention, IFU de la compagnie, Personne de contact, RCCM, Adresse, Contact facturation / recouvrement, Téléphone facturation / recouvrement, Courriel facturation / recouvrement, Mode de facturation, Délai de paiement contractuel (jours), Plafond global d’encours (FCFA), Numéro de bon exigé, Observations. Les trois colonnes du médecin-conseil d’un classeur d’avant (retirées le 10/12/2026) sont ignorées, avec un avertissement, sans refus.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des souscripteurs</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Souscripteurs rattachés à une compagnie : n° de police, catégorie, effectif, période.</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Assurances &amp; Créances ➔ Conventions &amp; garanties</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des souscripteurs</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>Souscripteur</b>, <b>N° de police</b>, <b>Code compagnie</b> (obligatoires) ; facultatives : Catégorie, Effectif, Date de début, Date de fin, Interlocuteur.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>La grille de garanties du souscripteur (taux par catégorie, plafonds, exclusions) ne s’importe pas : elle se saisit à l’écran Souscripteurs. Sans elle, la facture reste intégralement au patient.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des garanties des souscripteurs</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Taux et plafonds par souscripteur et par garantie, avec une date d’effet : chaque ligne qui change crée une NOUVELLE VERSION datée, jamais un écrasement.</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Assurances &amp; Créances ➔ Conventions &amp; garanties</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des garanties des souscripteurs</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction, Comptable, Assist. Compta</td></tr>
+<tr><th>Colonnes</th><td><b>N° de police</b>, <b>Catégorie</b>, <b>Garantie</b>, <b>Taux (%)</b>, <b>Date d’effet</b> (obligatoires) ; facultatives : Plafond (FCFA), Unité du plafond, Motif, Source.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Une version ne s’écrit que pour un souscripteur connu (par son numéro de police). La version remplacée reste écrite : une facture émise garde son taux, et une date d’effet qu’une facture a déjà dépassée est refusée. La clé est le souscripteur, la catégorie, la garantie (une catégorie en porte plusieurs : consultation généraliste et spécialiste) et la date d’effet. Une seule version par garantie et par fichier. Un taux identique à celui en vigueur à la date n’écrit rien : la ligne est comptée comme inchangée.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des couvertures d’assurance</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Couverture d’un assuré à une date d’effet, principale (rang 1) ou complémentaire (rang 2) : compagnie, police, matricule, motif, expiration de la carte. La couverture en cours du même rang est close la veille.</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Assurances &amp; Créances ➔ Assurés &amp; cartes</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des couvertures d’assurance</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>Code patient</b>, <b>Code compagnie</b>, <b>N° de police</b>, <b>Date d’effet</b>, <b>Motif</b> (obligatoires) ; facultatives : Catégorie, Taux de prise en charge (%), Expiration de la carte, Couverture concernée, Matricule de l’assuré, La couverture actuelle est.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>La date d’effet et le motif sont OBLIGATOIRES : une date qu’on n’a pas saisie ne s’invente pas (aucune couverture « depuis l’ouverture » n’est écrite par un import). Le dossier du patient suit la couverture en force aujourd’hui, comme à l’écran. Aucune facture n’est écrite ni modifiée. Jeu restreint : les lignes ne voyagent jamais dans une demande à la mère.</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<h3>Comptabilité et pilotage</h3>
+<div class="jeu">
+<h4>Importation du plan comptable</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Comptes SYSCOHADA : numéro, libellé, journal par défaut. La classe se déduit du premier chiffre.</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Comptabilité SYSCOHADA ➔ Plan comptable OHADA</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation du plan comptable</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>N° de compte</b>, <b>Libellé</b> (obligatoires) ; facultatives : Journal.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des soldes d’ouverture</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>À-nouveaux d’un exercice : une pièce du journal AN, en brouillon, équilibrée. Seules les classes 1 à 5 se reportent.</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Comptabilité SYSCOHADA ➔ Bilan d’ouverture &amp; à-nouveaux</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des soldes d’ouverture</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>Date</b>, <b>N° de compte</b> (obligatoires) ; facultatives : Libellé, Tiers, Débit, Crédit.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Taille maximale du fichier : 1 Mo (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des immobilisations</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Registre des biens : désignation, catégorie, date d’acquisition, valeur, durée d’amortissement, compte SYSCOHADA.</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Comptabilité SYSCOHADA ➔ Immobilisations &amp; amortissements</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des immobilisations</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>Désignation du bien</b>, <b>Catégorie</b>, <b>Date d’acquisition</b>, <b>Valeur d’acquisition (FCFA)</b>, <b>Durée d’amortissement (années)</b>, <b>Compte d’immobilisation</b> (obligatoires) ; facultatives : Référence, Fournisseur, État.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>L’amortissement SEMESTRIEL se CALCULE à la lecture, de la date d’acquisition à aujourd’hui : il ne s’importe jamais, et aucune écriture comptable n’est écrite. Un bien cédé ne s’importe pas (la cession se déclare à l’écran). Le numéro IM-NNN est attribué par le logiciel quand la colonne Référence est vide.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des budgets</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Budget prévisionnel par exercice, centre de coûts et nature budgétaire.</td></tr>
+<tr><th>Où cliquer</th><td><b>Finances ➔ Comptabilité SYSCOHADA ➔ Budgets</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des budgets</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Comptable</td></tr>
+<tr><th>Colonnes</th><td><b>Exercice</b>, <b>Centre de coûts</b>, <b>Nature budgétaire</b>, <b>Montant prévisionnel (FCFA)</b>.</td></tr>
+<tr><th>Particularités</th><td><ul><li><b>Jeu restreint</b> : données nominatives, de paie, de comptabilité ou de stock vivant ; ses lignes ne voyagent jamais vers la mère sous forme de demande</li><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Seul un exercice OUVERT reçoit un budget : un exercice en clôture ou clos est refusé en le nommant (la garde des clos est au magasin, l’écran la subit comme le fichier). Le réalisé n’est jamais importé : il se lit des écritures. Le numéro BG-AAAA-NNN est attribué par le logiciel.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>
+<div class="jeu">
+<h4>Importation des centres de coûts</h4>
+<table class="tableau jeu-fiche"><tbody>
+<tr><th>À quoi ça sert</th><td>Axes d’imputation analytique : code, intitulé, type, responsable.</td></tr>
+<tr><th>Où cliquer</th><td><b>Système ➔ Configuration Clinique ➔ Centres de coûts</b>, bouton <b>Importer</b><br>Ou : <b>Système ➔ Importation de données ➔ Importation des centres de coûts</b>.</td></tr>
+<tr><th>Qui (par défaut)</th><td>Admin, Direction, Direction</td></tr>
+<tr><th>Colonnes</th><td><b>Code</b>, <b>Intitulé du centre</b>, <b>Type</b> (obligatoires) ; facultatives : Responsable, Origine.</td></tr>
+<tr><th>Particularités</th><td><ul><li>« Ignorer les existants » refusé (<code>IGNORER_INTERDIT</code>) : une ligne déjà enregistrée est un doublon à corriger</li><li>Le code EST l’imputation que portent les écritures comptables : il ne se double jamais, majuscules et minuscules confondues, et un code tenu n’est jamais modifié.</li><li>Taille maximale du fichier : 512 Ko (réglable)</li></ul></td></tr>
+</tbody></table>
+</div>

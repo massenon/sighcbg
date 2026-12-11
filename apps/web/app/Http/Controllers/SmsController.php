@@ -104,7 +104,7 @@ class SmsController extends Controller
     public function bancTourner(Request $r): JsonResponse
     {
         $this->exigerBanc();
-        $pilote = $r->input('pilote') === 'echec' ? new PiloteEchec() : new PiloteJournal();
+        $pilote = $r->input('pilote') === 'echec' ? new PiloteEchec : new PiloteJournal;
 
         return response()->json(Envoyeur::tourner($pilote, (int) (microtime(true) * 1000) + max(0, (int) $r->input('avance_ms', 0))));
     }

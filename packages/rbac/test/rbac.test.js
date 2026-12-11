@@ -62,8 +62,10 @@ test('assistant de direction : pas de résultats de laboratoire, mais l\'inventa
   assert.ok(droit('assistant_comptable', 'm5-reactifs'));
 });
 test('la Direction signe la paie (surcharge d\'écran), signer n\'est pas saisir', () => { assert.equal(droit('direction', 'm11-validation')[1], 1); });
-test('A2 : le comptable génère les bulletins, il ne valide pas la paie (lecture seule de m11-validation)', () => {
-  assert.deepEqual(droit('comptable', 'm11-validation'), [1, 0, 0]);
+// Décision de la Direction du 07/12/2026 : la VALIDATION DE LA PAIE entre dans l'accès complet du comptable (écriture) ; la séparation des tâches reste au moteur (A2 : celui qui a
+// généré le lot ne le valide pas, refus nommé).
+test('le comptable génère les bulletins et valide la paie (décision du 07/12/2026) ; le moteur refuse à l’auteur du lot de le valider', () => {
+  assert.deepEqual(droit('comptable', 'm11-validation'), [1, 1, 0]);
   assert.equal(droit('comptable', 'm11-calcul')[1], 1, 'il garde la génération');
 });
 test('écran universel : exprimer un besoin est ouvert à tout rôle actif, mais jamais annulable par le passant', () => {
@@ -154,7 +156,7 @@ test('un tableau de bord de rôle n\'est ouvert qu\'à son rôle et aux profils 
 const ouvertures16_11 = {
   dm: ['m10-planning'], infirmier: ['m10-planning'], reception: ['m10-planning'], ambulancier: ['m10-planning'], chirurgien: ['m10-planning'],
   laborantin: ['cfg-tarifs', 'cfg-catalogue'], echographiste: ['cfg-tarifs', 'cfg-catalogue'], responsable_radiologie: ['cfg-tarifs', 'cfg-catalogue'], comptable: ['cfg-tarifs', 'cfg-catalogue'],
-  anesthesiste: ['m6-stock-detail', 'm6-lots'],
+  // 30/11/2026 : l'ouverture du stock de la pharmacie à l'anesthésiste est retirée (hors de son rôle).
   agentadmin: ['m3-plan-lits'], surveillant: ['m3-plan-lits', 'm10-personnel', 'm10-employe-profil'], aide_soignant: ['m3-plan-lits'],
   assistant_comptable: ['m2-stats-consultations', 'm3-stats-hospitalisations', 'm6-point-ventes'],
 };
@@ -175,6 +177,12 @@ test('16/11/2026 : la fiche nomme l\'écran, le module reste fermé ; ni caisse,
   for (const e of ['m6-mouvements', 'm6-inventaire', 'm6-transferts', 'm6-dispensation', 'm6-stock-gros']) assert.equal(droit('anesthesiste', e), null, e);
   for (const r of ['agentadmin', 'surveillant', 'aide_soignant']) for (const e of ['m3-admissions', 'm1-dossier-medical', 'm2-dossiers-consultation']) assert.equal(droit(r, e), null, `${r} → ${e}`);
   for (const r of ['dm', 'infirmier', 'reception', 'ambulancier', 'chirurgien']) for (const e of ['m10-primes', 'm10-presences', 'm11-calcul']) assert.equal(droit(r, e), null, `${r} → ${e}`);
+});
+// Décision de la Direction du 08/12/2026 : la couverture d'assurance quitte l'ouverture du dossier et se gère à « Assurés et cartes » ; l'accueil et la caisse y ajoutent, modifient et
+// archivent une couverture (voir + éditer ; l'archivage d'une couverture est un geste d'écriture de l'écran). Rien d'autre du module Assurances n'est ouvert à l'accueil.
+test('08/12/2026 : l’accueil et la caisse gèrent les couvertures à « Assurés et cartes » ; l’accueil n’a aucun autre écran du module Assurances', () => {
+  for (const r of ['reception', 'caissier']) assert.deepEqual(droit(r, 'm9-assures'), [1, 1, 0], r);
+  for (const id of Object.keys(rbac.parRole.reception)) if (id.startsWith('m9-')) assert.equal(id, 'm9-assures', id);
 });
 test('16/11/2026 : les copies de la matrice et des fiches sont identiques octet pour octet', () => {
   const fs = require('node:fs'); const path = require('node:path'); const racine = path.join(__dirname, '../../..');

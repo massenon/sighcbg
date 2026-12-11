@@ -245,7 +245,8 @@ class _Brouillon {
         intro = m?.introRiche ?? '',
         conclusion = m?.conclusionRiche ?? '',
         f = ControleurFormulaire([
-          const ChampDef(nom: 'nom', libelle: 'Nom du modèle', requis: true, col: ColChamp.plein),
+          // Sur une rangée (Direction, 01/12/2026).
+          const ChampDef(nom: 'nom', libelle: 'Nom du modèle', requis: true, col: ColChamp.demi),
           ChampDef(nom: 'destinataire', libelle: 'Destinataire', type: TypeChamp.select, options: [
             const OptionChamp('', '—'),
             for (final d in {...destinataires, if ((m?.destinataire ?? '').isNotEmpty) m!.destinataire}) OptionChamp(d)

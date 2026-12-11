@@ -38,7 +38,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    1127.7,
+    1191.6,
     352.0,
     102.3,
     30.0
@@ -47,77 +47,218 @@
   {
    "libelle": "Exporter",
    "rect": [
-    1238.0,
+    1301.9,
     352.0,
     97.1,
     30.0
    ]
   },
   {
-   "libelle": "Nouvelle relance",
+   "libelle": "Établir le courrier (1re relance)",
+   "icone": true,
    "rect": [
-    41.0,
-    394.0,
-    144.0,
-    28.0
+    1287.0,
+    464.0,
+    36.0,
+    36.0
    ]
   },
   {
-   "libelle": "Imprimer la lettre",
+   "libelle": "Consigner un appel",
    "icone": true,
    "rect": [
     1327.0,
-    498.0,
+    464.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Modifier la relance",
+   "libelle": "Consigner une promesse de paiement",
    "icone": true,
    "rect": [
     1367.0,
-    498.0,
+    464.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Imprimer la lettre",
+   "libelle": "Établir le courrier (1re relance)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    525.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner un appel",
    "icone": true,
    "rect": [
     1327.0,
-    557.0,
+    525.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Modifier la relance",
+   "libelle": "Consigner une promesse de paiement",
    "icone": true,
    "rect": [
     1367.0,
-    557.0,
+    525.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Imprimer la lettre",
+   "libelle": "Établir le courrier (1re relance)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    586.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner un appel",
    "icone": true,
    "rect": [
     1327.0,
-    616.0,
+    586.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Modifier la relance",
+   "libelle": "Consigner une promesse de paiement",
    "icone": true,
    "rect": [
     1367.0,
-    616.0,
+    586.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Établir le courrier (1re relance)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    647.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner un appel",
+   "icone": true,
+   "rect": [
+    1327.0,
+    647.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner une promesse de paiement",
+   "icone": true,
+   "rect": [
+    1367.0,
+    647.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Établir le courrier (1re relance)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    708.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner un appel",
+   "icone": true,
+   "rect": [
+    1327.0,
+    708.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner une promesse de paiement",
+   "icone": true,
+   "rect": [
+    1367.0,
+    708.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Établir le courrier (1re relance)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    769.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner un appel",
+   "icone": true,
+   "rect": [
+    1327.0,
+    769.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner une promesse de paiement",
+   "icone": true,
+   "rect": [
+    1367.0,
+    769.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Établir le courrier (1re relance)",
+   "icone": true,
+   "rect": [
+    1287.0,
+    830.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner un appel",
+   "icone": true,
+   "rect": [
+    1327.0,
+    830.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consigner une promesse de paiement",
+   "icone": true,
+   "rect": [
+    1367.0,
+    830.0,
     36.0,
     36.0
    ]
@@ -127,7 +268,7 @@
    "case": true,
    "rect": [
     37.0,
-    508.0,
+    474.0,
     16.0,
     16.0
    ]
@@ -137,7 +278,7 @@
    "case": true,
    "rect": [
     37.0,
-    567.0,
+    535.0,
     16.0,
     16.0
    ]
@@ -147,7 +288,47 @@
    "case": true,
    "rect": [
     37.0,
-    626.0,
+    596.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    657.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    718.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    779.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    840.0,
     16.0,
     16.0
    ]
@@ -155,6 +336,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -175,7 +362,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -197,61 +384,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   939.5,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   979.5,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1023.5,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1128.9,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1153.9,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1168.9,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1188.9,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1214.9,
    0.0,
    213.1,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1260.9,
    14.5,
    145.1,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1260.9,
    28.5,
    124.6,
    13.0
@@ -265,55 +464,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   117.2,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   104.0,
    36.0
   ],
   "domaine-RH": [
-   449.1,
+   532.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.1,
+   587.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   677.7,
+   714.4,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   804.9,
+  "raccourci-Assistant": [
+   818.8,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   906.0,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -353,7 +558,7 @@
    17.0
   ],
   "fil-lien:2": [
-   168.7,
+   178.1,
    116.0,
    140.5,
    17.0
@@ -388,45 +593,51 @@
    36.0,
    36.0
   ],
+  "relances:file": [
+   24.0,
+   335.0,
+   1392.0,
+   586.0
+  ],
   "kit:tableau": [
    24.0,
    335.0,
    1392.0,
-   370.0
+   586.0
   ],
   "kit:tableau-barre": [
    25.0,
    336.0,
    1390.0,
-   99.0
+   63.0
   ],
   "kit:tableau-recherche": [
-   207.7,
+   373.8,
    348.0,
-   320.0,
+   267.3,
    38.0
   ],
   "kit:tableau-table": [
    25.0,
-   435.0,
+   399.0,
    1390.0,
-   228.0
+   480.0
   ],
   "kit:tableau-entete": [
    65.0,
-   443.0,
-   136.1,
+   407.0,
+   113.4,
    37.0
   ],
   "kit:tableau-ligne": [
-   1311.0,
-   488.0,
-   104.0,
+   1271.0,
+   454.0,
+   144.0,
    57.0
   ],
   "kit:tableau-pied": [
    25.0,
-   663.0,
+   879.0,
    1390.0,
    41.0
   ],
@@ -447,34 +658,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
+    939.5,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    928.2,
+    979.5,
     10.0,
     36.0,
     36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1023.5,
+    15.5,
+    97.4,
+    25.0
    ]
   },
   {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1128.9,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "2 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1168.9,
     10.0,
     36.0,
     36.0
@@ -483,7 +703,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1214.9,
     0.0,
     213.1,
     56.0
@@ -499,10 +719,217 @@
    ]
   },
   {
-   "message": "Compagnie",
+   "message": "Période",
+   "rect": [
+    649.1,
+    348.0,
+    267.3,
+    38.0
+   ]
+  },
+  {
+   "message": "Établir le courrier (1re relance)",
+   "rect": [
+    1287.0,
+    464.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner un appel",
+   "rect": [
+    1327.0,
+    464.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner une promesse de paiement",
+   "rect": [
+    1367.0,
+    464.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Établir le courrier (1re relance)",
+   "rect": [
+    1287.0,
+    525.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner un appel",
+   "rect": [
+    1327.0,
+    525.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner une promesse de paiement",
+   "rect": [
+    1367.0,
+    525.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Établir le courrier (1re relance)",
+   "rect": [
+    1287.0,
+    586.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner un appel",
+   "rect": [
+    1327.0,
+    586.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner une promesse de paiement",
+   "rect": [
+    1367.0,
+    586.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Établir le courrier (1re relance)",
+   "rect": [
+    1287.0,
+    647.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner un appel",
+   "rect": [
+    1327.0,
+    647.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner une promesse de paiement",
+   "rect": [
+    1367.0,
+    647.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Établir le courrier (1re relance)",
+   "rect": [
+    1287.0,
+    708.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner un appel",
+   "rect": [
+    1327.0,
+    708.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner une promesse de paiement",
+   "rect": [
+    1367.0,
+    708.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Établir le courrier (1re relance)",
+   "rect": [
+    1287.0,
+    769.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner un appel",
+   "rect": [
+    1327.0,
+    769.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner une promesse de paiement",
+   "rect": [
+    1367.0,
+    769.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Établir le courrier (1re relance)",
+   "rect": [
+    1287.0,
+    830.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner un appel",
+   "rect": [
+    1327.0,
+    830.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consigner une promesse de paiement",
+   "rect": [
+    1367.0,
+    830.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Période",
    "rect": [
     535.7,
-    348.0,
+    950.0,
+    270.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Compagnie",
+   "rect": [
+    813.7,
+    950.0,
     320.0,
     38.0
    ]
@@ -510,64 +937,19 @@
   {
    "message": "Niveau",
    "rect": [
-    863.7,
-    348.0,
+    1141.7,
+    950.0,
     256.0,
     38.0
    ]
   },
   {
-   "message": "Imprimer la lettre",
+   "message": "Nature de l’action",
    "rect": [
-    1327.0,
-    498.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Modifier la relance",
-   "rect": [
-    1367.0,
-    498.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer la lettre",
-   "rect": [
-    1327.0,
-    557.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Modifier la relance",
-   "rect": [
-    1367.0,
-    557.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Imprimer la lettre",
-   "rect": [
-    1327.0,
-    616.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Modifier la relance",
-   "rect": [
-    1367.0,
-    616.0,
-    36.0,
-    36.0
+    41.0,
+    996.0,
+    320.0,
+    38.0
    ]
   }
  ],

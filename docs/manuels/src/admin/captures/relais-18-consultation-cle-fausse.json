@@ -13,8 +13,8 @@
    "libelle": "Tableau de bord du relais",
    "rect": [
     12,
-    165.5,
-    246.4,
+    165.7,
+    246,
     36
    ]
   },
@@ -22,8 +22,8 @@
    "libelle": "Tableau de bord de la clinique",
    "rect": [
     12,
-    201.5,
-    246.4,
+    201.7,
+    246,
     48.4
    ]
   },
@@ -31,8 +31,8 @@
    "libelle": "Synchronisation",
    "rect": [
     12,
-    249.9,
-    246.4,
+    250.1,
+    246,
     36
    ]
   },
@@ -40,8 +40,8 @@
    "libelle": "Alertes et notifications",
    "rect": [
     12,
-    285.9,
-    246.4,
+    286.1,
+    246,
     36
    ]
   },
@@ -49,8 +49,8 @@
    "libelle": "Appareils",
    "rect": [
     12,
-    355.4,
-    246.4,
+    355.6,
+    246,
     36
    ]
   },
@@ -58,8 +58,8 @@
    "libelle": "Boîtes aux lettres",
    "rect": [
     12,
-    391.4,
-    246.4,
+    391.6,
+    246,
     36
    ]
   },
@@ -67,8 +67,8 @@
    "libelle": "Codes d’appairage",
    "rect": [
     12,
-    427.4,
-    246.4,
+    427.6,
+    246,
     36
    ]
   },
@@ -76,8 +76,8 @@
    "libelle": "Indicateurs reçus",
    "rect": [
     12,
-    463.4,
-    246.4,
+    463.6,
+    246,
     36
    ]
   },
@@ -85,8 +85,8 @@
    "libelle": "Consultation des copies",
    "rect": [
     12,
-    499.4,
-    246.4,
+    499.6,
+    246,
     36
    ]
   },
@@ -94,8 +94,8 @@
    "libelle": "Journal d’audit du relais",
    "rect": [
     12,
-    568.9,
-    246.4,
+    569.1,
+    246,
     36
    ]
   },
@@ -103,8 +103,17 @@
    "libelle": "Comptes superadmin",
    "rect": [
     12,
-    604.9,
-    246.4,
+    605.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Double authentification",
+   "rect": [
+    12,
+    641.1,
+    246,
     36
    ]
   },
@@ -112,8 +121,8 @@
    "libelle": "Preuve d’opacité",
    "rect": [
     12,
-    640.9,
-    246.4,
+    677.1,
+    246,
     36
    ]
   },
@@ -121,8 +130,8 @@
    "libelle": "Paramètres du relais",
    "rect": [
     12,
-    710.4,
-    246.4,
+    746.6,
+    246,
     36
    ]
   },
@@ -130,8 +139,8 @@
    "libelle": "Hébergement",
    "rect": [
     12,
-    746.4,
-    246.4,
+    782.6,
+    246,
     36
    ]
   },
@@ -139,8 +148,8 @@
    "libelle": "Sauvegarde du relais",
    "rect": [
     12,
-    782.4,
-    246.4,
+    818.6,
+    246,
     36
    ]
   },
@@ -149,15 +158,15 @@
    "rect": [
     16,
     1007,
-    238.4,
+    238,
     44
    ]
   },
   {
    "libelle": "Afficher le mot de passe",
    "rect": [
-    1343.2,
-    511.5,
+    1343,
+    512.9,
     40,
     40
    ]
@@ -165,17 +174,17 @@
   {
    "libelle": "Ouvrir un coffre",
    "rect": [
-    330.8,
-    623.6,
-    1052.4,
+    331,
+    625.4,
+    1052,
     44
    ]
   },
   {
    "libelle": "Afficher le mot de passe",
    "rect": [
-    1343.2,
-    827.4,
+    1343,
+    828.4,
     40,
     40
    ]
@@ -183,36 +192,36 @@
   {
    "libelle": "",
    "rect": [
-    330.8,
-    883.4,
-    137.7,
+    331,
+    884.4,
+    138.1,
     40
    ]
   },
   {
    "libelle": "Charger et déchiffrer",
    "rect": [
-    330.8,
-    779.4,
-    173.9,
+    331,
+    781.6,
+    174.3,
     40
    ]
   },
   {
    "libelle": "Précédent",
    "rect": [
-    330.8,
-    1023.9,
-    102.3,
+    331,
+    1027.1,
+    102.7,
     40
    ]
   },
   {
    "libelle": "Suivant",
    "rect": [
-    445.1,
-    1023.9,
-    83.7,
+    445.7,
+    1027.1,
+    84.1,
     40
    ]
   }
@@ -226,93 +235,93 @@
   ],
   "carte:VOLUME DE LA COPIE": [
    306,
-   253.1,
+   253.5,
    1102,
-   102.3
+   102.7
   ],
   "carte:CLÉ DE LA CLINIQUE": [
    306,
-   371.4,
+   372.2,
    1102,
-   333
+   334.2
   ],
   "carte:DOSSIERS PATIENTS": [
    306,
-   720.4,
+   722.4,
    1102,
-   368.3
+   369.7
   ],
   "champ:Clé de la clinique": [
-   330.8,
-   511.5,
-   1052.4,
+   331,
+   512.9,
+   1052,
    40
   ],
   "champ:Coffre reçu par courriel": [
-   330.8,
-   692.6,
-   1052.4,
+   331,
+   694.4,
+   1052,
    88
   ],
   "champ:Phrase secrète": [
-   330.8,
-   827.4,
-   1052.4,
+   331,
+   828.4,
+   1052,
    40
   ],
   "champ:Rechercher un dossier": [
-   330.8,
-   920.5,
-   1052.4,
+   331,
+   923.1,
+   1052,
    40
   ],
   "champ:": [
-   330.8,
-   667.6,
-   1052.4,
-   118.8
+   331,
+   669.4,
+   1052,
+   118
   ],
   "col:Fiche": [
-   331.6,
-   961.3,
-   298.5,
-   45.4
+   332,
+   964.1,
+   298.2,
+   45.5
   ],
   "col:Contenu": [
-   630.1,
-   961.3,
-   388.2,
-   45.4
+   630.2,
+   964.1,
+   388,
+   45.5
   ],
   "col:Archivé": [
-   1018.3,
-   961.3,
-   364.1,
-   45.4
+   1018.2,
+   964.1,
+   363.8,
+   45.5
   ],
   "note:Le relais ne détient aucune clé : il sert des enve": [
    306,
    181,
    1102,
-   48.1
+   48.5
   ],
   "note:64 caractères hexadécimaux. Elle n’est pas conserv": [
-   330.8,
-   426.4,
-   1052.4,
-   48.1
+   331,
+   427.4,
+   1052,
+   48.5
   ],
   "note:Clé perdue ? Si la récupération par courriel a été": [
-   330.8,
-   563.5,
-   1052.4,
-   48.1
+   331,
+   564.9,
+   1052,
+   48.5
   ],
   "note:Déchiffrement impossible : clé incorrecte ou copie": [
-   330.8,
-   835.4,
-   1052.4,
-   48.1
+   331,
+   837.6,
+   1052,
+   48.5
   ],
   "barre": [
    0,
@@ -324,7 +333,7 @@
    306,
    90,
    1102,
-   139.1
+   139.5
   ]
  },
  "infobulles": [],

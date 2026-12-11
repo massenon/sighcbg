@@ -18,6 +18,7 @@ import 'dart:convert';
 
 import '../configuration/cfb_donnees.dart' show cfbEssentielles;
 import '../droits/gestes_reserves.dart';
+import '../configuration/cfg_regles_versionnees.dart' show refusValidationMention;
 
 /// Lit TOUTES les fiches d'une collection (archivées comprises) : le moteur ignore lui-même les archivées.
 typedef LectureValidation = List<Map<String, Object?>> Function(String collection);
@@ -31,6 +32,12 @@ List<String> get valVueComplete => gesteReserve(gesteValidationsVueComplete)?.ro
 
 /// Le profil détient-il le geste de validation de la famille [f] ? Matrice en force ([g]) ; absente, l'origine (la liste d'avant).
 bool _valide(FamilleValidation f, String role, DroitsGestes? g) => (g ?? gestesOrigine()).peut(role, f.geste);
+
+/// J3 (Direction, 09/12/2026, extension de la décision I) : le GESTE DE VALIDATION est ouvert aussi à l'ADMINISTRATEUR, comme au professionnel nommé — même règle que les
+/// paramètres ([refusValidationMention] : `null` pour l'administrateur). Le poste rattaché reste refusé (`_refusFileul`) ; la trace porte le rôle et la date. L'enregistrement
+/// (marquage « à valider » d'une fiche modifiée) garde la règle du profil de la famille ([_valide]).
+bool _valideGeste(FamilleValidation f, String role, DroitsGestes? g) =>
+    _valide(f, role, g) || refusValidationMention(posteRattache: false, role: role, libelleRole: '', professionnels: const []) == null;
 
 /// Une cible d'une famille de forme « fiche » : un artefact du code qui ne peut pas porter son propre marquage.
 class CibleValidation {
@@ -454,7 +461,7 @@ List<CompteFamille> valReferentielsAValider(LectureValidation lire, Map<String, 
   final peut = amorcable ?? (_) => true;
   return [
     for (final f in valFamilles)
-      if (role == null || role.isEmpty || _valide(f, role, gestes))
+      if (role == null || role.isEmpty || _valideGeste(f, role, gestes))
         () {
           final arts = valArtefactsDe(f, lire);
           final nonAmorce =
@@ -513,7 +520,7 @@ EtatValidation? valEtatValidation(String familleId, String id, LectureValidation
 /// Le profil peut-il valider cette famille ? (`K.peutValider` : le rôle de la SESSION est un des rôles de la famille.)
 bool valPeutValider(String familleId, String role, {DroitsGestes? gestes}) {
   final f = valFamille(familleId);
-  return f != null && _valide(f, role, gestes);
+  return f != null && _valideGeste(f, role, gestes);
 }
 
 // --- Gestes ---------------------------------------------------------------------------------------------------------------------------------------
@@ -551,7 +558,7 @@ VerdictValidation valValiderReferentiel(
   }
   final gardeMere = _refusFileul(f, fileul);
   if (gardeMere != null) return VerdictValidation.refus(gardeMere);
-  if (!_valide(f, role, gestes)) {
+  if (!_valideGeste(f, role, gestes)) {
     return VerdictValidation.refus(RefusValidation(
         'VALIDATION_RESERVEE',
         'La validation de « ${f.libelle} » est réservée à : ${valProfilsFamille(f, libelles)}. Profil : ${valLibelleRole(role, libelles)}.',

@@ -1,37 +1,35 @@
-// PARITÉ de la copie du réglage dans le miroir Node du banc (`packages/sync/banc/mere.js`, `REGLAGE_CODE`) avec la définition du domaine : clé, valeur d'attente, bornes. Les deux copies
-// ne divergent pas en silence (consigne de la Direction du 18/11/2026 : « plus de valeur en dur »).
+// CLIQUET DU 03/12/2026 (Direction) : PAS D'EXPIRATION POUR L'APPAIRAGE. Un code d'appairage est à usage unique, annulable, régénérable, mais sans durée de validité : ni réglage,
+// ni échéance calculée, ni texte « expire … » dans les écrans d'appairage. Ce test échoue si une durée ou une échéance réapparaît.
 import 'dart:io';
 
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('le miroir Node de la mère porte la même clé, la même valeur d’attente et les mêmes bornes que la définition', () {
-    final src = File('../sync/banc/mere.js').readAsStringSync();
-    final m = RegExp(r"const REGLAGE_CODE = \{ cle: '([^']+)', defaut: (\d+), min: (\d+), max: (\d+) \};").firstMatch(src);
-    expect(m, isNotNull, reason: 'REGLAGE_CODE introuvable dans banc/mere.js');
-    final d = definitionDeParametre(cleValiditeCodeAppairage)!;
-    expect(m!.group(1), cleValiditeCodeAppairage);
-    expect(int.parse(m.group(2)!), d.defaut);
-    expect(int.parse(m.group(3)!), d.min);
-    expect(int.parse(m.group(4)!), d.max);
+  test('aucun réglage de durée de validité d’un code d’appairage', () {
+    expect(definitionDeParametre('mere.validiteCodeAppairageMinutes'), isNull);
   });
 
-  test('aucun écran ni aucune mère n’écrit plus « 15 minutes » pour un code d’appairage', () {
-    final fichiers = [
+  test('la mère n’écrit, ne calcule ni ne contrôle plus aucune échéance de code d’appairage', () {
+    final t = File('../sync_dart/lib/src/mere.dart').readAsStringSync();
+    for (final interdit in ['validiteCodeMs', 'validiteChoisieMs', 'noterCodesExpires', 'codeTtl', 'validite_s', "(c['expire']", "(c0['expire']", "(c1['expire']", 'expire>?', 'expire<=?']) {
+      expect(t.contains(interdit), isFalse, reason: 'mere.dart : $interdit');
+    }
+    final pont = File('../sync_dart/lib/src/pont.dart').readAsStringSync();
+    expect(pont.contains("c['expire']"), isFalse, reason: 'pont.dart : plus de contrôle d’échéance sur un code');
+    expect(pont.contains('expireLe'), isFalse, reason: 'pont.dart : le relais ne reçoit plus d’échéance de code');
+  });
+
+  test('aucun écran d’appairage n’affiche « expire » pour un code', () {
+    for (final f in [
       '../../apps/poste/lib/modules/mere/mra_supervision.dart',
       '../../apps/poste/lib/modules/mere/mrb_cle.dart',
+      '../../apps/poste/lib/modules/mere/mrd_reprise_poste.dart',
       '../../apps/poste/lib/mere/console.dart',
       '../../apps/poste/lib/modules/auth/ins_modale.dart',
-    ];
-    for (final f in fichiers) {
+    ]) {
       final t = File(f).readAsStringSync();
-      expect(RegExp(r'valable\s+15\s+min|\(15 minutes\)|8 caractères, 15 minutes').hasMatch(t), isFalse, reason: f);
-    }
-    for (final f in ['../sync_dart/lib/src/mere.dart', '../sync/banc/mere.js', '../sync_dart/bin/mere.dart']) {
-      final t = File(f).readAsStringSync();
-      expect(t.contains('15 * 60 * 1000'), isFalse, reason: '$f : la durée d’un code est le réglage, pas un littéral');
-      expect(t.contains('900000'), isFalse, reason: '$f : la durée d’un code est le réglage, pas un littéral');
+      expect(RegExp(r"\(expire |'Expire |valable \$|validiteSecondes|validiteMinutes|durée de validité réglée").hasMatch(t), isFalse, reason: f);
     }
   });
 }

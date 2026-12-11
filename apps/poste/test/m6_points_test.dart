@@ -8,6 +8,8 @@ import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
+
+import 'aide_kpis.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
@@ -70,8 +72,8 @@ Future<void> choisir(WidgetTester t, String nom, String cible,
   await t.pump(const Duration(milliseconds: 400));
 }
 
-KpiSigh kpi(WidgetTester t, String libelle) => t.widget<KpiSigh>(
-    find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == libelle));
+/// Carte, ou indicateur passé dans la ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
+KpiSigh kpi(WidgetTester t, String libelle) => carteOuSynthese(t, libelle);
 
 /// Les indicateurs affichés sont ceux que la maquette a lus sur le même réglage.
 void memesIndicateurs(WidgetTester t, Map<String, Object?> vecteur) {
@@ -277,6 +279,10 @@ void main() {
       expect(textes(t).map((x) => x.toLowerCase()), contains('quantité en stock'));
       expect(find.text('Cumul par famille d’articles'), findsOneWidget);
       expect(find.text('Répartition de la valeur par famille'), findsOneWidget);
+      // La colonne de droite porte les « Produits à risque » (décision de l'utilisateur du 10/12/2026) : un graphique, ou « Aucune donnée », jamais vide.
+      expect(find.byKey(const Key('point-stock:risque')), findsOneWidget);
+      expect(find.text('Produits à risque'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('point-stock:risque')), matching: find.byWidgetPredicate((w) => w is GraphiqueBarres || w is CorpsVideSigh)), findsOneWidget);
     });
 
     essai('un flux se lit sur une période : le stock sorti du magasin, au mois puis à l\'année', (t) async {
@@ -318,7 +324,10 @@ void main() {
       final vus = textes(t);
       expect(vus, contains('STOCK RESTANT À LA PHARMACIE'));
       for (final p in ((v['impression'] as Map)['cartouche'] as List).cast<List>()) {
-        expect(vus.any((x) => x.contains(norm(p[1]))), isTrue, reason: '${p[0]} : ${p[1]}');
+        // ÉCART VOULU DATÉ 08/12/2026 (décision de la Direction du 06/12/2026, « valorisation unique au PAMP ») : la méthode imprimée est le coût moyen pondéré,
+        // plus le prix de vente de la maquette. Sur ce jeu, les montants sont les mêmes (PAMP = prix de vente au franc près).
+        final attendu = p[0] == 'Méthode de valorisation' && p[1] == 'Prix de vente' ? 'Coût unitaire moyen pondéré' :'${p[1]}';
+        expect(vus.any((x) => x.contains(norm(attendu))), isTrue, reason: '${p[0]} : $attendu');
       }
       final pied = ((((v['impression'] as Map)['contenu'] as List).first as Map)['table'] as Map)['pied'] as List;
       for (final c in pied.cast<String>().where((x) => x.isNotEmpty)) {

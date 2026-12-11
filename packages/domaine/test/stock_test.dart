@@ -544,6 +544,26 @@ void main() {
     });
   });
 
+  group('compteur « sous le seuil » : une seule manière de compter', () {
+    // Le même seuil (10) pour les trois stocks : le détail et le gros, plus petits que le total, passent plus souvent dessous.
+    final produits = <Map<String, Object?>>[
+      {'stock': 12, 'stockDetail': 4, 'stockGros': 8, 'seuilAlerte': 10},
+      {'stock': 0, 'stockDetail': 0, 'stockGros': 0, 'seuilAlerte': 10},
+      {'stock': 30, 'stockDetail': 20, 'stockGros': 10, 'seuilAlerte': 10},
+      {'stock': 5, 'stockDetail': 5, 'stockGros': 0}, // seuil non fixé : seule la rupture compte
+      {'stock': 0, 'stockDetail': 0, 'stockGros': 0, 'seuilAlerte': ''}, // seuil vide = non fixé : rupture
+    ];
+    test('stock total, détail, gros : rupture comprise, un produit compté une fois', () {
+      expect(nombreSousSeuil(produits), 2);
+      expect(nombreSousSeuil(produits, champ: 'stockDetail'), 3);
+      expect(nombreSousSeuil(produits, champ: 'stockGros'), 5);
+    });
+    test('hors rupture = le compteur moins les ruptures', () {
+      expect(produits.where((p) => sousSeuilHorsRupture(p['stock'], p['seuilAlerte'])).length, 0);
+      expect(nombreSousSeuil([]), 0);
+    });
+  });
+
   group('tri stable', () {
     test('les ex æquo gardent l\'ordre de la collection', () {
       final r = trierStable([

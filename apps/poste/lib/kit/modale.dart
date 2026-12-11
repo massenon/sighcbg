@@ -282,7 +282,10 @@ Future<String?> confirmerAvecMotif(BuildContext context,
     required String message,
     String libelleOk = 'Confirmer',
     bool dangereux = false,
-    bool motifObligatoire = true}) {
+    bool motifObligatoire = true,
+    // Un motif VRAIMENT facultatif (validation d'une mention, décision I du 09/12/2026) : le libellé dit « Motif (facultatif) », sans astérisque. Les autres appels
+    // gardent « Motif * » (le domaine refuse un motif vide en le nommant).
+    bool motifFacultatif = false}) {
   final t = TextEditingController();
   final erreur = ValueNotifier<String?>(null);
   return afficherModale<String>(context,
@@ -300,10 +303,11 @@ Future<String?> confirmerAvecMotif(BuildContext context,
                             fontSize: 14,
                             height: 20 / 14)),
                     const SizedBox(height: 12),
-                    const Padding(
-                        padding: EdgeInsets.only(bottom: 6),
-                        child: Text('Motif *',
-                            style: TextStyle(
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(motifFacultatif && !motifObligatoire ? 'Motif (facultatif)' : 'Motif *',
+                            key: const Key('modale:libelle-motif'),
+                            style: const TextStyle(
                                 color: JetonsShell.slate600,
                                 fontSize: 12,
                                 height: 16 / 12,

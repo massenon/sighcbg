@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config_poste.dart';
+import 'assurance_lot3.dart';
 import 'assures.dart';
 import 'compagnies.dart';
 import 'conventions.dart';
 import 'creances.dart';
+import 'encaissements_assureurs.dart';
+import 'rejets_contestations.dart';
 import 'facture_mere.dart';
 import 'historique.dart';
 import 'prises_en_charge.dart';
@@ -23,8 +26,15 @@ final Map<String, ConstruireEcran> ecransM9 = {
   'm9-conventions': (c, cfg) => const EcranConventions(),
   'm9-prises-en-charge': (c, cfg) => const EcranPrisesEnCharge(),
   'm9-historique': (c, cfg) => const EcranHistoriqueAssureur(),
+  // Lot 2 des écrans (Direction, 08/12/2026) : accords préalables (le registre des bons, lu), extrait de compte assureur, statistiques des assurances (rangées au Pilotage).
+  'm9-accords-prealables': (c, cfg) => const EcranAccordsPrealables(),
+  'm9-extrait-compte': (c, cfg) => const EcranExtraitCompteAssureur(),
+  'pil-stats-assurances': (c, cfg) => const EcranStatsAssurances(),
   'm9-creances': (c, cfg) => const EcranCreances(),
   'm9-relances': (c, cfg) => const EcranRelances(),
   'm9-factures-assureur': (c, cfg) => const EcranReleveAssureur(),
   'm9-facture-mere': (c, cfg) => const EcranFactureMere(),
+  // Direction, 08/12/2026 : écrans ajoutés au manifeste par le poste (`DonneesNavigation.ecransAjoutes`, droits dérivés de « Créances »).
+  'm9-rejets': (c, cfg) => const EcranRejetsContestations(),
+  'm9-encaissements': (c, cfg) => const EcranEncaissementsAssureurs(),
 };

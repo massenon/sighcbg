@@ -11,7 +11,7 @@
    "libelle": "Réinitialiser l’appairage",
    "rect": [
     16.0,
-    598.0,
+    682.0,
     380.0,
     48.0
    ]
@@ -72,9 +72,15 @@
    372.0,
    80.0
   ],
+  "reglages-editeur-vide": [
+   28.0,
+   622.0,
+   99.8,
+   20.0
+  ],
   "reinitialiser-appairage": [
    16.0,
-   598.0,
+   682.0,
    380.0,
    48.0
   ]

@@ -134,12 +134,12 @@ void main() {
     ToastsSigh.viderPourTests();
   });
 
-  test('écart voulu (24/11/2026) : « Statistiques RH » dans une rangée « RH » du ruban Pilotage, réservé au geste rh_statistiques', () {
+  test('écart voulu (24/11/2026) : « Statistiques RH » au méga-menu « Pilotage & analyse », réservé au geste rh_statistiques', () {
     final e = donnees.manifeste.ecran(DonneesNavigation.ecranStatsRh)!;
     expect(e.label, 'Statistiques RH');
     expect(e.domaine, 'Pilotage');
-    expect(e.moduleLabel, DonneesNavigation.libelleRangeeStatsRh);
-    expect(donnees.manifeste.rangeeDe(e.id)!.label, DonneesNavigation.libelleRangeeStatsRh);
+    expect(e.moduleLabel, 'Pilotage & analyse');
+    expect(donnees.manifeste.rangeeDe(e.id)!.label, 'Pilotage & analyse');
     final m = magasin();
     for (final r in donnees.matrice.rolesBruts.map((r) => '${r['id']}')) {
       expect(donnees.matrice.peutVoir(r, e.id), aLeGeste(m, r, gesteRhStatistiques), reason: 'rôle $r : l’écran suit le geste, rien d’autre');
@@ -153,22 +153,30 @@ void main() {
     // Idempotent.
     final j = DonneesNavigation.adapterManifesteJson(DonneesNavigation.adapterManifesteJson((jsonDecodeFichier('assets/donnees/manifeste.json'))));
     expect((j['ecrans'] as List).where((x) => (x as Map)['id'] == e.id), hasLength(1));
-    expect((j['modules'] as List).where((x) => (x as Map)['label'] == DonneesNavigation.libelleRangeeStatsRh && x['domaine'] == 'Pilotage'), hasLength(1));
+    expect((j['modules'] as List).where((x) => (x as Map)['label'] == 'Pilotage RH'), isEmpty, reason: 'la rangée « Pilotage RH » est retirée (26/11/2026)');
   });
 
-  test('25/11/2026 (image 185) : « Statistiques RH » AUSSI au méga-menu « Pilotage & analyse » (rangée principale PIL), même écran, même droit ; sa rangée propre reste « Pilotage RH »', () {
+  test('26/11/2026 : « Statistiques RH » n’est cité que par la rangée principale « Pilotage & analyse » (la rangée « Pilotage RH » est retirée)', () {
     final pil = donnees.manifeste.rangees.firstWhere((r) => r.code == 'PIL' && !r.alias && !r.secondaire);
     expect(pil.label, 'Pilotage & analyse');
-    expect(pil.ecrans.last, DonneesNavigation.ecranStatsRh);
+    // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, « rubans par parcours », `planRubans`) : l'ordre du méga-menu « Pilotage & analyse » est celui du plan
+    // (statistiques RH, des assurances, des dotations, puis le tableau de bord de l'administrateur) ; l'écran y est une seule fois.
+    expect(pil.ecrans, contains(DonneesNavigation.ecranStatsRh));
     expect(pil.ecrans.where((x) => x == DonneesNavigation.ecranStatsRh), hasLength(1));
-    expect(donnees.manifeste.rangees.where((r) => r.label == DonneesNavigation.libelleRangeeStatsRh).single.ecrans, [DonneesNavigation.ecranStatsRh]);
-    expect(donnees.manifeste.rangeeDe(DonneesNavigation.ecranStatsRh)!.label, DonneesNavigation.libelleRangeeStatsRh, reason: 'fil d’Ariane inchangé');
+    expect(donnees.manifeste.rangees.where((r) => r.label == 'Pilotage RH'), isEmpty);
+    expect(donnees.manifeste.rangeeDe(DonneesNavigation.ecranStatsRh)!.label, 'Pilotage & analyse');
     // Le même droit dans les deux rangées : un seul écran, réservé au geste rh_statistiques.
     expect(donnees.matrice.peutVoir('caissier', DonneesNavigation.ecranStatsRh), isFalse);
     expect(donnees.matrice.peutVoir('direction', DonneesNavigation.ecranStatsRh), isTrue);
     final j = DonneesNavigation.adapterManifesteJson(DonneesNavigation.adapterManifesteJson((jsonDecodeFichier('assets/donnees/manifeste.json'))));
     final p = (j['modules'] as List).cast<Map>().firstWhere((m) => m['code'] == 'PIL' && m['alias'] != true && m['secondaire'] != true);
     expect((p['ecrans'] as List).where((x) => x == DonneesNavigation.ecranStatsRh), hasLength(1), reason: 'idempotent');
+  });
+
+  test('26/11/2026 : « Baseline 2025 » devient « Exercice de référence » au ruban et au fil d’Ariane (aucune année dans le libellé)', () {
+    final e = donnees.manifeste.ecran('m12-baseline-2025')!;
+    expect(e.label, DonneesNavigation.libelleEcranReferenceFinanciere);
+    expect(e.label, isNot(contains('2025')));
   });
 
   test('héros : le personnel, les affectations, le pilotage RH (chacun absent si son écran est fermé au rôle)', () {
@@ -180,10 +188,11 @@ void main() {
   cas('la direction financière (droit de rémunération) : indicateurs dont la masse salariale, blocs d’effectifs, de mouvements, de vacance et de montants', (t) async {
     await monter(t, magasin(), role: 'da');
     expect(find.text('Statistiques RH'), findsWidgets);
-    for (final l in ['Effectif à la date de référence', 'Ancienneté moyenne', 'Turnover de la période', 'Taux d’occupation des postes', 'Places vacantes']) {
+    // Direction, 01/12/2026 : quatre cartes ; l'ancienneté moyenne et la masse salariale du mois ne sont plus des cartes.
+    for (final l in ['Effectif à la date de référence', 'Turnover de la période', 'Taux d’occupation des postes', 'Places vacantes']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
-    expect(find.textContaining('Masse salariale de novembre 2026'), findsOneWidget);
+    expect(find.textContaining('Masse salariale de novembre 2026'), findsNothing); // Direction, 01/12/2026 : plus une carte KPI ; le bloc « Évolution de la masse salariale » la porte.
     expect(find.byKey(const Key('stat:barres:effectif_service')), findsOneWidget);
     expect(find.byKey(const Key('stat:pyramide:pyramide_age')), findsOneWidget);
     expect(find.byKey(const Key('stat:barres:masse_salariale')), findsOneWidget);

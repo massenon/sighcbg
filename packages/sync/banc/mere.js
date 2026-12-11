@@ -20,8 +20,7 @@ const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n
 const PORT = +arg('port', 0);
 const DB = arg('db', ':memory:');
 const ADMIN = arg('admin', 'admin-banc');
-/* SURCHARGE de lancement (millisecondes) de la validité d'un code d'appairage : un banc d'essai qui éprouve l'expiration. Absente (production) : la durée est le RÉGLAGE de la mère, voir `validiteCodeMs`. */
-const CODE_TTL_ARG = arg('code-ttl', '') === '' ? null : +arg('code-ttl', '');
+/* Un code d'appairage n'a PAS de durée de validité (décision de la Direction) : plus de surcharge `--code-ttl`, plus de réglage ; usage unique et annulable seulement. */
 const JETON_TTL = +arg('jeton-ttl', 24 * 3600 * 1000);
 const CLINIQUE = 'BAGUIDI'; // la même phrase que IdentiteClinique.confirmationReinit (Dart)
 const DERIVE_MAX_MS = 2 * 60 * 1000;
@@ -35,6 +34,8 @@ const FAMILLES = {
   patients: 'A', rendezvous: 'A',
   /* les FICHES des scans (courriers, documents du dossier patient) et leur registre par empreinte : des fiches descriptives ; le FICHIER reste chez la mère (voir fichiers-ref.js) */
   courriers: 'A', documentsPatient: 'A', fichiers: 'A',
+  /* les documents comptables numérisés (Direction, 01/12/2026) : mêmes fiches de scan ; miroir de `sync_dart/lib/src/mere.dart`. */
+  documentsComptables: 'A',
   /* LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite (A, fiches descriptives) ; miroir de `sync_dart/lib/src/mere.dart`. */
   elementsReference: 'A',
   /* Lot OCR-C : les LECTURES du texte des scans (lecture machine, correction signée d'une personne) : ajout seul, identité commune, jamais vers un téléphone. Le RÉGLAGE de la lecture est un
@@ -264,10 +265,11 @@ function refusPlanningRh(collection, type, champs, actuelle) {
 }
 /* Miroir de `packages/domaine/lib/src/achats/circuit_synchro.dart` (`refusCircuitAchat`) : la mère REFAIT le contrôle de l'état d'un bon écrit par un poste. */
 const RANG_BESOIN = { brouillon: 0, soumis: 1, controle_stock: 2, validation_da: 3, accorde: 4, rejete: 4, complement: 4, prepare: 5, livre: 6, distribue: 6, cloture: 7 };
-const RANG_COMMANDE = { brouillon: 0, attente_validation: 1, validee: 2, transmise: 3, livree: 4, soldee: 5 };
+// 06/12/2026 (achats v2) : la livraison partielle précède « livrée » ; l'annulation est une FIN. Miroir de `_rangCommande` du domaine.
+const RANG_COMMANDE = { brouillon: 0, attente_validation: 1, validee: 2, transmise: 3, partielle: 4, livree: 5, soldee: 6, annulee: 7 };
 const CIRCUIT = {
   besoins: { champ: 'etape', rang: RANG_BESOIN, reserves: ['accorde', 'rejete', 'complement'], aval: ['prepare', 'livre', 'distribue', 'cloture'], detenu: ['accorde', 'prepare', 'livre', 'distribue', 'cloture'], maxCreation: 3, quoi: 'un bon de besoins' },
-  commandes: { champ: 'statutCommande', rang: RANG_COMMANDE, reserves: ['validee'], aval: ['transmise', 'livree', 'soldee'], detenu: ['validee', 'transmise', 'livree', 'soldee'], maxCreation: 1, quoi: 'une commande' },
+  commandes: { champ: 'statutCommande', rang: RANG_COMMANDE, reserves: ['validee'], aval: ['transmise', 'partielle', 'livree', 'soldee'], detenu: ['validee', 'transmise', 'partielle', 'livree', 'soldee'], maxCreation: 1, quoi: 'une commande' },
 };
 function refusCircuitAchat(collection, type, champs, etatActuel) {
   const c = CIRCUIT[collection];
@@ -364,8 +366,6 @@ const ESSENTIELLES = new Set(['tarifs', 'versionsTarif', 'chambres']);
 const MOTIF_ARCHIVAGE = 'Jeu de démonstration, mise en production'; /* le même que cfbMotifArchivageJeuDemo (Dart) */
 
 const PARAMETRES = require('./parametres');
-/* Miroir de la définition `mere.validiteCodeAppairageMinutes` (packages/domaine/lib/src/parametres/definitions.dart) : clé, valeur d'attente et bornes. Un test de parité (domaine) lit ces trois lignes. */
-const REGLAGE_CODE = { cle: 'mere.validiteCodeAppairageMinutes', defaut: 15, min: 1, max: 120 };
 const db = new DatabaseSync(DB);
 db.exec(`
   PRAGMA journal_mode = WAL;
@@ -421,7 +421,7 @@ if (meta('series_patients_depuis') === undefined) {
 }
 /* L'année d'un code de dossier est celle de la CRÉATION du dossier (`dateCreation`, sinon l'horloge du geste en heure locale), jamais celle de la synchronisation. */
 const anneeCreation = (dateCreation, hlc) => { const m = /^(\d{4})-\d{2}-\d{2}/.exec(String(dateCreation || '').trim()); return m ? +m[1] : new Date(+hlc || Date.now()).getFullYear(); };
-const codePatientDe = (n, annee) => `CBG/${n}/${String(annee).slice(-2)}`; // le sigle de la Clinique Baguidi
+const codePatientDe = (n, annee) => `CBG/${String(n).padStart(3, '0')}/${String(annee).slice(-2)}`; // format du 09/12/2026 : rang sur 3 chiffres au moins ; // le sigle de la Clinique Baguidi
 /* Le premier rang libre d'une série : son compteur, sinon au-dessus des codes de l'année détenus et des plages de l'année allouées (donc 1 pour une année neuve). */
 function debutSerie(annee) {
   const v = meta(cleSerie(annee)); if (v !== undefined) return +v;
@@ -891,18 +891,6 @@ function pousser(app, b) {
 }
 
 /* --- routes ------------------------------------------------------------------- */
-/* La DURÉE DE VALIDITÉ d'un code d'appairage (ms) : le RÉGLAGE de la mère en vigueur AUJOURD'HUI — version datée la plus récente dont la date d'effet est passée, relue dans SA base à chaque émission ;
-   hors bornes ou illisible : la valeur d'attente, jamais zéro. La surcharge de lancement l'emporte (bancs). Miroir de `Mere.validiteCodeMs` (Dart). */
-function validiteCodeMs() {
-  if (CODE_TTL_ARG !== null) return CODE_TTL_ARG;
-  const versions = db.prepare("SELECT data FROM fiches WHERE collection='parametres'").all().map((r) => JSON.parse(r.data)).filter((d) => d.statut !== 'archive');
-  const j = new Date();
-  const jour = `${String(j.getFullYear()).padStart(4, '0')}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}`;
-  const r = PARAMETRES.resoudre(REGLAGE_CODE.cle, versions, jour, REGLAGE_CODE);
-  const v = r.ok ? r.valeur : null;
-  const minutes = Number.isInteger(v) && v >= REGLAGE_CODE.min && v <= REGLAGE_CODE.max ? v : REGLAGE_CODE.defaut;
-  return minutes * 60 * 1000;
-}
 const routes = {
   /* --- les scans : la mère les range, un fileul les lit chez elle (blocs scellés). Jamais le relais. --- */
   'GET /sync/fichier/info': (req) => { fAppareil(req); return fInfo(); },
@@ -937,17 +925,14 @@ const routes = {
       if (!anc || anc.role !== 'fileul') throw new Err(404, 'appareil_inconnu', 'Le poste à reprendre est inconnu de la mère (ou n’est pas un fileul).');
       refuserSiDejaRepris(reprise);
     }
-    const ttl = validiteCodeMs();
-    const expire = Date.now() + ttl;
-    db.prepare('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,reprise) VALUES(?,?,?,?,?,?,?)').run(code, b.etiquette || '', role, expire, aff.profil, aff.fonction, reprise);
-    /* La DURÉE DE VALIDITÉ est le RÉGLAGE de la mère (daté, borné), jamais une valeur écrite dans la console : elle est rendue avec le code. */
-    return { code, expire, validite_s: Math.floor(ttl / 1000) };
+    db.prepare('INSERT INTO codes(code,etiquette,role,profil,fonction,reprise) VALUES(?,?,?,?,?,?)').run(code, b.etiquette || '', role, aff.profil, aff.fonction, reprise);
+    /* Un code d'appairage n'a PAS de durée de validité (miroir de `sync_dart/lib/src/mere.dart`) : ni durée ni échéance rendue avec le code. */
+    return { code };
   },
   'POST /appairage': (req, b) => {
     const c = db.prepare('SELECT * FROM codes WHERE code=?').get(String(b.code || ''));
     if (!c) throw new Err(403, 'code_invalide', 'Code d’appairage inconnu.');
     if (c.utilise) throw new Err(403, 'code_utilise', 'Ce code a déjà servi (usage unique).');
-    if (Date.now() > c.expire) throw new Err(403, 'code_expire', 'Ce code a expiré.');
     /* Un poste ne se reprend qu'UNE fois : refus nommé AVANT de consumer le code. */
     if (c.reprise) refuserSiDejaRepris(c.reprise);
     db.prepare('UPDATE codes SET utilise=1 WHERE code=?').run(c.code);
@@ -1039,13 +1024,11 @@ const routes = {
     const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const code = Array.from(crypto.randomBytes(8)).map((x) => alphabet[x % alphabet.length]).join('');
     const aff = affectationMobile(b);
-    const ttl = validiteCodeMs();
-    const expire = Date.now() + ttl;
-    db.prepare('INSERT INTO codes(code,etiquette,role,expire,profil,fonction) VALUES(?,?,?,?,?,?)').run(code, b.etiquette || '', 'mobile', expire, aff.profil, aff.fonction);
+    db.prepare('INSERT INTO codes(code,etiquette,role,profil,fonction) VALUES(?,?,?,?,?)').run(code, b.etiquette || '', 'mobile', aff.profil, aff.fonction);
     // Le relais ne reçoit que l'empreinte ET, à titre d'étiquette d'affichage (jamais d'autorité), le profil et la fonction du code.
     await rel('POST', '/mere/code', { hash: sha(code), profil: aff.profil, fonction: aff.fonction });
-    /* Comme pour un poste : la durée de validité est celle de la mère, rendue avec le code. */
-    return { code, cle: CLE.toString('base64'), profil: aff.profil, fonction: aff.fonction, expire, validite_s: Math.floor(ttl / 1000) };
+    /* Comme pour un poste : aucune durée de validité ni échéance (usage unique seulement). */
+    return { code, cle: CLE.toString('base64'), profil: aff.profil, fonction: aff.fonction };
   },
   'POST /admin/lot': (req, b) => {
     adminOk(req);
@@ -1269,7 +1252,7 @@ function traiterEnveloppe(uuid, p) {
   if (p.type === 'hello') {
     const c = db.prepare('SELECT * FROM codes WHERE code=?').get(String(p.code || ''));
     if (db.prepare('SELECT 1 FROM appareils WHERE uuid=?').get(uuid)) return;
-    if (!c || c.role !== 'mobile' || c.utilise || Date.now() > c.expire) { alerter({ type: 'appareil_inconnu', appareil: uuid }); setMeta('bloque:' + uuid, 'inconnu'); return; }
+    if (!c || c.role !== 'mobile' || c.utilise) { alerter({ type: 'appareil_inconnu', appareil: uuid }); setMeta('bloque:' + uuid, 'inconnu'); return; }
     db.prepare('UPDATE codes SET utilise=1 WHERE code=?').run(c.code);
     // Le profil et la fonction viennent du CODE (table de la mère), jamais du `hello` : un profil déclaré différent est signalé.
     if (p.profil && p.profil !== c.profil) alerter({ type: 'profil_declare_different', appareil: uuid, declare: String(p.profil), code: c.profil });

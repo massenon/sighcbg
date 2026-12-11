@@ -1,0 +1,134 @@
+{
+  "_source": "Hospitalisation › Hospitalisation & surveillance : Transmissions infirmières, Évaluations infirmières, Bilan hydrique & drains, Transferts entre services (Direction, 08/12/2026 ; LOTS-ECRANS-2026-12-08.md). Vecteurs écrits à la main ; données d'ESSAI fictives, aucun nom réel. Seuils : graines, propositions à valider par le médecin chef.",
+  "refusTransmission": [
+    {"nom": "sans séjour", "admissionId": "", "garde": "Matin", "cible": "Douleur", "donnees": "x", "actions": "", "resultats": "", "code": "TRANSMISSION_PATIENT_REQUIS"},
+    {"nom": "sans garde", "admissionId": "A1", "garde": "", "cible": "Douleur", "donnees": "x", "actions": "", "resultats": "", "code": "TRANSMISSION_GARDE_REQUISE"},
+    {"nom": "sans cible", "admissionId": "A1", "garde": "Matin", "cible": "", "donnees": "x", "actions": "", "resultats": "", "code": "TRANSMISSION_CIBLE_REQUISE"},
+    {"nom": "vide", "admissionId": "A1", "garde": "Matin", "cible": "Douleur", "donnees": "", "actions": "", "resultats": "", "code": "TRANSMISSION_VIDE"},
+    {"nom": "valable", "admissionId": "A1", "garde": "Matin", "cible": "Douleur", "donnees": "", "actions": "Antalgique", "resultats": "", "code": null}
+  ],
+  "transmissions": [
+    {"id": "TR1", "admissionId": "A1", "patientId": "P1", "dateHeure": "2026-12-08T07:00:00", "validee": true},
+    {"id": "TR2", "admissionId": "A1", "patientId": "P1", "dateHeure": "2026-12-08T13:00:00"},
+    {"id": "TR3", "admissionId": "A2", "patientId": "P2", "dateHeure": "2026-12-08T09:00:00"},
+    {"id": "TR4", "admissionId": "A1", "patientId": "P1", "dateHeure": "2026-12-08T10:00:00", "statut": "archive"}
+  ],
+  "historiqueA1": ["TR2", "TR1"],
+  "refusEvaluation": [
+    {"nom": "grille inconnue", "grille": "glasgow", "score": 10, "code": "EVALUATION_GRILLE_INCONNUE"},
+    {"nom": "EVA au-delà de 10", "grille": "eva", "score": 11, "code": "EVALUATION_SCORE_HORS_BORNES"},
+    {"nom": "Braden sous 6", "grille": "braden", "score": 5, "code": "EVALUATION_SCORE_HORS_BORNES"},
+    {"nom": "score décimal", "grille": "chute", "score": 12.5, "code": "EVALUATION_SCORE_HORS_BORNES"},
+    {"nom": "score illisible", "grille": "eva", "score": "abc", "code": "EVALUATION_SCORE_HORS_BORNES"},
+    {"nom": "EVA valable", "grille": "eva", "score": "7", "code": null}
+  ],
+  "niveaux": [
+    ["eva", 3, "faible"], ["eva", 4, "modere"], ["eva", 6, "modere"], ["eva", 7, "eleve"],
+    ["braden", 19, "faible"], ["braden", 15, "faible"], ["braden", 14, "modere"], ["braden", 13, "modere"], ["braden", 12, "eleve"], ["braden", 6, "eleve"],
+    ["chute", 0, "faible"], ["chute", 24, "faible"], ["chute", 25, "modere"], ["chute", 45, "eleve"]
+  ],
+  "evaluations": [
+    {"id": "E1", "admissionId": "A1", "grille": "eva", "score": 8, "dateHeure": "2026-12-07T08:00:00"},
+    {"id": "E2", "admissionId": "A1", "grille": "eva", "score": 3, "dateHeure": "2026-12-08T08:00:00"},
+    {"id": "E3", "admissionId": "A1", "grille": "braden", "score": 11, "dateHeure": "2026-12-06T08:00:00"},
+    {"id": "E4", "admissionId": "A2", "grille": "eva", "score": 5, "dateHeure": "2026-12-08T09:00:00", "statut": "archive"}
+  ],
+  "dernieres": ["E2", "E3"],
+  "evolutionA1Eva": [["2026-12-07T08:00:00", 8], ["2026-12-08T08:00:00", 3]],
+  "retards": {
+    "maintenant": "2026-12-08T10:00:00",
+    "heures": 24,
+    "cas": [
+      {"id": "E2", "enCours": true, "retard": false},
+      {"id": "E3", "enCours": true, "retard": true},
+      {"id": "E3", "enCours": false, "retard": false},
+      {"id": "E1", "enCours": true, "retard": false}
+    ]
+  },
+  "bilan": {
+    "id": "B1",
+    "debut": "2026-12-07T08:00:00",
+    "drains": [{"id": "DR1", "type": "Redon", "site": "Abdomen"}, {"id": "DR2", "type": "Lame", "site": "Flanc", "retireLe": "2026-12-07T20:00:00"}],
+    "mouvements": [
+      {"sens": "entree", "nature": "Perfusion", "volume": 1500},
+      {"sens": "entree", "nature": "Boisson", "volume": "500"},
+      {"sens": "sortie", "nature": "Diurèse", "volume": 1200},
+      {"sens": "sortie", "drainId": "DR1", "volume": 150},
+      {"sens": "sortie", "nature": "Diurèse", "volume": 9999, "annule": true}
+    ]
+  },
+  "totaux": {"entrees": 2000, "sorties": 1350, "solde": 650},
+  "bornes": [[650, false], [-501, true], [-500, false], [1000, false], [1001, true]],
+  "refusSaisie": [
+    {"nom": "sens inconnu", "sens": "autre", "nature": "x", "volume": 10, "drainId": "", "code": "BILAN_SENS_INCONNU"},
+    {"nom": "sans nature", "sens": "entree", "nature": " ", "volume": 10, "drainId": "", "code": "BILAN_NATURE_REQUISE"},
+    {"nom": "volume nul", "sens": "entree", "nature": "Boisson", "volume": 0, "drainId": "", "code": "BILAN_VOLUME_INVALIDE"},
+    {"nom": "volume décimal", "sens": "entree", "nature": "Boisson", "volume": 10.5, "drainId": "", "code": "BILAN_VOLUME_INVALIDE"},
+    {"nom": "drain retiré", "sens": "sortie", "nature": "", "volume": 10, "drainId": "DR2", "code": "DRAIN_INACTIF"},
+    {"nom": "drain en entrée", "sens": "entree", "nature": "", "volume": 10, "drainId": "DR1", "code": "DRAIN_SORTIE_SEULE"},
+    {"nom": "recueil valable", "sens": "sortie", "nature": "", "volume": 10, "drainId": "DR1", "code": null}
+  ],
+  "_retraitDrain": "Écart relevé par les manuels (09/12/2026) : « Retirer un drain » — date et heure, agent ; le drain retiré n'accepte plus de recueil et un recueil daté après son retrait ne compte pas dans les sorties.",
+  "retraitDrain": {
+    "bilan": {
+      "id": "B2",
+      "debut": "2026-12-08T06:00:00",
+      "drains": [{"id": "DR1", "type": "Redon", "site": "Abdomen", "poseLe": "2026-12-08T06:30:00"}, {"id": "DR2", "type": "Lame", "site": "Flanc", "poseLe": "2026-12-08T06:30:00", "retireLe": "2026-12-08T09:00:00"}],
+      "mouvements": [
+        {"sens": "sortie", "drainId": "DR2", "volume": 100, "dateHeure": "2026-12-08T08:00:00"},
+        {"sens": "sortie", "drainId": "DR2", "volume": 70, "dateHeure": "2026-12-08T10:00:00"},
+        {"sens": "sortie", "drainId": "DR1", "volume": 40, "dateHeure": "2026-12-08T10:00:00"}
+      ]
+    },
+    "maintenant": "2026-12-08T12:00:00",
+    "sorties": 140,
+    "actifs": ["DR1"],
+    "refus": [
+      {"nom": "drain inconnu", "drainId": "DR9", "retireLe": "2026-12-08T11:00", "code": "DRAIN_INCONNU"},
+      {"nom": "déjà retiré", "drainId": "DR2", "retireLe": "2026-12-08T11:00", "code": "DRAIN_DEJA_RETIRE"},
+      {"nom": "sans heure", "drainId": "DR1", "retireLe": "", "code": "DRAIN_RETRAIT_HEURE_REQUISE"},
+      {"nom": "dans le futur", "drainId": "DR1", "retireLe": "2026-12-08T13:00", "code": "DRAIN_RETRAIT_FUTUR"},
+      {"nom": "avant la pose", "drainId": "DR1", "retireLe": "2026-12-08T06:00", "code": "DRAIN_RETRAIT_AVANT_POSE"},
+      {"nom": "valable", "drainId": "DR1", "retireLe": "2026-12-08T11:00", "code": null}
+    ],
+    "apresRetrait": {"sorties": 140, "actifs": [], "recueil": "DRAIN_INACTIF"}
+  },
+  "cloture": [
+    {"nom": "période en cours", "maintenant": "2026-12-08T07:59:00", "clos": false, "code": "BILAN_PERIODE_EN_COURS"},
+    {"nom": "période écoulée", "maintenant": "2026-12-08T08:00:00", "clos": false, "code": null},
+    {"nom": "déjà clos", "maintenant": "2026-12-09T08:00:00", "clos": true, "code": "BILAN_DEJA_CLOS"}
+  ],
+  "transferts": [
+    {"id": "T1", "admissionId": "A1", "etat": "demande", "dateHeure": "2026-12-08T09:00:00"},
+    {"id": "T2", "admissionId": "A2", "etat": "pris_en_charge", "dateHeure": "2026-12-08T07:00:00"},
+    {"id": "T3", "admissionId": "A3", "etat": "annule", "dateHeure": "2026-12-08T06:00:00"},
+    {"id": "T4", "admissionId": "A4", "etat": "demande", "dateHeure": "2026-12-07T06:00:00"},
+    {"id": "T5", "admissionId": "A5", "etat": "demande", "dateHeure": "2026-12-08T06:00:00", "statut": "archive"}
+  ],
+  "transfertsDuJour": 3,
+  "refusTransfert": [
+    {"nom": "sans séjour", "admission": null, "origine": "Aile A", "destination": "Aile B", "lit": "B1 LIT1", "occupe": false, "motif": "x", "code": "TRANSFERT_SEJOUR_REQUIS"},
+    {"nom": "séjour clos", "admission": {"id": "A9", "statut": "sortie"}, "origine": "Aile A", "destination": "Aile B", "lit": "B1 LIT1", "occupe": false, "motif": "x", "code": "TRANSFERT_SEJOUR_CLOS"},
+    {"nom": "sans service", "admission": {"id": "A9", "statut": "en_cours"}, "origine": "Aile A", "destination": "", "lit": "B1 LIT1", "occupe": false, "motif": "x", "code": "TRANSFERT_SERVICE_REQUIS"},
+    {"nom": "même service", "admission": {"id": "A9", "statut": "en_cours"}, "origine": "Aile A", "destination": "Aile A", "lit": "A1 LIT1", "occupe": false, "motif": "x", "code": "TRANSFERT_MEME_SERVICE"},
+    {"nom": "sans motif", "admission": {"id": "A9", "statut": "en_cours"}, "origine": "Aile A", "destination": "Aile B", "lit": "B1 LIT1", "occupe": false, "motif": " ", "code": "TRANSFERT_MOTIF_REQUIS"},
+    {"nom": "déjà demandé", "admission": {"id": "A1", "statut": "en_cours"}, "origine": "Aile A", "destination": "Aile B", "lit": "B1 LIT1", "occupe": false, "motif": "x", "code": "TRANSFERT_DEJA_DEMANDE"},
+    {"nom": "sans lit", "admission": {"id": "A9", "statut": "en_cours"}, "origine": "Aile A", "destination": "Aile B", "lit": "", "occupe": false, "motif": "x", "code": "TRANSFERT_LIT_REQUIS"},
+    {"nom": "lit d'un autre service", "admission": {"id": "A9", "statut": "en_cours"}, "origine": "Aile A", "destination": "Aile B", "lit": "C1 LIT1", "occupe": false, "motif": "x", "code": "TRANSFERT_LIT_HORS_SERVICE"},
+    {"nom": "lit occupé", "admission": {"id": "A9", "statut": "en_cours"}, "origine": "Aile A", "destination": "Aile B", "lit": "B1 LIT1", "occupe": true, "motif": "x", "code": "TRANSFERT_LIT_OCCUPE"},
+    {"nom": "valable", "admission": {"id": "A9", "statut": "en_cours"}, "origine": "Aile A", "destination": "Aile B", "lit": "B1 LIT1", "occupe": false, "motif": "Avis spécialisé", "code": null}
+  ],
+  "litsAileB": ["B1 LIT1", "B1 LIT2"],
+  "refusPriseEnCharge": [
+    {"nom": "annulé", "etat": "annule", "occupe": false, "enCours": true, "code": "TRANSFERT_NON_DEMANDE"},
+    {"nom": "séjour clos", "etat": "demande", "occupe": false, "enCours": false, "code": "TRANSFERT_SEJOUR_CLOS"},
+    {"nom": "lit pris entre-temps", "etat": "demande", "occupe": true, "enCours": true, "code": "TRANSFERT_LIT_OCCUPE"},
+    {"nom": "valable", "etat": "demande", "occupe": false, "enCours": true, "code": null}
+  ],
+  "refusAnnulation": [
+    {"nom": "après prise en charge", "etat": "pris_en_charge", "motif": "x", "code": "TRANSFERT_DEJA_PRIS_EN_CHARGE"},
+    {"nom": "déjà annulé", "etat": "annule", "motif": "x", "code": "TRANSFERT_DEJA_ANNULE"},
+    {"nom": "sans motif", "etat": "demande", "motif": "", "code": "TRANSFERT_MOTIF_ANNULATION_REQUIS"},
+    {"nom": "valable", "etat": "demande", "motif": "Patient stabilisé", "code": null}
+  ]
+}

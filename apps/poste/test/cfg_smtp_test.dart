@@ -5,8 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show ListesReference, accEditeurAdresseMessage, Parametre, definitionDeParametre;
-import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, ListesReference, accEditeurAdresseMessage, accNoteContactRelais, Parametre, definitionDeParametre;
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/sync/config_pair.dart';
 import 'package:sigh_poste/sync/config_smtp.dart';
@@ -86,13 +85,6 @@ void main() {
     await saisir(t, 'expediteur', 'cnt@clinique.bj');
   }
 
-  String? courrielDe(Magasin m, String objet) {
-    for (final f in m.collection('support').actives) {
-      if (f['objet'] == objet) return f['courriel'] as String?;
-    }
-    return null;
-  }
-
   final enregistrer = find.widgetWithText(BoutonSigh, 'Enregistrer la messagerie');
   final tester = find.widgetWithText(BoutonSigh, 'Envoyer un message de test');
   String texteEtapes(WidgetTester t) => find.byWidgetPredicate((w) => w is Text && (w.key?.toString().contains('smtp:etape-') ?? false)).evaluate().map((e) => (e.widget as Text).data).join(' | ');
@@ -118,9 +110,9 @@ void main() {
       'delai': '20',
       'identifiant': '',
       'expediteur': '',
-      'nom': 'Clinique Baguidi',
+      'nom': IdentiteClinique.nomCourt,
       'repondreA': 'contact@cliniquebaguidi.com',
-      'repondreNom': 'Clinique Baguidi',
+      'repondreNom': IdentiteClinique.nomCourt,
       'motDePasse': '',
     });
     expect(find.text('Non configurée'), findsOneWidget);
@@ -157,7 +149,7 @@ void main() {
     expect(m['a'], ['dg@clinique.bj']);
     expect((m['entetes']! as Map)['subject'], 'SIGH-CBG : test de la messagerie');
     expect(m['corps'], contains('é è à ç ô, symbole €'));
-    expect((m['entetes']! as Map)['reply-to'], 'Clinique Baguidi <contact@cliniquebaguidi.com>', reason: 'En-tête Reply-To proposé par défaut, reçu par le puits');
+    expect((m['entetes']! as Map)['reply-to'], '${IdentiteClinique.nomCourt} <contact@cliniquebaguidi.com>', reason: 'En-tête Reply-To proposé par défaut, reçu par le puits');
     final c = (m['commandes']! as List).cast<String>();
     expect(c.indexOf('AUTH PLAIN ok'), greaterThan(c.indexOf('STARTTLS')));
     expect(ConfigSmtpPoste.lireBrut(d.path)['testeOk'], true, reason: 'le dernier test réussi est retenu');
@@ -224,55 +216,16 @@ void main() {
     expect(() => ConfigSmtpPoste.ecrire(d.path, serveur: 's', port: 25, chiffrement: 'aucun', expediteur: 'pas-une-adresse'), throwsA(isA<FormatException>()));
   });
 
-  casM14('« Contactez l’éditeur » : sans messagerie l’écran le DIT et n’envoie rien ; avec messagerie testée, le courriel PART vraiment', (t) async {
-    if (!puitsDisponible) {
-      markTestSkipped('puits SMTP de la maquette absent du dépôt : envoi réel vérifié sur le dépôt d’origine');
-      return;
-    }
-
+  // 11/12/2026 : la messagerie du poste ne sert plus au contact de l'éditeur : la demande part par le relais (sa messagerie, l'adresse de son .env). Plus de case à cocher.
+  casM14('« Contactez l’éditeur » : aucune case « par courriel » ; l’écran dit que la demande part par le relais', (t) async {
     t.view.physicalSize = const Size(1600, 3000);
     final m = magasinM14();
     await ouvrirM14(t, m, 'contact-editeur');
     t.view.physicalSize = const Size(1600, 3000);
     await t.pump();
-    expect(find.byKey(const Key('support:sans-messagerie:message')), findsOneWidget);
-    expect(find.byKey(const Key('support:courriel:message')), findsNothing);
-    await saisir(t, 'objet', 'Sans messagerie');
-    await saisir(t, 'message', 'Texte');
-    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Envoyer le message'));
-    expect(find.text('Message enregistré dans le logiciel.'), findsOneWidget);
-    expect(find.textContaining('Aucun courriel n’a été envoyé à l’éditeur.'), findsOneWidget);
-
-    // avec une messagerie configurée ET testée, et une adresse d'éditeur RENSEIGNÉE par la clinique (E4704)
-    renseignerAdresseEditeur();
-    final p = (await t.runAsync(demarrer))!;
-    addTearDown(p.fermer);
-    ConfigSmtpPoste.ecrire(d.path, serveur: '127.0.0.1', port: p.port, chiffrement: 'starttls', identifiant: 'clinique', motDePasse: mdp, expediteur: 'cnt@clinique.bj', nom: 'Clinique Baguidi', repondreA: 'contact@cliniquebaguidi.com', repondreNom: 'Clinique Baguidi', verifierCertificat: false);
-    ConfigSmtpPoste.noterTest(d.path, ok: true);
-    ToastsSigh.viderPourTests();
-    await ouvrirM14(t, m, 'contact-editeur');
-    t.view.physicalSize = const Size(1600, 3000);
-    await t.pump();
-    expect(find.byKey(const Key('support:courriel:message')), findsOneWidget, reason: 'la case est offerte');
     expect(find.byKey(const Key('support:sans-messagerie:message')), findsNothing);
-    await saisir(t, 'objet', 'Question sur la comptabilité');
-    await saisir(t, 'message', 'Bonjour, où règle-t-on le plan ? Merci é à ç.');
-    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Envoyer le message'));
-    await attendre(t, () => p.messages.isNotEmpty);
-    expect(p.messages, hasLength(1));
-    final msg = p.messages.single;
-    expect(msg['a'], ['editeur@exemple.test']);
-    expect((msg['entetes']! as Map)['subject'], '[SIGH-CBG] Question sur la comptabilité');
-    expect(msg['corps'], contains('où règle-t-on le plan ? Merci é à ç.'));
-    expect(msg['corps'], contains('Référence : SUP-'));
-    expect((msg['entetes']! as Map)['reply-to'], 'Clinique Baguidi <contact@cliniquebaguidi.com>');
-    await attendre(t, () => EtatSmtpPoste.file!.messages.isNotEmpty && EtatSmtpPoste.file!.messages.single.etat == 'parti');
-    await t.pump(const Duration(milliseconds: 300));
-    // le courriel est passé par la FILE D'ENVOI (état « parti », Message-ID stable = identifiant du message) et la demande porte son identifiant
-    expect(courrielDe(m, 'Question sur la comptabilité'), 'file');
-    expect(EtatSmtpPoste.file!.messages.single.etat, 'parti');
-    expect((msg['entetes']! as Map)['message-id'], contains(EtatSmtpPoste.file!.messages.single.id));
-    expect(find.text('Message envoyé par courriel à l’éditeur.'), findsOneWidget);
+    expect(find.byKey(const Key('support:courriel:message')), findsNothing);
+    expect(find.text(accNoteContactRelais), findsOneWidget);
   });
 
   casM14('« Contactez l’éditeur » : rien n’est saisi (graine vide, 24/11/2026) : l’écran dit que les coordonnées seront saisies à l’installation, jamais « Non renseigné », aucune adresse de message', (t) async {
@@ -287,37 +240,16 @@ void main() {
     expect(accEditeurAdresseMessage, isNull);
   });
 
-  casM14('« Contactez l’éditeur » : un serveur absent met le courriel EN FILE (heure du prochain essai dite, rien de perdu) ; un échec définitif propose « Renvoyer »', (t) async {
+  // 11/12/2026 : une demande ANCIENNE partie par la messagerie du poste (champ `courrielId`) garde son état dans la file des courriels du poste ; un échec définitif propose
+  // toujours « Renvoyer ». Les demandes nouvelles partent par le relais (essais `acces_test` et `contact_editeur_relais_test`).
+  casM14('« Contactez l’éditeur » : une demande ancienne en échec définitif dans la file du poste propose « Renvoyer »', (t) async {
     t.view.physicalSize = const Size(1600, 3000);
     final m = magasinM14();
-    renseignerAdresseEditeur();
-    // messagerie configurée sur un port fermé : le premier essai échoue à l'étape « connexion »
-    final libre = await t.runAsync(() => ServerSocket.bind(InternetAddress.loopbackIPv4, 0));
-    final portFerme = libre!.port;
-    await t.runAsync(libre.close);
-    ConfigSmtpPoste.ecrire(d.path, serveur: '127.0.0.1', port: portFerme, chiffrement: 'aucun', expediteur: 'cnt@clinique.bj', delai: 3);
-    ConfigSmtpPoste.noterTest(d.path, ok: true);
-    await ouvrirM14(t, m, 'contact-editeur');
-    t.view.physicalSize = const Size(1600, 3000);
-    await t.pump();
-    await saisir(t, 'objet', 'Serveur absent');
-    await saisir(t, 'message', 'Texte');
-    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Envoyer le message'));
-    await attendre(t, () => EtatSmtpPoste.file!.messages.isNotEmpty && EtatSmtpPoste.file!.messages.single.etat == 'en_file' && EtatSmtpPoste.file!.messages.single.essais == 1);
-    await t.pump(const Duration(milliseconds: 300));
-    final msg = EtatSmtpPoste.file!.messages.single;
-    expect(msg.etat, 'en_file');
-    expect(msg.etapeEchec, 'connexion');
-    expect(find.text('Demande enregistrée, le courriel est en file.'), findsOneWidget);
-    expect(find.textContaining('En file, prochain essai à'), findsWidgets, reason: 'l’heure du prochain essai est DITE à l’écran');
-    expect(find.text('Non parti'), findsNothing);
-    ToastsSigh.viderPourTests();
-    await t.pump(const Duration(seconds: 30));
-
-    // échec définitif : le bouton « Renvoyer » remet en file
-    msg.etat = 'echec_definitif';
-    msg.essais = 8;
-    msg.prochainEssaiLe = null;
+    final msg = EtatSmtpPoste.file!.ajouter(destinataire: 'editeur@exemple.test', sujet: 'Ancienne', corps: 'Texte', reference: 'SUP-2026-0009', immediat: false)
+      ..etat = 'echec_definitif'
+      ..essais = 8
+      ..prochainEssaiLe = null;
+    m.collection('support').inserer({'reference': 'SUP-2026-0009', 'date': '2026-10-30', 'auteur': 'Agent', 'etat': 'envoyee', 'type': 'message', 'objet': 'Ancienne', 'description': 'Texte', 'courriel': 'file', 'courrielId': msg.id});
     await ouvrirM14(t, m, 'contact-editeur');
     t.view.physicalSize = const Size(1600, 3000);
     await t.pump();

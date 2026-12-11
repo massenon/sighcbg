@@ -24,10 +24,19 @@ import '../droits/gestes_reserves.dart' show DroitsGestes, gestesOrigine, gesteF
 typedef CpdFiche = Map<String, Object?>;
 
 /// Le compte de l'AIB retenu par la clinique : une DETTE envers l'État, reversée le 10 du mois suivant.
-const String cpdCompteAibRetenu = '4478';
+/// L'AIB retenu par la clinique, à reverser : « État, impôts retenus à la source » (447000), compte validé par le comptable le 07/12/2026 (graine).
+const String cpdCompteAibRetenu = '447000';
 
-/// Le compte de l'AIB subi sur ses propres factures : une CRÉANCE sur l'État.
-const String cpdCompteAibSubi = '4492';
+/// Le compte de l'AIB subi sur ses propres factures : une CRÉANCE sur l'État. Graine = le compte décidé (VC-15, 449200) depuis la régénération du jeu du 09/12/2026 ; une version
+/// déjà enregistrée (4492 dans un jeu plus ancien) garde ses comptes, et le rapprochement MECeF lit les comptes de toutes les versions (`rmcComptesAibDe`).
+const String cpdCompteAibSubi = '449200';
+
+/// Le compte d'AIB subi DÉCIDÉ (tableau des comptes du 07/12/2026, VC-15 : « État, avances et acomptes versés sur impôts », 449200), adopté, à contresigner par le comptable.
+/// L'ancienne graine (4492) reste lue par le rapprochement (pièces antérieures).
+const String cpdCompteAibSubiDecide = '449200';
+
+/// L'ANCIENNE graine de l'AIB subi (avant RD-N70, 09/12/2026) : des écritures émises la portent encore ; elle n'est plus proposée, seulement lue par le rapprochement.
+const String cpdCompteAibSubiAncienneGraine = '4492';
 
 /// Le compte d'imputation de l'acompte sur l'impôt sur les bénéfices.
 const String cpdCompteAibImputation = '891';
@@ -196,7 +205,7 @@ CpdTauxAib cpdTauxAibALaDate(Iterable<CpdFiche> versions, String situation, Date
           version: v,
           enAttente: enAttente,
           rang: deLaSituation.indexOf(v) + 1,
-          motif: 'Taux de ${_pct(t)} % arrêté${effet.isEmpty ? '' : ', en vigueur depuis le ${_dateFr(effet)}'}.');
+          motif: 'Taux de ${_pct(t)} %${effet.isEmpty ? ' en vigueur' : ' en vigueur depuis le ${_dateFr(effet)}'}.');
     }
     return CpdTauxAib(
         taux: null,
@@ -217,7 +226,7 @@ CpdTauxAib cpdTauxAibALaDate(Iterable<CpdFiche> versions, String situation, Date
         taux: null,
         enAttente: enAttente,
         code: cpdCodeAibSansBareme,
-        motif: 'Aucune version arrêtée : ${enAttente.map((f) => '${_pct(_taux(f['taux']) ?? 0)} %').join(' et ')} figure(nt) au barème mais n\'est pas arrêté — à valider par la Direction.');
+        motif: 'Aucun taux en vigueur : ${enAttente.map((f) => '${_pct(_taux(f['taux']) ?? 0)} %').join(' et ')} n\'est qu\'une ancienne proposition sans effet — l\'administrateur saisit le taux (écran « Acompte sur impôt (AIB) »).');
   }
   return CpdTauxAib(taux: null, code: cpdCodeAibSansBareme, motif: 'Aucune version de la situation « $libelle » au barème.');
 }
@@ -314,7 +323,7 @@ String? cpdControlerVersionAib(Map<String, Object?> saisie, CpdFiche? record, It
   final arrete = '${saisie['statutArret'] ?? ''}' == cpdStatutArrete;
   final effet = _jour(saisie['dateEffet']);
   if (role != null && arrete && !(record != null && cpdEstArretee(record)) && !(gestes ?? gestesOrigine()).peut(role, gesteFiscalConfirmer)) {
-    return 'AIB_ARRET_RESERVE : arrêter une version du barème de l\'AIB est le geste réservé « Confirmer un taux fiscal et arrêter un barème de l\'AIB » que votre rôle ne détient pas — '
+    return 'AIB_ARRET_RESERVE : saisir un taux de l\'AIB est le geste réservé « Confirmer un taux fiscal et saisir le taux de l\'AIB » que votre rôle ne détient pas — '
         'le demander au comptable ou à la Direction, ou faire accorder le geste au rôle dans « Rôles et permissions › Gestes réservés ».';
   }
   if (arrete) {

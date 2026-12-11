@@ -3028,7 +3028,7 @@
       "annuler": false
      },
      "M6": {
-      "voir": true,
+      "voir": false,
       "editer": false,
       "annuler": false
      },
@@ -3266,10 +3266,10 @@
     },
     {
      "code": "M6",
-     "voir": true,
+     "voir": false,
      "editer": false,
      "annuler": false,
-     "lecture": true
+     "lecture": false
     },
     {
      "code": "M7",
@@ -3499,10 +3499,10 @@
     },
     {
      "code": "M6",
-     "voir": true,
+     "voir": false,
      "editer": false,
      "annuler": false,
-     "lecture": true
+     "lecture": false
     },
     {
      "code": "M7",
@@ -3697,7 +3697,7 @@
       "annuler": false
      },
      "M6": {
-      "voir": true,
+      "voir": false,
       "editer": false,
       "annuler": false
      },
@@ -3828,7 +3828,7 @@
         "annuler": false
        },
        "M6": {
-        "voir": true,
+        "voir": false,
         "editer": false,
         "annuler": false
        },
@@ -3957,7 +3957,7 @@
     {
      "message": "Droits du rôle « Médecin » enregistrés.",
      "type": "success",
-     "detail": "12 module(s) ouvert(s), dont 1 en lecture seule."
+     "detail": "11 module(s) ouvert(s), dont 0 en lecture seule."
     }
    ],
    "autresIdentiques": true
@@ -17210,7 +17210,7 @@
     ""
    ],
    [
-    "Directrice de l’Administration et des Finances (DAF)1 compte(s) · ex-Directrice Administrative",
+    "Direction Administrative1 compte(s) · ex-Directrice Administrative",
     ""
    ],
    [
@@ -17296,7 +17296,7 @@
    ],
    [
     "da",
-    "Directrice de l’Administration et des Finances (DAF)",
+    "Direction Administrative",
     "Directrice Administrative"
    ],
    [
@@ -17567,7 +17567,7 @@
    ]
   },
   "detail": [
-   "Niveaux d’accès par rôleAdministrateur système1M2M1M13CFGM1M2M2M3M4M5M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPMEREMEREMEREMEREMERERLSPILM12DASH33 module(s) ouvert(s)DroitsRenommerDirection / Gérance0M2M1M13CFGM1M2M2M3M4M5M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPPILM12DASH27 module(s) ouvert(s) — dont 17 en lecture seuleDroitsRenommerDirecteur Médical1M2M1M13M1M2M2M3M4M5M6M8M13RAPPILDASH15 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerDirectrice de l’Administration et des Finances (DAF)1M1M13CFGM1M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPMEREMEREMEREMEREMEREPILM12DASH26 module(s) ouvert(s)DroitsRenommerMédecin2M2M1M1M2M2M3M4M5M6RAPPILDASH12 module(s) ouvert(s) — dont 1 en lecture seuleDroitsRenommerInfirmier / Sage-femme17M2M1M13M1M2M2M3M4M5M13RAPPILDASH13 module(s) ouvert(s)DroitsRenommerBiologiste médical2M1M13M1M5M7M13RAPIMPPILDASH10 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerGestionnaire de Stock1M6M7M8RAPIMPDASH6 module(s) ouvert(s) — dont 1 en lecture seuleDroitsRenommerCaissier — Dispensaire (Pharmacie)5M1M1M6M8M9MECEFM12RAPM12DASH10 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerComptable1M1M13M1M6M7M8M9MECEFM12M11M13GEDRAPIMPPILM12DASH17 module(s) ouvert(s) — dont 6 en lecture seuleDroitsRenommerRéception / Accueil3M2M1M13M1M2M2M3M13RAPIMPDASH11 module(s) ouvert(s) — dont 3 en lecture seuleDroitsRenommerAgent Administratif6M1M13M1M13GEDRAPIMPDASH8 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerAmbulancier1M1M13M1M13RAPDASH6 module(s) ouvert(s) — dont 3 en lecture seuleDroitsRenommerAide-soignante1DASH1 module(s) ouvert(s)DroitsRenommerTechnicien d’échographie1M2M1M1M2M2M5RAPPILDASH9 module(s) ouvert(s) — dont 7 en lecture seuleDroitsRenommerSurveillant1PILDASH2 module(s) ouvert(s)DroitsRenommerAssistant de Direction1M13M13GEDPILDASH5 module(s) ouvert(s)DroitsRenommerChirurgien1M2M1M1M2M2M3M5RAPPILDASH10 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerAnesthésiste — Réanimateur1M1M1M3M5RAPPILDASH7 module(s) ouvert(s) — dont 4 en lecture seuleDroitsRenommerAssistant Comptable1M7M8M9MECEFM12RAPM12DASH8 module(s) ouvert(s) — dont 3 en lecture seuleDroitsRenommer",
+   "Niveaux d’accès par rôleAdministrateur système1M2M1M13CFGM1M2M2M3M4M5M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPMEREMEREMEREMEREMERERLSPILM12DASH33 module(s) ouvert(s)DroitsRenommerDirection / Gérance0M2M1M13CFGM1M2M2M3M4M5M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPPILM12DASH27 module(s) ouvert(s) — dont 17 en lecture seuleDroitsRenommerDirecteur Médical1M2M1M13M1M2M2M3M4M5M6M8M13RAPPILDASH15 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerDirection Administrative1M1M13CFGM1M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPMEREMEREMEREMEREMEREPILM12DASH26 module(s) ouvert(s)DroitsRenommerMédecin2M2M1M1M2M2M3M4M5M6RAPPILDASH12 module(s) ouvert(s) — dont 1 en lecture seuleDroitsRenommerInfirmier / Sage-femme17M2M1M13M1M2M2M3M4M5M13RAPPILDASH13 module(s) ouvert(s)DroitsRenommerBiologiste médical2M1M13M1M5M7M13RAPIMPPILDASH10 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerGestionnaire de Stock1M6M7M8RAPIMPDASH6 module(s) ouvert(s) — dont 1 en lecture seuleDroitsRenommerCaissier — Dispensaire (Pharmacie)5M1M1M6M8M9MECEFM12RAPM12DASH10 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerComptable1M1M13M1M6M7M8M9MECEFM12M11M13GEDRAPIMPPILM12DASH17 module(s) ouvert(s) — dont 6 en lecture seuleDroitsRenommerRéception / Accueil3M2M1M13M1M2M2M3M13RAPIMPDASH11 module(s) ouvert(s) — dont 3 en lecture seuleDroitsRenommerAgent Administratif6M1M13M1M13GEDRAPIMPDASH8 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerAmbulancier1M1M13M1M13RAPDASH6 module(s) ouvert(s) — dont 3 en lecture seuleDroitsRenommerAide-soignante1DASH1 module(s) ouvert(s)DroitsRenommerTechnicien d’échographie1M2M1M1M2M2M5RAPPILDASH9 module(s) ouvert(s) — dont 7 en lecture seuleDroitsRenommerSurveillant1PILDASH2 module(s) ouvert(s)DroitsRenommerAssistant de Direction1M13M13GEDPILDASH5 module(s) ouvert(s)DroitsRenommerChirurgien1M2M1M1M2M2M3M5RAPPILDASH10 module(s) ouvert(s) — dont 2 en lecture seuleDroitsRenommerAnesthésiste — Réanimateur1M1M1M3M5RAPPILDASH7 module(s) ouvert(s) — dont 4 en lecture seuleDroitsRenommerAssistant Comptable1M7M8M9MECEFM12RAPM12DASH8 module(s) ouvert(s) — dont 3 en lecture seuleDroitsRenommer",
    "Administrateur système1M2M1M13CFGM1M2M2M3M4M5M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPMEREMEREMEREMEREMERERLSPILM12DASH33 module(s) ouvert(s)DroitsRenommer",
    "Direction / Gérance0M2M1M13CFGM1M2M2M3M4M5M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPPILM12DASH27 module(s) ouvert(s) — dont 17 en lecture seuleDroitsRenommer"
   ]

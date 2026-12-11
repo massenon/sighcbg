@@ -86,7 +86,9 @@ void main() {
 
   cas('sans sélection et sans soignant : état vide utile, avec les commandes du rôle', (t) async {
     final m = magasin();
+    // Paie v2 (06/12/2026) : la liste est consolidée (personnel soignant RH compris) ; l'état vide suppose ni soignant ni personnel soignant.
     m.collection('soignants').remplacerContenu([]);
+    m.collection('personnel').remplacerContenu([]);
     await monter(t, m);
     expect(find.byKey(const Key('fiche-selecteur-vide')), findsOneWidget);
     expect(find.textContaining('fiches du personnel'), findsOneWidget);

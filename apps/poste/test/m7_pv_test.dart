@@ -34,6 +34,16 @@ List<Map<String, Object?>> liste(Object? v) => [
 Magasin magasin() => Magasin.depuisDossier(
     [for (final c in Magasin.collectionsDuJeu) if (c != 'pvReceptions') c]);
 
+/// Les champs que la vague du 06/12/2026 ajoute à la fiche d'un PV (commission, observations, statut, contrôles des réactifs).
+const champsV2 = {'commission', 'observations', 'statutPv', 'integrite', 'temperature', 'temperatureRelevee', 'peremptionSuffisante', 'certificatAnalyse'};
+
+/// La commission de réception est OBLIGATOIRE : elle se saisit ici (l'écran la propose d'après l'organigramme, que ce test ne présume pas).
+Future<void> saisirCommission(WidgetTester t) async {
+  await saisir(t, 'commissionMagasinier', 'Magasinier T');
+  await saisir(t, 'commissionSurveillant', 'Surveillant T');
+  await saisir(t, 'commissionComptable', 'Comptable T');
+}
+
 /// Pose dans le magasin du test les bons de livraison et les produits que la maquette avait au moment du pilotage.
 void poser(Magasin m, Map<String, Object?> entree) {
   for (final p in liste(entree['produits'])) {
@@ -190,6 +200,7 @@ void main() {
       }
       await saisir(t, 'representantFournisseur',
           '${saisie['representantFournisseur']}');
+      await saisirCommission(t);
       await toucher(t, find.text('Établir le PV'));
       final s = (c['sortie']! as Map).cast<String, Object?>();
       final crees = m.collection('pvReceptions').actives;
@@ -204,7 +215,13 @@ void main() {
       final pv = crees.single;
       // Le jeu du poste ne contient aucun PV : la série repart à 1 (la maquette, elle, continuait ses PV amorcés).
       // Le magasinier est l'agent de la SESSION (la maquette écrit toujours le même nom en dur : E18) : on ne compare pas ce champ au vecteur.
-      memes(pv, s['pv'], 'pv', ignorer: {'reference', 'id', 'magasinier'});
+      // 06/12/2026 : la commission, les observations, le statut et — pour les réactifs — les contrôles s'AJOUTENT à la fiche de la maquette, qui reste écrite telle quelle.
+      memes(pv, s['pv'], 'pv', ignorer: {'reference', 'id', 'magasinier', ...champsV2});
+      expect(pv['commission'], {'magasinier': 'Magasinier T', 'surveillant': 'Surveillant T', 'comptable': 'Comptable T'});
+      expect(pv['statutPv'], 'etabli');
+      if (nature == natureReactifs) {
+        expect([pv['temperature'], pv['integrite'], pv['peremptionSuffisante']], [pv['chaineFroid'] == true ? 'conforme' : 'hors_plage', true, true]);
+      }
       expect(pv['reference'],
           'PV-${sigleNature(nature)}-2026-0001');
       expect(find.text('PV ${pv['reference']} établi.'), findsOneWidget);
@@ -223,6 +240,7 @@ void main() {
     await toucher(t, find.text('Nouveau PV'));
     await choisir(t, 'livraisonRef', '${saisie['livraisonRef']} — NATI Fournitures');
     await saisir(t, 'representantFournisseur', 'Livreur');
+    await saisirCommission(t);
     await toucher(t, find.text('Établir le PV'));
     expect(m.collection('pvReceptions').actives.length, 1);
     await toucher(t, find.text('Annuler').last);
@@ -368,5 +386,5 @@ void verifierPiece(PieceA4 p, Map<String, Object?> attendu) {
   }
   // La maquette écrit le nom de la DAF en dur ; le poste ne l'écrit plus : la signature porte la QUALITÉ « daf » et son nom se lit au personnel à l'aperçu.
   expect([for (final s in p.signatures) {'role': s.role, 'nom': s.nom ?? (s.qualite == null ? null : '<qualité ${s.qualite!.name}>')}],
-      [for (final x in liste(attendu['signatures'])) {'role': x['role'], 'nom': x['nom'] == 'TACHEDI Arialu' ? '<qualité daf>' : x['nom']}]);
+      [for (final x in liste(attendu['signatures'])) {'role': x['role'] == 'La Directrice de l’Administration et des Finances' ? 'La Direction' : x['role'], 'nom': x['nom'] == 'TACHEDI Arialu' ? '<qualité daf>' : x['nom']}]);
 }

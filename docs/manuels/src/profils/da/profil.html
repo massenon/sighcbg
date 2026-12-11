@@ -1,0 +1,98 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type à la {{titre}}</h1>
+<p>La {{titre}} tient l’administration et les finances de la clinique : caisse, achats, stock, assurances, comptabilité, ressources humaines et paie, réglages de la clinique. Elle <strong>valide</strong> ce qui engage la clinique et <strong>adopte</strong> le plan annuel.</p>
+<ol class="etapes">
+  <li><strong>Le matin</strong> : vous ouvrez le tableau de bord et vos notifications (stock, MECeF, créances, échéances fiscales, besoins à valider).</li>
+  <li><strong>Les validations</strong> : vous ouvrez <strong>Validations en attente</strong> et vous traitez ce qui relève de vous (clôtures de caisse, achats, pertes, rémunérations, référentiels).</li>
+  <li><strong>La caisse et la facturation</strong> : vous validez les clôtures de caisse et les bons de retour, vous suivez les factures normalisées.</li>
+  <li><strong>Les achats et le stock</strong> : vous validez les besoins et les commandes, vous suivez les réceptions et les pertes.</li>
+  <li><strong>La comptabilité, les RH et la paie</strong> : vous suivez les écritures et la clôture du mois, vous validez les rémunérations et la paie.</li>
+  <li><strong>Le pilotage</strong> : vous suivez et adoptez le plan de travail annuel, vous lisez les rapports et la satisfaction.</li>
+</ol>
+
+<h1 id="scenario-tableau">Scénario 1 : le tableau de bord et les validations</h1>
+<p class="but">Une page de synthèse de la clinique, puis la liste de tout ce qui attend une validation, classée par poste et par responsable, avec le chemin vers le geste.</p>
+<!-- SECTION direction? -->
+<!-- SECTION tableau-poste? -->
+<figure class="capture" data-capture="captures/@ecran-adm-validations">
+  <figcaption>L’écran <strong>Validations en attente</strong>.</figcaption>
+</figure>
+<div class="encadre attention"><span class="titre">Attention</span><p>Une validation engage la clinique et porte votre nom. Personne ne valide sa propre pièce : si vous en êtes l’auteur, une autre personne habilitée doit valider.</p></div>
+<!-- SECTION nv-validation-mentions~ -->
+
+<h1 id="scenario-caisse">Scénario 2 : la caisse et la facturation</h1>
+<p class="but">Vous validez les clôtures de caisse, vous traitez les bons de retour et l’approvisionnement de la caisse, vous suivez les factures normalisées.</p>
+<!-- SECTION session-caisse? -->
+<!-- SECTION bons-retour? -->
+<!-- SECTION recettes-caissiers? -->
+<!-- SECTION mecef? -->
+
+<h1 id="scenario-achats">Scénario 3 : les achats et le stock</h1>
+<p class="but">Vous validez les besoins exprimés et les bons de commande, vous suivez les livraisons et les factures fournisseurs, vous donnez la seconde validation des pertes importantes.</p>
+<!-- SECTION besoins? -->
+<!-- SECTION commandes? -->
+<!-- SECTION livraisons? -->
+<!-- SECTION factures-fournisseurs? -->
+<!-- SECTION pertes-seconde-validation? -->
+
+<h1 id="scenario-assurances">Scénario 4 : les assurances et les créances</h1>
+<p class="but">Vous suivez les prises en charge, les factures aux assureurs, les créances et les relances.</p>
+<!-- SECTION pec? -->
+<!-- SECTION stats-assurances? -->
+
+<h1 id="scenario-compta">Scénario 5 : la comptabilité</h1>
+<p class="but">Vous suivez les écritures, la clôture du mois comptable et les états financiers.</p>
+<!-- SECTION ecritures? -->
+<!-- SECTION cloture-mensuelle? -->
+<!-- SECTION etats-financiers? -->
+
+<h1 id="scenario-rh">Scénario 6 : les ressources humaines et la paie</h1>
+<p class="but">Vous validez les rémunérations proposées, vous lisez les statistiques RH et vous suivez la paie.</p>
+<!-- SECTION rh-remuneration? -->
+<!-- SECTION rh-statistiques? -->
+<!-- SECTION paie? -->
+
+<h1 id="scenario-pilotage">Scénario 7 : le plan annuel, les rapports et la satisfaction</h1>
+<p class="but">Vous suivez l’exécution du plan de travail annuel et vous l’adoptez, vous éditez les rapports et vous lisez la satisfaction des patients.</p>
+<!-- SECTION pta? -->
+<!-- SECTION modeles-rapports? -->
+<!-- SECTION satisfaction-lire? -->
+<!-- SECTION satisfaction-rapport? -->
+<!-- SECTION evenements-indesirables? -->
+
+<h1 id="scenario-reglages">Scénario 8 : les réglages de la clinique et la sauvegarde</h1>
+<p class="but">Vous réglez ce que la clinique décide elle-même (tarifs, listes, paramètres) et vous veillez aux sauvegardes.</p>
+<!-- SECTION reglages-clinique? -->
+<!-- SECTION nv-listes-reglables? -->
+<!-- SECTION sauvegarde-locale? -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire de la {{titre}}</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Voir ce qui attend ma validation</td><td><strong>Validations en attente</strong> (jamais sa propre pièce)</td></tr>
+  <tr><td>Valider la clôture d’une caisse</td><td>La session clôturée par le caissier, geste réservé <strong>Valider la clôture d’une session de caisse</strong> (voir le scénario 2)</td></tr>
+  <tr><td>Valider un besoin ou une commande</td><td><strong>Achats &amp; Fournisseurs</strong> ➔ <strong>Besoins</strong> ou <strong>Commandes</strong></td></tr>
+  <tr><td>Valider une rémunération proposée</td><td><strong>Propositions à valider</strong> ➔ <strong>Valider</strong> ou <strong>Refuser</strong></td></tr>
+  <tr><td>Adopter le plan annuel</td><td><strong>Plan de travail annuel</strong> ➔ <strong>Adopter le plan</strong> (le plan doit être soumis ; pas par son propre auteur)</td></tr>
+  <tr><td>Régler un paramètre de la clinique</td><td><strong>Configuration</strong> (voir le scénario 8)</td></tr>
+  <tr><td>Interroger le logiciel</td><td>Votre nom ➔ <strong>Assistant</strong></td></tr>
+  <tr><td>Retrouver une fiche</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
+</table>
+<!-- COMMUN memo-general -->

@@ -11,6 +11,7 @@ use App\Relais\Sms\PiloteJournal;
 use App\Relais\Sms\PiloteTwilio;
 use App\Relais\Sms\PiloteVonage;
 use App\Relais\Sms\ResultatEnvoi;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -139,7 +140,7 @@ class SmsRelaisTest extends TestCase
         $this->deposer('sms-0000000001')->assertOk();
         $this->deposer('sms-0000000002')->assertOk();
         $this->deposer('sms-0000000003')->assertStatus(429)->assertJson(['code' => 'plafond_atteint']);
-        Envoyeur::tourner(new PiloteJournal());
+        Envoyeur::tourner(new PiloteJournal);
         $this->assertSame(2, FileSms::envoyesAujourdhui());
         // Les deux envoyés comptent toujours : un troisième dépôt reste refusé le même jour.
         $this->deposer('sms-0000000003')->assertStatus(429);
@@ -147,7 +148,7 @@ class SmsRelaisTest extends TestCase
         config(['relais.sms.plafond_jour' => 3]);
         $this->deposer('sms-0000000003')->assertOk();
         config(['relais.sms.plafond_jour' => 2]);
-        $b = Envoyeur::tourner(new PiloteJournal());
+        $b = Envoyeur::tourner(new PiloteJournal);
         $this->assertSame(0, $b['envoyes']);
         $this->assertTrue($b['plafond_atteint']);
         $this->assertSame('en_attente', DB::table('sms_sortants')->where('uid', 'sms-0000000003')->value('statut'));
@@ -181,7 +182,7 @@ class SmsRelaisTest extends TestCase
     {
         // Les routes de console (routes/console.php) se chargent quand le noyau de console démarre : on le démarre avant de lire le planificateur.
         Artisan::call('schedule:list');
-        $evenements = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->filter(fn ($e) => str_contains((string) $e->command, 'relais:sms-envoyer'));
+        $evenements = collect(app(Schedule::class)->events())->filter(fn ($e) => str_contains((string) $e->command, 'relais:sms-envoyer'));
         $this->assertCount(1, $evenements);
         $this->assertSame('* * * * *', $evenements->first()->expression);
     }
@@ -191,7 +192,7 @@ class SmsRelaisTest extends TestCase
         $this->deposer()->assertOk();
         $t = (int) (microtime(true) * 1000);
         for ($i = 1; $i <= 4; $i++) {
-            $b = Envoyeur::tourner(new PiloteEchec(), $t);
+            $b = Envoyeur::tourner(new PiloteEchec, $t);
             $this->assertSame(1, $b['echecs'], 'tentative '.$i);
             $l = DB::table('sms_sortants')->first();
             $this->assertSame('en_attente', $l->statut);
@@ -199,17 +200,17 @@ class SmsRelaisTest extends TestCase
             $this->assertSame('essai_echec', $l->derniere_erreur);
             $this->assertNotNull($l->numero, 'le numéro reste tant qu\'un essai suit');
             // Le délai entre deux tentatives est respecté : un tour immédiat n'essaie pas.
-            $this->assertSame(0, Envoyeur::tourner(new PiloteEchec(), $t)['echecs']);
+            $this->assertSame(0, Envoyeur::tourner(new PiloteEchec, $t)['echecs']);
             $t = (int) $l->prochain_essai_le;
         }
-        $b = Envoyeur::tourner(new PiloteEchec(), $t);
+        $b = Envoyeur::tourner(new PiloteEchec, $t);
         $this->assertSame(1, $b['abandons']);
         $l = DB::table('sms_sortants')->first();
         $this->assertSame('echec', $l->statut);
         $this->assertSame(5, (int) $l->tentatives);
         $this->assertNull($l->numero);
         $this->assertNull($l->texte);
-        $this->assertSame(0, Envoyeur::tourner(new PiloteEchec(), $t + 86400000)['echecs'], 'plus rien n\'est tenté après le cinquième échec');
+        $this->assertSame(0, Envoyeur::tourner(new PiloteEchec, $t + 86400000)['echecs'], 'plus rien n\'est tenté après le cinquième échec');
     }
 
     public function test_un_reglage_au_dela_de_cinq_tentatives_est_ramene_a_cinq(): void
@@ -221,7 +222,8 @@ class SmsRelaisTest extends TestCase
     public function test_une_exception_du_pilote_compte_comme_un_echec_nomme(): void
     {
         $this->deposer()->assertOk();
-        $pilote = new class implements Pilote {
+        $pilote = new class implements Pilote
+        {
             public function nom(): string
             {
                 return 'casse';
@@ -242,8 +244,8 @@ class SmsRelaisTest extends TestCase
         $this->deposer('sms-0000000001')->assertOk();
         $this->deposer('sms-0000000002', '+22900000002', 'Bonjour, la clinique vous souhaite une bonne fete.')->assertOk();
         $this->signe('/mere/sms', ['sms' => ['id' => 'sms-0000000003', 'numero' => '0100000003', 'texte' => 'x']])->assertStatus(422);
-        Envoyeur::tourner(new PiloteEchec());
-        Envoyeur::tourner(new PiloteJournal(), (int) (microtime(true) * 1000) + 3600000);
+        Envoyeur::tourner(new PiloteEchec);
+        Envoyeur::tourner(new PiloteJournal, (int) (microtime(true) * 1000) + 3600000);
         $audit = $this->auditSms();
         $this->assertStringContainsString('sms_depose', $audit);
         $this->assertStringContainsString('sms_envoye', $audit);
@@ -275,7 +277,7 @@ class SmsRelaisTest extends TestCase
         $this->assertSame('en_attente', $r->json('statuts.0.statut'));
         $this->assertSame('inconnu', $r->json('statuts.1.statut'));
         $this->assertStringNotContainsString('22900000001', (string) $r->getContent());
-        Envoyeur::tourner(new PiloteJournal());
+        Envoyeur::tourner(new PiloteJournal);
         $this->signe('/mere/sms/statuts', ['ids' => ['sms-0000000001']])->assertOk()->assertJson(['statuts' => [['id' => 'sms-0000000001', 'statut' => 'envoye', 'tentatives' => 1]]]);
         $this->signe('/mere/sms/statuts', ['ids' => 'sms-0000000001'])->assertStatus(422)->assertJson(['code' => 'ids_invalides']);
         $this->signe('/mere/sms/statuts', ['ids' => ['sms-0000000001']], null, 'sha256=00')->assertStatus(401);
@@ -485,7 +487,7 @@ class SmsRelaisTest extends TestCase
         config(['relais.sms.validite_heures' => 24]);
         $this->deposerVieux('sms-perime-0001', 25);
         $this->deposer('sms-frais-00001')->assertOk();
-        $b = Envoyeur::tourner(new PiloteJournal());
+        $b = Envoyeur::tourner(new PiloteJournal);
         $this->assertSame(1, $b['expires']);
         $this->assertSame(1, $b['envoyes'], 'seul le SMS frais part');
         $l = DB::table('sms_sortants')->where('uid', 'sms-perime-0001')->first();
@@ -506,17 +508,17 @@ class SmsRelaisTest extends TestCase
     {
         config(['relais.sms.plafond_jour' => 1, 'relais.sms.validite_heures' => 24]);
         $this->deposer('sms-0000000001')->assertOk();
-        Envoyeur::tourner(new PiloteJournal());
+        Envoyeur::tourner(new PiloteJournal);
         // Le plafond du jour est atteint : le deuxième SMS attend (plafond relevé le temps du dépôt).
         config(['relais.sms.plafond_jour' => 2]);
         $this->deposer('sms-0000000002')->assertOk();
         config(['relais.sms.plafond_jour' => 1]);
-        $b = Envoyeur::tourner(new PiloteJournal());
+        $b = Envoyeur::tourner(new PiloteJournal);
         $this->assertSame(0, $b['envoyes']);
         $this->assertTrue($b['plafond_atteint']);
         $this->assertSame('en_attente', DB::table('sms_sortants')->where('uid', 'sms-0000000002')->value('statut'));
         // Le lendemain, 25 heures plus tard : le plafond est levé, mais le SMS est périmé — il est abandonné, il ne part pas.
-        $b = Envoyeur::tourner(new PiloteJournal(), (int) (microtime(true) * 1000) + 25 * 3600000);
+        $b = Envoyeur::tourner(new PiloteJournal, (int) (microtime(true) * 1000) + 25 * 3600000);
         $this->assertSame(1, $b['expires']);
         $this->assertSame(0, $b['envoyes']);
         $l = DB::table('sms_sortants')->where('uid', 'sms-0000000002')->first();
@@ -556,7 +558,7 @@ class SmsRelaisTest extends TestCase
     public function test_la_mere_voit_le_statut_expire_et_un_depot_rejoue_ne_ressuscite_pas_le_sms(): void
     {
         $this->deposerVieux('sms-perime-0001', 30);
-        Envoyeur::tourner(new PiloteJournal());
+        Envoyeur::tourner(new PiloteJournal);
         $r = $this->signe('/mere/sms/statuts', ['ids' => ['sms-perime-0001']])->assertOk();
         $this->assertSame('expire', $r->json('statuts.0.statut'));
         $this->assertNotNull($r->json('statuts.0.expire_le'));

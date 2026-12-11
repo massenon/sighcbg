@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Configuration du poste mère et des postes fileuls</title>
+<meta name="pied" content="SIGH-CBG — Manuel d’utilisation">
+<link rel="stylesheet" href="../commun/manuel.css">
+<link rel="stylesheet" href="manuel.css">
+</head>
+<body>
+
+<section class="couverture">
+  <div class="bandeau"></div>
+  <div class="contenu">
+    <img class="logo" src="../../../images/logo.png" alt="Logo de la Clinique Baguidi">
+    <div class="clinique">CLINIQUE BAGUIDI</div>
+    <div class="ville">Parakou, Bénin</div>
+    <div class="devise">Votre bien-être est notre raison d’être.</div>
+    <div class="titre-manuel">Configuration du poste mère et des postes fileuls</div>
+    <div class="sous-titre">Installer, ouvrir et configurer la mère, puis chaque poste fileul, pas à pas.</div>
+    <div class="filets"></div>
+  </div>
+  <div class="meta">
+    <span>SIGH-CBG · Système intégré de gestion hospitalière</span>
+    <span>Édition du 26 novembre 2026</span>
+  </div>
+</section>
+
+<nav class="tdm">
+  <h1 id="sommaire" style="border-bottom-color: var(--sante)">Sommaire</h1>
+  <ol id="tdm-liste"></ol>
+</nav>
+
+<main>
+
+<h1 class="chap" id="principe"><span class="no">1.</span> Principe et données de la clinique</h1>
+<p class="chapo">Une seule machine porte la mère : le serveur de la clinique. Tous les autres postes sont des fileuls : ils travaillent chacun de leur côté et envoient leurs saisies à la mère par le réseau local. Ce manuel suit l’ordre réel : l’installateur, le réseau, l’ouverture et la configuration de la mère, tous les écrans du ruban « Poste mère », puis les postes fileuls de A à Z.</p>
+<table class="tableau">
+<thead><tr><th style="width:26%">Élément</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td><b>Poste mère</b></td><td>Le serveur de la clinique. Il garde la base de référence, répond aux autres postes et relève le relais web pour les téléphones. Il est installé sur <b>une seule machine</b>, allumée en permanence.</td></tr>
+<tr><td><b>Poste fileul</b></td><td>Tout autre poste (accueil, caisse, laboratoire, radiologie, salles de soins…). Il garde sa propre base chiffrée, continue de travailler si la mère est éteinte, et renvoie tout à la mère dès que le réseau revient.</td></tr>
+<tr><td><b>Relais web</b></td><td>Le site de la clinique sur Internet. Il sert de boîte aux lettres aux téléphones et de secours quand un fileul ne joint pas la mère.</td></tr>
+</tbody>
+</table>
+
+<h2 id="donnees">1.1 Les données de configuration du serveur de la clinique</h2>
+<!--DONNEES-SERVEUR-->
+<div class="encadre alerte"><span class="titre">À ne jamais faire</span><ul><li>Ne jamais ouvrir le port de la mère vers Internet (aucune redirection de port sur la box) : les fileuls joignent la mère uniquement par le réseau local.</li><li>Ne jamais installer la mère sur une seconde machine : une clinique n’a qu’une mère.</li><li>Ne jamais désinstaller le logiciel pour le mettre à jour : la désinstallation efface les données locales. On installe la nouvelle version par-dessus l’ancienne.</li></ul></div>
+
+<h2 id="installateur">1.2 L’installateur, page par page</h2>
+<p>Un seul installateur, <b>SIGH_Poste_Setup_0.1.0.exe</b>, sert le serveur et tous les postes. Il demande un compte administrateur Windows. Les pages ci-dessous sont celles que l’installateur affiche après le choix du dossier d’installation ; la fenêtre elle-même prend l’aspect de Windows.</p>
+<figure class="assistant"><div class="fenetre">
+<div class="tete"><b>Adresse du relais web de la clinique</b><span>Où ce poste joindra-t-il la clinique ?</span></div>
+<div class="corps"><p>Saisissez l’adresse du relais web de la clinique, donnée par l’administrateur. Un poste neuf y dépose sa demande d’accès sans autre saisie. Laissez vide si vous ne la connaissez pas : le poste pourra rejoindre la clinique avec un code d’appairage.</p><span class="champ">Adresse du relais web de la clinique :</span><div class="saisie"><!--RELAIS-INSTALLATEUR--></div></div>
+<div class="pied"><span>&lt; Précédent</span><span>Suivant &gt;</span><span>Annuler</span></div></div>
+<figcaption>Page 1 : l’adresse du relais web (la même sur le serveur et sur les fileuls).</figcaption></figure>
+<figure class="assistant"><div class="fenetre">
+<div class="tete"><b>Rôle de ce poste</b><span>Ce poste est-il le serveur de la clinique ?</span></div>
+<div class="corps"><p>Le poste mère s’installe sur UNE seule machine par clinique : le serveur, allumé en permanence, à adresse fixe. Tous les autres postes sont des postes fileuls : ils n’ont rien à régler ici.</p><div class="choix">◉ Poste mère (le serveur de la clinique)</div><div class="choix">○ Poste fileul (tout autre poste)</div></div>
+<div class="pied"><span>&lt; Précédent</span><span>Suivant &gt;</span><span>Annuler</span></div></div>
+<figcaption>Page 2 : le rôle. Sur le serveur, « Poste mère » ; sur tous les autres postes, « Poste fileul ».</figcaption></figure>
+<figure class="assistant"><div class="fenetre">
+<div class="tete"><b>Port du service de la mère</b><span>Sur quel port les autres postes joindront-ils la mère ?</span></div>
+<div class="corps"><p>Le port par défaut est 9000 (à valider avec l’administrateur du réseau). Ne le changez que si un autre programme du serveur l’utilise déjà. Les postes fileuls saisiront l’adresse de la mère avec ce port : http://adresse-du-serveur:port.</p><span class="champ">Port (de 1024 à 65535) :</span><div class="saisie"><!--PORT--></div></div>
+<div class="pied"><span>&lt; Précédent</span><span>Suivant &gt;</span><span>Annuler</span></div></div>
+<figcaption>Page 3 (poste mère seulement) : le port. On garde la valeur proposée.</figcaption></figure>
+<figure class="assistant"><div class="fenetre">
+<div class="tete"><b>Réseau du poste mère</b><span>Que doit préparer l’installation sur ce serveur ?</span></div>
+<div class="corps"><p>Ces deux options sont recommandées sur le serveur de la clinique. Décochées, elles se posent plus tard à la main.</p><div class="choix">☑ Autoriser les autres postes de la clinique à joindre cette mère (règle du pare-feu Windows, réseau Privé seulement)</div><div class="choix">☑ Démarrer la mère automatiquement à l’ouverture de session de cette machine (fenêtre réduite)</div></div>
+<div class="pied"><span>&lt; Précédent</span><span>Installer</span><span>Annuler</span></div></div>
+<figcaption>Page 4 (poste mère seulement) : le pare-feu et le démarrage automatique. On laisse les deux cases cochées.</figcaption></figure>
+<p>À la fin de l’installation, l’installateur lance le logiciel. Le premier écran est décrit au chapitre 3.</p>
+
+<!-- INCLURE ../admin/ch-reseau-local.html -->
+
+<!-- INCLURE ../admin/ch-poste-mere.html -->
+
+<h1 class="chap" id="verifier"><span class="no">4.</span> Contrôler la mère avec PowerShell</h1>
+<p>Ces contrôles se font sur le serveur ; les résultats ci-dessous sont ceux relevés sur le serveur de la clinique.</p>
+<h2 id="verifier-adresse">4.1 L’adresse du serveur</h2>
+<figure class="terminal"><div class="fenetre"><div class="barre">Windows PowerShell</div><pre>PS C:\Users\SERVEUR C&gt; ipconfig | findstr /i "IPv4"
+   Adresse IPv4. . . . . . . . . . . . . .: <!--ADRESSE-LOCALE--></pre></div><figcaption>L’adresse IPv4 de la carte Ethernet du serveur : c’est l’adresse à saisir sur les fileuls.</figcaption></figure>
+<h2 id="verifier-ecoute">4.2 La mère écoute sur son port</h2>
+<figure class="terminal"><div class="fenetre"><div class="barre">Windows PowerShell</div><pre>PS C:\Users\SERVEUR C&gt; netstat -ano | findstr LISTENING | findstr :<!--PORT-->
+  TCP    0.0.0.0:<!--PORT-->           0.0.0.0:0              LISTENING       1588</pre></div><figcaption>La ligne <b>0.0.0.0:&lt;port&gt; LISTENING</b> dit que la mère écoute tout le réseau local. Avec <b>127.0.0.1</b> seul, elle n’écoute que sa propre machine ; sans aucune ligne, la mère n’est pas démarrée.</figcaption></figure>
+<h2 id="verifier-pare-feu">4.3 Le pare-feu</h2>
+<figure class="terminal"><div class="fenetre"><div class="barre">Windows PowerShell (administrateur)</div><pre>PS C:\Windows\system32&gt; Get-NetFirewallRule -DisplayName "SIGH-CBG, poste mère*" | Format-Table DisplayName, Enabled, Direction, Action, Profile</pre></div><figcaption>La règle doit être <b>True</b>, <b>Inbound</b>, <b>Allow</b>, <b>Private</b>. Si le réseau est classé « Public », la règle ne s’applique pas : passer le réseau en « Privé » (Paramètres, Réseau et Internet, Propriétés de la carte, Profil réseau).</figcaption></figure>
+
+<h1 class="chap" id="fileul"><span class="no">5.</span> Un poste fileul, de A à Z</h1>
+<p>Les écrans de chaque étape (Rejoindre une clinique, saisie de l’adresse et du code, poste rattaché, reprise d’un poste, refus nommés) sont au chapitre 3.9, avec leurs captures ; les écrans de la mère pour émettre les codes sont au chapitre 3.8. Voici l’ordre complet.</p>
+<ol class="etapes">
+<li><b>Sur la mère</b> : émettre un code d’appairage pour l’agent (écran « Appairer un poste », chapitre 3.8). Les codes <b>n’expirent plus</b> : un code reste valable jusqu’à son utilisation ou son annulation.</li>
+<li><b>Sur le fileul, avant d’installer</b> : tester le réseau (5.1).</li>
+<li><b>Installer</b> : lancer SIGH_Poste_Setup_0.1.0.exe, page « Rôle de ce poste » : <b>Poste fileul</b> (1.2).</li>
+<li><b>Premier lancement</b> : choisir « Rejoindre une clinique existante » (3.9).</li>
+<li><b>Rejoindre</b> : onglet « J’ai un code d’appairage », choisir « Réseau de la clinique », saisir l’adresse de la mère et le code, puis « Rejoindre » (3.9).</li>
+<li><b>Poste rattaché</b> : le poste reçoit les données de la clinique (agents, comptes, postes, fonctions, services) et se synchronise.</li>
+<li><b>Connexion</b> : l’agent saisit son identifiant et son mot de passe provisoire, puis choisit son nouveau mot de passe.</li>
+<li><b>Contrôle</b> : la pastille du poste indique « en ligne » ; une saisie d’essai est visible sur la mère.</li>
+</ol>
+<h2 id="fileul-test">5.1 Tester le réseau depuis le fileul</h2>
+<figure class="terminal"><div class="fenetre"><div class="barre">Windows PowerShell</div><pre>PS C:\Users\V&gt; Test-NetConnection <!--ADRESSE-LOCALE--> -Port <!--PORT-->
+
+ComputerName     : <!--ADRESSE-LOCALE-->
+RemoteAddress    : <!--ADRESSE-LOCALE-->
+RemotePort       : <!--PORT-->
+InterfaceAlias   : Ethernet
+SourceAddress    : 192.168.1.171
+TcpTestSucceeded : <span class="ok">True</span></pre></div><figcaption>Résultat relevé sur un fileul de la clinique. <b>TcpTestSucceeded : True</b> : le fileul joint la mère. Le ping peut échouer sans gravité.</figcaption></figure>
+<div class="encadre info"><span class="titre">Au quotidien</span><ul><li>Le fileul travaille <b>hors ligne</b> si la mère est éteinte : ses saisies sont gardées et envoyées au retour du réseau.</li><li>Les changements faits à la mère (agents, fonctions, services, droits) descendent vers les fileuls à la synchronisation suivante.</li><li>Si le réseau local est coupé mais qu’Internet fonctionne, le fileul passe par le relais web.</li></ul></div>
+
+<h1 class="chap" id="depannage"><span class="no">6.</span> Dépannage</h1>
+<table class="tableau">
+<thead><tr><th style="width:30%">Constat</th><th style="width:30%">Cause probable</th><th>Geste</th></tr></thead>
+<tbody>
+<tr><td><code>DestinationHostUnreachable</code> au test</td><td>Mauvaise adresse, ou machines sur des réseaux différents.</td><td>Relever l’adresse sur le serveur avec <code>ipconfig</code> (4.1). Le serveur et le fileul doivent être sur le même réseau local. N’utilisez jamais l’adresse publique de la box.</td></tr>
+<tr><td><code>TcpTestSucceeded : False</code> avec la bonne adresse</td><td>Mère non démarrée, pare-feu fermé ou réseau classé Public.</td><td><code>netstat</code> (4.2), règle du pare-feu (4.3), profil réseau « Privé ».</td></tr>
+<tr><td><code>mere_injoignable</code></td><td>Serveur éteint, logiciel fermé, adresse changée.</td><td>Allumer le serveur, ouvrir le logiciel, vérifier l’adresse (chapitre 2.3).</td></tr>
+<tr><td>« La mère n’a pas répondu à http://… »</td><td>Adresse mal saisie.</td><td>Ressaisir l’adresse avec <code>http://</code> et le port.</td></tr>
+<tr><td><code>code_annule</code>, <code>code_utilise</code>, <code>code_invalide</code></td><td>Code annulé, déjà servi ou erroné.</td><td>Émettre un nouveau code à la mère (3.8).</td></tr>
+<tr><td><code>PORT_OCCUPE</code></td><td>Un autre programme utilise le port sur le serveur.</td><td>Le fermer (<code>netstat -ano | findstr :9000</code> donne son numéro de processus), puis rouvrir le logiciel.</td></tr>
+<tr><td>La mère n’écoute plus après un redémarrage</td><td>Session Windows non ouverte.</td><td>Ouvrir la session du serveur : la mère démarre à l’ouverture de session.</td></tr>
+</tbody>
+</table>
+
+<h1 class="chap" id="liste"><span class="no">7.</span> Liste de contrôle de la mise en service</h1>
+<table class="tableau">
+<thead><tr><th style="width:8%">Fait</th><th>Contrôle</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Adresse du serveur réservée dans la box.</td></tr>
+<tr><td>☐</td><td>Réseau du serveur classé Privé.</td></tr>
+<tr><td>☐</td><td>Mère installée, activée, <code>0.0.0.0:&lt;port&gt; LISTENING</code> sur le serveur.</td></tr>
+<tr><td>☐</td><td>Règle de pare-feu « SIGH-CBG, poste mère » active.</td></tr>
+<tr><td>☐</td><td>Chaque fileul : <code>TcpTestSucceeded : True</code>, rôle fileul, appairé avec un code.</td></tr>
+<tr><td>☐</td><td>Chaque agent connecté et mot de passe provisoire changé.</td></tr>
+<tr><td>☐</td><td>Pastille de chaque fileul « en ligne » et saisie d’essai visible sur la mère.</td></tr>
+</tbody>
+</table>
+
+</main>
+</body>
+</html>

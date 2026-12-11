@@ -46,31 +46,6 @@ void main() {
     expect(find.textContaining('Confirmé par'), findsWidgets);
   });
 
-  casM14('AIB : confirmer une version NON ARRÊTÉE (3 %) l’arrête à la date d’effet choisie ; le taux n’est pas réécrit ; la Direction ne voit pas le bouton', (t) async {
-    final m = _magasin();
-    final v0 = m.collection('baremeAib').actives.firstWhere((f) => f['taux'] == 3);
-    expect(cpdEstArretee(v0), isFalse);
-    await ouvrirM14(t, m, 'm12-aib', role: 'direction');
-    await toucherM14(t, find.text('3 %').first);
-    await t.pump(const Duration(milliseconds: 600)); // le tiroir du détail glisse avant d'être touchable
-    expect(find.byKey(const Key('fco:aib:etat')), findsOneWidget);
-    expect(find.byKey(const Key('fco:aib:confirmer')), findsNothing);
-    await ouvrirM14(t, m, 'm12-aib', role: 'comptable');
-    await toucherM14(t, find.text('3 %').first);
-    await t.pump(const Duration(milliseconds: 600)); // le tiroir du détail glisse avant d'être touchable
-    await toucherM14(t, find.byKey(const Key('fco:aib:confirmer')));
-    await t.pump(const Duration(milliseconds: 400));
-    expect(find.text('Confirmer une version du barème de l’AIB'), findsOneWidget);
-    await _motifEtConfirmer(t, 'Texte réglementaire produit');
-    final v = m.collection('baremeAib').parId(v0['id'])!;
-    expect(cpdEstArretee(v), isTrue);
-    expect(v['taux'], 3, reason: 'la valeur n’est jamais réécrite');
-    expect(v['decideurArret'], isNotEmpty);
-    final c = m.collection(fcoCollection).actives.single;
-    expect([c['objet'], c['cible'], c['confirmeRole']], [fcoObjetBaremeAib, '${v0['id']}', 'comptable']);
-    expect(v['confirmationId'], c['id']);
-  });
-
   // LOT 1 DE L'INVENTAIRE DES VALEURS EN DUR : la CNSS, le VPS et le barème de l'ITS sont des PARAMÈTRES DATÉS ; la confirmation fiscale agit sur eux.
   casM14('VPS : « Nouvelle version » sous le geste — la version datée s’ajoute à `parametres`, la confirmation l’atteste ; novembre la lit, octobre garde 4 %', (t) async {
     final m = _magasin();

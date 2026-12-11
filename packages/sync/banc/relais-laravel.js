@@ -33,7 +33,10 @@ const WEB = path.resolve(__dirname, '..', '..', '..', 'apps', 'web');
 const CACHES = DB + '.caches';
 fs.mkdirSync(path.join(CACHES, 'vues'), { recursive: true });
 const env = Object.assign({}, process.env, {
-  APP_KEY: 'base64:' + require('node:crypto').randomBytes(32).toString('base64'), APP_ENV: 'local', APP_DEBUG: 'false', DB_CONNECTION: 'sqlite', DB_DATABASE: DB, SESSION_DRIVER: 'array', CACHE_STORE: 'array', QUEUE_CONNECTION: 'sync',
+  APP_KEY: 'base64:' + require('node:crypto').randomBytes(32).toString('base64'), APP_ENV: 'local', APP_DEBUG: 'false', DB_CONNECTION: 'sqlite', DB_DATABASE: DB, SESSION_DRIVER: 'array',
+  /* Le cache tient les compteurs des limites de débit (`throttle`) : sous `php -S`, chaque requête est un nouveau processus et un cache `array` repart vide,
+     la limite ne comptait donc jamais (SAT1 : douze dépôts, aucun 429). La table `cache` de LA base jetable de cette instance (comme en production sur cPanel). */
+  CACHE_STORE: 'database', QUEUE_CONNECTION: 'sync',
   LOG_CHANNEL: 'stderr', RELAIS_SECRET_MERE: 'secret-mere', RELAIS_SEUIL_BATTEMENT_MS: arg('seuil-battement', '300000'), RELAIS_BANC: arg('banc', '0') === '1' ? 'true' : 'false', RELAIS_SAUVEGARDES_DIR: SAUVEGARDES,
   RELAIS_TOTP_FICHIER_SECOURS: path.join(CACHES, 'totp-reinitialiser.txt'),
   APP_PACKAGES_CACHE: cache('packages.php'), APP_SERVICES_CACHE: cache('services.php'),

@@ -14,6 +14,9 @@ import 'pai_pieces.dart';
 ///
 /// Écart porté (E685) : la maquette offre « Générer les bulletins » à tout profil qui OUVRE l'écran (bouton nu) ; la commande d'écriture est ici derrière
 /// la porte `droit.editer` — ABSENTE, jamais grisée (RG-13).
+/// Le filtre « agents en anomalie » du tableau du calcul : celui que pose « Voir » des messages d'anomalie (Direction, 08/12/2026 : le message dit le nombre, la liste dit qui).
+const filtreCalculAnomalie = ('anomalie', 'oui');
+
 class EcranCalculPaie extends StatefulWidget with EcranMaquette {
   const EcranCalculPaie({super.key});
 
@@ -56,7 +59,24 @@ class _EtatCalcul extends State<EcranCalculPaie> {
 
   int get _m => moisChoisi(_mois!);
 
-  Future<void> _generer(BuildContext ctx, ContexteEcran c, List<PaiCalcul> calc) async {
+  Future<void> _generer(BuildContext ctx, ContexteEcran c, List<PaiCalcul> tous) async {
+    // UN BULLETIN PAR AGENT ET PAR PÉRIODE (Direction, 06/12/2026) : seuls les agents « à calculer » sont générés ; un brouillon se RECALCULE (commande de la ligne),
+    // un bulletin verrouillé ne se refait jamais, une anomalie se corrige d'abord.
+    final bulletins = c.magasin.collection('bulletins').actives;
+    // Une ANOMALIE (net négatif, brut nul) est générée comme les autres — la validation la refuse nommément (E1175) — et la confirmation la nomme.
+    final calc = [for (final x in tous) if (paiBulletinDeLaPeriode(bulletins, x.employe['id'], x.periode) == null) x];
+    // Direction, 08/12/2026 : un message de paie ne NOMME aucun agent. Il dit le NOMBRE des agents en anomalie de la période (ceux que le filtre « Anomalie » du tableau
+    // retient) ; « Voir » réduit le tableau à ces agents, où se lisent le nom et le motif.
+    final anomalies = [for (final x in tous) if (paiMotifAnomalie(x) != null) x];
+    if (calc.isEmpty) {
+      ToastsSigh.afficher(ctx, 'Aucun bulletin à générer.',
+          type: TypeToast.info,
+          detail: anomalies.isEmpty
+              ? 'Chaque agent a déjà son bulletin pour ${periodeBrute(c, _m)} : recalculer un brouillon depuis sa ligne.'
+              : '${anomalies.length} agent(s) en anomalie, à corriger avant validation.',
+          voir: anomalies.isEmpty ? null : () => _voirAnomalies(c));
+      return;
+    }
     final ok = await confirmerSigh(ctx,
         titre: 'Générer ${calc.length} bulletin(s) de paie ?',
         message: 'Les bulletins seront enregistrés pour la période ${periodeBrute(c, _m)} et soumis à la validation de la Direction avant diffusion.',
@@ -71,6 +91,10 @@ class _EtatCalcul extends State<EcranCalculPaie> {
       final fiche = paiBulletinDe(x, ref, genereePar: acteur(c).nom, genereeParId: acteur(c).utilisateurId, dateGeneration: iso(c.aujourdhui));
       annulations.add(col.inserer({'statut': 'actif', ...fiche, '_creePar': acteur(c).nom, '_creeLe': c.aujourdhui.toIso8601String()}, prefixe: 'BUL').annuler);
     }
+    if (anomalies.isNotEmpty) {
+      ToastsSigh.afficher(ctx, '${anomalies.length} bulletin(s) en anomalie, à corriger avant validation.',
+          type: TypeToast.attention, detail: '${anomalies.length} agent(s) concerné(s) : « Voir » les liste avec leur motif.', voir: () => _voirAnomalies(c));
+    }
     ToastsSigh.afficher(ctx, '${annulations.length} bulletin(s) généré(s).', type: TypeToast.succes, detail: 'En attente de validation par la Direction.', annuler: () {
       for (final u in annulations) {
         u();
@@ -78,14 +102,46 @@ class _EtatCalcul extends State<EcranCalculPaie> {
     });
   }
 
+  /// « Voir » d'un message d'anomalie : le tableau du calcul, filtré sur les agents en anomalie (même relais que « Voir » d'une notification, [FiltreDeLien]). L'écran encore
+  /// ouvert reconstruit son tableau (nouvelle clé) ; quitté, il est rouvert et le filtre l'attend.
+  void _voirAnomalies(ContexteEcran c) {
+    FiltreDeLien.poser(c.ecranId, filtreCalculAnomalie.$1, filtreCalculAnomalie.$2);
+    if (mounted) {
+      setState(() => _relances++);
+    } else {
+      c.aller(c.ecranId);
+    }
+  }
+
+  /// RECALCULER UN AGENT : son bulletin « à valider » est refait sur le calcul du jour (même référence) ; un bulletin verrouillé est refusé, nommément.
+  void _recalculer(BuildContext ctx, ContexteEcran c, PaiCalcul x) {
+    final col = c.magasin.collection('bulletins');
+    final b = paiBulletinDeLaPeriode(col.actives, x.employe['id'], x.periode);
+    if (b == null) {
+      ToastsSigh.afficher(ctx, 'Aucun bulletin à recalculer.', type: TypeToast.info, detail: 'Générer d’abord le bulletin de ${x.nomComplet}.');
+      return;
+    }
+    final r = paiRecalculBulletin(x, b);
+    if (r.refus != null) {
+      ToastsSigh.afficher(ctx, 'Recalcul refusé.', type: TypeToast.erreur, detail: '${r.refus!.texte} ${r.refus!.geste}');
+      return;
+    }
+    final annuler = col.mettreAJour(b['id'], r.champs!);
+    c.magasin.journaliser('Bulletin recalculé', 'M11', 'BulletinPaie', '${b['reference']}', {'net': b['net']}, {'net': r.champs!['net']});
+    ToastsSigh.afficher(ctx, 'Bulletin de ${x.nomComplet} recalculé.', type: TypeToast.succes, detail: 'Net à payer ${money(r.champs!['net'] as num)}.', annuler: annuler);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: ecoutePaie(c),
+      listenable: ecoutePaie(c, const ['bulletins']),
       builder: (context, _) {
         final calc = calculerTousPaie(c, _m);
-        final lignes = [for (final x in calc) ligneCalcul(x)];
+        final bulletins = c.magasin.collection('bulletins').actives;
+        final lignes = [
+          for (final x in calc) {...ligneCalcul(x), 'statutCalcul': paiStatutCalcul(x, bulletins), filtreCalculAnomalie.$1: paiMotifAnomalie(x) != null ? 'oui' : 'non'}
+        ];
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           barrePeriode(_mois!, [
             BoutonSigh(libelle: 'Lancer le calcul', icone: LucideIcons.play, onPressed: () => setState(() => _relances++)),
@@ -114,16 +170,36 @@ class _EtatCalcul extends State<EcranCalculPaie> {
             taillePage: 20,
             triInitial: 'net',
             sensInitial: 'desc',
-            colonnes: colonnesCalcul,
+            colonnes: [...colonnesCalcul, colonneStatut],
+            filtres: [
+              FiltreTableau(nom: 'statutCalcul', libelle: 'État', options: [for (final e in paiLibellesStatutCalcul.entries) OptionChamp(e.key, e.value)]),
+              // Net négatif ou brut nul, bulletin généré ou non : le filtre que pose « Voir » d'un message d'anomalie.
+              FiltreTableau(nom: filtreCalculAnomalie.$1, libelle: 'Anomalie', options: const [OptionChamp('oui', 'En anomalie'), OptionChamp('non', 'Sans anomalie')]),
+            ],
             alClicLigne: (l) => _detail(context, calculDe(l)),
             actionsLigne: (ctx, l) => [
               BoutonIcone(icone: LucideIcons.fileText, libelle: 'Bulletin de paie', onPressed: () => imprimerBulletin(context, vueDeCalcul(calculDe(l)))),
+              if (c.droit.editer && l['statutCalcul'] == 'brouillon')
+                BoutonIcone(icone: LucideIcons.refreshCw, libelle: 'Recalculer cet agent', onPressed: () => _recalculer(context, c, calculDe(l))),
             ],
           ),
         ]);
       },
     );
   }
+
+  /// L'ÉTAT de l'agent pour la période : à calculer, brouillon, anomalie, verrouillé.
+  static final colonneStatut = ColonneTableau(
+      cle: 'statutCalcul',
+      libelle: 'État',
+      texte: (l) => paiLibellesStatutCalcul['${l['statutCalcul']}'] ?? '—',
+      rendu: (_, l) {
+        final s = '${l['statutCalcul']}';
+        final ton = switch (s) { 'verrouille' => TonSigh.succes, 'brouillon' => TonSigh.info, 'anomalie' => TonSigh.danger, _ => TonSigh.neutre };
+        final b = BadgeSigh(paiLibellesStatutCalcul[s] ?? '—', ton: ton);
+        final motif = s == 'anomalie' ? paiMotifAnomalie(calculDe(l)) : null;
+        return motif == null ? b : Tooltip(message: motif, child: b);
+      });
 
   static final colonnesCalcul = <ColonneTableau>[
     ColonneTableau(

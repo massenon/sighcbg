@@ -455,8 +455,18 @@ void main() {
         final maillons = [
           for (final w in t.widgetList<Text>(find.descendant(of: find.byKey(const Key('fil-ariane')), matching: find.byType(Text)))) w.data
         ];
-        // « Financier » (maquette) s'appelle « Finances » au ruban : écart voulu par la Direction (20/11/2026).
-        expect(maillons, [for (final x in (e.value as List)) '$x' == 'Financier' ? 'Finances' : '$x'], reason: e.key);
+        // Écarts voulus par la Direction : « Financier » (maquette) s'appelait « Finances » (20/11/2026) ; depuis le 08/12/2026, « Caisse » pour la facturation, « Compta » pour la
+        // comptabilité et le MECeF ; « Tarifs et prix » est à l'Accueil, rangée « Tarification & information patient ».
+        // ADAPTÉ (décision du 08/12/2026, nuit, A ter) : au ruban « Caisse », l'état de caisse est rangé au méga-menu « Encaissements & caisse ».
+        const ecarts = {
+          'm8-caisse': ['Accueil', 'Caisse', 'Encaissements & caisse', 'État de caisse journalier'],
+          // ADAPTÉ (décision du 08/12/2026, nuit, « rubans par parcours ») : la rangée M12 s'appelle « Comptabilité courante » au ruban « Compta ».
+          'm12-ecritures': ['Accueil', 'Compta', 'Comptabilité courante', 'Écritures comptables'],
+          'cfg-tarifs': ['Accueil', 'Tarification & information patient', 'Tarifs et prix'],
+          // ADAPTÉ (décision du 10/12/2026, « Tableau de bord de l'Administrateur ») : du méga-menu « Pilotage & analyse » à celui des tableaux de bord par poste.
+          'dash-admin': ['Accueil', 'Pilotage', 'Tableaux de bord par poste', 'Administrateur'],
+        };
+        expect(maillons, ecarts[e.key] ?? [for (final x in (e.value as List)) '$x'], reason: e.key);
         await fin(t);
       }
     });

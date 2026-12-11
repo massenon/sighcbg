@@ -154,6 +154,8 @@ class TarifsPoste {
       final s = h.instantane(p, j);
       out.add({
         'id': 'ACT-${p['code']}',
+        // Le code de la PRESTATION au référentiel (celui des versions de prix et des caractéristiques du catalogue) : à lire tel quel, jamais en retirant un préfixe de l'id.
+        'codePrestation': p['code'],
         'code': p['codeActe'],
         'libelle': p['libelle'],
         'secteur': p['secteur'] ?? '',
@@ -165,6 +167,8 @@ class TarifsPoste {
         if (p.containsKey('assurable')) 'assurable': p['assurable'],
         'tarifProvisoire': s?.provisoire ?? false,
         if (p['source'] != null) 'source': p['source'],
+        // Le groupe de taxe DGI de la prestation (Configuration v2, 07/12/2026) : vide tant que le comptable ne l'a pas réglé.
+        if (mecefGroupeTaxeDePrestation(p) != null) 'groupeTaxe': mecefGroupeTaxeDePrestation(p),
       });
     }
     return out;
@@ -194,6 +198,9 @@ class TarifsPoste {
         {
           ...a,
           'prix': h.prixAnalyse(a['code'], j, assure, aujourdhui: j).connu ? h.prixAnalyse(a['code'], j, assure, aujourdhui: j).montant : null,
+          // Le groupe de taxe DGI de l'analyse, lu sur sa fiche tarifée (Configuration v2, 07/12/2026).
+          if (mecefGroupeTaxeDePrestation(h.parAnalyse['${a['code']}'] ?? h.parCode['${a['code']}']) != null)
+            'groupeTaxe': mecefGroupeTaxeDePrestation(h.parAnalyse['${a['code']}'] ?? h.parCode['${a['code']}']),
         }
     ];
   }
@@ -271,10 +278,10 @@ class TarifsPoste {
 
   ReferentielTarifs get h => lire(m);
 
-  ContexteTarif contexte({String? pourRole, String? pourAuteur, bool? pourFileul, bool reception = false}) {
+  ContexteTarif contexte({String? pourRole, String? pourAuteur, bool? pourFileul, bool reception = false, ReferentielTarifs? referentiel}) {
     final r = pourRole ?? role;
     return ContexteTarif(
-      referentiel: lire(m),
+      referentiel: referentiel ?? lire(m),
       aujourdhui: aujourdhui,
       role: r,
       auteur: pourAuteur ?? auteur(),
@@ -368,11 +375,25 @@ class TarifsPoste {
   /// motif « prix constaté à la réception n° … »), une seule par produit, JAMAIS bloquante : la réception, le stock et le CUMP sont écrits par l'écran avant, un refus du moteur se DIT sans rien
   /// défaire, et jamais une écriture directe du prix. Aucun prix ne change avant le Oui. Sur la MÈRE : écrit la version. Sur un FILEUL : même vérification, puis DÉPÔT d'une demande
   /// (`reception: true`) que la mère applique sous l'autorité de MODIFIER les réceptions. Rend l'issue du moteur et, pour un fileul, la demande déposée.
+  ///
+  /// ZÉRO DÉCALAGE (Direction, 06/12/2026) : pour un article cédé au prix d'achat (RG-02, catégorie sans marge) dont la réception a recalculé le PAMP (`cump`, écrit par l'écran AVANT cet
+  /// appel), le prix proposé est le PAMP et la version est VALIDÉE aussitôt par la décision de la Direction (« le PAMP de la dernière réception validée est le prix de cession immédiat ») :
+  /// la pièce de caisse (qui lit le prix d'achat en vigueur) dit alors le PAMP que la pharmacie affiche. Les contrôles du moteur commun (date d'effet, pièces déjà émises à cette date)
+  /// restent ceux de toute version : un refus se DIT, la réception n'est jamais bloquée. Une proposition déjà en attente ne l'arrête pas : RG-02 l'emporte, elle est
+  /// close et tracée ([motifRemplaceeParPamp]). Sur un FILEUL, la demande déposée porte `pampReception` ; la mère clôt la proposition et écrit la version.
   ({IssuePrixReception issue, Map<String, Object?>? version, Map<String, Object?>? demande}) proposerPrixReception(
       {required Map<String, Object?> produit, required Object? prixRecu, Object? date, required String reference}) {
-    final i = tarProposerPrixReception(contexte(pourFileul: false, reception: true),
-        produit: produit, prixRecu: prixRecu, date: date, reference: reference, produits: m.collection('produits').toutes);
+    final pamp = produit['categorie'] == tarCategorieSansMarge ? stkPampVersion(produit) : null;
+    // RG-02 L'EMPORTE sur une proposition ouverte (arbitrage du 07/12/2026) : pour un médicament, le moteur juge la version au PAMP comme si la proposition en attente était close ;
+    // si la version passe, la proposition est CLOSE et tracée (« remplacée par le PAMP de la réception n° … »), jamais un « deja_ouverte ».
+    final attentes = pamp == null ? const <Map<String, Object?>>[] : _attentes('${produit['code']}');
+    final i = tarProposerPrixReception(contexte(pourFileul: false, reception: true, referentiel: _sansAttentes(attentes)),
+        produit: produit, prixRecu: pamp ?? prixRecu, date: date, reference: reference, produits: m.collection('produits').toutes);
     if (i.etat != 'ouverte') return (issue: i, version: null, demande: null);
+    if (pamp != null) {
+      if (!fileul) _clorePourPamp(attentes, reference, par: auteur(), roleDecision: role);
+      return _validerAuPamp(i, reference);
+    }
     if (fileul) {
       final dem = _deposer('propositionProduit', {
         'code': i.code,
@@ -386,6 +407,91 @@ class TarifsPoste {
       return (issue: i, version: i.proposition!.version, demande: dem);
     }
     return (issue: i, version: _ecrireProposition(i.proposition!), demande: null);
+  }
+
+  /// La proposition au PAMP née d'une réception, VALIDÉE par la décision de la Direction du 06/12/2026 (aucun Oui à attendre : la règle est tranchée). La version dit qui a décidé (la
+  /// règle) et pourquoi (le motif cite la réception).
+  ({IssuePrixReception issue, Map<String, Object?>? version, Map<String, Object?>? demande}) _validerAuPamp(IssuePrixReception i, String reference) {
+    final p = i.proposition!;
+    final v = <String, Object?>{
+      ...p.version,
+      'motif': stkMotifVersionPamp(reference),
+      'source': 'PAMP réception $reference',
+      'statut': 'valide',
+      'decidePar': p.version['proposePar'],
+      'decideLe': p.version['proposeLe'],
+      'roleDecision': p.version['proposeRole'],
+      'motifDecision': stkMotifVersionPamp(reference),
+      'pampReception': true,
+    };
+    if (fileul) {
+      final dem = _deposer('propositionProduit', {
+        'code': i.code,
+        'prixAchat': i.prix,
+        'dateEffet': i.dateEffet,
+        'motif': v['motif'],
+        if (v['datePassee'] == true) 'datePassee': true,
+        'source': v['source'],
+        'reception': true,
+        'pampReception': true,
+        'referenceReception': reference,
+      });
+      return (issue: i, version: v, demande: dem);
+    }
+    return (issue: i, version: _ecrireVersionPamp(p, motif: '${v['motif']}', source: '${v['source']}'), demande: null);
+  }
+
+  /// Les propositions EN ATTENTE du produit [code].
+  List<Map<String, Object?>> _attentes(String code) => [for (final v in h.versionsDe(code)) if (v['statut'] == 'propose') v];
+
+  /// Le référentiel tel qu'il serait une fois [attentes] closes (`null` : rien à clore, le référentiel du magasin).
+  ReferentielTarifs? _sansAttentes(List<Map<String, Object?>> attentes) {
+    if (attentes.isEmpty) return null;
+    final ids = {for (final v in attentes) '${v['id']}'};
+    return ReferentielTarifs(h.tarifs, [for (final v in h.versions) ids.contains('${v['id']}') ? {...v, 'statut': 'retire'} : v]);
+  }
+
+  /// Le motif qui clôt une proposition remplacée par le PAMP d'une réception (RG-02).
+  static String motifRemplaceeParPamp(String reference) => 'remplacée par le PAMP de la réception n° $reference (prix de cession au prix d’achat, sans marge)';
+
+  /// MÈRE : CLÔT les propositions [attentes] remplacées par le PAMP de la réception [reference] (RG-02 l'emporte) : retirées, motivées, journalisées ; elles restent lisibles (RG-14).
+  void _clorePourPamp(List<Map<String, Object?>> attentes, String reference, {required String par, required String roleDecision}) {
+    final col = m.collection(tarCollectionVersions);
+    for (final v in attentes) {
+      final motif = motifRemplaceeParPamp(reference);
+      col.mettreAJour(v['id'], {'statut': 'retire', 'motifDecision': motif, 'decidePar': par, 'decideLe': aujourdhui, 'roleDecision': roleDecision});
+      m.journaliser('Changement de prix : proposition remplacée par le PAMP de la réception', 'CFG', 'prix', '${v['code']}', {'statut': 'propose'}, {'statut': 'retire', 'motif': motif});
+    }
+  }
+
+  /// MÈRE : écrit la version au PAMP, VALIDÉE par la règle (décision de la Direction du 06/12/2026, arbitrage de clôture du 07/12/2026), pour la réception validée ici ou chez un fileul
+  /// ([appliquerDemandes]). Une seule écriture, la même pour les deux chemins.
+  Map<String, Object?> _ecrireVersionPamp(PropositionTarif p, {required String motif, required String source}) {
+    final v = <String, Object?>{
+      ...p.version,
+      'motif': motif,
+      'source': source,
+      'statut': 'valide',
+      'decidePar': p.version['proposePar'],
+      'decideLe': p.version['proposeLe'],
+      'roleDecision': p.version['proposeRole'],
+      'motifDecision': motif,
+      'pampReception': true,
+    };
+    return _ecrireProposition(PropositionTarif(
+        version: v, identite: p.identite, valideeEnUnGeste: true, journalAction: 'validation au PAMP de la réception', journalExtra: {...p.journalExtra, 'pampReception': true}));
+  }
+
+  /// L'ANNULATION d'une réception défait la version posée au PAMP par [proposerPrixReception] (elle n'est pas une proposition : `retirer` la refuserait). La version passe « retirée »,
+  /// motivée, journalisée ; le prix d'achat en vigueur redevient celui d'avant. Rien sur un fileul (la demande déposée n'a pas encore été appliquée par la mère).
+  void annulerVersionPamp(String versionId, String motif) {
+    if (fileul) return;
+    final col = m.collection(tarCollectionVersions);
+    final v = col.parId(versionId);
+    if (v == null || v['pampReception'] != true || v['statut'] != 'valide') return;
+    col.mettreAJour(versionId, {'statut': 'retire', 'motifDecision': motif, 'decideLe': aujourdhui});
+    m.journaliser('Changement de prix : retrait de la version au PAMP', 'CFG', 'prix', '${v['code']}', {'statut': 'valide'}, {'statut': 'retire', 'motif': motif});
+    projeter(m, _horloge());
   }
 
   /// LA CRÉATION D'UNE FICHE PRODUIT pose la version 1 de son prix d'achat par la MÊME voie, jamais « à plat sur la fiche ». Un prix absent ou nul pose un `manquant` : l'article se crée « à
@@ -905,7 +1011,12 @@ class TarifsPoste {
         continue;
       }
       final role = '${d['demandeRole']}', par = '${d['demandePar']}';
-      final cx = contexte(pourRole: role, pourAuteur: par, pourFileul: false, reception: d['reception'] == true);
+      // RG-02 l'emporte : la version au PAMP d'un médicament reçue d'un fileul est jugée comme si la proposition en attente de ce produit était close (elle l'est si la version passe).
+      final pampDemande = d['genre'] == 'propositionProduit' &&
+          d['pampReception'] == true &&
+          m.collection('produits').toutes.any((x) => '${x['code']}' == '${d['code']}' && x['categorie'] == tarCategorieSansMarge);
+      final attentesPamp = pampDemande ? _attentes('${d['code']}') : const <Map<String, Object?>>[];
+      final cx = contexte(pourRole: role, pourAuteur: par, pourFileul: false, reception: d['reception'] == true, referentiel: _sansAttentes(attentesPamp));
       RefusTarif? refus;
       Object? versionId;
       switch ('${d['genre']}') {
@@ -946,8 +1057,14 @@ class TarifsPoste {
                 reception: d['reception'] == true,
               ),
               produits: m.collection('produits').toutes);
+          // RG-02, ZÉRO DÉCALAGE : la réception validée chez un fileul d'un article cédé au prix d'achat pose ici sa version au PAMP, validée par la règle (jamais une proposition à
+          // attendre). La mère le revérifie sur SA fiche : seul un article de la catégorie sans marge y a droit ; sinon la demande reste une proposition ordinaire.
+          final pampRecu = pampDemande;
+          if (r.ok && pampRecu) _clorePourPamp(attentesPamp, '${d['referenceReception'] ?? d['source'] ?? ''}', par: par, roleDecision: role);
           if (r.ok) {
-            versionId = _ecrireProposition(r.valeur!)['id'];
+            versionId = (pampRecu
+                ? _ecrireVersionPamp(r.valeur!, motif: '${d['motif'] ?? ''}', source: '${d['source'] ?? ''}')
+                : _ecrireProposition(r.valeur!))['id'];
           } else {
             refus = r.refus;
           }

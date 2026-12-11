@@ -157,7 +157,7 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Imprimer le catalogue'));
       expect(find.text('48 désignations — tarifs en vigueur'), findsOneWidget);
       expect(find.text('Le Laborantin chef'), findsOneWidget);
-      expect(find.text('La Directrice Administrative'), findsOneWidget);
+      expect(find.text('La Direction'), findsOneWidget);
     });
 
     cas('E186 : « Imprimer l\'état » ne fait rien dans la maquette — la commande est ABSENTE ici', (t) async {
@@ -393,8 +393,8 @@ void main() {
       });
       await ouvrir(t, m, 'm5-valeurs-reference');
       expect(find.text('Documentée'), findsWidgets);
-      // Une variable validée porte l'état LU du moteur commun : « Validé » avec la date (et le rôle quand la fiche le porte).
-      expect(find.textContaining('Validé ('), findsOneWidget);
+      // Une variable validée porte l'état LU du moteur commun. ADAPTÉ (décision du 09/12, K4) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA ».
+      expect(find.textContaining('Validé par '), findsOneWidget);
       expect(find.text('À valider'), findsWidgets);
       expect(find.text('Fermée'), findsWidgets);
       expect(find.text('Commentaire de l’examen'), findsOneWidget);

@@ -4,16 +4,18 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_domaine/src/stock/points.dart' as pts show etatStock, trierStable;
 
 import '../../core/jetons_shell.dart';
+import '../../core/service_parametres.dart' show serviceParametres;
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'points_commun.dart';
+import 'v3_suivi.dart';
 
 /// `m6-point-stock` — « Point du stock valorisé ». Cinq vues, et le même mot les commande toutes : « ET LEUR MONTANT ». Un ÉTAT (ce qui reste)
 /// se lit à une date, un FLUX (ce qui est entré ou sorti) sur une période : la périodicité ne vaut que pour le flux. La règle vit dans
 /// `packages/domaine` (`points.dart`), rejouée sur les vecteurs de la maquette.
 ///
-/// La méthode de valorisation (prix de vente ou CUMP) est un paramètre d'exploitation de la clinique (`S.valorisationSortie()`), que le jeu
-/// du poste ne porte pas encore : le prix de vente, défaut de la maquette, s'applique. Chaque ligne porte néanmoins les DEUX valeurs.
+/// La méthode de valorisation est le PAMP (coût moyen pondéré, à défaut le prix d'achat) : décision de la Direction du 06/12/2026, « valorisation unique au PAMP »
+/// (le défaut de la maquette, le prix de vente, est abandonné le 08/12/2026). C'est le calcul du tableau de bord du stock (`stkValeurStockPamp`) : mêmes chiffres.
 class EcranPointStock extends StatefulWidget with EcranMaquette {
   const EcranPointStock({super.key});
 
@@ -46,7 +48,7 @@ class EcranPointStock extends StatefulWidget with EcranMaquette {
 
 class _EtatPointStock extends State<EcranPointStock> {
   ControleurFormulaire? _vue, _periode, _date, _familles;
-  static const _methode = MethodeValorisation.prixVente;
+  static const _methode = MethodeValorisation.cump;
 
   List<ControleurFormulaire> get _tous => [_vue!, _periode!, _date!, _familles!];
 
@@ -145,6 +147,14 @@ class _EtatPointStock extends State<EcranPointStock> {
         final lignes = trierParMontant(brutes);
         final tot = totauxStock(brutes);
         final cumul = cumulParFamille(brutes);
+        // LES PRODUITS À RISQUE (décision de l'utilisateur du 10/12/2026) : le calcul est au domaine (`stockARisque`), sur les articles de la vue affichée ; les paliers viennent du
+        // réglage daté `stock.horizonsRisquePeremptionJours` (graine à valider).
+        final idsVue = {for (final l in brutes) l.id};
+        final risque = stockARisque(
+            produits: [for (final p in produits.actives) if (idsVue.contains('${p['id']}')) p],
+            lots: c.magasin.collection('lots').actives,
+            horizons: horizonsRisqueDe(serviceParametres(c.magasin, auteur: () => 'lecture').valeur(cleHorizonsRisquePeremption, parametreDateIso(jourAuj))),
+            auj: jourAuj);
 
         const icones = [
           (LucideIcons.list, TonSigh.navy),
@@ -168,6 +178,9 @@ class _EtatPointStock extends State<EcranPointStock> {
         return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Le POINT À UNE DATE, au PAMP seul, « masquer les nuls », export (Direction, 06/12/2026).
+              const SectionPointStockDate(),
+              const SizedBox(height: 16),
               CarteSigh(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,10 +308,51 @@ class _EtatPointStock extends State<EcranPointStock> {
                           ],
                           horizontal: true,
                           hauteur: 260)),
+                  CarteSigh(titre: 'Produits à risque', key: const Key('point-stock:risque'), child: _ProduitsARisque(risque)),
                 ]),
               ],
             ]);
       },
     );
+  }
+}
+
+/// Le graphique « Produits à risque » : la valeur au CUMP des lots qui périment dans chaque palier, et celle des articles sous le seuil. Une valeur non calculable (aucun CUMP) ou
+/// absente (aucun lot) n'est JAMAIS dessinée comme un zéro : elle est dite sous le graphique.
+class _ProduitsARisque extends StatelessWidget {
+  const _ProduitsARisque(this.r);
+  final StockARisque r;
+
+  @override
+  Widget build(BuildContext context) {
+    final barres = <(String, double)>[];
+    final dits = <String>[];
+    if (r.horizons.isEmpty) dits.add('Paliers de péremption non calculables : le réglage « Horizons des produits à risque de péremption » est illisible.');
+    for (final h in r.horizons) {
+      final libelle = 'Périme sous ${h.jours} j';
+      if (h.valeur != null) {
+        barres.add((libelle, h.valeur!));
+      } else {
+        dits.add(h.lots == 0 ? '$libelle : aucune donnée (aucun lot en stock dans ce délai).' : '$libelle : non calculable (${nombre(h.lots)} lot(s) d’articles sans CUMP).');
+      }
+      if (h.valeur != null && h.lotsNonValorises > 0) dits.add('$libelle : ${nombre(h.lotsNonValorises)} lot(s) d’articles sans CUMP non valorisé(s).');
+    }
+    if (r.valeurSousSeuil != null) {
+      barres.add(('Sous le seuil', r.valeurSousSeuil!));
+    } else {
+      dits.add(r.articlesSousSeuil == 0 ? 'Sous le seuil : aucune donnée (aucun article sous le seuil).' : 'Sous le seuil : non calculable (${nombre(r.articlesSousSeuil)} article(s) sans CUMP).');
+    }
+    if (r.valeurSousSeuil != null && r.sansCump > 0) dits.add('Sous le seuil : ${nombre(r.sansCump)} article(s) sans CUMP non valorisé(s).');
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (barres.isEmpty)
+        const CorpsVideSigh('Aucune donnée', indice: 'Ni lot à péremption proche, ni article sous le seuil valorisable dans la vue affichée.', icone: LucideIcons.boxes, key: Key('point-stock:risque:vide'))
+      else
+        GraphiqueBarres(
+            etiquettes: [for (final b in barres) b.$1],
+            series: [SerieGraphique('Valeur au CUMP', [for (final b in barres) b.$2], couleur: JetonsShell.danger600)],
+            horizontal: true,
+            hauteur: 260),
+      for (final d in dits) Padding(padding: const EdgeInsets.only(top: 6), child: Text(d, style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12))),
+    ]);
   }
 }

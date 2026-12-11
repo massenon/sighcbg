@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../core/jetons_shell.dart';
 import '../impression/piece.dart';
 import '../shell/contexte_ecran.dart';
+import 'archivage_lot.dart';
 import 'bouton.dart';
 import 'carte.dart';
 import 'export_tableau.dart';
@@ -57,6 +58,28 @@ class FiltreTableau {
   final bool Function(Ligne, String)? correspond;
 }
 
+/// LE FILTRE QUE POSE UN LIEN (Direction, 08/12/2026) : « Voir » d'une notification ouvre l'écran visé avec un filtre de son tableau déjà choisi (« Les choses à
+/// renseigner » → la liste du personnel réduite aux agents à compléter). La coque ne porte qu'un identifiant d'écran : ce relais en mémoire est posé AVANT `aller`
+/// et consommé UNE fois par le premier tableau de cet écran qui déclare ce filtre ; l'agent le retire comme tout filtre.
+class FiltreDeLien {
+  FiltreDeLien._();
+  static ({String ecran, String filtre, String valeur})? _prochain;
+
+  static void poser(String ecran, String filtre, String valeur) => _prochain = (ecran: ecran, filtre: filtre, valeur: valeur);
+
+  /// La valeur posée pour ce filtre de cet écran, effacée à la lecture ; `null` sinon.
+  static String? consommer(String? ecran, String filtre) {
+    final p = _prochain;
+    if (p == null || p.ecran != ecran || p.filtre != filtre) return null;
+    _prochain = null;
+    return p.valeur;
+  }
+
+  /// Le filtre SUR L'OBJET d'une notification (relecture des manuels, 09/12/2026) : « Voir » ouvre l'écran réduit à la fiche signalée (son identifiant), sans la nommer ;
+  /// « Tout afficher » le retire. Consommé par le premier tableau de l'écran.
+  static const String fiche = '__fiche';
+}
+
 /// `U.dataTable` : carte `overflow-hidden` → barre d'outils → (barre de sélection) → tableau → pied (compteur + pagination).
 /// Comportements repris de la maquette : recherche sans accents sur toutes les colonnes, filtres, tri à deux états,
 /// colonnes configurables, export, sélection multiple, pagination de 12, message d'état vide distinct selon qu'un filtre est actif.
@@ -76,6 +99,7 @@ class TableauSigh extends StatefulWidget {
     this.recherche = true,
     this.filtres = const [],
     this.selectionnable,
+    this.archivage,
     this.exportable = true,
     this.documentLigne,
     this.imprimerSelectionTableau,
@@ -84,6 +108,7 @@ class TableauSigh extends StatefulWidget {
     this.alChangerColonnes,
     this.alClicLigne,
     this.messageVide = 'Aucun enregistrement.',
+    this.proposerImport = true,
     this.indiceVide,
     this.triInitial,
     this.sensInitial = 'asc',
@@ -110,6 +135,10 @@ class TableauSigh extends StatefulWidget {
   /// d'objet, une grille de saisie en cours).
   final bool? selectionnable;
 
+  /// L'archivage en lot (voir [ArchivageLot]) : quand l'écran sait archiver une ligne et que le profil en a le droit, les cases sont là et la barre de sélection porte la commande rouge
+  /// « Archiver » (jamais grisée : absente sans le droit). Un tableau dont les fiches ne s'archivent pas ne le déclare pas.
+  final ArchivageLot? archivage;
+
   /// Faux : ni « Exporter » ni impression de la sélection (une grille de SAISIE en cours ou un tableau de DOCUMENT : Direction du 16/11/2026, section 7 ; liste avec motifs
   /// dans `docs/architecture/EXPORT-exclusions.md`). Les cases tombent avec, sauf `selectionnable: true` explicite.
   final bool exportable;
@@ -131,6 +160,9 @@ class TableauSigh extends StatefulWidget {
   final ValueChanged<List<String>>? alChangerColonnes;
   final void Function(Ligne)? alClicLigne;
   final String messageVide;
+
+  /// Un tableau vide propose « Importer » quand l'écran déclare un jeu d'import ; jamais pour une liste d'archives ni pour une recherche sans résultat.
+  final bool proposerImport;
   final String? indiceVide;
   final String? triInitial;
   final String sensInitial;
@@ -151,6 +183,9 @@ class TableauSigh extends StatefulWidget {
 
 class TableauSighState extends State<TableauSigh> {
   String _q = '';
+
+  /// L'identifiant de la fiche posée par « Voir » d'une notification ([FiltreDeLien.fiche]) ; `null` : aucun.
+  String? _ficheLien;
   final Map<String, String> _filtres = {};
   String? _tri;
   String _sens = 'asc';
@@ -193,13 +228,19 @@ class TableauSighState extends State<TableauSigh> {
   bool _droitExport(BuildContext context) => widget.exportable && peutExporterTableau(ContexteEcran.maybeOf(context));
   bool _droitImpression(BuildContext context) => widget.exportable && peutImprimerTableau(ContexteEcran.maybeOf(context));
   bool _cases(BuildContext context) =>
-      widget.selectionnable ?? (ContexteEcran.maybeOf(context) != null && (_droitExport(context) || _droitImpression(context)));
+      widget.selectionnable ?? ((widget.archivage?.droit ?? false) || (ContexteEcran.maybeOf(context) != null && (_droitExport(context) || _droitImpression(context))));
 
   @override
   void initState() {
     super.initState();
     _tri = widget.triInitial;
     _sens = widget.sensInitial;
+    final ecran = context.getInheritedWidgetOfExactType<ContexteEcran>()?.ecranId;
+    for (final f in widget.filtres) {
+      final v = FiltreDeLien.consommer(ecran, f.nom);
+      if (v != null) _filtres[f.nom] = v;
+    }
+    _ficheLien = FiltreDeLien.consommer(ecran, FiltreDeLien.fiche);
   }
 
   List<ColonneTableau> get _visibles =>
@@ -208,6 +249,7 @@ class TableauSighState extends State<TableauSigh> {
   /// Lignes après recherche, filtres et tri — c'est CE que l'état imprime et que l'export écrit.
   List<Ligne> get lignesFiltrees {
     var l = [...widget.lignes];
+    if (_ficheLien != null) l = l.where((r) => '${r['id']}' == _ficheLien).toList();
     if (_q.isNotEmpty)
       l = l
           .where(
@@ -227,6 +269,7 @@ class TableauSighState extends State<TableauSigh> {
 
   /// Les filtres EN FORCE de la barre : (libellé, valeur lisible), pour que la pièce imprimée dise ce qui l'a bornée.
   List<(String, String)> get _filtresEnForce => [
+        if (_ficheLien != null) ('Notification', 'l’élément signalé'),
         if (_q.isNotEmpty) ('Recherche', _q),
         for (final f in widget.filtres)
           if ((_filtres[f.nom] ?? '').isNotEmpty) (f.libelle, f.options.where((o) => o.valeur == _filtres[f.nom]).firstOrNull?.libelle ?? '${_filtres[f.nom]}'),
@@ -320,7 +363,7 @@ class TableauSighState extends State<TableauSigh> {
   }
 
   bool get _filtreActif =>
-      _q.isNotEmpty || _filtres.values.any((v) => v.isNotEmpty);
+      _ficheLien != null || _q.isNotEmpty || _filtres.values.any((v) => v.isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -345,13 +388,33 @@ class TableauSighState extends State<TableauSigh> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _barre(),
+              if (_ficheLien != null)
+                Container(
+                  key: const Key('kit:tableau-lien-fiche'),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JetonsShell.slate200))),
+                  child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    const Text('Filtré sur l’élément signalé par la notification.', style: TextStyle(color: JetonsShell.slate600, fontSize: 13)),
+                    BoutonSigh(
+                        key: const Key('kit:tableau-lien-tout'),
+                        libelle: 'Tout afficher',
+                        icone: LucideIcons.list,
+                        taille: TailleBouton.sm,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () => setState(() {
+                              _ficheLien = null;
+                              _page = 1;
+                            })),
+                  ]),
+                ),
               if (!_selection.vide) _barreSelection(toutes),
               if (toutes.isEmpty)
                 VideSigh(
                     _filtreActif
                         ? 'Aucun résultat pour cette recherche.'
                         : widget.messageVide,
-                    indice: widget.indiceVide)
+                    indice: widget.indiceVide,
+                    proposerImport: !_filtreActif && widget.proposerImport && !RegExp('archiv', caseSensitive: false).hasMatch(widget.messageVide))
               else
                 _table(cols, page, cases),
               _pied(toutes.length, debut, pages),
@@ -360,77 +423,89 @@ class TableauSighState extends State<TableauSigh> {
     );
   }
 
-  Widget _barre() => Container(
-        key: const Key('kit:tableau-barre'),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: JetonsShell.slate200))),
-        child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (widget.titre != null)
-                Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Text(widget.titre!,
-                        style: const TextStyle(
-                            color: JetonsShell.slate900,
-                            fontSize: 14,
-                            height: 20 / 14,
-                            fontWeight: FontWeight.w600))),
-              if (widget.recherche)
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                      minWidth: 224,
-                      maxWidth: widget.titre != null ? 320 : 480),
-                  child: SizedBox(
-                    width: 320,
-                    child: Semantics(
-                      textField: true,
-                      label: 'Rechercher',
-                      child: TextField(
-                        key: const Key('kit:tableau-recherche'),
-                        style: styleSaisie,
-                        decoration: decorationChamp(
-                            indicatif: widget.libelleRecherche,
-                            prefixe: const Padding(
-                                padding: EdgeInsets.only(left: 10, right: 6),
-                                child: Icon(LucideIcons.search,
-                                    size: 16, color: JetonsShell.slate400))),
-                        onChanged: (v) => setState(() {
-                          _q = v;
-                          _page = 1;
-                        }),
-                      ),
-                    ),
-                  ),
-                ),
-              for (final f in widget.filtres)
-                _FiltreListe(
-                    f,
-                    _filtres[f.nom] ?? '',
-                    (v) => setState(() {
-                          _filtres[f.nom] = v;
-                          _page = 1;
-                        })),
-              BoutonSigh(
-                  libelle: 'Colonnes',
-                  icone: LucideIcons.columns3,
-                  taille: TailleBouton.sm,
-                  variante: VarianteBouton.secondaire,
-                  onPressed: _colonnes),
-              // Le droit d'exporter est un geste réservé : refusé, la commande est ABSENTE (un bouton grisé inviterait à chercher pourquoi).
-              if (_droitExport(context))
-                BoutonSigh(
-                    libelle: 'Exporter',
-                    icone: LucideIcons.download,
-                    taille: TailleBouton.sm,
-                    variante: VarianteBouton.secondaire,
-                    onPressed: _exporter),
-              ...widget.actions,
-            ]),
-      );
+  /// LA BARRE D'OUTILS (Direction, 26/11/2026) : recherche et filtres à gauche, commandes (« Colonnes », « Exporter », puis « Nouveau » ou « Ajouter » de l'écran) à droite, SUR LA MÊME LIGNE :
+  /// quand la place manque, ce sont la recherche et les filtres qui passent à la ligne, jamais le bouton de création. Sous une largeur étroite, l'ancien retour à la ligne général s'applique.
+  Widget _barre() {
+    final gauche = <Widget>[
+      if (widget.titre != null)
+        Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(widget.titre!,
+                style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600))),
+      if (widget.recherche)
+        ConstrainedBox(
+          constraints: BoxConstraints(minWidth: 160, maxWidth: widget.titre != null ? 320 : 480),
+          child: SizedBox(
+            width: 320,
+            child: Semantics(
+              textField: true,
+              label: 'Rechercher',
+              child: TextField(
+                key: const Key('kit:tableau-recherche'),
+                style: styleSaisie,
+                decoration: decorationChamp(
+                    indicatif: widget.libelleRecherche,
+                    prefixe: const Padding(
+                        padding: EdgeInsets.only(left: 10, right: 6), child: Icon(LucideIcons.search, size: 16, color: JetonsShell.slate400))),
+                onChanged: (v) => setState(() {
+                  _q = v;
+                  _page = 1;
+                }),
+              ),
+            ),
+          ),
+        ),
+      for (final f in widget.filtres)
+        _FiltreListe(
+            f,
+            _filtres[f.nom] ?? '',
+            (v) => setState(() {
+                  _filtres[f.nom] = v;
+                  _page = 1;
+                })),
+    ];
+    final droite = <Widget>[
+      BoutonSigh(libelle: 'Colonnes', icone: LucideIcons.columns3, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: _colonnes),
+      // Le droit d'exporter est un geste réservé : refusé, la commande est ABSENTE (un bouton grisé inviterait à chercher pourquoi).
+      if (_droitExport(context))
+        BoutonSigh(libelle: 'Exporter', icone: LucideIcons.download, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: _exporter),
+      ...widget.actions,
+    ];
+    return Container(
+      key: const Key('kit:tableau-barre'),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JetonsShell.slate200))),
+      child: LayoutBuilder(builder: (context, k) {
+        // Tout sur UNE ligne quand la place suffit : la recherche se RÉTRÉCIT (jusqu'à 160 px) avant que le bouton de création ne passe à la ligne. La place nécessaire est
+        // estimée par excès (filtres mesurés, commandes à 150 px) : dans le doute, l'ancien retour à la ligne s'applique, jamais un débordement.
+        // Sur UNE rangée, un filtre peut se RÉTRÉCIR jusqu'à 144 px (libellé coupé par « … ») plutôt que d'envoyer la barre à la ligne (Direction, 01/12/2026).
+        final filtres = [for (final _ in widget.filtres) 144.0];
+        // Le titre est MESURÉ (Direction, 01/12/2026 : « Fiches assurés » et ses filtres sur une rangée) : l'ancienne estimation fixe de 240 px renvoyait à la ligne des barres qui tenaient.
+        final largeurTitre = widget.titre == null
+            ? 0.0
+            : (TextPainter(
+                    text: TextSpan(text: widget.titre, style: const TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
+                    textDirection: TextDirection.ltr,
+                    textScaler: MediaQuery.textScalerOf(context))
+                  ..layout())
+                .width + 16;
+        final besoin = largeurTitre +
+            (widget.recherche ? 160.0 : 0.0) +
+            filtres.fold<double>(0, (a, b) => a + b) +
+            112 + (_droitExport(context) ? 104 : 0) + widget.actions.length * 150 +
+            8.0 * (filtres.length + widget.actions.length + 4);
+        if (k.maxWidth < 640 || besoin > k.maxWidth) {
+          return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [...gauche, ...droite]);
+        }
+        Widget souple(Widget w) => w is ConstrainedBox || w is _FiltreListe ? Flexible(child: w) : w;
+        return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          for (final w in gauche) ...[souple(w), const SizedBox(width: 8)],
+          const Spacer(),
+          for (var i = 0; i < droite.length; i++) ...[if (i > 0) const SizedBox(width: 8), droite[i]],
+        ]);
+      }),
+    );
+  }
 
   Widget _barreSelection(List<Ligne> filtrees) {
     final n = _selection.taille;
@@ -474,6 +549,18 @@ class TableauSighState extends State<TableauSigh> {
               onPressed: _imprimerSelection),
         if (widget.actionsGroupe != null)
           for (final a in widget.actionsGroupe!(context, [for (final r in filtrees) if (_selection.contient(_cle(r))) r], () => setState(_selection.vider))) a,
+        if (widget.archivage != null && widget.archivage!.droit)
+          BoutonSigh(
+              key: const Key('kit:tableau-archiver-selection'),
+              libelle: widget.archivage!.libelle,
+              icone: LucideIcons.archive,
+              variante: VarianteBouton.danger,
+              taille: TailleBouton.sm,
+              onPressed: () async {
+                final sel = [for (final r in filtrees) if (_selection.contient(_cle(r))) r];
+                final bilan = await archiverEnLot(context, widget.archivage!, sel);
+                if (mounted && !bilan.annule && bilan.archivees.isNotEmpty) setState(_selection.vider);
+              }),
         BoutonSigh(
             libelle: 'Tout désélectionner',
             variante: VarianteBouton.fantome,
@@ -484,14 +571,16 @@ class TableauSighState extends State<TableauSigh> {
   }
 
   Widget _table(List<ColonneTableau> cols, List<Ligne> page, bool cases) {
+    // La colonne « Actions » n'existe que si au moins une ligne de la page porte une commande : une colonne vide ne dit rien (Direction, 26/11/2026).
+    final actions = widget.actionsLigne == null ? null : [for (final l in page) widget.actionsLigne!(context, l)];
+    final avecActions = actions != null && actions.any((a) => a.isNotEmpty);
     final colonnes = <int, TableColumnWidth>{};
     var i = 0;
     if (cases) colonnes[i++] = const FixedColumnWidth(40);
     for (var k = 0; k < cols.length; k++) {
       colonnes[i++] = const IntrinsicColumnWidth(flex: 1);
     }
-    if (widget.actionsLigne != null)
-      colonnes[i++] = const IntrinsicColumnWidth();
+    if (avecActions) colonnes[i++] = const IntrinsicColumnWidth();
     return LayoutBuilder(
         builder: (context, c) => SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -526,14 +615,14 @@ class TableauSighState extends State<TableauSigh> {
                                 cle: i == 0 && widget.selectionnable != true
                                     ? const Key('kit:tableau-entete')
                                     : null),
-                          if (widget.actionsLigne != null)
+                          if (avecActions)
                             _cellule(
                                 const Align(
                                     alignment: Alignment.centerRight,
                                     child: Text('ACTIONS', style: _styleTete)),
                                 tete: true),
                         ]),
-                    for (final r in page)
+                    for (final (ri, r) in page.indexed)
                       TableRow(
                           decoration: BoxDecoration(
                               color: _selection.contient(_cle(r))
@@ -553,7 +642,7 @@ class TableauSighState extends State<TableauSigh> {
                               _cellule(
                                   cle: i == 0 &&
                                           widget.selectionnable != true &&
-                                          widget.actionsLigne == null &&
+                                          !avecActions &&
                                           identical(r, page.first)
                                       ? const Key('kit:tableau-ligne')
                                       : null,
@@ -583,7 +672,7 @@ class TableauSighState extends State<TableauSigh> {
                                                                   .tabularFigures()
                                                             ]
                                                           : null))))),
-                            if (widget.actionsLigne != null)
+                            if (avecActions)
                               _cellule(
                                   cle: identical(r, page.first)
                                       ? const Key('kit:tableau-ligne')
@@ -594,8 +683,7 @@ class TableauSighState extends State<TableauSigh> {
                                       crossAxisAlignment: WrapCrossAlignment.center,
                                       runSpacing: 4,
                                       children: [
-                                        for (final a
-                                            in widget.actionsLigne!(context, r))
+                                        for (final a in actions[ri])
                                           Padding(
                                               padding: const EdgeInsets.only(
                                                   left: 4),
@@ -803,7 +891,7 @@ class _FiltreListe extends StatelessWidget {
                     padding: EdgeInsets.only(right: 10),
                     child: Icon(LucideIcons.chevronDown,
                         size: 16, color: JetonsShell.slate400))),
-            child: Text(courant?.libelle ?? def.libelle, style: styleSaisie),
+            child: Text(courant?.libelle ?? def.libelle, style: styleSaisie, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false),
           ),
         ),
       ),

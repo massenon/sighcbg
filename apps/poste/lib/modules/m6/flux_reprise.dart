@@ -74,12 +74,6 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
                 icone: LucideIcons.circleHelp,
                 ton: k.nonValorises > 0 ? TonSigh.attention : TonSigh.succes,
                 indice: 'Prix de revient absent du document et non saisi'),
-            KpiSigh(
-                libelle: 'Valorisés par la clinique',
-                valeur: nombre(k.valorisesParClinique),
-                icone: LucideIcons.pencilLine,
-                ton: k.valorisesParClinique > 0 ? TonSigh.info : TonSigh.neutre,
-                indice: k.indiceValorises),
           ]),
           const SizedBox(height: 16),
           if (!vide) ...[
@@ -502,7 +496,7 @@ class EcranReprise extends StatelessWidget with EcranMaquette {
       signatures: const [
         Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock, mention: 'Contrôle physique'),
         Signature('Le Pharmacien', qualite: PaiQualite.pharmacien),
-        Signature('La Directrice Administrative', qualite: PaiQualite.daf, mention: 'Validation de la reprise'),
+        Signature('La Direction', qualite: PaiQualite.daf, mention: 'Validation de la reprise'),
       ],
     );
   }

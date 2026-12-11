@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../../core/config_clinique.dart';
 import '../../core/service_parametres.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
@@ -21,12 +22,13 @@ import 'qual_commun.dart';
 import 'qual_publique.dart';
 import 'qual_qr.dart';
 
-/// L'adresse du serveur qui sert la page publique d'une enquête : le RÉGLAGE `qualite.adresseLiensEnquete` (version datée en vigueur, sinon le nom générique d'attente). Le poste ne
-/// connaît pas l'adresse de la clinique sur le réseau : en exploitation, c'est celle du serveur de la clinique ou du relais qui doit être communiquée (E574) aux Paramètres.
-String get adresseDesLiens => ListesReference.texte('qualite.adresseLiensEnquete').replaceFirst(RegExp(r'/+$'), '');
+/// L'adresse du RELAIS rattaché à ce poste (réglage de la clinique : activation de la mère, rattachement d'un poste, graine). Vide : aucun relais n'est rattaché.
+/// C'est la seule adresse qu'un patient peut joindre depuis chez lui : le poste ne fabrique jamais une adresse « de serveur » qu'il ne connaît pas.
+String get relaisRattache => ConfigCliniquePoste.valeur.value.relais.replaceFirst(RegExp(r'/+$'), '');
 
-/// `lienDuJeton(code)` : l'adresse de la page publique — le jeton, jamais l'identifiant de l'enquête.
-String lienDuJeton(String code) => '$adresseDesLiens/enquete-publique.php?jeton=${Uri.encodeQueryComponent(code)}';
+/// Le refus nommé quand le lien demandé exige un relais que ce poste n'a pas : le code, le motif, le geste.
+const String refusRelaisNonRattache =
+    'RELAIS_NON_RATTACHE : aucun relais n’est rattaché à ce poste, le lien n’aurait aucune adresse à communiquer. Geste : rattacher le relais (adresse du relais, à l’activation de la mère ou au rattachement du poste), puis rouvrir le lien.';
 
 /// `adm-enquetes` — « Enquêtes & questionnaires » : le générateur de questionnaires. Le questionnaire est une DONNÉE : le formulaire de
 /// saisie naît du modèle (comme sur KoboCollect), ajouter une question au modèle suffit à la faire paraître à la prochaine saisie ; les réponses déjà
@@ -88,12 +90,6 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
                   icone: LucideIcons.share2,
                   ton: ouverts > 0 ? TonSigh.attention : TonSigh.neutre,
                   indice: 'Datés et révocables'),
-              KpiSigh(
-                  libelle: 'Modèles en attente de validation',
-                  valeur: nombre(rows.where((r) => r['aValider'] == true).length),
-                  icone: LucideIcons.circleHelp,
-                  ton: TonSigh.attention,
-                  indice: 'Propositions — aucun document ne les fixe'),
             ]),
             const SizedBox(height: 16),
             OngletsSigh(onglets: [
@@ -162,14 +158,41 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
               rendu: (_, r) =>
                   ValidationPoste(c).badge('enquetes', r['id']) ??
                   (r['aValider'] == true ? const BadgeSigh('À valider', ton: TonSigh.attention) : const BadgeSigh('Validé', ton: TonSigh.succes))),
+          // Vague 3 (Direction, 06/12/2026) : la campagne par service et son score moyen, en fin de ligne (les colonnes de la maquette gardent leur ordre).
+          ColonneTableau(cle: 'service', libelle: 'Service', texte: (r) => '${r['service'] ?? ''}'.isEmpty ? 'Tous services' : '${r['service']}'),
+          ColonneTableau(
+              cle: 'statutCampagne',
+              libelle: 'Campagne',
+              texte: (r) => admStatutsCampagne[admStatutCampagneCode(r)]!.$1,
+              rendu: (_, r) {
+                final s = admStatutsCampagne[admStatutCampagneCode(r)]!;
+                return BadgeSigh(s.$1, ton: tonQual(s.$2));
+              }),
+          ColonneTableau(
+              cle: 'score',
+              libelle: 'Score moyen',
+              droite: true,
+              valeur: (r) => admScoreMoyenEnquete(r, reps) ?? -1,
+              texte: (r) {
+                final s = admScoreMoyenEnquete(r, reps);
+                return s == null ? 'Non calculable' : '${'$s'.replaceAll('.', ',')} / 5';
+              }),
         ],
         actionsLigne: (ctx, r) => [
-          if (c.droit.editer)
+          if (c.droit.editer && admRefusRecueil(r) == null)
             BoutonSigh(
                 libelle: 'Recueillir',
                 icone: LucideIcons.plus,
                 taille: TailleBouton.sm,
                 onPressed: () => _saisirReponse(ecran, r)),
+          if (c.droit.editer && admRefusRecueil(r) == null)
+            BoutonIcone(icone: LucideIcons.fileInput, libelle: 'Saisir un questionnaire papier', onPressed: () => _saisirPapier(ecran, r)),
+          if (c.droit.editer && admRefusCampagne(r, 'active') == null)
+            BoutonIcone(icone: LucideIcons.play, libelle: 'Activer l’enquête', onPressed: () => _campagne(ecran, r, 'active')),
+          if (c.droit.editer && admRefusCampagne(r, 'cloturee') == null)
+            BoutonIcone(icone: LucideIcons.squareCheck, libelle: 'Clôturer l’enquête', onPressed: () => _campagne(ecran, r, 'cloturee')),
+          if (peutExporterTableau(c))
+            BoutonIcone(icone: LucideIcons.fileSpreadsheet, libelle: 'Exporter les réponses (CSV)', onPressed: () => _exporterCsv(ecran, r)),
           BoutonIcone(
               icone: LucideIcons.eye,
               libelle: 'Voir les réponses',
@@ -208,12 +231,78 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
         ],
         surValider: (v) {
           final valeurs = {...v}..remove('_canal');
-          final fiche = qualReponse(enq, valeurs,
+          // Vague 3 : la réponse porte le SERVICE de l'enquête (elle compte dans les avis par service de la satisfaction).
+          final fiche = admReponseEnquete(enq, valeurs,
               aujourdhui: c.aujourdhui, canal: '${v['_canal']}', saisiPar: acteur(c).nom);
           colReponses(c.magasin).inserer(fiche, prefixe: 'REP');
           ToastsSigh.afficher(ecran, 'Réponse recueillie.', type: TypeToast.succes);
           return true;
         });
+  }
+
+  /// Vague 3 : TRANSCRIRE un questionnaire papier : le feuillet (numéro écrit sur le papier, unique dans l'enquête) et la date du questionnaire, puis le
+  /// formulaire NÉ DU MODÈLE, comme au guichet. Canal « ${admCanalPapier} », jamais sélectionnable à la main.
+  void _saisirPapier(BuildContext ecran, Fiche enq) {
+    final c = ContexteEcran.of(ecran);
+    modaleSaisie(ecran,
+        titre: 'Questionnaire papier — ${enq['titre']}',
+        sousTitre: 'Reporter les réponses telles qu’écrites sur le feuillet : un feuillet ne se saisit qu’une fois.',
+        taille: TailleModale.lg,
+        libelleOk: 'Enregistrer la transcription',
+        icone: LucideIcons.check,
+        initial: {'_date': jourIso(c)},
+        champs: [
+          const ChampDef(nom: '_feuillet', libelle: 'Numéro du feuillet', requis: true),
+          const ChampDef(nom: '_date', libelle: 'Date du questionnaire', type: TypeChamp.date, requis: true),
+          ...champsDeModele(questionsDuFormulaire(c.magasin, enq, c.aujourdhui)),
+        ],
+        surValider: (v) {
+          final reps = colReponses(c.magasin);
+          final refus = admRefusReponsePapier(enq, reps.toutes, feuillet: v['_feuillet'], datePapier: v['_date'], aujourdhui: c.aujourdhui);
+          if (refus != null) {
+            ToastsSigh.afficher(ecran, refus.motif, type: TypeToast.erreur, detail: 'Code ${refus.code}. ${refus.geste}');
+            return false;
+          }
+          final valeurs = {...v}
+            ..remove('_feuillet')
+            ..remove('_date');
+          final r = reps.inserer(
+              admReponseEnquete(enq, valeurs, aujourdhui: c.aujourdhui, canal: admCanalPapier, saisiPar: acteur(c).nom, feuillet: v['_feuillet'], datePapier: v['_date']),
+              prefixe: 'REP');
+          ToastsSigh.afficher(ecran, 'Questionnaire papier transcrit.', type: TypeToast.succes, annuler: r.annuler);
+          return true;
+        });
+  }
+
+  /// Vague 3 : activer ou clôturer la campagne (refus nommé sinon) ; l'historique garde qui et quand.
+  void _campagne(BuildContext ecran, Fiche r, String vers) {
+    final c = ContexteEcran.of(ecran);
+    final refus = admRefusCampagne(r, vers);
+    if (refus != null) {
+      ToastsSigh.afficher(ecran, refus.motif, type: TypeToast.erreur, detail: 'Code ${refus.code}. ${refus.geste}');
+      return;
+    }
+    final annuler = colEnquetes(c.magasin).mettreAJour(r['id'], admChangerCampagne(r, vers, par: acteur(c).nom, le: c.aujourdhui));
+    ToastsSigh.afficher(ecran, vers == 'active' ? 'Enquête activée : elle recueille les réponses.' : 'Enquête clôturée : elle ne recueille plus de réponse.',
+        type: TypeToast.succes, annuler: annuler);
+  }
+
+  /// Vague 3 : l'EXPORT CSV DÉDIÉ des réponses de l'enquête (une colonne par question), « Enregistrer sous » ouvert sur Téléchargements ; journalisé.
+  Future<void> _exporterCsv(BuildContext ecran, Fiche r) async {
+    final c = ContexteEcran.of(ecran);
+    final csv = admCsvEnquete(r, colReponses(c.magasin).actives);
+    try {
+      final chemin = await ImpressionPoste.enregistrerTexte(csv, 'enquete-${r['reference'] ?? r['id']}.csv');
+      if (!ecran.mounted) return;
+      if (chemin == null) {
+        ToastsSigh.afficher(ecran, 'Export annulé : rien n’a été écrit.', type: TypeToast.info);
+        return;
+      }
+      c.magasin.journaliser('Export', 'M13', 'Enquête', '${r['reference'] ?? r['id']}', null, {'format': 'CSV'});
+      ToastsSigh.afficher(ecran, 'Réponses exportées (CSV).', type: TypeToast.succes, detail: chemin);
+    } catch (e) {
+      if (ecran.mounted) ToastsSigh.afficher(ecran, 'Écriture impossible.', type: TypeToast.erreur, detail: '$e');
+    }
   }
 
   void _voirReponses(BuildContext ecran, Fiche r) {
@@ -254,12 +343,18 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
   void _editerModele(BuildContext ecran, Fiche? r) {
     final c = ContexteEcran.of(ecran);
     final creation = r == null;
-    final ctl = ControleurFormulaire(const [
-      ChampDef(nom: 'titre', libelle: 'Titre de l’enquête', requis: true, col: ColChamp.plein),
-      ChampDef(nom: 'description', libelle: 'Description', col: ColChamp.plein),
+    final ctl = ControleurFormulaire([
+      const ChampDef(nom: 'titre', libelle: 'Titre de l’enquête', requis: true, col: ColChamp.plein),
+      const ChampDef(nom: 'description', libelle: 'Description', col: ColChamp.plein),
+      // Vague 3 : le service de la campagne (vide : tous services) ; ses réponses portent ce service.
+      ChampDef(nom: 'service', libelle: 'Service concerné', type: TypeChamp.select, col: ColChamp.plein, options: [
+        const OptionChamp('', 'Tous services'),
+        ...optionsServices(existants: [r?['service']]),
+      ]),
     ], {
       'titre': r?['titre'],
-      'description': r?['description']
+      'description': r?['description'],
+      'service': r?['service'] ?? '',
     });
     final questions = <Fiche>[
       for (final q in (r?['questions'] as List? ?? const []).cast<Map>()) {...q.cast<String, Object?>()}
@@ -296,6 +391,8 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
                             ? {
                                 ...v,
                                 'statut': 'actif',
+                                // Vague 3 : une campagne naît en brouillon ; elle recueille une fois ACTIVÉE.
+                                'statutCampagne': 'brouillon',
                                 'reference': _prochaineReference(col),
                                 'questions': [for (final q in questions) {...q}],
                                 'aValider': true,
@@ -418,7 +515,7 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
       ChampDef(nom: 'note', libelle: 'Note interne', col: ColChamp.plein),
     ], {
       'anonyme': 'oui',
-      'usage': 'salle',
+      'usage': relaisRattache.isNotEmpty ? qualUsageRelais : 'salle',
       'expireLe': iso(c.aujourdhui.add(Duration(days: seuilClinique(c.magasin, 'qualite.dureeLienEnqueteJours', c.aujourdhui))))
     });
     afficherModale<void>(ecran,
@@ -445,7 +542,14 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
                   onPressed: () {
                     final v = ctl.valider();
                     if (v == null) return;
-                    final enLigne = v['usage'] == qualUsageRelais;
+                    final relais = relaisRattache.isNotEmpty;
+                    final usageRelais = v['usage'] == qualUsageRelais;
+                    // Un recueil ANONYME avec un relais rattaché est toujours publié au relais : c'est la seule adresse qu'un patient joint depuis son téléphone.
+                    final enLigne = usageRelais || (v['anonyme'] == 'oui' && relais);
+                    if (usageRelais && !relais) {
+                      ToastsSigh.afficher(ecran, refusRelaisNonRattache, type: TypeToast.erreur);
+                      return;
+                    }
                     // Un lien en ligne est toujours anonyme (décision du 16/11/2026) : un choix « nominatif » est refusé en le nommant, jamais corrigé en silence.
                     if (enLigne && v['anonyme'] != 'oui') {
                       ToastsSigh.afficher(ecran, 'Un lien en ligne est toujours anonyme : aucun nom ni numéro de dossier n’est demandé. Choisir « Anonyme ».',
@@ -456,13 +560,16 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
                     final code = qualGenererJeton(alea.nextInt);
                     final res = colJetons(c.magasin).inserer(
                         enLigne
-                            ? qualNouveauJetonEnLigne(
-                                enquete: enq,
-                                jeton: code,
-                                expireLe: '${v['expireLe']}',
-                                note: '${v['note'] ?? ''}',
-                                aujourdhui: c.aujourdhui,
-                                ouvertPar: acteur(c).nom)
+                            ? {
+                                ...qualNouveauJetonEnLigne(
+                                    enquete: enq,
+                                    jeton: code,
+                                    expireLe: '${v['expireLe']}',
+                                    note: '${v['note'] ?? ''}',
+                                    aujourdhui: c.aujourdhui,
+                                    ouvertPar: acteur(c).nom),
+                                'usage': '${v['usage']}',
+                              }
                             : qualNouveauJeton(
                                 enquete: enq,
                                 jeton: code,
@@ -485,7 +592,6 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
       return;
     }
     final c = ContexteEcran.of(ecran);
-    final lien = lienDuJeton('${j['jeton']}');
     final e = qualEtatJeton(j, aLaDate: jourIso(c));
     final nb = colReponses(c.magasin).actives.where((x) => x['jetonId'] == j['id']).length;
     afficherTiroir<void>(ecran,
@@ -495,37 +601,13 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Align(alignment: Alignment.centerLeft, child: BadgeSigh(e.libelle, ton: tonQual(e.ton))),
           const SizedBox(height: 12),
-          const LibelleChamp('Adresse à communiquer'),
-          TextField(
-              key: const Key('qual:adresse'),
-              controller: TextEditingController(text: lien),
-              readOnly: true,
-              style: const TextStyle(fontFamily: 'LiberationMono', fontSize: 12, color: JetonsShell.slate900),
-              decoration: decorationChamp()),
-          const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text(
-                  'En exploitation, c’est l’adresse du serveur sur le réseau de la clinique qu’il faut communiquer (http://<serveur>/…) — celle-ci est celle du poste courant.',
-                  style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12))),
-          const SizedBox(height: 12),
-          CarteSigh(
-              titre: 'À afficher en salle d’attente',
-              child: Wrap(spacing: 16, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                QrSigh(lien),
-                ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 360),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text(
-                          'Le patient scanne avec son téléphone et remplit sur place. C’est là qu’on obtient des réponses : à chaud, avant de partir.',
-                          style: TextStyle(color: JetonsShell.slate700, fontSize: 14, height: 20 / 14)),
-                      const SizedBox(height: 8),
-                      Text(
-                          j['anonyme'] == true
-                              ? 'Recueil ANONYME : ni identité, ni adresse réseau, ni lien vers un dossier patient.'
-                              : 'Recueil NOMINATIF : le formulaire demande le nom et l’annonce clairement.',
-                          style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
-                    ])),
-              ])),
+          NoteSigh(
+              key: const Key('qual:sans-adresse'),
+              j['anonyme'] == true
+                  ? refusRelaisNonRattache
+                  : 'Recueil NOMINATIF : il reste dans la clinique et s’ouvre sur ce poste (« Ouvrir la page publique »), sans adresse ni QR.',
+              ton: TonSigh.attention,
+              icone: LucideIcons.unlink),
           const SizedBox(height: 12),
           DescListeSigh([
             ('Enquête', '${j['enqueteTitre']}'),
@@ -543,13 +625,6 @@ class EcranEnquetes extends StatelessWidget with EcranMaquette {
                   onPressed: () {
                     fermer();
                     ouvrirPagePublique(ecran, c.magasin, '${j['jeton']}', horloge: () => c.aujourdhui);
-                  }),
-              BoutonSigh(
-                  libelle: 'Copier l’adresse',
-                  icone: LucideIcons.copy,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: lien));
-                    if (ecran.mounted) ToastsSigh.afficher(ecran, 'Adresse copiée.', type: TypeToast.succes);
                   }),
             ]);
   }

@@ -11,7 +11,8 @@ void main() {
         expect(d.famille, 'mecef', reason: d.cle);
         expect(d.mobile, isFalse, reason: d.cle);
         expect(d.source, isNotEmpty, reason: d.cle);
-        expect(d.source, contains('à valider'), reason: d.cle);
+        // Le papier de 80 mm est validé par la Direction (04/12/2026) ; le modèle et l'interface restent à renseigner (liste détectée sur le poste).
+        expect(d.source, contains(d.cle == cleImprimanteLargeurPapier ? 'validé par la Direction' : 'à valider'), reason: d.cle);
         expect(Parametres.validerFiche(Parametres.semer(d), const [], const []), isNull, reason: d.cle);
       }
       expect(defs[cleImprimanteModele]!.defaut, '', reason: 'le modèle propre de l\'imprimante reste vide : intégrée (réglage par défaut), c\'est le modèle du boîtier ELTRADE CC300 qui fait foi (décision du 17/11/2026)');
@@ -20,9 +21,9 @@ void main() {
       expect(defs[cleImprimanteLargeurPapier]!.defaut, 80);
     });
 
-    test('une machine, deux fonctions : intégrée, l’imprimante prend le modèle du boîtier et son interface ; le réglage est semé à « oui »', () {
+    test('une machine, deux fonctions : intégrée, l’imprimante prend le modèle du boîtier et son interface ; le réglage est semé à « non » (imprimante de tickets distincte, Direction 04/12/2026)', () {
       final def = definitionDeParametre(cleImprimanteIntegree)!;
-      expect([def.famille, def.type, def.defaut, def.mobile], ['mecef', TypeParametre.booleen, true, false]);
+      expect([def.famille, def.type, def.defaut, def.mobile], ['mecef', TypeParametre.booleen, false, false]);
       // Le 24/11/2026 la source affichée ne cite plus le boîtier ni une décision datée (textes retirés) : elle dit seulement que la largeur du papier est à valider.
       expect(def.source, contains('papier'));
       expect(Parametres.validerFiche(Parametres.semer(def), const [], const []), isNull);

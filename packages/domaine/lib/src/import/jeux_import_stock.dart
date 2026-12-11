@@ -9,7 +9,8 @@
 ///  * « ignorer les existants » n'est offert que là où l'existant est une référence qu'on enrichit (produits, fournisseurs, emplacements, courriers).
 part of 'jeux_import.dart';
 
-List<ValeurListe> Function(dynamic) _categoriesProduit() => (_) => [for (final c in importCategoriesProduit) ValeurListe(c[0], c[1])];
+/// Les catégories d'articles : celles de la fiche produit (`libelles.m6.categoriesProduit`, dont « Autre », Direction, 08/12/2026), jamais une liste figée à côté.
+List<ValeurListe> Function(dynamic) _categoriesProduit() => (_) => [for (final c in enumCategoriesProduit.paires) ValeurListe(c.$1, c.$2)];
 
 /// Le dernier contrôle d'une dépendance commune : un produit écrit par le lot a-t-il déjà un mouvement autre que ceux du lot ?
 DependanceImport? _mouvementPosterieur(FicheImport lot, PortImport port) {
@@ -48,6 +49,17 @@ final JeuImport jeuProduits = JeuImport(
     _col('seuil', 'Seuil d’alerte', 'entier', min: 0, exemple: 20, aide: 'Vide : proposé à 5, marqué « à valider ».'),
     _col('emplacement', 'Emplacement', 'texte', longueurMax: 60, exemple: 'Rayon A, Casier 3'),
     _col('fournisseur', 'Code fournisseur', 'texte', longueurMax: 24, exemple: 'SOBAPS', aide: 'Code d’un fournisseur connu. Un code inconnu est signalé, jamais refusé.'),
+    // Les champs de la fiche article (08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux (valeurs vides).
+    _col('codeBarres', 'Code-barres', 'texte', longueurMax: 40, aide: 'Le code lu par la douchette. Vide : l’étiquette porte le code article.'),
+    _col('dci', 'DCI', 'texte', longueurMax: 120, exemple: 'Paracétamol'),
+    _col('forme', 'Forme', 'texte', longueurMax: 60, exemple: 'Comprimé'),
+    _col('groupeTaxe', 'Groupe de taxe', 'texte', longueurMax: 10, aide: 'Le groupe du référentiel de la facture normalisée en vigueur (lettre). Vide : à renseigner à la fiche.'),
+    _col('assurance', 'Assurance', 'liste',
+        liste: (_) => const [ValeurListe('remboursable', 'Remboursable'), ValeurListe('exclu', 'Exclu de l’assurance')],
+        aide: 'Indicatif : la part de l’assureur est décidée par le contrat. Vide : non renseigné.'),
+    _col('seuilMax', 'Seuil maximum', 'entier', min: 0, aide: 'Vide : la proposition de commande remonte au seuil d’alerte.'),
+    _col('unitesParBoite', 'Unités par boîte', 'entier', min: 1, aide: 'Vide : le déconditionnement boîte → unités est refusé.'),
+    _col('allergenes', 'Substances / allergènes concernés', 'texte', longueurMax: 300, aide: 'Plusieurs substances séparées par un point-virgule (« ; »).'),
   ],
   contexte: (port) => {
     'produits': {for (final x in port.toutes('produits')) _n(x['code']): x},
@@ -105,6 +117,10 @@ final JeuImport jeuProduits = JeuImport(
         'fournisseur': v['fournisseur'] ?? '',
         'valoriseSage': false,
         if (prix == null || prix == 0) ...{'valorisationProvisoire': true, 'sourceValorisation': 'Prix d’achat absent du fichier d’import ${lot['reference']} : à valoriser'},
+        for (final k in const ['codeBarres', 'dci', 'forme', 'groupeTaxe', 'assurance', 'seuilMax', 'unitesParBoite'])
+          if (v[k] != null) k: v[k],
+        if (v['allergenes'] != null)
+          'allergenes': [for (final a in '${v['allergenes']}'.split(';')) if (a.trim().isNotEmpty) a.trim()],
       });
     }
   },
@@ -385,6 +401,11 @@ final JeuImport jeuEmplacements = JeuImport(
     _oblig('zone', 'Zone', 'liste', liste: _fixe(zonesEmplacement), exemple: 'Rayonnage sec'),
     _col('temperature', 'Température de conservation', 'liste', liste: _fixe(temperaturesConservation), exemple: 'Ambiante'),
     _col('capacite', 'Capacité (références)', 'entier', min: 0, exemple: 30),
+    // Les champs de la fiche du casier (08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux.
+    _col('allee', 'Allée', 'texte', longueurMax: 20, exemple: 'A'),
+    _col('etagere', 'Étagère', 'texte', longueurMax: 20, exemple: '2'),
+    _col('bac', 'Bac', 'texte', longueurMax: 20),
+    _col('observation', 'Observation', 'texte', longueurMax: 300),
   ],
   contexte: (port) => {'emplacements': {for (final x in port.toutes('emplacements')) _n(x['code']): x}},
   cle: (v) => [_n(v['code'])],
@@ -402,6 +423,7 @@ final JeuImport jeuEmplacements = JeuImport(
         'zone': v['zone'],
         'temperature': v['temperature'] ?? 'Ambiante',
         'capacite': v['capacite'] ?? 0,
+        for (final k in const ['allee', 'etagere', 'bac', 'observation']) if (v[k] != null) k: v[k],
       });
     }
   },
@@ -439,9 +461,14 @@ final JeuImport jeuCourriers = JeuImport(
     _oblig('correspondant', 'Correspondant', 'texte', longueurMax: 120, exemple: 'Direction départementale de la santé'),
     _oblig('objet', 'Objet', 'texte', longueurMax: 200, exemple: 'Convocation à la réunion trimestrielle'),
     _col('nature', 'Nature', 'liste', liste: _fixe(admNaturesCourrier), exemple: 'Lettre', aide: 'Vide : « Lettre ».'),
-    _oblig('affecteA', 'Service destinataire', 'liste', liste: _fixe(admServicesCourrier), exemple: 'Direction Administrative'),
+    _oblig('affecteA', 'Service destinataire', 'liste', liste: (_) => [for (final s in admServicesCourrier) ValeurListe(s)], exemple: 'Direction Administrative'),
     _col('traitement', 'État du traitement', 'liste',
         liste: (_) => [for (final e in admTraitementsCourrier.entries) ValeurListe(e.key, e.value.$1)], exemple: 'En attente', aide: 'Vide : « En attente ».'),
+    // Les champs du registre du courrier (08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux.
+    _col('confidentialite', 'Confidentialité', 'liste',
+        liste: (_) => [for (final c in admConfidentialites) ValeurListe(c.$1, c.$2)], aide: 'Vide : « ${admConfidentialites.first.$2} ».'),
+    _col('accuseReception', 'Accusé de réception', 'liste', liste: _fixe(['Oui', 'Non']), aide: 'Vide : Non.'),
+    _col('observations', 'Observations', 'texte', longueurMax: 300),
   ],
   contexte: (port) => {'cles': <String, _V>{for (final c in port.toutes('courriers')) _cleCourrier({...c, 'sens': c['sens']}): c}},
   cle: (v) => [_cleCourrier(v)],
@@ -471,8 +498,10 @@ final JeuImport jeuCourriers = JeuImport(
         'nature': v['nature'] ?? 'Lettre',
         'affecteA': v['affecteA'],
         'traitement': v['traitement'] ?? 'en_attente',
-        'accuseReception': false,
+        'accuseReception': v['accuseReception'] == 'Oui',
         'numerise': false,
+        if (v['confidentialite'] != null) 'confidentialite': v['confidentialite'],
+        if (v['observations'] != null) 'observations': v['observations'],
       });
     }
   },

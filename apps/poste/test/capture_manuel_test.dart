@@ -16,6 +16,7 @@ import 'package:sigh_poste/donnees/parcours_caisse.dart' show encaisserFacture;
 import 'package:sigh_poste/donnees/bloc_programmation_poste.dart' show BlocProgrammationPoste;
 import 'package:sigh_poste/donnees/modeles_rapports_poste.dart' show ModelesRapportsPoste;
 import 'package:sigh_poste/donnees/persistance.dart';
+import 'package:sigh_poste/import/selecteurs_import.dart' show FichierChoisi, SelecteursImport;
 import 'package:sigh_poste/donnees/session_caisse_poste.dart' show SessionCaissePoste;
 import 'package:sigh_poste/mere/client_mere.dart' show Appareil, CodeReprise;
 import 'package:sigh_poste/modules/mere/mrd_reprise_poste.dart' show SourceReprise, sourceRepriseInjectee;
@@ -81,6 +82,304 @@ Magasin anonymiser(Magasin m, List<String> collections) {
     if (apres != avant) c.remplacerContenu([for (final f in (jsonDecode(apres) as List)) (f as Map).cast<String, Object?>()]);
   }
   return m;
+}
+
+/// Le registre des patients vidé (aucune fiche) : le tableau vide propose l'import.
+void _viderPatients(Magasin m) => m.collection('patients').remplacerContenu(const []);
+
+/// Un patient archivé qui a de l'activité (factures, consultations) : la suppression définitive est REFUSÉE, le refus dit qui s'en sert.
+void _archiverUnPatient(Magasin m) => m.collection('patients').archiver(m.collection('patients').actives.first['id']);
+
+/// Un patient D'EXEMPLE archivé, sans aucune activité : la suppression définitive ouvre sa fenêtre de confirmation (avertissement, motif obligatoire).
+void _patientArchiveSansActivite(Magasin m) => m.collection('patients').ajouterSansJournal({
+      'id': 'PAT-EXEMPLE',
+      'code': 'CBG/999/26',
+      'nom': 'EXEMPLE',
+      'prenom': 'Patient',
+      'sexe': 'F',
+      'statut': 'archive',
+      'statutAvantArchivage': 'actif',
+      'fictif': true,
+    });
+
+/// Une description de poste D'EXEMPLE (aucun contenu d'une clinique réelle) : le formulaire s'ouvre prérempli et l'impression montre les quatre parties.
+void _ficheDePosteExemple(Magasin m) => m.collection('fichesPoste').remplacerContenu([
+      {
+        'id': 'FDP-EXEMPLE',
+        'statut': 'actif',
+        'intitule': 'Poste d’exemple',
+        'archivage': 'EX-001',
+        'elaboration': '2026-11-01',
+        'rattachement': 'Service d’exemple',
+        'niveauN': 'Exécutant',
+        'niveauSup': 'Responsable du service',
+        'niveauInf': 'Agents du service',
+        'statutTitulaire': 'Employé',
+        'textes': 'Convention collective\nContrat de travail',
+        'resume': 'Exemple de description de poste : contrôler, superviser, rendre compte.',
+        'missions': [
+          {
+            'mission': 'Contrôler le personnel',
+            'activites': ['Contrôler l’exécution des soins prescrits', 'Vérifier le remplissage des registres', 'Surveiller les retards et les absences'],
+            'indicateurs': ['100 % des registres sont contrôlés chaque mois', '95 % des retards constatés sont notifiés']
+          },
+          {
+            'mission': 'Participer aux soins',
+            'activites': ['Faire la visite des patients avec les médecins'],
+            'indicateurs': ['Une visite par jour et par service']
+          },
+        ],
+        'relationsInternesEntites': 'Direction\nSecteur soins',
+        'relationsInternesMoyens': 'Contacts physiques\nMails',
+        'relationsExternesEntites': 'Zone sanitaire\nUsagers',
+        'relationsExternesMoyens': 'Courriers',
+        'environnementLieux': 'Clinique\nSecteur soins',
+        'environnementMoyens': 'Mobilier de bureau\nOrdinateur\nImprimante',
+        'diplomes': 'Diplôme d’État',
+        'savoirFaire': 'Expérience de deux ans\nMaîtrise des textes réglementaires',
+        'savoirEtre': 'Respect de la hiérarchie\nCourtoisie avec les usagers',
+        'missionsAcompleter': false,
+        'redigee': true,
+        'fictif': true,
+      }
+    ]);
+
+/// DONNÉES FICTIVES DE DÉMONSTRATION des écrans des lots 1 et 2 (captures 300 à 345, 10/12/2026) : ces écrans lisent des collections créées À L'USAGE, absentes du
+/// jeu livré comme du jeu de référence (`Magasin.collectionsDuJeu`) ; sans elles, leurs captures montrent un tableau vide. Les fiches sont posées EN MÉMOIRE, pour
+/// la capture seulement (rien n'est écrit dans le jeu) : patients, séjours, produits, lots, analyses et assureurs sont pris dans le jeu chargé ; agents « AGENTnn
+/// Démo » ; numéros de lot et de bon inventés ; dates autour de l'horloge de la capture (16/11/2026).
+void _demoEcrans(Magasin m) {
+  Map<String, Object?> ident(Map<String, Object?> p) => {'patientId': p['id'], 'patientCode': p['code'], 'patient': '${p['nom']} ${p['prenom']}'};
+  void poser(String col, List<Map<String, Object?>> fiches) {
+    final c = m.collection(col);
+    for (final f in fiches) {
+      c.ajouterSansJournal({'statut': 'actif', ...f, 'fictif': true}, notifier: false);
+    }
+  }
+
+  const service = {'A': 'Aile A — Médecine', 'B': 'Aile B — Maternité', 'C': 'Aile C — VIP', 'D': 'Aile D — VVIP'};
+  final patients = m.collection('patients').actives;
+  if (patients.isEmpty) return;
+  final admissions = m.collection('admissions').actives;
+  final enCours = admissions.where((a) => a['statut'] == 'en_cours').toList();
+  final hospitalises = {for (final a in enCours) a['patientId']};
+  final libres = patients.where((p) => !hospitalises.contains(p['id'])).toList();
+  final femmes = libres.where((p) => p['sexe'] == 'F').toList();
+  final hommes = libres.where((p) => p['sexe'] != 'F').toList();
+  Map<String, Object?> f(int i) => femmes.isEmpty ? libres[i % libres.length] : femmes[i % femmes.length];
+  Map<String, Object?> h(int i) => hommes.isEmpty ? libres[i % libres.length] : hommes[i % hommes.length];
+  final sejour = enCours.isNotEmpty ? enCours.first : null;
+  Map<String, Object?> duSejour() => sejour == null
+      ? const {}
+      : {
+          'admissionId': sejour['id'],
+          'patientId': sejour['patientId'],
+          'patient': sejour['patient'],
+          'patientCode': sejour['patientCode'],
+          'lit': sejour['lit'],
+          'service': service['${sejour['lit'] ?? ''}'.isEmpty ? 'A' : '${sejour['lit']}'[0]] ?? 'Aile A — Médecine',
+        };
+
+  // M2 — Venues du jour (tickets de la file d'aujourd'hui), tri à l'arrivée, urgences, maladies à déclaration obligatoire, vaccinations, maladies chroniques.
+  poser('fileAttente', [
+    {'id': 'FIL-DEMO-1', 'numero': 'C001', 'poste': 'consultation', 'posteLabel': 'Consultation', ...ident(h(0)), 'priorite': 'ordre_arrivee', 'motif': 'Consultation', 'praticien': 'AGENT04 Démo', 'arriveeLe': '2026-11-16T07:45:00.000', 'etat': 'clos', 'etape': 'clos', 'serviLe': '2026-11-16T08:05:00.000'},
+    {'id': 'FIL-DEMO-2', 'numero': 'C002', 'poste': 'consultation', 'posteLabel': 'Consultation', ...ident(f(0)), 'priorite': 'ordre_arrivee', 'motif': 'Fièvre', 'praticien': 'AGENT04 Démo', 'arriveeLe': '2026-11-16T08:15:00.000', 'etat': 'servi', 'serviLe': '2026-11-16T08:40:00.000'},
+    {'id': 'FIL-DEMO-3', 'numero': 'C003', 'poste': 'consultation', 'posteLabel': 'Consultation', ...ident(h(1)), 'priorite': 'rdv', 'motif': 'Contrôle', 'arriveeLe': '2026-11-16T09:10:00.000', 'etat': 'attente', 'etape': 'constantes'},
+    {'id': 'FIL-DEMO-4', 'numero': 'C004', 'poste': 'consultation', 'posteLabel': 'Consultation', ...ident(f(1)), 'priorite': 'ordre_arrivee', 'motif': 'Douleurs abdominales', 'arriveeLe': '2026-11-16T09:35:00.000', 'etat': 'attente'},
+  ]);
+  poser('trisArrivee', [
+    {'id': 'TRI-DEMO-1', 'numero': 'TRI-2026-11-16-1', 'dateHeure': '2026-11-16T08:50:00.000', ...ident(h(2)), 'motif': 'Douleur thoracique', 'signes': ['Douleur intense'], 'grossesse': false, 'priorite': 'urgent', 'prioriteGrille': 'urgent', 'orientationProposee': 'urgences', 'statut': 'oriente', 'orientation': 'urgences', 'orienteLe': '2026-11-16T08:55:00.000', 'orientePar': 'AGENT06 Démo', 'agent': 'AGENT06 Démo', 'reevaluations': []},
+    {'id': 'TRI-DEMO-2', 'numero': 'TRI-2026-11-16-2', 'dateHeure': '2026-11-16T09:05:00.000', ...ident(f(2)), 'motif': 'Fièvre et vomissements', 'signes': ['Forte fièvre', 'Vomissements répétés'], 'grossesse': false, 'priorite': 'urgent', 'prioriteGrille': 'urgent', 'orientationProposee': 'urgences', 'statut': 'en_attente', 'agent': 'AGENT06 Démo', 'reevaluations': []},
+    {'id': 'TRI-DEMO-3', 'numero': 'TRI-2026-11-16-3', 'dateHeure': '2026-11-16T09:40:00.000', ...ident(f(3)), 'motif': 'Contractions', 'signes': ['Grossesse avec saignement ou contractions'], 'grossesse': true, 'priorite': 'urgent', 'prioriteGrille': 'urgent', 'orientationProposee': 'maternite', 'statut': 'en_attente', 'agent': 'AGENT06 Démo', 'reevaluations': []},
+  ]);
+  poser('passagesUrgences', [
+    {'id': 'URG-DEMO-1', 'numero': 'URG-2026-0001', 'dateHeure': '2026-11-16T06:50:00.000', ...ident(h(3)), 'motif': 'Crise convulsive', 'priorite': 'urgence_vitale', 'box': 'Salle de déchocage', 'medecin': 'AGENT04 Démo', 'prisEnChargeLe': '2026-11-16T06:55:00.000', 'soins': [{'dateHeure': '2026-11-16T07:00:00.000', 'acte': 'Voie veineuse, glycémie capillaire', 'agent': 'AGENT05 Démo'}], 'decision': 'hospitalisation', 'decisionLe': '2026-11-16T07:40:00.000', 'decisionPar': 'AGENT04 Démo', 'destination': 'Aile A — Médecine', 'agent': 'AGENT05 Démo'},
+    {'id': 'URG-DEMO-2', 'numero': 'URG-2026-0002', 'dateHeure': '2026-11-16T08:55:00.000', ...ident(h(2)), 'motif': 'Douleur thoracique', 'priorite': 'urgent', 'box': 'Box 1', 'triId': 'TRI-DEMO-1', 'medecin': 'AGENT04 Démo', 'prisEnChargeLe': '2026-11-16T09:10:00.000', 'soins': [{'dateHeure': '2026-11-16T09:15:00.000', 'acte': 'Oxygène 3 L/min', 'agent': 'AGENT05 Démo'}], 'agent': 'AGENT05 Démo'},
+    {'id': 'URG-DEMO-3', 'numero': 'URG-2026-0003', 'dateHeure': '2026-11-16T09:30:00.000', ...ident(f(4)), 'motif': 'Plaie de la main', 'priorite': 'non_urgent', 'box': 'Box 2', 'soins': [], 'agent': 'AGENT05 Démo'},
+  ]);
+  poser('declarationsMdo', [
+    {'id': 'MDO-DEMO-1', 'numero': 'MDO-2026-0001', 'dateHeure': '2026-11-16T09:30:00.000', ...ident(h(4)), 'maladie': 'Méningite', 'classification': 'suspect', 'dateDebutSignes': '2026-11-14', 'service': 'Médecine', 'declarePar': 'AGENT04 Démo'},
+    {'id': 'MDO-DEMO-2', 'numero': 'MDO-2026-0002', 'dateHeure': '2026-11-16T08:10:00.000', ...ident(f(5)), 'maladie': 'Rougeole', 'classification': 'probable', 'dateDebutSignes': '2026-11-12', 'service': 'Médecine', 'declarePar': 'AGENT04 Démo', 'transmiseLe': '2026-11-16T09:00:00.000', 'transmisePar': 'AGENT04 Démo', 'moyenTransmission': 'Téléphone'},
+    {'id': 'MDO-DEMO-3', 'numero': 'MDO-2026-0003', 'dateHeure': '2026-11-16T09:45:00.000', ...ident(h(5)), 'maladie': 'Choléra', 'service': 'Médecine', 'declarePar': 'AGENT04 Démo'},
+  ]);
+  poser('vaccinations', [
+    {'id': 'VAC-DEMO-1', ...ident(f(6)), 'vaccin': 'Tétanos-diphtérie (Td)', 'dose': '1re dose', 'statut': 'fait', 'date': '2026-10-20', 'lot': 'TD-DEMO-114', 'rappel': '2026-11-20', 'agent': 'AGENT06 Démo', 'saisieLe': '2026-10-20T09:00:00.000'},
+    {'id': 'VAC-DEMO-2', ...ident(h(6)), 'vaccin': 'Hépatite B', 'dose': '2e dose', 'statut': 'fait', 'date': '2026-10-05', 'lot': 'HB-DEMO-208', 'rappel': '2026-11-05', 'agent': 'AGENT06 Démo', 'saisieLe': '2026-10-05T10:00:00.000'},
+    {'id': 'VAC-DEMO-3', ...ident(f(7)), 'vaccin': 'Fièvre jaune (VAA)', 'dose': 'Dose unique', 'statut': 'fait', 'date': '2026-11-16', 'lot': 'VAA-DEMO-031', 'agent': 'AGENT06 Démo', 'saisieLe': '2026-11-16T08:30:00.000'},
+    {'id': 'VAC-DEMO-4', ...ident(h(7)), 'vaccin': 'Rage', 'dose': '1re dose', 'statut': 'reporte', 'motif': 'Vaccin en rupture', 'rappel': '2026-11-23', 'agent': 'AGENT06 Démo', 'saisieLe': '2026-11-16T09:00:00.000'},
+  ]);
+  poser('suivisChroniques', [
+    {'id': 'CHR-DEMO-1', ...ident(h(8)), 'maladie': 'Hypertension artérielle', 'medecin': 'AGENT04 Démo', 'prochaineVisite': '2026-11-27', 'etat': 'actif', 'inscritLe': '2026-09-10T10:00:00.000', 'inscritPar': 'AGENT04 Démo'},
+    {'id': 'CHR-DEMO-2', ...ident(f(8)), 'maladie': 'Diabète', 'medecin': 'AGENT04 Démo', 'prochaineVisite': '2026-12-15', 'etat': 'actif', 'inscritLe': '2026-08-20T10:00:00.000', 'inscritPar': 'AGENT04 Démo'},
+    {'id': 'CHR-DEMO-3', ...ident(f(9)), 'maladie': 'Drépanocytose', 'medecin': 'AGENT04 Démo', 'prochaineVisite': '2026-07-15', 'etat': 'actif', 'inscritLe': '2026-06-01T09:00:00.000', 'inscritPar': 'AGENT04 Démo'},
+  ]);
+
+  // M3 — Soins infirmiers du séjour en cours : transmissions, évaluations, bilan hydrique, transfert demandé.
+  if (sejour != null) {
+    poser('transmissionsInfirmieres', [
+      {'id': 'TRM-DEMO-1', ...duSejour(), 'garde': 'Nuit', 'cible': 'Douleur', 'donnees': 'EVA 6 à 2 h', 'actions': 'Antalgique prescrit administré', 'resultats': 'EVA 3 à 3 h', 'dateHeure': '2026-11-16T03:00:00.000', 'auteur': 'AGENT05 Démo', 'validee': true, 'valideeLe': '2026-11-16T06:30:00.000', 'valideePar': 'AGENT05 Démo'},
+      {'id': 'TRM-DEMO-2', ...duSejour(), 'garde': 'Matin', 'cible': 'Respiration', 'donnees': 'SpO2 93 % à l’air', 'actions': 'Oxygène 2 L/min', 'resultats': 'SpO2 97 %', 'dateHeure': '2026-11-16T07:30:00.000', 'auteur': 'AGENT05 Démo', 'validee': false},
+    ]);
+    poser('evaluationsInfirmieres', [
+      {'id': 'EVI-DEMO-1', ...duSejour(), 'grille': 'eva', 'score': 7, 'dateHeure': '2026-11-16T08:00:00.000', 'auteur': 'AGENT05 Démo'},
+      {'id': 'EVI-DEMO-2', ...duSejour(), 'grille': 'braden', 'score': 11, 'dateHeure': '2026-11-14T08:00:00.000', 'auteur': 'AGENT05 Démo'},
+      {'id': 'EVI-DEMO-3', ...duSejour(), 'grille': 'chute', 'score': 30, 'dateHeure': '2026-11-16T08:10:00.000', 'auteur': 'AGENT05 Démo'},
+    ]);
+    poser('bilansHydriques', [
+      {'id': 'BHY-DEMO-1', ...duSejour(), 'debut': '2026-11-16T06:00:00.000', 'mouvements': [
+        {'sens': 'entree', 'nature': 'Perfusion NaCl 0,9 %', 'volume': 1500, 'dateHeure': '2026-11-16T06:00:00.000', 'agent': 'AGENT05 Démo'},
+        {'sens': 'entree', 'nature': 'Boissons', 'volume': 300, 'dateHeure': '2026-11-16T08:00:00.000', 'agent': 'AGENT05 Démo'},
+        {'sens': 'sortie', 'nature': 'Diurèse', 'volume': 400, 'dateHeure': '2026-11-16T09:00:00.000', 'agent': 'AGENT05 Démo'},
+        {'sens': 'sortie', 'drainId': 'DR1', 'volume': 120, 'dateHeure': '2026-11-16T09:00:00.000', 'agent': 'AGENT05 Démo'},
+      ], 'drains': [
+        {'id': 'DR1', 'type': 'Redon', 'site': 'Abdominal droit', 'poseLe': '2026-11-16T06:10:00.000', 'agent': 'AGENT05 Démo'}
+      ], 'clos': false},
+    ]);
+    poser('transfertsServices', [
+      {'id': 'TSV-DEMO-1', ...duSejour(), 'serviceOrigine': duSejour()['service'], 'litOrigine': sejour['lit'], 'serviceDestination': 'Aile C — VIP', 'litDestination': 'C1 LIT1', 'motif': 'Demande de chambre individuelle', 'dateHeure': '2026-11-16T09:15:00.000', 'etat': 'demande', 'demandePar': 'AGENT05 Démo'},
+    ]..forEach((t) => t..remove('lit')..remove('service')));
+  }
+
+  // M4 — Salle de naissance (partogrammes OUVERTS), hospitalisation prénatale, suites de couches, avortements, SAA, demandes d'imagerie de la maternité.
+  final litsOccupes = {for (final a in enCours) a['lit']};
+  final litsB = [for (final l in ['B1 LIT1', 'B1 LIT2', 'B2 LIT1', 'B2 LIT2', 'B3 LIT1', 'B3 LIT2']) if (!litsOccupes.contains(l)) l];
+  String litB(int i) => litsB.isEmpty ? 'B1 LIT1' : litsB[i % litsB.length];
+  poser('partogrammes', [
+    {'id': 'PAR-DEMO-1', 'reference': 'PARTO-DEMO-1', ...ident(f(10)), 'gestite': 3, 'parite': 2, 'debut': '2026-11-16T05:00:00.000', 'accoucheur': 'AGENT07 Démo', 'lit': 'Salle de travail 1', 'mesures': [
+      {'heure': 0, 'dilatation': 4, 'descente': 4, 'bdf': 140, 'contractions': 3, 'ta': '12/7', 'pouls': 84, 'liquide': 'C'},
+      {'heure': 2, 'dilatation': 5, 'descente': 3, 'bdf': 132, 'contractions': 3, 'ta': '12/8', 'pouls': 88, 'liquide': 'C'},
+      {'heure': 4, 'dilatation': 6, 'descente': 3, 'bdf': 100, 'contractions': 4, 'ta': '13/8', 'pouls': 92, 'liquide': 'M'},
+    ], 'clos': false},
+    {'id': 'PAR-DEMO-2', 'reference': 'PARTO-DEMO-2', ...ident(f(11)), 'gestite': 1, 'parite': 0, 'debut': '2026-11-16T08:30:00.000', 'accoucheur': 'AGENT07 Démo', 'lit': 'Salle de travail 2', 'mesures': [
+      {'heure': 0, 'dilatation': 5, 'descente': 4, 'bdf': 144, 'contractions': 3, 'ta': '11/7', 'pouls': 80, 'liquide': 'I', 'dateHeure': '2026-11-16T08:30:00.000'},
+      {'heure': 1, 'dilatation': 6, 'descente': 3, 'bdf': 138, 'contractions': 4, 'ta': '11/7', 'pouls': 82, 'liquide': 'C', 'dateHeure': '2026-11-16T09:30:00.000'},
+    ], 'clos': false},
+  ]);
+  poser('admissions', [
+    {'id': 'ADM-DEMO-MAT1', 'statut': 'en_cours', ...ident(f(12)), 'lit': litB(0), 'chambre': litB(0).split(' ').first, 'typeChambre': 'standard', 'dateEntree': '2026-11-14', 'motifHospitalisation': 'hta', 'gravite': 'severe', 'termeSA': 32, 'medecinResponsable': 'AGENT04 Démo', 'diagnosticEntree': 'Pré-éclampsie', 'service': 'maternite', 'origine': 'maternite', 'categorieMaternite': 'prenatal', 'priseEnCharge': 'plus_8h', 'reference': 'H-DEMO-1', 'pancarte': [
+      {'tas': 160, 'tad': 105, 'temperature': 37.2, 'pouls': 88, 'proteinurie': '++', 'maf': 'Présents', 'bdcf': 140, 'soin': 'Sulfate de magnésium', 'dateHeure': '2026-11-16T06:00:00.000', 'par': 'AGENT07 Démo'}
+    ]},
+    {'id': 'ADM-DEMO-MAT2', 'statut': 'en_cours', ...ident(f(13)), 'lit': litB(1), 'chambre': litB(1).split(' ').first, 'typeChambre': 'standard', 'dateEntree': '2026-11-15', 'motifHospitalisation': 'map', 'gravite': 'moderee', 'termeSA': 30, 'medecinResponsable': 'AGENT04 Démo', 'diagnosticEntree': 'Menace d’accouchement prématuré', 'service': 'maternite', 'origine': 'maternite', 'categorieMaternite': 'prenatal', 'priseEnCharge': 'plus_8h', 'reference': 'H-DEMO-2'},
+  ]);
+  poser('suitesCouches', [
+    {'id': 'SDC-DEMO-1', 'etat': 'en_cours', 'accouchementRef': 'ACC-DEMO-1', ...ident(f(14)), 'entree': '2026-11-13T07:10:00.000', 'voie': 'Voie basse', 'type': 'Eutocique', 'pertes': 250, 'sortiePrevue': '2026-11-16', 'surveillances': [
+      {'tas': 120, 'tad': 75, 'temperature': 37.0, 'dateHeure': '2026-11-16T07:00:00.000', 'par': 'AGENT07 Démo', 'avisMedical': ''}
+    ]},
+    {'id': 'SDC-DEMO-2', 'etat': 'en_cours', 'accouchementRef': 'ACC-DEMO-2', ...ident(f(15)), 'entree': '2026-11-14T22:40:00.000', 'voie': 'Césarienne', 'type': 'Césarienne', 'pertes': 600, 'sortiePrevue': '2026-11-19', 'surveillances': [
+      {'tas': 150, 'tad': 95, 'temperature': 38.4, 'alerteFievre': true, 'alerteHta': true, 'dateHeure': '2026-11-16T08:00:00.000', 'par': 'AGENT07 Démo', 'avisMedical': ''}
+    ]},
+    {'id': 'SDC-DEMO-3', 'etat': 'sortie', 'accouchementRef': 'ACC-DEMO-3', ...ident(f(16)), 'entree': '2026-11-10T03:15:00.000', 'voie': 'Voie basse', 'type': 'Eutocique', 'pertes': 300, 'sortiePrevue': '2026-11-13', 'sortieLe': '2026-11-13T11:00:00.000', 'sortiePar': 'AGENT07 Démo', 'surveillances': []},
+  ]);
+  poser('avortements', [
+    {'id': 'AVT-DEMO-1', ...ident(f(17)), 'dateAdmission': '2026-11-10', 'termeSA': 10, 'gestite': 2, 'parite': 1, 'type': 'spontane', 'etatAdmission': 'incomplet', 'traitement': 'Aspiration manuelle intra-utérine', 'complication': '', 'issue': 'guerie', 'pfProposee': true, 'pfAcceptee': true, 'numeroOrdre': '0001/26', 'age': 27},
+    {'id': 'AVT-DEMO-2', ...ident(f(18)), 'dateAdmission': '2026-11-14', 'termeSA': 12, 'gestite': 4, 'parite': 2, 'type': 'provoque_non_securise', 'etatAdmission': 'septique', 'traitement': 'Antibiothérapie, curetage', 'complication': 'Infection', 'issue': 'referee', 'pfProposee': true, 'pfAcceptee': false, 'numeroOrdre': '0002/26', 'age': 19},
+  ]);
+  poser('soinsApresAvortement', [
+    {'id': 'SAA-DEMO-1', 'avortementId': 'AVT-DEMO-1', 'numeroOrdre': '0001/26', ...ident(f(17)), 'stabilisation': true, 'antibiotiques': true, 'antalgiques': true, 'methode': 'amiu', 'antiDFait': false, 'depistageIstVih': true, 'counselingPf': true, 'methodePf': 'implanon', 'statutSortie': 'en_soins', 'groupeSanguin': 'O-', 'antiDRequis': true},
+    {'id': 'SAA-DEMO-2', 'avortementId': 'AVT-DEMO-2', 'numeroOrdre': '0002/26', ...ident(f(18)), 'stabilisation': true, 'antibiotiques': true, 'antalgiques': true, 'methode': 'curetage', 'antiDFait': false, 'depistageIstVih': true, 'counselingPf': false, 'statutSortie': 'en_soins', 'groupeSanguin': 'A+', 'antiDRequis': false},
+  ]);
+  final sexeDe = {for (final p in patients) p['id']: p['sexe']};
+  final imagerieFemmes = m.collection('demandesImagerie').actives.where((d) => sexeDe[d['patientId']] == 'F').take(2).toList();
+  poser('demandesImagerieMaternite', [
+    for (final (i, d) in imagerieFemmes.indexed)
+      {'id': 'DIM-DEMO-${i + 1}', 'patientId': d['patientId'], 'patientCode': d['patientCode'], 'patient': d['patient'], 'examenCode': d['examenCode'], 'examen': d['examen'], 'prescripteur': 'AGENT07 Démo', 'urgent': false, 'indication': 'Suivi de grossesse', 'date': '${d['dateHeure'] ?? '2026-11-14'}'.substring(0, 10), 'demandeIds': [d['id']]},
+    {'id': 'DIM-DEMO-9', ...ident(f(19)), 'examenCode': 'IMG-ECHO-OBS', 'examen': 'Échographie obstétricale', 'prescripteur': 'AGENT07 Démo', 'urgent': true, 'indication': 'Métrorragies du troisième trimestre', 'date': '2026-11-16', 'demandeIds': <String>[]},
+  ]);
+
+  // M5 — Contrôle qualité (une série par automate) et bordereaux de sous-traitance.
+  final analyses = m.collection('analyses').actives;
+  final ana = analyses.where((a) => '${a['categorie']}' == 'Biochimie').firstOrNull ?? (analyses.isEmpty ? null : analyses.first);
+  if (ana != null) {
+    final cq = <Map<String, Object?>>[];
+    const valeurs = [10.2, 9.8, 10.6, 11.1, 10.4, 11.6];
+    for (final (i, v) in valeurs.indexed) {
+      cq.add({'id': 'CQ-DEMO-${i + 1}', 'automate': 'Automate de biochimie', 'analyseCode': ana['code'], 'analyse': ana['designation'], 'niveau': 'Normal', 'lot': 'QC-DEMO-2611', 'cible': 10.0, 'ecartType': 0.5, 'valeur': v, 'dateHeure': '2026-11-${(11 + i).toString().padLeft(2, '0')}T08:30:00.000', 'auteur': 'AGENT08 Démo'});
+    }
+    cq.add({'id': 'CQ-DEMO-7', 'automate': 'Automate de biochimie', 'analyseCode': ana['code'], 'analyse': ana['designation'], 'niveau': 'Haut', 'lot': 'QC-DEMO-2612', 'cible': 25.0, 'ecartType': 1.0, 'valeur': 28.4, 'dateHeure': '2026-11-16T08:40:00.000', 'auteur': 'AGENT08 Démo', 'decision': 'rejete', 'decisionLe': '2026-11-16T09:00:00.000', 'decisionPar': 'AGENT08 Démo', 'decisionMotif': 'Recalibrage de l’automate'});
+    poser('controlesQualiteLabo', cq);
+  }
+  final demandes = m.collection('demandesAnalyses').actives.take(3).toList();
+  Map<String, Object?> ligne(Map<String, Object?> d) => {'demandeId': d['id'], 'reference': d['reference'], 'analyseCode': d['analyseCode'], 'analyse': d['analyse'], 'patientCode': d['patientCode']};
+  if (demandes.length >= 3) {
+    poser('bordereauxSousTraitance', [
+      {'id': 'BST-DEMO-1', 'numero': 'BST-2026-0001', 'dateHeure': '2026-11-05T09:00:00.000', 'partenaire': 'Laboratoire partenaire (fictif)', 'demandeIds': [demandes[0]['id']], 'lignes': [ligne(demandes[0])], 'preparePar': 'AGENT08 Démo', 'envoyeLe': '2026-11-05T11:00:00.000', 'envoyePar': 'AGENT08 Démo'},
+      {'id': 'BST-DEMO-2', 'numero': 'BST-2026-0002', 'dateHeure': '2026-11-12T09:00:00.000', 'partenaire': 'Laboratoire partenaire (fictif)', 'demandeIds': [demandes[1]['id']], 'lignes': [ligne(demandes[1])], 'preparePar': 'AGENT08 Démo', 'envoyeLe': '2026-11-12T10:30:00.000', 'envoyePar': 'AGENT08 Démo'},
+      {'id': 'BST-DEMO-3', 'numero': 'BST-2026-0003', 'dateHeure': '2026-11-02T09:00:00.000', 'partenaire': 'Laboratoire partenaire (fictif)', 'demandeIds': [demandes[2]['id']], 'lignes': [ligne(demandes[2])], 'preparePar': 'AGENT08 Démo', 'envoyeLe': '2026-11-02T10:00:00.000', 'envoyePar': 'AGENT08 Démo', 'recuLe': '2026-11-09', 'date': '2026-11-09', 'referenceResultat': 'RES-DEMO-0917', 'resultats': {'${demandes[2]['id']}': 'Résultat rendu par le partenaire'}, 'recuPar': 'AGENT08 Démo', 'viseLe': '2026-11-09T15:00:00.000', 'visePar': 'AGENT08 Démo'},
+    ]);
+  }
+
+  // M6, M7 — Demandes des services, kits d'urgence, rappel de lot (lot bloqué), retours fournisseurs.
+  final produits = m.collection('produits').actives.take(4).toList();
+  if (produits.length >= 4) {
+    Map<String, Object?> art(Map<String, Object?> p, int q) => {'produitId': p['id'], 'produit': p['designation'], 'unite': p['unite'], 'quantite': q};
+    poser('dotations', [
+      {'id': 'DOT-DEMO-1', 'date': '2026-11-16T08:00:00.000', 'service': 'Maternité', 'prescripteur': 'AGENT07 Démo', 'observation': '', 'urgence': 'urgente', 'lignes': [art(produits[0], 20), art(produits[1], 10)], 'statutDotation': 'en_attente', 'demandePar': 'AGENT07 Démo'},
+      {'id': 'DOT-DEMO-2', 'date': '2026-11-15T10:00:00.000', 'service': 'Hospitalisation', 'prescripteur': 'AGENT04 Démo', 'observation': '', 'urgence': 'normale', 'lignes': [art(produits[2], 30)], 'statutDotation': 'en_attente', 'demandePar': 'AGENT05 Démo'},
+    ]);
+    poser('kitsUrgence', [
+      {'id': 'KIT-DEMO-1', 'nom': 'Kit urgences n°1', 'lieu': 'Urgences', 'composition': [art(produits[0], 10), art(produits[1], 5), art(produits[3], 4)], 'controles': [
+        {'date': '2026-11-10T09:00:00.000', 'par': 'AGENT09 Démo', 'manquants': [{'produitId': produits[1]['id'], 'produit': produits[1]['designation'], 'quantite': 2, 'motif': 'manquant'}]}
+      ], 'dateHeure': '2026-10-01T08:00:00.000', 'creePar': 'AGENT09 Démo'},
+      {'id': 'KIT-DEMO-2', 'nom': 'Kit maternité', 'lieu': 'Maternité', 'composition': [art(produits[2], 6), art(produits[3], 2)], 'controles': [
+        {'date': '2026-11-14T09:00:00.000', 'par': 'AGENT09 Démo', 'manquants': []}
+      ], 'dateHeure': '2026-10-01T08:00:00.000', 'creePar': 'AGENT09 Démo'},
+      {'id': 'KIT-DEMO-3', 'nom': 'Kit bloc opératoire', 'lieu': 'Bloc opératoire', 'composition': [art(produits[0], 5)], 'controles': [
+        {'date': '2026-09-20T09:00:00.000', 'par': 'AGENT09 Démo', 'manquants': []}
+      ], 'dateHeure': '2026-09-01T08:00:00.000', 'creePar': 'AGENT09 Démo'},
+    ]);
+    final lots = m.collection('lots');
+    final lot = lots.actives.where((l) => l['produitId'] == produits[3]['id']).firstOrNull;
+    if (lot != null) {
+      lots.remplacerContenu([
+        for (final l in lots.toutes) l['id'] == lot['id'] ? {...l, 'bloque': true, 'motifBlocage': 'Rappel RAL-2026-0001', 'bloquePar': 'AGENT09 Démo', 'bloqueLe': '2026-11-12T10:00:00.000'} : l
+      ]);
+    }
+    poser('rappelsLots', [
+      {'id': 'RAL-DEMO-1', 'produitId': produits[3]['id'], 'produit': produits[3]['designation'], 'lots': [lot?['numeroLot'] ?? 'LOT-DEMO-01'], 'source': 'fabricant', 'sourceLibelle': 'Fabricant', 'dateRappel': '2026-11-12', 'reference': 'AVIS-DEMO-17', 'motif': 'Défaut de conditionnement signalé par le fabricant', 'numero': 'RAL-2026-0001', 'dateHeure': '2026-11-12T09:00:00.000', 'declarePar': 'AGENT09 Démo'},
+      {'id': 'RAL-DEMO-2', 'produitId': produits[2]['id'], 'produit': produits[2]['designation'], 'lots': ['LOT-DEMO-02'], 'source': 'autorite', 'sourceLibelle': 'Autorité', 'dateRappel': '2026-11-15', 'reference': 'AVIS-DEMO-21', 'motif': 'Retrait préventif demandé par l’autorité', 'numero': 'RAL-2026-0002', 'dateHeure': '2026-11-15T09:00:00.000', 'declarePar': 'AGENT09 Démo'},
+    ]);
+    final fournisseurs = {for (final f in m.collection('fournisseurs').actives) '${f['code']}': '${f['nom']}'};
+    Map<String, Object?> fr(Map<String, Object?> p) => {'fournisseurCode': '${p['fournisseur'] ?? ''}', 'fournisseur': fournisseurs['${p['fournisseur']}'] ?? 'Fournisseur de démonstration'};
+    num cump(Map<String, Object?> p) => (p['cump'] as num?) ?? 0;
+    poser('retoursFournisseurs', [
+      {'id': 'RTF-DEMO-1', 'numero': 'RTF-2026-0001', 'dateHeure': '2026-11-08T10:00:00.000', ...fr(produits[0]), 'motif': 'perime', 'motifLibelle': 'Périmé', 'produitId': produits[0]['id'], 'produit': produits[0]['designation'], 'lot': 'LOT-DEMO-03', 'quantite': 50, 'valeur': 50 * cump(produits[0]), 'preparePar': 'AGENT09 Démo', 'expedieLe': '2026-11-09T09:00:00.000', 'expediePar': 'AGENT09 Démo'},
+      {'id': 'RTF-DEMO-2', 'numero': 'RTF-2026-0002', 'dateHeure': '2026-11-13T10:00:00.000', ...fr(produits[3]), 'motif': 'rappel', 'motifLibelle': 'Rappel', 'produitId': produits[3]['id'], 'produit': produits[3]['designation'], 'lot': lot?['numeroLot'] ?? 'LOT-DEMO-01', 'quantite': 20, 'valeur': 20 * cump(produits[3]), 'preparePar': 'AGENT09 Démo', 'rappelId': 'RAL-DEMO-1'},
+      {'id': 'RTF-DEMO-3', 'numero': 'RTF-2026-0003', 'dateHeure': '2026-10-20T10:00:00.000', ...fr(produits[1]), 'motif': 'non_conforme', 'motifLibelle': 'Non conforme', 'produitId': produits[1]['id'], 'produit': produits[1]['designation'], 'lot': 'LOT-DEMO-04', 'quantite': 10, 'valeur': 10 * cump(produits[1]), 'preparePar': 'AGENT09 Démo', 'expedieLe': '2026-10-21T09:00:00.000', 'expediePar': 'AGENT09 Démo', 'avoirLe': '2026-11-02', 'avoirReference': 'AV-DEMO-551', 'avoirMontant': 10 * cump(produits[1]), 'avoirPar': 'AGENT10 Démo'},
+    ]);
+  }
+
+  // M8 — Cautions : versée pour le séjour en cours, à rendre pour un patient sorti.
+  Map<String, Object?> caution(String id, Map<String, Object?> p, int montant, String date, {bool restitution = false}) => {
+        'id': id, 'numero': 'MVC-DEMO-$id', 'sens': restitution ? 'remboursement' : 'alimentation', 'nature': 'operation_libre',
+        'categorie': restitution ? 'restitution_caution' : 'caution_hospitalisation', 'categorieLibelle': restitution ? 'Restitution de caution' : 'Caution d’hospitalisation',
+        'entree': !restitution, 'montant': montant, 'sessionId': 'SES-DEMO', 'utilisateur': 'AGENT10 Démo', 'auteur': 'AGENT10 Démo', 'caissier': 'AGENT10 Démo',
+        'motif': restitution ? 'Restitution du solde' : 'Caution du séjour', 'compteContrepartie': '419100', 'patientOperationId': p['patientId'] ?? p['id'],
+        'patientOperation': p['patient'] ?? '${p['nom']} ${p['prenom']}', 'date': date, 'dateHeure': '${date}T09:00:00.000',
+      };
+  poser('mouvementsCaisse', [
+    if (sejour != null) caution('MVC-DEMO-1', sejour, 50000, '2026-11-04'),
+    caution('MVC-DEMO-2', h(9), 30000, '2026-11-02'),
+    caution('MVC-DEMO-3', h(10), 40000, '2026-10-28'),
+    caution('MVC-DEMO-4', h(10), 40000, '2026-11-03', restitution: true),
+  ]);
+
+  // M9 — Accords préalables : deux en attente, un validé à échéance proche.
+  final assureurs = m.collection('assureurs').actives.take(2).toList();
+  if (assureurs.isNotEmpty) {
+    Map<String, Object?> ass(int i) => {'assureur': assureurs[i % assureurs.length]['code'], 'assureurNom': assureurs[i % assureurs.length]['nom']};
+    poser('bonsPriseEnCharge', [
+      {'id': 'BPC-DEMO-1', 'numeroBon': 'AP-DEMO-0001', ...ass(0), ...ident(h(11)), 'objet': 'Hospitalisation', 'montantEstime': 150000, 'tauxValide': 80, 'observations': '', 'statutBon': 'en_attente', 'creePar': 'AGENT11 Démo', 'creeLe': '2026-11-14'},
+      {'id': 'BPC-DEMO-2', 'numeroBon': 'AP-DEMO-0002', ...ass(1), ...ident(f(20)), 'objet': 'Échographie obstétricale', 'montantEstime': 25000, 'tauxValide': 70, 'observations': '', 'statutBon': 'en_attente', 'creePar': 'AGENT11 Démo', 'creeLe': '2026-11-15'},
+      {'id': 'BPC-DEMO-3', 'numeroBon': 'AP-DEMO-0003', ...ass(0), ...ident(h(12)), 'objet': 'Intervention chirurgicale', 'validiteDu': '2026-11-01', 'validiteAu': '2026-11-20', 'montantEstime': 400000, 'tauxValide': 80, 'observations': '', 'statutBon': 'validee', 'decideLe': '2026-11-03', 'decidePar': 'AGENT11 Démo', 'creePar': 'AGENT11 Démo', 'creeLe': '2026-11-02'},
+    ]);
+  }
+
+  // M13 — Événements indésirables.
+  poser('evenementsIndesirables', [
+    {'id': 'EIN-DEMO-1', 'numero': 'EIN-2026-0001', 'type': 'chute', 'typeLibelle': 'Chute', 'gravite': 'modere', 'graviteLibelle': 'Modéré', 'service': 'Hospitalisation', 'dateEvenement': '2026-11-15', 'description': 'Chute d’un patient en se levant la nuit, sans témoin.', 'mesures': 'Examen clinique, barrières posées.', 'dateHeure': '2026-11-15T07:10:00.000', 'declarePar': 'AGENT05 Démo'},
+    {'id': 'EIN-DEMO-2', 'numero': 'EIN-2026-0002', 'type': 'medicament', 'typeLibelle': 'Médicament', 'gravite': 'grave', 'graviteLibelle': 'Grave', 'service': 'Maternité', 'dateEvenement': '2026-11-12', 'description': 'Dose administrée différente de la dose prescrite, détectée à la relève.', 'dateHeure': '2026-11-12T15:00:00.000', 'declarePar': 'AGENT07 Démo', 'analyse': 'Prescription manuscrite peu lisible.', 'analyseLe': '2026-11-13T10:00:00.000', 'analysePar': 'AGENT04 Démo'},
+    {'id': 'EIN-DEMO-3', 'numero': 'EIN-2026-0003', 'type': 'materiel', 'typeLibelle': 'Matériel', 'gravite': 'mineur', 'graviteLibelle': 'Mineur', 'service': 'Laboratoire', 'dateEvenement': '2026-11-05', 'description': 'Centrifugeuse arrêtée en cours de cycle.', 'dateHeure': '2026-11-05T11:00:00.000', 'declarePar': 'AGENT08 Démo', 'analyse': 'Fusible défectueux.', 'analyseLe': '2026-11-05T14:00:00.000', 'analysePar': 'AGENT08 Démo', 'action': 'Remplacement du fusible', 'responsable': 'AGENT08 Démo', 'echeance': '2026-11-06', 'actionLe': '2026-11-05T15:00:00.000', 'actionPar': 'AGENT08 Démo', 'conclusion': 'Appareil remis en service.', 'closLe': '2026-11-06T09:00:00.000', 'closPar': 'AGENT08 Démo'},
+  ]);
 }
 
 class _Cap {
@@ -227,7 +526,7 @@ class _SourceRepriseDemo implements SourceReprise {
       ];
   @override
   Future<CodeReprise> emettre({required String uuid, required String etiquette}) async =>
-      CodeReprise(code: 'ZQ7K3M9P', expireMs: _le.add(const Duration(seconds: 900)).millisecondsSinceEpoch, validiteSecondes: 900);
+      CodeReprise(code: 'ZQ7K3M9P');
 }
 
 /// Touche Entrée (la recherche globale ouvre la fiche du premier résultat).
@@ -396,7 +695,7 @@ void _semerPta(Magasin m, String etat) {
     {'axe': 'medicaments_consommables', 'objectif': 'Éviter les ruptures', 'action': 'Mettre en place l’inventaire trimestriel de la pharmacie', 'resultatAttendu': 'Quatre inventaires signés',
       'indicateur': 'Inventaires réalisés', 'valeurDepart': 0, 'cibleValeur': 4, 'cibleUnite': 'inventaires', 'realiseValeur': 2, 'etat': 'en_cours', 'calendrier': ['2026-01-01/2026-03-31', '2026-04-01/2026-06-30', '2026-07-01/2026-09-30', '2026-10-01/2026-12-31'], 'responsable': 'Pharmacie', 'service': 'Pharmacie', 'budgetPrevu': 120000, 'sourceFinancement': 'fonds_propres', 'avancementMode': 'calcule'},
     {'axe': 'finances_recouvrement', 'objectif': 'Réduire les créances anciennes', 'action': 'Relancer chaque mois les compagnies d’assurance', 'resultatAttendu': 'Créances de plus de 60 jours réduites de moitié',
-      'indicateur': 'Taux de recouvrement', 'valeurDepart': 40, 'cibleValeur': 80, 'cibleUnite': '%', 'realiseValeur': 55, 'etat': 'en_cours', 'calendrier': ['2026-04-01/2026-06-30', '2026-07-01/2026-09-30'], 'responsable': 'Direction administrative et financière', 'service': 'Administration', 'budgetPrevu': 90000, 'sourceFinancement': 'assurances', 'avancementMode': 'calcule'},
+      'indicateur': 'Taux de recouvrement', 'valeurDepart': 40, 'cibleValeur': 80, 'cibleUnite': '%', 'realiseValeur': 55, 'etat': 'en_cours', 'calendrier': ['2026-04-01/2026-06-30', '2026-07-01/2026-09-30'], 'responsable': 'Direction Administrative', 'service': 'Administration', 'budgetPrevu': 90000, 'sourceFinancement': 'assurances', 'avancementMode': 'calcule'},
     {'axe': 'systeme_information', 'objectif': 'Sécuriser les données', 'action': 'Former tous les agents au logiciel de gestion', 'resultatAttendu': 'Chaque agent sait ouvrir une session et saisir',
       'indicateur': 'Agents formés', 'valeurDepart': 0, 'cibleValeur': 30, 'cibleUnite': 'agents', 'realiseValeur': 0, 'etat': 'planifiee', 'calendrier': ['2026-10-01/2026-12-31'], 'responsable': 'Direction', 'service': 'Direction', 'budgetPrevu': 300000, 'sourceFinancement': 'partenaire', 'avancementMode': 'calcule'},
   ];
@@ -629,6 +928,44 @@ final _premierVersement = <Geste>[
   toucherBouton('Ajouter un versement'),
 ];
 
+
+/// IMPORT / EXPORT (manuel « Importation et exportation des données ») : le sélecteur de fichier est remplacé par un fichier CSV fictif (aucun nom réel).
+void _poserFichierImport(String nom, String contenu) {
+  SelecteursImport.choisir = () async => FichierChoisi(nom, Uint8List.fromList(utf8.encode(contenu)));
+}
+
+const _enteteImportPatients = 'Nom;Prénom;Sexe;Date de naissance;Téléphone;Quartier';
+const _lignesImportPatients = ['DEMO;Alpha;F;1990-04-12;0100000001;Quartier A', 'DEMO;Beta;M;1985-09-30;0100000002;Quartier B', 'DEMO;Gamma;F;2001-01-15;0100000003;Quartier C'];
+
+void _importPatientsConforme(Magasin m) {
+  _viderPatients(m);
+  _poserFichierImport('patients-demo.csv', [_enteteImportPatients, ..._lignesImportPatients].join('\n'));
+}
+
+void _importPatientsFautif(Magasin m) {
+  _viderPatients(m);
+  _poserFichierImport('patients-demo.csv', [_enteteImportPatients, _lignesImportPatients[0], 'DEMO;;M;1985-09-30;0100000002;Quartier B', 'DEMO;Gamma;Z;2001-01-15;0100000003;Quartier C'].join('\n'));
+}
+
+/// Trois lots dans l'historique (un appliqué, un refusé, un annulé) : fiches d'exemple, jamais un vrai fichier.
+void _lotsImportExemple(Magasin m) {
+  final lots = m.collection('lotsImportation');
+  for (final l in [
+    {'id': 'LOT-EX-1', 'reference': 'LOT-2026-0001', 'jeu': 'produits', 'jeuLibelle': 'Importation du référentiel produits', 'fichier': 'produits-demo.xlsx', 'date': '2026-11-16', 'nbLignes': 42, 'nbAvertissements': 1, 'nbIgnorees': 0, 'etat': 'applique', 'ecrits': <Object?>[], 'par': 'Administrateur système'},
+    {'id': 'LOT-EX-2', 'reference': 'LOT-2026-0002', 'jeu': 'patients', 'jeuLibelle': 'Importation du répertoire patients', 'fichier': 'patients-demo.csv', 'date': '2026-11-16', 'nbLignes': 3, 'nbAvertissements': 0, 'nbIgnorees': 0, 'etat': 'refuse', 'ecrits': <Object?>[], 'par': 'Administrateur système'},
+    {'id': 'LOT-EX-3', 'reference': 'LOT-2026-0003', 'jeu': 'fournisseurs', 'jeuLibelle': 'Importation des fournisseurs', 'fichier': 'fournisseurs-demo.xlsx', 'date': '2026-11-15', 'nbLignes': 8, 'nbAvertissements': 0, 'nbIgnorees': 2, 'etat': 'annule', 'ecrits': <Object?>[], 'par': 'Administrateur système'},
+  ]) {
+    lots.ajouterSansJournal(l);
+  }
+}
+
+/// Deux patients archivés d'exemple, sans activité : la sélection en masse de l'onglet « Archivés ».
+void _deuxPatientsArchives(Magasin m) {
+  for (final n in ['A', 'B']) {
+    m.collection('patients').ajouterSansJournal({'id': 'PAT-EXEMPLE-$n', 'code': 'CBG/99$n/26', 'nom': 'EXEMPLE', 'prenom': 'Patient $n', 'sexe': 'F', 'statut': 'archive'});
+  }
+}
+
 final _captures = <_Cap>[
   _Cap('01-connexion', 'index', session: () => SessionPoste(exigeConnexion: true, horloge: () => _le)),
   _Cap('02-verrou', 'auth-lock', session: () => SessionPoste(exigeConnexion: true, horloge: () => _le)),
@@ -639,6 +976,12 @@ final _captures = <_Cap>[
   _Cap('07-profil', 'dash-receptionniste', role: 'reception', gestes: [toucherCle('barre-profil')]),
   _Cap('09-assistant', 'sup-assistant', role: 'reception'),
   _Cap('10-patients', 'm1-patients', role: 'reception'),
+  // Un registre VIDE propose « Importer » ; la fenêtre d'import s'ouvre par-dessus l'écran (le tableau reste dessous).
+  _Cap('10b-importer-tableau-vide', 'm1-patients', role: 'reception', preparer: _viderPatients),
+  // La suppression définitive d'une fiche archivée : l'administrateur ouvre l'onglet « Archivés » puis la fenêtre de confirmation (avertissement, motif obligatoire).
+  _Cap('10d-suppression-definitive', 'm1-patients', role: 'admin', preparer: _patientArchiveSansActivite, gestes: [toucherTexte('Archivés'), toucherCle('archives:suppression-definitive')]),
+  _Cap('10e-suppression-refusee', 'm1-patients', role: 'admin', preparer: _archiverUnPatient, gestes: [toucherTexte('Archivés'), toucherCle('archives:suppression-definitive')]),
+  _Cap('10c-importer-fenetre', 'm1-patients', role: 'reception', preparer: _viderPatients, gestes: [toucherCle('vide-importer-patients')]),
   _Cap('17-tableau-selection', 'm6-stock-detail', gestes: [cocherLignes(3)]),
   _Cap('18-export', 'm6-stock-detail', gestes: [cocherLignes(3), toucherBouton('Exporter la sélection')]),
   _Cap('19-patient-profil', 'm1-patient-profil', role: 'medecin'),
@@ -646,7 +989,7 @@ final _captures = <_Cap>[
   _Cap('35-delivrer', 'm6-dispensation', gestes: [toucherIcone('Délivrer')], jeuDeTest: true),
   _Cap('36-inventaire-feuille', 'm6-inventaire-feuille'),
   _Cap('40b-besoin-nouveau', 'm7-besoins', gestes: [toucherBouton('Nouveau bon')]),
-  _Cap('57-encaisser', 'm8-caisse', preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherIcone('Encaisser')]),
+  _Cap('57-encaisser', 'm8-caisse', taille: Size(1440, 1400), preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherIcone('Encaisser')]),
   _Cap('85-ecriture-nouvelle', 'm12-ecritures', gestes: [toucherBouton('Nouvelle écriture')]),
   _Cap('11-patient-nouveau', 'm1-patient-nouveau', role: 'reception'),
   _Cap('13-file-attente', 'm2-file-attente', role: 'reception', jeuDeTest: true),
@@ -668,9 +1011,9 @@ final _captures = <_Cap>[
   _Cap('34-transferts', 'm6-transferts'),
   _Cap('41-commandes', 'm7-commandes'),
   _Cap('42-livraisons', 'm7-livraisons'),
-  _Cap('43-factures-fournisseurs', 'm7-factures-fournisseurs'),
-  _Cap('50-facturation', 'm8-facturation', preparer: (m) => _sessionPour(m, 'admin')),
-  _Cap('52-paiements', 'm8-paiements', preparer: (m) => _sessionPour(m, 'admin')),
+  _Cap('43-factures-fournisseurs', 'm7-factures-fournisseurs', taille: Size(1440, 1700)),
+  _Cap('50-facturation', 'm8-facturation', taille: Size(1440, 1400), preparer: (m) => _sessionPour(m, 'admin')),
+  _Cap('52-paiements', 'm8-paiements', taille: Size(1440, 1400), preparer: (m) => _sessionPour(m, 'admin')),
   _Cap('53-avoirs', 'm8-facture-avoir', preparer: (m) => _sessionPour(m, 'admin')),
   _Cap('56-mecef-config', 'mecef-config', taille: Size(1440, 2600)),
   _Cap('60-assures', 'm9-assures'),
@@ -697,8 +1040,8 @@ final _captures = <_Cap>[
   _Cap('111-hors-site', 'm14-sauvegardes', taille: Size(1440, 2800)),
   // ---- Caisse : reçu, ticket, impression de la sélection.
   _Cap('58-recu', 'm8-caisse', preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherIcone('Réimprimer le reçu détaillé')]),
-  _Cap('59-ticket', 'm8-facturation', preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherBouton('Ticket de caisse')]),
-  _Cap('19b-imprimer-selection', 'm8-paiements', preparer: (m) => _sessionPour(m, 'admin'), gestes: [cocherLignes(2), toucherBouton('Imprimer la sélection')]),
+  _Cap('59-ticket', 'm8-facturation', preparer: (m) => _sessionPour(m, 'admin'), gestes: [toucherCle('facturation:enregistrer-encaisser'), toucherCle('recap:ticket')]),
+  _Cap('19b-imprimer-selection', 'm8-paiements', taille: Size(1440, 1400), preparer: (m) => _sessionPour(m, 'admin'), gestes: [cocherLignes(2), toucherBouton('Imprimer la sélection')]),
   // ---- Satisfaction en ligne.
   _Cap('120-enquetes', 'adm-enquetes'),
   _Cap('121-enquete-partager', 'adm-enquetes', gestes: [toucherLibelle('Partager à un tiers'), choisir('usage', 'Sur Internet, par le relais — depuis chez soi (anonyme, chiffré)')]),
@@ -800,6 +1143,10 @@ final _captures = <_Cap>[
   _Cap('210-planning-registre-refusee', 'm10-planning', preparer: _vacationsMixtes, taille: Size(1440, 3500)),
   _Cap('211-patient-consentement-sms', 'm1-patient-nouveau', role: 'reception', taille: Size(1440, 1500)),
   _Cap('213-sms-parametres-automatiques', 'cfg-systeme', role: 'admin', mode: ModePoste.mere, taille: Size(1440, 1500), gestes: [toucherTexte('Paramètres'), defilerVers('Rappel automatique de rendez-vous par SMS')]),
+  // Description de poste et feuille de température (29/11/2026).
+  _Cap('260-fiche-poste-formulaire', 'm10-fiches-poste', taille: Size(1440, 1700), preparer: _ficheDePosteExemple, gestes: [toucherIcone('Modifier')]),
+  _Cap('261-fiche-poste-impression', 'm10-fiches-poste', taille: Size(1440, 1800), preparer: _ficheDePosteExemple, gestes: [toucherIcone('Imprimer la fiche de poste')]),
+  _Cap('262-feuille-temperature-impression', 'm3-feuille-temperature', taille: Size(1440, 1800), gestes: [toucherBouton('Imprimer la feuille')]),
   _Cap('214-rappels-modeles-sms', 'cfg-rappels', role: 'admin', taille: Size(1440, 1500)),
   _Cap('215-sms-journal-expire', 'mere-sms-journal', mode: ModePoste.mere, preparer: _journalSmsExpire, taille: Size(1440, 1000)),
   // ---- Mises à jour du 23 et 24/11/2026 : recherche et fiches, éléments médicaux, ruban Hospitalisation, poste de soins, bloc, session de caisse, factures à un tiers.
@@ -818,11 +1165,82 @@ final _captures = <_Cap>[
   _Cap('242-bons-remboursements', 'm8-remboursements-caisse', role: 'caissier', taille: Size(1440, 1000), preparer: _caisseOuverte),
   _Cap('243-credits-patients', 'm8-credits-patients', role: 'caissier', taille: Size(1440, 1000), preparer: _creditPatient),
   _Cap('244-parametres-caisse', 'm8-parametres-caisse', role: 'admin', taille: Size(1440, 1800)),
-  _Cap('245-factures-tiers', 'm8-factures-tiers', role: 'comptable', taille: Size(1440, 1100)),
+  _Cap('245-factures-tiers', 'm8-factures-tiers', role: 'comptable', taille: Size(1440, 1500)),
   _Cap('246-pointage-ecarts', 'm10-stats-presence', role: 'admin', taille: Size(1440, 1500), gestes: [toucherBouton('Écarts de pointage')]),
   _Cap('247-satisfaction-rapport', 'adm-satisfaction', role: 'direction', taille: Size(1440, 1500), gestes: [toucherTexte('Rapport de la Direction')]),
   _Cap('248-rapports-modeles', 'rapports-generateur', role: 'direction', taille: Size(1440, 1500), preparer: _modeleRapportRiche),
   _Cap('249-rapport-modele-edition', 'rapports-generateur', role: 'direction', taille: Size(1440, 1500), preparer: _modeleRapportRiche, gestes: [toucherCle('rap:modele:menu:0'), toucherCle('rap:modele:action:ouvrir'), attendre(6)]),
+  // ---- Écrans du 01/12/2026 : documents comptables numérisés, paramètres d'un poste fileul, AIB saisie.
+  _Cap('263-documents-comptables', 'm12-documents-numerises', role: 'comptable', taille: Size(1440, 1000)),
+  _Cap('264-parametres-poste', 'cfg-parametres-poste', role: 'caissier', taille: Size(1440, 2600)),
+  _Cap('265-aib-taux', 'm12-aib', role: 'comptable', taille: Size(1440, 1300)),
+  // ---- Importation et exportation (manuel du 03/12/2026) : l'assistant d'import en trois étapes sur le répertoire patients (fichier fictif), l'historique des lots, les bornes de taille.
+  _Cap('ie-01-assistant-modele', 'm1-patients', role: 'reception', preparer: _importPatientsConforme, taille: Size(1440, 1100), gestes: [toucherCle('vide-importer-patients')]),
+  _Cap('ie-02-verification-refus', 'm1-patients', role: 'reception', preparer: _importPatientsFautif, taille: Size(1440, 1300), gestes: [toucherCle('vide-importer-patients'), toucherCle('import-vers-verification'), toucherCle('import-choisir-fichier'), attendre(6)]),
+  _Cap('ie-03-verification-conforme', 'm1-patients', role: 'reception', preparer: _importPatientsConforme, taille: Size(1440, 1300), gestes: [toucherCle('vide-importer-patients'), toucherCle('import-vers-verification'), toucherCle('import-choisir-fichier'), attendre(6)]),
+  _Cap('ie-04-import-fait', 'm1-patients', role: 'reception', preparer: _importPatientsConforme, taille: Size(1440, 1900), gestes: [toucherCle('vide-importer-patients'), toucherCle('import-vers-verification'), toucherCle('import-choisir-fichier'), attendre(6), toucherCle('import-vers-import'), attendre(4), toucherCle('import-ecrire'), attendre(8)]),
+  _Cap('ie-05-historique-lots', 'imp-accueil', role: 'admin', preparer: _lotsImportExemple, taille: Size(1440, 1100), gestes: [toucherTexte('Historique des lots'), attendre(4)]),
+  _Cap('ie-06-taille-fichiers', 'imp-accueil', role: 'admin', taille: Size(1440, 1500), gestes: [toucherTexte('Taille des fichiers'), attendre(4)]),
+  _Cap('ie-07-sauvegardes-import-module', 'm14-sauvegardes', role: 'admin', taille: Size(1440, 1700), gestes: [toucherBouton('Importer par module'), attendre(4)]),
+  _Cap('ie-08-parametres-systeme', 'cfg-systeme', role: 'admin', taille: Size(1440, 1900)),
+  _Cap('ie-09-sonorisation', 'cfg-sonorisation', role: 'admin', taille: Size(1440, 2400)),
+  _Cap('ie-10-modeles-rapports', 'rapports-generateur', role: 'direction', taille: Size(1440, 1500)),
+  // ---- Nouveautés du 03/12/2026 (archivage en masse, suppression définitive en masse, facturation de fin de prise en charge).
+  _Cap('nv-01-archiver-selection', 'm1-patients', role: 'admin', gestes: [cocherLignes(2)], taille: Size(1440, 1000)),
+  _Cap('nv-02-archives-selection', 'm1-patients', role: 'admin', preparer: _deuxPatientsArchives, gestes: [toucherTexte('Archivés'), cocherLignes(2)], taille: Size(1440, 1000)),
+  _Cap('nv-03-facturer-ambulatoire', 'm2-salle-soins', role: 'admin', gestes: [toucherCle('fin-prise-en-charge:ambulatoire'), attendre(4)], taille: Size(1440, 1000)),
+  _Cap('nv-04-recherche-voir-plus', 'dash-receptionniste', role: 'reception', gestes: [toucherCle('recherche-globale'), saisir('recherche-champ', 'pa')], taille: Size(1440, 1000)),
+  // ---- Lots 1 et 2 des écrans (08-09/12/2026) : accueil du jour, urgences et santé publique, soins infirmiers, salle de naissance, laboratoire, pharmacie, caisse, assurances,
+  // comptabilité, pilotage ; mentions « adopté par la Direction » et listes réglables. Les fenêtres s'ouvrent par leur bouton d'en-tête.
+  _Cap('300-venues-du-jour', 'm2-venues-jour', role: 'reception', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('301-tri-arrivee', 'm2-tri-arrivee', role: 'reception', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau tri')], preparer: _demoEcrans),
+  _Cap('302-urgences', 'm2-urgences', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('303-maladies-declaration', 'm2-maladies-declaration', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('304-vaccinations', 'm2-vaccinations', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('305-maladies-chroniques', 'm2-maladies-chroniques', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('306-transmissions', 'm3-transmissions', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('307-evaluations-infirmieres', 'm3-evaluations-infirmieres', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('308-bilan-hydrique', 'm3-bilan-hydrique', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('309-transferts-services', 'm3-transferts-services', taille: Size(1440, 1100), gestes: [toucherBouton('Nouveau transfert')], preparer: _demoEcrans),
+  _Cap('310-salle-naissance', 'm4-salle-naissance', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('311-vaccination-nouveau-ne', 'm4-vaccination-nouveau-ne', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('312-comptes-rendus-imagerie', 'm2-comptes-rendus-imagerie', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('313-controle-qualite', 'm5-controle-qualite', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('314-sous-traitance', 'm5-sous-traitance', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('315-demandes-services', 'm6-demandes-services', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('316-kits-urgence', 'm6-kits-urgence', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('317-rappels-lots', 'm6-rappels-lots', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('318-retours-fournisseurs', 'm7-retours-fournisseurs', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('319-file-encaissement', 'm8-file-encaissement', taille: Size(1440, 1000), preparer: (m) {
+    _sessionPour(m, 'admin');
+    _demoEcrans(m);
+  }),
+  _Cap('320-cautions', 'm8-cautions', taille: Size(1440, 1000), preparer: (m) {
+    _sessionPour(m, 'admin');
+    _demoEcrans(m);
+  }),
+  _Cap('321-recettes-caissiers', 'm8-recettes-caissiers', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('322-accords-prealables', 'm9-accords-prealables', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('323-extrait-compte-assureur', 'm9-extrait-compte', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('324-rapprochement-mecef-compta', 'mecef-rapprochement-compta', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('325-comptes-tiers', 'm12-comptes-tiers', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('326-cloture-mensuelle', 'm12-cloture-mensuelle', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('327-export-comptable', 'm12-export-comptable', taille: Size(1440, 1100), gestes: [toucherBouton('Exporter (format choisi)')], preparer: _demoEcrans),
+  _Cap('328-stats-assurances', 'pil-stats-assurances', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('329-evenements-indesirables', 'm13-evenements-indesirables', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('330-parametre-contresigner', 'cfg-systeme', role: 'admin', taille: Size(1440, 1000), gestes: [toucherTexte('Paramètres'), toucherClePrefixe('parametre:valider:')]),
+  _Cap('331-gerer-la-liste', 'cfg-systeme', role: 'admin', mode: ModePoste.mere, taille: Size(1440, 1100), gestes: [toucherTexte('Paramètres'), toucherClePrefixe('parametre:liste:')]),
+  // ---- Maternité (spécification du 08/12/2026, décisions du 09/12/2026) : ruban « Maternité » et ses cinq écrans ajoutés, sous le rôle de la sage-femme.
+  _Cap('340-ruban-maternite', 'm4-dossier-obstetrical', role: 'sage_femme', gestes: [toucherCle('domaine-Maternité')], preparer: _demoEcrans),
+  _Cap('341-mat-hospitalisation', 'm4-hospitalisation', role: 'sage_femme', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('342-suites-couches', 'm4-suites-couches', role: 'sage_femme', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('343-avortements', 'm4-avortements', role: 'sage_femme', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('344-saa', 'm4-saa', role: 'sage_femme', taille: Size(1440, 1000), preparer: _demoEcrans),
+  _Cap('345-mat-demande-imagerie', 'm4-demande-imagerie', role: 'sage_femme', taille: Size(1440, 1000), preparer: _demoEcrans),
+  // Dépense avec pièce jointe et fiches de soins imprimées (Direction, 10/12/2026).
+  _Cap('350-nouvelle-depense', 'm12-depenses', role: 'comptable', taille: Size(1440, 1300), gestes: [toucherBouton('Nouvelle dépense')]),
+  _Cap('351-fiche-surveillance-impression', 'm3-surveillance', taille: Size(1440, 1800), gestes: [toucherCle('surveillance:imprimer')]),
+  _Cap('352-fiche-transfusion-vierge', 'm3-transfusion', taille: Size(1440, 1800), gestes: [toucherCle('transfusion:fiche-vierge'), toucherCle('transfusion:fiche-vierge:imprimer')]),
 ];
 
 /// MANUELS PAR PROFIL (docs/manuels/generer-profils.mjs --plan) : `SIGH_PROFILS=1` (ou une liste d'identifiants de profil séparés par des virgules) remplace la
@@ -859,13 +1277,19 @@ List<_Cap> _capturesProfils() {
               }
             }));
       } else {
-        final List<Geste> gestes = switch (type) {
-          'ruban' => [toucherCle('domaine-${x['domaine']}')],
-          'recherche' => [toucherCle('recherche-globale'), saisir('recherche-champ', 'para')],
-          'notifications' => [toucherCle('barre-cloche')],
-          'profil' => [toucherCle('barre-profil')],
-          _ => <Geste>[],
-        };
+        // Un tableau de bord peut ouvrir un rappel du jour (laboratoire : « Rappel du laboratoire ») : seule la capture `accueil` le montre ; les autres
+        // en prennent connaissance d'abord, sinon le geste tombe sur le fond de la modale, qui la ferme, et la capture montre le tableau de bord nu.
+        final prendreConnaissance = type == 'accueil' ? <Geste>[] : [toucherBouton('J’ai pris connaissance')];
+        final List<Geste> gestes = [
+          ...prendreConnaissance,
+          ...switch (type) {
+            'ruban' => [toucherCle('domaine-${x['domaine']}')],
+            'recherche' => [toucherCle('recherche-globale'), saisir('recherche-champ', 'para')],
+            'notifications' => [toucherCle('barre-cloche')],
+            'profil' => [toucherCle('barre-profil')],
+            _ => <Geste>[],
+          },
+        ];
         sortie.add(_Cap(nom, '${x['ecran']}', role: role, gestes: gestes, taille: type == 'ecran' ? const Size(1440, 1000) : _taille));
       }
     }
@@ -948,6 +1372,7 @@ void main() {
     ToastsSigh.viderPourTests();
     mrbSourceInjectee = null;
     sourceRepriseInjectee = null;
+    SelecteursImport.reinitialiser();
   });
 
   for (final c in _profils != null ? _capturesProfils() : _captures) {

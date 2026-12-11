@@ -9,7 +9,7 @@
         "Biologiste médical"
       ],
       "suitEcran": false,
-      "aide": "Rend un seuil opposable : sans lui, un seuil enregistré reste sans effet. Origine : le Biologiste médical."
+      "aide": "Rend un seuil opposable : sans lui, un seuil enregistré reste sans effet."
     },
     {
       "id": "valider_seuil_labo_interim",
@@ -31,7 +31,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Une proposition de prix ne change rien avant le Oui. Proposer est le droit d’éditer l’écran « Tarifs et prix » ; décider est celui-ci. Origine : l’administrateur, la DAF, la Direction."
+      "aide": "Une proposition de prix ne change rien avant le Oui. Proposer est le droit d’éditer l’écran « Tarifs et prix » ; décider est celui-ci."
     },
     {
       "id": "valider_a_distance",
@@ -42,7 +42,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Depuis un poste rattaché, un Oui vaut proposition ; ce droit permet en plus de déposer une décision signée (auteur, rôle, date, motif, empreinte) que la mère applique sous votre rôle, après avoir contrôlé ce droit chez elle. Il vaut aussi depuis le téléphone de la Direction (tableau « Validations en attente »). Origine : la Direction."
+      "aide": "Depuis un poste rattaché, un Oui vaut proposition ; ce droit permet en plus de déposer une décision signée (auteur, rôle, date, motif, empreinte) que la mère applique sous votre rôle, après avoir contrôlé ce droit chez elle. Il vaut aussi depuis le téléphone de la Direction (tableau « Validations en attente »)."
     },
     {
       "id": "tarif_dater_passe",
@@ -54,7 +54,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Une date d’effet antérieure à aujourd’hui, avec motif, tant qu’aucune pièce n’a utilisé la prestation depuis cette date. Origine : la DAF et la Direction."
+      "aide": "Une date d’effet antérieure à aujourd’hui, avec motif, tant qu’aucune pièce n’a utilisé la prestation depuis cette date."
     },
     {
       "id": "tarif_proposer_achat",
@@ -67,7 +67,7 @@
         "Gestionnaire de Stock"
       ],
       "suitEcran": false,
-      "aide": "La commande « Changer le prix d’achat » du Référentiel produits. Modifier la fiche d’un produit ne suffit plus. Origine : le gestionnaire de stock, la DAF, l’administrateur."
+      "aide": "La commande « Changer le prix d’achat » du Référentiel produits. Modifier la fiche d’un produit ne suffit plus."
     },
     {
       "id": "export_tableau",
@@ -97,7 +97,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Le réglage « Nombre maximal de lignes par export » (Paramètres système › Paramètres). Le droit d’éditer l’écran ne suffit pas. Origine proposée, à valider : l’administrateur et la Directrice Administrative."
+      "aide": "Le réglage « Nombre maximal de lignes par export » (Paramètres système › Paramètres). Le droit d’éditer l’écran ne suffit pas."
     },
     {
       "id": "cloture_circuit",
@@ -111,7 +111,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Démarrer la clôture, la prononcer, reprendre la saisie et rouvrir un exercice clos. Origine (décision AG du 23/11/2026) : l’administrateur, la Directrice Administrative, le comptable et la Direction. Sans le droit « Démarrer et clôturer seul », celui qui a démarré ne clôture jamais."
+      "aide": "Démarrer la clôture, la prononcer, reprendre la saisie et rouvrir un exercice clos. Sans le droit « Démarrer et clôturer seul », celui qui a démarré ne clôture jamais."
     },
     {
       "id": "cloture_seul",
@@ -122,7 +122,7 @@
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Lève la séparation des personnes « jamais celui qui a démarré la clôture » pour le rôle qui détient ce droit (décision AG du 23/11/2026 : le comptable peut démarrer et clôturer seul). Il ne remplace pas le droit du circuit de clôture. Origine : le comptable."
+      "aide": "Lève la séparation des personnes « jamais celui qui a démarré la clôture » pour le rôle qui détient ce droit (décision AG du 23/11/2026 : le comptable peut démarrer et clôturer seul). Il ne remplace pas le droit du circuit de clôture."
     },
     {
       "id": "achats_valider",
@@ -133,7 +133,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Écrans « Expression des besoins » (vue d’arbitrage) et « Commandes ». Accorder, rejeter ou renvoyer en complément un bon d’expression de besoins, et valider une commande de stock avant sa transmission au fournisseur. Origine : la Directrice Administrative seule ; l’administrateur système ne l’a pas d’origine. Depuis un poste rattaché, le geste est transmis à la mère, qui le rejoue sous le rôle de son auteur."
+      "aide": "Écrans « Expression des besoins » (vue d’arbitrage) et « Commandes ». Accorder, rejeter ou renvoyer en complément un bon d’expression de besoins, et valider une commande de stock avant sa transmission au fournisseur. Depuis un poste rattaché, le geste est transmis à la mère, qui le rejoue sous le rôle de son auteur."
     },
     {
       "id": "numerotation_modifier",
@@ -145,7 +145,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Préfixe, année, séparateur, longueur du rang et remise à 1 annuelle d’une série (Fiscalité & identité légale › Numérotation des pièces). Une modification est une version datée qui ne s’applique qu’aux pièces à venir. Depuis un poste rattaché, elle est transmise à la mère, qui l’applique. Origine proposée, à valider : l’administrateur et la Directrice Administrative."
+      "aide": "Préfixe, année, séparateur, longueur du rang et remise à 1 annuelle d’une série (Fiscalité & identité légale › Numérotation des pièces). Une modification est une version datée qui ne s’applique qu’aux pièces à venir. Depuis un poste rattaché, elle est transmise à la mère, qui l’applique."
     },
     {
       "id": "reglage_fichiers",
@@ -157,7 +157,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Taille maximale d’un scan, contrôle d’intégrité du dossier des scans. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Taille maximale d’un scan, contrôle d’intégrité du dossier des scans. Se règle sur le poste mère."
     },
     {
       "id": "reglage_ocr",
@@ -169,7 +169,20 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Activer ou désactiver la lecture des scans, choisir le moteur, la langue et le délai. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Activer ou désactiver la lecture des scans, choisir le moteur, la langue et le délai. Se règle sur le poste mère."
+    },
+    {
+      "id": "tester_boitier_mecef",
+      "libelle": "Tester le boîtier MECeF de ce poste",
+      "module": "MECEF",
+      "ecran": "mecef-boitier",
+      "rolesDefaut": [
+        "Administrateur système",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Caissier — Dispensaire (Pharmacie)"
+      ],
+      "suitEcran": false,
+      "aide": "Sur le poste de caisse où le boîtier est branché : lancer « Tester le boîtier » et lire son état. Ne règle rien (le mode et la liaison se règlent sur la mère)."
     },
     {
       "id": "reglage_mecef",
@@ -181,7 +194,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Le mode de certification des factures (boîtier ou e-MECeF), le modèle du boîtier et l’imprimante de caisse (modèle, largeur du papier, interface). Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Le mode de certification des factures (boîtier ou e-MECeF), le modèle du boîtier et l’imprimante de caisse (modèle, largeur du papier, interface). Se règle sur le poste mère."
     },
     {
       "id": "reglage_imprimante_caisse",
@@ -193,7 +206,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Modèle, largeur du papier, interface et « imprimante intégrée au boîtier » (écran « Configuration fiscale »). Droit propre, distinct de la configuration MECeF (décision AX du 23/11/2026). Un réglage prend effet aujourd’hui, jamais dans le passé. Se règle sur le poste mère. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Modèle, largeur du papier, interface et « imprimante intégrée au boîtier » (écran « Configuration fiscale »). Droit propre, distinct de la configuration MECeF (décision AX du 23/11/2026). Un réglage prend effet aujourd’hui, jamais dans le passé. Se règle sur le poste mère."
     },
     {
       "id": "regler_parametres_clinique",
@@ -207,7 +220,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Préavis de péremption (1 à 730 jours), durée des articles immobiles, bornes des balances âgées des patients et des assureurs (première tranche 1 à 365, seconde plus grande et au plus 730). Chaque réglage est une version datée ; les états lisent la valeur à la date du jour. Origine (décision AO du 23/11/2026) : l’administrateur, la Directrice Administrative, le comptable et la Direction."
+      "aide": "Préavis de péremption (1 à 730 jours), durée des articles immobiles, bornes des balances âgées des patients et des assureurs (première tranche 1 à 365, seconde plus grande et au plus 730). Chaque réglage est une version datée ; les états lisent la valeur à la date du jour."
     },
     {
       "id": "reglage_encaissement_sans_prix",
@@ -219,7 +232,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Le réglage « Encaisser le reste d’une facture qui a une ligne sans prix » (Non par défaut : rien de la facture ne s’encaisse tant qu’une ligne attend son prix). Se règle depuis n’importe quel poste : sur un poste rattaché, la demande est transmise à la mère, qui l’applique. Origine : l’administrateur et la Directrice Administrative (à confirmer par la Direction)."
+      "aide": "Le réglage « Encaisser le reste d’une facture qui a une ligne sans prix » (Non par défaut : rien de la facture ne s’encaisse tant qu’une ligne attend son prix). Se règle depuis n’importe quel poste : sur un poste rattaché, la demande est transmise à la mère, qui l’applique."
     },
     {
       "id": "versement_annuler",
@@ -231,7 +244,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Un versement ne se supprime jamais : l’annulation d’un règlement écrit une CONTRE-PASSATION par versement (motif obligatoire, écriture comptable inverse en brouillon) et remet les prestations en attente de règlement. Refusée sur une facture normalisée (passer par une facture d’avoir). Origine : le Comptable et la Directrice Administrative ; le caissier n’annule pas."
+      "aide": "Un versement ne se supprime jamais : l’annulation d’un règlement écrit une CONTRE-PASSATION par versement (motif obligatoire, écriture comptable inverse en brouillon) et remet les prestations en attente de règlement. Refusée sur une facture normalisée (passer par une facture d’avoir)."
     },
     {
       "id": "versement_regler",
@@ -243,7 +256,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Les types de versement (espèces, carte, Mobile Money, chèque, virement…) avec leur compte de trésorerie et l’exigence de référence, et leurs modalités (opérateurs Mobile Money, banques) : création, modification, archivage annulable, et CONFIRMATION d’une valeur d’attente (« à confirmer » devient « confirmé », avec motif, auteur et date ; le compte de trésorerie se choisit parmi ceux du plan comptable). Porte l’écran « Opérateurs GSM (Mobile Money) » comme celui des natures de facture. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Les types de versement (espèces, carte, Mobile Money, chèque, virement…) avec leur compte de trésorerie et l’exigence de référence, et leurs modalités (opérateurs Mobile Money, banques) : création, modification, archivage annulable, et CONFIRMATION d’une valeur d’attente (« à confirmer » devient « confirmé », avec motif, auteur et date ; le compte de trésorerie se choisit parmi ceux du plan comptable). Porte l’écran « Opérateurs GSM (Mobile Money) » comme celui des natures de facture."
     },
     {
       "id": "rapprocher_mobile_money",
@@ -256,7 +269,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Confronter les versements Mobile Money saisis à la caisse au relevé de l’opérateur : la référence ET le montant doivent concorder, le versement passe alors à « rapproché » (date, auteur, journal). Un écart (référence inconnue, montant différent, doublon) est refusé en nommant et n’écrit rien. Origine : le Comptable, la Directrice Administrative et l’administrateur."
+      "aide": "Confronter les versements Mobile Money saisis à la caisse au relevé de l’opérateur : la référence ET le montant doivent concorder, le versement passe alors à « rapproché » (date, auteur, journal). Un écart (référence inconnue, montant différent, doublon) est refusé en nommant et n’écrit rien."
     },
     {
       "id": "caisse_session",
@@ -267,7 +280,7 @@
         "Caissier — Dispensaire (Pharmacie)"
       ],
       "suitEcran": false,
-      "aide": "Ouvrir sa session de caisse en déclarant le fond en espèces par billetage (comparé à la clôture précédente ou au fond fixe réglé), la clôturer par un comptage (écart, brouillard par mode et par catégorie), payer un remboursement sur bon validé et alimenter la caisse depuis le coffre. Une seule session ouverte par caissier et par poste ; sans session, la facturation et l’encaissement sont verrouillés. Origine : le Caissier ; une fiche de rôle accorde ou retire."
+      "aide": "Ouvrir sa session de caisse en déclarant le fond en espèces par billetage (comparé à la clôture précédente ou au fond fixe réglé), la clôturer par un comptage (écart, brouillard par mode et par catégorie), payer un remboursement sur bon validé et alimenter la caisse depuis le coffre. Une seule session ouverte par caissier et par poste ; sans session, la facturation et l’encaissement sont verrouillés."
     },
     {
       "id": "caisse_valider_cloture",
@@ -280,7 +293,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Passer une session clôturée par le caissier (EN_ATTENTE_VALIDATION) à CLOTUREE, après lecture du comptage, de l’écart et du brouillard de caisse. Origine : le Comptable, la Directrice Administrative et l’administrateur."
+      "aide": "Passer une session clôturée par le caissier (EN_ATTENTE_VALIDATION) à CLOTUREE, après lecture du comptage, de l’écart et du brouillard de caisse."
     },
     {
       "id": "caisse_valider_bon_retour",
@@ -293,7 +306,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (DAF, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas. Origine : le Pharmacien, le Comptable et la Directrice Administrative."
+      "aide": "Valider (ou refuser, avec motif) le bon qui autorise un remboursement en espèces. Retour de médicament : le pharmacien suffit ; erreur de facturation, prise en charge tardive, restitution de crédit : la validation financière (Direction, comptable) est aussi requise. Sans bon validé, la caisse ne rembourse pas."
     },
     {
       "id": "approvisionner_caisse",
@@ -305,7 +318,7 @@
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Verser des espèces du coffre dans la session ouverte d’un caissier : mouvement interne (aucune recette), tracé, signé par son auteur, écriture équilibrée (débit de la caisse, crédit du compte du coffre réglé aux paramètres). L’alerte de liquidité se lève sous le seuil de clinique (vide par défaut). Origine : la Directrice Administrative et le Comptable ; une fiche de rôle accorde ou retire."
+      "aide": "Verser des espèces du coffre dans la session ouverte d’un caissier : mouvement interne (aucune recette), tracé, signé par son auteur, écriture équilibrée (débit de la caisse, crédit du compte du coffre réglé aux paramètres). L’alerte de liquidité se lève sous le seuil de clinique (vide par défaut)."
     },
     {
       "id": "caisse_qualifier_ecart",
@@ -316,7 +329,7 @@
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Dire si l’écart d’une session clôturée est un manquant (charge) ou un excédent (produit) et poser l’écriture de régularisation datée et motivée, qui solde le compte d’attente. L’agent de la session ne qualifie jamais son propre écart ; la session close n’est jamais réécrite. Origine : le Comptable."
+      "aide": "Dire si l’écart d’une session clôturée est un manquant (charge) ou un excédent (produit) et poser l’écriture de régularisation datée et motivée, qui solde le compte d’attente. L’agent de la session ne qualifie jamais son propre écart ; la session close n’est jamais réécrite."
     },
     {
       "id": "caisse_parametres",
@@ -328,7 +341,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Le compte du coffre (alimentation de caisse), le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA (créer, modifier, archiver). Les montants se règlent par une version datée. Origine : l’administrateur et la Directrice Administrative ; une fiche de rôle accorde ou retire."
+      "aide": "Le compte du coffre (alimentation de caisse), le fond de caisse fixe, la réserve de liquidité, le seuil de remise exceptionnelle et les coupures du franc CFA (créer, modifier, archiver). Les montants se règlent par une version datée."
     },
     {
       "id": "caisse_autoriser_remise",
@@ -340,7 +353,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Une remise qui dépasse le seuil réglé aux paramètres de caisse (proposition de 10 % de la pièce, à valider par la Direction) ne s’émet qu’avec l’autorisation d’un rôle qui détient ce geste ; sans lui, la facturation refuse en le disant. Origine proposée, à valider : la Directrice Administrative et l’administrateur."
+      "aide": "Une remise qui dépasse le seuil réglé aux paramètres de caisse (proposition de 10 % de la pièce, à valider par la Direction) ne s’émet qu’avec l’autorisation d’un rôle qui détient ce geste ; sans lui, la facturation refuse en le disant."
     },
     {
       "id": "alertes_caisse",
@@ -351,7 +364,7 @@
         "Caissier — Dispensaire (Pharmacie)"
       ],
       "suitEcran": false,
-      "aide": "Les notifications adressées à la caisse. Séparer la caisse de la pharmacie : accorder ce droit au rôle qui encaisse, le retirer à celui qui délivre. Origine : le Caissier."
+      "aide": "Les notifications adressées à la caisse. Séparer la caisse de la pharmacie : accorder ce droit au rôle qui encaisse, le retirer à celui qui délivre."
     },
     {
       "id": "alertes_stock",
@@ -364,7 +377,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Besoins accordés, réapprovisionnement et notifications adressées au stock. Origine : le gestionnaire de stock, le pharmacien et la DAF."
+      "aide": "Besoins accordés, réapprovisionnement et notifications adressées au stock."
     },
     {
       "id": "alertes_seuil_stock",
@@ -378,7 +391,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "L’alerte d’un article sous son seuil d’alerte (encore filtrée par la lecture de l’écran des alertes). Origine : le gestionnaire de stock, le pharmacien, le Caissier-Dispensateur et la DAF."
+      "aide": "L’alerte d’un article sous son seuil d’alerte (encore filtrée par la lecture de l’écran des alertes)."
     },
     {
       "id": "alertes_peremption",
@@ -392,7 +405,7 @@
         "Biologiste médical"
       ],
       "suitEcran": false,
-      "aide": "L’alerte de péremption d’un lot (encore filtrée par la lecture de l’écran des lots). Origine : le gestionnaire de stock, le pharmacien, le Caissier-Dispensateur et le Biologiste médical."
+      "aide": "L’alerte de péremption d’un lot (encore filtrée par la lecture de l’écran des lots)."
     },
     {
       "id": "alertes_mecef_rejet",
@@ -406,7 +419,7 @@
         "Assistant de Direction"
       ],
       "suitEcran": false,
-      "aide": "Une facture rejetée par l’administration fiscale, à corriger puis retransmettre. Origine : le Caissier, le Comptable, la DAF et l’Assistant de Direction."
+      "aide": "Une facture rejetée par l’administration fiscale, à corriger puis retransmettre."
     },
     {
       "id": "mecef_retransmettre",
@@ -419,7 +432,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Corriger et retransmettre une pièce refusée, expirée ou en attente : une seule fois sans le droit suivant. Jamais une vente normalisée. Origine : le Caissier, la DAF et l’administrateur."
+      "aide": "Corriger et retransmettre une pièce refusée, expirée ou en attente : une seule fois sans le droit suivant. Jamais une vente normalisée."
     },
     {
       "id": "mecef_retransmettre_sans_limite",
@@ -431,7 +444,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Retransmettre une pièce déjà retransmise une fois (s’ajoute au droit précédent). Origine : la DAF et l’administrateur."
+      "aide": "Retransmettre une pièce déjà retransmise une fois (s’ajoute au droit précédent)."
     },
     {
       "id": "alertes_comptable",
@@ -445,7 +458,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Les notifications adressées au poste comptable (besoin accordé, engagement). Origine : le Comptable, l’Assistant de Direction, l’Assistant Comptable et la DAF."
+      "aide": "Les notifications adressées au poste comptable (besoin accordé, engagement)."
     },
     {
       "id": "alertes_direction",
@@ -458,7 +471,7 @@
         "Directeur Médical"
       ],
       "suitEcran": false,
-      "aide": "Les notifications adressées à la Direction. Origine : la Direction, la DAF et le Directeur Médical."
+      "aide": "Les notifications adressées à la Direction."
     },
     {
       "id": "alertes_imagerie",
@@ -470,7 +483,7 @@
         "Responsable Radiologie"
       ],
       "suitEcran": false,
-      "aide": "Les demandes d’imagerie adressées au poste d’imagerie. Origine : le technicien d’échographie et le Responsable Radiologie."
+      "aide": "Les demandes d’imagerie adressées au poste d’imagerie."
     },
     {
       "id": "alertes_laboratoire",
@@ -481,7 +494,7 @@
         "Biologiste médical"
       ],
       "suitEcran": false,
-      "aide": "Notifications adressées au laboratoire, analyses réglées à prélever, échantillons reçus à saisir. Origine : le Biologiste médical."
+      "aide": "Notifications adressées au laboratoire, analyses réglées à prélever, échantillons reçus à saisir."
     },
     {
       "id": "alertes_prescripteur",
@@ -495,7 +508,7 @@
         "Directeur Médical"
       ],
       "suitEcran": false,
-      "aide": "Résultat disponible ou rectifié. Origine : le médecin, le chirurgien, l’anesthésiste et le Directeur Médical."
+      "aide": "Résultat disponible ou rectifié."
     },
     {
       "id": "alertes_salle_soins",
@@ -508,7 +521,7 @@
         "Surveillant"
       ],
       "suitEcran": false,
-      "aide": "Prescriptions de soins adressées à la salle de soins. Origine : l’infirmier, l’aide-soignante et le surveillant."
+      "aide": "Prescriptions de soins adressées à la salle de soins."
     },
     {
       "id": "alertes_hospitalisation",
@@ -522,7 +535,7 @@
         "Médecin"
       ],
       "suitEcran": false,
-      "aide": "Notifications adressées à l’hospitalisation. Origine : l’infirmier, l’aide-soignante, le surveillant et le médecin."
+      "aide": "Notifications adressées à l’hospitalisation."
     },
     {
       "id": "alertes_echeances_fiscales",
@@ -536,7 +549,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Une échéance du calendrier fiscal dépassée et non payée. Origine : le Comptable, la DAF, l’Assistant de Direction et la Direction."
+      "aide": "Une échéance du calendrier fiscal dépassée et non payée."
     },
     {
       "id": "alertes_creances",
@@ -552,7 +565,7 @@
         "Responsable Assurance"
       ],
       "suitEcran": false,
-      "aide": "Les créances assureur au-delà du seuil des objectifs de pilotage. Origine : la DAF, le Comptable, la Direction, l’Assistant de Direction, l’Assistant Comptable et le Responsable Assurance."
+      "aide": "Les créances assureur au-delà du seuil des objectifs de pilotage."
     },
     {
       "id": "alertes_besoins_a_valider",
@@ -564,7 +577,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Un bon d’expression de besoins soumis. Origine : la DAF et la Direction. Arbitrer reste le geste « Valider les achats »."
+      "aide": "Un bon d’expression de besoins soumis. Arbitrer reste le geste « Valider les achats »."
     },
     {
       "id": "alertes_ecritures_brouillon",
@@ -577,7 +590,7 @@
         "Assistant Comptable"
       ],
       "suitEcran": false,
-      "aide": "Une pièce comptable en brouillon à contrôler. Origine : le Comptable, la DAF et l’Assistant Comptable."
+      "aide": "Une pièce comptable en brouillon à contrôler."
     },
     {
       "id": "alertes_doublons_sync",
@@ -591,7 +604,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Dossier, facture, encaissement, délivrance, avoir ou écriture en double, lit en conflit, stock négatif. Origine : la Direction, la DAF, le Comptable et l’administrateur."
+      "aide": "Dossier, facture, encaissement, délivrance, avoir ou écriture en double, lit en conflit, stock négatif."
     },
     {
       "id": "conflits_trancher",
@@ -604,7 +617,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Trancher un champ écrit sur deux postes, arbitrer deux couvertures ouvertes, et en recevoir l’alerte. Origine : la DAF, la Direction et l’administrateur. L’appareil de la mère tranche toujours à son retour."
+      "aide": "Trancher un champ écrit sur deux postes, arbitrer deux couvertures ouvertes, et en recevoir l’alerte. L’appareil de la mère tranche toujours à son retour."
     },
     {
       "id": "sync_valider_flux",
@@ -616,7 +629,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "La validation institutionnelle d’un flux de la règle de fusion pair. Origine : la DAF et l’administrateur."
+      "aide": "La validation institutionnelle d’un flux de la règle de fusion pair."
     },
     {
       "id": "systeme_administrer",
@@ -628,7 +641,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Les écrans du groupe « Poste mère » (exploitation, cycle, plateforme) et l’onglet « Système » du ruban. Il n’ouvre pas les écrans : la matrice les règle à part. Origine : l’administrateur et la DAF."
+      "aide": "Les écrans du groupe « Poste mère » (exploitation, cycle, plateforme) et l’onglet « Système » du ruban. Il n’ouvre pas les écrans : la matrice les règle à part."
     },
     {
       "id": "installation_conduire",
@@ -639,7 +652,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "L’assistant d’installation proposé tant qu’il est en cours sur ce poste. Origine : l’administrateur."
+      "aide": "L’assistant d’installation proposé tant qu’il est en cours sur ce poste."
     },
     {
       "id": "securite_double_facteur",
@@ -653,7 +666,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Le double facteur est coché d’office et imposé aux comptes du rôle, que la case soit cochée ou non. Origine : le Directeur Médical, la DAF, la Direction et l’administrateur."
+      "aide": "Le double facteur est coché d’office et imposé aux comptes du rôle, que la case soit cochée ou non."
     },
     {
       "id": "comptes_reinitialiser",
@@ -664,11 +677,11 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Jamais son propre compte. Origine : l’administrateur."
+      "aide": "Jamais son propre compte."
     },
     {
       "id": "reglage_verrou_secours",
-      "libelle": "Régler le verrou de secours",
+      "libelle": "Régler le verrou de session des postes",
       "module": "*",
       "ecran": "",
       "rolesDefaut": [
@@ -676,7 +689,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Le délai du verrou d’un poste de secours et la désignation de ce poste. Origine : l’administrateur et la DAF."
+      "aide": "Le délai du verrou d’un poste de secours et la désignation de ce poste."
     },
     {
       "id": "reglage_horssite",
@@ -688,7 +701,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Destination, chiffrement et contrôle de la copie hors site. Origine : l’administrateur et la DAF."
+      "aide": "Destination, chiffrement et contrôle de la copie hors site."
     },
     {
       "id": "gerer_appairage",
@@ -700,7 +713,20 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Émettre un code d’appairage attribué à un utilisateur système, modifier un code en attente ou un appareil appairé, annuler ou régénérer un code, révoquer un appareil (motif obligatoire, jamais de suppression) ; reçoit les notifications d’appairage. Origine PROPOSÉE, à valider par la Direction : l’administrateur et la Direction."
+      "aide": "Émettre un code d’appairage attribué à un utilisateur système, modifier un code en attente ou un appareil appairé, annuler ou régénérer un code, révoquer un appareil (motif obligatoire, jamais de suppression) ; reçoit les notifications d’appairage."
+    },
+    {
+      "id": "approuver_acces_eleve",
+      "libelle": "Approuver une demande d’accès à un rôle à privilèges élevés",
+      "module": "MERE",
+      "ecran": "mere-appareils",
+      "rolesDefaut": [
+        "Administrateur système",
+        "Direction / Gérance",
+        "Directrice de l’Administration et des Finances (DAF)"
+      ],
+      "suitEcran": false,
+      "aide": "Écran « Demandes d’accès » de la console de la mère : accorder à un poste fileul qui l’a demandé un rôle à privilèges élevés (un rôle qui détient ce geste ou celui de la gestion de l’appairage), après une confirmation renforcée (l’identifiant du demandeur ressaisi)."
     },
     {
       "id": "reglage_sms",
@@ -712,7 +738,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Ouvrir ou fermer la passerelle SMS (fermée par défaut), envoyer un SMS d’essai, composer et déposer un SMS au relais depuis un modèle de message. Le journal des envois se lit avec le seul droit de l’écran. Origine PROPOSÉE, à valider par la Direction : l’administrateur et la DAF."
+      "aide": "Ouvrir ou fermer la passerelle SMS (fermée par défaut), envoyer un SMS d’essai, composer et déposer un SMS au relais depuis un modèle de message. Le journal des envois se lit avec le seul droit de l’écran."
     },
     {
       "id": "fiscal_valider_configuration",
@@ -725,7 +751,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Identité légale, obligations fiscales et paramètres ORTB datés. Origine : la Direction, la DAF et l’administrateur."
+      "aide": "Identité légale, obligations fiscales et paramètres ORTB datés."
     },
     {
       "id": "aib_tenir",
@@ -738,11 +764,11 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Écrire une version du barème ou d’un réglage de l’AIB. La Direction lit sans écrire. Origine : le Comptable, l’administrateur et la DAF."
+      "aide": "Écrire une version du barème ou d’un réglage de l’AIB. La Direction lit sans écrire."
     },
     {
       "id": "fiscal_confirmer",
-      "libelle": "Confirmer un taux fiscal et arrêter un barème de l’AIB",
+      "libelle": "Confirmer un taux fiscal et saisir le taux de l’AIB",
       "module": "*",
       "ecran": "",
       "rolesDefaut": [
@@ -751,7 +777,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Le bouton « Confirmer » des taux fiscaux (CNSS, VPS, barème de l’ITS, TVA…) ET l’arrêt d’une version du barème de l’AIB (écrans « Validations de l’AIB » et « Acompte sur impôt (AIB) ») : un seul droit, plus de double porte. Motif obligatoire, auteur et date tracés ; rien n’est écrasé, la confirmation s’ajoute à une date d’effet. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF."
+      "aide": "Le bouton « Confirmer » des taux fiscaux (CNSS, VPS, barème de l’ITS, TVA…) ET l’arrêt d’une version du barème de l’AIB (écrans « Validations de l’AIB » et « Acompte sur impôt (AIB) ») : un seul droit, plus de double porte. Motif obligatoire, auteur et date tracés ; rien n’est écrasé, la confirmation s’ajoute à une date d’effet."
     },
     {
       "id": "emettre_facture_tiers",
@@ -791,7 +817,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF (décision AG du 23/11/2026 : liste propre à ce geste, une case de la fiche de rôle)."
+      "aide": "Pendant qu’un exercice est EN CLÔTURE, les modules n’y écrivent plus ; seuls les rôles qui détiennent ce droit y passent leurs écritures d’inventaire, en saisie manuelle (la saisie des dépenses, la garde des écritures et la mise de côté des pièces d’un fileul le lisent). Remplace le réglage « liste de rôles » : une case de la fiche de rôle."
     },
     {
       "id": "validations_vue_complete",
@@ -804,7 +830,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Sans ce droit, un profil ne voit que les familles qu’il valide. Origine : la Direction, la DAF et l’administrateur."
+      "aide": "Sans ce droit, un profil ne voit que les familles qu’il valide."
     },
     {
       "id": "consulter_tableau_mobile",
@@ -818,7 +844,7 @@
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Le téléphone reçoit de la mère, par le canal chiffré, des indicateurs agrégés et des ventilations sans aucun nom de patient (jamais un effectif inférieur à 5) et la liste des éléments à valider : il les consulte ; valider depuis le téléphone est le droit « Valider à distance ». Origine (proposition, la fiche de rôle règle) : la Direction, la DAF, le Directeur Médical et le Comptable, dont le profil porte déjà un tableau de bord décisionnel au poste."
+      "aide": "Le téléphone reçoit de la mère, par le canal chiffré, des indicateurs agrégés et des ventilations sans aucun nom de patient (jamais un effectif inférieur à 5) et la liste des éléments à valider : il les consulte ; valider depuis le téléphone est le droit « Valider à distance »."
     },
     {
       "id": "validations_centre_elargi",
@@ -835,7 +861,7 @@
         "Agent Administratif"
       ],
       "suitEcran": false,
-      "aide": "Les profils qui ouvraient le centre des validations y gardent toutes les rubriques ; les autres n’y voient que les familles de leur rôle. Origine : la DAF, l’administrateur, la Direction, le Directeur Médical, le Comptable, le surveillant et l’agent administratif."
+      "aide": "Les profils qui ouvraient le centre des validations y gardent toutes les rubriques ; les autres n’y voient que les familles de leur rôle."
     },
     {
       "id": "valider_ref_direction",
@@ -848,7 +874,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Modèles d’enquête, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS. Origine : la Direction, la DAF et l’administrateur."
+      "aide": "Modèles d’enquête, tarifs des actes et des analyses, valorisation de la reprise de stock, objectifs de pilotage, modèles de badge, jeux d’import, modèles de messages, barème de l’ITS."
     },
     {
       "id": "valider_ref_labo",
@@ -859,7 +885,7 @@
         "Biologiste médical"
       ],
       "suitEcran": false,
-      "aide": "Les bornes suppléées du laboratoire. Origine : le Biologiste médical."
+      "aide": "Les bornes suppléées du laboratoire."
     },
     {
       "id": "valider_ref_pathologies",
@@ -871,7 +897,7 @@
         "Médecin"
       ],
       "suitEcran": false,
-      "aide": "Le tableau de morbidité. Origine : le Directeur Médical et le médecin."
+      "aide": "Le tableau de morbidité."
     },
     {
       "id": "valider_ref_imagerie",
@@ -884,7 +910,7 @@
         "Directeur Médical"
       ],
       "suitEcran": false,
-      "aide": "Examens et variables de l’imagerie. Origine : le technicien d’échographie, le Responsable Radiologie et le Directeur Médical."
+      "aide": "Examens et variables de l’imagerie."
     },
     {
       "id": "valider_ref_bloc",
@@ -897,7 +923,7 @@
         "Anesthésiste — Réanimateur"
       ],
       "suitEcran": false,
-      "aide": "Check-listes d’entrée et de sortie, échelles ASA et Mallampati. Origine : le Responsable Bloc Opératoire, le chirurgien et l’anesthésiste."
+      "aide": "Check-listes d’entrée et de sortie, échelles ASA et Mallampati."
     },
     {
       "id": "valider_ref_repartition",
@@ -911,7 +937,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "La répartition proposée des comptes de charge (seuil de rentabilité). Origine : le Comptable, la Direction, la DAF et l’administrateur."
+      "aide": "La répartition proposée des comptes de charge (seuil de rentabilité)."
     },
     {
       "id": "valider_ref_bareme_aib",
@@ -925,7 +951,7 @@
         "Comptable"
       ],
       "suitEcran": false,
-      "aide": "Le marquage « à valider » d’une version du barème au centre des validations. Origine : la Direction, la DAF, l’administrateur et le Comptable."
+      "aide": "Le marquage « à valider » d’une version du barème au centre des validations."
     },
     {
       "id": "rh_regler",
@@ -937,7 +963,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Circuit de validation des présences, « l’agent modifie directement », délai du pointage par badge, copie de la fiche de paie sur le téléphone. Origine : l’administrateur et la DAF."
+      "aide": "Circuit de validation des présences, « l’agent modifie directement », délai du pointage par badge, copie de la fiche de paie sur le téléphone."
     },
     {
       "id": "rh_planning_individuel",
@@ -950,7 +976,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Poser le régime individuel d’un agent (dérogation, remplacement, retour à la catégorie) à l’onglet « Planning individuel » de la fiche du personnel. Ne donne aucun autre droit RH ni aucune lecture de rémunération. Origine : le surveillant, la DAF et l’administrateur."
+      "aide": "Poser le régime individuel d’un agent (dérogation, remplacement, retour à la catégorie) à l’onglet « Planning individuel » de la fiche du personnel. Ne donne aucun autre droit RH ni aucune lecture de rémunération."
     },
     {
       "id": "rh_encadrer",
@@ -963,7 +989,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Poser et retirer le planning, voir et valider les propositions des agents, régulariser un pointage, consigner l’avis du chef de service sur un ordre de mission. Origine : le surveillant, la DAF et l’administrateur."
+      "aide": "Poser et retirer le planning, voir et valider les propositions des agents, régulariser un pointage, consigner l’avis du chef de service sur un ordre de mission."
     },
     {
       "id": "rh_etape_surveillant",
@@ -972,10 +998,11 @@
       "ecran": "",
       "rolesDefaut": [
         "Surveillant",
+        "Responsable RH",
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Présences, absences et missions à l’étape du surveillant. Origine : le surveillant et l’administrateur."
+      "aide": "Présences, absences et missions à l’étape du surveillant."
     },
     {
       "id": "rh_etape_daf",
@@ -984,10 +1011,11 @@
       "ecran": "",
       "rolesDefaut": [
         "Directrice de l’Administration et des Finances (DAF)",
+        "Responsable RH",
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Présences, absences et missions à l’étape de la directrice administrative. Origine : la DAF et l’administrateur."
+      "aide": "Présences, absences et missions à l’étape de la directrice administrative."
     },
     {
       "id": "rh_pointer_badge",
@@ -1002,7 +1030,7 @@
         "Responsable RH"
       ],
       "suitEcran": false,
-      "aide": "Le pointage par badge à l’écran de vérification, quand le réglage est actif. Origine : le surveillant, la DAF, l’administrateur, la Direction et le compte RH."
+      "aide": "Le pointage par badge à l’écran de vérification, quand le réglage est actif."
     },
     {
       "id": "rh_exporter_pointage_paie",
@@ -1016,7 +1044,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Proposer à la paie les heures supplémentaires d’un mois issues du pointage rapproché des vacations : les déclarations naissent non validées, la paie les valide. Origine proposée (à valider) : le surveillant, la RH, la DAF et l’administrateur."
+      "aide": "Proposer à la paie les heures supplémentaires d’un mois issues du pointage rapproché des vacations : les déclarations naissent non validées, la paie les valide."
     },
     {
       "id": "qualite_moderer_commentaires",
@@ -1029,7 +1057,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression. Origine proposée : la Direction, la DAF et l’administrateur."
+      "aide": "Publier ou masquer (avec motif) les commentaires libres reçus des patients : seul un commentaire publié paraît dans un rapport ou une impression."
     },
     {
       "id": "rh_confirmer_valeur",
@@ -1041,7 +1069,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Lever le marquage « provisoire » du salaire, de la catégorie, de la date d’embauche ou du numéro CNSS d’un agent, sur motif journalisé. Origine : la DAF et l’administrateur seulement (BF 3, 23/11/2026) ; jamais depuis la fiche de l’équipe."
+      "aide": "Lever le marquage « provisoire » du salaire, de la catégorie, de la date d’embauche ou du numéro CNSS d’un agent, sur motif journalisé."
     },
     {
       "id": "ouvrir_fiche_personnel_equipe",
@@ -1052,7 +1080,7 @@
         "Surveillant"
       ],
       "suitEcran": false,
-      "aide": "Ouvrir la fiche COMPLÈTE d’un agent des services dont on a la charge, sans les champs de paie (salaire, CNSS, assurance, primes), masqués par le domaine. Origine : le surveillant (BF 1 à 3, 23/11/2026)."
+      "aide": "Ouvrir la fiche COMPLÈTE d’un agent des services dont on a la charge, sans les champs de paie (salaire, CNSS, assurance, primes), masqués par le domaine."
     },
     {
       "id": "rh_planning_personnalise",
@@ -1065,7 +1093,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement. Origine : le surveillant, la DAF et l’administrateur."
+      "aide": "Définir le modèle (hebdomadaire ou mensuel) d’un agent et l’appliquer à une période : vacations écrites validées par celui qui applique. Le surveillant le règle pour SON équipe seulement."
     },
     {
       "id": "bloc_programmer",
@@ -1079,7 +1107,7 @@
         "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
-      "aide": "Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent. Origine proposée, à valider par la Direction."
+      "aide": "Choisir la salle, l’horaire et l’équipe d’une intervention, et les modifier tant qu’elle n’est ni terminée ni annulée ; une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent."
     },
     {
       "id": "bloc_annuler",
@@ -1094,7 +1122,7 @@
         "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
-      "aide": "Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe. Origine proposée, à valider par la Direction."
+      "aide": "Annuler une intervention programmée ou en cours en disant pourquoi ; la fiche est gardée avec son motif et libère la salle et l’équipe."
     },
     {
       "id": "bloc_signer_consentement",
@@ -1109,7 +1137,7 @@
         "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
-      "aide": "Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif. Origine proposée, à valider par la Direction."
+      "aide": "Enregistrer la signature du patient ou de son représentant (nom, date, empreinte du texte lu) au dossier opératoire, ou la révoquer avec un motif."
     },
     {
       "id": "bloc_valider_texte_consentement",
@@ -1122,7 +1150,7 @@
         "Responsable Bloc Opératoire"
       ],
       "suitEcran": false,
-      "aide": "Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle. Origine : le médecin responsable (Directeur Médical), le chirurgien (décision du 23/11/2026) et le Responsable Bloc Opératoire (décision du 25/11/2026)."
+      "aide": "Valider (avec la date et le nom du validateur) un texte de consentement rédigé en brouillon : sans cela, aucun patient ne peut le signer. Une version validée ne se réécrit pas, on en ajoute une nouvelle."
     },
     {
       "id": "consulter_service_mobile",
@@ -1135,7 +1163,7 @@
         "Aide-soignante"
       ],
       "suitEcran": false,
-      "aide": "Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part. Origine : les soignants (décision du 23/11/2026)."
+      "aide": "Recevoir sur le téléphone, de la mère et par le canal chiffré, les patients du service du soignant (aile fixée à l’appairage) : constantes récentes, soins dus, traitements à administrer, alertes, avec la date de la donnée. Rien d’un autre service ne part."
     },
     {
       "id": "executer_service_mobile",
@@ -1147,7 +1175,7 @@
         "Responsable Maternité (sage-femme)"
       ],
       "suitEcran": false,
-      "aide": "Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone. Origine : les rôles qui exécutent les soins."
+      "aide": "Marquer un soin « Fait » ou « Administrer » un traitement depuis le téléphone : le dépôt est signé et la mère l’applique par les gestes existants, avec leurs refus nommés ; sans ce droit les commandes sont absentes du téléphone."
     },
     {
       "id": "rapports_modeles_editer",
@@ -1159,7 +1187,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était. Origine : la Direction et la DAF, réglable par rôle."
+      "aide": "Créer, modifier (nouvelle version datée, avec le motif), dupliquer, archiver ou importer un modèle de rapport : nom, destinataire, sections, texte d’introduction et de conclusion. Les quatre modèles d’origine ne sont jamais écrasés ; un rapport déjà généré garde le texte du modèle tel qu’il était."
     },
     {
       "id": "hos_deposer_soins",
@@ -1172,7 +1200,7 @@
         "Surveillant"
       ],
       "suitEcran": false,
-      "aide": "Les soins faits et les administrations saisis sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction."
+      "aide": "Les soins faits et les administrations saisis sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur."
     },
     {
       "id": "hos_deposer_ordres",
@@ -1186,7 +1214,7 @@
         "Directeur Médical"
       ],
       "suitEcran": false,
-      "aide": "Les ordres et prescriptions d’hospitalisation saisis (ou modifiés, ou annulés) sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur. Origine proposée, à valider par la Direction."
+      "aide": "Les ordres et prescriptions d’hospitalisation saisis (ou modifiés, ou annulés) sur un poste rattaché remontent à la mère ; elle relit ce droit pour le rôle de l’auteur."
     },
     {
       "id": "hos_deposer_reglement",
@@ -1198,7 +1226,7 @@
         "Pharmacien"
       ],
       "suitEcran": false,
-      "aide": "Le passage d’un ordre de « bloqué » à « en attente » et le statut de paiement d’une prescription, écrits par la caisse d’un poste rattaché, remontent à la mère. Origine proposée, à valider par la Direction."
+      "aide": "Le passage d’un ordre de « bloqué » à « en attente » et le statut de paiement d’une prescription, écrits par la caisse d’un poste rattaché, remontent à la mère."
     },
     {
       "id": "sigles_resoudre_collisions",
@@ -1210,7 +1238,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée). Origine : la Direction et l’administrateur ; le droit d’écrire sur l’écran ne suffit plus."
+      "aide": "Ré-attribuer d’un coup le sigle suivant libre aux éléments non utilisés qui partagent un sigle (jamais une pièce déjà délivrée)."
     },
     {
       "id": "imagerie_executer",
@@ -1222,7 +1250,7 @@
         "Responsable Radiologie"
       ],
       "suitEcran": false,
-      "aide": "Lire tous les comptes rendus d’imagerie, ouvrir celui d’un examen payé, ne jamais créer de demande (prescrire n’est pas exécuter). Origine : le technicien d’échographie et le Responsable Radiologie."
+      "aide": "Lire tous les comptes rendus d’imagerie, ouvrir celui d’un examen payé, ne jamais créer de demande (prescrire n’est pas exécuter)."
     },
     {
       "id": "rubriques_chirurgicales",
@@ -1233,7 +1261,7 @@
         "Chirurgien"
       ],
       "suitEcran": false,
-      "aide": "Les rubriques chirurgicales s’écrivent par le chirurgien et se lisent par tous. Origine : le chirurgien (la fonction de chirurgien de l’agent les ouvre aussi)."
+      "aide": "Les rubriques chirurgicales s’écrivent par le chirurgien et se lisent par tous."
     },
     {
       "id": "achats_registre",
@@ -1249,7 +1277,7 @@
         "Assistant Comptable"
       ],
       "suitEcran": false,
-      "aide": "Les vues « Besoins validés » et « Tous les bons » de l’expression des besoins. Origine : le Comptable, le gestionnaire de stock, la DAF, la Direction, l’administrateur et l’Assistant Comptable."
+      "aide": "Les vues « Besoins validés » et « Tous les bons » de l’expression des besoins."
     },
     {
       "id": "pta_adopter",
@@ -1261,7 +1289,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Adopter un plan soumis (motif et date, jamais par celui qui l’a soumis), le renvoyer en brouillon, le clôturer avec son bilan. Depuis un poste rattaché, le geste est transmis à la mère, qui l’applique. Origine : Modèle proposé le 16/11/2026, à valider (la Direction et la DAF)."
+      "aide": "Adopter un plan soumis (motif et date, jamais par celui qui l’a soumis), le renvoyer en brouillon, le clôturer avec son bilan. Depuis un poste rattaché, le geste est transmis à la mère, qui l’applique."
     },
     {
       "id": "pta_regler",
@@ -1273,7 +1301,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Axes, états d’avancement et sources de financement du plan (écran du plan, carte « Référentiels du plan »), périodicité, seuil d’alerte de retard et préfixe de numérotation (Paramètres, famille « Plan de travail annuel »). Origine proposée, à valider : l’administrateur et la DAF."
+      "aide": "Axes, états d’avancement et sources de financement du plan (écran du plan, carte « Référentiels du plan »), périodicité, seuil d’alerte de retard et préfixe de numérotation (Paramètres, famille « Plan de travail annuel »)."
     },
     {
       "id": "alertes_pta_retard",
@@ -1285,7 +1313,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Une ligne par action non terminée dont la période est échue depuis plus que le seuil réglé. Origine proposée, à valider : la Direction et la DAF."
+      "aide": "Une ligne par action non terminée dont la période est échue depuis plus que le seuil réglé."
     },
     {
       "id": "base_exporter",
@@ -1297,7 +1325,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Un fichier unique : manifeste lisible (version du logiciel et du schéma, date, clinique, compteurs, empreinte) et contenu compressé chiffré par la clé de la clinique. Aucune clé, aucun haché de mot de passe dans le fichier. Sur un fileul, la file des saisies non confirmées voyage avec. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Un fichier unique : manifeste lisible (version du logiciel et du schéma, date, clinique, compteurs, empreinte) et contenu compressé chiffré par la clé de la clinique. Aucune clé, aucun haché de mot de passe dans le fichier. Sur un fileul, la file des saisies non confirmées voyage avec."
     },
     {
       "id": "base_importer",
@@ -1309,7 +1337,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Contrôle l’empreinte, le déchiffrement, la clinique et la version du format, applique la chaîne de migrations, écrit dans un magasin NEUF ; la mise en service est un second geste explicite, tracé. Un fileul rattaché remplace son magasin après une copie préalable vérifiée et reste soumis à la mère. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Contrôle l’empreinte, le déchiffrement, la clinique et la version du format, applique la chaîne de migrations, écrit dans un magasin NEUF ; la mise en service est un second geste explicite, tracé. Un fileul rattaché remplace son magasin après une copie préalable vérifiée et reste soumis à la mère."
     },
     {
       "id": "maj_lever_blocage",
@@ -1321,7 +1349,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Autorise l’installation sans sauvegarde vérifiée de moins de N heures. Le motif est obligatoire ; l’auteur, la date et le motif sont journalisés. Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Autorise l’installation sans sauvegarde vérifiée de moins de N heures. Le motif est obligatoire ; l’auteur, la date et le motif sont journalisés."
     },
     {
       "id": "lancer_mise_a_jour",
@@ -1333,7 +1361,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Un seul droit pour tout le parcours : copie vérifiée récente, export portable chiffré, migration de format explicite, contrôle, retour arrière, restauration de la clé de la clinique. Origine : l’administrateur et la Directrice Administrative (décision BG 3 du 23/11/2026) ; une fiche de rôle l’accorde ou le retire."
+      "aide": "Un seul droit pour tout le parcours : copie vérifiée récente, export portable chiffré, migration de format explicite, contrôle, retour arrière, restauration de la clé de la clinique."
     },
     {
       "id": "reprise_poste_emettre",
@@ -1345,7 +1373,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Écran « Reprise d’un poste » de la console de la mère. Le code remet à un poste neuf les plages de numéros et les baux d’un ancien poste fileul et révoque ce dernier ; il s’affiche une seule fois, vaut le temps que la mère annonce, et n’est jamais écrit au journal (seuls le poste repris et l’échéance le sont). Origine : l’administrateur et la Directrice Administrative."
+      "aide": "Écran « Reprise d’un poste » de la console de la mère. Le code remet à un poste neuf les plages de numéros et les baux d’un ancien poste fileul et révoque ce dernier ; il s’affiche une seule fois, vaut le temps que la mère annonce, et n’est jamais écrit au journal (seuls le poste repris et l’échéance le sont)."
     },
     {
       "id": "documents_fiscaux_importer",
@@ -1357,7 +1385,7 @@
         "Directrice de l’Administration et des Finances (DAF)"
       ],
       "suitEcran": false,
-      "aide": "Poser une nouvelle version datée (source, date de dépôt, auteur) d’une liasse ou d’un classeur, ou en archiver une avec motif : rien n’est supprimé, la plus récente fait foi, les états financiers la lisent. Depuis un poste rattaché, la demande d’import est transmise à la mère, qui la rejoue sous votre rôle ; l’archivage d’une version se fait sur la mère. Origine PROPOSÉE, à valider par la Direction : le Comptable et la DAF."
+      "aide": "Poser une nouvelle version datée (source, date de dépôt, auteur) d’une liasse ou d’un classeur, ou en archiver une avec motif : rien n’est supprimé, la plus récente fait foi, les états financiers la lisent. Depuis un poste rattaché, la demande d’import est transmise à la mère, qui la rejoue sous votre rôle ; l’archivage d’une version se fait sur la mère."
     },
     {
       "id": "fiches_aide_valider",
@@ -1370,7 +1398,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle. Origine PROPOSÉE, à valider par la Direction : la Direction et la DAF."
+      "aide": "Rendre une procédure ou une définition citable par l’assistant : validateur nommé et date, jamais par l’auteur de la fiche. Une fiche qui engage un professionnel (check-liste du bloc) exige en plus le geste de ce professionnel, son nom et la date. Depuis un poste rattaché, la validation est transmise à la mère, qui la rejoue sous votre rôle."
     },
     {
       "id": "certificat_rediger_texte",
@@ -1383,7 +1411,7 @@
         "Chirurgien"
       ],
       "suitEcran": false,
-      "aide": "Saisir le texte (mentions de la trame, texte libre) d’un certificat médical à la délivrance, ou le corriger par un NOUVEAU certificat qui référence l’ancien (archivé avec son motif). Un certificat délivré ne se réécrit jamais. Origine proposée, à valider par la Direction : le Directeur Médical, le médecin et le chirurgien."
+      "aide": "Saisir le texte (mentions de la trame, texte libre) d’un certificat médical à la délivrance, ou le corriger par un NOUVEAU certificat qui référence l’ancien (archivé avec son motif). Un certificat délivré ne se réécrit jamais."
     },
     {
       "id": "certificat_modeles_regler",
@@ -1395,7 +1423,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré. Origine proposée, à valider par la Direction : le Directeur Médical et la Direction."
+      "aide": "Poser une nouvelle version datée (motif, auteur) du texte type d’un certificat. Une version ne se réécrit pas ; elle ne change jamais un certificat déjà délivré."
     },
     {
       "id": "sync_declencher",
@@ -1408,7 +1436,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Les boutons « Envoyer », « Recevoir » et « Envoi sur tous les postes fileuls » de la fenêtre « Synchronisation » de la barre supérieure. Sans lui, ils sont absents ; l’état reste lisible. Origine proposée, à valider par la Direction : l’administrateur, la DAF et la Direction."
+      "aide": "Les boutons « Envoyer », « Recevoir » et « Envoi sur tous les postes fileuls » de la fenêtre « Synchronisation » de la barre supérieure. Sans lui, ils sont absents ; l’état reste lisible."
     },
     {
       "id": "reglage_editeur",
@@ -1419,7 +1447,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Nom, fonction, adresses e-mail, téléphone et horaires de l’éditeur du logiciel, affichés par « Contactez l’éditeur » et « Aide & À propos ». Chaque modification est une version datée. Les horaires vides ne sont pas affichés. Origine : l’administrateur."
+      "aide": "Nom, fonction, adresses e-mail, téléphone et horaires de l’éditeur du logiciel, affichés par « Contactez l’éditeur » et « Aide & À propos ». Chaque modification est une version datée. Les horaires vides ne sont pas affichés."
     },
     {
       "id": "rh_affecter_poste",
@@ -1432,7 +1460,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Ouvrir une affectation (principale, intérim, mutation, promotion, détachement) : un agent peut occuper plusieurs postes, un poste porte plusieurs titulaires jusqu’à son effectif cible. Une affectation ne se supprime jamais. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+      "aide": "Ouvrir une affectation (principale, intérim, mutation, promotion, détachement) : un agent peut occuper plusieurs postes, un poste porte plusieurs titulaires jusqu’à son effectif cible. Une affectation ne se supprime jamais."
     },
     {
       "id": "rh_cloturer_affectation",
@@ -1445,7 +1473,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Poser la date de fin et le motif d’une affectation, ou l’archiver avec motif : elle reste lisible dans l’historique, rien n’est supprimé. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+      "aide": "Poser la date de fin et le motif d’une affectation, ou l’archiver avec motif : elle reste lisible dans l’historique, rien n’est supprimé."
     },
     {
       "id": "rh_proposer_remuneration",
@@ -1454,10 +1482,11 @@
       "ecran": "",
       "rolesDefaut": [
         "Responsable RH",
-        "Directrice de l’Administration et des Finances (DAF)"
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne. Origine proposée, à valider par la Direction : la RH et la DAF."
+      "aide": "Proposer une ligne de rémunération datée (ancien et nouveau montant, motif) ; elle n’entre en vigueur qu’après validation par une autre personne."
     },
     {
       "id": "rh_valider_remuneration",
@@ -1470,7 +1499,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Valider ou rejeter une ligne proposée, jamais celle dont on est l’auteur : aucun droit ne lève cette séparation. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+      "aide": "Valider ou rejeter une ligne proposée, jamais celle dont on est l’auteur : aucun droit ne lève cette séparation."
     },
     {
       "id": "rh_consulter_remuneration",
@@ -1478,11 +1507,12 @@
       "module": "M10",
       "ecran": "",
       "rolesDefaut": [
+        "Responsable RH",
         "Directrice de l’Administration et des Finances (DAF)",
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche. Origine proposée, à valider par la Direction : la DAF et la Direction."
+      "aide": "Le SEUL droit de lire les montants (fiche, carrière, import, masse salariale et salaire moyen des statistiques). Sans lui, la mention « Information réservée » s’affiche."
     },
     {
       "id": "rh_consulter_carriere",
@@ -1495,7 +1525,7 @@
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant. Origine proposée, à valider par la Direction : la RH, la DAF et la Direction."
+      "aide": "Lire la frise chronologique des affectations d’un agent (postes, services, types, dates), sans aucun montant."
     },
     {
       "id": "rh_statistiques",
@@ -1509,7 +1539,7 @@
         "Administrateur système"
       ],
       "suitEcran": false,
-      "aide": "Ouvrir l’écran des statistiques RH du ruban Pilotage ; la masse salariale et le salaire moyen exigent en plus le droit de consulter la rémunération ; sous cinq agents, une cellule est masquée. Origine proposée, à valider par la Direction : la Direction, la DAF, la RH et l’administrateur."
+      "aide": "Ouvrir l’écran des statistiques RH du ruban Pilotage ; la masse salariale et le salaire moyen exigent en plus le droit de consulter la rémunération ; sous cinq agents, une cellule est masquée."
     },
     {
       "id": "rh_regler_grille",
@@ -1517,11 +1547,25 @@
       "module": "M10",
       "ecran": "",
       "rolesDefaut": [
+        "Responsable RH",
         "Directrice de l’Administration et des Finances (DAF)",
         "Direction / Gérance"
       ],
       "suitEcran": false,
-      "aide": "Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif), ou l’importer par classeur. Une version ne se réécrit jamais. Origine proposée, à valider par la Direction : la DAF et la Direction."
+      "aide": "Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif). Une version ne se réécrit jamais ; l’import par classeur relève du geste « Importer la grille salariale »."
+    },
+    {
+      "id": "rh_importer_grille",
+      "libelle": "Importer la grille salariale",
+      "module": "M10",
+      "ecran": "",
+      "rolesDefaut": [
+        "Responsable RH",
+        "Directrice de l’Administration et des Finances (DAF)",
+        "Administrateur système"
+      ],
+      "suitEcran": false,
+      "aide": "Importer le classeur de la grille salariale (écran « Importation de la grille salariale »), elle seule : ni le personnel ni les autres jeux. La validation d’une rémunération reste à la Direction."
     }
   ],
   "familles": {
@@ -1595,7 +1639,7 @@
       },
       "branche": true,
       "sensible": false,
-      "aide": "Boîtier physique ou e-MECeF. Aucun numéro n'est simulé au poste : sans adaptateur configuré, la vente reste en attente de certification. Le mode e-MECeF reste « non configuré : dossier d'interface DGI requis ».",
+      "aide": "Boîtier physique ou e-MECeF. Aucun numéro n'est simulé au poste : sans adaptateur configuré, la vente reste une pro-forma. Le mode e-MECeF reste « non configuré : dossier d'interface DGI requis ».",
       "source": "Valeur d'attente reprise de la réplique d'origine : à confirmer par la Direction de Baguidi"
     },
     {
@@ -1610,6 +1654,81 @@
       "sensible": false,
       "aide": "Le modèle de l'appareil de certification (mode « Boîtier physique »). Il nomme l'appareil à l'écran, sur la pièce et au journal MECeF ; il ne branche aucun protocole : l'adaptateur reste non configuré tant que l'éditeur du boîtier n'a pas fourni son intégration.",
       "source": "Le boîtier MECeF de Baguidi est un ELTRADE CC300"
+    },
+    {
+      "cle": "mecef.boitier.voie",
+      "famille": "mecef",
+      "type": "choix",
+      "defaut": "non_reglee",
+      "libelle": "Boîtier MECeF — liaison USB",
+      "choix": [
+        "non_reglee",
+        "pilote_local",
+        "port_serie"
+      ],
+      "libellesChoix": {
+        "non_reglee": "Non réglée",
+        "pilote_local": "USB par pilote local (adresse HTTP du poste)",
+        "port_serie": "USB par port série virtuel (COM)"
+      },
+      "branche": true,
+      "sensible": false,
+      "aide": "Comment le boîtier branché en USB est joint : par un pilote local qui l'expose en HTTP sur le poste, ou par le port série virtuel (COM) que crée le pilote du constructeur. Non réglée : rien n'est tenté. L'émission des factures reste non branchée (jeu de commandes non publié).",
+      "source": "Liaison USB, voie à relever sur le boîtier réel : à valider"
+    },
+    {
+      "cle": "mecef.boitier.adresseLocale",
+      "famille": "mecef",
+      "type": "texte",
+      "defaut": "http://localhost:38917",
+      "libelle": "Boîtier MECeF — adresse locale du pilote",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Voie « pilote local » : l'adresse HTTP du pilote sur ce poste (boucle locale seulement).",
+      "source": "Adresse du pilote non officiel relevée le 24/11/2026 : à valider avec le pilote livré par le distributeur"
+    },
+    {
+      "cle": "mecef.boitier.cheminTest",
+      "famille": "mecef",
+      "type": "texte",
+      "defaut": "/check",
+      "libelle": "Boîtier MECeF — route de contrôle du pilote",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Voie « pilote local » : la route qui dit si le boîtier est prêt.",
+      "source": "Route du pilote non officiel relevée le 24/11/2026 : à valider avec le pilote livré par le distributeur"
+    },
+    {
+      "cle": "mecef.boitier.portSerie",
+      "famille": "mecef",
+      "type": "texte",
+      "defaut": "",
+      "libelle": "Boîtier MECeF — port série virtuel",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "aide": "Voie « port série » : le port créé par le pilote USB du constructeur (COMn sous Windows), à choisir dans la liste détectée sur le poste de caisse.",
+      "source": "Aucun port fourni, à relever à l'installation : à valider"
+    },
+    {
+      "cle": "mecef.boitier.delaiReponseSecondes",
+      "famille": "mecef",
+      "type": "entier",
+      "defaut": 10,
+      "libelle": "Boîtier MECeF — délai de réponse (secondes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 1,
+      "max": 120,
+      "aide": "Au-delà, le test dit « pas de réponse » et la vente reste une pro-forma.",
+      "source": "Valeur d'attente, à valider sur le boîtier réel"
     },
     {
       "cle": "mecef.imprimanteCaisse.integreeAuBoitier",
@@ -1810,7 +1929,7 @@
       "cle": "taux_fiscaux.vpsTaux",
       "famille": "taux_fiscaux",
       "type": "nombre",
-      "defaut": 4,
+      "defaut": 4.0,
       "libelle": "VPS — versement patronal de solidarité (% du brut)",
       "choix": null,
       "libellesChoix": {},
@@ -1838,7 +1957,7 @@
       "cle": "taux_fiscaux.primeAncienneteTaux",
       "famille": "taux_fiscaux",
       "type": "nombre",
-      "defaut": 2,
+      "defaut": 2.0,
       "libelle": "Prime d'ancienneté — taux par année (% du salaire de base)",
       "choix": null,
       "libellesChoix": {},
@@ -1866,7 +1985,7 @@
       "cle": "taux_fiscaux.tvaTauxNormal",
       "famille": "taux_fiscaux",
       "type": "nombre",
-      "defaut": 18,
+      "defaut": 18.0,
       "libelle": "TVA — taux du régime normal (%)",
       "choix": null,
       "libellesChoix": {},
@@ -2789,15 +2908,15 @@
       "cle": "securite.dureeVerrouCompteMinutes",
       "famille": "securite",
       "type": "entier",
-      "defaut": 15,
+      "defaut": 0,
       "libelle": "Verrou d'un compte après échecs de connexion (minutes)",
       "choix": null,
       "libellesChoix": {},
       "branche": true,
       "sensible": false,
-      "min": 1,
+      "min": 0,
       "max": 1440,
-      "aide": "Après le nombre d'échecs toléré, le compte est verrouillé pour cette durée, puis le compteur repart de zéro. Valeur d'attente de 15 minutes, à valider par la Direction. Entier de 1 à 1440 ; hors bornes, la valeur d'attente de 15 s'applique. Se règle par une nouvelle version datée.",
+      "aide": "Après le nombre d'échecs toléré, le compte est verrouillé pour cette durée, puis le compteur repart de zéro. 0 : aucun verrou, un identifiant ou un code mal saisi se ressaisit aussitôt, sans attente (valeur retenue). Entier de 0 à 1440 ; hors bornes, la valeur d'attente s'applique. Se règle par une nouvelle version datée.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
     },
     {
@@ -3437,13 +3556,13 @@
       "cle": "mere.validiteCodeAppairageMinutes",
       "famille": "mere",
       "type": "entier",
-      "defaut": 15,
-      "libelle": "Appairage : durée de validité d'un code (minutes)",
+      "defaut": 0,
+      "libelle": "Appairage : durée de validité d'un code (minutes ; 0 = sans expiration)",
       "choix": null,
       "libellesChoix": {},
       "branche": true,
       "sensible": false,
-      "min": 1,
+      "min": 0,
       "max": 120,
       "aide": "Un code d'appairage (poste, mobile, reprise d'un poste) est à usage unique et expire après cette durée ; la mère la renvoie avec chaque code émis et les écrans la lisent, ils ne l'écrivent jamais. Valeur d'attente, à valider par la Direction. Entier de 1 à 120 ; hors bornes, la valeur d'attente de 15 s'applique. Se règle par une nouvelle version datée ; un code déjà émis garde l'échéance qu'il a reçue.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
@@ -3467,7 +3586,7 @@
       "cle": "sync.cheminFileul",
       "famille": "mere",
       "type": "choix",
-      "defaut": "relais",
+      "defaut": "les_deux",
       "libelle": "Synchronisation : chemin des postes fileuls vers la mère",
       "choix": [
         "relais",
@@ -3481,8 +3600,8 @@
       },
       "branche": true,
       "sensible": false,
-      "aide": "Par le relais (défaut, décision du 24/11/2026) : les postes déposent leurs saisies chiffrées au relais et y relèvent ce que la mère publie pour eux ; le port de la mère (9000 par défaut) n'a pas à être ouvert. Réseau local seul : l'ancien chemin. Les deux : le réseau local quand la mère répond (plus rapide), le relais sinon. Un poste appairé sans relais reste sur le réseau local. Valeur proposée, à valider par la Direction. Se règle par une nouvelle version datée ; les postes la lisent à leur prochain échange.",
-      "source": "Chemin des postes fileuls (ADR-0010) ; défaut « relais » proposé, à valider"
+      "aide": "Les deux (défaut) : le poste synchronise directement avec la mère quand elle répond sur le réseau de la clinique (instantané, sans Internet) ; si elle n'y répond pas (poste à distance, panne du réseau local), il passe par le relais, puis revient au réseau local dès qu'il redevient possible, sans intervention. Une seule file : aucun doublon, aucune perte au basculement. Le port de la mère (9000 par défaut) reste à ouvrir au pare-feu du PC central pour le réseau local (l’installateur pose la règle sur demande). Par le relais : relais seul. Réseau local seul : jamais le relais. Un poste appairé sans relais reste sur le réseau local. Se règle par une nouvelle version datée ; les postes la lisent à leur prochain échange.",
+      "source": "Réseau local d'abord, relais en secours (ADR-0010)"
     },
     {
       "cle": "sync.fenetreRelaisFileul",
@@ -3528,6 +3647,96 @@
       "max": 8192,
       "aide": "Un poste rattaché dépose à la mère la demande d'import d'une liasse ou d'un classeur ; le document (JSON) ne peut pas dépasser cette taille, ni au dépôt ni à l'application par la mère. Valeur d'attente (la liasse de démonstration pèse environ 32 Ko), à valider par la Direction. Entier de 16 à 8192 ; hors bornes, la valeur d'attente de 512 s'applique. Se règle par une nouvelle version datée.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
+    },
+    {
+      "cle": "mere.validiteDemandeAccesHeures",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 0,
+      "libelle": "Demande d'accès d'un poste fileul : durée de validité (heures ; 0 = sans expiration)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 0,
+      "max": 720,
+      "aide": "Une demande d'accès déposée par un poste fileul (nom, rôle souhaité, identifiant, empreinte du mot de passe) attend l'approbation à la mère au plus cette durée ; au-delà, elle est expirée et le poste le dit (DEMANDE_EXPIREE). Par défaut 0 : SANS EXPIRATION, la demande attend la décision de la Direction aussi longtemps qu'il faut. Entier de 0 à 720 ; hors bornes, la valeur d'attente 0 s'applique. Se règle par une nouvelle version datée ; une demande déjà déposée suit la durée en vigueur à sa lecture.",
+      "source": "Demande d'accès d'un fileul (décision du 24/11/2026) ; sans expiration par défaut (décision du 29/11/2026, comme le code d'appairage)"
+    },
+    {
+      "cle": "mere.demandesAccesMaxEnAttente",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 20,
+      "libelle": "Demandes d'accès : nombre maximal en attente",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 1,
+      "max": 500,
+      "aide": "Au-delà de ce nombre de demandes d'accès en attente (tous postes confondus), la mère refuse les nouvelles demandes en le disant (TROP_DE_DEMANDES) : un envoi en masse ne remplit ni la base ni la liste de l'administrateur. Valeur proposée, à valider par la Direction. Entier de 1 à 500 ; hors bornes, la valeur d'attente de 20 s'applique. Se règle par une nouvelle version datée.",
+      "source": "Demande d'accès d'un fileul (décision du 24/11/2026) ; plafond proposé, à valider"
+    },
+    {
+      "cle": "mere.demandesAccesParMinute",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 30,
+      "libelle": "Demandes d'accès : enveloppes reçues d'une même adresse par minute",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 5,
+      "max": 600,
+      "aide": "Au-delà de ce nombre d'enveloppes de demande d'accès (dépôt, interrogation, annulation) reçues d'une même adresse en une minute, la mère répond « trop de demandes, patienter une minute » : un poste qui interroge sa demande toutes les quelques secondes reste en dessous, un envoi en masse est freiné. Valeur proposée, à valider par la Direction. Entier de 5 à 600 ; hors bornes, la valeur d'attente de 30 s'applique. Se règle par une nouvelle version datée.",
+      "source": "Demande d'accès d'un fileul (décision du 24/11/2026) ; cadence proposée, à valider"
+    },
+    {
+      "cle": "mere.relanceDemandeAccesMinutes",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 30,
+      "libelle": "Demande d'accès : délai minimal entre deux relances du poste demandeur (minutes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 5,
+      "max": 1440,
+      "aide": "Un poste en attente de rattachement peut « Relancer l'administrateur » au plus une fois par ce délai ; plus tôt, la relance est refusée en le disant (RELANCE_TROP_RAPPROCHEE). Valeur proposée, à valider par la Direction. Entier de 5 à 1440 ; hors bornes, la valeur d'attente de 30 s'applique. Se règle par une nouvelle version datée.",
+      "source": "Relance de la demande d'accès (demandes du 24/11/2026) ; délai proposé, à valider"
+    },
+    {
+      "cle": "mere.rappelDemandesAccesMinutes",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 60,
+      "libelle": "Demandes d'accès en attente : intervalle de l'alerte de rappel (minutes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 5,
+      "max": 1440,
+      "aide": "Tant que des demandes d'accès attendent une décision, l'alerte « N demandes d'accès attendent votre décision » s'ouvre à l'ouverture de session de qui gère l'appairage, puis à cet intervalle. Elle n'est jamais bloquante. Valeur proposée, à valider par la Direction. Entier de 5 à 1440 ; hors bornes, la valeur d'attente de 60 s'applique. Se règle par une nouvelle version datée.",
+      "source": "Relance de la demande d'accès (demandes du 24/11/2026) ; intervalle proposé, à valider"
+    },
+    {
+      "cle": "mere.rappelDemandesAccesReportMinutes",
+      "famille": "mere",
+      "type": "entier",
+      "defaut": 120,
+      "libelle": "Demandes d'accès en attente : report de l'alerte « Plus tard » (minutes)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 5,
+      "max": 1440,
+      "aide": "Le bouton « Plus tard » de l'alerte de rappel la repousse de ce délai. Valeur proposée, à valider par la Direction. Entier de 5 à 1440 ; hors bornes, la valeur d'attente de 120 s'applique. Se règle par une nouvelle version datée.",
+      "source": "Relance de la demande d'accès (demandes du 24/11/2026) ; report proposé, à valider"
     },
     {
       "cle": "listes.socle.tranchesAgeStatistiquesPilotage",
@@ -4818,6 +5027,63 @@
       "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
     },
     {
+      "cle": "support.editeurAdditionnel",
+      "famille": "support",
+      "type": "texte",
+      "defaut": "",
+      "contact": true,
+      "libelle": "Contact de l'éditeur : éditeur associé",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "reglage_editeur",
+      "aide": "Le nom de l'éditeur associé (« avec »), affiché sous les coordonnées de l'éditeur. Graine VIDE : prérempli par la graine de l'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur » (administrateur d'origine).",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
+    },
+    {
+      "cle": "support.maitriseOeuvreNom",
+      "famille": "support",
+      "type": "texte",
+      "defaut": "",
+      "libelle": "Maîtrise d'œuvre : nom",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "reglage_editeur",
+      "aide": "Le nom de la structure de maîtrise d'œuvre, affiché avec les coordonnées de l'éditeur. Graine VIDE : prérempli par la graine de l'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur ».",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
+    },
+    {
+      "cle": "support.maitriseOeuvreDescription",
+      "famille": "support",
+      "type": "texte",
+      "defaut": "",
+      "libelle": "Maîtrise d'œuvre : description",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "reglage_editeur",
+      "aide": "La description de la structure de maîtrise d'œuvre. Graine VIDE : prérempli par la graine de l'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur ».",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
+    },
+    {
+      "cle": "support.maitriseOeuvreProjet",
+      "famille": "support",
+      "type": "texte",
+      "defaut": "",
+      "libelle": "Maîtrise d'œuvre : projet",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "geste": "reglage_editeur",
+      "aide": "Le projet d'accompagnement dans lequel intervient la maîtrise d'œuvre. Graine VIDE : prérempli par la graine de l'installation, ou saisi ; chaque modification est une version datée, réservée au geste « Régler les coordonnées de l'éditeur ».",
+      "source": "Identité de l’éditeur du logiciel saisie à l’installation : graine vide, modifiable par le geste réservé, jamais une donnée de la clinique d’origine"
+    },
+    {
       "cle": "support.versionAffichee",
       "famille": "support",
       "type": "texte",
@@ -5264,6 +5530,21 @@
       "max": 365,
       "aide": "Un délai entre la demande d'imagerie et le compte rendu rendu qui atteint ce nombre de jours est écarté de la moyenne (donnée mal liée, non un vrai délai). Entier de 1 à 365 ; hors bornes, la valeur d'attente de 30 s'applique.",
       "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
+    },
+    {
+      "cle": "imagerie.alerteSansCompteRenduJours",
+      "famille": "imagerie",
+      "type": "entier",
+      "defaut": 7,
+      "libelle": "Tableau de bord de la radiologie : demande sans compte rendu rendu, alerte après (jours)",
+      "choix": null,
+      "libellesChoix": {},
+      "branche": true,
+      "sensible": false,
+      "min": 1,
+      "max": 90,
+      "aide": "Une demande d'imagerie payée ou exécutée dont le compte rendu n'est pas rendu au prescripteur depuis ce nombre de jours (ou plus) est signalée en alerte au tableau de bord du Responsable Radiologie. Entier de 1 à 90 ; hors bornes, la valeur d'attente de 7 s'applique. Proposition à valider par la Direction.",
+      "source": "Proposition à valider : aucun document ne fixe ce délai"
     },
     {
       "cle": "mobile.saisie.constantes.temperatureMin",

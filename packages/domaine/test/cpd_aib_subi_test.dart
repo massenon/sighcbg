@@ -42,7 +42,8 @@ void main() {
       expect(cpdControlerAibFacture(montant: '10000', taux: '5'), contains('AIB_FACTURE_INCOMPLET'));
       expect(cpdControlerAibFacture(montant: '10000,5', taux: '5', base: '200000'), contains('AIB_FACTURE_NON_ENTIER'));
       expect(cpdControlerAibFacture(montant: '10000', taux: '5', base: '200000,5'), contains('AIB_FACTURE_NON_ENTIER'));
-      expect(cpdControlerAibFacture(montant: '10000', taux: '5,5', base: '200000'), contains('AIB_FACTURE_TAUX_INVALIDE'));
+      expect(cpdControlerAibFacture(montant: '11000', taux: '5,5', base: '200000'), isNull, reason: 'taux décimal permis (01/12/2026)');
+      expect(cpdControlerAibFacture(montant: '10000', taux: '5,555', base: '200000'), contains('AIB_FACTURE_TAUX_INVALIDE'));
       expect(cpdControlerAibFacture(montant: '10000', taux: '0', base: '200000'), contains('AIB_FACTURE_TAUX_INVALIDE'));
       expect(cpdControlerAibFacture(montant: '10000', taux: '101', base: '200000'), contains('AIB_FACTURE_TAUX_INVALIDE'));
       expect(cpdControlerAibFacture(montant: '0', taux: '5', base: '200000'), contains('AIB_FACTURE_MONTANT_NUL'));
@@ -59,39 +60,28 @@ void main() {
     });
   });
 
-  group('le taux se compare au barème arrêté : signalé, jamais bloquant', () {
-    test('5 % est arrêté au 12/10/2026 : pas de signal', () {
+  group('barème fermé (01/12/2026) : le taux se saisit, plus aucun signal « non arrêté au barème »', () {
+    test('quel que soit le taux et la date, aucun signal', () {
       expect(cpdSignalTauxAibFacture(situations, bareme, 5, DateTime(2026, 10, 12)), isNull);
-    });
-
-    test('1 % n\'est pas arrêté : « Taux non arrêté au barème », avec ce qui l\'est', () {
-      final signal = cpdSignalTauxAibFacture(situations, bareme, 1, DateTime(2026, 10, 12))!;
-      expect(signal, contains('Taux non arrêté au barème'));
-      expect(signal, contains('5 %'));
-    });
-
-    test('avant la première version arrêtée : aucun taux arrêté, le signal le dit ; le 1 % arrêté un jour cesse d\'être signalé', () {
-      expect(cpdSignalTauxAibFacture(situations, bareme, 5, DateTime(2026, 8, 1)), contains('aucun taux n\'est arrêté'));
-      final arrete = [...bareme, v('B4', 'ifu_actif', 1, effet: '2026-12-01')];
-      expect(cpdSignalTauxAibFacture(situations, arrete, 1, DateTime(2026, 12, 15)), isNull);
-      expect(cpdSignalTauxAibFacture(situations, arrete, 1, DateTime(2026, 11, 15)), isNotNull);
+      expect(cpdSignalTauxAibFacture(situations, bareme, 1, DateTime(2026, 10, 12)), isNull);
+      expect(cpdSignalTauxAibFacture(situations, bareme, 2.5, DateTime(2026, 8, 1)), isNull);
     });
   });
 
   group('constater l\'AIB subi : une pièce plate, en brouillon, équilibrée', () {
     final comptes = cpaComptesALaDate(cpaFichesGraine(), DateTime(2026, 10, 12));
 
-    test('débit 4492, crédit 401000 du même montant, journal des achats, origine nommée', () {
+    test('débit 449200 (graine, RD-N70), crédit 401000 du même montant, journal des achats, origine nommée', () {
       final r = cpdConstaterAibSubi(facture: facture(), date: DateTime(2026, 10, 12), comptes: comptes, numero: 'AIBS-FF-0001');
       final l = r.ecritures;
       expect(l.length, 2);
       expect(l.every((x) => x['statut'] == 'brouillon' && x['journal'] == 'ACH' && x['numero'] == 'AIBS-FF-0001' && x['pieceId'] == 'FFR1'), isTrue);
-      expect([l[0]['compte'], l[0]['debit'], l[0]['credit']], ['4492', 10000, 0]);
+      expect([l[0]['compte'], l[0]['debit'], l[0]['credit']], ['449200', 10000, 0]);
       expect([l[1]['compte'], l[1]['debit'], l[1]['credit']], ['401000', 0, 10000]);
       expect(l[0]['origine'], 'Automatique — AIB subi');
       expect(l.fold<num>(0, (a, x) => a + (x['debit'] as num)), l.fold<num>(0, (a, x) => a + (x['credit'] as num)), reason: 'RG-10');
       expect(r.fiche, containsPair('montant', 10000));
-      expect([r.fiche['taux'], r.fiche['base'], r.fiche['date'], r.fiche['compteSubi'], r.fiche['comptesVersion']], [5, 200000, '2026-10-12', '4492', 1]);
+      expect([r.fiche['taux'], r.fiche['base'], r.fiche['date'], r.fiche['compteSubi'], r.fiche['comptesVersion']], [5, 200000, '2026-10-12', '449200', 1]);
     });
 
     test('les comptes sont ceux de la version EN VIGUEUR à la date de la pièce, les anciennes pièces gardent les leurs', () {
@@ -104,16 +94,16 @@ void main() {
       ];
       CpdAibSubiConstate a(String date) => cpdConstaterAibSubi(
           facture: facture(plus: {'date': date}), date: DateTime.parse(date), comptes: cpaComptesALaDate(fiches, DateTime.parse(date)), numero: 'N');
-      expect(a('2026-10-12').ecritures[0]['compte'], '4492');
+      expect(a('2026-10-12').ecritures[0]['compte'], '449200');
       expect(a('2026-11-12').ecritures[0]['compte'], '4491');
       expect(a('2026-11-12').fiche['comptesVersion'], 2);
     });
 
-    test('le signal du taux est porté par la fiche (le taux a été constaté tel que facturé)', () {
+    test('barème fermé : la fiche ne porte plus de signal de taux', () {
       final r = cpdConstaterAibSubi(
           facture: facture(aib: {'montant': 2000, 'taux': 1, 'baseHt': 200000}), date: DateTime(2026, 10, 12), comptes: comptes, numero: 'N',
           signalTaux: cpdSignalTauxAibFacture(situations, bareme, 1, DateTime(2026, 10, 12)));
-      expect(r.fiche['signalTaux'], contains('Taux non arrêté au barème'));
+      expect(r.fiche.containsKey('signalTaux'), isFalse);
       expect(r.ecritures[0]['debit'], 2000);
     });
 

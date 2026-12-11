@@ -175,7 +175,19 @@ void main() {
       expect(BlocProgrammationPoste.signer(m, i, role: 'chirurgien', signataire: 'Mère', qualite: d.blocQualiteRepresentant).refus!.code, d.codeConsentementRepresentant);
       expect(BlocProgrammationPoste.changerEtat(m, i, d.blocEtatEnCours, role: 'admin')!.code, d.codeBlocSansConsentement);
       expect(BlocProgrammationPoste.signer(m, i, role: 'chirurgien', signataire: 'Mère', qualite: d.blocQualiteRepresentant, lien: 'mère').refus, isNull);
+      // Direction, 08/12/2026 (nuit) : CPA absente ou périmée = ALERTE seulement (graine « alerte », réglable) : le démarrage passe, l'alerte est tracée sur la fiche.
       expect(BlocProgrammationPoste.changerEtat(m, i, d.blocEtatEnCours, role: 'admin'), isNull);
+      List<String> alertes() => [for (final a in (m.collection(d.colInterventionsBloc).parId(i['id'])!['alertesSecurite'] as List? ?? const [])) '${(a as Map)['code']}'];
+      expect(alertes(), ['CPA_ABSENTE']);
+      // Le lot de chaque implant reste exigé (refus nommé).
+      final enCours = m.collection(d.colInterventionsBloc).parId(i['id'])!;
+      expect(BlocProgrammationPoste.tracerImplant(m, enCours, designation: 'Plaque', lot: ' ')!.code, 'LOT_IMPLANT_REQUIS');
+      expect(BlocProgrammationPoste.tracerImplant(m, enCours, designation: 'Plaque', lot: 'L-42'), isNull);
+      // Check-liste de sortie incomplète = alerte seulement : la clôture passe, l'alerte est tracée.
+      m.collection('checklistsBloc').inserer({'statut': 'actif', 'interventionId': i['id'], 'moment': 'sortie', 'patientId': i['patientId'], 'dateHeure': '${i['date']}T12:00', 'coches': 8, 'total': 9});
+      expect(BlocProgrammationPoste.changerEtat(m, m.collection(d.colInterventionsBloc).parId(i['id'])!, d.blocEtatTerminee, role: 'admin'), isNull);
+      expect(alertes(), ['CPA_ABSENTE', 'COMPTAGE_NON_CONFORME']);
+      expect(d.blocImplants(m.collection(d.colInterventionsBloc).parId(i['id'])!).single['lot'], 'L-42');
     });
 
     test('la pièce signée est figée (garde d’écriture) ; la révocation se motive, garde la pièce et autorise une nouvelle signature', () {

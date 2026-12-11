@@ -2,7 +2,7 @@
  "id": "m5-prelevement",
  "titre": "Salle de prélèvement",
  "libelle": "Salle de prélèvement",
- "domaine": "Soins",
+ "domaine": "Examens",
  "module": "M5",
  "moduleLibelle": "Laboratoire",
  "role": "admin",
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 1518
+ "dureeMs": 854
 }

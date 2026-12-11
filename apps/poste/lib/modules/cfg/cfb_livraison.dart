@@ -47,11 +47,22 @@ class LivraisonJeu {
       if (champs != null) l = [for (final f in l) {...f, for (final c in champs) c: null}];
       if (nom == 'audit') l = const [];
       // Données chiffrées de clinique (24/11/2026) : tarifs, catalogues, grilles, assureurs… vidés ; le jeu complet les garde, `docs/donnees-livrees/` en tient les classeurs.
-      if (cfbCollectionsLivreesVides.contains(nom)) l = const [];
+      if (cfbCollectionsLivreesVides.contains(nom)) l = cfbCollectionsLivreesFiltrees.contains(nom) ? _gardeTarifsLivres(nom, l, brut) : const [];
       if (nom == 'utilisateurs') l = [for (final u in l) if ('${u['source']}' == 'installation' || avecMotDePasse.contains('${u['id']}')) u];
       sortie[nom] = l;
     });
     return sortie;
+  }
+
+  /// Ce que la livraison GARDE des trois collections de tarifs ([cfbCollectionsLivreesFiltrees]) : les prestations des familles de [cfbFamillesTarifLivrees], leurs versions, et toute la grille des analyses.
+  static List<Fiche> _gardeTarifsLivres(String nom, List<Fiche> fiches, Map<String, List<Fiche>> brut) {
+    if (nom == 'analyses') return fiches;
+    final codes = {
+      for (final p in brut['tarifs'] ?? const <Fiche>[])
+        if (cfbFamillesTarifLivrees.contains('${p['famille']}')) '${p['code']}'
+    };
+    if (nom == 'tarifs') return [for (final p in fiches) if (cfbFamillesTarifLivrees.contains('${p['famille']}')) p];
+    return [for (final v in fiches) if (codes.contains('${v['code']}')) v];
   }
 
   /// Épure le fichier `referentiels.json` : les listes statiques qui amorcent des écrans (analyses, barème de garanties) sont vidées, comme les collections ([cfbReferentielsLivresVides]).

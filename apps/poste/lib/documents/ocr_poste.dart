@@ -146,6 +146,21 @@ class OcrPoste extends ChangeNotifier {
   }
 
   void poserRendeur(RendeurPages? r) => _rendeur = r;
+
+  /// Le rendeur de pages PDF branché (`null` : un PDF scanné est refusé, `RENDU_PAGES_ABSENT`).
+  RendeurPages? get rendeur => _rendeur;
+
+  /// LA LECTURE À LA DEMANDE d'un fichier qui n'est pas encore déposé (la facture choisie dans « Nouvelle dépense », décision du 10/12/2026) : le moteur LOCAL et le réglage en
+  /// vigueur, le rendeur de pages pour un PDF ; rien n'est écrit (ni file, ni version) : le texte sert à préremplir, le comptable vérifie. Sans moteur prêt, le refus le dit.
+  Future<LectureFichier> lireOctets(Uint8List octets) async {
+    if (!pret) {
+      return LectureFichier.refus(!moteurInstalle
+          ? ocrRefus(CodeOcr.moteurAbsent, ocrRaisonSansMoteur)
+          : (!reglage.actif ? ocrRefus(CodeOcr.desactive, 'la lecture OCR est désactivée au réglage') : ocrRefus(CodeOcr.moteurAbsent, 'le moteur choisi au réglage de la mère n’est pas installé sur ce poste')));
+    }
+    final r = reglage;
+    return ocrLireFichier(moteur: moteurActif, octets: octets, formatId: docFormatDesOctets(octets)?.id ?? 'inconnu', mime: null, langue: r.langue, delaiMs: r.delaiMs, rendeur: _rendeur);
+  }
   Map<String, MoteurOcr> get moteurs => Map.unmodifiable(_moteurs);
   bool get moteurInstalle => _moteurs.isNotEmpty;
 

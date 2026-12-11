@@ -9,7 +9,10 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../pil/filtres_tableau_bord.dart' show tbFiltrePeriode;
 import 'mvt_commun.dart';
+import 'v4_filtres.dart' show filtreDistinctV4;
+import 'v2_commun.dart' show optionsDistinctes, direRefus, ecrireCorrectifs, demanderMotif;
 
 /// `m6-mouvements` — « Mouvements de stock » : le registre chronologique de tous les mouvements (entrées, sorties, transferts, pertes, casses,
 /// péremptions, régularisations). C'est le `K.crud` de la maquette : KPI, onglets « Tous les mouvements » / « Archivés », tableau trié/filtré,
@@ -17,6 +20,9 @@ import 'mvt_commun.dart';
 ///
 /// RG-03 : une sortie (sens négatif) ne dépasse jamais le stock concerné, à la création comme à la modification — le refus dit le disponible.
 /// Les règles sont dans `packages/domaine` (`controleMouvement`, `preparerMouvement`), rejouées sur des vecteurs de l'écran réel.
+///
+/// JOURNAL INALTÉRABLE (Direction, 06/12/2026) : un mouvement ne se modifie ni ne s'archive (garde au moteur du magasin, `stkGardeMouvement`) ; « Corriger » écrit le
+/// mouvement inverse tracé (`stkCorrigerMouvement`). Les commandes « Modifier » et « Archiver » sont absentes.
 ///
 /// Écart assumé, signalé (docs/architecture/ECARTS-MAQUETTE.md, E20) : un mouvement SAISI ici s'écrit au registre mais ne modifie PAS le stock du
 /// produit, comme dans la maquette — le stock bouge aux écrans de transfert, de dispensation, de pertes et d'inventaire, qui écrivent leurs mouvements.
@@ -104,6 +110,9 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
             rendu: (_, r) => BadgeSigh(stockLabel(r['stockType']).split(' (').first)),
         const ColonneTableau(cle: 'justificatif', libelle: 'Justificatif'),
         const ColonneTableau(cle: 'utilisateur', libelle: 'Opérateur'),
+        // 06/12/2026 : la NATURE du mouvement (achat, transfert, vente externe, dotation interne, retour patient, inventaire, perte), LUE par le domaine, et le lot.
+        ColonneTableau(cle: 'nature', libelle: 'Nature', valeur: (r) => stkNatureMouvement(r), texte: (r) => stkLibelleNature(stkNatureMouvement(r))),
+        ColonneTableau(cle: 'lot', libelle: 'Lot', texte: (r) => '${r['lot'] ?? ''}'),
       ];
 
   static String _libelleType(Fiche r) => '${r['typeLabel'] ?? typeMouvement(r['type'])?.libelle ?? r['type']}';
@@ -128,6 +137,13 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
       filtres: [
         FiltreTableau(nom: 'type', libelle: 'Type', options: [for (final t in mv.typesMouvement) OptionChamp(t.id, t.libelle)]),
         FiltreTableau(nom: 'stockType', libelle: 'Stock', options: [for (final s in mv.typesStock) OptionChamp(s.$1, s.$2)]),
+        // Filtres du journal (06/12/2026) : nature, produit, opérateur, période. Le lot se cherche dans la barre de recherche (colonne « Lot »).
+        FiltreTableau(nom: 'nature', libelle: 'Nature', options: [for (final x in stkCircuitsMouvement) OptionChamp(x.$1, x.$2)], correspond: (r, v) => stkNatureMouvement(r) == v),
+        FiltreTableau(nom: 'produit', libelle: 'Produit', options: optionsDistinctes(archive ? col.archivees : col.actives, 'produit')),
+        FiltreTableau(nom: 'utilisateur', libelle: 'Opérateur', options: optionsDistinctes(archive ? col.archivees : col.actives, 'utilisateur')),
+        tbFiltrePeriode('date', () => c.aujourdhui),
+        // 08/12/2026 : « Filtrer par numéro de lot » (spécification) : les lots portés par les mouvements.
+        filtreDistinctV4('_lot', 'Lot', archive ? col.archivees : col.actives, champ: 'lot'),
       ],
       alClicLigne: (r) => _detail(ctx, c, r),
       actions: [
@@ -136,31 +152,7 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
       ],
       // « Imprimer la sélection » : celle du tableau commun (geste réservé, journal) ; la pièce de sélection propre à l'écran est conservée (E3503).
       imprimerSelectionTableau: (_, sel) => afficherApercu(ctx, _pieceSelection(c, sel)),
-      actionsGroupe: archive
-          ? null
-          : (context, sel, effacer) => [
-                if (c.droit.annuler)
-                  BoutonSigh(
-                      libelle: 'Archiver',
-                      icone: LucideIcons.archive,
-                      taille: TailleBouton.sm,
-                      variante: VarianteBouton.danger,
-                      onPressed: () async {
-                        final ok = await confirmerSigh(ctx,
-                            titre: 'Archiver ${sel.length} enregistrement(s) ?',
-                            message: 'Archivage logique : les données restent consultables et l’opération est annulable.',
-                            libelleOk: 'Archiver',
-                            dangereux: true);
-                        if (!ok || !ctx.mounted) return;
-                        final undos = [for (final r in sel) col.archiver(r['id'])];
-                        effacer();
-                        annonce(ctx, '${sel.length} enregistrement(s) archivé(s).', annuler: () {
-                          for (final u in undos) {
-                            u();
-                          }
-                        });
-                      }),
-              ],
+      // JOURNAL INALTÉRABLE (Direction, 06/12/2026) : ni archivage en lot, ni suppression définitive d'un mouvement. Les commandes sont absentes.
       actionsLigne: (context, r) => archive
           ? [
               if (c.droit.annuler)
@@ -174,8 +166,7 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
             ]
           : [
               BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _detail(ctx, c, r)),
-              if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _formulaire(ctx, c, r)),
-              if (c.droit.annuler) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => _archiver(ctx, c, r)),
+              if (c.droit.editer && _corrigeable(r)) BoutonIcone(icone: LucideIcons.undo2, libelle: 'Corriger (mouvement inverse)', onPressed: () => _corriger(ctx, c, r)),
             ],
     );
   }
@@ -194,15 +185,42 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
         ],
       );
 
-  Future<void> _archiver(BuildContext ctx, ContexteEcran c, Fiche r) async {
-    final motif = await confirmerAvecMotif(ctx,
-        titre: 'Archiver cet enregistrement ?',
-        message: 'L’enregistrement ne sera pas supprimé : il est archivé et reste consultable dans l’onglet « Archivés ». L’opération est journalisée et peut être annulée.',
-        libelleOk: 'Archiver',
-        dangereux: true);
+  /// Un mouvement se corrige s'il n'est ni déjà corrigé, ni lui-même une correction, ni un transfert ou une régularisation (ils se reprennent par leur bon, par un inventaire).
+  static bool _corrigeable(Fiche r) =>
+      '${r['corrigePar'] ?? ''}'.isEmpty && '${r['corrige'] ?? ''}'.isEmpty && const ['entree', 'sortie', 'perte', 'casse', 'peremption'].contains(r['type']);
+
+  /// LA CORRECTION D'UN MOUVEMENT (journal inaltérable, Direction du 06/12/2026) : le mouvement inverse, motivé et tracé ; le mouvement d'origine reste au journal, annoté
+  /// « corrigé par ». Un mouvement saisi au registre (écart E20, sans effet sur le stock) se corrige sans effet sur le stock ; tout autre restitue le stock de son dépôt (RG-03).
+  Future<void> _corriger(BuildContext ctx, ContexteEcran c, Fiche r) async {
+    final motif = await demanderMotif(ctx,
+        titre: 'Corriger le mouvement ${r['reference']} ?',
+        message: 'Le journal des mouvements est inaltérable : ce mouvement reste tel quel. Un mouvement INVERSE (même article, même quantité, sens contraire) est écrit, avec votre motif.',
+        libelleOk: 'Écrire le mouvement inverse');
     if (motif == null || !ctx.mounted) return;
-    final undo = c.magasin.collection('mouvements').archiver(r['id']);
-    annonce(ctx, 'Enregistrement archivé.', annuler: undo, messageAnnulation: 'Archivage annulé.');
+    final m = c.magasin;
+    final mvts = m.collection('mouvements'), produits = m.collection('produits');
+    try {
+      final corr = stkCorrigerMouvement(
+          mouvement: mvts.parId(r['id']) ?? r,
+          produit: produits.parId(r['produitId']),
+          mouvementsExistants: mvts.toutes,
+          motif: motif,
+          instant: c.aujourdhui.toIso8601String(),
+          utilisateur: acteur(c).nom,
+          avecStock: r['saisieRegistre'] != true && r['sansEffetStock'] != true);
+      final defaireStock = corr.produit == null ? () {} : ecrireCorrectifs(produits, [corr.produit!]);
+      final ins = mvts.inserer(corr.mouvement, prefixe: 'MVT');
+      final defaireMarque = mvts.mettreAJour(r['id'], corr.marque);
+      annonce(ctx, 'Mouvement ${r['reference']} corrigé par ${corr.mouvement['reference']}.', detail: '${corr.mouvement['justificatif']}', annuler: () {
+        defaireMarque();
+        ins.annuler();
+        defaireStock();
+      });
+    } on StkRefus catch (e) {
+      direRefus(ctx, e);
+    } on EcritureRefusee catch (e) {
+      ToastsSigh.afficher(ctx, e.motif, type: TypeToast.erreur);
+    }
   }
 
   void _detail(BuildContext ctx, ContexteEcran c, Fiche r) {
@@ -223,22 +241,13 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
           if (p != null) ('Produit', '${p['designation']} (stock : ${p['stock']})'),
         ]),
         pied: (fermer) => [
-              if (c.droit.editer)
+              if (c.droit.editer && _corrigeable(r) && !CollectionMagasin.estArchivee(r))
                 BoutonSigh(
-                    libelle: 'Modifier',
-                    icone: LucideIcons.pencil,
+                    libelle: 'Corriger (mouvement inverse)',
+                    icone: LucideIcons.undo2,
                     onPressed: () {
                       fermer();
-                      _formulaire(ctx, c, r);
-                    }),
-              if (c.droit.annuler)
-                BoutonSigh(
-                    libelle: 'Archiver',
-                    icone: LucideIcons.archive,
-                    variante: VarianteBouton.danger,
-                    onPressed: () {
-                      fermer();
-                      _archiver(ctx, c, r);
+                      _corriger(ctx, c, r);
                     }),
             ]);
   }
@@ -300,7 +309,8 @@ class EcranMouvements extends StatelessWidget with EcranMaquette {
                       final undo = col.mettreAJour(existant['id'], prepare);
                       annonce(ctx, 'Modifications enregistrées.', detail: '${existant['reference']}', annuler: undo);
                     } else {
-                      final r = col.inserer(prepare, prefixe: 'MVT');
+                      // Un mouvement SAISI au registre ne bouge pas le stock (écart E20) : il le dit, sa correction éventuelle n'en bougera pas non plus.
+                      final r = col.inserer({...prepare, 'saisieRegistre': true}, prefixe: 'MVT');
                       annonce(ctx, 'Nouveau mouvement créé.', detail: '${r.fiche['reference']}', annuler: r.annuler);
                     }
                   }),

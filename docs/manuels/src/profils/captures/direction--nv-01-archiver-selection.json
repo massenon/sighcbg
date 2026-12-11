@@ -1,0 +1,853 @@
+{
+ "nom": "direction--nv-01-archiver-selection",
+ "ecran": "m1-patients",
+ "role": "direction",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Plan de numérisation",
+   "rect": [
+    837.4,
+    141.0,
+    199.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Patient externe",
+   "rect": [
+    1044.9,
+    141.0,
+    159.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Patients & constantes",
+   "rect": [
+    1212.1,
+    141.0,
+    203.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    791.0,
+    595.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    901.3,
+    595.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Tout cocher (120)",
+   "rect": [
+    203.7,
+    651.0,
+    125.1,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Exporter la sélection",
+   "rect": [
+    336.8,
+    650.0,
+    168.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la sélection",
+   "rect": [
+    513.4,
+    650.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Tout désélectionner",
+   "rect": [
+    692.5,
+    651.0,
+    138.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    744.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1367.0,
+    744.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    817.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1367.0,
+    817.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1367.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    939.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1367.0,
+    939.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1327.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "icone": true,
+   "rect": [
+    1367.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    754.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    827.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    892.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    949.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   808.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   848.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   892.4,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.8,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1157.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1182.2,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1197.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1217.2,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1243.2,
+   0.0,
+   184.8,
+   56.0
+  ],
+  "nom-courant": [
+   1289.2,
+   14.5,
+   116.8,
+   14.0
+  ],
+  "role-courant": [
+   1289.2,
+   28.5,
+   101.1,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.8,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.8,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   256.1,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.7,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   583.5,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   850.6,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   905.6,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1032.8,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1137.2,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m1-patients|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   148.1,
+   116.0,
+   157.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   247.5,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   34.0
+  ],
+  "kit:kpi": [
+   24.0,
+   351.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   368.0,
+   88.6,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   388.0,
+   44.8,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   368.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   424.0,
+   121.5,
+   16.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   473.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:liste:actif": [
+   24.0,
+   473.0,
+   181.1,
+   42.0
+  ],
+  "kit:onglet:archives": [
+   205.1,
+   473.0,
+   113.5,
+   42.0
+  ],
+  "kit:tableau": [
+   24.0,
+   532.0,
+   1392.0,
+   982.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   533.0,
+   1390.0,
+   109.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   545.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-selection": [
+   25.0,
+   642.0,
+   1390.0,
+   47.0
+  ],
+  "kit:tableau-compteur": [
+   41.0,
+   655.0,
+   154.7,
+   20.0
+  ],
+  "kit:tableau-tout-cocher": [
+   203.7,
+   651.0,
+   125.1,
+   28.0
+  ],
+  "kit:tableau-exporter-selection": [
+   336.8,
+   650.0,
+   168.7,
+   30.0
+  ],
+  "kit:tableau-imprimer-selection": [
+   513.4,
+   650.0,
+   171.1,
+   30.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   689.0,
+   1390.0,
+   769.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   689.0,
+   167.4,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1311.0,
+   734.0,
+   104.0,
+   57.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    808.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    848.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    892.4,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.8,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1157.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "6 alerte(s) en attente",
+   "rect": [
+    1197.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1243.2,
+    0.0,
+    184.8,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Sexe",
+   "rect": [
+    369.0,
+    545.0,
+    158.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Couverture",
+   "rect": [
+    535.0,
+    545.0,
+    228.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Prise en charge",
+   "rect": [
+    771.0,
+    545.0,
+    256.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Situation",
+   "rect": [
+    1035.0,
+    545.0,
+    172.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Tranche d’âge",
+   "rect": [
+    41.0,
+    591.0,
+    284.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Groupe sanguin",
+   "rect": [
+    333.0,
+    591.0,
+    242.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Quartier",
+   "rect": [
+    583.0,
+    591.0,
+    200.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    744.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1367.0,
+    744.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    817.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1367.0,
+    817.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1367.0,
+    882.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    939.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1367.0,
+    939.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1327.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Imprimer l’état",
+   "rect": [
+    1367.0,
+    996.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

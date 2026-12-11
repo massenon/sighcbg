@@ -116,3 +116,11 @@ Timer relancerServiceMere(Future<void> Function() demarrer, {Duration intervalle
   });
   return t;
 }
+
+/// LA GARDE D'ERREURS DE LA ZONE DU POSTE (10/12/2026) : la mère EMBARQUÉE sert les fileuls dans le même processus que l'écran. Une erreur asynchrone qu'aucun gestionnaire ne
+/// rattrape (un client qui coupe pendant l'envoi d'un corps, une socket qui se ferme sous une réponse) ne doit pas faire tomber le poste ni son service : elle est DITE (journal
+/// technique, [dire]) et gardée. Rend `true` (« traitée ») pour `PlatformDispatcher.instance.onError`. Les erreurs de rendu restent celles de `FlutterError`.
+bool garderErreurNonRattrapee(Object erreur, StackTrace pile, {void Function(String)? dire}) {
+  (dire ?? debugPrint)('Erreur non rattrapée, gardée (le poste et son service continuent) : $erreur\n${pile.toString().split('\n').take(4).join('\n')}');
+  return true;
+}

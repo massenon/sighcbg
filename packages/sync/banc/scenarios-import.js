@@ -337,13 +337,17 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     verifier('aucune ligne de l\'inventaire de F2 n\'est arrivée chez F1, même dans ses fiches restantes', !JSON.stringify(await f1.liste('demandesImport')).includes(STOCK_SECRET));
     verifier('la mère n\'a écrit AUCUN lot pour le refusé : le stock reste celui de la première demande (150, deux lots), la mère l\'emporte', (await compte('lots')) === 2 && (await compte('mouvements')) === 2);
 
-    /* 5. LA MÈRE EST INJOIGNABLE : la demande ET la variation du fileul attendent dans sa file (hors ligne d'abord), puis arrivent UNE fois ; la mère est ensuite TUÉE, relancée sur sa base */
+    /* 5. LA MÈRE EST INJOIGNABLE : la demande ET la variation du fileul attendent dans sa file (hors ligne d'abord), puis arrivent UNE fois ; la mère est ensuite TUÉE, relancée sur sa base.
+       ADR-0010 (Direction, 24/11/2026) : le chemin par défaut d'un poste fileul est `les_deux`, le réseau local d'abord, LE RELAIS EN SECOURS. Couper le seul réseau local
+       laisse la mère joignable par le relais (le poste Dart y passe, comme l'éprouve FILEUL-RELAIS) : « injoignable », c'est le réseau local ET l'accès au relais coupés. */
     m.reseau.regler('ferme');
+    m.internet.regler('ferme');
     await f1.ecrire({ type: 'creer', collection: 'demandesImport', fiche: 'DIM-F1G-3', champs: demande('DIMG3', { fichier: 'hors-ligne.xlsx', lotLocalId: 'LOT-DIMG3-1' }) });
     await f1.ecrire({ type: 'creer', collection: 'deltasCompteurs', fiche: 'F1~2~0', champs: { cle: 'lots/LOT-DIMG1-2/quantiteRestante', delta: -5, poste: 'F1' } });
     await dormir(700);
     verifier('mère injoignable : la demande et la sortie restent dans la file du fileul, la mère ne les a pas', (await f1.etat()).en_attente >= 2 && (await compte('demandesImport')) === 2 && (await compte('deltasCompteurs')) === 1, await f1.etat());
     m.reseau.regler('ouvert');
+    m.internet.regler('ouvert');
     verifier('le réseau revient : la demande et la sortie arrivent à la mère, UNE fois chacune', await attendre(async () => (await compte('demandesImport')) === 3 && (await compte('deltasCompteurs')) === 2 && await f1.vide(), 20000), [await compte('demandesImport'), await compte('deltasCompteurs')]);
     await m.mere.tuer();
     await f2.ecrire({ type: 'creer', collection: 'deltasCompteurs', fiche: 'F2~1~0', champs: { cle: 'lots/LOT-DIMG1-1/quantiteRestante', delta: -3, poste: 'F2' } });

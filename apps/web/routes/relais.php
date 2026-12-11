@@ -54,3 +54,5 @@ require __DIR__.'/satisfaction.php';
 require __DIR__.'/relais-sms.php';
 /* Demande d'accès d'un poste non rattaché par le relais seul (24/11/2026, fichier à part). */
 require __DIR__.'/relais-acces.php';
+/* Contact de l'éditeur par le relais (11/12/2026, fichier à part). */
+require __DIR__.'/relais-contact.php';

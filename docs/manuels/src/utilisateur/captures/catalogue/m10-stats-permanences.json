@@ -4,7 +4,7 @@
  "libelle": "Statistiques des permanences",
  "domaine": "RH",
  "module": "M10",
- "moduleLibelle": "Ressources humaines",
+ "moduleLibelle": "Temps & présence",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 678
+ "dureeMs": 647
 }

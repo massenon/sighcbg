@@ -130,7 +130,9 @@ void main() {
     expect(m.collection('ecritures').actives.where((e) => e['origine'] == 'Facture d’avoir'), isEmpty);
   });
 
-  cas('fille consolidée dans une mère : l\'avoir est refusé en NOMMANT la mère', (t) async {
+  // AVENANT AUTOMATIQUE (décision de l'utilisateur du 10/12/2026) : l'avoir d'une fille consolidée n'est plus refusé ; il est émis et repris dans un AVENANT
+  // à la facture mensuelle, que le poste NOMME.
+  cas('fille consolidée dans une mère : l\'avoir est émis et repris dans un avenant qui NOMME la mère', (t) async {
     final m = magasin();
     final f = cible(m);
     m.collection('facturesMere').inserer({
@@ -147,7 +149,13 @@ void main() {
     await toucher(t, find.text('$ligne').first);
     await toucher(t, find.widgetWithText(BoutonSigh, 'Émettre l’avoir'));
     expect(find.textContaining('FM-2026-0042'), findsWidgets);
-    expect(m.collection('avoirs').actives, isEmpty);
+    final a = m.collection('avoirs').actives.single;
+    final avenants = m.collection('facturesMere').toutes.where((x) => x['nature'] == 'avenant').toList();
+    expect(avenants.length, 1);
+    expect(avenants.single['avenantDe'], 'FM-T');
+    expect(avenants.single['avenantDeNumero'], 'FM-2026-0042');
+    expect('$avenants', contains('${a['reference']}'), reason: 'l’avenant reprend l’avoir');
+    expect(m.collection('audit').toutes.any((e) => e['action'] == 'Avenant à la facture mensuelle de l’assureur'), isTrue);
   });
 
   cas('RBAC : un profil sans droit d\'écriture sur l\'écran consulte les avoirs sans pouvoir en émettre',
@@ -177,7 +185,8 @@ void main() {
     expect(r['nature'], 'Annulation');
     final apres = m.collection('factures').parId(f['id'])!;
     expect(apres['statutPaiement'], 'impayee');
-    expect(apres['statutMecef'], 'rejete');
+    // Décision de la Direction du 06/12/2026 : une pièce jamais normalisée puis annulée est « Sans objet » (plus « rejetée »).
+    expect(apres['statutMecef'], 'sans_objet');
     expect(apres['annulee'], true);
     expect(m.collection('factures').actives.any((x) => x['id'] == f['id']), isTrue, reason: 'Jamais supprimée');
     await toucher(t, find.text('Annuler').last);

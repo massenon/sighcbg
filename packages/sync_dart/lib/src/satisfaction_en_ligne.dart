@@ -126,7 +126,8 @@ class SatisfactionEnLigne {
   static const prefixeRevoque = 'satisfaction:revoque:';
 
   /// Intervalle minimal entre deux relèves automatiques (cadence interne : la relève sur demande passe outre).
-  static const intervalleReleveMs = 60 * 1000;
+  /// (Variable seulement pour qu'un essai de bout en bout n'attende pas une minute : la production garde la minute.)
+  static int intervalleReleveMs = 60 * 1000;
 
   bool _enCours = false;
   CleSatisfaction? _cle;

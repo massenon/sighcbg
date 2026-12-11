@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique;
-import 'package:sigh_poste/kit/kit.dart' show BoutonSigh;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, LibellesRoles, roleArbitreBesoins;
+import 'package:sigh_poste/kit/kit.dart' show BoutonSigh, SyntheseSigh;
 import 'package:sigh_poste/main.dart';
 
 /// Aides communes des tests des tableaux de bord par poste (DASH). Les attendus sont les RELEVÉS de l'écran réel de la maquette
@@ -23,7 +23,10 @@ M vecteurs() => obj(obj(jsonDecode(File('../../packages/domaine/test/vecteurs/tb
 
 /// Espaces fines et insécables du formatage français → espace ordinaire (le pilote de la maquette a normalisé les siennes).
 /// ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : la maquette écrit « validation DA » ; le poste écrit « validation Direction ».
-String ecartDirection(String s) => s.replaceAll('Validation DA requise', 'Validation Direction requise').replaceAll('validation DA requise', 'validation Direction requise');
+/// Le libellé du rôle qui valide est RÉGLABLE (point E, 09/12/2026) : défaut de l'installation, lu par `LibellesRoles`.
+String ecartDirection(String s) =>
+    s.replaceAll('Validation DA', 'Validation ${LibellesRoles.libelle(roleArbitreBesoins)}').replaceAll('validation DA requise', 'validation ${LibellesRoles.libelle(roleArbitreBesoins)} requise');
+String ecartPoste(String s) => s == 'DAF' ? 'Direction' : s;
 
 String sp(String s) => s.replaceAll(RegExp(r'[\s  ]+'), ' ').trim();
 
@@ -57,7 +60,12 @@ List<String> textes(WidgetTester t) => [
 List<(String, String)> kpis(WidgetTester t) {
   final l = [for (final w in t.widgetList<Text>(find.byKey(const Key('kit:kpi-libelle')))) sp(w.data!)];
   final v = [for (final w in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur')))) sp(w.data!)];
-  return [for (var i = 0; i < l.length; i++) (l[i], v[i])];
+  // Quatre cartes au plus par écran (Direction, 07/12/2026) : les indicateurs suivants se lisent dans la ligne de synthèse, à la suite.
+  return [
+    for (var i = 0; i < l.length; i++) (l[i], v[i]),
+    for (final s in t.widgetList<SyntheseSigh>(find.byType(SyntheseSigh)))
+      for (final (a, b) in s.elements) (sp(a), sp(b)),
+  ];
 }
 
 M? bloc(M v, String cle) => [for (final b in liste(v['blocs'])) if (b[cle] != null) b].firstOrNull;
@@ -120,7 +128,7 @@ void comparer(WidgetTester t, M v, {bool parcours = true}) {
         expect(find.byKey(Key('tba:parcours:${g['titre']}')), findsOneWidget, reason: 'parcours « ${g['titre']} »');
         for (final e in liste(g['etapes'])) {
           expect(a('${e['libelle']}'), isTrue, reason: 'étape « ${e['libelle']} »');
-          if (e['poste'] != null) expect(a('${e['poste']}'), isTrue, reason: 'poste « ${e['poste']} »');
+          if (e['poste'] != null) expect(a(ecartPoste('${e['poste']}')), isTrue, reason: 'poste « ${e['poste']} »');
           // La maquette numérote sous le sigle CBG ; le poste cite le sigle de la clinique en vigueur.
           if (e['detail'] != null) expect(a('${e['detail']}'.replaceAll('Code CBG/', 'Code ${IdentiteClinique.sigle}/')), isTrue, reason: 'détail de « ${e['libelle']} »');
         }

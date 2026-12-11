@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Relais\Format;
+use App\Relais\IndicateursClinique;
 use App\Relais\Synchro\Boites;
 use App\Relais\Synchro\Historique;
 use App\Relais\Synchro\ListeBlanche;
@@ -11,8 +13,6 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Relais\Format;
-use App\Relais\IndicateursClinique;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -91,7 +91,7 @@ class RelaisController extends Controller
            pas la valeur. L'autorité est la table de la mère, relue à chaque dépôt. */
         $profil = $r->input('profil');
         $fonction = $r->input('fonction');
-        $expire = $r->input('expire_le');
+        /* Un code d'appairage n'a PAS de durée de validité (Direction, 03/12/2026) : un éventuel `expire_le` envoyé par une mère plus ancienne est ignoré, jamais stocké ni contrôlé. */
         /* 24/11/2026 : un corps sans empreinte (`{}`) répondait {ok:true} et ne posait AUCUN code utilisable : la mère croyait avoir déclaré un code que personne ne pouvait appairer. L'empreinte
            (SHA-256 du code, 64 caractères hexadécimaux) est exigée ; sinon refus nommé, rien n'est écrit. */
         $hash = $r->input('hash');
@@ -100,7 +100,6 @@ class RelaisController extends Controller
         }
         DB::table('relais_codes')->insertOrIgnore([
             'hash' => $hash, 'utilise' => false, 'cree' => (int) (microtime(true) * 1000),
-            'expire_le' => is_numeric($expire) && (int) $expire > 0 ? (int) $expire : null,
             'profil' => is_string($profil) && $profil !== '' ? mb_substr($profil, 0, 32) : null,
             'fonction' => is_string($fonction) && $fonction !== '' ? mb_substr($fonction, 0, 32) : null,
         ]);
@@ -121,9 +120,6 @@ class RelaisController extends Controller
         }
         if (($c->coupe_le ?? null) !== null) {
             $this->refus(403, 'code_coupe', 'Ce code a été coupé au panneau du relais.', ['geste' => 'Demander un nouveau code à la console de la mère']);
-        }
-        if ($c->expire_le !== null && (int) (microtime(true) * 1000) > (int) $c->expire_le) {
-            $this->refus(403, 'code_expire', 'Ce code a expiré : demander un nouveau code à la console de la mère.');
         }
         $uuid = (string) $r->input('uuid');
         if ($uuid === '') {

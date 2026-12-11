@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'aide_kpis.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -72,7 +74,9 @@ void cas(String nom, Future<void> Function(WidgetTester) corps) => testWidgets(n
 
 List<String> kpis(WidgetTester t) => [for (final w in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur')))) sp(w.data ?? '')];
 
-List<String> libellesKpi(WidgetTester t) => [for (final w in t.widgetList<Text>(find.byKey(const Key('kit:kpi-libelle')))) sp(w.data ?? '')];
+/// Les libellés des cartes, puis ceux de la ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
+List<String> libellesKpi(WidgetTester t) =>
+    [for (final w in t.widgetList<Text>(find.byKey(const Key('kit:kpi-libelle')))) sp(w.data ?? ''), for (final (l, _) in syntheseAffichee(t)) sp(l)];
 
 /// Tous les textes affichés (Text.data ET Text.rich — le cartouche d'une pièce est « libellé : valeur »), espaces normalisées.
 List<String> textes(WidgetTester t) => [
@@ -85,7 +89,11 @@ Finder texteSp(String s) => find.byWidgetPredicate((w) => w is Text && w.data !=
 /// Les KPI de la maquette : libellé → valeur.
 Map<String, String> kpisVecteur(Object? liste) => {for (final k in lm(liste)) '${k['label']}': sp('${k['valeur']}')};
 
-Map<String, String> kpisAffiches(WidgetTester t) => {for (final (i, l) in libellesKpi(t).indexed) l: kpis(t)[i]};
+/// Cartes puis ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
+Map<String, String> kpisAffiches(WidgetTester t) => {
+      for (final (i, w) in t.widgetList<Text>(find.byKey(const Key('kit:kpi-libelle'))).indexed) sp(w.data ?? ''): kpis(t)[i],
+      for (final (l, v) in syntheseAffichee(t)) sp(l): sp(v)
+    };
 
 /// Les bulletins que la maquette a écrits à la génération (octobre puis mai), prêts à être posés dans le registre : le plus récent en tête.
 List<M> bulletinsVecteur() {

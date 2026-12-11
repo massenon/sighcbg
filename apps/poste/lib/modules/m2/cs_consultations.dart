@@ -7,6 +7,8 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
+import '../m8/facture_sortie_vue.dart' show blocFactureFinPriseEnCharge;
 import '../../shell/contexte_ecran.dart';
 import 'cs_commun.dart';
 import 'cs_modale.dart';
@@ -62,19 +64,21 @@ class _Corps extends StatelessWidget {
     final prix = {for (final t in types) t.valeur: prixDuType(m, t, jour)};
     final ancien = existante != null && '${existante['type'] ?? ''}'.isNotEmpty && types.every((t) => t.valeur != '${existante['typeValeur']}') ? '${existante['type']}' : null;
     return [
+        // Dossier patient, Praticien et Type de consultation sur UNE rangée, trois colonnes égales (Direction, 01/12/2026).
         const ChampDef.section('Patient et praticien'),
         ChampDef(
             nom: 'patientCode',
             libelle: 'Dossier patient',
             type: TypeChamp.select,
             requis: true,
-            col: ColChamp.plein,
+            col: ColChamp.tiers,
             options: optionsPatientsCs(c.magasin)),
         ChampDef(
             nom: 'medecin',
             libelle: 'Praticien',
             type: TypeChamp.select,
             requis: true,
+            col: ColChamp.tiers,
             options: optionsMedecinsCs(c.magasin)),
         ChampDef(
             nom: 'typeConsultation',
@@ -82,7 +86,7 @@ class _Corps extends StatelessWidget {
             type: TypeChamp.select,
             requis: true,
             sansPreselection: true,
-            col: ColChamp.plein,
+            col: ColChamp.tiers,
             options: [
               for (final t in types) OptionChamp(t.valeur, prix[t.valeur]!.absent ? '${t.libelle} — tarif à valider' : t.libelle),
               if (ancien != null) OptionChamp('$_prefixeAncien$ancien', '$ancien (ancien type, tarif conservé)'),
@@ -91,10 +95,12 @@ class _Corps extends StatelessWidget {
         const ChampDef(
             nom: 'date',
             libelle: 'Date et heure',
+            type: TypeChamp.dateHeure,
             requis: true,
-            indicatif: 'AAAA-MM-JJThh:mm'),
+            col: ColChamp.demi),
+        // Date et heure, et motif sur UNE rangée (Direction, 01/12/2026).
         const ChampDef(
-            nom: 'motif', libelle: 'Motif', requis: true, col: ColChamp.plein),
+            nom: 'motif', libelle: 'Motif', requis: true, col: ColChamp.demi),
         const ChampDef(
             nom: 'diagnostic',
             libelle: 'Diagnostic',
@@ -199,26 +205,12 @@ class _Corps extends StatelessWidget {
     return '$_prefixeAncien${r['type'] ?? ''}';
   }
 
-  /// Ce que le formulaire dit du tarif : il se CHOISIT ; les types sans prix en vigueur sont nommés et renvoient vers « Tarifs de consultation ».
-  Widget _noteTarifs() {
-    final m = c.magasin;
-    final jour = tarIso(c.aujourdhui);
-    final sans = [for (final t in typesConsultation(m)) if (prixDuType(m, t, jour).absent) t.libelle];
-    return NoteSigh(
-        sans.isEmpty
-            ? 'Le tarif se choisit : il est celui de « Tarifs de consultation », en vigueur à la date de la consultation.'
-            : 'Le tarif se choisit : il est celui de « Tarifs de consultation ». Sans prix en vigueur (à valider), la consultation est refusée : ${sans.join(', ')}.',
-        key: const Key('consultation:note-tarifs'),
-        icone: LucideIcons.tag);
-  }
-
   void _ouvrir(Fiche? r) {
     final m = c.magasin;
     modaleFormulaire(ecran,
         titre: r == null ? 'Nouvelle consultation' : 'Modifier la consultation',
         champs: _champs(existante: r),
         libelleOk: r == null ? 'Créer' : 'Enregistrer',
-        avant: _noteTarifs(),
         initial: r == null
             ? {
                 'statut': 'en_cours',
@@ -282,6 +274,11 @@ class _Corps extends StatelessWidget {
         NoteSigh(
             'Patient couvert par ${p['assureurNom'] ?? p['assureur']} à hauteur de ${p['tauxPriseEnCharge']} %. La facturation appliquera la répartition patient / assureur.',
             icone: LucideIcons.shieldCheck),
+      ],
+      // FIN DE PRISE EN CHARGE (Direction, 03/12/2026) : une consultation TERMINÉE se facture, avec ce qui l'a accompagnée le jour même (examens, soins, médicaments délivrés), par le moteur de la facture de sortie.
+      if (r['statut'] == 'terminee') ...[
+        const SizedBox(height: 16),
+        blocFactureFinPriseEnCharge(ecran, c, type: hosFinConsultation, patientId: r['patientId'], jour: DateTime.tryParse('${r['date'] ?? ''}')),
       ],
     ]);
   }
@@ -387,7 +384,7 @@ class _Corps extends StatelessWidget {
         FiltreTableau(nom: 'medecin', libelle: 'Praticien', options: medecins),
       ],
       taillePage: 12,
-      selectionnable: !archive,
+      selectionnable: !archive || peutSuppressionDefinitive(c),
       nomExport: 'consultations',
       triInitial: 'date',
       sensInitial: 'desc',
@@ -407,6 +404,8 @@ class _Corps extends StatelessWidget {
               taille: TailleBouton.sm,
               onPressed: () => _ouvrir(null)),
       ],
+      archivage: archive ? null : ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'consultation'),
+      actionsGroupe: archive ? actionsGroupeSuppressionDefinitive(ecran, c, col) : null,
       actionsLigne: (context, r) => archive
           ? [
               if (c.droit.annuler)
@@ -418,6 +417,7 @@ class _Corps extends StatelessWidget {
                       ToastsSigh.afficher(ecran, 'Enregistrement restauré.',
                           type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ecran, col, r),
             ]
           : [
               BoutonIcone(

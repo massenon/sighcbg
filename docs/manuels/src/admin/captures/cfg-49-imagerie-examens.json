@@ -41,7 +41,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    369.0,
+    868.3,
     495.0,
     102.3,
     30.0
@@ -50,7 +50,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    479.3,
+    978.6,
     495.0,
     97.1,
     30.0
@@ -59,48 +59,28 @@
   {
    "libelle": "Nouvel examen",
    "rect": [
-    584.4,
+    1083.7,
     496.0,
     135.9,
     28.0
    ]
   },
   {
-   "libelle": "Modifier",
+   "libelle": "Historique des prix",
    "icone": true,
    "rect": [
-    1327.0,
-    589.0,
+    1247.0,
+    605.0,
     36.0,
     36.0
    ]
   },
   {
-   "libelle": "Archiver",
+   "libelle": "Groupe de taxe DGI",
    "icone": true,
    "rect": [
-    1367.0,
-    589.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Modifier",
-   "icone": true,
-   "rect": [
-    1327.0,
-    646.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "libelle": "Archiver",
-   "icone": true,
-   "rect": [
-    1367.0,
-    646.0,
+    1287.0,
+    605.0,
     36.0,
     36.0
    ]
@@ -110,7 +90,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    703.0,
+    605.0,
     36.0,
     36.0
    ]
@@ -120,7 +100,27 @@
    "icone": true,
    "rect": [
     1367.0,
-    703.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    662.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    662.0,
     36.0,
     36.0
    ]
@@ -130,7 +130,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    760.0,
+    662.0,
     36.0,
     36.0
    ]
@@ -140,7 +140,27 @@
    "icone": true,
    "rect": [
     1367.0,
-    760.0,
+    662.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    719.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    719.0,
     36.0,
     36.0
    ]
@@ -150,7 +170,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    817.0,
+    719.0,
     36.0,
     36.0
    ]
@@ -160,7 +180,27 @@
    "icone": true,
    "rect": [
     1367.0,
-    817.0,
+    719.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    776.0,
     36.0,
     36.0
    ]
@@ -170,7 +210,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    874.0,
+    776.0,
     36.0,
     36.0
    ]
@@ -180,7 +220,27 @@
    "icone": true,
    "rect": [
     1367.0,
-    874.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    833.0,
     36.0,
     36.0
    ]
@@ -190,7 +250,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    933.0,
+    833.0,
     36.0,
     36.0
    ]
@@ -200,7 +260,27 @@
    "icone": true,
    "rect": [
     1367.0,
-    933.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    890.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    890.0,
     36.0,
     36.0
    ]
@@ -210,7 +290,7 @@
    "icone": true,
    "rect": [
     1327.0,
-    992.0,
+    890.0,
     36.0,
     36.0
    ]
@@ -220,7 +300,47 @@
    "icone": true,
    "rect": [
     1367.0,
-    992.0,
+    890.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Historique des prix",
+   "icone": true,
+   "rect": [
+    1247.0,
+    949.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1287.0,
+    949.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    949.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    949.0,
     36.0,
     36.0
    ]
@@ -230,7 +350,7 @@
    "case": true,
    "rect": [
     37.0,
-    599.0,
+    615.0,
     16.0,
     16.0
    ]
@@ -240,7 +360,7 @@
    "case": true,
    "rect": [
     37.0,
-    656.0,
+    672.0,
     16.0,
     16.0
    ]
@@ -250,7 +370,7 @@
    "case": true,
    "rect": [
     37.0,
-    713.0,
+    729.0,
     16.0,
     16.0
    ]
@@ -260,7 +380,7 @@
    "case": true,
    "rect": [
     37.0,
-    770.0,
+    786.0,
     16.0,
     16.0
    ]
@@ -270,7 +390,7 @@
    "case": true,
    "rect": [
     37.0,
-    827.0,
+    843.0,
     16.0,
     16.0
    ]
@@ -280,7 +400,7 @@
    "case": true,
    "rect": [
     37.0,
-    884.0,
+    900.0,
     16.0,
     16.0
    ]
@@ -290,7 +410,7 @@
    "case": true,
    "rect": [
     37.0,
-    943.0,
+    959.0,
     16.0,
     16.0
    ]
@@ -298,6 +418,12 @@
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -318,7 +444,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -340,61 +466,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -408,73 +552,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.8,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.8,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   256.1,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.7,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   583.5,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.1,
+   850.6,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.1,
+   905.6,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   833.8,
+   1032.8,
    60.0,
-   114.8,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.7,
+  "raccourci-Assistant": [
+   1361.0,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.8,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.1,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -513,10 +675,10 @@
    43.6,
    17.0
   ],
-  "fil-lien:2": [
-   166.5,
+  "fil-lien:1": [
+   91.6,
    116.0,
-   132.1,
+   193.1,
    17.0
   ],
   "titre-page": [
@@ -585,11 +747,17 @@
    130.4,
    42.0
   ],
+  "kit:onglet:birads": [
+   276.2,
+   419.0,
+   112.2,
+   42.0
+  ],
   "kit:tableau": [
    24.0,
    478.0,
    1392.0,
-   731.0
+   747.0
   ],
   "kit:tableau-barre": [
    25.0,
@@ -607,65 +775,131 @@
    25.0,
    542.0,
    1390.0,
-   611.0
+   627.0
   ],
   "kit:tableau-entete": [
    65.0,
-   542.0,
-   170.6,
+   550.0,
+   128.3,
    37.0
   ],
   "kit:tableau-ligne": [
-   1311.0,
-   579.0,
-   104.0,
+   1231.0,
+   595.0,
+   184.0,
    57.0
+  ],
+  "imagerie:historique-prix:IMG-ECHO-PEL": [
+   1247.0,
+   605.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:IMG-ECHO-PEL": [
+   1287.0,
+   605.0,
+   36.0,
+   36.0
   ],
   "cfa:modifier:EXI01": [
    1327.0,
-   589.0,
+   605.0,
+   36.0,
+   36.0
+  ],
+  "imagerie:historique-prix:IMG-ECHO-ABD": [
+   1247.0,
+   662.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:IMG-ECHO-ABD": [
+   1287.0,
+   662.0,
    36.0,
    36.0
   ],
   "cfa:modifier:EXI02": [
    1327.0,
-   646.0,
+   662.0,
+   36.0,
+   36.0
+  ],
+  "imagerie:historique-prix:IMG-ECHO-ABP": [
+   1247.0,
+   719.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:IMG-ECHO-ABP": [
+   1287.0,
+   719.0,
    36.0,
    36.0
   ],
   "cfa:modifier:EXI03": [
    1327.0,
-   703.0,
+   719.0,
+   36.0,
+   36.0
+  ],
+  "imagerie:historique-prix:IMG-ECHO-PRO": [
+   1247.0,
+   776.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:IMG-ECHO-PRO": [
+   1287.0,
+   776.0,
    36.0,
    36.0
   ],
   "cfa:modifier:EXI04": [
    1327.0,
-   760.0,
+   776.0,
+   36.0,
+   36.0
+  ],
+  "imagerie:historique-prix:IMG-ECHO-OBS": [
+   1247.0,
+   833.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:IMG-ECHO-OBS": [
+   1287.0,
+   833.0,
    36.0,
    36.0
   ],
   "cfa:modifier:EXI05": [
    1327.0,
-   817.0,
+   833.0,
+   36.0,
+   36.0
+  ],
+  "imagerie:historique-prix:IMG-ECHO-OBS1": [
+   1247.0,
+   890.0,
    36.0,
    36.0
   ],
   "cfa:modifier:EXI06": [
    1327.0,
-   874.0,
+   890.0,
+   36.0,
+   36.0
+  ],
+  "imagerie:historique-prix:IMG-ECHO-OBS1E": [
+   1247.0,
+   949.0,
    36.0,
    36.0
   ],
   "cfa:modifier:EXI07": [
    1327.0,
-   933.0,
-   36.0,
-   36.0
-  ],
-  "cfa:modifier:EXI08": [
-   1327.0,
-   992.0,
+   949.0,
    36.0,
    36.0
   ],
@@ -686,25 +920,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -713,7 +965,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -722,7 +974,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0
@@ -738,37 +990,19 @@
    ]
   },
   {
-   "message": "Modifier",
+   "message": "Historique des prix",
    "rect": [
-    1327.0,
-    589.0,
+    1247.0,
+    605.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "Archiver",
+   "message": "Groupe de taxe DGI",
    "rect": [
-    1367.0,
-    589.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Modifier",
-   "rect": [
-    1327.0,
-    646.0,
-    36.0,
-    36.0
-   ]
-  },
-  {
-   "message": "Archiver",
-   "rect": [
-    1367.0,
-    646.0,
+    1287.0,
+    605.0,
     36.0,
     36.0
    ]
@@ -777,7 +1011,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    703.0,
+    605.0,
     36.0,
     36.0
    ]
@@ -786,7 +1020,25 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    703.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    662.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    662.0,
     36.0,
     36.0
    ]
@@ -795,7 +1047,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    760.0,
+    662.0,
     36.0,
     36.0
    ]
@@ -804,7 +1056,25 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    760.0,
+    662.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    719.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    719.0,
     36.0,
     36.0
    ]
@@ -813,7 +1083,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    817.0,
+    719.0,
     36.0,
     36.0
    ]
@@ -822,7 +1092,25 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    817.0,
+    719.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    776.0,
     36.0,
     36.0
    ]
@@ -831,7 +1119,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    874.0,
+    776.0,
     36.0,
     36.0
    ]
@@ -840,7 +1128,25 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    874.0,
+    776.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    833.0,
     36.0,
     36.0
    ]
@@ -849,7 +1155,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    933.0,
+    833.0,
     36.0,
     36.0
    ]
@@ -858,7 +1164,25 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    933.0,
+    833.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    890.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    890.0,
     36.0,
     36.0
    ]
@@ -867,7 +1191,7 @@
    "message": "Modifier",
    "rect": [
     1327.0,
-    992.0,
+    890.0,
     36.0,
     36.0
    ]
@@ -876,7 +1200,43 @@
    "message": "Archiver",
    "rect": [
     1367.0,
-    992.0,
+    890.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Historique des prix",
+   "rect": [
+    1247.0,
+    949.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1287.0,
+    949.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    949.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    949.0,
     36.0,
     36.0
    ]

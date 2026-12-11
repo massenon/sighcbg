@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Panneau\DoubleAuthentification;
 use App\Models\User;
+use App\Relais\QrCode;
 use App\Relais\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -91,7 +92,7 @@ class DoubleAuthentificationTest extends TestCase
         $this->assertNotSame('', $secret);
         // Le CODE QR du lien de configuration (24/11/2026) : dessiné par le relais (SVG en ligne, aucun service externe), il porte EXACTEMENT le lien `otpauth://` (relu par QrCodeTest).
         $lien = Totp::lien((string) config('identite.nom', 'Relais'), (string) $u->email, $secret);
-        $c->assertSeeHtml(\App\Relais\QrCode::encoder($lien)->svg(4, 'Code QR de la clé de configuration'));
+        $c->assertSeeHtml(QrCode::encoder($lien)->svg(4, 'Code QR de la clé de configuration'));
         $c->assertDontSeeHtml('<img src="http');
         $c->assertSee(Totp::lisible($secret))->set('code', '000000')->call('activer')->assertSee('Code refusé');
         $this->assertFalse($u->fresh()->totp_actif);

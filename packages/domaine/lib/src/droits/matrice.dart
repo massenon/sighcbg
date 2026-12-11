@@ -1,4 +1,5 @@
 import '../configuration/cfb_regles.dart' show CfbFermetures;
+import '../securite/libelles_roles.dart' show LibellesRoles;
 
 /// Droits d'un rôle sur un écran : voir, éditer, annuler. « Lecture seule » n'est pas un quatrième droit : un écran
 /// visible sans droit d'éditer EST en lecture seule.
@@ -130,6 +131,19 @@ class MatriceDroits {
     return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
   }
 
+  /// Sur [ecran], tout rôle qui ÉDITE reçoit aussi ANNULER (archiver) : un registre où « qui écrit archive » (Direction, 01/12/2026, documents comptables numérisés). Un rôle qui ne fait
+  /// que LIRE reste en lecture ; un rôle sans l'écran ne le reçoit pas. Aucun nom de rôle : la matrice reçue (en force, fiches de rôle comprises) décide qui édite.
+  MatriceDroits avecAnnulationPourQuiEdite(String ecran) {
+    final parRole = <String, Map<String, Droit>>{};
+    _parRole.forEach((role, ecrans) {
+      final nouveau = {...ecrans};
+      final d = ecrans[ecran];
+      if (d != null && d.voir && d.editer && !d.annuler) nouveau[ecran] = const Droit(voir: true, editer: true, annuler: true);
+      parRole[role] = nouveau;
+    });
+    return MatriceDroits._(parRole, _archives, _libelles, _accueils, rolesBruts, fermetures);
+  }
+
   /// Les rôles de [roles] reçoivent la LECTURE de [ecran] s'ils ne l'ont pas déjà (ce qu'ils ont de plus, éditer ou annuler, est conservé) : un écran OUVERT PAR UN GESTE RÉSERVÉ (le pharmacien qui
   /// valide les bons de retour lit l'écran des bons sans ouvrir le reste de la caisse). Un rôle inconnu de la matrice est ignoré.
   MatriceDroits avecLectureAccordee(String ecran, Iterable<String> roles) {
@@ -187,7 +201,8 @@ class MatriceDroits {
 
   bool roleConnu(String role) => _libelles.containsKey(role);
 
-  String? libelle(String role) => _libelles[role];
+  /// Le libellé AFFICHÉ d'un rôle connu : le réglage des libellés de rôle (point E, 09/12/2026, `LibellesRoles`) quand il le nomme, sinon celui de la matrice. `null` : rôle inconnu.
+  String? libelle(String role) => _libelles.containsKey(role) ? (LibellesRoles.de(role) ?? _libelles[role]) : null;
 
   /// Page d'accueil du rôle (`home` de la maquette), si elle existe.
   String? accueil(String role) => _accueils[role];

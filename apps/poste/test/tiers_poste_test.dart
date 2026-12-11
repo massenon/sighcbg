@@ -75,7 +75,7 @@ void main() {
       expect(code, 'TP-001');
       final p = proposer(m, code);
       expect(p['ok'], isTrue, reason: '$p');
-      expect(tp(m, 'caissier').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'})['code'], 'IMPUTATION_AIB_RESERVEE');
+      expect(tp(m, 'caissier').deciderAib(p['id'], {'appliquer': true, 'taux': '5'})['code'], 'IMPUTATION_AIB_RESERVEE');
       expect(tp(m, 'caissier').emettre(p['id'])['code'], 'TIERS_AIB_DECISION_ABSENTE', reason: 'le caissier émet mais la décision d\'AIB manque');
       expect(tp(m, 'medecin').emettre(p['id'])['code'], 'FACTURE_TIERS_RESERVEE');
       expect(tp(m, 'caissier').delettrer('x', 'm')['code'], 'LETTRAGE_TIERS_RESERVE', reason: 'corriger : pas le caissier');
@@ -88,7 +88,7 @@ void main() {
       final code = tiers(m);
       final p = proposer(m, code);
       expect((p['fiche'] as Map)['patientIds'], ['PAT-T1', 'PAT-T2']);
-      expect(tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'})['ok'], isTrue);
+      expect(tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'})['ok'], isTrue);
       final e = tp(m, 'caissier').emettre(p['id']);
       expect(e['ok'], isTrue, reason: '$e');
       expect(e['numero'], 'FT-2026-0001');
@@ -97,7 +97,7 @@ void main() {
       final f = monde(fileul: true);
       final c2 = tiers(f);
       final p2 = proposer(f, c2);
-      tp(f, 'da').deciderAib(p2['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+      tp(f, 'da').deciderAib(p2['id'], {'appliquer': true, 'taux': '5'});
       final e2 = tp(f, 'caissier').emettre(p2['id']);
       expect(e2['numero'], 'FT-2026-PROV-PF1-0001');
       expect(e2['provisoire'], isTrue);
@@ -125,7 +125,7 @@ void main() {
       final m = monde();
       final code = tiers(m);
       final p = proposer(m, code);
-      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'});
       final e = tp(m, 'caissier').emettre(p['id']);
       expect([e['montantDu'], e['aib'], e['ecritureStatut']], [26250, 1250, 'passee']);
       final f = m.collection(d.colFacturesTiers).parId(p['id'])!;
@@ -139,18 +139,17 @@ void main() {
       expect(m.collection('audit').toutes.any((a) => a['action'] == 'Facture à un tiers : émission' && a['reference'] == 'FT-2026-0001'), isTrue, reason: 'RG-12');
     });
 
-    test('mode AIB soustrait (réglage de clinique) : dû = base - AIB, AUCUNE écriture (AIB subi, D4), la pièce le dit ; sans AIB l\'écriture est passée', () {
+    test('mode AIB soustrait (l\'assureur retient l\'AIB) : dû = base - AIB, l\'écriture est PASSÉE avec l\'AIB subi (01/12/2026) ; sans AIB aussi', () {
       final m = monde(mode: d.tiersModeAibSoustrait);
       final code = tiers(m);
       final p = proposer(m, code);
-      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'});
       final avant = m.collection('ecritures').toutes.length;
       final e = tp(m, 'caissier').emettre(p['id']);
-      expect([e['montantDu'], e['aib'], e['ecritureStatut']], [23750, 1250, 'non_passee']);
-      expect(m.collection('ecritures').toutes.length, avant, reason: 'aucune écriture d\'AIB subi');
-      final f = m.collection(d.colFacturesTiers).parId(p['id'])!;
-      expect(f['ecritureRaison'], d.ecritureNonPasseeAibSubi);
-      expect('${f['ecritureMotif']}', contains('D4'));
+      expect([e['montantDu'], e['aib'], e['ecritureStatut']], [23750, 1250, 'passee']);
+      expect(m.collection('ecritures').toutes.length, greaterThan(avant));
+      final nouvelles = [for (final x in m.collection('ecritures').toutes) if (x['pieceId'] == p['id']) x];
+      expect(nouvelles.any((x) => x['debit'] == 1250 && '${x['compteLibelle']}'.contains('AIB subi')), isTrue, reason: 'l\'AIB retenue par l\'assureur est une créance sur l\'État');
 
       final m2 = monde(mode: d.tiersModeAibSoustrait);
       final c2 = tiers(m2);
@@ -166,7 +165,7 @@ void main() {
       final m = monde();
       final code = tiers(m, delai: null);
       final p = proposer(m, code);
-      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'});
       tp(m, 'caissier').emettre(p['id']);
       final t = tp(m, 'comptable');
       expect(t.creance(m.collection(d.colFacturesTiers).parId(p['id'])!), 26250);
@@ -196,7 +195,7 @@ void main() {
       final m = monde();
       final code = tiers(m);
       final p = proposer(m, code);
-      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'situation': 'ifu_inactif_ou_absent'});
+      tp(m, 'comptable').deciderAib(p['id'], {'appliquer': true, 'taux': '5'});
       tp(m, 'caissier').emettre(p['id']);
       final avant = m.collection('avoirs').toutes.length;
       final r = emettreAvoirTiersPourTest(m, 'comptable', p['id'], 12500);

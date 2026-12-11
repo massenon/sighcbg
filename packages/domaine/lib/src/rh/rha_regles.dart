@@ -1,6 +1,7 @@
 import '../parametres/listes_reference.dart' show ListesReference;
 import '../organisation/services_clinique.dart' show ServicesClinique;
-import '../administration/adm_notes_donnees.dart' show admFonctions, admPrimesNs132;
+import '../administration/adm_notes_donnees.dart' show admPrimesNs132;
+import '../organisation/fonctions_clinique.dart' show FonctionsClinique;
 import '../format/format_fr.dart';
 import '../impression/identite.dart' show IdentiteClinique;
 import '../format/js.dart' show arrondiJs;
@@ -9,6 +10,7 @@ import '../referentiels/regles.dart' show joursEntre;
 import '../droits/gestes_reserves.dart' show DroitsGestes, gestesOrigine, gesteRhConfirmerValeur;
 import 'planning_rh.dart' show RefusRh;
 import 'anciennete.dart' show ancienneteClinique;
+import 'rh_v2_regles.dart' show rh2FemmesHommes;
 import 'rhb_regles.dart' show rhbMontantAgent, rhbPrimesALaDate, vacationCompteRh;
 import '../numerotation/numerotation.dart';
 import '../paie/pai_moteur.dart' show paiPeriodeLibelle;
@@ -60,7 +62,7 @@ String rhaTypePlanningTon(Object? id) {
 }
 
 /// `fonctionLabel(id)` : le libellé de `D.FONCTIONS`, ou l'identifiant lui-même s'il est inconnu.
-String rhaFonctionLabel(Object? id) => admFonctions[id] ?? '$id';
+String rhaFonctionLabel(Object? id) => FonctionsClinique.libelle(id).isEmpty ? '$id' : FonctionsClinique.libelle(id);
 
 const List<String> rhaSituations = ['Célibataire', 'Marié(e)', 'Divorcé(e)', 'Veuf(ve)'];
 List<String> get rhaNaturesContrat => ListesReference.valeurs('listes.m10.naturesContrat');
@@ -199,7 +201,7 @@ RhaKpi rhaKpiAgentsAEvaluer(List<RhaFiche> personnel, Iterable<RhaFiche>? evalua
 List<RhaKpi> rhaKpisDashboard(List<RhaFiche> personnel, List<RhaFiche> planningDuJour, DateTime auj, {Iterable<RhaFiche>? evaluations}) {
   int de(bool Function(RhaFiche) t) => planningDuJour.where(vacationCompteRh).where(t).length;
   return [
-    RhaKpi('Effectif total', nombre(personnel.length), indice: 'Organigramme de la clinique', ton: 'navy'),
+    RhaKpi('Effectif total', nombre(personnel.length), indice: 'Organigramme de l’établissement', ton: 'navy'),
     RhaKpi('Masse salariale (base)', rhaMasseSalariale(personnel), ton: 'info'),
     RhaKpi('Salaire moyen', rhaSalaireMoyen(personnel)),
     RhaKpi('Ancienneté moyenne', rhaAncienneteMoyenne(personnel, auj), ton: 'success'),
@@ -249,7 +251,8 @@ List<RhaKpi> rhaKpisPersonnel(List<RhaFiche> rows) => [
       RhaKpi('Effectif', nombre(rows.length), ton: 'navy'),
       RhaKpi('Masse salariale', rhaMasseSalariale(rows), ton: 'info'),
       RhaKpi('Salaire moyen', rhaSalaireMoyen(rows)),
-      RhaKpi('Femmes / Hommes', '${nombre(rows.where((e) => e['sexe'] == 'F').length)} / ${nombre(rows.where((e) => e['sexe'] == 'M').length)}', ton: 'success'),
+      // Les fiches SANS sexe se disent (constat du 06/12/2026 : « 0 / 0 » pour 30 agents semés sans sexe) : « 0 / 0 · 30 non renseignés ». Le sexe ne se déduit jamais d'un prénom.
+      RhaKpi('Femmes / Hommes', rh2FemmesHommes(rows), ton: 'success'),
     ];
 
 /// `transform` de `m10-personnel` : le nom complet suit « NOM Prénom ».
@@ -613,7 +616,7 @@ RhaStatsConges rhaStatsConges(List<RhaFiche> rows) {
 List<String> rhaTexteDecisionConge(RhaFiche c) {
   final nature = '${c['nature']}'.toLowerCase();
   final periode = 'du ${rhaDateFR(c['dateDebut'])} au ${rhaDateFR(c['dateFin'])}';
-  final l = <String>['La Directrice Administrative de la ${IdentiteClinique.nom},'];
+  final l = <String>['La Direction de la ${IdentiteClinique.nom},'];
   if (c['statutConge'] == 'valide') {
     l.add('Accorde à ${c['employe']}, matricule ${c['matricule']}, un $nature de ${c['duree']} jour(s), $periode inclus.');
   } else if (c['statutConge'] == 'refuse') {

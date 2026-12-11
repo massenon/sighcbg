@@ -21,12 +21,47 @@ class DocAvertissement implements Exception {
   String toString() => motif;
 }
 
-typedef FamilleDoc = ({String collection, String module, String entite});
+/// Une famille de scans : la collection de ses fiches, son module (journal), son entité, la famille de RÈGLES du domaine qui fixe ses formats et son nom normalisé
+/// (`regles`), et, pour une famille qui emprunte les règles du dossier patient sans être rattachée à un patient, le CODE DE RANGEMENT écrit à la place du code patient (`code`).
+typedef FamilleDoc = ({String collection, String module, String entite, String regles, String? code});
+
+/// Les documents comptables numérisés (Direction, 01/12/2026, `m12-documents-numerises`) : pièces de la clinique, non rattachées à un patient. Ils empruntent les règles du dossier patient
+/// (PDF, JPEG, PNG, WEBP ; nom `AAAA-MM-JJ_<code>_<type>_<rang>.ext`, que la mère sait valider) avec le code de rangement `COMPTA` : jamais de zone sensible, jamais de patient.
+const String docFamilleComptable = 'comptable';
+
+/// Le code de rangement des documents comptables dans le nom normalisé (il remplace le code patient du dossier) : il les distingue des pièces des dossiers patients chez la mère.
+const String docCodeRangementComptable = 'COMPTA';
+
+/// Les PIÈCES DU DOSSIER D'UN AGENT (Direction, 06/12/2026 : CV, diplôme, pièce d'identité, attestations CNSS et IFU) : rattachées à une fiche `piecesPersonnel` du module RH, jamais à
+/// un patient. Elles empruntent les règles du dossier patient (PDF, JPEG, PNG, WEBP ; nom normalisé que la mère sait valider) avec le code de rangement `RH`.
+const String docFamillePersonnel = 'personnel';
+
+/// Le code de rangement des pièces du personnel dans le nom normalisé.
+const String docCodeRangementPersonnel = 'RH';
+
+/// Les COMPTES RENDUS DES LABORATOIRES PARTENAIRES (sous-traitance, écart relevé par les manuels le 09/12/2026) : rattachés à un bordereau `bordereauxSousTraitance`, rangés
+/// chez la mère comme les autres pièces (règles du dossier patient, nom normalisé), code de rangement `LABO`.
+const String docFamilleSousTraitance = 'sous_traitance';
+
+/// Le code de rangement des comptes rendus des partenaires dans le nom normalisé.
+const String docCodeRangementSousTraitance = 'LABO';
 
 const Map<String, FamilleDoc> famillesDocuments = {
-  docFamilleCourrier: (collection: 'courriers', module: 'M13', entite: 'Courrier'),
-  docFamillePatient: (collection: 'documentsPatient', module: 'M1', entite: 'Document patient'),
+  docFamilleCourrier: (collection: 'courriers', module: 'M13', entite: 'Courrier', regles: docFamilleCourrier, code: null),
+  docFamillePatient: (collection: 'documentsPatient', module: 'M1', entite: 'Document patient', regles: docFamillePatient, code: null),
+  docFamilleComptable: (collection: 'documentsComptables', module: 'M12', entite: 'Document comptable', regles: docFamillePatient, code: docCodeRangementComptable),
+  docFamillePersonnel: (collection: 'piecesPersonnel', module: 'M10', entite: 'Pièce du dossier du personnel', regles: docFamillePatient, code: docCodeRangementPersonnel),
+  // Écart relevé par les manuels (09/12/2026) : le compte rendu d'un laboratoire partenaire (PDF), joint au bordereau de sous-traitance, code de rangement `LABO`.
+  docFamilleSousTraitance: (collection: 'bordereauxSousTraitance', module: 'M5', entite: 'Compte rendu d’un laboratoire partenaire', regles: docFamillePatient, code: docCodeRangementSousTraitance),
+  // Vague 3 (Direction, 06/12/2026) : les fichiers de la bibliothèque documentaire (PDF, images, Word, Excel), code de rangement `GED` ; une version remplacée reste lisible.
+  docFamilleGed: (collection: 'documents', module: 'M13', entite: 'Document de la bibliothèque', regles: docFamilleGed, code: docCodeRangementGed),
 };
+
+/// Le code de rangement des fichiers de la bibliothèque documentaire dans le nom normalisé.
+const String docCodeRangementGed = 'GED';
+
+/// La famille de RÈGLES du domaine (formats, nom normalisé, contrôle de la mère) d'une famille de scans du poste.
+String docReglesDe(String famille) => famillesDocuments[famille]?.regles ?? famille;
 
 /// Écrit un fichier téléchargé et rend son chemin. Posé en variable : les tests n'écrivent pas sur le disque de la machine.
 /// Par défaut : `$SIGH_EXPORTS`, sinon « Téléchargements » de l'utilisateur, sinon le dossier temporaire.
@@ -112,7 +147,8 @@ class ServiceFichiers {
     if (f == null) {
       throw const DocErreur('FICHIERS_NON_BRANCHES', 'Ce poste n’est relié à aucun dossier de scans : la mère n’est pas joignable ou le poste n’est pas rattaché.', 'Vérifier que la mère répond (Ce poste, Synchronisation), puis réessayer.');
     }
-    return f(famille);
+    // La mère contrôle chaque dépôt selon la famille de RÈGLES du domaine (formats admis) : une famille du poste qui emprunte des règles les lui annonce.
+    return f(docReglesDe(famille));
   }
 
   // --- réglages ---------------------------------------------------------------------------------------------------
@@ -220,6 +256,13 @@ class ServiceFichiers {
     }
   }
 
+  /// La fiche telle que le NOM NORMALISÉ la lit, pour une famille à code de rangement : le code (`COMPTA`, suivi de l'étiquette du poste qui dépose : deux postes hors ligne ne
+  /// prennent jamais le même nom) à la place du code patient, et le rang lu sur l'identifiant de la fiche quand elle n'a pas de référence.
+  Map<String, Object?> _ficheDeRangement(Map<String, Object?> fiche, String code) {
+    final etiquette = magasin.etiquettePoste.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+    return {...fiche, 'code': etiquette.isEmpty ? code : '$code-$etiquette', 'reference': fiche['reference'] ?? fiche['id']};
+  }
+
   // --- gestes ---------------------------------------------------------------------------------------------------
   /// DÉPOSE un scan sur une fiche (première pièce ou remplacement). Contrôles dans l'ordre : droit de la zone, format et taille, doublon (même fiche : refus ;
   /// autre fiche : [DocAvertissement] sauf [confirmerAilleurs]). Le fichier part chez la mère SOUS SON NOM NORMALISÉ ; la fiche reçoit ses métadonnées ;
@@ -240,7 +283,7 @@ class ServiceFichiers {
     if (famille == docFamillePatient && peutCategorie != null && !docPeutLire(peutCategorie, fiche['type'])) {
       throw DocErreur('ZONE_REFUSEE', 'Ce profil ne peut pas déposer un document de type « ${fiche['type']} » : ${mentionReservee(docCategoriesManquantes(peutCategorie, fiche['type']).first)}.', 'Demander à un profil habilité.');
     }
-    final refus = docControlerDepot(octets: octets, nomOrigine: nomOrigine, famille: famille, tailleMaxReglee: _reglage('documentsBornes')?['valeur']);
+    final refus = docControlerDepot(octets: octets, nomOrigine: nomOrigine, famille: fam.regles, tailleMaxReglee: _reglage('documentsBornes')?['valeur']);
     if (refus != null) throw refus;
     final sha = docSha256(octets);
     final d = docControlerDoublon(
@@ -255,7 +298,7 @@ class ServiceFichiers {
     }
     final fmt = docFormatDesOctets(octets)!;
     final version = docProchaineVersion(fiche);
-    final nom = docNomNormalise(famille: famille, fiche: fiche, ext: fmt.extension, version: version);
+    final nom = docNomNormalise(famille: fam.regles, fiche: fam.code == null ? fiche : _ficheDeRangement(fiche, fam.code!), ext: fmt.extension, version: version);
     // Le texte d'un PDF à couche texte, extrait AVANT l'envoi (un PDF illisible n'empêche pas le dépôt : il est « texte non indexé »).
     final texte = fmt.id == 'pdf' ? docExtraireTextePdf(octets) : null;
     await _stockage(famille).deposer(octets: octets, sha256: sha, nomNormalise: nom);

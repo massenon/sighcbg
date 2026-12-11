@@ -91,13 +91,18 @@ void main() {
           // Un écran ajouté par la Direction (hors maquette) a sa carte ; son titre et sa description n'ont pas de fiche de la maquette à comparer.
           if (!(brut['ecrans'] as List).any((e) => (e as Map)['id'] == id)) continue;
           final f = fiche(id);
+          if (id == 'm12-baseline-2025') continue; // « Baseline financière 2025 » devient « Exercice de référence » (écart voulu, Direction, 26/11/2026)
           final titre = normaliser('${f?['titre'] ?? ''}'.isEmpty ? donnees.manifeste.ecran(id)!.label : '${f!['titre']}');
           expect(textes.any((x) => x == titre), isTrue, reason: '$hub ($role) : titre « $titre » de $id absent');
           // Écart voulu du 23/11/2026 (Direction) : les sigles de règle (RG-xx) ne s'affichent plus et les phrases qui les portaient sont reformulées : la description de la maquette qui en contient un n'est plus comparée mot à mot.
           final desc = '${f?['description'] ?? ''}';
           if (RegExp(r'RG-\d').hasMatch(desc)) continue;
           final voulue = normaliser(desc.isEmpty ? 'Écran du module ${donnees.manifeste.rangees.firstWhere((r) => !r.alias && !r.secondaire && r.code == entree.module).label}.' : desc);
-          expect(textes.any((x) => x == voulue), isTrue, reason: '$hub ($role) : description de $id absente (« $voulue »)');
+          // Écart voulu (Direction, 08/12/2026, Importations) : la description d'un jeu d'import énumère désormais les colonnes ajoutées de la fiche ; elle COMMENCE par la phrase
+          // de la maquette (sans son point final). Celle des couvertures est réécrite (rang principal ou complémentaire, matricule) : elle n'est plus comparée mot à mot.
+          if (id == 'imp-couvertures-assurance') continue;
+          final prefixe = voulue.endsWith('.') ? voulue.substring(0, voulue.length - 1) : voulue;
+          expect(textes.any((x) => x == voulue || (id.startsWith('imp-') && x.startsWith(prefixe))), isTrue, reason: '$hub ($role) : description de $id absente (« $voulue »)');
         }
         for (final id in masques) {
           expect(find.byKey(Key('hub-carte:$id')), findsNothing, reason: '$hub ($role) : la carte de $id devrait être absente (écran fermé au profil)');

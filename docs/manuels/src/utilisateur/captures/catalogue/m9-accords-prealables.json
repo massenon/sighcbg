@@ -1,0 +1,17 @@
+{
+ "id": "m9-accords-prealables",
+ "titre": "Accords préalables",
+ "libelle": "Accords préalables",
+ "domaine": "Assurance",
+ "module": "M9",
+ "moduleLibelle": "Assurances & Créances",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m9-accords-prealables"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 837
+}

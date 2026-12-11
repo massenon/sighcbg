@@ -2,9 +2,9 @@
  "id": "m13-courriers",
  "titre": "Courriers (départ / arrivée)",
  "libelle": "Courriers (départ / arrivée)",
- "domaine": "Administration",
+ "domaine": "Accueil",
  "module": "M13",
- "moduleLibelle": "Administration & Ambulance",
+ "moduleLibelle": "Courriers & orientation",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 686
+ "dureeMs": 775
 }

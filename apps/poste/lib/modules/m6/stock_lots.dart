@@ -9,7 +9,9 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'stock_commun.dart';
+import 'v2_lots.dart';
 import 'stock_crud.dart';
+import 'v4_filtres.dart';
 
 const _libellesStatutLot = {
   'perime': 'Périmé',
@@ -89,7 +91,7 @@ class EcranLotsStock extends StatelessWidget with EcranMaquette {
             signatures: const [
               Signature('Le Pharmacien', qualite: PaiQualite.pharmacien),
               Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock),
-              Signature('La Directrice Administrative',
+              Signature('La Direction',
                   qualite: PaiQualite.daf),
             ],
             reference:
@@ -221,6 +223,39 @@ class EcranLotsStock extends StatelessWidget with EcranMaquette {
                 OptionChamp('actif', 'Valides'),
               ],
               correspond: (l, v) => statutDuLot(l, auj, preavis: preavis) == v),
+          // ÉCHÉANCES (06/12/2026) : périmés, sous le délai urgent, jusqu'au préavis, au-delà — les deux délais sont ceux de la clinique (paramètres versionnés).
+          FiltreTableau(
+              nom: 'echeance',
+              libelle: 'Échéance',
+              options: [
+                for (final t in stkTranchesEcheance)
+                  OptionChamp(t, stkLibelleTranche(t, urgent: seuilClinique(c.magasin, 'stock.delaiEcheanceUrgenteJours', auj), preavis: preavis))
+              ],
+              correspond: (l, v) =>
+                  stkTrancheEcheance(joursAvantPeremption(auj, l['datePeremption']), urgent: seuilClinique(c.magasin, 'stock.delaiEcheanceUrgenteJours', auj), preavis: preavis) == v),
+          FiltreTableau(
+              nom: 'quarantaine',
+              libelle: 'Quarantaine',
+              options: const [OptionChamp('oui', 'Lots bloqués'), OptionChamp('non', 'Lots en circulation')],
+              correspond: (l, v) => stkLotBloque(l) == (v == 'oui')),
+          // 08/12/2026 : fournisseur du lot (porté par la réception) et emplacement.
+          filtreDistinctV4('_fournisseur', 'Fournisseur du lot', c.magasin.collection('lots').actives, champ: 'fournisseur'),
+          filtreDistinctV4('_emplacement', 'Emplacement', c.magasin.collection('lots').actives, champ: 'emplacement'),
+        ],
+        // QUARANTAINE ET PERTES (06/12/2026) : bloquer un lot (il ne sort plus : ni vente, ni dotation), lever le blocage, ou l'envoyer aux pertes. Motif obligatoire.
+        actionsLigneSup: (context, l) => [
+          if (stkLotBloque(l)) const BadgeSigh('Bloqué', ton: TonSigh.danger, icone: LucideIcons.lock),
+          if (c.droit.editer && !stkLotBloque(l)) BoutonIcone(icone: LucideIcons.lock, libelle: 'Bloquer le lot (quarantaine)', onPressed: () => basculerQuarantaine(context, c, l, bloquer: true)),
+          if (c.droit.editer && stkLotBloque(l)) BoutonIcone(icone: LucideIcons.lockOpen, libelle: 'Lever la quarantaine', onPressed: () => basculerQuarantaine(context, c, l, bloquer: false)),
+          if (c.droit.editer && nombreOuZero(l['quantiteRestante']) > 0)
+            BoutonIcone(
+                icone: LucideIcons.packageX,
+                libelle: 'Vers les pertes',
+                onPressed: () {
+                  ToastsSigh.afficher(context, 'Déclarer la perte du lot ${l['numeroLot']} — ${l['produit'] ?? ''}.',
+                      type: TypeToast.info, detail: 'À « Pertes, casses & rebuts » : motif, quantité (${nombre(l['quantiteRestante'])} en stock) et procès-verbal de destruction.', duree: const Duration(seconds: 10));
+                  c.aller('m6-pertes');
+                }),
         ],
         kpis: (ctx, rows) {
           final st = {for (final l in rows) l: statutDuLot(l, auj, preavis: preavis)};

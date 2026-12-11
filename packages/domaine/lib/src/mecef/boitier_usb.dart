@@ -242,7 +242,7 @@ Future<ResultatTestBoitier> testerBoitier(ReglagesBoitierUsb r, SondeBoitier son
       etat: e, code: code, libelle: libelle, motif: motif, geste: geste, voie: r.voie, cible: r.cible, dureeMs: sw.elapsedMilliseconds, detail: _tronquer(detail));
   final refus = r.refus;
   if (refus != null) return res(EtatBoitier.nonReglee, refus.code, 'Liaison non réglée', refus.motif, refus.geste);
-  const attente = 'La vente reste en attente de certification.';
+  const attente = 'La vente reste une pro-forma.';
   if (r.voie == boitierVoiePortSerie) {
     final List<String> ports;
     try {
@@ -276,7 +276,7 @@ Future<ResultatTestBoitier> testerBoitier(ReglagesBoitierUsb r, SondeBoitier son
   }
   if (rep.statut == 200) {
     return res(EtatBoitier.branche, boitierCodeBranche, 'Boîtier branché et répond', 'Le pilote local répond et dit le boîtier prêt.',
-        'Rien à faire. L’émission des factures n’est pas branchée tant que l’intégration du constructeur n’est pas fournie : les ventes restent en attente de certification.', rep.corps);
+        'Rien à faire. L’émission des factures n’est pas branchée tant que l’intégration du constructeur n’est pas fournie : les ventes restent des pro-forma.', rep.corps);
   }
   if (rep.statut == 503) {
     return res(EtatBoitier.debranche, boitierCodeDebranche, 'Boîtier non branché', 'Le pilote local répond, mais le boîtier n’est pas branché (ou il est éteint).',
@@ -298,7 +298,7 @@ class AdaptateurBoitierUsb extends AdaptateurNonConfigure {
       mecefCodeNonConfigure,
       'Boîtier relié par ${boitierLibellesVoies[reglages.voie]}${reglages.cible.isEmpty ? '' : ' (${reglages.cible})'} : l’émission des factures n’est pas branchée '
           '(${mecefMentionAdaptateurBoitier(modeleBoitier)} ; jeu de commandes non publié).',
-      'La vente reste en attente de certification. Tester le boîtier à « Configuration fiscale » ; elle se retransmettra quand l’adaptateur sera livré.');
+      'La vente reste une pro-forma. Tester le boîtier à « Configuration fiscale » ; elle se retransmettra quand l’adaptateur sera livré.');
 
   @override
   Future<ReponseCertification> emettre(DemandeCertification demande) async {

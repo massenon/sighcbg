@@ -79,7 +79,8 @@ void main() {
     expect(find.text('Activité fermée'), findsWidgets);
     expect(find.textContaining('La clinique ne pratique pas la banque de sang.'), findsOneWidget, reason: 'le motif de la fiche, comme le 403 le nomme');
     expect(find.textContaining('pour tous les rôles, administrateur compris'), findsOneWidget);
-    await domaine(t, 'Soins');
+    // 08/12/2026 (nuit) : le laboratoire est au ruban « Examens ».
+    await domaine(t, 'Examens');
     expect(find.byKey(const Key('pastille-m5-demandes')), findsOneWidget, reason: 'le laboratoire reste ouvert : la fermeture porte sur des écrans nommés');
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsNothing);
     expect(find.byKey(const Key('pastille-m5-donneurs')), findsNothing);
@@ -93,7 +94,7 @@ void main() {
     expect(find.byKey(const Key('activite-fermee')), findsNothing);
     expect(find.text('Banque de sang'), findsWidgets);
     expect(find.text('Poches de sang'), findsWidgets);
-    await domaine(t, 'Soins');
+    await domaine(t, 'Examens');
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsOneWidget);
     expect(find.byKey(const Key('pastille-m5-donneurs')), findsOneWidget);
     await t.pump(const Duration(seconds: 10));
@@ -111,7 +112,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 200));
     expect(find.byKey(const Key('activite-fermee')), findsNothing);
     expect(find.text('Poches de sang'), findsWidgets);
-    await domaine(t, 'Soins');
+    await domaine(t, 'Examens');
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsOneWidget);
     // Refermée par la restauration de la fiche : la page affiche de nouveau le refus nommé, le ruban perd la pastille.
     m.collection('modulesActifs').restaurer('MOD01');
@@ -135,7 +136,8 @@ void main() {
   testWidgets('RBAC À CHAUD (E596) : fermer un écran à un rôle le retire de son ruban aussitôt ; le rendre le fait reparaître', (t) async {
     final m = jeu();
     await monter(t, m, role: 'reception');
-    await domaine(t, 'Administration');
+    // 08/12/2026 au soir : le répertoire des ambulances est au ruban Accueil seulement.
+    await domaine(t, 'Accueil');
     expect(find.byKey(const Key('pastille-m13-repertoire-ambulances')), findsOneWidget, reason: 'l\'accueil tient le répertoire des ambulances');
     final fiche = m.collection('rbac').toutes.firstWhere((f) => f['role'] == 'reception');
     final droitsEcrans = {...(fiche['droitsEcrans'] as Map).cast<String, Object?>()};
@@ -158,17 +160,23 @@ void main() {
   testWidgets('RBAC À CHAUD : un rôle ARCHIVÉ n\'ouvre plus rien, la restauration lui rend son ruban', (t) async {
     final m = jeu();
     await monter(t, m, role: 'comptable');
-    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
+    // Le ruban « Finances » est devenu « Caisse », et la comptabilité a son ruban « Compta » (Direction, 08/12/2026 : `DonneesNavigation.domaineRubanCaisse`, `domaineRubanCompta`).
+    final caisse = find.byKey(const Key('domaine-${DonneesNavigation.domaineRubanCaisse}'));
+    final compta = find.byKey(const Key('domaine-${DonneesNavigation.domaineRubanCompta}'));
+    expect(caisse, findsOneWidget);
+    expect(compta, findsOneWidget);
     final fiche = m.collection('rbac').toutes.firstWhere((f) => f['role'] == 'comptable');
     m.collection('rbac').archiver(fiche['id']);
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('domaine-Finances')), findsNothing);
+    expect(caisse, findsNothing);
+    expect(compta, findsNothing);
     expect(find.text('Aucun module n’est ouvert à votre profil.'), findsOneWidget);
     m.collection('rbac').restaurer(fiche['id']);
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('domaine-Finances')), findsOneWidget);
+    expect(caisse, findsOneWidget);
+    expect(compta, findsOneWidget);
     await t.pump(const Duration(seconds: 10));
   });
 

@@ -33,25 +33,17 @@ void main() {
   });
 
   group('contrôles', () {
-    test('la durée de validité est bornée par la DÉFINITION du réglage (jamais un nombre écrit)', () {
-      final d = definitionDeParametre(cleValiditeCodeAppairage)!;
-      expect(appRefusValidite(null), isNull);
-      expect(appRefusValidite(''), isNull);
-      expect(appRefusValidite(d.min!.toInt()), isNull);
-      expect(appRefusValidite('${d.max!.toInt()}'), isNull);
-      expect(appRefusValidite(d.max!.toInt() + 1)?.code, 'validite_invalide');
-      expect(appRefusValidite(0)?.code, 'validite_invalide');
-      expect(appRefusValidite('abc')?.code, 'validite_invalide');
-      expect(appRefusValidite(2.5)?.code, 'validite_invalide');
+    test('03/12/2026 : un code d’appairage n’a aucune durée de validité (ni réglage, ni contrôle de durée)', () {
+      expect(definitionDeParametre('mere.validiteCodeAppairageMinutes'), isNull);
     });
     test('le motif d’une révocation est obligatoire', () {
       expect(appRefusMotif('  ')?.code, 'motif_requis');
       expect(appRefusMotif('Poste volé'), isNull);
     });
-    test('état d’un code : émis, expiré, annulé', () {
-      expect(appEtatCode(annule: false, utilise: false, expireMs: 100, maintenantMs: 50), appEtatCodeEmis);
-      expect(appEtatCode(annule: false, utilise: false, expireMs: 100, maintenantMs: 150), appEtatCodeExpire);
-      expect(appEtatCode(annule: true, utilise: false, expireMs: 100, maintenantMs: 50), appEtatCodeAnnule);
+    test('état d’un code : émis (jamais expiré), annulé', () {
+      expect(appEtatCode(annule: false), appEtatCodeEmis);
+      expect(appLibelleEtat(appEtatCode(annule: false)), 'Code émis');
+      expect(appEtatCode(annule: true), appEtatCodeAnnule);
       expect(appLibelleEtat(appEtatRevoque), 'Révoqué');
     });
   });

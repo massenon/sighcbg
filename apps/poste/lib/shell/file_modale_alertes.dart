@@ -244,6 +244,7 @@ class _CorpsModaleAlertesState extends State<_CorpsModaleAlertes> {
                     variante: VarianteBouton.secondaire,
                     onPressed: () {
                       widget.file.retirer(n.cle);
+                      preparerVoir(n);
                       widget.aller(n.lien!);
                     }),
               const SizedBox(height: 4),

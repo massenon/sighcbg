@@ -1,0 +1,45 @@
+{
+  "_source": "Relecture des manuels du 09/12/2026 (point G du lot de corrections, décision de l'utilisateur) : une perte qui passe « À valider par la Direction » PRÉVIENT les rôles qui détiennent le geste de validation de la Direction, par une notification ANONYME (F5 : le nombre seul, ni produit, ni déclarant, ni premier valideur) ; « Voir » ouvre les pertes filtrées sur « À valider par la Direction ». Vecteurs écrits À LA MAIN ; noms et références d'ESSAI (fictifs).",
+  "cas": [
+    {
+      "nom": "perte au-delà du seuil, validée une première fois",
+      "perte": {"id": "MP1", "reference": "MVT-ESSAI-001", "produit": "Produit Essai Un", "utilisateur": "Déclarant Essai", "declarePar": "Déclarant Essai", "premiereValidationPar": "Valideur Essai", "statutPerte": "a_valider_direction"},
+      "le": "2026-12-09T10:00:00.000",
+      "attendu": {
+        "type": "perte_a_valider_direction",
+        "poste": "geste:valider_ref_direction",
+        "destinataire": null,
+        "libelle": "1 perte à valider par la Direction",
+        "detail": "Perte MVT-ESSAI-001 validée une première fois : au-delà du seuil de seconde validation.",
+        "priorite": "normale",
+        "reference": "MVT-ESSAI-001",
+        "ecran": "m6-pertes",
+        "filtreLien": {"nom": "statutPerte", "valeur": "a_valider_direction"},
+        "lue": false,
+        "creeLe": "2026-12-09T10:00:00.000",
+        "statut": "actif"
+      },
+      "nomsInterdits": ["Produit Essai Un", "Déclarant Essai", "Valideur Essai"]
+    },
+    {
+      "nom": "perte sans référence : le détail ne nomme toujours personne",
+      "perte": {"id": "MP2", "produit": "Produit Essai Deux", "declarePar": "Déclarant Essai Deux"},
+      "le": "2026-12-09T11:00:00.000",
+      "attendu": {
+        "type": "perte_a_valider_direction",
+        "poste": "geste:valider_ref_direction",
+        "destinataire": null,
+        "libelle": "1 perte à valider par la Direction",
+        "detail": "Perte validée une première fois : au-delà du seuil de seconde validation.",
+        "priorite": "normale",
+        "reference": "",
+        "ecran": "m6-pertes",
+        "filtreLien": {"nom": "statutPerte", "valeur": "a_valider_direction"},
+        "lue": false,
+        "creeLe": "2026-12-09T11:00:00.000",
+        "statut": "actif"
+      },
+      "nomsInterdits": ["Produit Essai Deux", "Déclarant Essai Deux"]
+    }
+  ]
+}

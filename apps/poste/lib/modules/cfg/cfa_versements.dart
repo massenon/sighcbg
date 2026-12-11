@@ -18,8 +18,9 @@ import 'cfa_commun.dart';
 /// d'avant). Corriger une fiche ne la confirme pas : le statut ne change que par ce geste.
 bool cfaPeutRegler(ContexteEcran c) => gestesEcran(c).peut(c.role, gesteVersementRegler);
 
+// Direction, 01/12/2026 : Espèces, TPE, Mobile Money et les opérateurs MTN, Moov, Celtiis sont VALIDÉS ; une fiche créée ici est une décision de la clinique (pas « à confirmer »).
 const _noteAConfirmer =
-    'Valeurs d’ATTENTE, « à confirmer par la Direction » : aucun document ne fixe les types de versement de Baguidi, leurs comptes de trésorerie réels ni la liste officielle des opérateurs Mobile Money. La commande « Valider » confirme une valeur (motif, auteur et date tracés) ; tant qu’elle n’est pas faite, le statut reste « À confirmer » au guichet et sur l’arrêté de caisse.';
+    'Types et opérateurs validés par la Direction. Ajouter, modifier ou archiver une fiche ici : le changement vaut aussitôt au guichet de la caisse et sur les autres écrans de règlement.';
 
 /// La note qui ouvre chaque onglet et l'écran des opérateurs.
 const cfaNoteVersementsAConfirmer = _noteAConfirmer;
@@ -190,7 +191,7 @@ Widget cfaOngletTypesVersement(BuildContext context) {
       listenable: col,
       builder: (ctx, _) {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const NoteSigh(_noteAConfirmer, ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+          const NoteSigh(_noteAConfirmer, ton: TonSigh.info, icone: LucideIcons.circleCheck),
           const SizedBox(height: 12),
           _initialiser(c, colTypesVersement, typesVersementSemence()),
           CfaTableau(
@@ -235,17 +236,18 @@ Widget cfaOngletTypesVersement(BuildContext context) {
                       return null;
                     }),
               ChampDef(nom: 'compteTresorerie', libelle: 'Compte de trésorerie (débité par un versement)', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: _comptesTresorerie(c.magasin, e?['compteTresorerie'])),
-              const ChampDef(nom: 'referenceExigee', libelle: 'La référence de transaction est exigée', type: TypeChamp.case_, col: ColChamp.plein),
-              const ChampDef(nom: 'actif', libelle: 'Proposé au guichet', type: TypeChamp.case_, col: ColChamp.plein),
+              // Sur une rangée (Direction, 01/12/2026).
+              const ChampDef(nom: 'referenceExigee', libelle: 'La référence de transaction est exigée', type: TypeChamp.case_, col: ColChamp.demi),
+              const ChampDef(nom: 'actif', libelle: 'Proposé au guichet', type: TypeChamp.case_, col: ColChamp.demi),
             ],
             valeursInitiales: () => {'actif': true, 'referenceExigee': false, 'compteTresorerie': compteCaisse},
             preparer: (f) => {...f, 'actif': f['actif'] != false},
-            // Une fiche créée ici est « à confirmer » jusqu'à ce que la commande « Valider » la confirme ; la corriger NE la confirme PAS (le statut ne change que par ce geste).
+            // Direction, 01/12/2026 : une fiche créée ici est une décision de la clinique, elle est en service aussitôt (pas « à confirmer »).
             fiche: (s, e) => {
               ...s,
               'ordre': e?['ordre'] ?? (col.toutes.length + 1),
-              if (e == null) 'aConfirmer': true,
-              'source': e == null ? 'Saisie sur l’écran des types de versement — à confirmer (commande « Valider »).' : (e['source'] ?? 'Saisie par la Direction'),
+              if (e == null) 'aConfirmer': false,
+              'source': e == null ? 'Saisie sur l’écran des types de versement.' : (e['source'] ?? 'Saisie par la Direction'),
             },
           ),
           const SizedBox(height: 16),
@@ -264,7 +266,7 @@ Widget cfaOngletModalitesVersement(BuildContext context) {
         final enService = typesVersementEnService(types.toutes);
         String libType(Object? code) => libelleDeType(types.toutes, code);
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const NoteSigh(_noteAConfirmer, ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+          const NoteSigh(_noteAConfirmer, ton: TonSigh.info, icone: LucideIcons.circleCheck),
           const SizedBox(height: 12),
           _initialiser(c, colModalitesVersement, modalitesVersementSemence()),
           CfaTableau(
@@ -288,8 +290,9 @@ Widget cfaOngletModalitesVersement(BuildContext context) {
               ...cfaColonnesEtatStatut(inactif: 'Inactive'),
             ],
             champs: (e) => [
-              const ChampDef(nom: 'libelle', libelle: 'Modalité (ex. nom de l’opérateur)', requis: true, col: ColChamp.plein),
-              ChampDef(nom: 'type', libelle: 'Type de versement', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [for (final t in enService) OptionChamp(t.code, t.libelle)]),
+              // Sur une rangée (Direction, 01/12/2026).
+              const ChampDef(nom: 'libelle', libelle: 'Modalité (ex. nom de l’opérateur)', requis: true, col: ColChamp.demi),
+              ChampDef(nom: 'type', libelle: 'Type de versement', type: TypeChamp.select, requis: true, col: ColChamp.demi, options: [for (final t in enService) OptionChamp(t.code, t.libelle)]),
               const ChampDef(nom: 'actif', libelle: 'Proposée au guichet', type: TypeChamp.case_, col: ColChamp.plein),
             ],
             valeursInitiales: () => {'actif': true},
@@ -297,8 +300,8 @@ Widget cfaOngletModalitesVersement(BuildContext context) {
             fiche: (s, e) => {
               ...s,
               'ordre': e?['ordre'] ?? (col.toutes.length + 1),
-              if (e == null) 'aConfirmer': true,
-              'source': e == null ? 'Saisie sur l’écran des modalités de versement — à confirmer (commande « Valider »).' : (e['source'] ?? 'Saisie par la Direction')
+              if (e == null) 'aConfirmer': false,
+              'source': e == null ? 'Saisie sur l’écran des modalités de versement.' : (e['source'] ?? 'Saisie par la Direction')
             },
           ),
           const SizedBox(height: 16),

@@ -149,11 +149,152 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
     );
   }
 
+  /// LA CASCADE DES TAUX (Direction, 06/12/2026) : poser une règle HORS FAMILLE — une prestation précise, un régime d'hospitalisation (type de chambre), un service exécutant ou le taux
+  /// par défaut du contrat. La règle est une garantie comme les autres (datée, versionnée par `assPoserGarantie`) ; aucun taux ni plafond n'est proposé : la clinique les saisit.
+  void _nouvelleRegleCascade(BuildContext ctx, ContexteEcran c, List<Fiche> sous) {
+    final m = c.magasin;
+    final jour = c.aujourdhui;
+    // La prestation précise se choisit au CATALOGUE (actes, analyses, médicaments et consommables) : `acte|…`, `analyse|…`, ou `produit|<id>|…` (un produit se reconnaît à son identifiant).
+    final prestations = <OptionChamp>[
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour)) OptionChamp('acte|${a['libelle']}', 'Acte — ${a['libelle']}'),
+      for (final a in TarifsPoste.analyses(m, aujourdhui: jour)) OptionChamp('analyse|${a['designation']}', 'Analyse — ${a['designation']}'),
+      for (final p in m.collection('produits').actives) OptionChamp('produit|${p['id']}|${p['designation']}', 'Produit — ${p['designation']}'),
+    ];
+    final regimes = [for (final t in TarifsPoste.typesChambre(m, aujourdhui: jour)) '${t['label']}'];
+    final services = ({
+      ...ListesReference.valeurs('listes.cfg.secteursActivite'),
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour))
+        if (a['secteur'] != null && '${a['secteur']}'.isNotEmpty) '${a['secteur']}'
+    }.toList()
+      ..sort());
+    final ctl = ControleurFormulaire([
+      ChampDef(nom: 'souscripteurId', libelle: 'Souscripteur', type: TypeChamp.select, requis: true, col: ColChamp.plein, recherche: true, options: [for (final s in sous) OptionChamp('${s['id']}', '${s['nom']}')]),
+      ChampDef(
+          nom: 'portee',
+          libelle: 'La règle vise',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [for (final n in niveauxCascade) if (n.portee != null) OptionChamp(n.portee!, '${n.rang}. ${n.libelle}')],
+          aide: 'La cascade retient la première règle trouvée : 1. prestation précise, 2. famille de prestation (la grille de garanties), 3. régime d’hospitalisation, 4. service exécutant, 5. taux par défaut du contrat.'),
+      ChampDef(
+          nom: 'prestation',
+          libelle: 'Prestation',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          recherche: true,
+          options: prestations,
+          condition: (controle: 'portee', quand: const [porteeCascadePrestation])),
+      ChampDef(
+          nom: 'regime',
+          libelle: 'Type de chambre',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          options: [for (final r in regimes) OptionChamp(r)],
+          condition: (controle: 'portee', quand: const [porteeCascadeRegime])),
+      ChampDef(
+          nom: 'service',
+          libelle: 'Service exécutant',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          recherche: true,
+          options: [for (final s in services) OptionChamp(s)],
+          condition: (controle: 'portee', quand: const [porteeCascadeService])),
+      const ChampDef(nom: 'taux', libelle: 'Taux (%)', type: TypeChamp.nombre, requis: true, aide: 'Le taux de la convention. Aucune valeur n’est proposée : il se lit sur le contrat.'),
+      const ChampDef(nom: 'plafond', libelle: 'Plafond (FCFA)', type: TypeChamp.nombre, aide: 'Vide : sans plafond. Au-delà du plafond, l’excédent passe à la charge du patient.'),
+      ChampDef(nom: 'unitePlafond', libelle: 'Unité du plafond', type: TypeChamp.select, indicatif: '— Sans plafond —', options: [for (final u in assUnitesPlafond.entries) OptionChamp(u.key, u.value)]),
+      const ChampDef(nom: 'dateEffet', libelle: 'Date d’effet', type: TypeChamp.date, aide: 'Vide : la règle vaut depuis l’ouverture (première règle de sa série seulement). Les pièces déjà émises gardent leur taux.'),
+      const ChampDef(nom: 'motif', libelle: 'Motif', col: ColChamp.plein, aide: 'Par exemple : article de la convention, avenant.'),
+    ], {
+      'portee': porteeCascadePrestation,
+      'taux': '',
+      'plafond': '',
+      'unitePlafond': '',
+      'dateEffet': '',
+      'motif': '',
+    });
+    afficherModale<void>(ctx,
+        titre: 'Règle de la cascade des taux',
+        sousTitre: 'Du plus précis au plus général : la première règle trouvée s’applique à la ligne',
+        taille: TailleModale.lg,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const NoteSigh(
+              'Une règle ne se réécrit jamais : un changement de taux ou de plafond ajoute une version datée, et chaque ligne de facture garde le taux, la règle et le plafond sous lesquels elle a été encaissée.',
+              icone: LucideIcons.history),
+          const SizedBox(height: 12),
+          FormulaireSigh(controleur: ctl),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('cascade:poser'),
+                  libelle: 'Poser la règle',
+                  icone: LucideIcons.save,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final portee = '${v['portee']}';
+                    String cible = '';
+                    String? cibleId;
+                    if (portee == porteeCascadePrestation) {
+                      final morceaux = '${v['prestation'] ?? ''}'.split('|');
+                      if (morceaux.length >= 3 && morceaux.first == 'produit') {
+                        cibleId = morceaux[1];
+                        cible = morceaux.sublist(2).join('|');
+                      } else if (morceaux.length >= 2) {
+                        cible = morceaux.sublist(1).join('|');
+                      }
+                    } else if (portee == porteeCascadeRegime) {
+                      cible = '${v['regime'] ?? ''}';
+                    } else if (portee == porteeCascadeService) {
+                      cible = '${v['service'] ?? ''}';
+                    }
+                    final date = '${v['dateEffet'] ?? ''}'.trim();
+                    final r = poserGarantie(c, {
+                      'souscripteurId': v['souscripteurId'],
+                      'categorie': portee,
+                      'libelle': cible,
+                      if (cibleId != null) 'cibleId': cibleId,
+                      'taux': v['taux'],
+                      'plafond': v['plafond'],
+                      'unitePlafond': v['unitePlafond'],
+                      'dateEffet': date.isEmpty ? null : date,
+                      'sansDate': date.isEmpty,
+                      'motif': '${v['motif'] ?? ''}'.trim().isEmpty ? null : '${v['motif']}'.trim(),
+                      'source': 'Saisie à l’écran « Conventions & garanties » (cascade des taux)',
+                    });
+                    if (!r.ok) {
+                      ToastsSigh.afficher(ctx, '${r.code} : ${r.motif}', type: TypeToast.erreur, detail: r.geste);
+                      return;
+                    }
+                    final g = c.magasin.collection('garanties').inserer(r.fiche!, prefixe: 'GAR').fiche;
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Règle posée (version v${g['version']}).', type: TypeToast.succes, detail: '${assLibelleCategorie(portee)}${cible.isEmpty ? '' : ' : $cible'} — ${g['taux']} %.');
+                  }),
+            ]);
+  }
+
   Widget _ongletGaranties(BuildContext ctx0, ContexteEcran c, List<AssSerieGarantie> series, List<Fiche> sous) {
+    // La commande d'écriture est ABSENTE sans le droit d'écrire, et sans souscripteur auquel rattacher la règle.
+    final boutonCascade = !c.droit.editer || sous.isEmpty
+        ? null
+        : Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: BoutonSigh(
+                    key: const Key('cascade:nouvelle'),
+                    libelle: 'Règle de la cascade',
+                    icone: LucideIcons.listTree,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => _nouvelleRegleCascade(ctx0, c, sous))));
     if (series.isEmpty) {
-      return const VideSigh(
-          'Aucune convention saisie. Ouvrir un souscripteur pour saisir sa grille.',
-          icone: LucideIcons.percent);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (boutonCascade != null) boutonCascade,
+        const CorpsVideSigh(
+            'Aucune convention saisie. Ouvrir un souscripteur pour saisir sa grille.',
+            icone: LucideIcons.percent),
+      ]);
     }
     final rows = [
       for (final x in series)
@@ -176,6 +317,7 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // Le bouton « Importer » des garanties vit dans l'onglet qu'il alimente : l'en-tête de la page porte déjà quatre commandes.
       if (actionsImporter(ctx0, 'garanties').isNotEmpty) Align(alignment: Alignment.centerRight, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 8, children: actionsImporter(ctx0, 'garanties')))),
+      if (boutonCascade != null) boutonCascade,
       const NoteSigh(
           'Une ligne par garantie : la version en vigueur aujourd’hui. Une garantie ne se réécrit jamais — un changement de taux ou de plafond AJOUTE une version avec sa date d’effet, et chaque pièce garde la garantie sous laquelle elle a été émise. Cliquer une ligne pour lire son historique.',
           icone: LucideIcons.history),
@@ -188,7 +330,11 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
         alClicLigne: (r) => _historique(ctx0, c, r['_serie'] as AssSerieGarantie, sous),
         filtres: [
           FiltreTableau(nom: 'souscripteur', libelle: 'Souscripteur', options: [for (final x in noms) OptionChamp(x)]),
-          FiltreTableau(nom: 'categorie', libelle: 'Catégorie', options: [for (final x in assCategoriesGarantie) OptionChamp(x.$1, x.$2)]),
+          FiltreTableau(nom: 'categorie', libelle: 'Catégorie', options: [
+            for (final x in assCategoriesGarantie) OptionChamp(x.$1, x.$2),
+            // Les règles de la cascade hors famille se filtrent par leur niveau.
+            for (final n in niveauxCascade) if (n.portee != null) OptionChamp(n.portee!, n.libelle),
+          ]),
         ],
         colonnes: [
           const ColonneTableau(cle: 'souscripteur', libelle: 'Souscripteur'),
@@ -929,7 +1075,7 @@ class _OngletSouscripteurs extends StatelessWidget {
                     ], lignes: g)
                   ],
             signatures: [
-              const Signature('Pour la clinique', nom: 'La Directrice Administrative'),
+              const Signature('Pour la clinique', nom: 'La Direction'),
               Signature('Pour le souscripteur', nom: '${s['contact'] ?? ''}'),
             ]));
   }

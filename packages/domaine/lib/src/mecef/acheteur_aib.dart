@@ -117,7 +117,7 @@ AibAcheteur aibPourAcheteur({
         avertissement: avertissement,
         nonArretes: nonArretes,
         refus: RefusMecef(rep.code ?? cpdCodeAibSansBareme, '${rep.motif}$attente',
-            'La Direction arrête le taux (Paramètres, « Acompte sur impôt (AIB) »), ou choisir une autre situation du barème : un taux non arrêté ne s\'applique pas.'));
+            'L\'administrateur saisit le taux de cette situation (écran « Acompte sur impôt (AIB) »), ou choisir une autre situation du barème.'));
   }
   final t = rep.taux!;
   if (t != t.roundToDouble() || t < 0 || t > 100) {

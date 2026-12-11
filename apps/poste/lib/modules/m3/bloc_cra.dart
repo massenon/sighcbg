@@ -80,7 +80,27 @@ class EcranCra extends StatelessWidget with EcranMaquette {
             requis: true,
             options: [for (final x in blocDecisionsReveil) OptionChamp(x)]),
         const ChampDef(nom: 'anesthesiste', libelle: 'Anesthésiste', requis: true),
+        // LE SCORE D'ALDRETE (Direction, 07/12/2026) : cinq items cotés 0, 1 ou 2 ; la sortie de SSPI se VALIDE quand le total atteint le seuil (paramètre daté, à valider).
+        const ChampDef.section('Salle de réveil — score d’Aldrete (0, 1 ou 2 par item)'),
+        for (final it in blocItemsAldrete)
+          ChampDef(nom: it.code, libelle: it.libelle, type: TypeChamp.select, options: const [OptionChamp('', '—'), OptionChamp('0', '0'), OptionChamp('1', '1'), OptionChamp('2', '2')]),
       ];
+
+  /// Le seuil de sortie de SSPI EN VIGUEUR (paramètre daté `bloc.aldreteSeuilSortie`, valeur d'attente : proposition à valider).
+  static int seuilAldrete(Magasin m, DateTime jour) => blocSeuilAldrete(reglageTexteA(m.collection(parCollectionParametres).toutes, cleSeuilAldreteSortie, iso(jour)));
+
+  /// VALIDER LA SORTIE DE SSPI : refusée sans score complet ou sous le seuil (refus nommés de `blocValiderSortieSspi`).
+  static void validerSortieSspi(BuildContext ctx, ContexteEcran c, Fiche r) {
+    final seuil = seuilAldrete(c.magasin, c.aujourdhui);
+    final v = blocValiderSortieSspi(r, seuil: seuil, agent: acteur(c).nom, maintenant: c.aujourdhui);
+    if (v.refus != null) {
+      ToastsSigh.afficher(ctx, v.refus!.motif, type: TypeToast.erreur, detail: '${v.refus!.geste} (${v.refus!.code})');
+      return;
+    }
+    final annuler = c.magasin.collection('crAnesthesie').mettreAJour(r['id'], v.patch!);
+    c.magasin.journaliser('Sortie de salle de réveil validée', 'M3', 'CRA', '${r['reference']}', null, {'aldrete': v.patch!['aldreteScore'], 'seuil': seuil});
+    ToastsSigh.afficher(ctx, 'Sortie de SSPI validée : Aldrete ${v.patch!['aldreteScore']}/10.', type: TypeToast.succes, detail: '${r['reference']}', annuler: annuler);
+  }
 
   static Fiche construire(ContexteEcran c, Map<String, Object?> v, Fiche? existante) =>
       blocConstruirePatientCode(v,
@@ -103,6 +123,8 @@ class EcranCra extends StatelessWidget with EcranMaquette {
           ('Arrivée en réveil', _ou(r['heureArriveeReveil'])),
           ('Décision de sortie', r['decisionSortie']),
           ('Anesthésiste', r['anesthesiste']),
+          ('Score d’Aldrete', blocScoreAldrete(r) == null ? 'non calculable (item manquant)' : '${blocScoreAldrete(r)}/10'),
+          ('Sortie de SSPI', r['sortieSspiValidee'] == true ? 'Validée le ${dateBloc(r['sortieSspiLe'])} par ${r['sortieSspiPar'] ?? '—'}' : 'Non validée'),
         ]),
         sectionBloc('Agents et produits', texteBloc(_ou(r['agents']))),
         sectionBloc('Incidents per-opératoires', texteBloc(_ou(r['incidents']))),
@@ -134,6 +156,8 @@ class EcranCra extends StatelessWidget with EcranMaquette {
         const BlocTexte('État au réveil :', gras: true),
         blocTexteOuRiche(r, 'etatReveil'),
         BlocTexte('Décision de sortie : ${r['decisionSortie']}', gras: true),
+        BlocTexte('Score d’Aldrete : ${blocScoreAldrete(r) == null ? 'non calculable' : '${blocScoreAldrete(r)}/10'}'
+            '${r['sortieSspiValidee'] == true ? ' — sortie de SSPI validée par ${r['sortieSspiPar'] ?? '—'}' : ''}'),
       ],
       signatures: [
         Signature('L’anesthésiste', nom: '${r['anesthesiste']}'),
@@ -175,12 +199,16 @@ class EcranCra extends StatelessWidget with EcranMaquette {
             lignes: (a) => trierPar([...a], (r) => r['dateOperation']).reversed.toList(),
             champs: (c, _) => champs(c.magasin),
             transformer: construire,
+            // Une feuille dont la sortie de SSPI est validée est verrouillée.
+            modifiablePour: (r) => r['sortieSspiValidee'] != true,
             detail: detail,
             actionsSup: (ctx, r) => [
               BoutonIcone(
                   icone: LucideIcons.printer,
                   libelle: 'Imprimer le compte rendu',
                   onPressed: () => imprimer(ctx, r)),
+              if (c.droit.editer && r['sortieSspiValidee'] != true)
+                BoutonIcone(key: Key('cra:sspi:${r['id']}'), icone: LucideIcons.logOut, libelle: 'Valider la sortie de SSPI (Aldrete)', onPressed: () => validerSortieSspi(ctx, c, r)),
             ],
             colonnes: [
               const ColonneTableau(cle: 'reference', libelle: 'Référence'),

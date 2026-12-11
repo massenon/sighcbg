@@ -9,6 +9,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/stock_commun.dart' show cellule, dateFiche, typographieMono;
+import 'labo_securite_poste.dart';
 
 /// `m5-banque-sang` — « Banque de sang » : poches par groupe, dates de péremption, disponibilité par groupe et bon de demande de sang.
 ///
@@ -28,6 +29,17 @@ class EcranBanqueSang extends StatelessWidget with EcranMaquette {
   @override
   String get description =>
       'Gestion des poches de sang par groupe, dates de péremption et demandes de transfusion.';
+
+  /// « Réceptionner une poche » (Spécification Laboratoire & Banque de sang, 08/12/2026) : produit, origine ; un don à la clinique entre en quarantaine.
+  @override
+  List<Widget> actionsEntete(BuildContext context) => [
+        if (ContexteEcran.of(context).droit.editer)
+          BoutonSigh(
+              key: const Key('sang:receptionner'),
+              libelle: 'Réceptionner une poche',
+              icone: LucideIcons.plus,
+              onPressed: () => receptionnerPoche(context, ContexteEcran.of(context))),
+      ];
 
   static List<ChampDef> get _champs => [
         ChampDef(
@@ -183,7 +195,12 @@ class EcranBanqueSang extends StatelessWidget with EcranMaquette {
     return ListenableBuilder(
       listenable: col,
       builder: (context, _) {
-        final poches = col.actives;
+        // Le registre garde toutes les poches ; le STOCK exclut celles qu'un geste a délivrées, transfusées ou détruites (statut écrit, 08/12/2026).
+        final registre = col.actives;
+        final poches = [
+          for (final p in registre)
+            if (!const {'delivre', 'transfuse', 'detruit'}.contains(p['statutPoche'])) p
+        ];
         final k = sangKpisBanque(poches);
         final auj = c.aujourdhui;
         return Column(
@@ -235,8 +252,9 @@ class EcranBanqueSang extends StatelessWidget with EcranMaquette {
                   })),
               const SizedBox(height: 16),
               TableauSigh(
+                archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'poche de sang'),
                 titre: 'Poches de sang',
-                lignes: poches,
+                lignes: registre,
                 taillePage: 15,
                 nomExport: 'banque-sang',
                 triInitial: 'datePeremption',
@@ -253,8 +271,13 @@ class EcranBanqueSang extends StatelessWidget with EcranMaquette {
                         OptionChamp('alerte', 'Péremption proche'),
                         OptionChamp('perime', 'Périmée'),
                       ]),
+                  // Spécification Laboratoire & Banque de sang (08/12/2026) : type de produit, statut de la poche, péremption proche.
+                  ...filtresBanqueSang(c),
                 ],
+                alClicLigne: (p) => afficherTiroir<void>(context,
+                    titre: 'Poche ${p['reference'] ?? ''}', sousTitre: sangLibelleStatut(sangStatutPoche(p)), corps: tracabilitePoche(c, p)),
                 actionsLigne: (ctx, p) => [
+                  if (c.droit.editer) ...actionsPoche(context, c, p),
                   if (c.droit.editer)
                     BoutonIcone(
                         icone: LucideIcons.pencil,
@@ -280,6 +303,15 @@ class EcranBanqueSang extends StatelessWidget with EcranMaquette {
                       texte: (p) => '${p['groupe'] ?? ''}',
                       rendu: (_, p) =>
                           BadgeSigh('${p['groupe'] ?? ''}', ton: TonSigh.danger)),
+                  ColonneTableau(
+                      cle: 'produit',
+                      libelle: 'Produit',
+                      texte: (p) => '${p['produit'] ?? ''}'.isEmpty ? 'Non renseigné' : '${p['produit']}'.toUpperCase()),
+                  ColonneTableau(
+                      cle: 'statutPoche',
+                      libelle: 'Statut',
+                      valeur: sangStatutPoche,
+                      texte: (p) => sangLibelleStatut(sangStatutPoche(p))),
                   ColonneTableau(
                       cle: 'volume',
                       libelle: 'Volume',

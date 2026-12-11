@@ -15,18 +15,18 @@
   {
    "libelle": "Tarifs et prix",
    "rect": [
-    794.9,
-    415.0,
+    768.5,
+    328.0,
     141.3,
     38.0
    ]
   },
   {
-   "libelle": "Catalogue tarifaire",
+   "libelle": "Fiche acte / prestation",
    "rect": [
-    944.2,
-    415.0,
-    182.6,
+    917.8,
+    328.0,
+    209.0,
     38.0
    ]
   },
@@ -34,7 +34,7 @@
    "libelle": "Tarification & information patient",
    "rect": [
     1134.8,
-    415.0,
+    328.0,
     281.2,
     38.0
    ]
@@ -42,6 +42,12 @@
  ],
  "cles": {
   "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -62,7 +68,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -84,61 +90,79 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   781.2,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1130.0,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1155.0,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1170.0,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1190.0,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1216.0,
    0.0,
    212.0,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1262.0,
    14.5,
    144.0,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1262.0,
    28.5,
    122.8,
    13.0
@@ -152,73 +176,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   156.9,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   362.5,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Finances": [
-   488.7,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   116.4,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   605.1,
+   849.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   679.1,
+   904.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   833.8,
+   1032.1,
    60.0,
-   114.8,
+   91.4,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   948.5,
+   1256.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   1075.7,
+  "raccourci-Assistant": [
+   1361.0,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1176.8,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1316.1,
-   60.0,
-   115.9,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -243,335 +285,275 @@
    0.0,
    100.0,
    1440.0,
-   274.0
+   187.0
   ],
   "pastille-m14-utilisateurs": [
    248.0,
    104.0,
-   124.0,
-   32.0
-  ],
-  "pastille-m14-securite-utilisateurs": [
-   374.0,
-   104.0,
-   212.0,
+   116.0,
    32.0
   ],
   "pastille-m14-roles": [
-   587.9,
+   366.0,
    104.0,
-   238.4,
+   218.6,
+   32.0
+  ],
+  "pastille-m14-securite-utilisateurs": [
+   586.6,
+   104.0,
+   195.0,
    32.0
   ],
   "pastille-m14-sessions": [
-   828.3,
+   783.6,
    104.0,
-   161.3,
+   149.5,
    32.0
   ],
   "pastille-m14-audit": [
-   991.6,
+   935.0,
    104.0,
-   148.5,
+   138.0,
    32.0
   ],
   "pastille-m14-sauvegardes": [
-   1142.1,
+   1075.0,
    104.0,
-   236.0,
+   216.5,
    32.0
   ],
   "pastille-m14-taches": [
    248.0,
    136.0,
-   166.7,
+   154.3,
+   32.0
+  ],
+  "pastille-cfg-branding": [
+   248.0,
+   177.0,
+   207.3,
    32.0
   ],
   "pastille-cfg-organisation": [
-   248.0,
+   457.3,
+   177.0,
+   229.3,
+   32.0
+  ],
+  "pastille-cfg-fiscalite": [
+   688.6,
    177.0,
    250.3,
    32.0
   ],
-  "pastille-cfg-branding": [
-   500.3,
+  "pastille-cfg-centres-couts": [
+   940.9,
    177.0,
-   225.8,
-   32.0
-  ],
-  "pastille-cfg-tarifs": [
-   728.1,
-   177.0,
-   133.2,
-   32.0
-  ],
-  "pastille-cfg-analyse-fiche": [
-   863.3,
-   177.0,
-   141.2,
-   32.0
-  ],
-  "pastille-cfg-acte-fiche": [
-   1006.5,
-   177.0,
-   200.5,
-   32.0
-  ],
-  "pastille-cfg-catalogue": [
-   1209.0,
-   177.0,
-   173.9,
-   32.0
-  ],
-  "pastille-cfg-imagerie-catalogue": [
-   248.0,
-   209.0,
-   209.1,
-   32.0
-  ],
-  "pastille-cfg-entetes": [
-   459.1,
-   209.0,
-   207.7,
-   32.0
-  ],
-  "pastille-cfg-types-piece": [
-   668.9,
-   209.0,
-   240.7,
-   32.0
-  ],
-  "pastille-cfg-rappels": [
-   911.6,
-   209.0,
-   188.5,
-   32.0
-  ],
-  "pastille-cfg-certificats": [
-   1102.0,
-   209.0,
-   284.8,
-   32.0
-  ],
-  "pastille-cfg-natures-facture": [
-   248.0,
-   241.0,
-   174.8,
+   151.8,
    32.0
   ],
   "pastille-cfg-operateurs-gsm": [
-   424.8,
-   241.0,
-   272.1,
-   32.0
-  ],
-  "pastille-cfg-centres-couts": [
-   698.9,
-   241.0,
-   163.9,
+   1094.7,
+   177.0,
+   248.8,
    32.0
   ],
   "pastille-cfg-regles": [
-   864.9,
-   241.0,
-   227.9,
-   32.0
-  ],
-  "pastille-cfg-fiscalite": [
-   1094.8,
-   241.0,
-   273.7,
+   248.0,
+   218.0,
+   209.2,
    32.0
   ],
   "pastille-cfg-comptabilite": [
-   248.0,
-   273.0,
-   301.6,
+   459.2,
+   218.0,
+   275.2,
    32.0
   ],
   "pastille-cfg-validations-aib": [
-   551.6,
-   273.0,
-   176.4,
-   32.0
-  ],
-  "pastille-cfg-notifications": [
-   730.0,
-   273.0,
-   133.8,
-   32.0
-  ],
-  "pastille-cfg-fiches-aide": [
-   865.7,
-   273.0,
-   230.5,
-   32.0
-  ],
-  "pastille-cfg-compte": [
-   1098.2,
-   273.0,
-   132.6,
-   32.0
-  ],
-  "pastille-cfg-modules": [
-   1232.8,
-   273.0,
-   189.9,
+   736.4,
+   218.0,
+   163.0,
    32.0
   ],
   "pastille-cfg-systeme": [
-   248.0,
-   305.0,
-   186.6,
+   901.5,
+   218.0,
+   172.2,
    32.0
   ],
-  "pastille-cfg-poste": [
-   436.6,
-   305.0,
-   247.2,
+  "pastille-cfg-modules": [
+   1075.6,
+   218.0,
+   175.2,
    32.0
   ],
-  "pastille-cfg-synchronisation": [
-   685.8,
-   305.0,
-   157.1,
-   32.0
-  ],
-  "pastille-cfg-pair": [
-   845.0,
-   305.0,
-   287.4,
+  "pastille-cfg-notifications": [
+   1252.8,
+   218.0,
+   124.8,
    32.0
   ],
   "pastille-cfg-smtp": [
-   1134.3,
-   305.0,
-   182.2,
-   32.0
-  ],
-  "pastille-cfg-base-portable": [
    248.0,
-   337.0,
-   240.9,
+   250.0,
+   168.2,
    32.0
   ],
-  "pastille-m2-tarifs-consultation": [
-   490.9,
-   337.0,
-   195.2,
+  "pastille-cfg-rappels": [
+   418.2,
+   250.0,
+   173.8,
+   32.0
+  ],
+  "pastille-cfg-fiches-aide": [
+   594.0,
+   250.0,
+   211.6,
+   32.0
+  ],
+  "pastille-imp-types-piece": [
+   807.6,
+   250.0,
+   317.8,
+   32.0
+  ],
+  "pastille-cfg-sonorisation": [
+   1127.4,
+   250.0,
+   123.9,
    32.0
   ],
   "hub-cfg|fileul": [
    0.0,
-   374.0,
+   287.0,
    1440.0,
-   497.0
+   584.0
   ],
   "fil-ariane": [
    24.0,
-   390.0,
+   303.0,
    1392.0,
    17.0
   ],
   "fil-lien:0": [
    24.0,
-   390.0,
+   303.0,
    43.6,
    17.0
   ],
   "titre-page": [
    24.0,
-   415.0,
+   328.0,
    238.0,
    28.0
   ],
   "hub": [
    24.0,
-   507.0,
+   420.0,
    1392.0,
    1114.0
   ],
-  "hub-carte:cfg-organisation": [
+  "hub-carte:cfg-tarifs": [
    24.0,
-   507.0,
+   420.0,
    456.0,
    96.0
   ],
   "kit:carte-acces-titre": [
    92.0,
-   523.0,
-   208.1,
+   436.0,
+   88.3,
    20.0
   ],
   "kit:carte-acces-description": [
    92.0,
-   547.0,
+   460.0,
    344.0,
    40.0
   ],
-  "hub-carte:cfg-branding": [
+  "hub-carte:cfg-acte-fiche": [
    492.0,
-   507.0,
-   456.0,
-   96.0
-  ],
-  "hub-carte:cfg-tarifs": [
-   960.0,
-   507.0,
+   420.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-analyse-fiche": [
-   24.0,
-   615.0,
-   456.0,
-   96.0
-  ],
-  "hub-carte:cfg-acte-fiche": [
-   492.0,
-   615.0,
-   456.0,
-   96.0
-  ],
-  "hub-carte:cfg-catalogue": [
    960.0,
-   615.0,
+   420.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-imagerie-catalogue": [
    24.0,
-   723.0,
+   528.0,
    456.0,
    96.0
   ],
-  "hub-carte:cfg-entetes": [
+  "hub-carte:cfg-natures-facture": [
    492.0,
-   723.0,
+   528.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-types-piece": [
    960.0,
-   723.0,
-   456.0,
-   96.0
-  ],
-  "hub-carte:cfg-rappels": [
-   24.0,
-   831.0,
+   528.0,
    456.0,
    96.0
   ],
   "hub-carte:cfg-certificats": [
-   492.0,
-   831.0,
+   24.0,
+   636.0,
    456.0,
    96.0
   ],
-  "hub-carte:cfg-natures-facture": [
+  "hub-carte:cfg-branding": [
+   492.0,
+   636.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-organisation": [
    960.0,
-   831.0,
+   636.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-fiscalite": [
+   24.0,
+   744.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-centres-couts": [
+   492.0,
+   744.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-operateurs-gsm": [
+   960.0,
+   744.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-regles": [
+   24.0,
+   852.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-comptabilite": [
+   492.0,
+   852.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:cfg-validations-aib": [
+   960.0,
+   852.0,
    456.0,
    96.0
   ],
@@ -592,25 +574,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    781.2,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1130.0,
     10.0,
     36.0,
     36.0
@@ -619,7 +619,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1170.0,
     10.0,
     36.0,
     36.0
@@ -628,7 +628,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1216.0,
     0.0,
     212.0,
     56.0

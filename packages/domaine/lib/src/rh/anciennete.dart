@@ -45,10 +45,9 @@ class Anciennete {
   String toString() => texte;
 }
 
-DateTime _jour(DateTime d) {
-  final u = d.toUtc();
-  return DateTime.utc(u.year, u.month, u.day);
-}
+/// Le jour calendaire, composantes lues TELLES QUELLES (voir `affectation_poste.dart`) : `toUtc()` faisait reculer d'un jour une date seule lue en heure
+/// locale sur un poste en UTC+1.
+DateTime _jour(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
 int _dernierJourDuMois(int annee, int mois) => DateTime.utc(annee, mois + 1, 0).day;
 

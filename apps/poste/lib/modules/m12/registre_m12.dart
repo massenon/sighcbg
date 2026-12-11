@@ -17,11 +17,13 @@ import 'cpb_seuil.dart';
 import 'cpc_baseline.dart';
 import 'cpc_bfr.dart';
 import 'cpc_cloture.dart';
+import 'compta_lot3.dart';
 import 'cpc_cout_activite.dart';
 import 'cpc_etats.dart';
 import 'cpc_echeances.dart';
 import 'cpc_ouverture.dart';
 import 'cpe_liasse_import.dart';
+import 'cpf_documents_numerises.dart';
 import 'cpd_aib.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
@@ -44,12 +46,19 @@ final Map<String, ConstruireEcran> ecransM12 = {
   'm12-flux-tresorerie': (c, cfg) => const EcranFluxTresorerie(),
   'm12-seuil-rentabilite': (c, cfg) => const EcranSeuilRentabilite(),
   'm12-cloture': (c, cfg) => const EcranCloture(),
+  // Lot 2 des écrans (Direction, 08/12/2026) : rapprochement MECeF ↔ comptabilité (rangé au méga-menu MECeF), comptes de tiers, clôture mensuelle, export comptable.
+  'mecef-rapprochement-compta': (c, cfg) => const EcranRapprochementMecefCompta(),
+  'm12-comptes-tiers': (c, cfg) => const EcranComptesTiers(),
+  'm12-cloture-mensuelle': (c, cfg) => const EcranClotureMensuelle(),
+  'm12-export-comptable': (c, cfg) => const EcranExportComptable(),
   'm12-ouverture': (c, cfg) => const EcranOuverture(),
   'm12-echeances': (c, cfg) => const EcranEcheances(),
-  'm12-aib': (c, cfg) => const EcranAib(),
+  'm12-aib': (c, cfg) => EcranAib(estMere: cfg.estMere),
   'm12-baseline-2025': (c, cfg) => const EcranBaseline2025(),
   'm12-bfr': (c, cfg) => const EcranBfr(),
   'm12-etats-financiers': (c, cfg) => const EcranEtatsFinanciers(),
   'm12-cout-activite': (c, cfg) => const EcranCoutActivite(),
   'm12-liasse-import': (c, cfg) => const EcranLiasseImport(),
+  // « Documents comptables numérisés » (Direction, 01/12/2026) : écran ajouté au ruban par `DonneesNavigation.adapterManifeste` (droits composés).
+  'm12-documents-numerises': (c, cfg) => const EcranDocumentsComptables(),
 };

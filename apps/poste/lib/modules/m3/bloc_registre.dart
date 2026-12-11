@@ -32,6 +32,7 @@ class RegistreBloc extends StatefulWidget {
     this.titreDetail,
     this.actionsSup,
     this.modifiable = true,
+    this.modifiablePour,
     this.taille = TailleModale.lg,
     this.taillePage = 12,
     this.titre,
@@ -40,7 +41,11 @@ class RegistreBloc extends StatefulWidget {
     this.messageVide = 'Aucun enregistrement.',
     this.actionsBarre = const [],
     this.nomExport,
+    this.filtres = const [],
   });
+
+  /// Les filtres avancés du tableau (Spécification Hospitalisation & Bloc, 08/12/2026) ; vide : la recherche seule, comme avant.
+  final List<FiltreTableau> filtres;
 
   final CollectionMagasin collection;
   final List<ColonneTableau> colonnes;
@@ -66,6 +71,9 @@ class RegistreBloc extends StatefulWidget {
   final String Function(Fiche)? titreDetail;
   final List<Widget> Function(BuildContext, Fiche)? actionsSup;
   final bool modifiable;
+
+  /// Une fiche est-elle encore modifiable (un compte rendu VALIDÉ est verrouillé, Direction 07/12/2026) ? Faux : « Modifier » est ABSENT pour cette ligne.
+  final bool Function(Fiche)? modifiablePour;
   final TailleModale taille;
   final int taillePage;
   final String? titre;
@@ -169,6 +177,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
     final actives = widget.collection.actives;
     final lignes = widget.lignes != null ? widget.lignes!(actives) : actives;
     return TableauSigh(
+      archivage: ArchivageLot(collection: widget.collection, droit: c.droit.annuler, archiver: effetArchivageAvecMotif(widget.collection)),
       titre: widget.titre,
       colonnes: widget.colonnes,
       lignes: lignes,
@@ -177,6 +186,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
       messageVide: widget.messageVide,
+      filtres: widget.filtres,
       actions: [
         ...widget.actionsBarre,
         if (c.droit.editer && widget.libelleNouveau != null && widget.champs != null)
@@ -190,7 +200,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
         if (widget.actionsSup != null) ...widget.actionsSup!(ctx, f),
         if (widget.detail != null)
           BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _ouvrirDetail(ctx, f)),
-        if (widget.modifiable && widget.champs != null && c.droit.editer)
+        if (widget.modifiable && (widget.modifiablePour?.call(f) ?? true) && widget.champs != null && c.droit.editer)
           BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(ctx, existante: f)),
         if (c.droit.annuler)
           BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => _archiver(ctx, f)),

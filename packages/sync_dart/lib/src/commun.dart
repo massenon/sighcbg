@@ -150,8 +150,17 @@ class Base {
 }
 
 /// Lit un corps JSON de requête HTTP (vide → `{}`).
+///
+/// ROBUSTESSE (10/12/2026) : un client qui coupe PENDANT l'envoi du corps fait échouer la lecture (`HttpException: Connection closed while receiving data`). Cette erreur devient un
+/// refus nommé (`Err(400, 'corps_interrompu')`) : l'appelant la lit DANS son `try` et répond proprement (ou constate que le client est parti) ; elle ne remonte jamais jusqu'à la zone
+/// du serveur, où elle tuait le processus — la mère comprise.
 Future<Map<String, Object?>> corpsJson(HttpRequest req) async {
-  final texte = await utf8.decoder.bind(req).join();
+  final String texte;
+  try {
+    texte = await utf8.decoder.bind(req).join();
+  } catch (e) {
+    throw Err(400, 'corps_interrompu', 'Le corps de la requête n’a pas pu être lu en entier (client parti pendant l’envoi ?) : $e', {'geste': 'Renvoyer la requête'});
+  }
   if (texte.trim().isEmpty) return {};
   try {
     final j = jsonDecode(texte);

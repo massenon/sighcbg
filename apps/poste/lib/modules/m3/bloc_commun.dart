@@ -5,6 +5,7 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m2/praticiens_commun.dart';
 
 /// Ce que partagent les écrans du bloc, de l'anesthésie et des sorties (M3) : les lectures du répertoire et des soignants, les dates, la
 /// restitution d'un refus nommé. Les règles chiffrées sont dans `packages/domaine` (`bloc_regles.dart`).
@@ -20,15 +21,15 @@ Fiche? patientParCodeBloc(Magasin m, Object? code) =>
     m.collection('patients').actives.where((p) => p['code'] == code).firstOrNull;
 
 /// `optionsSoignants(filtre)` : la valeur est l'IDENTIFIANT du soignant, le libellé « nom — poste ».
-List<OptionChamp> optionsSoignantsBloc(Magasin m, [bool Function(Fiche)? filtre]) => [
-      for (final x in m.collection('soignants').actives)
-        if (filtre == null || filtre(x)) OptionChamp('${x['id']}', '${x['nomComplet']} — ${x['poste']}')
-    ];
+/// Soignants habilités ET personnel saisi en RH (06/12/2026 : la collection `soignants` est livrée vide sur un poste installé). Voir `m2/praticiens_commun.dart`.
+List<OptionChamp> optionsSoignantsBloc(Magasin m, [bool Function(Fiche)? filtre]) => optionsPraticiensParId(m, filtre);
+
+/// Qui prescrit au bloc (pansements) : la valeur est le NOM, le libellé « nom — poste ».
+List<OptionChamp> optionsPrescripteursBlocNom(Magasin m) => optionsPraticiensParNom(m, praticienPrescrit, avecPoste: true);
 
 /// `nomSoignant(id)` : le nom, ou « — » si le soignant est introuvable.
 String nomSoignantBloc(Magasin m, Object? id) {
-  final x = m.collection('soignants').actives.where((y) => y['id'] == id).firstOrNull;
-  return x == null ? '—' : '${x['nomComplet']}';
+  return nomDePraticien(m, id);
 }
 
 /// `C.dateFR` d'une date saisie (AAAA-MM-JJ) ou d'un instant ISO ; vide → « — ».

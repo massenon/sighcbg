@@ -1,0 +1,29 @@
+{
+  "_source": "Décision de l'utilisateur du 10/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : carte saisie à la caisse « à vérifier par l'Assurance », confirmée ou corrigée ; factures déjà émises listées depuis la date d'effet, régularisées par avoir et nouvelle facture après confirmation ; écart à réclamer ou à rendre. Vecteurs écrits À LA MAIN ; pièces et montants d'ESSAI (fictifs).",
+  "factures": [
+    {"id": "F1", "numero": "FN-2026-0001", "patientId": "P1", "date": "2026-11-20", "montantTTC": 10000, "statut": "actif"},
+    {"id": "F2", "numero": "FN-2026-0002", "patientId": "P1", "date": "2026-12-02", "montantTTC": 20000, "statut": "actif"},
+    {"id": "F3", "numero": "FN-2026-0003", "patientId": "P1", "date": "2026-12-03", "montantTTC": 5000, "statut": "archive"},
+    {"id": "F4", "numero": "PRO-2026-0001", "patientId": "P1", "date": "2026-12-03", "montantTTC": 5000, "proforma": true, "statut": "actif"},
+    {"id": "F5", "numero": "FN-2026-0005", "patientId": "P1", "date": "2026-12-04", "montantTTC": 8000, "montantAvoirs": 8000, "statut": "actif"},
+    {"id": "F6", "numero": "FN-2026-0006", "patientId": "P1", "date": "2026-12-05", "montantTTC": 7000, "regulariseePar": "AVR00009", "statut": "actif"},
+    {"id": "F7", "numero": "FN-2026-0007", "patientId": "P2", "date": "2026-12-05", "montantTTC": 7000, "statut": "actif"},
+    {"id": "F8", "numero": "FN-2026-0008", "patientId": "P1", "date": "2026-12-06", "montantTTC": 9000, "statut": "actif"}
+  ],
+  "facturesMere": [
+    {"numero": "FM-2026-0001", "etat": "emise", "piecesFilles": ["FN-2026-0008"]},
+    {"numero": "FM-2026-0002", "etat": "brouillon", "piecesFilles": ["FN-2026-0002"]}
+  ],
+  "touchees": [
+    {"nom": "depuis la date d'effet : ni archivée, ni pro-forma, ni entièrement annulée, ni déjà régularisée, ni d'un autre patient ; la mère émise est nommée", "depuis": "2026-12-01", "attendu": ["F2", "F8"], "consolidees": {"F8": "FM-2026-0001"}},
+    {"nom": "sans date d'effet : toutes", "depuis": "", "attendu": ["F1", "F2", "F8"], "consolidees": {"F8": "FM-2026-0001"}}
+  ],
+  "ecarts": [
+    {"nom": "le taux monte : l'assureur doit plus, le patient a trop payé", "ancienne": {"partPatient": 4000, "partAssurance": 6000, "montantPaye": 4000}, "nouveau": {"patient": 2000, "assureur": 8000},
+     "attendu": {"aReclamerPatient": 0, "aRendrePatient": 2000, "aReclamerAssureur": 2000, "aRendreAssureur": 0}},
+    {"nom": "la carte n'était pas valide : tout revient au patient", "ancienne": {"partPatient": 2000, "partAssurance": 8000, "montantPaye": 2000}, "nouveau": {"patient": 10000, "assureur": 0},
+     "attendu": {"aReclamerPatient": 8000, "aRendrePatient": 0, "aReclamerAssureur": 0, "aRendreAssureur": 8000}},
+    {"nom": "rien de payé, même parts : aucun écart à rendre", "ancienne": {"partPatient": 3000, "partAssurance": 7000, "montantPaye": 0}, "nouveau": {"patient": 3000, "assureur": 7000},
+     "attendu": {"aReclamerPatient": 3000, "aRendrePatient": 0, "aReclamerAssureur": 0, "aRendreAssureur": 0}}
+  ]
+}

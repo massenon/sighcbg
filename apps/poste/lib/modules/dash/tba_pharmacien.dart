@@ -7,6 +7,7 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m10/rhc_assurance_m10.dart' show apOuvrirVerification, apPeutExecuterBon;
 import 'tba_commun.dart';
 
 /// `dash-pharmacien` — « Tableau de bord — Pharmacie » : le compte Pharmacie est FERMÉ depuis le 24/08/2026 (la pharmacie est tenue par la caisse) ;
@@ -46,6 +47,16 @@ class EcranDashPharmacien extends StatelessWidget with EcranMaquette {
               ('m6-transferts', 'arrow-left-right', 'Transfert gros → détail', 'Réapprovisionner la pharmacie'),
               ('m6-inventaire', 'clipboard-check', 'Inventaire', 'Physique contre théorique'),
             ]),
+            // « Vérifier un bon M10 » (relevé du 07/12/2026) : la modale du module M10 ; ABSENTE pour un profil qui ne peut pas l'exécuter.
+            if (apPeutExecuterBon(c))
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: BoutonSigh(
+                      key: const Key('dash:verifier-bon:pharmacie'),
+                      libelle: 'Vérifier un bon',
+                      icone: LucideIcons.scanLine,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () => apOuvrirVerification(context, c, lieu: 'pharmacie'))),
           ],
           kpis: d.kpis,
           sections: [

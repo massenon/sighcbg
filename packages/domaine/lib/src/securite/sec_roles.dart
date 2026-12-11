@@ -9,6 +9,7 @@
 /// prochaine génération de la matrice par la mère).
 library;
 
+import 'libelles_roles.dart' show LibellesRoles;
 import 'sec_comptes.dart' show FicheSec, secVrai;
 
 /// Les droits d'un rôle sur un module ou un écran. La LECTURE SEULE n'est pas un quatrième droit : un module visible sans droit d'agir y EST.
@@ -103,12 +104,15 @@ List<RoleSec> secRoles(Iterable<FicheSec> rolesBase, Map<String, FicheSec> sur) 
     final f = sur[id];
     final labelOrigine = '${b['labelOrigine'] ?? b['label']}';
     final shortOrigine = '${b['shortOrigine'] ?? b['short'] ?? labelOrigine}';
+    // Le réglage des libellés de rôle (point E, 09/12/2026) l'emporte pour les rôles qu'il nomme : le libellé long ET le court (« le court suit le long »).
+    final regle = LibellesRoles.de(id);
     out.add(RoleSec(
       id: id,
-      label: f != null && secVrai(f['libelle']) ? '${f['libelle']}' : labelOrigine,
-      short: f != null && secVrai(f['libelleCourt'])
-          ? '${f['libelleCourt']}'
-          : (f != null && secVrai(f['libelle']) ? '${f['libelle']}' : shortOrigine),
+      label: regle ?? (f != null && secVrai(f['libelle']) ? '${f['libelle']}' : labelOrigine),
+      short: regle ??
+          (f != null && secVrai(f['libelleCourt'])
+              ? '${f['libelleCourt']}'
+              : (f != null && secVrai(f['libelle']) ? '${f['libelle']}' : shortOrigine)),
       color: '${b['color'] ?? 'neutral'}',
       home: b['home'] as String?,
       labelOrigine: labelOrigine,

@@ -96,9 +96,12 @@ void main() {
   tearDownAll(() => supprimerTemp(sortie));
   tearDown(() => LivraisonJeu.sansJeu = false);
 
-  Magasin sansJeu() {
+  /// Les catalogues d'imagerie et de laboratoire sont LIVRÉS depuis le 06/12/2026 (les listes « Examen » et « Analyse demandée » étaient vides sur un poste installé).
+  /// [sansCatalogues] : le magasin d'une clinique qui les RECHARGE depuis ses classeurs (ces collections partent alors vides, comme avant le 06/12/2026).
+  const cataloguesLivres = ['examensImagerie', 'variablesImagerie', 'examensLabo', 'variablesLabo', 'plagesReactif'];
+  Magasin sansJeu({bool sansCatalogues = false}) {
     LivraisonJeu.sansJeu = true;
-    return Magasin.depuisDossier(LivraisonJeu.collectionsLivrees(), sortie.path);
+    return Magasin.depuisDossier([for (final n in LivraisonJeu.collectionsLivrees()) if (!sansCatalogues || !cataloguesLivres.contains(n)) n], sortie.path);
   }
 
   PortMagasin port(Magasin m) => PortMagasin(m, aujourdhui: () => DateTime(2026, 11, 24, 10), nomAgent: 'Essai de rechargement', profil: const ProfilImport.accordeTout());
@@ -115,13 +118,15 @@ void main() {
 
   test('le magasin du build sans jeu part VIDE de tout ce que les classeurs rechargent', () {
     final m = sansJeu();
-    for (final n in ['tarifs', 'versionsTarif', 'examensLabo', 'examensImagerie', 'assureurs', 'souscripteurs', 'garanties', 'emplacements', 'produits', 'fournisseurs', 'typesPiece']) {
+    // 02/12/2026 : tarifs et versions gardent les familles de `cfbFamillesTarifLivrees` (journées, analyses, imagerie) ; le reste est vide.
+    expect({for (final p in m.collection('tarifs').toutes) '${p['famille']}'}.difference(cfbFamillesTarifLivrees.toSet()), isEmpty);
+    for (final n in ['assureurs', 'souscripteurs', 'garanties', 'emplacements', 'produits', 'fournisseurs', 'typesPiece']) {
       expect(m.collection(n).toutes, isEmpty, reason: n);
     }
   });
 
   test('CHAQUE classeur : relu du .xlsx, analysé puis appliqué par le vrai moteur ; fiches créées = lignes ; second import = rien de nouveau', () {
-    final m = sansJeu();
+    final m = sansJeu(sansCatalogues: true);
     final p = port(m);
     final rapport = <String>[];
     for (final (f, id) in classeursImport) {
@@ -166,7 +171,8 @@ void main() {
     print(rapport.join('\n'));
     // Ce que le magasin contient après les 16 rechargements.
     expect(m.collection('tarifs').actives.length, greaterThan(150));
-    expect(m.collection('examensLabo').actives, isNotEmpty);
+    // Décision du 08/12/2026 : le catalogue des analyses importé alimente la collection de la fiche du catalogue (`analyses`), plus `examensLabo`.
+    expect(m.collection('analyses').actives, isNotEmpty);
     expect(m.collection('produits').actives.length, 150);
     expect(m.collection('assureurs').actives.length, 13);
     expect(m.collection('typesPiece').actives.length, typesPieceHistoriques().length);
@@ -212,9 +218,10 @@ void main() {
       expect(x.motif, isNotEmpty, reason: 'ligne ${x.n}');
       expect(x.geste, isNotEmpty, reason: 'ligne ${x.n} : un refus se nomme');
     }
+    final avantTarifs = m.collection('tarifs').toutes.length;
     final r = appliquer(j, a, port(m));
     expect(r.ok, isFalse);
-    expect(m.collection('tarifs').toutes, isEmpty, reason: 'un lot refusé n’écrit aucune fiche');
+    expect(m.collection('tarifs').toutes.length, avantTarifs, reason: 'un lot refusé n’écrit aucune fiche');
   });
 
   test('les classeurs s’OUVRENT : XML valide (archive zip, feuilles « Données » et « Notice »), relus par l’outil du dépôt ; ligne d’en-têtes = colonnes du modèle', () {
@@ -227,7 +234,8 @@ void main() {
   });
 
   test('openpyxl (si disponible) lit chaque classeur : preuve qu’Excel / LibreOffice le lira', () {
-    final essai = Process.runSync('python', ['-c', 'import openpyxl']);
+    // Même isolement (-I) que la lecture ci-dessous : un openpyxl rangé dans le dossier de l'utilisateur, que -I ignore, ne compte pas comme disponible.
+    final essai = Process.runSync('python', ['-I', '-c', 'import openpyxl']);
     if (essai.exitCode != 0) {
       // ignore: avoid_print
       print('openpyxl indisponible : preuve par l’outil de lecture du dépôt seulement');

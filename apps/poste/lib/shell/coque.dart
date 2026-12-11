@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../core/affichage_poste.dart';
 import '../core/config_poste.dart';
 import '../core/profil_poste.dart';
 import '../core/donnees_navigation.dart';
 import '../core/identite_poste.dart';
+import '../impression/papier_poste.dart';
 import '../modules/registre.dart';
 import '../modules/m2/sp_registre.dart' show ecranSpecialitePour;
 import '../sync/etat_sync.dart';
@@ -20,13 +23,19 @@ import 'pied_legal.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/jetons_shell.dart';
 import 'contexte_ecran.dart';
+import 'ecran_fusion_onglets.dart' show OngletDeLien;
 import 'contexte_autonome.dart';
 import '../modules/auth/acc_session.dart';
+import '../modules/auth/ast_ecran.dart' show EcranAssistant;
+import '../kit/modale.dart' show afficherTiroir;
 import 'acces_rapides.dart';
 import 'activite_fermee.dart';
 import '../donnees/magasin.dart';
+import '../donnees/session_caisse_poste.dart';
+import '../modules/m8/session_ecrans.dart' show afficherOuvertureCaisse, afficherClotureCaisse;
 import '../donnees/tarifs_poste.dart';
 import '../kit/cible_fiche.dart';
+import '../kit/importer.dart' show JeuImportEcran, BoutonImporter;
 import '../kit/toast.dart';
 import '../modules/cfg/cfb_notifications.dart' show CfbAudio;
 import 'centre_notifications.dart';
@@ -45,6 +54,8 @@ import 'ruban.dart';
 import '../core/numerotation_poste.dart';
 import '../kit/kit.dart' show afficherModale, BoutonSigh, VarianteBouton;
 import '../mere/suivi_demandes_acces.dart';
+import '../sonorisation/branchements_sonorisation.dart';
+import '../sonorisation/sonorisation_poste.dart';
 
 /// Coque UNIQUE du poste (fileul et mère) : barre supérieure → ruban à méga-menus → page. Elle reproduit la structure de
 /// la maquette (`#app-menubar`) ; tout ce qu'elle affiche est DÉRIVÉ du manifeste et de la matrice des droits.
@@ -132,6 +143,7 @@ class _CoquePosteState extends State<CoquePoste> {
     final m = widget.magasin ?? _magasinVide;
     if (_centreNotif == null || !identical(_centreSur, m)) {
       _son?.arreter();
+      _branche?.arreter();
       _file?.removeListener(_surFileAlertes);
       _centreNotif?.dispose();
       _centreSur = m;
@@ -140,7 +152,17 @@ class _CoquePosteState extends State<CoquePoste> {
       // La sonorisation : le son est un canal, il écoute le centre et sonne pour toute alerte nouvelle non acquittée.
       // La modale de notification accompagne le son (Direction, 23/11/2026) : la file reçoit ce que le service vient de sonner.
       _file = FileModaleAlertes(_centreNotif!, horloge: _maintenant)..poserVerrou(_session?.etat == EtatSession.verrouillee);
-      _son = SonAlertes(_centreNotif!, horloge: _maintenant, surNouvelles: _file!.annoncer)..demarrer();
+      // SONORISATION (Direction, 02/12/2026) : la voix annonce, en phrase générique (jamais de donnée de patient), ce que le son vient de sonner.
+      _son = SonAlertes(_centreNotif!,
+          horloge: _maintenant,
+          surNouvelles: (n) {
+            _file!.annoncer(n);
+            annoncerAlertes([for (final a in n) (source: a.source, cle: a.cle, priorite: a.priorite)]);
+          })
+        ..demarrer();
+      _branche = BrancheSonorisation(m, SonorisationPoste.courant,
+          horloge: _maintenant, peutFacturer: () => _nav.matrice.peutVoir(_role, 'm8-factures'), peutVoirRendezVous: () => _nav.matrice.peutVoir(_role, 'm2-rendezvous'))
+        ..demarrer(minuteur: !Platform.environment.containsKey('FLUTTER_TEST'));
       // Ce qui attend déjà à l'ouverture du poste est dit par « À votre arrivée » et par la cloche : seule une alerte NOUVELLE ouvre la modale.
       _file!
         ..reinitialiser()
@@ -154,7 +176,9 @@ class _CoquePosteState extends State<CoquePoste> {
     final nav = m == null ? widget.donnees : widget.donnees.aChaud(m);
     // Un poste appairé à un PROFIL (24/11/2026) n'ouvre que les écrans de ce rôle : la matrice est bornée avant tout calcul de navigation.
     final profil = ProfilPosteCourant.valeur.value;
-    return profil == null ? nav : nav.avecMatrice(nav.matrice.borneeAuProfil(profil));
+    final bornee = profil == null ? nav : nav.avecMatrice(nav.matrice.borneeAuProfil(profil));
+    // « Paramètres de ce poste » n'existe que sur un poste FILEUL (Direction, 01/12/2026) : la mère a les écrans complets (Ce poste, Paramètres système, Export). Absent, pas grisé.
+    return widget.config.estMere ? bornee.avecMatrice(bornee.matrice.avecEcranReserveAuxRoles(DonneesNavigation.ecranParametresFileul, const [])) : bornee;
   }
 
   void _brancherDroits() {
@@ -217,6 +241,8 @@ class _CoquePosteState extends State<CoquePoste> {
   @override
   void initState() {
     super.initState();
+    // Sur la MÈRE, aucune valeur propre de poste ne s'applique (Direction, 01/12/2026) : le service le sait par le mode de la configuration en cours.
+    if (widget.magasin != null) ServiceInstallation.de(widget.magasin!).posteMere = widget.config.estMere;
     ChoixExercice.reinitialiser();
     ChoixExercice.valeur.addListener(_surChoixExercice);
     _brancherDroits();
@@ -225,10 +251,13 @@ class _CoquePosteState extends State<CoquePoste> {
     if (magasinIdentite != null) {
       brancherIdentite(magasinIdentite);
       brancherNumerotation(magasinIdentite);
+      brancherPapier(magasinIdentite);
     }
     _suivreInstallation();
     final demande = widget.ecranInitial;
     if (demande != null && _estAutonome(demande)) _autonome = demande;
+    // Une adresse de départ vers un écran absorbé par une fusion en onglets (08/12/2026 au soir) : l'écran fusionné s'ouvre sur cet onglet.
+    if (demande != null && DonneesNavigation.ecransFusionnesEnOnglets.containsKey(demande)) OngletDeLien.poser(DonneesNavigation.ecranOuvert(demande), demande);
     final s = _session;
     _compteVu = s?.compte;
     HardwareKeyboard.instance.addHandler(_surClavier);
@@ -304,6 +333,7 @@ class _CoquePosteState extends State<CoquePoste> {
   @override
   void didUpdateWidget(CoquePoste ancien) {
     super.didUpdateWidget(ancien);
+    if (widget.magasin != null) ServiceInstallation.de(widget.magasin!).posteMere = widget.config.estMere;
     if (!identical(ancien.magasin, widget.magasin) || !identical(ancien.donnees, widget.donnees)) _brancherDroits();
   }
 
@@ -319,6 +349,7 @@ class _CoquePosteState extends State<CoquePoste> {
     _service?.removeListener(_majInstallation);
     _installationEnCours.dispose();
     _son?.arreter();
+    _branche?.arreter();
     _file?.removeListener(_surFileAlertes);
     _centreNotif?.dispose();
     super.dispose();
@@ -432,6 +463,8 @@ class _CoquePosteState extends State<CoquePoste> {
   bool _surLaMere(String id) {
     if (!(_service?.rattache ?? false)) return false;
     if (_ecransDeposantSurLaMere.contains(id)) return false;
+    // « Paramètres de ce poste » règle ce qui est LOCAL au fileul (rien de la configuration de la clinique) : il n'est pas « réglé sur la mère ».
+    if (id == DonneesNavigation.ecranParametresFileul) return false;
     return _nav.manifeste.ecran(id)?.module == 'CFG' || _reglesSurLaMere.contains(id);
   }
 
@@ -443,6 +476,7 @@ class _CoquePosteState extends State<CoquePoste> {
 
   // --- L'assistant de première installation : la pastille de la barre, et la modale qui s'ouvre seule sur le tableau de bord de l'administrateur. ---
   SonAlertes? _son;
+  BrancheSonorisation? _branche;
   FileModaleAlertes? _file;
   bool _modaleAlertesOuverte = false;
 
@@ -523,7 +557,8 @@ class _CoquePosteState extends State<CoquePoste> {
       libelleRole: _nav.matrice.libelle(_role) ?? _role,
       aller: (e) => _allerDepuisBarre(e),
       verrouiller: _session == null ? null : _verrouillerMaintenant,
-      deconnecter: _deconnecter);
+      deconnecter: _deconnecter,
+      affichage: AffichagePoste.de(widget.magasin));
 
   /// « Verrouiller l'écran » : la session est SUSPENDUE (jamais fermée), l'écran courant est retenu pour le retour ; le geste est journalisé (RG-12).
   void _verrouillerMaintenant() {
@@ -591,6 +626,8 @@ class _CoquePosteState extends State<CoquePoste> {
     _suivreInstallation();
     // À la CONNEXION, le centre de notifications s'ouvre de lui-même sur le tableau de bord du poste : ce qui attend l'agent, routé par son rôle. Tant que
     // l'assistant d'installation est en cours, c'est SA modale qui s'ouvre à la place (les alertes restent à la cloche).
+    // SONORISATION : la bienvenue à la connexion (phrase de l'identité de la clinique, aucune donnée de l'agent).
+    if (_notifierALArrivee) SonorisationPoste.annoncer('accueil_bienvenue');
     if (_notifierALArrivee) {
       _notifierALArrivee = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -617,7 +654,22 @@ class _CoquePosteState extends State<CoquePoste> {
     return ruban.isEmpty ? null : ruban.first.rangees.first.ecrans.first.id;
   }
 
-  void _ouvrir(String id) {
+  /// Tiroir de l'assistant : il s'ouvre PAR-DESSUS l'écran de travail en cours (rien n'est quitté, rien n'est perdu) ; sans écran sous lui, l'écran `sup-assistant` s'ouvre.
+  GlobalKey _cleEcranCourant = GlobalKey(debugLabel: 'ecran-courant');
+
+  bool _ouvrirAssistantEnTiroir() {
+    final ctx = _cleEcranCourant.currentContext;
+    if (ctx == null || !ctx.mounted || _autonome != null || _ecran == 'sup-assistant') return false;
+    afficherTiroir<void>(ctx, titre: 'Assistant', sousTitre: const EcranAssistant().description, largeurMax: 560, corps: const EcranAssistant(enTiroir: true));
+    return true;
+  }
+
+  void _ouvrir(String demande) {
+    // Un écran FUSIONNÉ dans un autre (Direction, 08/12/2026) : son ancien identifiant ouvre l'écran qui le remplace.
+    final id = DonneesNavigation.ecranOuvert(demande);
+    // Fusion EN ONGLETS (08/12/2026 au soir) : l'ancien identifiant ouvre SON onglet de l'écran fusionné.
+    if (id != demande && DonneesNavigation.ecransFusionnesEnOnglets.containsKey(demande)) OngletDeLien.poser(id, demande);
+    if (id == 'sup-assistant' && _ouvrirAssistantEnTiroir()) return;
     // AJ (16/11/2026) : le changement de jour, sans tâche de minuit : à l'ouverture d'un écran, les listes de prix passent au prix du jour, sur la mère comme sur un fileul.
     final m = widget.magasin;
     // Différé d'une micro-tâche : un écran-renvoi peut naviguer pendant sa construction, la projection prévient alors ses écouteurs après l'image.
@@ -718,14 +770,17 @@ class _CoquePosteState extends State<CoquePoste> {
                         ])))));
   }
 
-  /// Les écrans d'ACCÈS (installation du poste, connexion, session verrouillée) gardent la fenêtre telle quelle (zone de travail, barre des tâches visible).
+  /// Les écrans d'ACCÈS (installation du poste, connexion, session verrouillée) s'affichent en PLEIN ÉCRAN (Direction, 01/12/2026, qui remplace la consigne du 23/11/2026) ;
+  /// la session ouverte retrouve la fenêtre normale (barre des tâches visible). F11 et la barre supérieure basculent toujours. Une plateforme qui refuse laisse la fenêtre telle quelle.
   bool? _accesVu;
   void _suivreAcces(bool acces) {
     final avant = _accesVu;
     if (avant == acces) return;
     _accesVu = acces;
     if (avant == null && !acces) return;
-    // Direction, 23/11/2026 : le plein écran n'est JAMAIS l'état de départ (la barre des tâches reste visible, écrans d'accès compris) ; seuls F11 et la barre supérieure le demandent.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fenetre.definirPleinEcran(acces);
+    });
   }
 
   @override
@@ -794,7 +849,11 @@ class _CoquePosteState extends State<CoquePoste> {
   /// Reconstruit l'écran courant (relecture du magasin, état d'ouverture) et le dit.
   void _actualiser() {
     if (!mounted) return;
-    setState(() => _actualisations++);
+    setState(() {
+      _actualisations++;
+      // Une clé neuve : l'écran est RECONSTRUIT, il ne reprend pas l'état de l'ancien sous la même clé globale.
+      _cleEcranCourant = GlobalKey(debugLabel: 'ecran-courant');
+    });
     ToastsSigh.afficher(context, 'Écran actualisé.', type: TypeToast.succes);
   }
 
@@ -813,7 +872,9 @@ class _CoquePosteState extends State<CoquePoste> {
         const PiedLegal(),
       ]));
     }
-    final demande = widget.ecranInitial;
+    final initial = widget.ecranInitial;
+    // L'ancien identifiant d'un écran fusionné ouvre l'écran qui le remplace (08/12/2026).
+    final demande = initial == null ? null : DonneesNavigation.ecranOuvert(initial);
     final visible = demande != null &&
         _nav.manifeste.ecran(demande) != null &&
         (_nav.matrice.peutVoir(_role, demande) ||
@@ -834,7 +895,11 @@ class _CoquePosteState extends State<CoquePoste> {
         _barre(nomRole, () => _ouvrir(_accueil(ruban)!)),
         Ruban(
           domaines: ruban,
-          raccourcis: _nav.manifeste.raccourcis(ruban),
+          // Recommandation de la Direction (01/12/2026) : l'Assistant au RUBAN, à côté des raccourcis permanents (pas dans un méga-menu) ; il s'ouvre en tiroir par-dessus l'écran.
+          raccourcis: [
+            ..._nav.manifeste.raccourcis(ruban),
+            if (_nav.matrice.peutVoir(_role, 'sup-assistant')) const RaccourciRuban(court: 'Assistant', hub: 'sup-assistant', icone: 'sparkles'),
+          ],
           domaineOuvert: domaine,
           ecranCourant: courant,
           panneauOuvert: _panneauOuvert,
@@ -865,6 +930,32 @@ class _CoquePosteState extends State<CoquePoste> {
     return _agent().nom;
   }
 
+  /// Le bouton de caisse de la barre (Direction, 30/11/2026) : aux profils qui ouvrent l'écran des sessions de caisse. Il ouvre la modale d'ouverture, ou celle de clôture quand une session est ouverte à ce nom.
+  Widget? _boutonCaisse() {
+    final m = widget.magasin;
+    if (m == null || !_nav.matrice.peutVoir(_role, 'm8-sessions-caisse')) return null;
+    return ListenableBuilder(
+        listenable: m.collection(colSessionsCaisse),
+        builder: (_, __) {
+          final ouverte = SessionCaissePoste.ouverte(m);
+          return BoutonCaisseBarre(
+              ouverte: ouverte != null,
+              surTap: () {
+                final ctx = _cleEcranCourant.currentContext;
+                if (ctx == null || ContexteEcran.maybeOf(ctx) == null) {
+                  _ouvrir('m8-sessions-caisse');
+                  return;
+                }
+                final session = SessionCaissePoste.ouverte(m);
+                if (session == null) {
+                  afficherOuvertureCaisse(ctx);
+                } else {
+                  afficherClotureCaisse(ctx, session);
+                }
+              });
+        });
+  }
+
   Widget _barre(String nomRole, VoidCallback? surAccueil) => BarreSuperieure(
       config: widget.config,
       etatSync: widget.etatSync,
@@ -885,6 +976,7 @@ class _CoquePosteState extends State<CoquePoste> {
           ? SelecteurExercice(magasin: widget.magasin ?? _magasinVide, aujourdhui: _maintenant())
           : null,
       decisionsMere: widget.magasin == null ? null : PastilleDecisionsMere(magasin: widget.magasin!, horloge: _maintenant),
+      boutonCaisse: _boutonCaisse(),
       demandesAcces: _suiviAcces != null && _gereAppairage ? _suiviAcces!.enAttente : null,
       surDemandesAcces: () => _allerDepuisBarre('mere-demandes-acces'));
 
@@ -901,7 +993,8 @@ class _CoquePosteState extends State<CoquePoste> {
     // le domaine Accueil), l'intitulé du module, puis l'écran (absent sur la page d'accueil d'un module, qui est le module).
     final fil = [
       'Accueil',
-      if (e != null && e.domaine != 'Accueil') e.domaine,
+      // Le libellé VISIBLE du ruban (« Réseau & Poste » pour « Poste mère », 08/12/2026, nuit).
+      if (e != null && e.domaine != 'Accueil') DonneesNavigation.libelleRuban(e.domaine),
       if (e != null) e.moduleLabel,
       if (e != null && !e.hub) e.label,
     ];
@@ -934,7 +1027,7 @@ class _CoquePosteState extends State<CoquePoste> {
           if (_nav.matrice.peutVoir(_role, cible))
             _ouvrir(cible);
         },
-        child: Builder(builder: (context) {
+        child: Builder(key: _cleEcranCourant, builder: (context) {
           final w = porte(context, widget.config);
           return PageStandard(
               titre: (w is EcranMaquette ? w.titre : null) ?? e.label,
@@ -945,7 +1038,9 @@ class _CoquePosteState extends State<CoquePoste> {
               description: w is EcranMaquette ? w.description : null,
               regle: _regleAvecMere(id, w is EcranMaquette ? w.regle : null),
               actions: _actions(context, e, ruban, w),
-              child: w);
+              child: JeuImportEcran(
+                  jeu: w is EcranMaquette ? w.actionsEntete(context).whereType<BoutonImporter>().map((b) => b.jeu).firstOrNull : null,
+                  child: w));
         }),
       );
     });

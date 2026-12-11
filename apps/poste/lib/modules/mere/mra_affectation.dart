@@ -11,7 +11,7 @@ import '../../mere/client_mere.dart';
 /// Ce que la console de la mère affecte à un TÉLÉPHONE en émettant son code d'appairage (E1600) : un nom, un profil et, pour un soignant, sa
 /// fonction. La fonction est FIXÉE par ce code : le téléphone la reçoit de la mère, ne peut ni la déclarer ni la changer, et la mère la relit dans sa
 /// table à chaque dépôt. Un autre rôle exige un nouveau code (donc un nouvel appairage).
-typedef AffectationMobile = ({String etiquette, String profil, String? fonction, String? service, UtilisateurAppairable? utilisateur, int? validiteMinutes});
+typedef AffectationMobile = ({String etiquette, String profil, String? fonction, String? service, UtilisateurAppairable? utilisateur});
 
 /// Le libellé d'un profil de mobile, tel que la console l'affiche.
 String libelleProfilMobile(String? profil) => switch (profil) {
@@ -46,7 +46,7 @@ String libelleProfilPoste(MatriceDroits? m, String? profil) {
 
 /// Ce que la console demande pour appairer un POSTE (24/11/2026) : un nom, l'UTILISATEUR SYSTÈME auquel le code est attribué (son rôle est le profil du poste), ou « poste
 /// partagé » avec un profil choisi ; et la durée de validité (facultative : sinon le réglage de la clinique).
-typedef AffectationPoste = ({String etiquette, String? profil, UtilisateurAppairable? utilisateur, int? validiteMinutes});
+typedef AffectationPoste = ({String etiquette, String? profil, UtilisateurAppairable? utilisateur});
 
 /// La valeur du champ « Utilisateur système » qui désigne un poste PARTAGÉ (aucun utilisateur attribué).
 const String valeurPostePartage = '__partage__';
@@ -67,20 +67,7 @@ ChampDef champUtilisateurSysteme(List<UtilisateurAppairable> utilisateurs, {bool
       // Texte d'aide retiré (Direction, 25/11/2026, images 172 et 175) : purement explicatif.
     );
 
-/// Le champ « Durée de validité » : facultatif, borné par la définition du réglage de la clinique (jamais un nombre écrit dans l'écran).
-ChampDef champValiditeCode() {
-  final d = definitionDeParametre(cleValiditeCodeAppairage);
-  return ChampDef(
-    nom: 'validite',
-    libelle: 'Durée de validité du code (minutes)',
-    type: TypeChamp.nombre,
-    col: ColChamp.plein,
-    valider: (v, _) => appRefusValidite(v)?.motif,
-    aide: 'Facultatif : vide, la durée réglée de la clinique s’applique. Entier de ${d?.min?.toInt() ?? '?'} à ${d?.max?.toInt() ?? '?'} minutes.',
-  );
-}
-
-int? _minutes(Object? v) => v == null || '$v'.trim().isEmpty ? null : num.tryParse('$v'.trim())?.toInt();
+/// Un code d'appairage n'a PAS de durée de validité (Direction, 03/12/2026) : aucune fenêtre n'en propose, aucun réglage n'en existe.
 
 Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {MatriceDroits? matrice, List<UtilisateurAppairable> utilisateurs = const []}) async {
   final profils = profilsDePoste(matrice);
@@ -99,7 +86,6 @@ Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {Matric
       ],
       // Texte d'aide retiré (Direction, 25/11/2026, image 176).
     ),
-    champValiditeCode(),
   ]);
   final v = await afficherModale<Map<String, Object?>>(context,
       titre: 'Appairer un poste',
@@ -119,14 +105,13 @@ Future<AffectationPoste?> demanderAffectationPoste(BuildContext context, {Matric
   final uid = '${v['utilisateur'] ?? ''}';
   final u = utilisateurs.where((x) => x.id == uid).firstOrNull;
   final p = u != null ? u.role : '${v['profil'] ?? ''}';
-  return (etiquette: '${v['etiquette']}'.trim(), profil: p.isEmpty ? null : p, utilisateur: u, validiteMinutes: _minutes(v['validite']));
+  return (etiquette: '${v['etiquette']}'.trim(), profil: p.isEmpty ? null : p, utilisateur: u);
 }
 
-/// Le corps d'attribution envoyé à la mère avec un code (ou une modification) : l'utilisateur et son libellé, la durée choisie, l'auteur du geste.
-Map<String, Object?> corpsAttribution({UtilisateurAppairable? utilisateur, bool effacer = false, int? validiteMinutes, String? par}) => {
+/// Le corps d'attribution envoyé à la mère avec un code (ou une modification) : l'utilisateur et son libellé, l'auteur du geste.
+Map<String, Object?> corpsAttribution({UtilisateurAppairable? utilisateur, bool effacer = false, String? par}) => {
       if (utilisateur != null) ...{'utilisateur': utilisateur.id, 'utilisateur_libelle': utilisateur.libelle},
       if (utilisateur == null && effacer) 'utilisateur': '',
-      if (validiteMinutes != null) 'validite_min': validiteMinutes,
       if (par != null && par.isNotEmpty) 'par': par,
     };
 
@@ -223,7 +208,6 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
       options: [const OptionChamp('', 'Aucun service (pas de « Mon service »)'), for (final s in hosServicesDeSoins()) OptionChamp(s, s)],
       // Texte d'aide retiré (Direction, 25/11/2026, image 173).
     ),
-    if (utilisateurs != null) champValiditeCode(),
   ]);
   final v = await afficherModale<Map<String, Object?>>(context,
       titre: titre,
@@ -249,7 +233,6 @@ Future<AffectationMobile?> demanderAffectationMobile(BuildContext context,
     fonction: profil == 'soignant' ? '${v['fonction']}' : (profil == mobProfilDirection ? '${v['fonctionDirection']}' : null),
     service: profil == 'soignant' && '${v['service'] ?? ''}'.isNotEmpty ? '${v['service']}' : null,
     utilisateur: utilisateurs?.where((x) => x.id == '${v['utilisateur'] ?? ''}').firstOrNull,
-    validiteMinutes: _minutes(v['validite']),
   );
 }
 

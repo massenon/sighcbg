@@ -33,8 +33,8 @@
   },
   {
    "id": "da",
-   "label": "Directrice de l’Administration et des Finances (DAF)",
-   "short": "DAF",
+   "label": "Direction Administrative",
+   "short": "Dir. Admin.",
    "color": "info",
    "home": "dash-direction",
    "labelOrigine": "Directrice Administrative",
@@ -782,7 +782,7 @@
     "annuler": false
    },
    "M6": {
-    "voir": true,
+    "voir": false,
     "editer": false,
     "annuler": false
    },
@@ -1541,7 +1541,7 @@
    },
    "MECEF": {
     "voir": true,
-    "editer": true,
+    "editer": false,
     "annuler": false
    },
    "M12": {
@@ -9192,56 +9192,6 @@
     1,
     0
    ],
-   "m6-pharmacie-interne": [
-    1,
-    0,
-    0
-   ],
-   "m6-pharmacie-externe": [
-    1,
-    0,
-    0
-   ],
-   "m6-dashboard": [
-    1,
-    0,
-    0
-   ],
-   "m6-produits": [
-    1,
-    0,
-    0
-   ],
-   "m6-mouvements": [
-    1,
-    0,
-    0
-   ],
-   "m6-lots": [
-    1,
-    0,
-    0
-   ],
-   "m6-alertes": [
-    1,
-    0,
-    0
-   ],
-   "m6-pertes": [
-    1,
-    0,
-    0
-   ],
-   "m6-dispensation": [
-    1,
-    0,
-    0
-   ],
-   "m6-etiquetage": [
-    1,
-    0,
-    0
-   ],
    "m7-besoins": [
     1,
     1,
@@ -11070,27 +11020,27 @@
    ],
    "mecef-dashboard": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-factures": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-transmission": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-avoirs": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-journal": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-config": [
@@ -11245,7 +11195,7 @@
    ],
    "m11-validation": [
     1,
-    0,
+    1,
     0
    ],
    "adm-validations": [
@@ -11283,6 +11233,16 @@
     1,
     0
    ],
+   "cfg-tarifs": [
+    1,
+    0,
+    0
+   ],
+   "cfg-catalogue": [
+    1,
+    0,
+    0
+   ],
    "imp-accueil": [
     1,
     1,
@@ -11309,26 +11269,6 @@
     1
    ],
    "imp-soldes-ouverture": [
-    1,
-    1,
-    1
-   ],
-   "dash-da": [
-    1,
-    1,
-    1
-   ],
-   "dash-croise": [
-    1,
-    1,
-    1
-   ],
-   "m10-cout-agent": [
-    1,
-    1,
-    1
-   ],
-   "m12-rentabilite-groupes": [
     1,
     1,
     1
@@ -11467,16 +11407,6 @@
     1,
     1,
     1
-   ],
-   "cfg-tarifs": [
-    1,
-    0,
-    0
-   ],
-   "cfg-catalogue": [
-    1,
-    0,
-    0
    ]
   },
   "rh": {
@@ -11737,6 +11667,11 @@
    ]
   },
   "reception": {
+   "m9-assures": [
+    1,
+    1,
+    0
+   ],
    "m2-agenda": [
     1,
     1,
@@ -14041,16 +13976,6 @@
    "m10-mes": [
     1,
     1,
-    0
-   ],
-   "m6-stock-detail": [
-    1,
-    0,
-    0
-   ],
-   "m6-lots": [
-    1,
-    0,
     0
    ]
   },

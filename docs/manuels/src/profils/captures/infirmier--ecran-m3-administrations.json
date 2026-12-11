@@ -9,20 +9,20 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Visites aux hospitalisés",
+   "libelle": "Plan des lits",
    "rect": [
-    782.5,
+    920.1,
     141.0,
-    216.3,
+    137.3,
     38.0
    ]
   },
   {
-   "libelle": "Sorties d’hospitalisation",
+   "libelle": "Chambres & lits",
    "rect": [
-    1006.7,
+    1065.3,
     141.0,
-    220.8,
+    162.2,
     38.0
    ]
   },
@@ -38,7 +38,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    369.0,
+    940.3,
     525.0,
     102.3,
     30.0
@@ -47,7 +47,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    479.3,
+    1050.6,
     525.0,
     97.1,
     30.0
@@ -56,6 +56,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -76,7 +82,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -98,61 +104,73 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   264.4,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   824.8,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   928.2,
+   944.3,
    10.0,
    36.0,
    36.0
   ],
+  "barre-plein-ecran": [
+   984.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1028.3,
+   15.5,
+   97.4,
+   25.0
+  ],
   "barre-synchro": [
-   1077.6,
+   1133.6,
    10.0,
    36.0,
    36.0
   ],
   "synchro-point-horsLigne": [
-   1102.6,
+   1158.6,
    14.0,
    9.0,
    9.0
   ],
   "barre-cloche": [
-   1117.6,
+   1173.6,
    10.0,
    36.0,
    36.0
   ],
   "cloche-badge": [
-   1137.6,
+   1193.6,
    12.0,
    16.0,
    14.0
   ],
   "barre-profil": [
-   1163.6,
+   1219.6,
    0.0,
    208.4,
    56.0
   ],
   "nom-courant": [
-   1209.6,
+   1265.6,
    14.5,
    140.4,
    14.0
   ],
   "role-courant": [
-   1209.6,
+   1265.6,
    28.5,
    120.8,
    13.0
@@ -166,55 +184,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
    36.0
   ],
   "domaine-Hospitalisation": [
-   205.7,
+   255.4,
    60.0,
-   158.6,
+   130.8,
+   36.0
+  ],
+  "domaine-Maternité": [
+   386.2,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   364.3,
+   482.6,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   490.5,
+   584.3,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   564.5,
+   639.2,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   719.1,
+   766.5,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   846.3,
+  "raccourci-Assistant": [
+   870.9,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   947.4,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -253,10 +277,10 @@
    43.6,
    17.0
   ],
-  "fil-lien:1": [
-   91.6,
+  "fil-lien:2": [
+   202.8,
    116.0,
-   87.2,
+   173.4,
    17.0
   ],
   "titre-page": [
@@ -366,25 +390,34 @@
   {
    "message": "Actions rapides",
    "rect": [
-    824.8,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    928.2,
+    944.3,
     10.0,
     36.0,
     36.0
    ]
   },
   {
+   "message": "Plein écran (F11)",
+   "rect": [
+    984.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1028.3,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
    "message": "Synchronisation : Hors ligne",
    "rect": [
-    1077.6,
+    1133.6,
     10.0,
     36.0,
     36.0
@@ -393,7 +426,7 @@
   {
    "message": "1 alerte(s) en attente",
    "rect": [
-    1117.6,
+    1173.6,
     10.0,
     36.0,
     36.0
@@ -402,7 +435,7 @@
   {
    "message": "Profil utilisateur",
    "rect": [
-    1163.6,
+    1219.6,
     0.0,
     208.4,
     56.0

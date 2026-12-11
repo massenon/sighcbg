@@ -47,6 +47,26 @@ void main() {
       expect(gestesOrigine().peut(roles.first, gesteMajLeverBlocage), isTrue);
     });
   });
+  group('qui prépare la mise à jour (Direction, 08/12/2026)', () {
+    test('le geste réservé suffit, sur la mère comme sur un fileul', () {
+      expect(majControlerPreparation(aLeGeste: true, estFileul: false, compteSession: ''), isNull);
+      expect(majControlerPreparation(aLeGeste: true, estFileul: true, compteSession: 'U1', utilisateurAttribue: 'U2'), isNull);
+    });
+    test('fileul attribué à un rôle sans geste réservé : son utilisateur prépare la mise à jour', () {
+      expect(majControlerPreparation(aLeGeste: false, estFileul: true, compteSession: 'U1', utilisateurAttribue: 'U1'), isNull);
+    });
+    test('fileul partagé : tout agent connecté prépare', () {
+      expect(majControlerPreparation(aLeGeste: false, estFileul: true, compteSession: 'U7'), isNull);
+      expect(majControlerPreparation(aLeGeste: false, estFileul: true, compteSession: 'U7', utilisateurAttribue: '  '), isNull);
+    });
+    test('refus nommés : autre utilisateur que l’attribué, aucune session, mère sans le geste', () {
+      final autre = majControlerPreparation(aLeGeste: false, estFileul: true, compteSession: 'U2', utilisateurAttribue: 'U1');
+      expect(autre?.code, 'POSTE_ATTRIBUE');
+      expect(autre?.geste, isNotEmpty);
+      expect(majControlerPreparation(aLeGeste: false, estFileul: true, compteSession: ' ')?.code, 'GESTE_RESERVE');
+      expect(majControlerPreparation(aLeGeste: false, estFileul: false, compteSession: 'U1')?.code, 'GESTE_RESERVE');
+    });
+  });
   group('fichier d’autorisation lu par l’installeur', () {
     final texte = majTexteAutorisation(maintenant: now, validiteHeures: 4, versionCourante: '0.1.0', schema: schemaDonneesCourant, levee: false, sauvegarde: now, export: now);
     test('valide pendant sa durée', () {

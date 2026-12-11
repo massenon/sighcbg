@@ -30,7 +30,6 @@ const ouvertures = <String, List<String>>{
   'echographiste': ['cfg-tarifs', 'cfg-catalogue'],
   'responsable_radiologie': ['cfg-tarifs', 'cfg-catalogue'],
   'comptable': ['cfg-tarifs', 'cfg-catalogue'],
-  'anesthesiste': ['m6-stock-detail', 'm6-lots'],
   'agentadmin': ['m3-plan-lits'],
   'surveillant': ['m3-plan-lits', 'm10-personnel', 'm10-employe-profil'],
   'aide_soignant': ['m3-plan-lits'],

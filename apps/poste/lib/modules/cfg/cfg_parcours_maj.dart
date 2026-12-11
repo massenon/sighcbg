@@ -174,7 +174,7 @@ class _EtatCarteParcours extends State<CarteParcoursMaj> {
         ] else
           const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text('Les commandes du parcours sont réservées au droit « Lancer la mise à jour du logiciel » (administrateur et Directrice Administrative d’origine).',
+              child: Text('Les commandes du parcours sont réservées au droit « Lancer la mise à jour du logiciel » (administrateur et Direction d’origine).',
                   key: Key('maj2:sans-droit'), style: TextStyle(fontSize: 12, color: JetonsShell.slate600))),
         if (_info != null) Padding(padding: const EdgeInsets.only(top: 8), child: NoteSigh(_info!, key: const Key('maj2:ok'), ton: TonSigh.succes, icone: LucideIcons.circleCheck)),
         if (_retour != null || e.retourEnAttente != null) ...[

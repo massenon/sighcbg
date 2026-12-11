@@ -23,7 +23,8 @@ List<List<_Fiche>> assCouverturesEnConflit(Iterable<_Fiche> couvertures) {
   for (final c in couvertures) {
     final rang = i++;
     if (c['statut'] == 'archive' || _plein(c['fin']) || !_plein(c['patientId'])) continue;
-    (parPatient['${c['patientId']}'] ??= []).add((rang, c));
+    // Une principale et une complémentaire ouvertes en même temps ne sont PAS un conflit (double assurance, 06/12/2026) : le conflit se cherche rang par rang.
+    (parPatient['${c['patientId']}${c['rang'] == 2 || c['rang'] == '2' ? '#2' : ''}'] ??= []).add((rang, c));
   }
   return [
     for (final l in parPatient.values)
@@ -78,7 +79,7 @@ AssArbitrageCouverture assArbitrerCouverture(_Fiche? patient, Iterable<_Fiche> c
     return const AssArbitrageCouverture.refus('COUVERTURE_INCONNUE', 'cette couverture n’existe pas pour ce patient', 'Choisissez une des couvertures ouvertes du patient.');
   }
   if (groupe == null || !groupe.any((c) => c['id'] == cible['id'])) {
-    return const AssArbitrageCouverture.refus('PAS_DE_CONFLIT', 'une seule couverture est ouverte pour ce patient : rien à arbitrer', 'Pour changer de couverture, utilisez « Mettre à jour la couverture » (date d’effet et motif).');
+    return const AssArbitrageCouverture.refus('PAS_DE_CONFLIT', 'une seule couverture est ouverte pour ce patient : rien à arbitrer', 'Pour changer de couverture, utilisez « Changer d’assurance » (date d’effet et motif).');
   }
   final gardee = groupe.firstWhere((c) => c['id'] != cible['id']);
   final dc = '${cible['debut'] ?? ''}', dg = '${gardee['debut'] ?? ''}';
