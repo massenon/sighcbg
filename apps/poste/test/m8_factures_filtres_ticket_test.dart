@@ -364,9 +364,10 @@ void main() {
         expect(find.byKey(const Key('impression:facture:pro-forma')), findsNothing);
       } else {
         expect(find.text('FACTURE PRO-FORMA'), findsOneWidget);
-        expect(find.byKey(const Key('impression:facture:pro-forma')), findsOneWidget);
+        // L'avertissement rouge du cadre est retiré de l'impression (11/12/2026) : le titre suffit.
+        expect(find.byKey(const Key('impression:facture:pro-forma')), findsNothing);
         expect(find.byKey(const Key('impression:facture:mecef')), findsNothing);
-        expect(find.textContaining('n’est pas une facture normalisée'), findsWidgets);
+        expect(find.textContaining('n’est pas une facture normalisée'), findsNothing, reason: 'paragraphe retiré de l’impression A4 (11/12/2026)');
       }
       await t.pump(const Duration(seconds: 10));
     });

@@ -333,14 +333,14 @@ class _ProduitsARisque extends StatelessWidget {
       if (h.valeur != null) {
         barres.add((libelle, h.valeur!));
       } else {
-        dits.add(h.lots == 0 ? '$libelle : aucune donnée (aucun lot en stock dans ce délai).' : '$libelle : non calculable (${nombre(h.lots)} lot(s) d’articles sans CUMP).');
+        dits.add(h.lots == 0 ? '$libelle : aucune donnée (aucun lot en stock dans ce délai).' : '$libelle : _____ (${nombre(h.lots)} lot(s) d’articles sans CUMP).');
       }
       if (h.valeur != null && h.lotsNonValorises > 0) dits.add('$libelle : ${nombre(h.lotsNonValorises)} lot(s) d’articles sans CUMP non valorisé(s).');
     }
     if (r.valeurSousSeuil != null) {
       barres.add(('Sous le seuil', r.valeurSousSeuil!));
     } else {
-      dits.add(r.articlesSousSeuil == 0 ? 'Sous le seuil : aucune donnée (aucun article sous le seuil).' : 'Sous le seuil : non calculable (${nombre(r.articlesSousSeuil)} article(s) sans CUMP).');
+      dits.add(r.articlesSousSeuil == 0 ? 'Sous le seuil : aucune donnée (aucun article sous le seuil).' : 'Sous le seuil : _____ (${nombre(r.articlesSousSeuil)} article(s) sans CUMP).');
     }
     if (r.valeurSousSeuil != null && r.sansCump > 0) dits.add('Sous le seuil : ${nombre(r.sansCump)} article(s) sans CUMP non valorisé(s).');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

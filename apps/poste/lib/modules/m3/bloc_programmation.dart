@@ -28,7 +28,7 @@ class EcranBlocProgrammation extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent (deux interventions qui se suivent sont permises). Une annulation se motive et garde la fiche. Une intervention urgente n’attend ni le créneau d’ouverture ni le consentement : c’est signalé, jamais refusé. La plage d’ouverture d’une salle est une donnée de la salle : sans elle, le taux d’occupation est « non calculable », pas zéro. Les textes de consentement sont des propositions à faire valider par le médecin responsable avant usage.';
+      'Une salle ou une personne ne peut pas être sur deux interventions qui se chevauchent (deux interventions qui se suivent sont permises). Une annulation se motive et garde la fiche. Une intervention urgente n’attend ni le créneau d’ouverture ni le consentement : c’est signalé, jamais refusé. La plage d’ouverture d’une salle est une donnée de la salle : sans elle, le taux d’occupation est « _____ », pas zéro. Les textes de consentement sont des propositions à faire valider par le médecin responsable avant usage.';
 
   @override
   Widget build(BuildContext context) {
@@ -345,7 +345,7 @@ class _Salles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const NoteSigh('La plage d’ouverture et les jours ouverts sont des données de la salle : aucune valeur n’est supposée. Sans plage, la salle accepte toute programmation et son taux d’occupation est « non calculable ».'),
+        const NoteSigh('La plage d’ouverture et les jours ouverts sont des données de la salle : aucune valeur n’est supposée. Sans plage, la salle accepte toute programmation et son taux d’occupation est « _____ ».'),
         const SizedBox(height: 12),
         RegistreBloc(
           collection: c.magasin.collection(colSallesBloc),
@@ -464,7 +464,7 @@ class _OccupationState extends State<_Occupation> {
               libelle: 'Taux d’occupation',
               droite: true,
               valeur: (r) => r['taux'] ?? -1,
-              texte: (r) => r['taux'] == null ? 'non calculable' : '${(r['taux'] as num).toStringAsFixed(1).replaceAll('.', ',')} %'),
+              texte: (r) => r['taux'] == null ? '_____' : '${(r['taux'] as num).toStringAsFixed(1).replaceAll('.', ',')} %'),
         ],
         lignes: lignes,
         messageVide: 'Aucune salle d’opération.',

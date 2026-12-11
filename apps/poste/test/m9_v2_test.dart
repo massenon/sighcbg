@@ -55,7 +55,7 @@ void main() {
       expect(kpis(t)[8], '2 265 550 FCFA');
       // Aucun relevé du jeu n'est lettré : le taux de rejet n'a de base que les relevés soldés, sans rejet.
       // Quatre cartes au plus (Direction, 07/12/2026) : le taux de rejet se lit dans la ligne de synthèse.
-      expect(t.widgetList<SyntheseSigh>(find.byType(SyntheseSigh)).expand((s) => s.elements).firstWhere((e) => e.$1 == 'Taux de rejet').$2, isNot('Non calculable'));
+      expect(t.widgetList<SyntheseSigh>(find.byType(SyntheseSigh)).expand((s) => s.elements).firstWhere((e) => e.$1 == 'Taux de rejet').$2, isNot('_____'));
       expect(find.byKey(const Key('alerte:bons')), findsNothing);
       // Un bon en attente d'accord : l'alerte paraît.
       m.collection(assColBons).inserer({'numeroBon': 'B-1', 'assureur': 'NSIA', 'patientId': 'P', 'patient': 'Essai', 'statutBon': 'en_attente', 'statut': 'actif'}, prefixe: 'BPC');

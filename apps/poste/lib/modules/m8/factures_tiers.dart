@@ -470,7 +470,7 @@ class _Tiers extends StatelessWidget {
       const ChampDef(nom: 'ifu', libelle: 'IFU (13 chiffres)', col: ColChamp.demi, aide: 'Facultatif.'),
       ChampDef(
           nom: 'type', libelle: 'Type', type: TypeChamp.select, col: ColChamp.demi, requis: true, options: [for (final t in tiersTypes) OptionChamp(t, t)]),
-      const ChampDef(nom: 'delaiPaiementJours', libelle: 'Délai de paiement (jours)', type: TypeChamp.nombre, col: ColChamp.demi, aide: 'Vide : l’échéance est « non calculable ».'),
+      const ChampDef(nom: 'delaiPaiementJours', libelle: 'Délai de paiement (jours)', type: TypeChamp.nombre, col: ColChamp.demi, aide: 'Vide : l’échéance est « _____ ».'),
       const ChampDef(nom: 'dateEffet', libelle: 'Date d’effet', type: TypeChamp.date, col: ColChamp.demi),
       if (existant != null) const ChampDef(nom: 'motif', libelle: 'Motif du changement', type: TypeChamp.textarea, lignes: 2, col: ColChamp.plein, requis: true),
     ], {
@@ -688,7 +688,7 @@ class _Creances extends StatelessWidget {
     final lignes = (b['lignes'] as List).cast<Map<String, Object?>>();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       NoteSigh(
-          'Créance d’une pièce = montant dû (selon le réglage « Facture à un tiers : montant dû et AIB », mode en vigueur à l’émission) moins les avoirs et les lettrages. Échéance = date de la pièce + délai du tiers ; sans délai : « non calculable ». '
+          'Créance d’une pièce = montant dû (selon le réglage « Facture à un tiers : montant dû et AIB », mode en vigueur à l’émission) moins les avoirs et les lettrages. Échéance = date de la pièce + délai du tiers ; sans délai : « _____ ». '
           'Les tranches sont lues en base (${tr.map((t) => t.libelleKpi).join(' · ')}). Une pièce née du relevé de M9 y figure aussi (convergence).',
           icone: LucideIcons.info),
       const SizedBox(height: 12),

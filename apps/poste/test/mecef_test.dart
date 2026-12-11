@@ -100,7 +100,7 @@ void main() {
     // Non normalisée : une PRO-FORMA, titre compris (règle du 10/12/2026).
     expect(find.text('Facture pro-forma'), findsWidgets);
     expect(find.text('Facture de vente — normalisée'), findsNothing);
-    expect(find.textContaining('n’est pas une facture normalisée'), findsWidgets);
+    expect(find.textContaining('n’est pas une facture normalisée'), findsNothing, reason: 'paragraphe retiré de l’impression (11/12/2026)');
     expect(find.textContaining('DEMO : pièce non normalisée'), findsWidgets);
     expect(find.textContaining('Code MECeF :'), findsNothing);
     expect(find.textContaining('NIM-TC'), findsNothing);

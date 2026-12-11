@@ -10,7 +10,7 @@ import '../../shell/contexte_ecran.dart';
 import '../m2/cs_modale.dart' show modaleFormulaire;
 import '../pil/filtres_tableau_bord.dart';
 import '../pil/liste_filtree.dart';
-import 'caisse.dart' show ouvrirPrescriptionsAEncaisser;
+import 'caisse.dart' show ouvrirPrescriptionsAEncaisser, afficherDetailPieceCaisse;
 import 'commun.dart' show modeLabel;
 
 /// CAISSE › « ENCAISSEMENTS & CAISSE » : trois écrans décidés le 08/12/2026 (nuit, A quater ; registre RD-A4-1 à RD-A4-3). Règles : `cai_encaissements_lot1.dart`.
@@ -133,14 +133,29 @@ class EcranFileEncaissement extends StatelessWidget with EcranMaquette {
             key: Key('file:voir:${r['id']}'),
             icone: LucideIcons.eye,
             libelle: 'Voir la pièce',
-            onPressed: () => afficherTiroir<void>(ctx,
-                titre: '${r['reference']}',
-                sousTitre: caiLibelleOrigine('${r['origine']}'),
-                corps: DescListeSigh([
-                  ('Patient', '${r['patient']} — ${r['patientCode']}'),
-                  ('Reste à payer', money(r['montant'])),
-                  ('En attente depuis', matDureeLisible(r['attente'] as int?)),
-                ]))),
+            // LE DÉTAIL COMPLET (utilisateur, 11/12/2026) : toutes les prestations rattachées au paiement, par service, et « Encaisser » au pied du tiroir.
+            onPressed: () {
+              final fac = m.collection('factures').parId(r['factureId']);
+              if (fac == null) {
+                ToastsSigh.afficher(ctx, 'Pièce introuvable : ${r['reference']}.', type: TypeToast.erreur);
+                return;
+              }
+              afficherDetailPieceCaisse(ctx, fac,
+                  sousTitre: '${caiLibelleOrigine('${r['origine']}')} · en attente depuis ${matDureeLisible(r['attente'] as int?)}',
+                  actions: (fermer) => [
+                        if (c.droit.editer)
+                          BoutonSigh(
+                              key: Key('file:tiroir-encaisser:${r['id']}'),
+                              libelle: 'Encaisser',
+                              icone: LucideIcons.coins,
+                              onPressed: () {
+                                final t = m.collection('taches').parId(r['id']);
+                                if (t == null) return;
+                                fermer();
+                                ouvrirPrescriptionsAEncaisser(ctx, t);
+                              }),
+                      ]);
+            }),
         // ÉCART RELEVÉ PAR LES MANUELS (09/12/2026) : APPELER le patient, par l'appel de la file d'attente (poste « Caisse » : numéro à l'écran de salle, jamais un nom).
         if (c.droit.editer && '${r['patientCode'] ?? ''}'.isNotEmpty)
           BoutonIcone(key: Key('file:appeler:${r['id']}'), icone: LucideIcons.megaphone, libelle: 'Appeler le patient', onPressed: () => appelerPatientEncaissement(ctx, c, r)),

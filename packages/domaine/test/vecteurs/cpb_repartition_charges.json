@@ -1,12 +1,12 @@
 {
-  "_source": "Demande de l'utilisateur du 10/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : second graphique de l'écran « Seuil de rentabilité », répartition des charges fixes et variables en anneau. « Non calculable » n'est pas zéro. Vecteurs écrits À LA MAIN ; montants d'ESSAI (fictifs).",
+  "_source": "Demande de l'utilisateur du 10/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : second graphique de l'écran « Seuil de rentabilité », répartition des charges fixes et variables en anneau. « _____ » n'est pas zéro. Vecteurs écrits À LA MAIN ; montants d'ESSAI (fictifs).",
   "cas": [
     {"nom": "fixes et variables positives", "fixe": 300000, "variable": 100000, "attendu": {"total": 400000, "partFixe": 75, "partVariable": 25}},
     {"nom": "charges fixes seules", "fixe": 250000, "variable": 0, "attendu": {"total": 250000, "partFixe": 100, "partVariable": 0}},
     {"nom": "charges variables seules", "fixe": 0, "variable": 80000, "attendu": {"total": 80000, "partFixe": 0, "partVariable": 100}},
     {"nom": "montants décimaux", "fixe": 1000.5, "variable": 999.5, "attendu": {"total": 2000, "partFixe": 50.025, "partVariable": 49.975}},
-    {"nom": "aucune charge sur la période : non calculable", "fixe": 0, "variable": 0, "attendu": null},
-    {"nom": "solde fixe négatif (avoirs) : non calculable", "fixe": -5000, "variable": 20000, "attendu": null},
-    {"nom": "solde variable négatif : non calculable", "fixe": 20000, "variable": -1, "attendu": null}
+    {"nom": "aucune charge sur la période : _____", "fixe": 0, "variable": 0, "attendu": null},
+    {"nom": "solde fixe négatif (avoirs) : _____", "fixe": -5000, "variable": 20000, "attendu": null},
+    {"nom": "solde variable négatif : _____", "fixe": 20000, "variable": -1, "attendu": null}
   ]
 }

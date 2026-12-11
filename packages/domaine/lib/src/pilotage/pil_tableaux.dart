@@ -199,7 +199,7 @@ List<PilIndicateur> pilIndicateurs({
 String pilTonIndicateur(String etat) => etat == 'atteint' ? 'succes' : (etat == 'vigilance' ? 'attention' : (etat == 'alerte' ? 'danger' : 'neutre'));
 
 String pilLibelleEtat(String etat) =>
-    etat == 'atteint' ? 'Objectif atteint' : (etat == 'vigilance' ? 'Sous surveillance' : (etat == 'alerte' ? 'Seuil d’alerte franchi' : 'Non calculable'));
+    etat == 'atteint' ? 'Objectif atteint' : (etat == 'vigilance' ? 'Sous surveillance' : (etat == 'alerte' ? 'Seuil d’alerte franchi' : '_____'));
 
 /// La valeur, dans l'unité de son objectif.
 String pilValeurIndicateur(PilIndicateur x) {

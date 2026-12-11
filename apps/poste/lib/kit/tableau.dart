@@ -228,7 +228,7 @@ class TableauSighState extends State<TableauSigh> {
   bool _droitExport(BuildContext context) => widget.exportable && peutExporterTableau(ContexteEcran.maybeOf(context));
   bool _droitImpression(BuildContext context) => widget.exportable && peutImprimerTableau(ContexteEcran.maybeOf(context));
   bool _cases(BuildContext context) =>
-      widget.selectionnable ?? ((widget.archivage?.droit ?? false) || (ContexteEcran.maybeOf(context) != null && (_droitExport(context) || _droitImpression(context))));
+      widget.selectionnable ?? (((widget.archivage?.droit ?? false) && !(ContexteEcran.maybeOf(context)?.archivageFerme ?? false)) || (ContexteEcran.maybeOf(context) != null && (_droitExport(context) || _droitImpression(context))));
 
   @override
   void initState() {
@@ -549,7 +549,7 @@ class TableauSighState extends State<TableauSigh> {
               onPressed: _imprimerSelection),
         if (widget.actionsGroupe != null)
           for (final a in widget.actionsGroupe!(context, [for (final r in filtrees) if (_selection.contient(_cle(r))) r], () => setState(_selection.vider))) a,
-        if (widget.archivage != null && widget.archivage!.droit)
+        if (widget.archivage != null && widget.archivage!.droit && !(ContexteEcran.maybeOf(context)?.archivageFerme ?? false))
           BoutonSigh(
               key: const Key('kit:tableau-archiver-selection'),
               libelle: widget.archivage!.libelle,

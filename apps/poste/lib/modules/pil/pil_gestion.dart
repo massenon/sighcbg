@@ -134,7 +134,7 @@ class _EtatCoutAgent extends State<EcranCoutAgent> {
             net += n;
             lignes.add({'agent': a['nomComplet'], 'service': a['service'], 'fonction': a['fonction'], 'cout': r.coutMensuel, 'paies': r.bulletins.length, 'brut': b, 'net': n});
           }
-          String mt(Object? v) => v is num ? money(v, avecDevise: false) : 'non calculable';
+          String mt(Object? v) => v is num ? money(v, avecDevise: false) : '_____';
           for (final l in lignes) {
             sortie.ligne('Agent', l['agent'], mt(l['cout']), serie: 'Coût employeur mensuel');
           }
@@ -289,7 +289,7 @@ class EcranTableauDecisionnel extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Les cibles ne sont pas documentées : aucun document de cadrage n’en fixe. Elles sont proposées, arrêtées par la Direction ou l’administrateur, et corrigeables à l’onglet « Objectifs & seuils ». Un indicateur dont la donnée manque affiche « non calculable » — jamais un zéro, qui se lirait comme un échec.';
+      'Les cibles ne sont pas documentées : aucun document de cadrage n’en fixe. Elles sont proposées, arrêtées par la Direction ou l’administrateur, et corrigeables à l’onglet « Objectifs & seuils ». Un indicateur dont la donnée manque affiche « _____ » — jamais un zéro, qui se lirait comme un échec.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) => [
@@ -421,7 +421,7 @@ class _GrilleObjectifReel extends StatelessWidget {
           // Quatre cartes au plus par écran (Direction, 07/12/2026) : le délai de paiement des compagnies se lit dans la ligne de synthèse ; le choix de l'horizon vient après.
           SyntheseSigh(elements: [
             // Du dépôt du relevé au dernier règlement reçu, en moyenne.
-            ('Délai de paiement des compagnies', delaiPaiement == null ? 'Non calculable' : '${nombre(delaiPaiement)} j'),
+            ('Délai de paiement des compagnies', delaiPaiement == null ? '_____' : '${nombre(delaiPaiement)} j'),
           ]),
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             const Text('Horizon :', style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),

@@ -464,7 +464,7 @@ class RheIndicateursRh extends StatelessWidget {
             titre: 'Suivi du mois et échéances',
             child: DescListeSigh([
               ('Effectif par sexe', [for (final e in sexe.entries) '${e.key} : ${nombre(e.value)}'].join(' — ')),
-              ('Absentéisme du mois', abs.taux == null ? 'Non calculable (aucun pointage ce mois)' : '${pourcent(abs.taux)} (${nombre(abs.absences)} absence(s) sur ${nombre(abs.pointages)} pointage(s))'),
+              ('Absentéisme du mois', abs.taux == null ? '_____ (aucun pointage ce mois)' : '${pourcent(abs.taux)} (${nombre(abs.absences)} absence(s) sur ${nombre(abs.pointages)} pointage(s))'),
               ('Gardes du mois', '${nombre(gardes.realisees)} réalisée(s) sur ${nombre(gardes.planifiees)} planifiée(s)'),
               for (final h in rheHorizonsContrat(c)) ('Contrats à échéance sous $h jours', nombre(rh2ContratsAEcheance(contrats, aujourdhui: auj, jours: h).length)),
               ('Congés en attente de décision', nombre(enAttente)),

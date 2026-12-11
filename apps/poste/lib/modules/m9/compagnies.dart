@@ -222,7 +222,7 @@ class EcranCompagnies extends StatelessWidget with EcranMaquette {
             ColonneTableau(
                 cle: 'delai',
                 libelle: 'Délai contractuel / réel',
-                texte: (a) => '${assDelaiPaiement(a) > 0 ? '${assDelaiPaiement(a)} j' : '—'} / ${delais['${a['code']}'] == null ? 'non calculable' : '${delais['${a['code']}']!.round()} j'}'),
+                texte: (a) => '${assDelaiPaiement(a) > 0 ? '${assDelaiPaiement(a)} j' : '—'} / ${delais['${a['code']}'] == null ? '_____' : '${delais['${a['code']}']!.round()} j'}'),
             ColonneTableau(
                 cle: 'tel',
                 libelle: 'Téléphones',

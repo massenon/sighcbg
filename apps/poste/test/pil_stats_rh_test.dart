@@ -230,7 +230,7 @@ void main() {
     h.dispose();
   });
 
-  cas('données manquantes : « Non calculable » nomme la donnée (date de naissance), jamais zéro', (t) async {
+  cas('données manquantes : « _____ » nomme la donnée (date de naissance), jamais zéro', (t) async {
     await monter(t, magasin(dates: false), role: 'da', hauteur: 3400);
     expect(find.byKey(const Key('stat:non-calculable')), findsWidgets);
     expect(find.textContaining('Donnée manquante : date de naissance'), findsWidgets);

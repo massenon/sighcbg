@@ -220,7 +220,7 @@ ReponseAst _i46(ContexteAst cx, ReconnaissanceAst r, String q) {
     rows.add(['Évaluations (douleur, escarres, chute)', '${toutes.where((x) => _dans(x['dateHeure'], pl.debut, pl.fin)).length}']);
     final heures = _reglageEntier(cx, cleHosReevaluationHeures);
     if (heures == null) {
-      lignes.add('Réévaluations en retard : non calculable (délai de réévaluation non lu).');
+      lignes.add('Réévaluations en retard : _____ (délai de réévaluation non lu).');
     } else {
       final enCours = {for (final a in cx.col('admissions')) if (a['statut'] == 'en_cours') '${a['id']}'};
       final retard = hosDernieresEvaluations(toutes)
@@ -276,7 +276,7 @@ ReponseAst _i47(ContexteAst cx, ReconnaissanceAst r, String q) {
     }
     rows.add(['Présents aux urgences maintenant (sans décision)', '${urgPresents(tous).length}']);
     final duree = urgDureeMoyenne(l);
-    lignes.add(duree == null ? 'Durée moyenne d’un passage : non calculable (aucun passage décidé sur la période).' : 'Durée moyenne d’un passage (arrivée → décision) : $duree min.');
+    lignes.add(duree == null ? 'Durée moyenne d’un passage : _____ (aucun passage décidé sur la période).' : 'Durée moyenne d’un passage (arrivée → décision) : $duree min.');
   } else {
     non.add('m2-urgences');
   }
@@ -315,7 +315,7 @@ ReponseAst _i48(ContexteAst cx, ReconnaissanceAst r, String q) {
     rows.add(['Suivis chroniques actifs', '${actifs.length}']);
     final delai = _reglageEntier(cx, cleChrPerduDeVueJours);
     if (delai == null) {
-      lignes.add('Perdus de vue : non calculable (délai non lu).');
+      lignes.add('Perdus de vue : _____ (délai non lu).');
     } else {
       final consult = cx.col('consultations');
       final perdus = actifs.where((s) => chrPerduDeVue(s, derniereVisite: chrDerniereVisite(s, consult), jour: cx.jour, delaiJours: delai)).length;
@@ -375,7 +375,7 @@ ReponseAst _i50(ContexteAst cx, ReconnaissanceAst r, String q) {
     }
     final delai = _reglageEntier(cx, cleStDelaiJours);
     if (delai == null) {
-      lignes.add('Bordereaux en retard : non calculable (délai non lu).');
+      lignes.add('Bordereaux en retard : _____ (délai non lu).');
     } else {
       rows.add(['Résultats attendus en retard (plus de $delai jours)', '${tous.where((b) => stEnRetard(b, jour: cx.jour, delaiJours: delai)).length}']);
     }
@@ -434,7 +434,7 @@ ReponseAst _i51(ContexteAst cx, ReconnaissanceAst r, String q) {
     final illisibles = l.where((x) => x['coches'] is! num || x['total'] is! num).length;
     rows.add(['Check-lists du bloc', '${l.length}']);
     rows.add(['  dont incomplètes', '$incompletes']);
-    if (illisibles > 0) lignes.add('$illisibles check-list(s) sans compte de cases : non calculable pour elles.');
+    if (illisibles > 0) lignes.add('$illisibles check-list(s) sans compte de cases : _____ pour elles.');
   } else {
     non.add('m3-bloc-checklist');
   }
@@ -547,7 +547,7 @@ ReponseAst _i54(ContexteAst cx, ReconnaissanceAst r, String q) {
     }
     final delai = _reglageEntier(cx, cleKitControleJours);
     if (delai == null) {
-      lignes.add('Kits en retard de contrôle : non calculable (délai non lu).');
+      lignes.add('Kits en retard de contrôle : _____ (délai non lu).');
     } else {
       rows.add(['  dont contrôle en retard (plus de $delai jours)', '${kits.where((k) => kitEnRetard(k, jour: cx.jour, delaiJours: delai)).length}']);
     }

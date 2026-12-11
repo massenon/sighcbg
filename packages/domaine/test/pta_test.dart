@@ -165,7 +165,7 @@ void main() {
       expect([t.valeur, t.mode], [75, 'calcule']);
       expect(t.explication, contains('réalisé ÷ cible'));
       expect(ptaTaux({'avancementMode': 'calcule', 'realiseValeur': 3}).valeur, isNull);
-      expect(ptaTaux({'avancementMode': 'calcule', 'realiseValeur': 3}).texte, 'Non calculable');
+      expect(ptaTaux({'avancementMode': 'calcule', 'realiseValeur': 3}).texte, '_____');
       expect(ptaTaux({'avancementMode': 'calcule', 'cibleValeur': 10}).explication, contains('aucune valeur réalisée'));
       final s = ptaTaux({'avancementMode': 'saisi', 'tauxAvancement': 60, 'cibleValeur': 10, 'realiseValeur': 1});
       expect([s.valeur, s.mode], [60, 'saisi'], reason: 'saisi : la cible ne recalcule rien');
@@ -207,7 +207,7 @@ void main() {
       expect([s.budgetPrevu, s.budgetRealise, s.lignesBudgetLiees, s.liensIntrouvables], [500000, 150000, 1, 1], reason: 'une ligne liée deux fois compte une fois');
       final k = ptaKpis(s);
       expect(k.map((x) => x.libelle), ['Actions programmées', 'Réalisées', 'En retard', 'Taux d’exécution', 'Budget prévu', 'Budget réalisé']);
-      expect(ptaKpis(ptaSynthese(const [], etats, auj: auj, seuilJours: 30))[3].valeur, 'Non calculable');
+      expect(ptaKpis(ptaSynthese(const [], etats, auj: auj, seuilJours: 30))[3].valeur, '_____');
       expect(ptaKpis(ptaSynthese(const [], etats, auj: auj, seuilJours: 30))[5].valeur, 'Aucune ligne liée');
     });
   });

@@ -77,7 +77,7 @@
       }
     },
     {
-      "nom": "aucun exercice au journal : non calculable",
+      "nom": "aucun exercice au journal : _____",
       "annee": 2023,
       "ecritures": [{"date": "2025-01-15", "compte": "706100", "debit": 0, "credit": 1000, "statut": "validee", "journal": "VT"}],
       "attendu": null

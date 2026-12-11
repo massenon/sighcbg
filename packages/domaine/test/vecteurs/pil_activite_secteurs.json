@@ -1,5 +1,5 @@
 {
-  "_source": "Rapport d'activité par secteur (décision de l'utilisateur du 11/12/2026). Vecteurs écrits à la main ; données d'ESSAI fictives (aucun patient, aucun tarif réel). « Non calculable » (null) n'est jamais zéro. La grille d'essai reprend les quatre anomalies du papier : un acte cité deux fois, un libellé fautif conservé, l'accueil qui recompte les consultations, la pharmacie qui rend un montant.",
+  "_source": "Rapport d'activité par secteur (décision de l'utilisateur du 11/12/2026). Vecteurs écrits à la main ; données d'ESSAI fictives (aucun patient, aucun tarif réel). « _____ » (null) n'est jamais zéro. La grille d'essai reprend les quatre anomalies du papier : un acte cité deux fois, un libellé fautif conservé, l'accueil qui recompte les consultations, la pharmacie qui rend un montant.",
   "secteurs": "med=Médecine générale|actes; chir=Chirurgie|actes; mat=Maternité|actes; img=Imagerie médicale|actes; lab=Laboratoire|actes; acc=Accueil|consultations; soins=Soins, pansement et hospitalisation|actes; pha=Pharmacie|recettes",
   "rattachements": "A01=med|Consultations generaliste; A02=med; A03=chir; A04=mat|PROTCOLE D’ESSAI; A05=mat; A06=img; famille:LABO=lab|Analyses biomédicales; categorie:analyse=lab|Analyses biomédicales; A07=soins; A08=soins|Ponction sus-pubienne; A08=soins|Ponction sus-pubienne; A09=soins|Hospitalisation; A10=soins|Hospitalisation; categorie:medicament=pha",
   "catalogue": [
@@ -81,7 +81,7 @@
       }
     },
     {
-      "nom": "décembre : une ligne à la quantité illisible et une ligne de pharmacie sans montant rendent « non calculable », jamais zéro",
+      "nom": "décembre : une ligne à la quantité illisible et une ligne de pharmacie sans montant rendent « _____ », jamais zéro",
       "du": "2026-12-01",
       "au": "2026-12-31",
       "attendu": {
@@ -112,7 +112,7 @@
       }
     },
     {
-      "nom": "secteur sans rattachement : non calculable (aucun acte rattaché)",
+      "nom": "secteur sans rattachement : _____ (aucun acte rattaché)",
       "du": "2026-11-01",
       "au": "2026-11-30",
       "rattachements": "A01=med",

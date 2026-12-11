@@ -123,7 +123,7 @@ class EcranCra extends StatelessWidget with EcranMaquette {
           ('Arrivée en réveil', _ou(r['heureArriveeReveil'])),
           ('Décision de sortie', r['decisionSortie']),
           ('Anesthésiste', r['anesthesiste']),
-          ('Score d’Aldrete', blocScoreAldrete(r) == null ? 'non calculable (item manquant)' : '${blocScoreAldrete(r)}/10'),
+          ('Score d’Aldrete', blocScoreAldrete(r) == null ? '_____ (item manquant)' : '${blocScoreAldrete(r)}/10'),
           ('Sortie de SSPI', r['sortieSspiValidee'] == true ? 'Validée le ${dateBloc(r['sortieSspiLe'])} par ${r['sortieSspiPar'] ?? '—'}' : 'Non validée'),
         ]),
         sectionBloc('Agents et produits', texteBloc(_ou(r['agents']))),
@@ -156,7 +156,7 @@ class EcranCra extends StatelessWidget with EcranMaquette {
         const BlocTexte('État au réveil :', gras: true),
         blocTexteOuRiche(r, 'etatReveil'),
         BlocTexte('Décision de sortie : ${r['decisionSortie']}', gras: true),
-        BlocTexte('Score d’Aldrete : ${blocScoreAldrete(r) == null ? 'non calculable' : '${blocScoreAldrete(r)}/10'}'
+        BlocTexte('Score d’Aldrete : ${blocScoreAldrete(r) == null ? '_____' : '${blocScoreAldrete(r)}/10'}'
             '${r['sortieSspiValidee'] == true ? ' — sortie de SSPI validée par ${r['sortieSspiPar'] ?? '—'}' : ''}'),
       ],
       signatures: [

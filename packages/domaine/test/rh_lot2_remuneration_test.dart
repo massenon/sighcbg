@@ -163,7 +163,7 @@ void main() {
         expect([for (final x in g.categorie(e.key)!.echelons) x.coefficient], [for (final x in e.value as List) x as num], reason: e.key);
       }
     });
-    test('sans valeur de référence, TOUT est « non calculable » : jamais zéro, jamais un montant inventé', () {
+    test('sans valeur de référence, TOUT est « _____ » : jamais zéro, jamais un montant inventé', () {
       for (final c in g.categories) {
         for (final e in c.echelons) {
           final s = salaireDeGrille(g, c.code, e.rang);
@@ -174,7 +174,7 @@ void main() {
       }
       final feuille = feuilleCalculGrille(g);
       expect(feuille.length, 30);
-      expect(feuille.every((r) => r['texte'] == 'non calculable' && r['calculable'] == false), isTrue);
+      expect(feuille.every((r) => r['texte'] == '_____' && r['calculable'] == false), isTrue);
     });
     test('la structure par défaut est cohérente', () => expect(controlerGrille(g), isEmpty));
 

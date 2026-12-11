@@ -84,7 +84,7 @@ class _EtatStatsDotations extends State<EcranStatsDotations> {
             seuilEpuisementPct: seuils.epuisementPct,
             joursAvantExpiration: seuils.expirationJours,
           );
-          String nc(double? x) => x == null ? 'Non calculable' : money(x);
+          String nc(double? x) => x == null ? '_____' : money(x);
           Widget agregat(String cle, String titre, List<DotAgregat> l) => TableauSigh(
                 key: Key('statdot:$cle'),
                 titre: titre,
@@ -133,7 +133,7 @@ class _EtatStatsDotations extends State<EcranStatsDotations> {
                     ('Valeur estimée des médicaments remis', nc(s.couts.medicamentsValeur)),
                   ]),
                   const SizedBox(height: 6),
-                  const Text('« Non calculable » : une pièce introuvable, ou un filtre de service ou de motif qui ne porte que sur une part des pièces ; jamais zéro.',
+                  const Text('« _____ » : une pièce introuvable, ou un filtre de service ou de motif qui ne porte que sur une part des pièces ; jamais zéro.',
                       style: TextStyle(color: JetonsShell.slate500, fontSize: 11)),
                 ])),
             const SizedBox(height: 16),

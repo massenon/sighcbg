@@ -1534,6 +1534,21 @@ class DonneesNavigation {
   static const ecransCaisseFacturation = ['m8-dashboard', 'm8-facturation', 'm8-factures', 'm8-proforma', 'm8-facture-avoir'];
   static const ecransCaisseEncaissements = ['m8-paiements', 'm8-reliquats', 'm8-remboursements', 'm8-caisse', 'm8-operations', 'm8-recettes'];
 
+  /// AUCUN « ARCHIVER » SUR LES ÉCRANS DU MÉGA-MENU « ENCAISSEMENTS & CAISSE » du ruban « Caisse » (utilisateur, 11/12/2026) : une pièce de caisse se corrige par un avoir, un
+  /// bon de retour ou une contre-passation, jamais en la retirant de la vue. L'ensemble est LU du plan des rubans (une source) ; les onglets fusionnés dans l'un de ses écrans
+  /// (« Bons de retour » de « Remboursements & annulations ») en font partie. La commande est ABSENTE, jamais grisée (tableaux, fiches, sélection en lot).
+  static final Set<String> ecransSansArchivage = () {
+    final ecrans = <String>{
+      for (final (_, rangees) in planRubans)
+        for (final r in rangees)
+          if (r.label == libelleRangeeCaisseEncaissements) ...r.ecrans
+    };
+    return {...ecrans, for (final e in ecransFusionnesEnOnglets.entries) if (ecrans.contains(e.value)) e.key};
+  }();
+
+  /// Vrai si l'écran [ecranId] ne propose jamais « Archiver » ([ecransSansArchivage]).
+  static bool archivageFerme(String? ecranId) => ecranId != null && ecransSansArchivage.contains(ecranId);
+
   /// Le libellé VISIBLE d'un ruban quand il diffère de son nom technique (A ter, 08/12/2026, nuit) : « Poste mère » s'affiche « Réseau & Poste » ; le nom technique (domaines
   /// réservés à la mère, droits, manifeste) ne change pas.
   static const Map<String, String> libellesRubans = {domaineRubanPosteMere: 'Réseau & Poste'};

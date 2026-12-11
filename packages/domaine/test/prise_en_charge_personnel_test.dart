@@ -122,7 +122,7 @@ void main() {
       }
     });
 
-    test('une ligne servie sans prix figure sans valeur : « non calculable » n’est pas zéro', () {
+    test('une ligne servie sans prix figure sans valeur : « _____ » n’est pas zéro', () {
       final l = lignesPrisesEnChargePersonnel(factures, personnel: personnel).firstWhere((x) => x['id'] == 'f6:L002');
       expect(l['valeur'], isNull);
       expect(l['aValoriser'], isTrue);

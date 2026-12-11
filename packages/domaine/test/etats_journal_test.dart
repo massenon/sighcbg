@@ -61,7 +61,7 @@ void main() {
         final r = cpcReferenceDepuisJournal(_fiches(c['ecritures']), c['annee'] as int);
         final a = c['attendu'] as Map?;
         if (a == null) {
-          expect(r, isNull, reason: 'non calculable : jamais des zéros');
+          expect(r, isNull, reason: '_____ : jamais des zéros');
           return;
         }
         expect(r, isNotNull);
@@ -85,7 +85,7 @@ void main() {
       expect(cpcLiasseDonnees.bilanActif, isNotEmpty);
       expect(cpcLiasseDonnees.bilanPassif, isNotEmpty);
       expect(cpcLiasseDonnees.dispoLignes, isNotEmpty);
-      expect(cpcLiasseDonnees.synthese, isEmpty, reason: 'la fiche de synthèse cite le document : non calculable sans lui');
+      expect(cpcLiasseDonnees.synthese, isEmpty, reason: 'la fiche de synthèse cite le document : _____ sans lui');
       expect(cpcLiasseDonnees.ecarts, isEmpty);
       for (final l in [...cpbLignesResultat, ...cpbLignesFlux]) {
         expect([l.n, l.n1], [null, null], reason: '${l.ref} : aucun montant déposé dans le gabarit');

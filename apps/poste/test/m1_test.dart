@@ -689,7 +689,7 @@ void main() {
       expect(chiffres(kpi(t, 'Reste à traiter (prioritaires)')), '1');
       expect(chiffres(kpi(t, 'Dossiers papier recensés')), '18000', reason: 'le fonds est déclaré : valeur d\'attente du réglage');
       expect(find.text('Lot 2 — Patients suivis (chroniques)'), findsOneWidget);
-      expect(find.text('non calculable'), findsOneWidget, reason: 'aucun champ ne marque une affection chronique : le lot se dit non calculable, il n\'affiche pas de zéro');
+      expect(find.text('_____'), findsOneWidget, reason: 'aucun champ ne marque une affection chronique : le lot se dit non calculable, il n\'affiche pas de zéro');
       expect(find.textContaining('Aucun champ de la fiche patient ne marque une affection chronique'), findsOneWidget);
       expect(find.textContaining('0 / 1 (0 %)'), findsWidgets);
       expect(find.textContaining('860 / 980'), findsNothing, reason: 'l\'ancien chiffre de la maquette a disparu');

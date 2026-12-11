@@ -68,7 +68,8 @@ void main() {
         .where((x) => x['modePaiement'] == mode)
         .fold<num>(0, (a, r) => a + ((r['montantPaye'] as num?) ?? 0));
     // Cartes puis ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
-    final v = [for (final (_, x) in indicateursAffiches(t)) x];
+    // Les indicateurs de la seconde demande du 11/12/2026 (factures encaissées…) suivent les modes : on lit les cinq premiers.
+    final v = [for (final (_, x) in indicateursAffiches(t)) x].take(5).toList();
     expect(v, [
       money(pour('especes')),
       money(pour('tpe')),

@@ -59,7 +59,7 @@ void main() {
         verifie(k, bfr(fin: '2026-10-30', jours: j));
       }
       expect(bfr(fin: '2026-10-30', jours: 30).bfr, bfr(fin: '2026-10-30', jours: 365).bfr, reason: 'un encours se lit à UNE DATE');
-      expect(bfr(fin: '2026-10-30', jours: 30).bfrJours, isNull, reason: 'CA nul sur la période : « non calculable » n\'est pas zéro');
+      expect(bfr(fin: '2026-10-30', jours: 30).bfrJours, isNull, reason: 'CA nul sur la période : « _____ » n\'est pas zéro');
     });
     test('à une autre date : août, un futur sans activité, une période sans chiffre d\'affaires', () {
       verifie('aout', bfr(fin: '2026-08-16', jours: 90));

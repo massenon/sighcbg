@@ -105,7 +105,7 @@ void main() {
     });
   });
 
-  test('Q11 révisée (16/11/2026) : le stock à une date passée se reconstitue ; dès que la reconstitution ne tient pas, « non calculable », jamais zéro', () {
+  test('Q11 révisée (16/11/2026) : le stock à une date passée se reconstitue ; dès que la reconstitution ne tient pas, « _____ », jamais zéro', () {
     final produits = [
       {'id': 'PR1', 'designation': 'Paracetamol', 'stock': 50, 'stockGros': 50, 'stockDetail': 0}
     ];
@@ -186,7 +186,7 @@ void main() {
     expect(tout(r).replaceAll(RegExp('[   ]'), ''), contains('150'));
     expect(tout(r), contains('À valider par le Comptable'));
     expect(tout(r), contains('Solde comptable'), reason: 'le second chiffre est TOUJOURS nommé, même quand il ne se calcule pas pour ce fournisseur');
-    expect(tout(r), contains('Écart : non calculable'));
+    expect(tout(r), contains('Écart : _____'));
   });
 
   test('Q14 : les bornes de la balance âgée des patients sont un réglage (30 et 90 semés)', () {

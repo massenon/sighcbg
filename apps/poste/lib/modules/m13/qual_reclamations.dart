@@ -170,7 +170,7 @@ class OngletReclamations extends StatelessWidget {
                   ColonneMini('Réclamations', (x) => '${x['reclamations']}', droite: true),
                   ColonneMini('Dont ouvertes', (x) => '${x['ouvertes']}', droite: true),
                   ColonneMini('Réponses notées', (x) => '${x['reponses']}', droite: true),
-                  ColonneMini('Note moyenne', (x) => x['note'] == null ? 'non calculable' : '${x['note']} / 5', droite: true),
+                  ColonneMini('Note moyenne', (x) => x['note'] == null ? '_____' : '${x['note']} / 5', droite: true),
                 ], lignes: [
                   for (final a in avis) {'service': a.service, 'reclamations': a.reclamations, 'ouvertes': a.ouvertes, 'reponses': a.reponses, 'note': a.noteMoyenne}
                 ])),
