@@ -88,16 +88,23 @@ List<Widget> accesRapides({
     }
   }
 
-  // 3. Les voisins du module, puis son accueil.
+  // 3. Les voisins du module, puis son accueil. LA RANGÉE DE L'ÉCRAN D'ABORD (11/12/2026, doublons relevés sur « Contrats », « Fiche employé », « Fiches de poste »,
+  // « Paiements », « File d'encaissement ») : un module rangé sur plusieurs rangées (M10 : « Ressources humaines » et « Assurance du personnel » ; M8 : « Facturation » et
+  // « Encaissements & caisse ») proposait les voisins et l'accueil de la PREMIÈRE rangée du ruban, qui n'est pas celle de l'écran — d'où « Assurance du personnel » deux fois
+  // (l'écran voisin, puis l'intitulé de sa rangée). Un intitulé déjà proposé, ou qui mène au même endroit qu'un bouton déjà là, n'est jamais reproposé.
   final reste = max - sorties.length;
   if (reste <= 0) return sorties;
+  final propre = rangees.firstWhere((r) => r.ecrans.any((e) => e.id == ecran.id), orElse: () => rangees.first);
+  final ordre = [propre, for (final r in rangees) if (!identical(r, propre)) r];
+  final vus = <String>{};
   final voisins = [
-    for (final r in rangees)
+    for (final r in ordre)
       for (final e in r.ecrans)
-        if (e.id != ecran.id && !deja.contains(_norm(e.label))) (e, r)
+        if (e.id != ecran.id && !deja.contains(_norm(e.label)) && vus.add(e.id)) (e, r)
   ];
   var ajoutes = 0;
   for (final (e, r) in voisins.take(reste - (reste > 1 ? 1 : 0))) {
+    deja.add(_norm(e.label));
     sorties.add(BoutonSigh(
         libelle: e.label,
         icone: icone(e.icone ?? r.icone),
@@ -105,13 +112,12 @@ List<Widget> accesRapides({
         onPressed: () => aller(e.id)));
     ajoutes++;
   }
-  final r0 = rangees.first;
-  if (ajoutes < reste) {
+  if (ajoutes < reste && !deja.contains(_norm(propre.label)) && propre.hub != ecran.id) {
     sorties.add(BoutonSigh(
-        libelle: r0.label,
-        icone: icone(r0.icone),
+        libelle: propre.label,
+        icone: icone(propre.icone),
         variante: VarianteBouton.secondaire,
-        onPressed: () => aller(r0.hub)));
+        onPressed: () => aller(propre.hub)));
   }
   return sorties;
 }

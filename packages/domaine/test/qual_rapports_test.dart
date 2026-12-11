@@ -143,14 +143,14 @@ void main() {
       expect(r.global.tauxSatisfaction, pourcent(60));
       expect(r.global.recommandent, 3);
       expect(r.global.recommandation, pourcent(60));
-      expect(r.tauxReponse, 'Non calculable');
+      expect(r.tauxReponse, '_____');
     });
 
-    test('par point : les sept points sont présents (même sans réponse), plus « non précisé » ; « Non calculable » sans note valide', () {
+    test('par point : les sept points sont présents (même sans réponse), plus « non précisé » ; « _____ » sans note valide', () {
       expect(r.parPoint.map((l) => l.id), [...points.map((p) => p.id), qualPointNonPrecise]);
       final accueil = r.parPoint.firstWhere((l) => l.id == 'accueil');
       expect([accueil.reponses, accueil.notesValides, accueil.notesSatisfaites], [2, 4, 2]);
-      expect(r.parPoint.firstWhere((l) => l.id == 'laboratoire').tauxSatisfaction, 'Non calculable');
+      expect(r.parPoint.firstWhere((l) => l.id == 'laboratoire').tauxSatisfaction, '_____');
       expect(r.parPoint.last.reponses, 1);
     });
 

@@ -761,8 +761,9 @@ class _OngletSouscripteurs extends StatelessWidget {
                                     if (c.droit.editer)
                                       Center(
                                           child: BoutonSigh(
-                                              libelle:
-                                                  'Saisir la grille depuis le barème de référence',
+                                              libelle: _bareme.vide
+                                                  ? 'Saisir la grille'
+                                                  : 'Saisir la grille depuis le barème de référence',
                                               icone: LucideIcons.filePlus,
                                               onPressed: () =>
                                                   _proposerBareme(context, s))),
@@ -828,7 +829,8 @@ class _OngletSouscripteurs extends StatelessWidget {
   void _proposerBareme(BuildContext ctx, Fiche s) {
     final bareme = _bareme;
     if (bareme.vide) {
-      ToastsSigh.afficher(ctx, 'Aucun barème de référence n’est installé sur ce poste : la grille se saisit ligne à ligne.', type: TypeToast.attention);
+      // Sans barème de référence sur le poste, la grille se saisit LIGNE À LIGNE (correction du 11/12/2026 : le bouton n'affichait qu'un avertissement).
+      _saisirGrilleLibre(ctx, s);
       return;
     }
     final g = bareme.garanties;
@@ -899,6 +901,9 @@ class _OngletSouscripteurs extends StatelessWidget {
       _proposerBareme(ctx, s);
       return;
     }
+    // Les familles de garanties que la grille ne porte pas encore s'ajoutent dans la même version (taux vide : la famille n'est pas posée).
+    final dejaPosees = {for (final x in g) '${x['categorie']}'};
+    final manquantes = [for (final cat in assCategoriesGarantie) if (!dejaPosees.contains(cat.$1)) cat];
     final ctl = ControleurFormulaire([
       const ChampDef(
           nom: 'dateEffet',
@@ -908,8 +913,11 @@ class _OngletSouscripteurs extends StatelessWidget {
           col: ColChamp.plein,
           aide: 'Les pièces antérieures gardent les taux de leur date. Seules les lignes modifiées reçoivent une nouvelle version.'),
       ..._champsGrille([for (final x in g) x['libelle']!]),
+      if (manquantes.isNotEmpty) const ChampDef(nom: 'sectionNouvelles', libelle: 'Ajouter des familles de garanties', type: TypeChamp.section),
+      ..._champsFamilles(manquantes),
     ], {
       'dateEffet': '',
+      ..._valeursFamilles(manquantes),
       for (var i = 0; i < g.length; i++) ...{
         'taux_$i': '${g[i]['taux']}',
         'plafond_$i': g[i]['plafond'] == null ? '' : '${g[i]['plafond']}',
@@ -948,6 +956,9 @@ class _OngletSouscripteurs extends StatelessWidget {
                         'source': 'Saisie à l’écran « Conventions & garanties »',
                       });
                     }
+                    final nouvelles = _lignesFamilles(ctx, s, manquantes, v, dateEffet: '${v['dateEffet']}');
+                    if (nouvelles == null) return;
+                    aPoser.addAll(nouvelles);
                     if (aPoser.isEmpty) {
                       ToastsSigh.afficher(ctx, 'Aucune ligne n’a changé : aucune version n’est posée.', type: TypeToast.info);
                       return;
@@ -972,33 +983,191 @@ class _OngletSouscripteurs extends StatelessWidget {
             ]);
   }
 
+  /// Les champs d'une famille de garanties (taux, plafond, unité) : un taux vide laisse la famille hors de la grille. Aucun taux n'est proposé : il se lit sur le contrat.
+  List<ChampDef> _champsFamilles(List<(String, String)> familles) => [
+        for (final f in familles) ...[
+          ChampDef(nom: 'fam_taux_${f.$1}', libelle: '${f.$2} — taux (%)', type: TypeChamp.nombre, col: ColChamp.tiers),
+          ChampDef(nom: 'fam_plafond_${f.$1}', libelle: 'Plafond (FCFA)', type: TypeChamp.nombre, col: ColChamp.tiers),
+          ChampDef(
+              nom: 'fam_unite_${f.$1}',
+              libelle: 'Unité du plafond',
+              type: TypeChamp.select,
+              col: ColChamp.tiers,
+              indicatif: '— Sans plafond —',
+              options: [for (final u in assUnitesPlafond.entries) OptionChamp(u.key, u.value)]),
+        ]
+      ];
+
+  Map<String, Object?> _valeursFamilles(List<(String, String)> familles) => {
+        for (final f in familles) ...{'fam_taux_${f.$1}': '', 'fam_plafond_${f.$1}': '', 'fam_unite_${f.$1}': ''},
+      };
+
+  /// Les lignes saisies (taux renseigné) ; `null` quand une ligne est refusée (le refus est dit, rien n'est écrit).
+  List<Map<String, Object?>>? _lignesFamilles(BuildContext ctx, Fiche s, List<(String, String)> familles, Map<String, Object?> v, {String? dateEffet}) {
+    final out = <Map<String, Object?>>[];
+    for (final f in familles) {
+      final t = '${v['fam_taux_${f.$1}'] ?? ''}'.trim();
+      final p = '${v['fam_plafond_${f.$1}'] ?? ''}'.trim();
+      final u = '${v['fam_unite_${f.$1}'] ?? ''}'.trim();
+      if (t.isEmpty) {
+        if (p.isNotEmpty) {
+          ToastsSigh.afficher(ctx, '« ${f.$2} » : un plafond est saisi sans taux.', type: TypeToast.erreur, detail: 'Saisir le taux de la famille, ou vider son plafond. Rien n’a été écrit.');
+          return null;
+        }
+        continue;
+      }
+      final taux = num.tryParse(t.replaceAll(',', '.'));
+      if (taux == null || taux < 0 || taux > 100) {
+        ToastsSigh.afficher(ctx, '« ${f.$2} » : le taux doit être compris entre 0 et 100 %.', type: TypeToast.erreur, detail: 'Rien n’a été écrit.');
+        return null;
+      }
+      out.add({
+        'souscripteurId': s['id'],
+        'categorie': f.$1,
+        'libelle': f.$2,
+        'taux': taux,
+        'plafond': p.isEmpty ? null : num.tryParse(p.replaceAll(',', '.')),
+        'unitePlafond': p.isEmpty ? null : (u.isEmpty ? null : u),
+        if (dateEffet != null && dateEffet.isNotEmpty) 'dateEffet': dateEffet else 'sansDate': true,
+        'source': 'Saisie à l’écran « Conventions & garanties »',
+      });
+    }
+    return out;
+  }
+
+  /// SAISIE DE LA GRILLE LIGNE À LIGNE, sans barème de référence (correction du 11/12/2026) : une rangée par famille de garanties, la clinique saisit les taux et les plafonds
+  /// lus sur le contrat. Chaque ligne est la version 1 de sa série, « depuis l'ouverture » (aucune date inventée) ; tout est contrôlé AVANT la première écriture.
+  void _saisirGrilleLibre(BuildContext ctx, Fiche s) {
+    final familles = assCategoriesGarantie;
+    final ctl = ControleurFormulaire(_champsFamilles(familles), _valeursFamilles(familles));
+    afficherModale<void>(ctx,
+        titre: 'Saisir la grille de ${s['nom']}',
+        sousTitre: 'Une ligne par famille de garanties : un taux vide laisse la famille hors de la convention',
+        taille: TailleModale.xl,
+        corps: Column(key: const Key('conventions:grille-libre'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const NoteSigh(
+              'Aucun barème de référence n’est installé sur ce poste : saisir les taux et les plafonds lus sur le contrat. Aucune valeur n’est proposée. Une famille sans taux n’est pas prise en charge.',
+              ton: TonSigh.attention,
+              icone: LucideIcons.circleHelp),
+          const SizedBox(height: 12),
+          FormulaireSigh(controleur: ctl),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('conventions:grille-libre:enregistrer'),
+                  libelle: 'Enregistrer la convention',
+                  icone: LucideIcons.save,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final lignes = _lignesFamilles(ctx, s, familles, v);
+                    if (lignes == null) return;
+                    if (lignes.isEmpty) {
+                      ToastsSigh.afficher(ctx, 'Aucun taux saisi : la grille n’est pas enregistrée.', type: TypeToast.attention, detail: 'Saisir le taux d’au moins une famille.');
+                      return;
+                    }
+                    for (final spec in lignes) {
+                      final r = poserGarantie(c, spec, essai: true);
+                      if (!r.ok) {
+                        ToastsSigh.afficher(ctx, '« ${spec['libelle']} » : ${r.motif}', type: TypeToast.erreur, detail: '${r.geste} Rien n’a été écrit.');
+                        return;
+                      }
+                    }
+                    final cg = c.magasin.collection('garanties');
+                    for (final spec in lignes) {
+                      cg.inserer(poserGarantie(c, spec).fiche!, prefixe: 'GAR');
+                    }
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Convention de ${s['nom']} enregistrée.', type: TypeToast.succes, detail: '${lignes.length} garantie(s) posée(s).');
+                  }),
+            ]);
+  }
+
+  /// EXCLUSIONS ET ACCORDS (correction du 11/12/2026) : chaque liste se lit au CATALOGUE À JOUR du poste (actes et prestations, analyses, certificats et attestations,
+  /// produits), plus le barème de référence s'il est installé et les valeurs déjà écrites. Analyses, certificats et attestations sont des prestations : elles s'enregistrent
+  /// dans `actesExclus` (la forme que lit la prise en charge, inchangée) et se reclassent dans leur champ à l'ouverture.
   void _editerExclusions(BuildContext ctx, Fiche s) {
-    final actes = [
-      ..._bareme.actesExclus,
-      for (final a in TarifsPoste.actes(c.magasin, aujourdhui: c.aujourdhui)) '${a['libelle']}'
-    ];
+    final m = c.magasin;
+    final jour = c.aujourdhui;
     List<String> liste(Object? v) => [for (final x in (v as List? ?? const [])) '$x'];
+    List<String> trie(Iterable<String> x) => ({for (final e in x) if (e.trim().isNotEmpty) e.trim()}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())));
+    final certificats = trie([
+      for (final g in TarifsPoste.grille(m, aujourdhui: jour, famille: 'CERTIFICAT')) '${g['libelle'] ?? ''}',
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour))
+        if (RegExp('certificat|attestation', caseSensitive: false).hasMatch('${a['libelle']} ${a['famille'] ?? ''}')) '${a['libelle']}',
+    ]);
+    final analyses = trie([
+      for (final a in TarifsPoste.analyses(m, aujourdhui: jour)) '${a['designation'] ?? a['libelle'] ?? ''}',
+    ]);
+    final setCert = certificats.toSet();
+    final setAna = analyses.toSet();
+    final existantsActes = liste(s['actesExclus']);
+    final actes = trie([
+      ..._bareme.actesExclus,
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour)) '${a['libelle']}',
+      for (final x in existantsActes)
+        if (!setCert.contains(x) && !setAna.contains(x)) x,
+    ]).where((x) => !setCert.contains(x) && !setAna.contains(x)).toList();
+    final produits = trie([
+      ..._bareme.produitsExclus,
+      for (final p in m.collection('produits').actives) '${p['designation'] ?? p['libelle'] ?? ''}',
+      ...liste(s['produitsExclus']),
+    ]);
+    final accords = trie([
+      ..._bareme.accordPrealable,
+      ...actes,
+      ...analyses,
+      ...certificats,
+      ...produits,
+      ...liste(s['accordPrealable']),
+    ]);
+    List<OptionChamp> opts(List<String> l) => [for (final x in l) OptionChamp(x)];
     final ctl = ControleurFormulaire([
       ChampDef(
           nom: 'actesExclus',
-          libelle: 'Actes exclus',
+          libelle: 'Actes et prestations exclus',
           type: TypeChamp.multiselect,
           col: ColChamp.plein,
-          options: [for (final x in {...actes}) OptionChamp(x)]),
+          recherche: true,
+          indicatif: actes.isEmpty ? 'Aucun acte au catalogue' : null,
+          options: opts(actes)),
+      ChampDef(
+          nom: 'analysesExclues',
+          libelle: 'Analyses exclues',
+          type: TypeChamp.multiselect,
+          col: ColChamp.plein,
+          recherche: true,
+          indicatif: analyses.isEmpty ? 'Aucune analyse au catalogue' : null,
+          options: opts(analyses)),
+      ChampDef(
+          nom: 'certificatsExclus',
+          libelle: 'Certificats et attestations exclus',
+          type: TypeChamp.multiselect,
+          col: ColChamp.plein,
+          recherche: true,
+          indicatif: certificats.isEmpty ? 'Aucun certificat ni attestation au catalogue' : null,
+          options: opts(certificats)),
       ChampDef(
           nom: 'produitsExclus',
-          libelle: 'Produits exclus',
+          libelle: 'Produits exclus (médicaments et consommables)',
           type: TypeChamp.multiselect,
           col: ColChamp.plein,
-          options: [for (final x in _bareme.produitsExclus) OptionChamp(x)]),
+          recherche: true,
+          indicatif: produits.isEmpty ? 'Aucun produit au catalogue' : null,
+          options: opts(produits)),
       ChampDef(
           nom: 'accordPrealable',
           libelle: 'Soumis à accord préalable',
           type: TypeChamp.multiselect,
           col: ColChamp.plein,
-          options: [for (final x in _bareme.accordPrealable) OptionChamp(x)]),
+          recherche: true,
+          aide: 'Actes, analyses, certificats ou produits : la ligne est facturée au patient tant que l’accord n’est pas obtenu.',
+          options: opts(accords)),
     ], {
-      'actesExclus': liste(s['actesExclus']),
+      'actesExclus': [for (final x in existantsActes) if (!setCert.contains(x) && !setAna.contains(x)) x],
+      'analysesExclues': [for (final x in existantsActes) if (setAna.contains(x)) x],
+      'certificatsExclus': [for (final x in existantsActes) if (setCert.contains(x) && !setAna.contains(x)) x],
       'produitsExclus': liste(s['produitsExclus']),
       'accordPrealable': liste(s['accordPrealable']),
     });
@@ -1023,7 +1192,7 @@ class _OngletSouscripteurs extends StatelessWidget {
                     final v = ctl.valider();
                     if (v == null) return;
                     c.magasin.collection('souscripteurs').mettreAJour(s['id'], {
-                      'actesExclus': liste(v['actesExclus']),
+                      'actesExclus': trie([...liste(v['actesExclus']), ...liste(v['analysesExclues']), ...liste(v['certificatsExclus'])]),
                       'produitsExclus': liste(v['produitsExclus']),
                       'accordPrealable': liste(v['accordPrealable']),
                     });

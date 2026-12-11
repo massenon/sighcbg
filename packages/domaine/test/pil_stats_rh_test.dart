@@ -186,8 +186,8 @@ void main() {
     });
   });
 
-  group('non calculable, droits', () {
-    test('une statistique sans sa donnée est « non calculable » et nomme la donnée, jamais zéro', () {
+  group('_____, droits', () {
+    test('une statistique sans sa donnée est « _____ » et nomme la donnée, jamais zéro', () {
       final e = obj(cas.first['entree']);
       final r = statsRhCalculer(entree(e));
       expect(r.bloc('pyramide_age')!.calculable, isFalse);
@@ -300,16 +300,16 @@ void main() {
       expect(tous.last.valeur, '2');
     });
 
-    test('C7 — sans registre des évaluations : « Non calculable », jamais l’effectif', () {
-      expect(rhaKpiAgentsAEvaluer(personnel, null, auj).valeur, 'Non calculable');
-      expect(rhaKpisDashboard(personnel, const [], auj).last.valeur, 'Non calculable');
+    test('C7 — sans registre des évaluations : « _____ », jamais l’effectif', () {
+      expect(rhaKpiAgentsAEvaluer(personnel, null, auj).valeur, '_____');
+      expect(rhaKpisDashboard(personnel, const [], auj).last.valeur, '_____');
     });
 
     test('C7 — « Évaluations du mois » (tableau de bord RH) compte les évaluations de la période', () {
       final d = tbaRh(personnel: personnel, planning: const [], auj: auj, evaluations: evaluations);
       expect(d.kpis[3].libelle, 'Évaluations du mois');
       expect(d.kpis[3].valeur, '1');
-      expect(tbaRh(personnel: personnel, planning: const [], auj: auj).kpis[3].valeur, 'Non calculable');
+      expect(tbaRh(personnel: personnel, planning: const [], auj: auj).kpis[3].valeur, '_____');
     });
 
     test('C8 — l’indice de l’effectif ne porte plus « 44 agents » écrit en dur', () {

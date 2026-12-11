@@ -860,7 +860,7 @@ List<PaiCalcul> paiCalculerTous(Iterable<PaiFiche> personnel, int annee, int moi
 num paiSomme(Iterable<PaiCalcul> l, num Function(PaiCalcul) f) => l.fold<num>(0, (a, c) => a + f(c));
 
 /// `montantPaie(calc, clé)` : le total d'une colonne du calcul, ou « Non calculable » quand aucun agent n'est calculable.
-String paiMontant(Iterable<PaiCalcul> l, num Function(PaiCalcul) f) => l.isEmpty ? 'Non calculable' : money(paiSomme(l, f));
+String paiMontant(Iterable<PaiCalcul> l, num Function(PaiCalcul) f) => l.isEmpty ? '_____' : money(paiSomme(l, f));
 
 /// `avisSansSalaire()` : le bandeau qui nomme les agents exclus du calcul faute de salaire ; `null` s'ils sont tous calculables.
 String? paiAvisSansSalaire(Iterable<PaiFiche> personnel) {

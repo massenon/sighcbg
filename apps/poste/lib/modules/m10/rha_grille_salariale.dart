@@ -95,7 +95,7 @@ class EcranGrilleSalariale extends StatelessWidget with EcranMaquette {
                               'echelon': '${x['echelon']}',
                               'coefficient': '${x['coefficient']}'.replaceAll('.', ','),
                               'formule': '${x['formule']}'.replaceAll('.', ','),
-                              'montant': !voit ? montantMasque : (x['calculable'] == true ? money(x['montant']) : 'Non calculable'),
+                              'montant': !voit ? montantMasque : (x['calculable'] == true ? money(x['montant']) : '_____'),
                               '_rang': x['echelon'],
                             }
                         ],

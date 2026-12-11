@@ -105,7 +105,8 @@ void main() {
       final tout = [...rubriques(p), ...textes(p)].join(' ');
       expect(tout.contains('Base normalisée MECeF'), isFalse);
       expect(tout.contains('Identifiant fiscal MECeF'), isFalse);
-      expect(tout, contains('n’est pas une facture normalisée'));
+      // Le paragraphe « n’est pas une facture normalisée » n’est plus imprimé sur la pièce A4 (11/12/2026) : le titre et le filigrane le disent.
+      expect(tout, isNot(contains('n’est pas une facture normalisée')));
       // Décision du 20/11/2026 : la facture ne mentionne ni versements ni modes de règlement.
       expect(textes(p).join(' '), isNot(contains('Mode de règlement')));
       expect(p.identiteImprimee.rccm, IdentiteClinique.rccm,
@@ -188,8 +189,8 @@ void main() {
       expect(p.titre, 'Facture pro-forma');
       expect(p.filigrane, 'Pro-forma');
       expect(entete(p).mecef, isNull);
-      expect(entete(p).avertissement, contains('n’est pas une facture normalisée'));
-      expect(textes(p).join(' '), allOf(contains('FACTURE PRO-FORMA'), contains('n’est pas une facture normalisée'), contains('boîtier MECeF')));
+      expect(entete(p).avertissement, isNull, reason: 'avertissement retiré de l’impression (11/12/2026)');
+      expect(textes(p).join(' '), isNot(contains('n’est pas une facture normalisée')));
       expect(rubriques(p), isNot(contains('Base normalisée MECeF')));
       expect(textes(p).join(' '), isNot(contains('Identifiant fiscal MECeF')));
       final t = entreeTicketDeFacture(enAttente(), operateur: 'Caissier');
@@ -202,7 +203,7 @@ void main() {
     test('MECeF fermé (P0-5) : la pièce, même certifiée autrefois, s’imprime pro-forma ; le ticket aussi', () {
       final p = pieceFacture(factureNormalisee(), mecefActif: false, utilisateur: 'Caissier', edite: auj, reference: 'R');
       expect(p.titre, 'Facture pro-forma');
-      expect(textes(p).join(' '), contains('le module MECeF n’est pas en service'));
+      expect(p.filigrane, 'Pro-forma', reason: 'le paragraphe explicatif n’est plus imprimé (11/12/2026) : le titre et le filigrane le disent');
       final t = entreeTicketDeFacture(factureNormalisee(), operateur: 'Caissier', mecefEnService: false);
       expect(t.proforma, isTrue);
     });

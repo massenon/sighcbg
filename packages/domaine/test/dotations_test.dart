@@ -206,7 +206,7 @@ void main() {
       final r = dotSortieDonPatient(produitId: 'PRDX1', quantite: 7, produits: [p], lots: [d1, d2, lotCom], mouvementsExistants: const [], beneficiaire: 'PATIENTE FICTIVE Une', justificatif: 'PCS-2026-00001', instant: '${jour}T11:00:00', utilisateur: 'Pharmacien d’essai', patientCode: 'X/1/26');
       expect(r.lotsPatch, {'D2': {'quantiteRestante': 0}, 'D1': {'quantiteRestante': 8}});
       expect(r.produits['PRDX1'], {'stockDetail': 93, 'stock': 93});
-      expect(r.valeurEstimee, isNull, reason: 'un lot sans valeur estimée : non calculable, pas zéro');
+      expect(r.valeurEstimee, isNull, reason: 'un lot sans valeur estimée : _____, pas zéro');
       expect(() => dotSortieDonPatient(produitId: 'PRDX1', quantite: 16, produits: [p], lots: [d1, d2, lotCom], mouvementsExistants: const [], beneficiaire: 'x', justificatif: 'PCS', instant: jour, utilisateur: 'x'),
           throwsA(isA<DotRefus>().having((r) => r.code, 'code', refus['stockDonInsuffisant'])));
       expect(() => dotSortieDonPatient(produitId: 'PRDX1', quantite: 1, produits: [p], lots: [d1], mouvementsExistants: const [], beneficiaire: 'x', justificatif: '', instant: jour, utilisateur: 'x'),

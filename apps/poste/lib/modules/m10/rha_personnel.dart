@@ -256,7 +256,7 @@ class EcranPersonnel extends StatelessWidget with EcranMaquette {
                 valeur: top == null ? '—' : top.valeur,
                 icone: LucideIcons.usersRound,
                 ton: TonSigh.info,
-                indice: top == null ? 'non calculable' : '${nombre(top.nombre)} agent(s) · ${kpiTexteNombre(n)} catégorie(s)');
+                indice: top == null ? '_____' : '${nombre(top.nombre)} agent(s) · ${kpiTexteNombre(n)} catégorie(s)');
           }(),
         ];
         return [...(remuneration ? tous : [tous[0], tous[3]]), ...ajouts];

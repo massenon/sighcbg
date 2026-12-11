@@ -66,7 +66,7 @@ class _EtatTableauDeBordFiscal extends State<EcranMecefTableauDeBord> {
     ], [
       for (final a in c.magasin.collection('avoirs').actives) AvoirCaisseMecef.depuisJson(a),
     ]);
-    String montant(num? v, int nb) => nb == 0 ? money(0) : (v == null ? 'Non calculable' : money(v));
+    String montant(num? v, int nb) => nb == 0 ? money(0) : (v == null ? '_____' : money(v));
     return CarteSigh(
         key: const Key('mecef:etat-caisse'),
         titre: 'État de la caisse',
@@ -79,7 +79,7 @@ class _EtatTableauDeBordFiscal extends State<EcranMecefTableauDeBord> {
           ]),
           if ((e.ventes > 0 && e.ventesMontant == null) || (e.avoirs > 0 && e.avoirsMontant == null)) ...[
             const SizedBox(height: 12),
-            const NoteSigh('Non calculable : au moins une pièce n’a pas de montant connu. Le total n’est pas zéro, il n’est pas affirmé.', ton: TonSigh.attention, icone: LucideIcons.circleHelp),
+            const NoteSigh('_____ : au moins une pièce n’a pas de montant connu. Le total n’est pas zéro, il n’est pas affirmé.', ton: TonSigh.attention, icone: LucideIcons.circleHelp),
           ],
         ]));
   }

@@ -183,7 +183,7 @@ void main() {
       expect(r.parPoint.map((l) => l.id), [...qualPointsCollecte(null).map((p) => p.id), qualPointNonPrecise]);
       expect(r.parPoint.firstWhere((l) => l.id == 'accueil').reponses, 1);
       expect(r.parPoint.last.reponses, 1);
-      expect(r.tauxReponse, 'Non calculable');
+      expect(r.tauxReponse, '_____');
       expect(r.tendance.single.id, '2026-08');
     });
 

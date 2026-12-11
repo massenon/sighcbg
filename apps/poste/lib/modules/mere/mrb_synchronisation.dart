@@ -75,7 +75,7 @@ class _EtatSynchronisation extends MrbEtatEcran<EcranMrbSynchronisation, Map<Str
             rendu: (c, l) => Tooltip(message: '${l['detail']}', child: synchroPuce('${l['etat']}', '${l['niveau']}'))),
         ColonneTableau(cle: 'dernierContact', libelle: 'Dernier contact', sansCoupure: true, texte: (l) => synchroIlYA(l['dernierContact'] as int?, maintenant)),
         ColonneTableau(
-            cle: 'retardJournal', libelle: 'Retard de journal', droite: true, texte: (l) => l['retardJournal'] == null ? 'non calculable' : '${l['retardJournal']} op.'),
+            cle: 'retardJournal', libelle: 'Retard de journal', droite: true, texte: (l) => l['retardJournal'] == null ? '_____' : '${l['retardJournal']} op.'),
         ColonneTableau(cle: 'conflitsOuverts', libelle: 'Conflits', droite: true, texte: (l) => '${l['conflitsOuverts']}'),
         ColonneTableau(
             cle: 'boite',

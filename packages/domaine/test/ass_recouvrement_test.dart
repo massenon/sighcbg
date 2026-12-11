@@ -440,7 +440,7 @@ void main() {
     });
   });
 
-  test('taux de rejet « non calculable » (jamais zéro) sans facture instruite ; délai non calculable sans règlement', () {
+  test('taux de rejet « _____ » (jamais zéro) sans facture instruite ; délai non calculable sans règlement', () {
     final rec = assRecouvrement(meres: [bordereau()], factures: const []);
     expect(rec.parCompagnie, isEmpty);
     expect(rec.delais, isEmpty);

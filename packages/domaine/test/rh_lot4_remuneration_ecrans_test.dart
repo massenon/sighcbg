@@ -39,7 +39,7 @@ void main() {
       expect(montantDepuisPourcentage(90000, 3.5), 93150);
       expect(montantDepuisPourcentage(123457, 2.5), 126543);
     });
-    test('non calculable sans ancien montant (jamais zéro)', () {
+    test('_____ sans ancien montant (jamais zéro)', () {
       expect(montantDepuisPourcentage(null, 5), isNull);
       expect(montantDepuisPourcentage(0, 5), isNull);
       expect(montantDepuisPourcentage(100000, null), isNull);

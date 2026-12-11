@@ -61,7 +61,7 @@ class AssistantAst {
     }
     if (rec.alertes.contains('NON_CALCULABLE_HISTORIQUE')) {
       return ReponseAst(
-          statut: 'non_calculable', code: 'NON_CALCULABLE_HISTORIQUE', intention: id, titre: 'Non calculable : cet état n’est pas conservé à une date passée',
+          statut: 'non_calculable', code: 'NON_CALCULABLE_HISTORIQUE', intention: id, titre: '_____ : cet état n’est pas conservé à une date passée',
           lignes: ['Le logiciel ne garde que l’état d’aujourd’hui pour cette information ; le reconstituer reviendrait à l’inventer.', 'Je peux répondre pour aujourd’hui.'], geste: refusAst['NON_CALCULABLE_HISTORIQUE']!.geste);
     }
     ReponseAst rep;

@@ -687,7 +687,7 @@ TbaRh tbaRh(
       TbaKpi('Masse salariale (base)', moneyOu(sommeOuNul(p.map((x) => x['salaireBase'])), 'Non renseignée'), ton: 'info', icone: 'banknote'),
       TbaKpi('Agents de garde aujourd’hui', nombre(gardes), ton: 'warning', icone: 'moon'),
       evaluations == null
-          ? const TbaKpi('Évaluations du mois', 'Non calculable', indice: 'Registre des évaluations non fourni', ton: 'success', icone: 'clipboard-check')
+          ? const TbaKpi('Évaluations du mois', '_____', indice: 'Registre des évaluations non fourni', ton: 'success', icone: 'clipboard-check')
           : TbaKpi('Évaluations du mois', nombre(rhaEvaluationsDeLaPeriode(evaluations, auj).length),
               indice: '${rhaPeriodeEvaluation(auj)}', ton: 'success', icone: 'clipboard-check'),
       if (actif) ...[

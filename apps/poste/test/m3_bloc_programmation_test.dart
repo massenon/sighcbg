@@ -264,7 +264,7 @@ void main() {
       expect(find.byTooltip('Dossier opératoire'), findsWidgets, reason: 'lire reste permis');
     });
 
-    testWidgets('l’onglet Occupation calcule le taux ; une salle sans plage est « non calculable »', (t) async {
+    testWidgets('l’onglet Occupation calcule le taux ; une salle sans plage est « _____ »', (t) async {
       final m = magasin();
       programmer(m, saisie(duree: 120));
       await ouvrir(t, m, 'm3-bloc-programmation');
@@ -273,7 +273,7 @@ void main() {
       await t.tap(find.text('Aujourd’hui').last);
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('25,0 %'), findsOneWidget, reason: '120 min sur 480');
-      expect(find.text('non calculable'), findsOneWidget, reason: 'Bloc 2 n’a pas de plage d’ouverture');
+      expect(find.text('_____'), findsOneWidget, reason: 'Bloc 2 n’a pas de plage d’ouverture');
     });
     // Le dossier opératoire (sélecteur, onglets, consentement, urgence, droits) est testé dans m3_bloc_dossier_test.dart.
   });

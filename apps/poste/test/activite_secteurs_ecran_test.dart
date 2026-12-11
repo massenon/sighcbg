@@ -79,7 +79,7 @@ void main() {
     }
   });
 
-  testWidgets('un secteur sans rattachement s’écrit « non calculable », jamais 0 ; un acte non rattaché est signalé', (t) async {
+  testWidgets('un secteur sans rattachement s’écrit « _____ », jamais 0 ; un acte non rattaché est signalé', (t) async {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
     // Le réglage daté réduit le rattachement à la consultation généraliste (version datée, jamais écrasée).
     m.collection('parametres').inserer({
@@ -93,7 +93,7 @@ void main() {
       'statut': 'actif',
     });
     await ouvrir(t, magasin: m);
-    expect(find.textContaining('Chirurgie — total : non calculable (aucun acte rattaché)'), findsOneWidget);
+    expect(find.textContaining('Chirurgie — total : _____ (aucun acte rattaché)'), findsOneWidget);
     expect(find.textContaining('Imagerie médicale — total : 0'), findsNothing, reason: 'jamais zéro pour un comptage impossible');
     expect(find.descendant(of: find.byKey(const Key('actsec:non-rattaches')), matching: find.text('MG02')), findsOneWidget);
   });

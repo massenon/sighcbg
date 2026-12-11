@@ -378,7 +378,7 @@ StatsRh statsRhCalculer(EntreeStatsRh e) {
   }
 
   BlocStatRh nonCalculable(String id, String titre, String manque, {List<ColonneStatRh> colonnes = const [], bool reserve = false}) =>
-      BlocStatRh(id: id, titre: titre, note: 'Non calculable : $manque.', colonnes: colonnes, lignes: const [], calculable: false, manque: manque, reserveRemuneration: reserve);
+      BlocStatRh(id: id, titre: titre, note: '_____ : $manque.', colonnes: colonnes, lignes: const [], calculable: false, manque: manque, reserveRemuneration: reserve);
 
   List<(String, String, int)> parCle(Iterable<_Agent> agents, String Function(_Agent) cle, String Function(String) libelle, String vide) {
     final g = <String, int>{};
@@ -818,7 +818,7 @@ StatsRh statsRhCalculer(EntreeStatsRh e) {
 
   final notes = [
     'Règle « $statRhCodePetitEffectif » : aucune statistique n’est calculée ni montrée pour moins de $seuil agents ; une ligne voisine est masquée en complément pour qu’une soustraction ne retrouve pas un petit effectif.',
-    'Une statistique dont la donnée manque est « non calculable » et dit laquelle ; ce n’est jamais zéro.',
+    'Une statistique dont la donnée manque est « _____ » et dit laquelle ; ce n’est jamais zéro.',
     'Tranches d’âge et d’ancienneté : bornes réglables en base (valeurs d’attente à valider par la Direction).',
     'Les services, fonctions et catégories sont ceux de la fiche de l’agent aujourd’hui (le dossier ne garde pas l’historique de ces champs).',
     if (!e.droitRemuneration) 'Masse salariale et salaire moyen : réservés au droit de consulter la rémunération.',

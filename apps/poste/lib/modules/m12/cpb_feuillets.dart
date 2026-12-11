@@ -371,7 +371,7 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
             ton: faux.isNotEmpty ? TonSigh.attention : TonSigh.succes,
             icone: faux.isNotEmpty ? LucideIcons.triangleAlert : LucideIcons.circleCheck));
       } else if (_resultat && c.nbLignes == 0) {
-        notes.add(NoteSigh('${c.titre} (calculé) — non calculable : le journal ne porte aucune écriture validée de ${c.annee}. Les lignes restent vides (—), jamais à zéro.',
+        notes.add(NoteSigh('${c.titre} (calculé) — _____ : le journal ne porte aucune écriture validée de ${c.annee}. Les lignes restent vides (—), jamais à zéro.',
             ton: TonSigh.neutre, icone: LucideIcons.info));
       } else if (_resultat) {
         final orph = c.orphelins.keys.toList();
@@ -625,7 +625,7 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
                   icone: LucideIcons.calculator),
             _noteSource(cc),
             if (nSansDonnee)
-              NoteSigh('Exercice $anneeAffichee : non calculable — le journal ne porte aucune écriture validée de cet exercice. Les indicateurs ne sont pas affichés (aucun zéro à la place).',
+              NoteSigh('Exercice $anneeAffichee : _____ — le journal ne porte aucune écriture validée de cet exercice. Les indicateurs ne sont pas affichés (aucun zéro à la place).',
                   key: const Key('feuillet:non-calculable'), ton: TonSigh.neutre, icone: LucideIcons.info)
             else
               KpiGrilleSigh(kpis: kpis),

@@ -154,7 +154,7 @@ void main() {
       expect(matrice.peutVoir('stock', 'm12-grand-livre') || matrice.peutVoir('stock', 'm12-balance'), isFalse);
       final r = a.repondre('notre dette fournisseurs', cx('stock'));
       expect(tout(r), contains('non lu'));
-      expect(tout(r), contains('Écart : non calculable'));
+      expect(tout(r), contains('Écart : _____'));
       expect(r.sources.map((s) => s.ecran), isNot(contains('m12-grand-livre')));
     });
   });
@@ -174,7 +174,7 @@ void main() {
       final veille = reconstituerStockA([p], m, '2026-11-01')['A']!;
       expect([veille.total, veille.gros, veille.detail], [45, 30, 15], reason: 'le jour même est compris dans l’état du soir');
     });
-    test('le garde : sens inconnu, sans date, sans quantité, stock incohérent, négatif — « non calculable », motif nommé, jamais zéro', () {
+    test('le garde : sens inconnu, sans date, sans quantité, stock incohérent, négatif — « _____ », motif nommé, jamais zéro', () {
       final p = {'id': 'A', 'stock': 10, 'stockGros': 10, 'stockDetail': 0};
       StockALaDate f(List<Map<String, Object?>> m, [Map<String, Object?>? prod]) => reconstituerStockA([prod ?? p], m, '2026-10-01')['A']!;
       expect(f([{'produitId': 'A', 'type': 'inventaire', 'stockType': 'gros', 'date': '2026-10-10', 'quantite': 4}]).motifs.single, contains('ne dit pas son sens'));
@@ -189,7 +189,7 @@ void main() {
       final sansMagasin = f([{'produitId': 'A', 'type': 'delivrance_externe', 'sens': 'sortie', 'date': '2026-10-10', 'quantite': 4}]);
       expect([sansMagasin.fiable, sansMagasin.total, sansMagasin.gros], [true, 14, null], reason: 'le total se rejoue, la répartition non');
     });
-    test('au moteur : le gestionnaire lit 25 (20 au gros, 5 au détail) ; l’article à mouvement douteux est « non calculable » ; sans l’écran des mouvements, refus nommé', () {
+    test('au moteur : le gestionnaire lit 25 (20 au gros, 5 au détail) ; l’article à mouvement douteux est « _____ » ; sans l’écran des mouvements, refus nommé', () {
       final ok = a.repondre('le stock de EXEMPLE/Article le 12 octobre', cx('stock'));
       expect(ok.titre, contains('25 en stock au 12/10/2026 (reconstitué)'));
       expect(tout(ok), contains('Magasin (gros) : 20 ; détail : 5'));
@@ -213,7 +213,7 @@ void main() {
         expect([r.statut, r.code], ['refus', 'LECTURE_NON_AUTORISEE'], reason: role);
       }
     });
-    test('la valeur à une date passée est « non calculable » (CUMP non conservé) ; les quantités, elles, se reconstituent quand elles tiennent', () {
+    test('la valeur à une date passée est « _____ » (CUMP non conservé) ; les quantités, elles, se reconstituent quand elles tiennent', () {
       final r = a.repondre('la valeur du stock le 12 octobre', cx('stock', en: {
         'produits': [
           {'id': 'A1', 'designation': 'EXEMPLE/Article', 'categorie': 'medicament', 'stock': 40, 'stockGros': 30, 'stockDetail': 10, 'cump': 100}

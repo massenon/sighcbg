@@ -20,6 +20,7 @@ import 'factures_tiers.dart';
 import 'filtres_caisse.dart';
 import 'impression.dart';
 import 'saisie_versements.dart';
+import 'recap_assurance.dart' show RecapAssuranceCaisse;
 
 /// `m8-paiements` — écran de travail de la caisse : il ne crée pas de facture, il ENCAISSE celles qui sont dues.
 class EcranPaiements extends StatefulWidget with EcranMaquette {
@@ -368,22 +369,53 @@ void ouvrirEncaissementFacture(BuildContext ctx, Fiche f) {
         clientLibre: pieceDeClientLibre(f),
         toast: (titre, detail) => ToastsSigh.afficher(ctx, titre, type: TypeToast.erreur, detail: detail));
     form.addListener(() => sv.version.value++);
+    // LA FENÊTRE D'ENCAISSEMENT REVUE (utilisateur, 11/12/2026) : quatre temps, dans l'ordre où le caissier les lit — la synthèse de la pièce, l'ASSURANCE du patient
+    // (le récapitulatif de la caisse, avec « Ajouter une couverture » / « Modifier la couverture » / « Changer d'assurance » : les modales de « Assurés et cartes », une seule
+    // source, absentes sans le droit d'écrire), les prestations à régler, puis le montant et les versements. Aucune règle d'encaissement nouvelle.
+    Widget titreSection(String t, IconData icone, {Key? key}) => Padding(
+        key: key,
+        padding: const EdgeInsets.only(top: 16, bottom: 8),
+        child: Row(children: [
+          Icon(icone, size: 16, color: JetonsShell.navy700),
+          const SizedBox(width: 8),
+          Expanded(child: Text(t, style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, fontWeight: FontWeight.w600))),
+        ]));
+    final lignesPiece = lignesDe(f).where((x) => x['id'] != null || x['designation'] != null).toList();
+    final dues = [for (final x in lignesPiece) if (x['statutPaiement'] != 'paye') x];
     afficherModale<void>(ctx,
         titre: 'Encaissement',
         sousTitre: '${f['numero']} — ${f['patient']}',
+        taille: TailleModale.lg,
         corps: Column(
+            key: const Key('caisse:encaissement-modale'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              DescListeSigh([
-                ('Facture', f['numero']),
-                ('Patient', f['patient']),
-                ('Montant total', money(f['montantTTC'])),
-                ('Part patient', money(f['partPatient'])),
-                ('Déjà réglé', money(f['montantPaye'])),
-                ('Reste à payer', money(f['reliquat'])),
+              // 1. LA PIÈCE.
+              RangeesEgalesSigh(colonnes: 4, enfants: [
+                KpiSigh(libelle: 'Montant total', valeur: money(f['montantTTC']), icone: LucideIcons.receipt, ton: TonSigh.navy),
+                KpiSigh(libelle: 'Part assurance', valeur: n(f['partAssurance']) > 0 ? money(f['partAssurance']) : '—', icone: LucideIcons.shieldCheck, ton: TonSigh.info),
+                KpiSigh(libelle: 'Déjà réglé', valeur: money(f['montantPaye']), icone: LucideIcons.circleCheck, ton: TonSigh.succes),
+                KpiSigh(libelle: 'Reste à payer', valeur: money(f['reliquat']), icone: LucideIcons.coins, ton: TonSigh.attention),
               ]),
-              const SizedBox(height: 12),
+              // 2. L'ASSURANCE.
+              titreSection('Assurance', LucideIcons.shieldCheck, key: const Key('caisse:encaissement-section-assurance')),
+              if (f['patientId'] != null && cx.magasin.collection('patients').parId(f['patientId']) != null)
+                RecapAssuranceCaisse(patientId: f['patientId'], lignes: lignesPiece, pieceEmise: true)
+              else
+                const Text('Client sans dossier patient : aucune couverture à appliquer.', style: TextStyle(color: JetonsShell.slate500, fontSize: 13)),
+              // 3. LES PRESTATIONS À RÉGLER.
+              if (dues.isNotEmpty) ...[
+                titreSection('Prestations à régler (${dues.length})', LucideIcons.listChecks),
+                MiniTableauSigh(colonnes: [
+                  ColonneMini('Prestation', (x) => '${x['designation'] ?? x['libelle'] ?? '—'}'),
+                  ColonneMini('Qté', (x) => nombre(x['quantite'] ?? 1), droite: true),
+                  ColonneMini('Part assureur', (x) => n(x['partAssureur']) > 0 ? money(x['partAssureur']) : '—', droite: true),
+                  ColonneMini('Part patient', (x) => money(x['partPatient']), droite: true),
+                ], lignes: dues),
+              ],
+              // 4. LE RÈGLEMENT.
+              titreSection('Règlement', LucideIcons.wallet),
               FormulaireSigh(controleur: form),
               // BE 11 (23/11/2026) : le tiers est facturé AVANT l'encaissement ; la caisse n'encaisse que la part restante du patient.
               if (n(f['partTiers']) > 0)

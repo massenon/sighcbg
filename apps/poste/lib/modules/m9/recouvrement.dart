@@ -321,7 +321,7 @@ Widget carteRecouvrement(ContexteEcran c, Fiche r) {
   ]);
 }
 
-String _taux(double? t) => t == null ? 'Non calculable' : pourcent(t);
+String _taux(double? t) => t == null ? '_____' : pourcent(t);
 
 /// LA SECTION « RECOUVREMENT » de l'écran « Créances assureurs » : filtres avancés (période, compagnie, statut, motif), encours réel, taux de rejet par compagnie, par caissier et par service,
 /// délai moyen de paiement, file des créances à re-soumettre. Chaque tableau s'exporte par le kit (droit d'exporter, CSV ou Excel, journal).
@@ -471,7 +471,7 @@ class _EtatSectionRecouvrement extends State<SectionRecouvrement> {
               colonnes: [
                 const ColonneTableau(cle: 'compagnie', libelle: 'Compagnie'),
                 const ColonneTableau(cle: 'nb', libelle: 'Règlements', droite: true),
-                ColonneTableau(cle: 'jours', libelle: 'Délai moyen', droite: true, texte: (r) => r['jours'] == null ? 'Non calculable' : '${nombre((r['jours'] as double).round())} j'),
+                ColonneTableau(cle: 'jours', libelle: 'Délai moyen', droite: true, texte: (r) => r['jours'] == null ? '_____' : '${nombre((r['jours'] as double).round())} j'),
               ],
             ),
             const SizedBox(height: 16),

@@ -36,7 +36,7 @@ void main() {
       expect(specIpss({...r, 'ipss_1': 5, 'ipss_2': 5}).score, 15);
       expect(specIpss({for (final c in specItemsIpss) c: 5}).severite, 'Symptômes sévères');
     });
-    test('un item manquant : non calculable, jamais zéro ; un item hors bornes : refus nommé', () {
+    test('un item manquant : _____, jamais zéro ; un item hors bornes : refus nommé', () {
       expect(specIpss({'ipss_1': 2}).refus!.code, 'IPSS_INCOMPLET');
       expect(specIpss({'ipss_1': 2}).score, isNull);
       expect(specIpss({for (final c in specItemsIpss) c: 6}).refus!.code, 'IPSS_ITEM_INVALIDE');
@@ -115,7 +115,7 @@ void main() {
       final renouvelee = [...epuisee, s('r', '2026-12-11', prevues: 6)];
       expect(specEtatSeances(renouvelee, patientCode: 'P1', specialite: 'kine').faites, 1);
     });
-    test('sans prescription de séances : non calculable', () {
+    test('sans prescription de séances : _____', () {
       final e = specEtatSeances([s('a', '2026-12-01')], patientCode: 'P1', specialite: 'kine');
       expect([e.prescrites, e.restantes, e.statut], [null, null, 'sans_prescription']);
     });

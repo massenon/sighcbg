@@ -38,6 +38,85 @@ const _categories = {
 /// 08/12/2026, nuit) : une seule fenêtre, aucune règle d'encaissement nouvelle.
 void ouvrirPrescriptionsAEncaisser(BuildContext ctx, Fiche tache) => _EcranCaisseState._encaisser(ctx, tache);
 
+/// LE TIROIR D'UNE PIÈCE DE CAISSE (utilisateur, 11/12/2026 : « Voir la pièce » de la File d'encaissement ne détaillait pas les services et prestations rattachés au
+/// paiement). Une seule présentation pour l'état de caisse, la File d'encaissement et les Factures : la synthèse en quatre chiffres, l'identification, puis TOUTES les
+/// prestations rattachées à la pièce, groupées par service (nature), avec quantité, prix unitaire, part assureur, part patient et statut (réglée ou à régler).
+/// Le tiroir LIT la pièce : il ne calcule aucun montant (les parts sont celles portées par chaque ligne).
+/// [actions] : les commandes du pied (encaisser, réimprimer…), déjà filtrées par les droits de l'appelant.
+void afficherDetailPieceCaisse(BuildContext ctx, Fiche f, {List<Widget> Function(VoidCallback fermer)? actions, String? sousTitre}) {
+  final l = lignesDe(f).where((x) => x['id'] != null || x['designation'] != null).toList();
+  final dues = [for (final x in l) if (x['statutPaiement'] != 'paye') x];
+  final services = <String, List<Fiche>>{};
+  for (final x in l) {
+    services.putIfAbsent(_categories['${x['categorie']}'] ?? (x['categorie'] == null ? 'Autres prestations' : '${x['categorie']}'), () => []).add(x);
+  }
+  String part(Fiche x, String cle) => ligneAValoriser(x) ? libelleLigneSansMontant(x, montant: money) : (n(x[cle]) > 0 ? money(x[cle]) : '—');
+  Widget statut(Fiche x) => x['statutPaiement'] == 'paye'
+      ? const BadgeSigh('Réglée', ton: TonSigh.succes)
+      : const BadgeSigh('À régler', ton: TonSigh.attention);
+  Widget titreSection(String t, {String? detail}) => Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      child: Row(children: [
+        Expanded(child: Text(t, style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, fontWeight: FontWeight.w600))),
+        if (detail != null) Text(detail, style: const TextStyle(color: JetonsShell.slate500, fontSize: 12)),
+      ]));
+  final assure = n(f['partAssurance']) > 0;
+  afficherTiroir<void>(ctx,
+      titre: '${f['numero']} — ${f['patient'] ?? ''}',
+      sousTitre: sousTitre ?? '${dateDe(f['date'])} · ${f['type'] ?? ''}',
+      largeurMax: 680,
+      corps: Column(key: const Key('caisse:piece-detail'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // 1. LA SYNTHÈSE : ce que le caissier regarde d'abord.
+        RangeesEgalesSigh(colonnes: 2, enfants: [
+          KpiSigh(libelle: 'Total de la pièce', valeur: '${money(f['montantTTC'])}${mentionAValoriser(f)}', icone: LucideIcons.receipt, ton: TonSigh.navy),
+          KpiSigh(libelle: 'Reste à payer', valeur: '${money(f['reliquat'])}${mentionAValoriser(f)}', icone: LucideIcons.coins, ton: n(f['reliquat']) > 0 ? TonSigh.attention : TonSigh.succes),
+          KpiSigh(libelle: 'Part patient', valeur: money(f['partPatient']), icone: LucideIcons.user, ton: TonSigh.info),
+          KpiSigh(libelle: 'Part assureur', valeur: assure ? money(f['partAssurance']) : '—', icone: LucideIcons.shieldCheck, ton: TonSigh.info),
+        ]),
+        // 2. L'IDENTIFICATION.
+        titreSection('Identification'),
+        DescListeSigh([
+          ('Pièce', f['numero']),
+          ('Patient', '${f['patient'] ?? ''} — ${f['patientCode'] ?? ''}'),
+          ('Date', dateDe(f['date'])),
+          ('Nature', f['type'] ?? '—'),
+          if (assure) ('Assureur', '${f['assureur'] ?? '—'}${f['tauxPriseEnCharge'] != null ? ' (${f['tauxPriseEnCharge']} %)' : ''}'),
+          ('Déjà encaissé', money(f['montantPaye'])),
+          if (f['baseMecef'] != null || f['statutMecef'] != null)
+            ('Base MECeF', f['baseMecef'] != null ? money(f['baseMecef']) : money(f['montantPaye'])),
+        ]),
+        // 3. LES PRESTATIONS, par service.
+        titreSection('Services et prestations rattachés', detail: '${l.length} prestation(s) · ${dues.length} à régler'),
+        if (l.isEmpty)
+          const Text('Aucune prestation détaillée sur cette pièce.', style: TextStyle(color: JetonsShell.slate400, fontSize: 14, fontStyle: FontStyle.italic))
+        else
+          for (final e in services.entries) ...[
+            Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Text('${e.key} (${e.value.length})', key: Key('caisse:piece-service:${e.key}'), style: const TextStyle(color: JetonsShell.navy700, fontSize: 13, fontWeight: FontWeight.w600))),
+            MiniTableauSigh(colonnes: [
+              ColonneMini('Prestation', (x) => '${x['designation'] ?? x['libelle'] ?? '—'}'),
+              ColonneMini('Qté', (x) => nombre(x['quantite'] ?? 1), droite: true),
+              ColonneMini('P.U.', (x) => ligneAValoriser(x) ? libelleLigneSansMontant(x, montant: money) : (x['prixUnitaire'] != null ? money(x['prixUnitaire']) : '—'), droite: true),
+              ColonneMini('Assureur', (x) => part(x, 'partAssureur'), droite: true),
+              ColonneMini('Patient', (x) => ligneAValoriser(x) ? libelleLigneSansMontant(x, montant: money) : money(x['partPatient']), droite: true),
+              ColonneMini('Statut', (x) => x['statutPaiement'] == 'paye' ? 'Réglée' : 'À régler', rendu: statut),
+            ], lignes: e.value),
+          ],
+        if (dues.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const NoteSigh(
+              'Les prestations « à régler » ne sont pas exécutées tant qu’elles ne sont pas réglées : le laboratoire et la pharmacie ne les voient pas. Le patient peut revenir les acquitter — le reçu en fait foi.',
+              ton: TonSigh.attention,
+              icone: LucideIcons.lock),
+        ],
+      ]),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Réimprimer le reçu', icone: LucideIcons.printer, variante: VarianteBouton.secondaire, onPressed: () => imprimerRecu(ctx, f)),
+            ...?actions?.call(fermer),
+          ]);
+}
+
 class EcranCaisse extends StatefulWidget with EcranMaquette {
   const EcranCaisse({super.key});
 
@@ -385,104 +464,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
   }
 
   /// Détail d'une pièce, prestation par prestation : « quel examen a été payé, on doit savoir ».
-  void _detailPiece(BuildContext ctx, Fiche f) {
-    final l = lignesDe(f).where((x) => x['id'] != null).toList();
-    final payees = [
-      for (final x in l)
-        if (x['statutPaiement'] == 'paye') x
-    ];
-    final dues = [
-      for (final x in l)
-        if (x['statutPaiement'] != 'paye') x
-    ];
-    Widget tab(List<Fiche> rows, String vide) => rows.isEmpty
-        ? Text(vide,
-            style: const TextStyle(
-                color: JetonsShell.slate400,
-                fontSize: 14,
-                fontStyle: FontStyle.italic))
-        : MiniTableauSigh(colonnes: [
-            ColonneMini(
-                'Nature',
-                (x) =>
-                    _categories['${x['categorie']}'] ??
-                    '${x['categorie'] ?? '—'}'),
-            ColonneMini('Prestation', (x) => '${x['designation']}'),
-            ColonneMini('Qté', (x) => nombre(x['quantite'] ?? 1), droite: true),
-            ColonneMini(
-                'Part assureur',
-                (x) => ligneAValoriser(x)
-                    ? libelleLigneSansMontant(x, montant: money)
-                    : (n(x['partAssureur']) > 0
-                        ? money(x['partAssureur'])
-                        : '—'),
-                droite: true),
-            ColonneMini(
-                'À la charge du patient',
-                (x) => ligneAValoriser(x)
-                    ? libelleLigneSansMontant(x, montant: money)
-                    : money(x['partPatient']),
-                droite: true),
-          ], lignes: rows);
-    afficherTiroir<void>(ctx,
-        titre: '${f['numero']} — ${f['patient']}',
-        sousTitre: '${dateDe(f['date'])} · ${f['type']}',
-        corps:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          DescListeSigh([
-            ('Pièce', f['numero']),
-            ('Patient', '${f['patient']} — ${f['patientCode']}'),
-            (
-              'Total de la pièce',
-              '${money(f['montantTTC'])}${mentionAValoriser(f)}'
-            ),
-            (
-              'Part assureur',
-              n(f['partAssurance']) > 0 ? money(f['partAssurance']) : '—'
-            ),
-            ('Part patient', money(f['partPatient'])),
-            ('Encaissé', money(f['montantPaye'])),
-            ('Reste dû', '${money(f['reliquat'])}${mentionAValoriser(f)}'),
-            // La rubrique fiscale ne se montre que sur une pièce qui en porte : une pièce émise MECeF fermé n'a ni baseMecef ni statutMecef (P0-5).
-            if (f['baseMecef'] != null || f['statutMecef'] != null)
-              (
-                'Base MECeF',
-                f['baseMecef'] != null
-                    ? money(f['baseMecef'])
-                    : money(f['montantPaye'])
-              ),
-          ]),
-          const SizedBox(height: 16),
-          const Text('Prestations réglées',
-              style: TextStyle(
-                  color: JetonsShell.slate900,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          tab(payees, 'Aucune prestation réglée à ce jour.'),
-          const SizedBox(height: 16),
-          const Text('Reste à régler',
-              style: TextStyle(
-                  color: JetonsShell.slate900,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          tab(dues, 'Tout est réglé.'),
-          if (dues.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            const NoteSigh(
-                'Ces prestations ne sont pas exécutées tant qu’elles ne sont pas réglées : le laboratoire et la pharmacie ne les voient pas. Le patient peut revenir les acquitter — le reçu en fait foi.',
-                ton: TonSigh.attention,
-                icone: LucideIcons.lock),
-          ],
-        ]),
-        pied: (_) => [
-              BoutonSigh(
-                  libelle: 'Réimprimer le reçu',
-                  icone: LucideIcons.printer,
-                  onPressed: () => imprimerRecu(ctx, f))
-            ]);
-  }
+  void _detailPiece(BuildContext ctx, Fiche f) => afficherDetailPieceCaisse(ctx, f);
 
   /// Le caissier COCHE les prestations que le patient règle ; le total suit la sélection, et non l'inverse : c'est ce renversement qui fait qu'un
   /// paiement partiel libère exactement les examens payés.

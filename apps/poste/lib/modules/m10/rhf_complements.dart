@@ -570,7 +570,7 @@ class RhfHeuresPrevuesRealisees extends StatelessWidget {
             child: DescListeSigh([
               ('Heures prévues au planning', '${rheNombre(r.prevues)} h'),
               ('Heures réalisées (pointages complets)', '${rheNombre(r.realisees)} h'),
-              ('Taux de réalisation', r.prevues == 0 ? 'Non calculable (aucune heure prévue)' : pourcent((r.realisees / r.prevues * 1000).round() / 10)),
+              ('Taux de réalisation', r.prevues == 0 ? '_____ (aucune heure prévue)' : pourcent((r.realisees / r.prevues * 1000).round() / 10)),
               ('Pointages incomplets (arrivée ou départ manquant)', nombre(r.pointagesIncomplets)),
             ]));
       });

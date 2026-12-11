@@ -22,6 +22,9 @@ class ContexteEcran extends InheritedWidget {
     required super.child,
   });
 
+  /// Vrai sur un écran qui ne propose jamais « Archiver » (méga-menu « Encaissements & caisse », 11/12/2026 : [DonneesNavigation.archivageFerme]).
+  bool get archivageFerme => DonneesNavigation.archivageFerme(ecranId);
+
   final String ecranId;
   final String role;
   final Droit droit;

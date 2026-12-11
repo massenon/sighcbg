@@ -417,7 +417,7 @@ class MargeParService extends StatelessWidget {
               _montant('directes', 'Charges directes'),
               _montant('indirectes', 'Charges indirectes réparties'),
               _montant('marge', 'Marge', fort: true),
-              ColonneTableau(cle: 'taux', libelle: 'Taux de marge', droite: true, texte: (r) => r['taux'] == null ? 'Non calculable' : '${r['taux']} %'),
+              ColonneTableau(cle: 'taux', libelle: 'Taux de marge', droite: true, texte: (r) => r['taux'] == null ? '_____' : '${r['taux']} %'),
             ],
           ),
           if (supports.isNotEmpty) ...[

@@ -450,8 +450,10 @@ const cfbCollectionsLivreesFiltrees = <String>['tarifs', 'versionsTarif', 'analy
 /// Les familles de prestations dont la livraison sans jeu garde les lignes tarifées (voir [cfbCollectionsLivreesFiltrees]).
 const cfbFamillesTarifLivrees = <String>['HOSPITALISATION', 'LABO', 'IMAGERIE'];
 
-/// Les référentiels statiques de `referentiels.json` que la livraison sans jeu vide : `analyses` (liste) et `garanties` (barème de remboursement). `typesChambre` (standard, VIP, VVIP : libellés sans prix) et `paramFiscal` restent.
-const cfbReferentielsLivresVides = <String>['analyses', 'garanties'];
+/// Les référentiels statiques de `referentiels.json` que la livraison sans jeu vide : `analyses` (liste). `typesChambre` (standard, VIP, VVIP : libellés sans prix) et `paramFiscal` restent.
+/// Le barème de remboursement (`garanties`, « Conditions d’utilisation de la prise en charge », Cotonou, 18/06/2026) est LIVRÉ depuis le 11/12/2026 (demande de l’utilisateur, document fourni) :
+/// il sert de MODÈLE à la saisie d’une convention (« Saisir la grille depuis le barème de référence »), il ne pose aucune garantie à lui seul.
+const cfbReferentielsLivresVides = <String>['analyses'];
 
 /// `true` si la fiche est une fiche FICTIVE du jeu d'une collection conservée ([cfbFichesDuJeuConservees]).
 bool cfbEstFicheDuJeuConservee(String collection, Map<String, Object?> fiche) {

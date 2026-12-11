@@ -124,7 +124,7 @@ class ListeFiltreeSigh extends StatelessWidget {
 
 /// « Archiver » une fiche (RG-14 : jamais de suppression ; archivage logique, annulable). ABSENT sans le droit d'annuler.
 List<Widget> boutonArchiverSigh(BuildContext ctx, ContexteEcran c, CollectionMagasin col, Fiche r, {String? cle}) {
-  if (!c.droit.annuler) return const [];
+  if (!c.droit.annuler || c.archivageFerme) return const [];
   return [BoutonIcone(
       key: Key('${cle ?? col.nom}:archiver:${r['id']}'),
       icone: LucideIcons.archive,

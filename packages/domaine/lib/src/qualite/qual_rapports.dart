@@ -246,7 +246,7 @@ class QualLigneRapport {
   final int reponses, notesValides, notesSatisfaites, recommandent;
   final num sommeNotes;
 
-  String get tauxSatisfaction => notesValides == 0 ? 'Non calculable' : pourcent(notesSatisfaites / notesValides * 100);
+  String get tauxSatisfaction => notesValides == 0 ? '_____' : pourcent(notesSatisfaites / notesValides * 100);
   String get recommandation => reponses == 0 ? '—' : pourcent(recommandent / reponses * 100);
   double? get noteMoyenne => notesValides == 0 ? null : arrondiJs(sommeNotes / notesValides * 10) / 10;
 }
@@ -284,7 +284,7 @@ class QualRapportDirection {
   final int aModerer, masques;
 
   /// « Non calculable » tant que les passages à l'accueil ne sont pas comptés.
-  String get tauxReponse => 'Non calculable';
+  String get tauxReponse => '_____';
 }
 
 ({int valides, int satisfaites, num somme}) _notesDe(Map<String, Object?> rep, List<Map<String, Object?>> questions) {
@@ -430,7 +430,7 @@ QualRapportDirection qualRapportDirection({
 // --- appréciation du personnel -------------------------------------------------------------------------------------------------------------------
 
 class QualLigneCategorie {
-  const QualLigneCategorie({required this.id, required this.libelle, required this.reponses, this.detaille = true, this.noteMoyenne, this.tauxSatisfaction = 'Non calculable'});
+  const QualLigneCategorie({required this.id, required this.libelle, required this.reponses, this.detaille = true, this.noteMoyenne, this.tauxSatisfaction = '_____'});
   final String id, libelle;
 
   /// Les réponses de la catégorie : le nombre n'est montré que si [detaille].
@@ -494,7 +494,7 @@ QualAppreciationPersonnel qualAppreciationPersonnel({
         libelle: libelle,
         reponses: reps.length,
         noteMoyenne: v == 0 ? null : arrondiJs(somme / v * 10) / 10,
-        tauxSatisfaction: v == 0 ? 'Non calculable' : pourcent(s / v * 100));
+        tauxSatisfaction: v == 0 ? '_____' : pourcent(s / v * 100));
   }
 
   final lignes = <QualLigneCategorie>[];

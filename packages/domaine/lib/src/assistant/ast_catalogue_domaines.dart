@@ -114,7 +114,7 @@ const List<IntentionAst> catalogueAstDomaines = [
     ],
     statut: 'calculable',
     raison: 'Le tri (aux droits de la file d’attente) et les urgences (aux droits de la salle de soins), écrans ajoutés du lot 1 : les tris de la période par priorité EN VIGUEUR (réévaluations comprises), '
-        'les passages par état (en attente du médecin, pris en charge, décidés) et la durée moyenne arrivée → décision, « non calculable » sans passage décidé. Aucun nom ni motif.',
+        'les passages par état (en attente du médecin, pris en charge, décidés) et la durée moyenne arrivée → décision, « _____ » sans passage décidé. Aucun nom ni motif.',
     indices: [('tri', 6), ('tris', 6), ('trie*', 6), ('triage', 6), ('tri a l arrivee', 10), ('urgences', 6), ('urgence vitale', 7), ('passage* aux urgences', 10), ('passages', 3), ('box', 3)],
     historique: true,
     refus: ['LECTURE_NON_AUTORISEE', 'PERIODE_FUTURE', 'AUCUN_RESULTAT'],
@@ -290,7 +290,7 @@ const List<IntentionAst> catalogueAstDomaines = [
     ],
     statut: 'calculable',
     raison: 'Le calcul du rapport d’activité par secteur, sous le droit de son écran : le rattachement des actes est un réglage daté ; un acte non rattaché se signale, un comptage impossible '
-        'est « non calculable ». Des comptes et un montant, jamais un patient.',
+        'est « _____ ». Des comptes et un montant, jamais un patient.',
     indices: [
       ('activite* par secteur', 10), ('activite* des secteurs', 10), ('rapport d activite', 9), ('repartition des activites', 10), ('evaluation des secteurs', 9),
       ('secteurs de la clinique', 8),

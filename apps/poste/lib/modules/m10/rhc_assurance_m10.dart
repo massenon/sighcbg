@@ -637,7 +637,7 @@ class _EtatFiche extends State<EcranAssuranceFiche> {
                     return <String, Object?>{
                       'id': m['id'],
                       'nom': p == null ? '—' : '${p['nom']} ${p['prenom'] ?? ''}'.trim(),
-                      'age': age == null ? 'Non calculable' : '$age ans',
+                      'age': age == null ? '_____' : '$age ans',
                       'lienLibelle': apLibellesLiens['${m['lien']}'] ?? m['lien'],
                       'code': p?['code'] ?? '—',
                       'justifie': doc && '${m['justificatifIntitule'] ?? ''}'.isNotEmpty,
