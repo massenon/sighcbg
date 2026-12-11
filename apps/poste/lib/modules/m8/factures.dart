@@ -14,6 +14,7 @@ import '../pil/pil_filtres_stats.dart' show pilChampChoix;
 import 'commun.dart';
 import 'filtres_caisse.dart';
 import 'impression.dart';
+import 'paiements.dart' show ouvrirEncaissementFacture;
 
 num _n(Object? v) => v is num ? v : (num.tryParse('${v ?? ''}') ?? 0);
 String _m(Object? v) => money(v, avecDevise: false);
@@ -478,7 +479,17 @@ class EcranFactures extends StatelessWidget with EcranMaquette {
           etat: (ctx, f) => imprimerFacture(ctx, f),
           // Le ticket de caisse : imprimable et téléchargeable depuis la ligne et depuis la fiche, à tout moment.
           actionsLigneSup: (ctx, f) => commandesTicketFacture(ctx, f, icones: true),
-          piedDetailSup: (ctx, f) => [...commandeNormaliserFacture(ctx, f), ...commandesTicketFacture(ctx, f)],
+          // « Encaisser » au pied de la fiche (utilisateur, 11/12/2026) : une pièce qui porte un reste à payer s'encaisse d'ici, par la fenêtre de la caisse (session, prix à
+          // valoriser et versements contrôlés par elle). Absent sans droit d'écriture ou sur une pièce soldée.
+          piedDetailSup: (ctx, f) => [
+            if (c.droit.editer && _n(f['reliquat']) > 0 && f['proforma'] != true)
+              BoutonSigh(key: Key('factures:encaisser:${f['id']}'), libelle: 'Encaisser', icone: LucideIcons.coins, onPressed: () {
+                Navigator.of(ctx, rootNavigator: true).pop();
+                ouvrirEncaissementFacture(ctx, f);
+              }),
+            ...commandeNormaliserFacture(ctx, f),
+            ...commandesTicketFacture(ctx, f)
+          ],
           // « Imprimer la sélection » : la facture COMPLÈTE de chaque ligne cochée, une par page (la même pièce qu'« Imprimer »).
           documentLigne: (ctx, f) => pieceFactureDe(ctx, f),
           titreDetail: (f) => '${f['numero']}',

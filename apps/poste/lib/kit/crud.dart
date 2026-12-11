@@ -157,7 +157,7 @@ class _CrudSighState extends State<CrudSigh> {
                     onPressed: () => widget.etat!(ctx, f)),
               ...?widget.piedDetailSup?.call(ctx, f),
               // « Archiver » est AUSSI au pied de la fiche (Bug 10 des Instructions) ; absent sans le droit.
-              if (c.droit.annuler && !widget.readonly)
+              if (c.droit.annuler && !widget.readonly && !c.archivageFerme)
                 BoutonSigh(
                     libelle: 'Archiver',
                     icone: LucideIcons.archive,
@@ -182,7 +182,7 @@ class _CrudSighState extends State<CrudSigh> {
       filtres: widget.filtres,
       taillePage: widget.taillePage,
       // Cases : toujours là où l'écran ARCHIVE en groupe (droit d'annuler) ; ailleurs elles suivent les deux gestes réservés (exporter, imprimer depuis un tableau).
-      selectionnable: archive ? (_peutSupprimer(c) ? true : false) : (c.droit.annuler && !widget.readonly ? true : null),
+      selectionnable: archive ? (_peutSupprimer(c) ? true : false) : (c.droit.annuler && !widget.readonly && !c.archivageFerme ? true : null),
       documentLigne: widget.documentLigne,
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
@@ -220,7 +220,7 @@ class _CrudSighState extends State<CrudSigh> {
               : null)
           // « Imprimer la sélection » est celle du tableau commun (geste réservé, journal) : le doublon inerte qui vivait ici est retiré (E3503).
           : (context, sel, effacer) => [
-                if (c.droit.annuler && !widget.readonly)
+                if (c.droit.annuler && !widget.readonly && !c.archivageFerme)
                   BoutonSigh(
                       libelle: 'Archiver',
                       icone: LucideIcons.archive,
@@ -260,7 +260,7 @@ class _CrudSighState extends State<CrudSigh> {
                     libelle: 'Imprimer l’état',
                     onPressed: () => widget.etat!(ctx, f)),
               ...?widget.actionsLigneSup?.call(context, f),
-              if (c.droit.annuler && !widget.readonly)
+              if (c.droit.annuler && !widget.readonly && !c.archivageFerme)
                 BoutonIcone(
                     icone: LucideIcons.archive,
                     libelle: 'Archiver',
