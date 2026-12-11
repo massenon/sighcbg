@@ -765,9 +765,9 @@ class Pont {
               }
             }
             // Les séries ANNUELLES se reconstruisent depuis les codes rejoués : chaque année reprend au-dessus de son plus grand rang (E3830) ; l'année
-            // courante garde le plancher d'une base neuve ([rangInitialSeriePatients]).
+            // courante, sans aucun code rejoué, repart au premier rang ([rangInitialSeriePatients] : la carte tient le PLUS GRAND rang pris, d'où le « - 1 »).
             final aujourdhui = DateTime.now();
-            final series = <int, int>{aujourdhui.year: rangInitialSeriePatients};
+            final series = <int, int>{aujourdhui.year: rangInitialSeriePatients - 1};
             for (final r in await base.select("SELECT ${base.champJson('data', 'code')} AS c FROM fiches WHERE collection='patients'")) {
               final c = lireCodePatient(r['c']);
               if (c == null) continue;

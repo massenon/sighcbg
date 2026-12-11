@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:cryptography/cryptography.dart';
@@ -46,10 +47,14 @@ class ServiceIdentifiants {
   /// La fiche (sans secret exploitable hors du poste) : pour les tests et l'administration (dates, échecs, verrou), jamais pour l'affichage du haché.
   Fiche? fiche(String utilisateurId) => _col.parId(utilisateurId);
 
-  Future<List<int>> _deriver(String mot, List<int> sel, AccParametresHachage p) async {
-    final algo = Argon2id(parallelism: p.parallelisme, memory: p.memoireKio, iterations: p.iterations, hashLength: p.longueur);
-    final cle = await algo.deriveKeyFromPassword(password: mot, nonce: sel);
-    return cle.extractBytes();
+  /// Le calcul d'Argon2id (plusieurs Mio de mémoire, en Dart pur) tourne HORS du fil de l'interface (11/12/2026) : sur un poste lent, il figeait l'écran de connexion.
+  Future<List<int>> _deriver(String mot, List<int> sel, AccParametresHachage p) {
+    final (memoire, iterations, parallelisme, longueur) = (p.memoireKio, p.iterations, p.parallelisme, p.longueur);
+    return Isolate.run(() async {
+      final algo = Argon2id(parallelism: parallelisme, memory: memoire, iterations: iterations, hashLength: longueur);
+      final cle = await algo.deriveKeyFromPassword(password: mot, nonce: sel);
+      return cle.extractBytes();
+    });
   }
 
   List<int> _tirerSel() {

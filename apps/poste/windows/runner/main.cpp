@@ -18,6 +18,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
   flutter::DartProject project(L"data");
+  // Le code Dart tourne sur son PROPRE fil, jamais sur celui de la fenêtre (11/12/2026) : un calcul long (premier tirage d'un fileul sur un poste lent) ne doit pas faire
+  // dire à Windows que l'application « ne répond plus » et la fermer. C'est le défaut actuel de Flutter, posé ici pour qu'une montée de version ne le change pas.
+  project.set_ui_thread_policy(flutter::UIThreadPolicy::RunOnSeparateThread);
 
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();

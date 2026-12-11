@@ -242,6 +242,41 @@ String mentionValideePar({Object? nom, Object? role, Object? le}) {
   return date.isEmpty ? 'Validé par $qui.' : 'Validé par $qui le $date.';
 }
 
+/// « TOUT VALIDER » (demande de l'utilisateur, 11/12/2026 : 368 paramètres à valider un par un). La validation globale RÉPÈTE le geste unitaire sur chaque paramètre
+/// « À valider » que la session peut valider ; la validation une par une reste. Ce que la sélection écarte, et qui reste au geste unitaire :
+///  * [contresigner] : les valeurs ADOPTÉES par la Direction dont la contresignature du professionnel nommé reste à recueillir (statut déjà « Validé ») ;
+///  * [professionnel] : les valeurs dont la mention NOMME un professionnel (« à valider par le biologiste… ») que le rôle de la session n'est pas — l'administrateur
+///    peut les valider (décision I du 09/12/2026), mais une par une, en connaissance de cause, jamais emportées dans un lot ;
+///  * [sansDroit] : les valeurs que la session ne peut pas valider (geste réservé, droit d'éditer) : [peutValider] dit le droit du poste.
+/// [definitions] : les paramètres que l'écran montre. Fonction PURE.
+({List<String> aValider, List<String> contresigner, List<String> professionnel, List<String> sansDroit}) selectionValidationGlobale({
+  required Iterable<DefinitionParametre> definitions,
+  required List<Parametre> Function(String cle) versions,
+  required Iterable<Map<String, Object?>> validations,
+  required String date,
+  required String libelleRole,
+  required bool Function(DefinitionParametre d) peutValider,
+}) {
+  final aValider = <String>[], contresigner = <String>[], professionnel = <String>[], sansDroit = <String>[];
+  for (final d in definitions) {
+    final s = statutParametre(d.cle, versions(d.cle), validations, date, definition: d);
+    if (s.aContresigner && s.validePar == null) {
+      contresigner.add(d.cle);
+      continue;
+    }
+    if (s.valide) continue;
+    final pros = professionnelsNommes(d.source).isNotEmpty ? professionnelsNommes(d.source) : professionnelsNommes(d.aide);
+    if (pros.isNotEmpty && !roleEstProfessionnelNomme(libelleRole, pros)) {
+      professionnel.add(d.cle);
+    } else if (!peutValider(d)) {
+      sansDroit.add(d.cle);
+    } else {
+      aValider.add(d.cle);
+    }
+  }
+  return (aValider: aValider, contresigner: contresigner, professionnel: professionnel, sansDroit: sansDroit);
+}
+
 /// L'HISTORIQUE d'un paramètre : ses versions (récentes d'abord) et, pour chacune, sa validation éventuelle.
 List<({Parametre version, Map<String, Object?>? validation})> historiqueParametre(String cle, List<Parametre> versions, Iterable<Map<String, Object?>> validations) {
   final vs = [for (final v in versions) if (v.cle == cle) v]..sort((a, b) {

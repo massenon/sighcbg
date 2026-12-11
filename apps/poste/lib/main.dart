@@ -18,6 +18,8 @@ import 'package:window_manager/window_manager.dart';
 
 
 import 'documents/branchement.dart';
+import 'core/journal_disque.dart';
+import 'documents/dossier_scans.dart';
 import 'documents/ocr_poste.dart';
 import 'documents/rendeur_pages_pdf.dart';
 import 'sync/alerte_cartes_a_verifier.dart';
@@ -177,6 +179,8 @@ Future<void> main(List<String> arguments) async {
         home: Scaffold(body: Center(child: Padding(padding: const EdgeInsets.all(24), child: SelectableText('${IdentiteClinique.logiciel} ne peut pas démarrer.\n\n${e.motif}'))))));
     return;
   }
+  // LE JOURNAL SUR DISQUE (11/12/2026) : `<données>/journaux/poste-AAAA-MM-JJ.log`, messages, erreurs et blocages du fil de l'interface (`journal_disque.dart`).
+  JournalDisque.installer(dossierDonnees).ecrire('Démarrage de ${IdentiteClinique.logiciel} (${Platform.operatingSystemVersion}).');
   // MISE EN SERVICE D'UNE BASE IMPORTÉE (décision 12, 17/11/2026) : si l'administrateur l'a programmée, l'échange des dossiers se fait ICI, avant que le magasin et la base de la mère ne
   // soient ouverts. L'ancien magasin est RENOMMÉ (jamais supprimé) ; un échec laisse le poste sur sa base d'avant et l'écrit au journal.
   ServiceBasePortable.appliquerMiseEnServiceEnAttente(dossierDonnees);
@@ -220,6 +224,9 @@ Future<void> main(List<String> arguments) async {
       if (b != null) cleMereRestauree = base64.encode(b);
     } catch (_) {/* clé illisible : la mère en tirera une, l'écran de restauration le dira */}
   }
+  // LE DOSSIER DES SCANS (11/12/2026) : « Documents\SIGH-<clinique>\scans » par défaut ; un poste dont l'ancien dossier tient encore des scans démarre dessus et les
+  // recopie (copie vérifiée) une fois la mère en service, plus bas. « Documents » inutilisable ou synchronisé en ligne : l'ancien dossier reste.
+  final choixScans = DossierScans.choisir('$dossierDonnees/scans');
   // La mère démarre avant le magasin du poste : ses droits d'échange entre pairs sont posés plus bas (`configMere.droitsPair`), adossés à la matrice EN FORCE.
   final configMere = ConfigMere(
       // LE PORT DU SERVICE (25/11/2026) : lu de config-clinique.json (clé `port`, posée par l'installateur), sinon le défaut 9000 ; jamais écrit en dur.
@@ -229,8 +236,8 @@ Future<void> main(List<String> arguments) async {
       cleStockage: cleSqlite,
       cleBase64: cleMereRestauree,
       dossierSauvegardes: '$dossierDonnees/sauvegardes',
-      // LE DOSSIER DES SCANS (courriers, dossier patient) : sur la mère seule, sous le dossier des données du poste par défaut ; réglable dans « Paramètres système ».
-      dossierFichiers: '$dossierDonnees/scans',
+      // LE DOSSIER DES SCANS (courriers, dossier patient) : sur la mère seule, sous « Documents » par défaut (`DossierScans`) ; réglable dans « Paramètres système ».
+      dossierFichiers: choixScans.demarrage,
       // L'ÉCOUTE : le poste mère répond sur le réseau local, pour que les fileuls des AUTRES machines le joignent (`SIGH_ECOUTE=local` la restreint à cette machine).
       ecouteReseau: const String.fromEnvironment('SIGH_ECOUTE', defaultValue: 'reseau') != 'local',
       versionApplication: const String.fromEnvironment('SIGH_VERSION', defaultValue: '0.1.0'));
@@ -799,6 +806,11 @@ Future<void> main(List<String> arguments) async {
     unawaited(() async {
       final probleme = await appliquerDossierRegle(magasin, consoleScans);
       if (probleme != null) debugPrint(probleme);
+      final versDocuments = choixScans.aMigrerVers;
+      if (versDocuments != null) {
+        final echec = await migrerScansVersDocuments(magasin, consoleScans, ancien: choixScans.demarrage, nouveau: versDocuments);
+        if (echec != null) debugPrint(echec);
+      }
       // Les documents patient encore en base64 sont rangés chez la mère, l'empreinte relue AVANT retrait (idempotent).
       try {
         final svc = ServiceFichiers.de(magasin);

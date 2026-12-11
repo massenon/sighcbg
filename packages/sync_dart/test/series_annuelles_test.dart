@@ -32,9 +32,10 @@ void main() {
     late Mere m;
     setUp(() async => m = await Mere.creer(ConfigMere(port: 0, dbChemin: ':memory:')));
 
-    test('une base neuve ouvre la série de l’année en cours à 1000, comme avant ; les autres années repartent à 1', () async {
+    test('une base neuve ouvre la série de l’année en cours à 1 (format du 09/12/2026 : <sigle>/001/26, jamais …/1001/26) ; les autres années aussi', () async {
       expect(await m.base.meta('next_patient'), isNull, reason: 'plus de compteur unique');
-      expect(await m.base.meta(Mere.cleSeriePatients(DateTime.now().year)), '1000');
+      final p0 = await m.allouerPlage('F0', 'patients', 5, 0, annee: DateTime.now().year);
+      expect(p0['debut'], 1, reason: 'installation neuve : le premier dossier de l’année est le rang 1 (constat du 11/12/2026)');
       final a = DateTime.now().year + 1;
       final p = await m.allouerPlage('F1', 'patients', 5, 0, annee: a);
       expect(p, {'debut': 1, 'fin': 5, 'annee': a});

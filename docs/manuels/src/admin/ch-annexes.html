@@ -1923,7 +1923,7 @@ flutter run -d windows --dart-define=SIGH_MODE=mere       <span class="c"># post
 <pre>cd apps/mobile
 flutter pub get
 flutter run                                                <span class="c"># téléphone ou émulateur Android</span>
-flutter run --dart-define=SIGH_RELAIS=https://sighnbg.cliniquebaguidi.com   <span class="c"># pour viser un autre relais</span></pre>
+flutter run --dart-define=SIGH_RELAIS=https://sighcliniquebaguidi.com   <span class="c"># pour viser un autre relais</span></pre>
 <p>Sans <code>SIGH_RELAIS</code>, l’application vise l’adresse d’exemple <code>https://relais.exemple.bj</code>. Le build de débogage n’est pas soumis à la signature.</p>
 <h3>Relais web en local (PostgreSQL)</h3>
 <pre>cd apps/web
@@ -1937,7 +1937,7 @@ php artisan serve                                          <span class="c"># htt
 php artisan test                                           <span class="c"># tests du relais, SQLite en mémoire</span></pre>
 <h2 id="annexe-a-prod">K.3 Mettre en production</h2>
 <h3>Relais web (cPanel)</h3>
-<p>Domaine retenu : <code>https://sighnbg.cliniquebaguidi.com</code>, dont la racine web est le dossier <code>public/</code>.</p>
+<p>Domaine retenu : <code>https://sighcliniquebaguidi.com</code>, dont la racine web est le dossier <code>public/</code>.</p>
 <ol class="etapes">
 <li>Sur le poste de développement, produire la clé de l’application et les dépendances :
 <pre>cd apps/web
@@ -1996,7 +1996,7 @@ build_windows.bat
 <span class="c"># renseigner android/key.properties (modèle key.properties.exemple : storeFile, storePassword, keyAlias, keyPassword)</span>
 <span class="c"># ou : SIGH_KEYSTORE, SIGH_KEYSTORE_PASSWORD, SIGH_KEY_ALIAS, SIGH_KEY_PASSWORD (le fichier l’emporte sur l’environnement)</span>
 flutter build apk --release \
-  --dart-define=SIGH_RELAIS=https://sighnbg.cliniquebaguidi.com \
+  --dart-define=SIGH_RELAIS=https://sighcliniquebaguidi.com \
   --dart-define=SIGH_VERSION=1.0.0+1</pre>
 <p>Adapter <code>SIGH_VERSION</code> au numéro de la livraison. Sans <code>SIGH_RELAIS</code>, l’application vise une adresse d’exemple. Le fichier produit est <code>build/app/outputs/flutter-apk/app-release.apk</code> ; <code>apksigner verify --print-certs app-release.apk</code> (outil du SDK Android) en contrôle la signature.</p>
 <div class="encadre attention" data-titre="Attention : pas de clé, pas d’APK de production">

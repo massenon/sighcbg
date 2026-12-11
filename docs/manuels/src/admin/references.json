@@ -5100,14 +5100,14 @@
       "cle": "qualite.adresseLiensEnquete",
       "famille": "qualite",
       "type": "texte",
-      "defaut": "http://serveur-clinique",
+      "defaut": "https://sighcliniquebaguidi.com",
       "libelle": "Adresse du serveur pour les liens d'enquête",
       "choix": null,
       "libellesChoix": {},
       "branche": true,
       "sensible": false,
-      "aide": "L'adresse (http://…) sur laquelle la clinique joint son serveur local ; elle commence tout lien de partage d'une fiche d'enquête. Valeur d'attente : le nom générique « serveur-clinique », à remplacer par l'adresse réelle du poste mère.",
-      "source": "Valeur d'attente reprise du code (littéral d'avant le lot « seuils » de l'inventaire des valeurs en dur, 17/11/2026) : à confirmer par la Direction de Baguidi"
+      "aide": "L'adresse publique (https://…) du serveur en ligne de la clinique, celle que le patient joint pour répondre à une fiche d'enquête. Les liens « Sur Internet » sont fabriqués par le poste mère à partir de l'adresse du RELAIS rattaché (poste mère, « Appareils et appairage », bouton « Changer de relais ») : les deux doivent désigner le même serveur. Se change ici par « Régler » (nouvelle version datée).",
+      "source": "Adresse du serveur en ligne communiquée par la Direction"
     },
     {
       "cle": "mere.fenetreReinitMinutes",

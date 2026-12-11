@@ -320,9 +320,12 @@ const _ddl = '''
 /// devient celui de l'année courante et les plages sans année lui sont rattachées. Une base neuve ouvre sa série de l'année à [rangInitialSeriePatients], comme avant (les codes
 /// des postes non rattachés restent ainsi au-dessous) ; les années suivantes repartent à 1. Limite : une mère mise à jour APRÈS le changement d'année
 /// rattacherait ses plages antérieures à la nouvelle année (le lot 0 se livre avant le 1er janvier 2027).
-/// Le premier rang de la série de l'année où une base de mère NAÎT (et où elle est réinitialisée ou restaurée) : 1000, la convention d'origine du carnet de la
-/// mère (les codes attribués par un poste encore autonome restent au-dessous). Les années suivantes repartent à 1.
-const int rangInitialSeriePatients = 1000;
+/// Le premier rang de la série de l'année où une base de mère NAÎT (et où elle est réinitialisée) : 1, comme toutes les années (format de la Direction du
+/// 09/12/2026 : `<sigle>/001/26`, remise à 1 le 1er janvier). L'ancienne convention (1000, pour laisser au-dessous les codes d'un poste encore autonome) faisait
+/// sortir `…/1001/26` sur une installation NEUVE (constat de l'utilisateur, 11/12/2026). Elle n'est plus nécessaire : la série de l'année reprend au-dessus des
+/// codes que la mère détient déjà ([Mere._debutSeriePatients]) et du minimum que le poste demandeur déclare pour ses propres dossiers ([Mere.allouerPlage]) ; un code
+/// déjà attribué n'est jamais réattribué ni réécrit (RG-01).
+const int rangInitialSeriePatients = 1;
 
 Future<void> migrerSeriesPatients(Depot base) async {
   try {
@@ -331,7 +334,8 @@ Future<void> migrerSeriesPatients(Depot base) async {
   if (await base.meta('series_patients_depuis') != null) return;
   final annee = DateTime.now().year;
   final herite = await base.meta('next_patient');
-  if (await base.meta(Mere.cleSeriePatients(annee)) == null) await base.poserMeta(Mere.cleSeriePatients(annee), herite == null ? rangInitialSeriePatients : int.parse(herite));
+  // Sans ancien compteur, rien n'est posé : la série de l'année se calcule au premier tirage depuis les codes et les plages déjà tenus (1 sur une base neuve).
+  if (herite != null && await base.meta(Mere.cleSeriePatients(annee)) == null) await base.poserMeta(Mere.cleSeriePatients(annee), int.parse(herite));
   // Les plages sans année sont rattachées à l'année que leurs CODES déjà attribués désignent (un compteur unique numérotait alors tous les dossiers : le rang identifie l'année du code, RG-01 — aucun
   // code n'est réécrit) ; une plage dont aucun code n'a été attribué prend l'année courante, comme avant (limite documentée plus haut).
   final sansAnnee = [
