@@ -18,6 +18,7 @@ import 'package:window_manager/window_manager.dart';
 
 
 import 'documents/branchement.dart';
+import 'core/journal_disque.dart';
 import 'documents/dossier_scans.dart';
 import 'documents/ocr_poste.dart';
 import 'documents/rendeur_pages_pdf.dart';
@@ -178,6 +179,8 @@ Future<void> main(List<String> arguments) async {
         home: Scaffold(body: Center(child: Padding(padding: const EdgeInsets.all(24), child: SelectableText('${IdentiteClinique.logiciel} ne peut pas démarrer.\n\n${e.motif}'))))));
     return;
   }
+  // LE JOURNAL SUR DISQUE (11/12/2026) : `<données>/journaux/poste-AAAA-MM-JJ.log`, messages, erreurs et blocages du fil de l'interface (`journal_disque.dart`).
+  JournalDisque.installer(dossierDonnees).ecrire('Démarrage de ${IdentiteClinique.logiciel} (${Platform.operatingSystemVersion}).');
   // MISE EN SERVICE D'UNE BASE IMPORTÉE (décision 12, 17/11/2026) : si l'administrateur l'a programmée, l'échange des dossiers se fait ICI, avant que le magasin et la base de la mère ne
   // soient ouverts. L'ancien magasin est RENOMMÉ (jamais supprimé) ; un échec laisse le poste sur sa base d'avant et l'écrit au journal.
   ServiceBasePortable.appliquerMiseEnServiceEnAttente(dossierDonnees);

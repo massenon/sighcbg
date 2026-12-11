@@ -8,6 +8,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'dart:io' show Platform;
 
 import '../../core/identifiants.dart';
+import '../../core/journal_disque.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/profil_poste.dart' show UtilisateurPosteCourant;
 import '../../core/service_parametres.dart' show seuilClinique;
@@ -76,6 +77,7 @@ Widget _lienRetour(BuildContext c, String texte, String cible) => LienAcces(text
 /// Ouvre la session d'un compte DÉJÀ vérifié (connexion, changement obligatoire, première installation, récupération) : acteur du journal, fiche du registre
 /// des sessions, délai de verrou de la politique de sécurité ; sans session de poste, aiguille vers l'accueil du rôle.
 void ouvrirSessionAcces(ContexteAutonome x, AccCompte c) {
+  journaliserDisque('Connexion : ouverture de la session (rôle ${c.role}).');
   final m = x.magasin;
   // L'administrateur a ouvert sa session : le mot de passe provisoire n'est plus affiché (il ne l'était qu'une fois).
   if (ServiceIdentifiants.provisoireAffiche?.identifiant == c.identifiant) ServiceIdentifiants.provisoireAffiche = null;
@@ -180,6 +182,8 @@ class _EtatConnexion extends State<EcranConnexion> {
     }
     final m = x.magasin;
     setState(() => _occupe = true);
+    final montre = Stopwatch()..start();
+    journaliserDisque('Connexion : vérification du mot de passe.');
     // A5 : le mot de passe est VÉRIFIÉ contre le haché Argon2id ; le service écrit lui-même chaque tentative refusée dans `tentativesConnexion` (RG-12).
     final r = await ServiceIdentifiants.de(m).verifier(
         identifiant: _id.text,
@@ -187,6 +191,7 @@ class _EtatConnexion extends State<EcranConnexion> {
         rolesArchives: _rolesArchives(x),
         libelleRole: (ro) => x.donnees?.matrice.libelle(ro) ?? ro,
         maintenant: x.maintenant);
+    journaliserDisque('Connexion : vérification faite en ${montre.elapsedMilliseconds} ms (${r.decision.accepte ? 'acceptée' : 'refusée'}).');
     if (!mounted) return;
     setState(() => _occupe = false);
     final decision = r.decision;
