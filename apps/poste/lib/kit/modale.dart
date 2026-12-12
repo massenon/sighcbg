@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/jetons_shell.dart';
 import '../shell/contexte_ecran.dart';
 import 'bouton.dart';
+import 'suivi_modales.dart';
 
 enum TailleModale {
   sm(448),
@@ -98,11 +99,17 @@ Future<T?> afficherModale<T>(
   ConstruirePied? pied,
   bool fermetureParFond = true,
   ContexteEcran? contexteEcran,
+  bool survitAuVerrou = false,
 }) {
   // D5 : la modale est une route du navigateur racine, hors de l'arbre de l'écran : on y relaie le contexte d'écran (voir `ContexteEcran.relayer`).
   // [contexteEcran] : capturé AVANT une attente, quand la modale s'ouvre depuis un contexte stable (le navigateur racine) qui ne le porte pas (affichage d'un code, 25/11/2026).
   final origine = contexteEcran ?? ContexteEcran.capturer(context);
-  return showGeneralDialog<T>(
+  // VERROUILLAGE (12/12/2026) : la modale est suivie — fermée au verrou, sa saisie mise de côté, rouverte au déverrouillage (voir `SuiviModales`).
+  return pousserSuivie<T>(
+      context: context,
+      titre: titre,
+      survitAuVerrou: survitAuVerrou,
+      pousser: (context, envelopper) => showGeneralDialog<T>(
     context: context,
     barrierDismissible: fermetureParFond,
     barrierLabel: 'Fermer la fenêtre',
@@ -117,7 +124,7 @@ Future<T?> afficherModale<T>(
             child: child)),
     pageBuilder: (ctx, _, __) {
       void fermer() => Navigator.of(ctx).pop();
-      return ContexteEcran.relayer(
+      return envelopper(ctx, ContexteEcran.relayer(
           origine,
           SafeArea(
             child: Align(
@@ -170,9 +177,9 @@ Future<T?> afficherModale<T>(
                 ),
               ),
             ),
-          ));
+          )));
     },
-  );
+  ));
 }
 
 /// `U.confirm` : modale `sm` à deux boutons ; renvoie `true` sur confirmation, `false` sinon (Échap, fond, annulation).
@@ -216,7 +223,11 @@ Future<T?> afficherTiroir<T>(
 }) {
   // D5 : le tiroir est une route du navigateur racine, hors de l'arbre de l'écran : on y relaie le contexte d'écran (voir `ContexteEcran.relayer`).
   final origine = ContexteEcran.capturer(context);
-  return showGeneralDialog<T>(
+  return pousserSuivie<T>(
+      context: context,
+      titre: titre,
+      survitAuVerrou: false,
+      pousser: (context, envelopper) => showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Fermer le panneau',
@@ -228,7 +239,7 @@ Future<T?> afficherTiroir<T>(
         child: child),
     pageBuilder: (ctx, _, __) {
       void fermer() => Navigator.of(ctx).pop();
-      return ContexteEcran.relayer(
+      return envelopper(ctx, ContexteEcran.relayer(
           origine,
           Align(
             alignment: Alignment.centerRight,
@@ -268,9 +279,9 @@ Future<T?> afficherTiroir<T>(
                 ),
               ),
             ),
-          ));
+          )));
     },
-  );
+  ));
 }
 
 /// `U.confirm({requireMotif: true})` : confirmation qui EXIGE un motif (journalisé, RG-12). Renvoie le motif, ou `null` si annulée.

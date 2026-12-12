@@ -151,6 +151,8 @@ Future<void> ouvrirModaleAlertes(
   return afficherModale<void>(context,
       titre: 'Nouvelles notifications',
       fermetureParFond: false,
+      // Elle reste par-dessus l'écran verrouillé (Direction, 23/11/2026), au texte neutre : le verrouillage ne la ferme pas.
+      survitAuVerrou: true,
       corps: _CorpsModaleAlertes(file: file, aller: (e) {
         Navigator.of(context, rootNavigator: true).pop();
         aller(e);

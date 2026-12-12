@@ -83,6 +83,7 @@ import 'donnees/secrets_clinique.dart';
 import 'donnees/registres_poste.dart';
 import 'modules/auth/acc_session.dart';
 import 'modules/registre.dart';
+import 'kit/suivi_modales.dart';
 import 'shell/coque.dart';
 import 'shell/fenetre_poste.dart';
 import 'sync/etat_sync.dart';
@@ -968,6 +969,8 @@ class SighPoste extends StatelessWidget {
       title: IdentiteClinique.logiciel,
       debugShowCheckedModeBanner: false,
       theme: ThemeSigh.clair(),
+      // Le verrouillage retire aussi les menus et calendriers ouverts : l'observateur tient la pile des routes (voir `SuiviModales`).
+      navigatorObservers: SuiviModales.observateurs,
       // Français : sélecteurs de date et d'heure (« Choisir une date », saisie jj/mm/aaaa). Aucun format de nombre de l'application n'en dépend (pas d'intl dans lib/).
       locale: const Locale('fr', 'FR'),
       supportedLocales: const [Locale('fr', 'FR')],

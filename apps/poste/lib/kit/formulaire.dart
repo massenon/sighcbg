@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../core/jetons_shell.dart';
 import 'editeur_texte_riche.dart';
 import 'oeil_mot_de_passe.dart';
+import 'suivi_modales.dart';
 
 enum TypeChamp {
   texte,
@@ -399,7 +400,13 @@ class FormulaireSigh extends StatelessWidget {
   final ControleurFormulaire controleur;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) {
+    // VERROUILLAGE : un formulaire affiché dans une modale du kit s'y inscrit, pour que sa saisie soit mise de côté si la session se verrouille.
+    PorteeModale.de(context)?.inscrire(controleur);
+    return _construire(context);
+  }
+
+  Widget _construire(BuildContext context) => ListenableBuilder(
         listenable: controleur,
         builder: (context, _) => LayoutBuilder(builder: (context, c) {
           final large = c.maxWidth >= 600;

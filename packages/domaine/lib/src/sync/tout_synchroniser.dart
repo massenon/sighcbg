@@ -70,6 +70,7 @@ const syncV3LocalesAuPoste = <String, String>{
   'pontEtat': 'technique : état du pont d’activité du poste',
   'plagesCodes': 'les plages de numéros détenues PAR CE poste (la mère tient sa propre table)',
   'sessionsUtilisateur': 'sessions ouvertes sur CE poste',
+  'brouillonsVerrou': 'saisies d’une fenêtre fermée par le verrouillage de session : jamais synchronisées, effacées à la reprise ou au changement de compte',
   'tentativesConnexion': 'tentatives de connexion sur CE poste (le haché voyage, lui, dans `identifiants`)',
   'fileOcr': 'file de lecture des scans propre au poste (les lectures voyagent, `lecturesOcr`)',
   'notifications': 'chaque poste les DÉDUIT des mêmes données ; synchronisées, elles se doubleraient',

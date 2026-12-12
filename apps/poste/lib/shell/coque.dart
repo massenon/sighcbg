@@ -28,6 +28,7 @@ import 'contexte_autonome.dart';
 import '../modules/auth/acc_session.dart';
 import '../modules/auth/ast_ecran.dart' show EcranAssistant;
 import '../kit/modale.dart' show afficherTiroir;
+import '../kit/suivi_modales.dart';
 import 'acces_rapides.dart';
 import 'activite_fermee.dart';
 import '../donnees/magasin.dart';
@@ -602,6 +603,7 @@ class _CoquePosteState extends State<CoquePoste> {
   EtatSession? _etatVu;
   void _surSession() {
     final s = _session!;
+    _fenetresAuVerrou(s);
     setState(() {
       // Un NOUVEAU compte (connexion, autre compte) repart de l'accueil de son profil ; le déverrouillage, lui, rend le même compte à son travail.
       if (s.etat == EtatSession.connectee && !identical(_compteVu, s.compte)) {
@@ -642,6 +644,24 @@ class _CoquePosteState extends State<CoquePoste> {
   }
 
   bool _notifierALArrivee = false;
+
+  /// LE VERROUILLAGE FERME LES FENÊTRES (Direction, 12/12/2026). Au verrou : modales, tiroirs, menus et calendriers sont retirés, la saisie des
+  /// modales mise de côté (base locale chiffrée, jamais synchronisée). Au déverrouillage par la même personne : les modales reviennent avec leur
+  /// saisie. Une autre personne, ou la déconnexion : les brouillons sont effacés. Voir `SuiviModales`.
+  void _fenetresAuVerrou(SessionPoste s) {
+    final avant = _etatVu;
+    final compte = s.compte?.identifiant;
+    if (s.etat == EtatSession.verrouillee && avant != EtatSession.verrouillee) {
+      SuiviModales.suspendrePourVerrou(magasin: widget.magasin, compte: compte);
+    } else if (s.etat == EtatSession.connectee && avant == EtatSession.verrouillee && identical(_compteVu, s.compte)) {
+      // Après le repeint de la coque : la modale se rouvre par-dessus l'écran rendu, pas par-dessus l'écran de verrouillage qui s'efface.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) SuiviModales.reprendre(magasin: widget.magasin, compte: compte);
+      });
+    } else if (s.etat == EtatSession.deconnectee || (s.etat == EtatSession.connectee && !identical(_compteVu, s.compte))) {
+      SuiviModales.abandonner(magasin: widget.magasin);
+    }
+  }
 
   List<DomaineRuban> get _ruban =>
       _nav.manifeste.ruban(_nav.matrice, _role,
