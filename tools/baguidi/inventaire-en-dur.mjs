@@ -297,6 +297,8 @@ const ECARTES = [
   ['E', /./, /'(PLG|ACT|TAR|ANA)-\$\{?(nom|p\[)|PAA-\$\{switch|ECH-\$\{|AN-PROV-|PAIE-\$\{l\.periode\}/, 'identifiant technique interne'],
   // Passe du 09/12/2026 : l'identifiant de la fiche VERSIONNÉE de la date d'installation (`INST-<version>`) n'est pas une pièce numérotée : jamais imprimé, jamais compté.
   ['E', /configuration\/cfb_installation_echeances\.dart$/, /'INST-\$n'/, 'identifiant technique interne (version de la fiche d’installation)'],
+  // 12/12/2026 : l'identifiant du brouillon de saisie mis de côté au verrouillage (`BRV-<horodatage>-<rang>`) n'est pas une pièce : jamais imprimé, jamais numéroté, effacé à la reprise.
+  ['E', /kit\/suivi_modales\.dart$/, /BRV-/, 'identifiant technique interne (brouillon de saisie mis de côté au verrouillage)'],
   // G — libellés d'organisation
   ['G', /parametres\/definitions\.dart$/, null, 'valeur d’attente SEMÉE d’un réglage (un seul endroit la dit : le défaut de sa définition)'],
   ['G', /bloc_avis_medical|bloc_regles\.dart/, /Procureur/, 'mention légale (RG-07 : avis du Procureur)'],

@@ -84,7 +84,7 @@ const Map<String, List<BoutonHeroDef>> boutonsHerosParEcran = {
   // l'import de son classeur.
   'm10-remunerations-a-valider': [BoutonHeroDef.ecran('m10-personnel'), BoutonHeroDef.ecran('m10-grille-salariale'), BoutonHeroDef.ecran('m10-affectations')],
   'm10-grille-salariale': [
-    BoutonHeroDef.nouveau('Nouvelle version', geste: gesteRhReglerGrille),
+    BoutonHeroDef.nouveau('Ajouter une grille salariale', geste: gesteRhReglerGrille),
     BoutonHeroDef.importer('grille-salariale', geste: gesteRhImporterGrille),
     BoutonHeroDef.ecran('m10-remunerations-a-valider'),
   ],

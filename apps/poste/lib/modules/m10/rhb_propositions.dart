@@ -60,6 +60,8 @@ class EcranPropositionsPlanning extends StatelessWidget with EcranMaquette {
         KpiSigh(libelle: 'À valider', valeur: nombre(n('proposee')), icone: LucideIcons.hourglass, ton: TonSigh.attention),
         KpiSigh(libelle: 'Validées', valeur: nombre(n('validee')), icone: LucideIcons.circleCheck, ton: TonSigh.succes),
         KpiSigh(libelle: 'Refusées', valeur: nombre(n('refusee')), icone: LucideIcons.circleX, ton: TonSigh.danger),
+        // 4e indicateur (demande du 12/12/2026) : les propositions RETIRÉES par leur auteur, sans quoi les trois autres ne recomposent pas le total affiché au tableau.
+        KpiSigh(libelle: 'Retirées', valeur: nombre(n('annulee')), icone: LucideIcons.undo2, ton: TonSigh.neutre),
       ]),
       if (moi == null && !valideur)
         const NoteSigh('Votre compte ne correspond à aucun agent du personnel : aucune proposition ne peut être rattachée. Se connecter avec le compte nominatif de l’agent.',

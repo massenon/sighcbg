@@ -65,7 +65,15 @@ class EcranGrilleSalariale extends StatelessWidget with EcranMaquette {
                   icone: LucideIcons.trendingUp),
             ]),
             const SizedBox(height: 16),
-            // « Nouvelle version » : la commande de création de l'écran, proposée en en-tête (héros) sous `rh_regler_grille` (absente sans lui).
+            // CRUD (demande du 12/12/2026, « on ne voit pas le bouton Ajouter ») : « Ajouter une grille salariale » est proposé en en-tête (héros) ET sur la barre de chaque tableau, sous
+            // `rh_regler_grille`. Sans ce droit la commande reste ABSENTE, mais la restriction S'ANNONCE : un écran qui se tait fait croire au module incomplet.
+            if (!d.reglerGrille) ...[
+              const NoteSigh(
+                  key: Key('grille:lecture-seule'),
+                  'Vous consultez la grille en lecture : ajouter ou modifier une grille salariale est réservé aux profils qui détiennent le droit « Régler la grille salariale » '
+                  '(Directrice Administrative et Financière, RH, Direction). Une nouvelle grille se valide ensuite par une autre personne habilitée.'),
+              const SizedBox(height: 16),
+            ],
             OngletsSigh(onglets: [
               OngletDef(
                   id: 'feuille',
@@ -78,6 +86,7 @@ class EcranGrilleSalariale extends StatelessWidget with EcranMaquette {
                         nomExport: 'grille-salariale',
                         taillePage: 30,
                         messageVide: 'Aucune ligne de grille.',
+                        actions: [if (d.reglerGrille) _boutonAjouter(context, c)],
                         colonnes: [
                           const ColonneTableau(cle: 'categorie', libelle: 'Catégorie'),
                           const ColonneTableau(cle: 'libelle', libelle: 'Intitulé'),
@@ -114,12 +123,14 @@ class EcranGrilleSalariale extends StatelessWidget with EcranMaquette {
                   compte: versions.length,
                   construire: (_) => Padding(
                       padding: const EdgeInsets.only(top: 16),
-                      child: versions.isEmpty
-                          ? const VideSigh('Aucune version enregistrée : la structure affichée est la proposition à valider.', key: Key('grille:sans-version'), icone: LucideIcons.history)
-                          : TableauSigh(
+                      // L'état vide passe par le TABLEAU (carte, barre d'outils, en-têtes, message centré) comme partout ailleurs (demande du 12/12/2026) : un message posé seul sur le fond
+                      // de l'onglet sortait du design system.
+                      child: TableauSigh(
                               key: const Key('grille:versions'),
                               nomExport: 'grille-salariale-versions',
                               messageVide: 'Aucune version enregistrée.',
+                              indiceVide: 'La structure affichée à la feuille de calcul est la proposition à valider. « Ajouter une grille salariale » enregistre la première version datée.',
+                              actions: [if (d.reglerGrille) _boutonAjouter(context, c)],
                               colonnes: [
                                 const ColonneTableau(cle: 'effet', libelle: 'Date d’effet', sansCoupure: true),
                                 const ColonneTableau(cle: 'valeur', libelle: 'Valeur de référence', droite: true),
@@ -149,12 +160,52 @@ class EcranGrilleSalariale extends StatelessWidget with EcranMaquette {
                                     '_v': v,
                                   }
                               ],
-                              actionsLigne: (ctx, r) => commandesVersionGrille(ctx, c, r['_v'] as Map<String, Object?>),
+                              actionsLigne: (ctx, r) => [
+                                BoutonIcone(
+                                    key: Key('grille:consulter:${r['id']}'), icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => consulterVersionGrille(ctx, c, r['_v'] as Map<String, Object?>)),
+                                ...commandesVersionGrille(ctx, c, r['_v'] as Map<String, Object?>),
+                              ],
                             ))),
             ]),
           ]);
         });
   }
+}
+
+/// « Ajouter une grille salariale » : la même commande que le héros (une nouvelle version datée, proposée à la validation).
+Widget _boutonAjouter(BuildContext context, ContexteEcran c) => BoutonSigh(
+    key: const Key('grille:ajouter'), libelle: 'Ajouter une grille salariale', icone: LucideIcons.plus, onPressed: () => ouvrirNouvelleVersionGrille(context, c));
+
+/// « Consulter » une version : sa date d'effet, sa décision et sa feuille de calcul (catégories, échelons, coefficients, salaire de base si la session lit les montants).
+void consulterVersionGrille(BuildContext ctx, ContexteEcran c, Map<String, Object?> v) {
+  final voit = voitMontantsRemuneration(c);
+  final g = GrilleSalariale.depuisFiche(v);
+  final feuille = feuilleCalculGrille(g);
+  final decision = grilleEstProposition(v) ? 'Proposée, à valider' : (grilleRejetee(v) ? 'Rejetée' : 'Validée');
+  afficherModale<void>(ctx,
+      titre: 'Grille salariale au ${_dateFr('${v['dateEffet'] ?? ''}')}',
+      sousTitre: '$decision · ${v['motif'] ?? v['source'] ?? 'sans motif'}',
+      taille: TailleModale.lg,
+      corps: Column(key: const Key('grille:detail'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        KpiGrilleSigh(kpis: [
+          KpiSigh(libelle: 'Date d’effet', valeur: _dateFr('${v['dateEffet'] ?? ''}'), icone: LucideIcons.calendarCheck),
+          KpiSigh(libelle: 'Catégories', valeur: nombre(g.categories.length), icone: LucideIcons.layers),
+          KpiSigh(
+              libelle: 'Valeur de référence',
+              valeur: !voit ? montantMasque : (g.valeurReference == null || g.valeurReference! <= 0 ? 'Non saisie' : money(g.valeurReference)),
+              icone: LucideIcons.banknote),
+          KpiSigh(libelle: 'Décision', valeur: decision, icone: LucideIcons.badgeCheck, ton: grilleEstProposition(v) ? TonSigh.attention : (grilleRejetee(v) ? TonSigh.danger : TonSigh.succes)),
+        ]),
+        const SizedBox(height: 16),
+        MiniTableauSigh(colonnes: [
+          ColonneMini('Catégorie', (l) => '${l['categorie']}'),
+          ColonneMini('Intitulé', (l) => '${l['libelleCategorie']}'),
+          ColonneMini('Échelon', (l) => '${l['echelon']}', droite: true),
+          ColonneMini('Coefficient', (l) => '${l['coefficient']}'.replaceAll('.', ','), droite: true),
+          ColonneMini('Salaire de base', (l) => !voit ? montantMasque : (l['calculable'] == true ? money(l['montant']) : '_____'), droite: true),
+        ], lignes: feuille),
+      ]),
+      pied: (fermer) => [BoutonSigh(libelle: 'Fermer', variante: VarianteBouton.secondaire, onPressed: fermer)]);
 }
 
 String _dateFr(String? iso) {

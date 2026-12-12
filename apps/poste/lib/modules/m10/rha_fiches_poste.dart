@@ -50,7 +50,7 @@ class EcranFichesPoste extends StatelessWidget with EcranMaquette {
           options: profils,
           aide: 'Le rôle de la matrice des droits que reçoit le titulaire du poste ; il se règle à la fiche de rôle, pas ici.'),
       const ChampDef(nom: 'textes', libelle: 'Textes réglementaires liés au poste', type: TypeChamp.textarea, lignes: 3, col: ColChamp.plein, aide: _aideLignes),
-      const ChampDef(nom: 'resume', libelle: 'Résumé succinct du poste', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 2, requis: true),
+      const ChampDef(nom: 'resume', libelle: 'Résumé succinct du poste', type: TypeChamp.texteRiche, stockageTexte: true, lignes: 2, requis: true, col: ColChamp.plein),
       const ChampDef.section('II — Missions, activités et tâches'),
       ChampDef(
           nom: 'nbMissions',
