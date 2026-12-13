@@ -103,9 +103,24 @@ void main() {
     expect(find.byKey(const Key('grille:detail')), findsOneWidget);
   });
 
-  cas('Grille salariale (administrateur, sans le droit de régler) : la commande est absente et la restriction s’annonce', (t) async {
+  cas('Grille salariale (administrateur, droit de régler accordé le 13/12/2026) : « Ajouter une grille salariale » visible, aucune restriction annoncée', (t) async {
     await monter(t, magasin(), ecran: DonneesNavigation.ecranGrilleSalariale, role: 'admin');
-    expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsNothing);
+    expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsOneWidget);
+    expect(find.byKey(const Key('grille:ajouter')), findsWidgets);
+    expect(find.byKey(const Key('grille:lecture-seule')), findsNothing);
+  });
+
+  cas('Grille salariale (un rôle qui la voit sans le droit de régler) : la commande est absente et la restriction s’annonce', (t) async {
+    final m = magasin();
+    // La fiche de rôle RETIRE le droit d'origine (13/12/2026) : le cas ne dépend pas de la présence, dans le jeu, d'un rôle qui voit la grille sans la régler.
+    m.collection('rbac').inserer({'id': 'RBAC-T-GRILLE', 'role': 'admin', 'statut': 'actif', 'droitsGestes': {gesteRhReglerGrille: false}});
+    final g = DroitsGestes(fiches: m.collection('rbac').actives);
+    final mx = donnees.aChaud(m).matrice;
+    final role = donnees.matrice.rolesBruts
+        .map((r) => '${r['id']}')
+        .firstWhere((r) => mx.peutVoir(r, DonneesNavigation.ecranGrilleSalariale) && !g.peut(r, gesteRhReglerGrille) && !mx.estArchive(r));
+    await monter(t, m, ecran: DonneesNavigation.ecranGrilleSalariale, role: role);
+    expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsNothing, reason: role);
     expect(find.byKey(const Key('grille:ajouter')), findsNothing);
     expect(find.byKey(const Key('grille:lecture-seule')), findsOneWidget);
   });

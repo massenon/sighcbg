@@ -59,9 +59,9 @@ void main() {
     }
   });
 
-  test('« Régler la grille salariale » : la RH, la DAF et la Direction d’origine (Direction, 24/11/2026), pas l’administrateur ; une fiche de rôle retire', () {
+  test('« Régler la grille salariale » : la RH, la DAF et la Direction d’origine (Direction, 24/11/2026), et l’administrateur (demande du 13/12/2026) ; une fiche de rôle retire', () {
     final d = DroitsGestes(fiches: const []);
-    expect(d.rolesAvec(gesteRhReglerGrille, const ['admin', 'rh', 'da', 'direction', 'comptable']), ['rh', 'da', 'direction']);
+    expect(d.rolesAvec(gesteRhReglerGrille, const ['admin', 'rh', 'da', 'direction', 'comptable']), ['admin', 'rh', 'da', 'direction']);
     expect(gesteReserve(gesteRhReglerGrille)?.module, 'M10');
     final f = DroitsGestes(fiches: const [
       {'id': 'R1', 'role': 'rh', 'statut': 'actif', 'droitsGestes': {gesteRhReglerGrille: false}}

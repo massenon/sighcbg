@@ -207,7 +207,14 @@ void main() {
 
   cas('grille salariale : sans le geste, pas de « Nouvelle version » ; sans la consultation, la valeur de référence est masquée', (t) async {
     final m = magasin();
-    final role = roleSansConsultation(m);
+    // 13/12/2026 : l'administrateur règle la grille sans consulter les montants ; le cas vise un rôle qui n'a NI l'un NI l'autre.
+    // La fiche de rôle RETIRE le droit d'origine (13/12/2026) : le cas ne dépend pas de la présence, dans le jeu, d'un rôle qui voit la grille sans la régler.
+    m.collection('rbac').inserer({'id': 'RBAC-T-GRILLE', 'role': 'admin', 'statut': 'actif', 'droitsGestes': {gesteRhReglerGrille: false}});
+    final g = DroitsGestes(fiches: m.collection('rbac').actives);
+    final mx = donnees.aChaud(m).matrice;
+    final role = donnees.matrice.rolesBruts
+        .map((r) => '${r['id']}')
+        .firstWhere((r) => mx.peutVoir(r, DonneesNavigation.ecranGrilleSalariale) && !g.peut(r, gesteRhConsulterRemuneration) && !g.peut(r, gesteRhReglerGrille) && !mx.estArchive(r));
     await monter(t, m, role: role, ecran: DonneesNavigation.ecranGrilleSalariale);
     expect(find.byKey(const Key('heros:m10-grille-salariale:nouveau')), findsNothing);
     expect(find.text('Masqué'), findsWidgets);
@@ -223,9 +230,10 @@ void main() {
 
   String roleGrille(Magasin m, {required bool regler, required bool valider}) {
     final g = DroitsGestes(fiches: m.collection('rbac').actives);
+    final mx = donnees.aChaud(m).matrice; // la matrice EN FORCE (fiches de rôle comprises), comme le poste l'applique
     return donnees.matrice.rolesBruts.map((r) => '${r['id']}').firstWhere((r) =>
-        !donnees.matrice.estArchive(r) &&
-        donnees.matrice.peutVoir(r, DonneesNavigation.ecranGrilleSalariale) &&
+        !mx.estArchive(r) &&
+        mx.peutVoir(r, DonneesNavigation.ecranGrilleSalariale) &&
         g.peut(r, gesteRhReglerGrille) == regler &&
         g.peut(r, gesteRhValiderRemuneration) == valider);
   }
@@ -301,6 +309,8 @@ void main() {
   cas('grille (rôle sans droit) : aucune commande dans la colonne Actions, ni Modifier ni Valider ni Rejeter (absentes, jamais grisées)', (t) async {
     final m = magasin();
     final v = proposer(m);
+    // La fiche de rôle RETIRE le droit d'origine (13/12/2026) : le cas ne dépend pas de la présence, dans le jeu, d'un rôle qui voit la grille sans la régler.
+    m.collection('rbac').inserer({'id': 'RBAC-T-GRILLE', 'role': 'admin', 'statut': 'actif', 'droitsGestes': {gesteRhReglerGrille: false}});
     final role = roleGrille(m, regler: false, valider: false);
     await monter(t, m, role: role, ecran: DonneesNavigation.ecranGrilleSalariale);
     expect(find.byKey(const Key('grille:modifier:C1-5')), findsNothing);

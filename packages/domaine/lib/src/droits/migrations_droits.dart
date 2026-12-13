@@ -73,6 +73,15 @@ const List<MigrationDroits> migrationsDroits = [
     motif: 'Demande de l’utilisateur du 11/12/2026 : l’administrateur système détient aussi le geste réservé « Consulter la carrière d’un agent » (frise des affectations, '
         'onglet « Sanctions disciplinaires ») ; rôles d’origine : RH, DAF, Direction et administrateur.',
   ),
+  MigrationDroits(
+    id: 'RD-1312-ADMIN-GRILLE',
+    date: '2026-12-13',
+    role: 'admin',
+    cles: ['geste.rh_regler_grille'],
+    journal: 'Mise à jour du logiciel : le réglage de la grille salariale ouvert à l’administrateur',
+    motif: 'Demande de l’utilisateur du 13/12/2026 : l’administrateur système détient aussi le geste réservé « Régler la grille salariale » (bouton « Ajouter une grille '
+        'salariale », nouvelle version datée) ; rôles d’origine : RH, DAF, Direction et administrateur. La validation d’une version reste au geste « Valider une rémunération ».',
+  ),
 ];
 
 /// Ce qu'une migration ferait sur une fiche : son issue (`a_poser`, `deja`, `sans_fiche`, `sans_objet`, `reglee_par_admin`) et, pour `a_poser`, les changements à décider

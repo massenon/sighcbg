@@ -1522,7 +1522,8 @@ const List<GesteReserve> gestesReserves = [
       libelle: 'Régler la grille salariale',
       module: 'M10',
       ecran: '',
-      rolesDefaut: ['rh', 'da', 'direction'],
+      // L'administrateur système le reçoit aussi d'origine (demande de l'utilisateur du 13/12/2026 ; migration `RD-1312-ADMIN-GRILLE` pour les postes installés).
+      rolesDefaut: ['rh', 'da', 'direction', 'admin'],
       aide: 'Poser une nouvelle version datée de la grille salariale (catégories, échelons, coefficients, valeur de référence, règle de passage d’échelon, motif). Une version ne se réécrit jamais ; l’import par classeur relève du geste « Importer la grille salariale ».'),
   GesteReserve(
       id: gesteRhImporterGrille,
