@@ -1,0 +1,124 @@
+{
+ "nom": "relais-25-superadmin-sms-envoyes",
+ "ecran": "/panneau/superadmin",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  527
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [],
+ "cles": {
+  "carte:SMS DU RELAIS": [
+   14,
+   14.4,
+   1102,
+   498.2
+  ],
+  "puce:essai : n’envoie rien": [
+   678.3,
+   165.6,
+   159.1,
+   27
+  ],
+  "puce:aucun": [
+   629.3,
+   217.6,
+   67.9,
+   27
+  ],
+  "col:Pilote en service": [
+   40,
+   153.6,
+   573.3,
+   51.5
+  ],
+  "col:Paramètres manquants": [
+   40,
+   205.1,
+   573.3,
+   52
+  ],
+  "col:Plafond du jour": [
+   40,
+   257.1,
+   573.3,
+   46
+  ],
+  "col:File d’attente": [
+   40,
+   303.1,
+   573.3,
+   46
+  ],
+  "col:Échecs (après 5 tentatives)": [
+   40,
+   349.1,
+   573.3,
+   46
+  ],
+  "col:Expirés (périmés après 24 h d’attente)": [
+   40,
+   395.1,
+   573.3,
+   46
+  ],
+  "col:Envoyés (gardés 30 jours)": [
+   40,
+   441.1,
+   573.3,
+   45.5
+  ],
+  "ligne:1:SMS DU RELAIS": [
+   40,
+   153.6,
+   1050,
+   51.5
+  ],
+  "ligne:2:SMS DU RELAIS": [
+   40,
+   205.1,
+   1050,
+   52
+  ],
+  "ligne:3:SMS DU RELAIS": [
+   40,
+   257.1,
+   1050,
+   46
+  ],
+  "ligne:4:SMS DU RELAIS": [
+   40,
+   303.1,
+   1050,
+   46
+  ],
+  "ligne:5:SMS DU RELAIS": [
+   40,
+   349.1,
+   1050,
+   46
+  ],
+  "ligne:6:SMS DU RELAIS": [
+   40,
+   395.1,
+   1050,
+   46
+  ],
+  "ligne:7:SMS DU RELAIS": [
+   40,
+   441.1,
+   1050,
+   45.5
+  ],
+  "note:Le relais transporte des SMS déjà composés par la ": [
+   39,
+   69.6,
+   1052,
+   71
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

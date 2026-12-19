@@ -16,6 +16,7 @@ import 'package:sigh_poste/sync/service_validations_deposees.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// LA CONTINUITÉ DES VALIDATIONS TRAVERSE LES POSTES (Direction, 16/11/2026) : un BESOIN exprimé sur un fileul arrive à la DAF, qui arbitre depuis SON poste ; sa COMMANDE part à la DAF de la
 /// même façon (RG-04). Contre la VRAIE mère Dart et DEUX vrais moteurs de fileul : numérotation sans collision, arbitrage déposé puis appliqué par la mère, verdict et tâches revenus,
@@ -80,7 +81,7 @@ void main() {
   test('CIR1 — du besoin à la commande, à travers deux fileuls et la vraie mère', () async {
     const port = 19591;
     final d = Directory.systemTemp.createTempSync('cir1');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final config = ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '/tmp/sigh-test-sauvegardes-cir');
     var mere0 = await Mere.creer(config);
     await mere0.demarrer();
@@ -282,7 +283,7 @@ void main() {
       expect(cmd(m1, c1)!['dateValidation'], '2026-11-16');
       // F1 écrit « validée » lui-même sur l'autre commande (sans dépôt) : refusé en le nommant, la valeur ne reste pas.
       m1.collection('commandes').mettreAJour(cmd(m1, c2)!['id'], {'statutCommande': 'validee', 'valideePar': 'Moi'});
-      await converger(() => cmd(m1, c2)!['statutCommande'] == 'attente_validation', 'RG-04 : un fileul ne se valide pas lui-même');
+      await converger(() => cmd(m1, c2)!['statutCommande'] == 'attente_validation', 'Un fileul ne se valide pas lui-même');
       expect('${await moteur1.refusees()}', contains('arbitrage_reserve'));
       expect(cmd(mm, c2)!['statutCommande'], 'attente_validation');
       // L'aval suit : la commande validée est transmise depuis F1 (la mère détient la validation).
@@ -302,11 +303,13 @@ void main() {
 
       Future<Set<String>> recues(String role, Map<String, Object?> extra) async {
         final c = (await appel('POST', '/admin/code', corps: {'etiquette': role, 'role': role, ...extra}, entetes: {'x-admin': 'secret-test'}))['code'];
-        final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-$role', 'plateforme': 'test'});
+        // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+        final uuidCanal = 'dev-$role';
+        final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'POST', '/appairage', corps: {'code': c, 'uuid': uuidCanal, 'plateforme': 'test'}, code: '$c');
         final noms = <String>{};
         var depuis = 0;
         while (true) {
-          final pull = await appel('GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+          final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
           final ops = (pull['ops'] as List).cast<Map>();
           for (final o in ops) {
             noms.add('${o['collection']}');
@@ -318,7 +321,7 @@ void main() {
       }
 
       expect(await recues('fileul', {}), containsAll(['besoins', 'commandes', 'validationsDeposees']));
-      final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+      final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
       expect(mobile, isNotEmpty);
       expect(mobile, isNot(contains('besoins')));
       expect(mobile, isNot(contains('commandes')));

@@ -227,6 +227,40 @@ void main() {
       expect(annulerLot(jeuImportParId, r.lot!['id'], null, port).code, 'COUVERTURE_POSTERIEURE');
     });
 
+    test('facture sous une couverture (AD) : on compare l’HORODATAGE DE CRÉATION à l’instant du lot, pas le jour ; une facture sans horodatage retombe sur le jour (prudent)', () {
+      final j = jeuCouverturesAssurance;
+      final port = magasin();
+      final r = appliquer(j, analyserLignes(j, fich(j, [_cv]), 'c.xlsx', port), port);
+      expect(r.ok, isTrue, reason: '${r.motif}');
+      final lot = port.toutes(collectionLots).firstWhere((l) => l['id'] == r.lot!['id']);
+      // L'instant du lot : 23/11/2026 à 10 h. Le lot est du jour : « date » = 2026-11-14 (jour du port d'essai).
+      port.mettreAJour(collectionLots, lot['id'], {'_creeLe': '2026-11-23T10:00:00.000Z'});
+      Map<String, Object?> facture(String creeLe) => {'id': 'FX', 'numero': 'F-AD', 'date': '2026-12-02', 'patientId': 'P2', 'statut': 'actif', if (creeLe.isNotEmpty) '_creeLe': creeLe};
+      // 1. créée APRÈS le lot (10 h 05) : la couverture est employée par une pièce émise, l'annulation est refusée en nommant la facture.
+      port.toutes('factures').add(facture('2026-11-23T10:05:00.000Z'));
+      final refus = annulerLot(jeuImportParId, lot['id'], null, port);
+      expect(refus.ok, isFalse);
+      expect(refus.code, 'FACTURE_SOUS_COUVERTURE');
+      expect('${refus.motif}', contains('F-AD'));
+      // 2. créée AVANT le lot, le même jour (9 h) : elle ne bloque plus (avant l'horodatage, la même journée comptait par prudence).
+      port.toutes('factures').clear();
+      port.toutes('factures').add(facture('2026-11-23T09:00:00.000Z'));
+      final ok = annulerLot(jeuImportParId, lot['id'], null, port);
+      expect(ok.ok, isTrue, reason: '${ok.motif}');
+    });
+
+    test('factureCreeeApresLot : instant du lot ou plus tard = après ; avant = non ; sans horodatage, le jour tranche', () {
+      final lot = {'_creeLe': '2026-11-23T10:00:00.000Z', 'date': '2026-11-23'};
+      expect(factureCreeeApresLot({'_creeLe': '2026-11-23T10:00:00.000Z', 'date': '2026-11-23'}, lot), isTrue, reason: 'à l’instant du lot : prudent');
+      expect(factureCreeeApresLot({'_creeLe': '2026-11-23T10:00:01.000Z', 'date': '2026-11-23'}, lot), isTrue);
+      expect(factureCreeeApresLot({'_creeLe': '2026-11-23T09:59:59.000Z', 'date': '2026-11-23'}, lot), isFalse, reason: 'créée une seconde avant le lot, le même jour');
+      expect(factureCreeeApresLot({'_creeLe': '2026-11-22T23:00:00.000Z', 'date': '2026-11-25'}, lot), isFalse, reason: 'la date de facture peut être postdatée : seul l’instant de création compte');
+      expect(factureCreeeApresLot({'date': '2026-11-23'}, lot), isTrue, reason: 'sans horodatage, la même journée compte (prudent)');
+      expect(factureCreeeApresLot({'date': '2026-11-22'}, lot), isFalse);
+      expect(factureCreeeApresLot({'_creeLe': 'pas une date', 'date': '2026-11-23'}, lot), isTrue, reason: 'illisible : le jour tranche');
+      expect(factureCreeeApresLot({'_creeLe': '2026-11-23T11:00:00Z', 'date': '2026-11-23'}, {'date': '2026-11-23'}), isTrue, reason: 'lot sans instant : le jour');
+    });
+
     test('un lot dont une ligne échoue à l’écriture est défait en entier : la fin d’une couverture reprend sa valeur', () {
       final j = jeuCouverturesAssurance;
       final port = magasin();

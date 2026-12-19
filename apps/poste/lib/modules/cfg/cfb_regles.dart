@@ -3,12 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
-import '../../donnees/magasin.dart' show Fiche;
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
+import 'cfg_regles_versionnees.dart';
 
 /// `cfg-regles` — « Règles métier versionnées » : la matrice de traçabilité (chaque règle du système est rattachée au document de cadrage qui la fonde),
 /// les règles de gestion RG-01 → RG-14, et le PARAMÈTRE de valorisation des sorties de stock (prix de vente ou CUMP) avec la mesure de ce qu'il change.
@@ -23,31 +23,46 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
   String get description => 'Matrice de traçabilité : chaque règle du système est rattachée au document de cadrage qui la fonde.';
   @override
   String get regle =>
-      'Chaque donnée issue d’un document de cadrage est reliée à sa source (draf1 §23). Une nouvelle note de service crée une nouvelle version : l’historique antérieur demeure intact.';
+      'Chaque donnée issue d’un document de cadrage est reliée à sa source. Une nouvelle note de service crée une nouvelle version : l’historique antérieur demeure intact.';
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
-    return cfaPile([
-      cfaLectureSeule(c),
-      const _CarteValorisation(),
-      _carteFamilles(c),
-      cfaKpis(cfbKpisRegles()),
-      _tableMatrice(context, c),
-      _tableRegles(context, c),
-      _carteVersions(c),
-    ]);
+    return ListenableBuilder(
+        listenable: Listenable.merge([c.magasin.collection('analyses'), c.magasin.collection('produits'), c.magasin.collection('comptes'), c.magasin.collection('documentsFiscaux')]),
+        builder: (ctx, _) => cfaPile([
+              cfaLectureSeule(c),
+              const _CarteValorisation(),
+              _carteFamilles(c),
+              cfaKpis(cfbKpisRegles(statuts: _statuts(c))),
+              _tableMatrice(context, c),
+              _tableRegles(context, c),
+              // Configuration v2 (07/12/2026) : les règles versionnées se LISENT dans les paramètres réels (statut, date d'effet, auteur, historique), plus dans un tableau figé.
+              const CarteReglesVersionnees(),
+            ]));
   }
+
+  /// Le nombre de lignes en base du document source [s] (`null` : document non dérivé d'une collection) : un catalogue ou un plan comptable lit sa collection, la baseline financière
+  /// lit le classeur importé ([cpcClasseurImporte]).
+  static int? _lignes(CfbSource s, ContexteEcran c) {
+    final col = cfbCollectionDeSource(s);
+    if (col == null) return null;
+    if (col == 'documentsFiscaux') return cpcClasseurImporte ? 1 : 0;
+    return c.magasin.collection(col).actives.length;
+  }
+
+  /// Les statuts effectifs des documents sources, DÉRIVÉS des données présentes en base (Direction, 02/12/2026) : « Intégré » quand les lignes sont là, « À importer » quand la base est vide.
+  static List<String> _statuts(ContexteEcran c) => [for (final s in cfbSourcesVerite) cfbStatutDeriveDesDonnees(s, lignes: _lignes(s, c))];
+
+  /// Le nom d'un document source : le nombre de lignes d'un catalogue tarifaire est celui de la base, pas un nombre écrit au registre ([cfbNomDocument]).
+  static String _nomDocument(CfbSource s, ContexteEcran c) => cfbNomDocument(s, lignes: s.module == 'M5' ? c.magasin.collection('analyses').actives.length : c.magasin.collection('produits').actives.length);
 
   Widget _carteFamilles(ContexteEcran c) => ListenableBuilder(
       listenable: c.magasin.collection('produits'),
       builder: (ctx, _) => CarteSigh(
           titre: 'Groupes et familles d’articles',
           child: cfaPile([
-            cfbNote(
-                'Les familles viennent du document : l’inventaire SAGE « Grand Stock » classe ses articles en sept catégories. Les groupes, eux, ne figurent dans aucun document — ce regroupement en quatre ensembles est une proposition soumise à la Direction, et non une donnée reprise d’une source.',
-                ton: 'warning',
-                icone: LucideIcons.circleQuestionMark),
+            // Retiré (Direction, 24/11/2026, image 142) : note « Les familles viennent du document… » (groupes = proposition soumise à la Direction).
             MiniTableauSigh(colonnes: [
               ColonneMini('Groupe', (r) => '${r['groupe']}'),
               ColonneMini('Famille', (r) => '${r['famille']}'),
@@ -63,7 +78,8 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
   Widget _tableMatrice(BuildContext context, ContexteEcran c) => TableauSigh(
         titre: 'Matrice « document collecté → rôle dans le logiciel »',
         lignes: [
-          for (final s in cfbSourcesVerite) {'document': s.document, 'devient': s.devient, 'module': s.module, 'ecran': s.ecran, 'statut': s.statut}
+          for (final (i, s) in cfbSourcesVerite.indexed)
+            {'document': sansMentionNoteService(_nomDocument(s, c), siVide: 'Note de service'), 'devient': s.devient, 'module': s.module, 'ecran': s.ecran, 'statut': _statuts(c)[i]}
         ],
         taillePage: 20,
         nomExport: 'sources-verite',
@@ -85,7 +101,7 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
   Widget _tableRegles(BuildContext context, ContexteEcran c) => TableauSigh(
         titre: 'Règles de gestion transversales',
         lignes: [
-          for (final r in cfbReglesGestion) {'code': r.code, 'regle': r.regle, 'module': r.module, 'ecran': r.ecran}
+          for (final r in cfbReglesGestion) {'code': r.code.replaceFirst('RG-', ''), 'regle': r.regle, 'module': r.module, 'ecran': r.ecran}
         ],
         taillePage: 20,
         nomExport: 'regles-gestion',
@@ -131,7 +147,8 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
               ColonneEtat(libelle: 'Module', valeur: (l) => l['module']),
               ColonneEtat(libelle: 'Statut', valeur: (l) => l['statut']),
             ], lignes: [
-              for (final s in cfbSourcesVerite) {'document': s.document, 'devient': s.devient, 'module': s.module, 'statut': s.statut}
+              for (final (i, s) in cfbSourcesVerite.indexed)
+                {'document': sansMentionNoteService(_nomDocument(s, c), siVide: 'Note de service'), 'devient': s.devient, 'module': s.module, 'statut': _statuts(c)[i]}
             ]),
             titre: 'Documents collectés et leur rôle dans le logiciel'),
         BlocTableau(
@@ -140,31 +157,11 @@ class EcranRegles extends StatelessWidget with EcranMaquette {
               ColonneEtat(libelle: 'Règle appliquée', valeur: (l) => l['regle']),
               ColonneEtat(libelle: 'Module', valeur: (l) => l['module']),
             ], lignes: [
-              for (final r in cfbReglesGestion) {'code': r.code, 'regle': r.regle, 'module': r.module}
+              for (final r in cfbReglesGestion) {'code': r.code.replaceFirst('RG-', ''), 'regle': r.regle, 'module': r.module}
             ]),
             titre: 'Règles de gestion transversales'),
       ],
       signatures: const [cfaSignDa, cfaSignDm]);
-
-  Widget _carteVersions(ContexteEcran c) {
-    Fiche ligne(CfbNoteService n) => {'reference': n.reference, 'objet': n.objet, 'version': n.version, 'dateEffet': n.dateEffet, 'statut': n.statut, 'moteur': cfbMoteurPilote(n)};
-    return CarteSigh(
-        titre: 'Règles métier versionnées',
-        actions: [cfbLien(c, 'm13-notes-service', 'Consulter les notes')],
-        child: MiniTableauSigh(colonnes: [
-          ColonneMini('Référence', (n) => '${n['reference']}',
-              rendu: (n) => Text('${n['reference']}',
-                  style: const TextStyle(fontFamily: 'LiberationMono', fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: JetonsShell.slate900))),
-          ColonneMini('Objet', (n) => '${n['objet']}'),
-          ColonneMini('Version', (n) => 'v${n['version']}', rendu: (n) => BadgeSigh('v${n['version']}', ton: TonSigh.navy)),
-          ColonneMini('Date d’effet', (n) => dateFR(DateTime.parse('${n['dateEffet']}'))),
-          ColonneMini('Statut', (n) => '${n['statut']}', rendu: (n) => BadgeSigh('${n['statut']}', ton: TonSigh.succes)),
-          ColonneMini('Moteur piloté', (n) => '${n['moteur']}'),
-        ], lignes: [
-          ligne(cfbNs131),
-          ligne(cfbNs132)
-        ]));
-  }
 }
 
 /// La carte « Valorisation des sorties de stock » : deux méthodes, celle en vigueur, la MESURE de ce qu'elle change sur le stock détenu.

@@ -111,11 +111,8 @@ class MrbEchangeRelais {
 }
 
 class MrbCodeMobile {
-  const MrbCodeMobile({required this.code, required this.payloadQr, this.validiteSecondes});
+  const MrbCodeMobile({required this.code, required this.payloadQr});
   final String code;
-
-  /// La durée de validité QUE LA MÈRE ANNONCE avec le code (`null` : elle n'annonce rien, l'écran le dit) ; jamais un nombre écrit dans l'écran.
-  final int? validiteSecondes;
 
   /// Ce que le QR encode (code + clé de clinique). Réservé au QR : l'écran ne l'affiche JAMAIS en texte.
   final String payloadQr;
@@ -212,7 +209,7 @@ abstract class MrbSource {
   Future<void> revoquer(String uuid);
   Future<void> ouvrirFenetreReinit(bool ouvrir);
   Future<MrbResultatReinit> reinitialiser({required String confirmation, required String second, String motif = '', bool supprimer = false});
-  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction});
+  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction, String? service});
 
   /// Le nom de la clinique que le moteur exige en confirmation (`_clinique` dans `mere.dart`).
   String get nomClinique => IdentiteClinique.confirmationReinit;
@@ -230,6 +227,9 @@ abstract class MrbSource {
 
   /// Dernier battement réussi vers le relais. `null` : le moteur ne l'annonce pas (il le garde dans sa base).
   Future<DateTime?> dernierBattement() async => null;
+
+  /// L'état de santé de la synchronisation rassemblé par la mère (décision U 12) : fileuls, téléphones, battement, boîte du relais, publication, historique. `null` : le service ne le propose pas.
+  Future<Map<String, Object?>?> synchronisation() async => null;
 
   /// Réglages et dernier instantané des indicateurs agrégés. `null` : le service ne propose pas cette publication.
   Future<MrbIndicateursClinique?> indicateursClinique() async => null;
@@ -288,6 +288,9 @@ class MrbSourceClient extends MrbSource {
   final ClientMere client;
 
   Future<Map<String, Object?>> _get(String chemin) => client.brut('GET', chemin);
+
+  @override
+  Future<Map<String, Object?>?> synchronisation() => _get('/admin/synchronisation');
 
   @override
   Future<MrbEtat> etat() async {
@@ -468,9 +471,42 @@ class MrbSourceClient extends MrbSource {
   }
 
   @override
-  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction}) async {
-    final r = await client.codeMobileEmis(etiquette, profil: profil, fonction: fonction);
-    return MrbCodeMobile(code: r.code, payloadQr: mrbPayloadQrMobile(code: r.code, cleBase64: r.cle), validiteSecondes: r.validiteSecondes);
+  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) async {
+    final r = await client.codeMobileEmis(etiquette, profil: profil, fonction: fonction, service: service);
+    return MrbCodeMobile(code: r.code, payloadQr: mrbPayloadQrMobile(code: r.code, cleBase64: r.cle));
+  }
+
+  // ESSAIS DE PARCOURS DU 25/11/2026 : trois lectures que le service de la mère sait rendre, et que la console disait « non disponible ».
+
+  /// L'empreinte SHA-256 de la clé de clinique (jamais la clé). Un service d'une version antérieure, sans cette route : `null` (« non disponible »).
+  @override
+  Future<String?> empreinteCle() async {
+    try {
+      final e = '${(await _get('/admin/cle/empreinte'))['empreinte'] ?? ''}';
+      return e.isEmpty ? null : e;
+    } on ErreurMere catch (e) {
+      if (e.statut == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// Le dernier échange réussi avec le relais (battement, relève ou dépôt), tel que la barre supérieure le lit.
+  @override
+  Future<DateTime?> dernierBattement() async {
+    try {
+      final j = await _get('/admin/synchro/liaison');
+      return j['dernierEchange'] is num ? DateTime.fromMillisecondsSinceEpoch(_entier(j['dernierEchange'])) : null;
+    } on ErreurMere catch (e) {
+      if (e.statut == 404) return null; // service d'une version antérieure : « non disponible »
+      rethrow;
+    }
+  }
+
+  /// « Tester la liaison » : la mère bat MAINTENANT au relais puis lui remet ce qui attend (`POST /admin/synchro/envoyer`). Un relais injoignable, muet ou qui refuse le secret
+  /// lève un refus NOMMÉ (code, motif, geste) que l'écran affiche.
+  @override
+  Future<void> testerLiaison() async {
+    await client.brut('POST', '/admin/synchro/envoyer');
   }
 }
 

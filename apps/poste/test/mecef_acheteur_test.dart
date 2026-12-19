@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
     show acheteurNormaliseAuBareme, adaptateurPourMode, aibPourAcheteur, mecefCleMode, mecefMentionFacturePatient, parametreDateIso, validerAcheteurMecef;
@@ -14,6 +15,7 @@ import 'package:sigh_poste/donnees/parametres_aib.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_recap_encaissement.dart';
 
 /// La NORMALISATION de la vente soldée (E2299) : toute vente est normalisée, le numéro ne naît jamais à l'émission, un refus nomme son défaut et n'écrit
 /// rien. Aucun boîtier n'est branché : aucun numéro n'est fabriqué.
@@ -48,6 +50,7 @@ Future<void> toucher(WidgetTester t, Finder f) async {
   await t.pump();
   await t.tap(f);
   await t.pump(const Duration(milliseconds: 300));
+  await confirmerRecapSiOuvert(t, f);
 }
 
 Future<void> choisir(WidgetTester t, String courant, String cible) async {
@@ -79,6 +82,8 @@ void cas(String nom, Future<void> Function(WidgetTester) corps) =>
     });
 
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUpAll(chargerPolices);
   setUp(() => ImpressionPoste.enregistrer = (pdf, nom) async => '/faux/$nom.pdf');
   tearDown(ToastsSigh.viderPourTests);
@@ -105,9 +110,8 @@ void main() {
     expect(find.textContaining('Toute vente est normalisée : l’IFU'), findsNothing);
     expect(find.textContaining('AIB au '), findsNothing);
     expect(find.textContaining('Le taux d’AIB vient du barème'), findsNothing);
-    // À la place : la mention de la facture patient, normalisée sans acheteur ni AIB.
-    expect(find.byKey(const Key('mecef:facture-patient')), findsOneWidget);
-    expect(find.text(mecefMentionFacturePatient), findsOneWidget);
+    // Aucun bandeau à l’écran (retiré le 24/11/2026) : la mention reste sur la pièce imprimée.
+    expect(find.text(mecefMentionFacturePatient), findsNothing);
   });
 
   // E5250 : la facture d'un PATIENT ne porte ni acheteur ni AIB sur AUCUNE de ses portes d'encaissement (émission, caisse, paiements,

@@ -4,6 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
+import '../m2/praticiens_commun.dart';
 
 /// Briques communes aux écrans de l'hospitalisation (M3) : listes de choix tirées du magasin, lecture des dates et heures, solde d'un patient.
 /// Les règles chiffrées vivent dans `packages/domaine/lib/src/hospitalisation/hos_regles.dart`.
@@ -15,17 +16,11 @@ List<OptionChamp> optionsPatientsHos(Magasin m) => [
     ];
 
 /// `optionsInfirmiersNom()` (E361) : infirmiers, sages-femmes et aides-soignantes, valeur = NOM (jamais l'identifiant du soignant).
-List<OptionChamp> optionsInfirmiersNom(Magasin m) => [
-      for (final e in m.collection('personnel').actives)
-        if (const ['infirmier', 'sage_femme', 'aide_soignant'].contains(e['fonction']))
-          OptionChamp('${e['nomComplet']}', '${e['nomComplet']} — ${e['poste']}')
-    ];
+/// Depuis le 06/12/2026 : soignants habilités ET personnel saisi en RH, les fonctions paramédicales lues du domaine (`praticiens_commun.dart`).
+List<OptionChamp> optionsInfirmiersNom(Magasin m) => optionsPraticiensParNom(m, praticienParamedical, avecPoste: true, personnelDabord: true);
 
 /// `optionsMedecinsObs()` : les médecins, valeur = nom.
-List<OptionChamp> optionsMedecinsHos(Magasin m) => [
-      for (final e in m.collection('personnel').actives)
-        if (e['fonction'] == 'medecin') OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
-    ];
+List<OptionChamp> optionsMedecinsHos(Magasin m) => optionsPraticiensParNom(m, praticienEstMedecin, personnelDabord: true);
 
 /// `soldePatient(patientId)` : la somme des reliquats des factures du patient (RG-06 : la sortie suppose un solde apuré).
 num soldePatient(Magasin m, Object? patientId) {
@@ -96,3 +91,50 @@ Widget texteMono(String t, {Color? couleur, FontWeight? poids}) => Text(t,
         fontSize: 12,
         fontWeight: poids,
         color: couleur ?? JetonsShell.slate700));
+
+// --- Praticiens actifs et CIM-10 (Direction, 07/12/2026) -------------------------------------------------------------------------------------
+
+/// Le praticien est-il un agent SORTI (départ clôturé en RH : `statutEmploi` « sorti » ou date de sortie écrite) ? Un agent sorti n'est jamais proposé.
+bool praticienSorti(Magasin m, Fiche p) {
+  final id = '${p['personnelId'] ?? (p['origine'] == 'personnel' ? p['id'] : '')}';
+  final a = id.isEmpty ? null : m.collection('personnel').parId(id);
+  return a != null && (a['statutEmploi'] == 'sorti' || '${a['dateSortie'] ?? ''}'.trim().isNotEmpty);
+}
+
+/// Les MÉDECINS ACTIFS (lecture unique des praticiens, agents sortis exclus), valeur = nom : le médecin responsable d'une admission, le rédacteur d'un CRH.
+List<OptionChamp> optionsMedecinsActifsHos(Magasin m) => [
+      for (final p in praticiens(m, personnelDabord: true))
+        if (praticienEstMedecin(p) && !praticienSorti(m, p)) OptionChamp('${p['nomComplet']}', libelleDePraticien(p))
+    ];
+
+/// Les options du RÉFÉRENTIEL des pathologies (CIM-10 ou nomenclature de la clinique, importé depuis « Pathologies & morbidité ») : vide tant qu'il n'est pas importé.
+List<OptionChamp> optionsCim10(Magasin m) => [
+      for (final p in trierPar(m.collection('pathologies').actives, (p) => p['code'])) OptionChamp('${p['code']}', '${p['code']} — ${p['libelle'] ?? ''}')
+    ];
+
+/// Les champs d'un DIAGNOSTIC CIM-10 : le code choisi au référentiel importé (s'il existe), sinon le code SAISI, et son libellé. Aucune nomenclature n'est fabriquée ici.
+/// [colLibelle] : la largeur du libellé (pleine par défaut ; une demi-largeur met le code et le libellé sur une même ligne, Direction, 08/12/2026, « Nouveau décès »).
+List<ChampDef> champsCim10(Magasin m, {String prefixe = 'cim10', String titre = 'Diagnostic (CIM-10)', ColChamp colLibelle = ColChamp.plein}) {
+  final ref = optionsCim10(m);
+  return [
+    if (ref.isNotEmpty)
+      ChampDef(nom: '${prefixe}Code', libelle: '$titre — code au référentiel', type: TypeChamp.select, options: [const OptionChamp('', '— hors référentiel —'), ...ref])
+    else
+      ChampDef(
+          nom: '${prefixe}Code',
+          libelle: '$titre — code',
+          indicatif: 'ex. lettre + 2 chiffres',
+          aide: 'Le référentiel des pathologies est vide : l’importer depuis « Pathologies & morbidité ». En attendant, saisir le code et le libellé.',
+          valider: (v, _) => hosCodeCim10Forme(v) ? null : 'Code CIM-10 attendu : une lettre, deux chiffres, puis facultativement un point et une précision.'),
+    ChampDef(nom: '${prefixe}Libelle', libelle: '$titre — libellé', col: colLibelle),
+  ];
+}
+
+/// Le libellé du référentiel complète un code choisi sans libellé saisi.
+Fiche completerCim10(Magasin m, Fiche v, {String prefixe = 'cim10'}) {
+  final code = '${v['${prefixe}Code'] ?? ''}'.trim();
+  if (code.isEmpty || '${v['${prefixe}Libelle'] ?? ''}'.trim().isNotEmpty) return v;
+  final p = m.collection('pathologies').actives.where((x) => '${x['code']}' == code).firstOrNull;
+  if (p != null) v['${prefixe}Libelle'] = p['libelle'];
+  return v;
+}

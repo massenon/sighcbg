@@ -1,0 +1,308 @@
+{
+ "nom": "relais-11-appareils",
+ "ecran": "/panneau/appareils",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.7,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.7,
+    246,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    250.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    286.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    569.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    605.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Double authentification",
+   "rect": [
+    12,
+    641.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    677.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    746.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    782.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    818.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    807,
+    238,
+    44
+   ]
+  },
+  {
+   "libelle": "Révoquer",
+   "rect": [
+    1268.2,
+    367.7,
+    97.8,
+    40
+   ]
+  },
+  {
+   "libelle": "Révoquer",
+   "rect": [
+    1268.2,
+    455.7,
+    97.8,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Appareils": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:APPAREILS": [
+   306,
+   253.5,
+   1102,
+   303.2
+  ],
+  "puce:Actif": [
+   646.9,
+   367.7,
+   58.2,
+   27
+  ],
+  "col:Appareil": [
+   332,
+   309.7,
+   99.8,
+   45.5
+  ],
+  "col:Fonction": [
+   431.8,
+   309.7,
+   98.3,
+   45.5
+  ],
+  "col:Identifiant": [
+   530.1,
+   309.7,
+   100.8,
+   45.5
+  ],
+  "col:État": [
+   630.9,
+   309.7,
+   96,
+   45.5
+  ],
+  "col:Dernier contact": [
+   726.9,
+   309.7,
+   137.1,
+   45.5
+  ],
+  "col:Dernière relève": [
+   864,
+   309.7,
+   135.1,
+   45.5
+  ],
+  "col:Rang relevé": [
+   999.1,
+   309.7,
+   111.6,
+   45.5
+  ],
+  "col:Accusé par la mère": [
+   1110.7,
+   309.7,
+   162.7,
+   45.5
+  ],
+  "col:En attente": [
+   1273.4,
+   309.7,
+   100.1,
+   45.5
+  ],
+  "col:": [
+   1252.2,
+   309.7,
+   129.8,
+   45.5
+  ],
+  "ligne:1:APPAREILS": [
+   332,
+   355.2,
+   1319.5,
+   88
+  ],
+  "ligne:2:APPAREILS": [
+   332,
+   443.2,
+   1319.5,
+   87.5
+  ],
+  "note:Un appareil révoqué est effacé à son prochain cont": [
+   306,
+   158.5,
+   1102,
+   71
+  ],
+  "note:Téléphones et postes fileuls (ADR-0010) : « Rang r": [
+   306,
+   572.7,
+   1102,
+   93.5
+  ],
+  "note:Révoquer coupe l'accès au relais. La fiche de l'ap": [
+   306,
+   682.2,
+   1102,
+   71
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   900
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   139.5
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

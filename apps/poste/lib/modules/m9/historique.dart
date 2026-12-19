@@ -7,11 +7,19 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../fiches/blocs_fiche.dart' show ouvrirFiche;
 import '../m6/points_commun.dart' show champUnique, commande;
+import '../m8/factures.dart' show commandesTicketFacture, libelleStatutReglementFacture;
+import '../m8/impression.dart' show imprimerFacture;
+import '../../donnees/lecture_factures_poste.dart';
 import 'commun.dart';
+import 'suivi.dart';
 
 /// `m9-historique` — « Historique par assureur » : retrouver, compagnie par compagnie, le détail de ce qui a été consommé — pour répondre à une
 /// contestation, préparer une renégociation ou extraire librement les données d'un assuré. Cet écran EXTRAIT, il ne modifie rien.
+///
+/// LES FACTURES DES PATIENTS ASSURÉS SE RETROUVENT ICI (Direction, 06/12/2026) : la liste se filtre par compagnie, période, patient et statut du règlement ; chaque ligne
+/// ouvre le détail, la fiche de la facture, la facture imprimable et le ticket de caisse (imprimer, télécharger en PDF).
 class EcranHistoriqueAssureur extends StatefulWidget with EcranMaquette {
   const EcranHistoriqueAssureur({super.key});
 
@@ -20,20 +28,20 @@ class EcranHistoriqueAssureur extends StatefulWidget with EcranMaquette {
 
   @override
   String get description =>
-      'Détail des prestations consommées par compagnie, souscripteur et assuré, sur une plage libre.';
+      'Détail des prestations consommées par compagnie, souscripteur et assuré, sur une plage libre. Les factures des patients assurés s’y retrouvent, avec leur fiche et leur ticket.';
 
   @override
   String get regle =>
-      'Cet écran extrait, il ne modifie rien. Il répond à la demande d’extraction libre des données des assurés : filtrer, consulter le détail d’une prestation, exporter la sélection.';
+      'Cet écran extrait, il ne modifie rien. Il répond à la demande d’extraction libre des données des assurés : filtrer par compagnie, période, patient et statut, consulter le détail d’une prestation, ouvrir la fiche de la facture, imprimer ou télécharger son ticket, exporter la sélection.';
 
   @override
   State<EcranHistoriqueAssureur> createState() => _EtatHistorique();
 }
 
 class _EtatHistorique extends State<EcranHistoriqueAssureur> {
-  ControleurFormulaire? _compagnie, _du, _au;
+  ControleurFormulaire? _compagnie, _du, _au, _patient, _statut;
 
-  List<ControleurFormulaire> get _tous => [_compagnie!, _du!, _au!];
+  List<ControleurFormulaire> get _tous => [_compagnie!, _du!, _au!, _patient!, _statut!];
 
   @override
   void didChangeDependencies() {
@@ -60,6 +68,13 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
     _du = champUnique(def('du', 'Du', TypeChamp.date),
         iso(jour.subtract(Duration(days: seuilClinique(c.magasin, 'assurances.fenetreHistoriqueJours', jour)))));
     _au = champUnique(def('au', 'Au', TypeChamp.date), iso(jour));
+    _patient = champUnique(def('patient', 'Patient (nom ou dossier)', TypeChamp.texte), '');
+    _statut = champUnique(
+        def('statut', 'Statut du règlement', TypeChamp.select, options: [
+          const OptionChamp('', 'Tous les statuts'),
+          for (final s in statutsReglementFacture) OptionChamp(s.$1, s.$2),
+        ]),
+        '');
     for (final k in _tous) {
       k.addListener(_surChangement);
     }
@@ -81,6 +96,9 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
   }
 
   void _detail(BuildContext ctx, Fiche f) {
+    final c = ContexteEcran.of(ctx);
+    // La pièce du registre (la ligne de l'historique en est une lecture enrichie) : c'est elle que la fiche, la facture et le ticket éditent.
+    final piece = c.magasin.collection('factures').parId(f['id']) ?? f;
     final lignes = (f['lignes'] as List?)
             ?.map((x) => (x as Map).cast<String, Object?>())
             .toList() ??
@@ -122,23 +140,49 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
             const NoteSigh(
                 'Cette facture est antérieure au détail par ligne : seul son total est connu.',
                 icone: LucideIcons.lock),
-        ]));
+        ]),
+        pied: (fermer) => [
+              // La fiche de la facture : absente pour un profil qui ne voit pas le registre des factures.
+              if (c.ouvre?.call('m8-factures') ?? true)
+                BoutonSigh(
+                    key: const Key('historique:fiche-facture'),
+                    libelle: 'Fiche de la facture',
+                    icone: LucideIcons.receipt,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () {
+                      fermer();
+                      ouvrirFiche(c, TypeFiche.facture, piece['id'], 'm8-facture-fiche');
+                    }),
+              BoutonSigh(
+                  libelle: 'Imprimer la facture',
+                  icone: LucideIcons.printer,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => imprimerFacture(ctx, piece)),
+              ...commandesTicketFacture(ctx, piece),
+            ]);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: ecoute(c, ['assureurs', 'patients', 'factures', 'souscripteurs']),
+      listenable: ecoute(c, ['assureurs', 'patients', 'factures', 'souscripteurs', 'facturesMere']),
       builder: (context, _) {
-        final rows = assHistorique(
-            facturesAssurance: assFacturesAssurance(actives(c, 'factures')),
-            patients: actives(c, 'patients'),
-            souscripteurs: actives(c, 'souscripteurs'),
-            assureurs: actives(c, 'assureurs'),
-            code: '${_compagnie!['compagnie'] ?? ''}',
-            du: '${_du!['du'] ?? ''}',
-            au: '${_au!['au'] ?? ''}');
+        final patientCherche = normaliser('${_patient!['patient'] ?? ''}'.trim());
+        final statutVoulu = '${_statut!['statut'] ?? ''}';
+        final rows = [
+          for (final r in assHistorique(
+              facturesAssurance: assFacturesAssurance(actives(c, 'factures')),
+              patients: actives(c, 'patients'),
+              souscripteurs: actives(c, 'souscripteurs'),
+              assureurs: actives(c, 'assureurs'),
+              code: '${_compagnie!['compagnie'] ?? ''}',
+              du: '${_du!['du'] ?? ''}',
+              au: '${_au!['au'] ?? ''}'))
+            if ((patientCherche.isEmpty || normaliser(r['patient']).contains(patientCherche) || normaliser(r['patientCode']).contains(patientCherche)) &&
+                (statutVoulu.isEmpty || statutReglementDeFacture(r) == statutVoulu))
+              r
+        ];
         final parCompagnie = <String, num>{};
         for (final r in rows) {
           parCompagnie['${r['assureurNom']}'] =
@@ -146,6 +190,13 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
         }
         final classement = parCompagnie.entries.toList()
           ..sort((a, b) => b.value.compareTo(a.value));
+        // L'EXTRAIT DE COMPTE (grand livre) se lit pour UNE compagnie ; la ventilation par service et par mois porte sur la sélection.
+        final codeChoisi = '${_compagnie!['compagnie'] ?? ''}';
+        final lecteur = lecteurFactures(c.magasin);
+        final ventilation = assVentilationHistorique(rows, service: (f) {
+          final s = lecteur.servicesDeFacture(f);
+          return s.isEmpty ? '${f['type'] ?? ''}' : s.first;
+        });
         List<OptionChamp> distincts(String cle) {
           final v = {for (final r in rows) '${r[cle]}'}.toList()..sort();
           return [for (final x in v) OptionChamp(x)];
@@ -163,6 +214,8 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
                     commande(_compagnie!, largeur: 280),
                     commande(_du!, largeur: 170),
                     commande(_au!, largeur: 170),
+                    commande(_patient!, largeur: 240),
+                    commande(_statut!, largeur: 200),
                   ])),
               const SizedBox(height: 16),
               KpiGrilleSigh(kpis: [
@@ -189,8 +242,13 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
                     ton: TonSigh.attention),
               ]),
               const SizedBox(height: 16),
+              if (codeChoisi.isEmpty)
+                const NoteSigh('Choisir une compagnie pour lire son extrait de compte (relevés, règlements, avoirs, rejets, solde progressif).', key: Key('extrait:choisir'), icone: LucideIcons.bookOpen)
+              else
+                ExtraitCompteAssureur(code: codeChoisi, du: '${_du!['du'] ?? ''}', au: '${_au!['au'] ?? ''}'),
+              const SizedBox(height: 16),
               if (rows.isEmpty)
-                const VideSigh('Aucune prestation assurée sur la plage choisie.',
+                const CorpsVideSigh('Aucune prestation assurée sur la plage choisie.',
                     icone: LucideIcons.history)
               else ...[
                 CarteSigh(
@@ -200,6 +258,10 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
                         (libelle: e.key, valeur: e.value)
                     ])),
                 const SizedBox(height: 16),
+                tableauVentilation('Ventilation par service', 'Service', 'historique-par-service', ventilation.parService),
+                const SizedBox(height: 16),
+                tableauVentilation('Ventilation par mois', 'Mois', 'historique-par-mois', ventilation.parMois),
+                const SizedBox(height: 16),
                 TableauSigh(
                   titre: 'Détail des prestations',
                   lignes: rows,
@@ -208,6 +270,10 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
                   triInitial: 'date',
                   sensInitial: 'desc',
                   alClicLigne: (f) => _detail(context, f),
+                  actionsLigne: (ctx, f) => [
+                    BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _detail(ctx, f)),
+                    ...commandesTicketFacture(ctx, c.magasin.collection('factures').parId(f['id']) ?? f, icones: true),
+                  ],
                   filtres: [
                     FiltreTableau(
                         nom: 'souscripteurNom',
@@ -271,6 +337,16 @@ class _EtatHistorique extends State<EcranHistoriqueAssureur> {
                         droite: true,
                         texte: (f) => m(f['partAssurance']),
                         rendu: (_, f) => montantFort(n(f['partAssurance']))),
+                    ColonneTableau(
+                        cle: 'partPatient',
+                        libelle: 'Part assuré',
+                        droite: true,
+                        texte: (f) => m(f['partPatient'])),
+                    ColonneTableau(
+                        cle: 'statutReglement',
+                        libelle: 'Statut',
+                        texte: libelleStatutReglementFacture,
+                        rendu: (_, f) => statutReglementDeFacture(f) == 'avoir' ? const BadgeSigh('Avoir', ton: TonSigh.neutre) : statutBadge(f['statutPaiement'])),
                   ],
                 ),
               ],

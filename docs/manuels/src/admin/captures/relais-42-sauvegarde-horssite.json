@@ -1,0 +1,188 @@
+{
+ "nom": "relais-42-sauvegarde-horssite",
+ "ecran": "/panneau/sauvegarde",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  1078
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Enregistrer les limites",
+   "rect": [
+    39,
+    999.4,
+    177.7,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:SAUVEGARDES HORS SITE": [
+   14,
+   14.5,
+   1102,
+   1050
+  ],
+  "carte:ESPACE UTILISÉ": [
+   39,
+   114.7,
+   518,
+   155.3
+  ],
+  "carte:LIBÉRABLE SANS TOUCHER UNE COPIE COURANTE": [
+   573,
+   114.7,
+   518,
+   155.3
+  ],
+  "champ:limite-quota_octets": [
+   516,
+   605.4,
+   558,
+   40
+  ],
+  "champ:limite-taille_max_copie": [
+   516,
+   670.4,
+   558,
+   40
+  ],
+  "champ:limite-taille_bloc_max": [
+   516,
+   735.4,
+   558,
+   40
+  ],
+  "champ:limite-rotation_plancher": [
+   516,
+   800.4,
+   558,
+   40
+  ],
+  "champ:limite-rotation_plafond": [
+   516,
+   865.4,
+   558,
+   40
+  ],
+  "champ:limite-orphelins_heures": [
+   516,
+   930.4,
+   558,
+   40
+  ],
+  "puce:OK": [
+   56,
+   225.9,
+   46.6,
+   27
+  ],
+  "col:Type": [
+   40,
+   286.9,
+   262.9,
+   45.5
+  ],
+  "col:Courantes": [
+   302.9,
+   286.9,
+   129.5,
+   45.5
+  ],
+  "col:Archivées": [
+   432.4,
+   286.9,
+   126.7,
+   45.5
+  ],
+  "col:Purgées": [
+   559.1,
+   286.9,
+   121.6,
+   45.5
+  ],
+  "col:Dernière copie": [
+   680.7,
+   286.9,
+   166,
+   45.5
+  ],
+  "col:Blocs": [
+   968.3,
+   286.9,
+   121.7,
+   45.5
+  ],
+  "col:Limite": [
+   40,
+   547.4,
+   460,
+   45.5
+  ],
+  "col:Valeur": [
+   500,
+   547.4,
+   590,
+   45.5
+  ],
+  "ligne:1:SAUVEGARDES HORS SITE": [
+   40,
+   332.4,
+   1050,
+   46
+  ],
+  "ligne:2:SAUVEGARDES HORS SITE": [
+   40,
+   378.4,
+   1050,
+   45.5
+  ],
+  "ligne:3:SAUVEGARDES HORS SITE": [
+   40,
+   722.9,
+   1050,
+   65
+  ],
+  "ligne:4:SAUVEGARDES HORS SITE": [
+   40,
+   787.9,
+   1050,
+   65
+  ],
+  "ligne:5:SAUVEGARDES HORS SITE": [
+   40,
+   852.9,
+   1050,
+   65
+  ],
+  "ligne:6:SAUVEGARDES HORS SITE": [
+   40,
+   917.9,
+   1050,
+   64.5
+  ],
+  "valeur:7,9 Mo": [
+   56,
+   161.8,
+   484,
+   33.6
+  ],
+  "valeur:0,0 Ko": [
+   590,
+   161.8,
+   484,
+   33.6
+  ],
+  "note:Une copie archivée reste restaurable ; elle n’est ": [
+   39,
+   440.9,
+   1052,
+   93.5
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

@@ -14,7 +14,7 @@
    "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
    "Votre bien-être est notre raison d’être.",
    "Connexion",
-   "Authentification individuelle obligatoire — aucun compte partagé (CDCT §12.2).",
+   "Authentification individuelle obligatoire — aucun compte partagé.",
    "Identifiant",
    "Mot de passe",
    "Mot de passe oublié ?",
@@ -110,7 +110,7 @@
   "toasts": [
    {
     "titre": "Demande non transmise : cette maquette ne l’enregistre pas.",
-    "detail": "Adressez-vous à l’Administrateur système, qui réinitialise le mot de passe depuis « Utilisateurs » (CDCT §12.2)."
+    "detail": "Adressez-vous à l’Administrateur système, qui réinitialise le mot de passe depuis « Utilisateurs »."
    }
   ],
   "navigation": []
@@ -130,7 +130,7 @@
    "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
    "Votre bien-être est notre raison d’être.",
    "Réinitialiser le mot de passe",
-   "Politique de mot de passe de la clinique (CDCT §12.2). Maquette : cette page ne modifie aucun mot de passe.",
+   "Politique de mot de passe de la clinique. Maquette : cette page ne modifie aucun mot de passe.",
    "Nouveau mot de passe",
    "Confirmer le mot de passe",
    "Définir le mot de passe",
@@ -175,7 +175,7 @@
    "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
    "Votre bien-être est notre raison d’être.",
    "Vérification en 2 étapes",
-   "Prévue pour les profils à privilèges élevés : Administrateur et Direction (CDCT §12.2). Maquette non branchée : aucun code n’est vérifié.",
+   "Prévue pour les profils à privilèges élevés : Administrateur et Direction. Maquette non branchée : aucun code n’est vérifié.",
    "Vérifier",
    "Code non reçu ? Un nouvel envoi est possible dans 30 secondes.",
    "← Utiliser un autre compte",
@@ -238,7 +238,7 @@
    "textes": [
     "403",
     "Accès refusé",
-    "Votre profil ne dispose pas des habilitations requises pour cet écran. L’accès est régi par la matrice RBAC (CDCT §12.1) et toute tentative est journalisée.",
+    "Votre profil ne dispose pas des habilitations requises pour cet écran. L’accès est régi par la matrice RBAC et toute tentative est journalisée.",
     "Retour à l’accueil",
     "Plan du site",
     "CLINIQUE BAGUIDI « L’AS DU CŒUR » — SIGH-CBG"
@@ -282,7 +282,7 @@
     "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
     "Votre bien-être est notre raison d’être.",
     "Session verrouillée",
-    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse (CDCT §12.2).",
+    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse.",
     "ESEDJOR Odjipiar",
     "Réception / Accueil",
     "Votre session est suspendue, pas fermée.",
@@ -320,7 +320,7 @@
     "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
     "Votre bien-être est notre raison d’être.",
     "Session verrouillée",
-    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse (CDCT §12.2).",
+    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse.",
     "ESEDJOR Odjipiar",
     "Réception / Accueil",
     "Mot de passe",
@@ -347,7 +347,7 @@
     "CLINIQUE BAGUIDI « L’AS DU CŒUR »",
     "Votre bien-être est notre raison d’être.",
     "Session verrouillée",
-    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse (CDCT §12.2).",
+    "Verrouillage automatique après 15 minutes d’inactivité, sur les postes partagés — accueil et caisse.",
     "ESEDJOR Odjipiar",
     "Réception / Accueil",
     "Mot de passe",
@@ -1263,7 +1263,7 @@
         "href": "pages/m10-missions.php"
        },
        {
-        "label": "Évaluations (NS 131)",
+        "label": "Évaluations",
         "href": "pages/m10-evaluations.php"
        },
        {
@@ -1271,7 +1271,7 @@
         "href": "pages/m10-sanctions.php"
        },
        {
-        "label": "Primes (NS 132)",
+        "label": "Primes",
         "href": "pages/m10-primes.php"
        },
        {
@@ -1495,7 +1495,7 @@
         "href": "pages/cfg-tarifs.php"
        },
        {
-        "label": "Catalogue tarifaire (deux prix)",
+        "label": "Catalogue tarifaire",
         "href": "pages/cfg-catalogue.php"
        },
        {
@@ -2194,22 +2194,22 @@
   "faq": [
    {
     "q": "Comment est attribué le numéro de dossier d’un patient ?",
-    "r": "Automatiquement, au format CBG/[n° d’ordre]/[année] — par exemple CBG/530/25. Le champ est verrouillé à la saisie : il ne peut être ni choisi ni modifié après création (règle RG-01). C’est cette unicité qui permet de retrouver un dossier partout dans l’application.",
+    "r": "Automatiquement, au format CBG/[n° d’ordre]/[année] — par exemple CBG/530/25. Le champ est verrouillé à la saisie : il ne peut être ni choisi ni modifié après création. C’est cette unicité qui permet de retrouver un dossier partout dans l’application.",
     "ouvert": true
    },
    {
     "q": "Pourquoi le prix de vente d’un médicament est-il égal à son prix d’achat ?",
-    "r": "C’est la règle RG-02 arrêtée par la clinique : les médicaments sont facturés au prix d’achat, sans marge. Toute exception doit être validée par la Direction et reste tracée. Le référentiel tarifaire signale immédiatement une ligne dont le prix de vente s’écarterait du prix d’achat.",
+    "r": "C’est la règle arrêtée par la clinique : les médicaments sont facturés au prix d’achat, sans marge. Toute exception doit être validée par la Direction et reste tracée. Le référentiel tarifaire signale immédiatement une ligne dont le prix de vente s’écarterait du prix d’achat.",
     "ouvert": false
    },
    {
     "q": "Un patient présente une carte d’assurance expirée : que fait le système ?",
-    "r": "La prise en charge n’est pas appliquée et la facturation devient intégrale au patient (règle RG-09). L’écran de facturation affiche un bandeau rouge rappelant la date d’expiration ; il suffit de mettre à jour la validité dans le dossier du patient pour rétablir la couverture.",
+    "r": "La prise en charge n’est pas appliquée et la facturation devient intégrale au patient. L’écran de facturation affiche un bandeau rouge rappelant la date d’expiration ; il suffit de mettre à jour la validité dans le dossier du patient pour rétablir la couverture.",
     "ouvert": false
    },
    {
     "q": "Pourquoi une sortie de stock est-elle refusée ?",
-    "r": "Parce que la quantité demandée dépasse le stock disponible : le stock ne peut jamais devenir négatif (règle RG-03). Vérifier l’état réel du rayon, puis régulariser par un inventaire ou une réception.",
+    "r": "Parce que la quantité demandée dépasse le stock disponible : le stock ne peut jamais devenir négatif. Vérifier l’état réel du rayon, puis régulariser par un inventaire ou une réception.",
     "ouvert": false
    },
    {
@@ -2219,7 +2219,7 @@
    },
    {
     "q": "J’ai supprimé un enregistrement par erreur : est-il perdu ?",
-    "r": "Non. La suppression physique n’existe pas (règle RG-14) : l’enregistrement est archivé. Il reste consultable dans l’onglet « Archivés » de son écran et peut être restauré. Juste après l’opération, le message de confirmation propose d’ailleurs « Annuler ».",
+    "r": "Non. La suppression physique n’existe pas : l’enregistrement est archivé. Il reste consultable dans l’onglet « Archivés » de son écran et peut être restauré. Juste après l’opération, le message de confirmation propose d’ailleurs « Annuler ».",
     "ouvert": false
    },
    {
@@ -2229,7 +2229,7 @@
    },
    {
     "q": "Qui a accès à quoi ?",
-    "r": "Le périmètre dépend du profil de connexion (règle RG-13) : le médical est réservé aux soignants habilités, le financier et les ressources humaines aux profils comptables et RH. Le menu lui-même est filtré : un écran interdit n’apparaît pas. Toute action reste journalisée avec son auteur (RG-12).",
+    "r": "Le périmètre dépend du profil de connexion : le médical est réservé aux soignants habilités, le financier et les ressources humaines aux profils comptables et RH. Le menu lui-même est filtré : un écran interdit n’apparaît pas. Toute action reste journalisée avec son auteur.",
     "ouvert": false
    },
    {

@@ -211,7 +211,7 @@ class ServiceSoignant {
   /// Contrôles communs : un agent nommé (RG-12), un lot encore valide, un patient du lot.
   Future<FichePatient> _preparer(String patientId) async {
     if (session.agent.trim().isEmpty) {
-      throw const RefusMobile('ACTEUR_INCONNU', 'Aucune action anonyme : le nom de l’agent n’est pas renseigné sur ce téléphone (RG-12).', 'Réappairer le téléphone en indiquant l’agent');
+      throw const RefusMobile('ACTEUR_INCONNU', 'Aucune action anonyme : le nom de l’agent n’est pas renseigné sur ce téléphone.', 'Réappairer le téléphone en indiquant l’agent');
     }
     mobControlerLot(await source.lotExpire(), maintenant);
     return _patient(patientId);

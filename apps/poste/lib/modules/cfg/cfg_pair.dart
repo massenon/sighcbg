@@ -222,6 +222,88 @@ class _EtatPair extends State<EcranPair> {
         ]));
   }
 
+  // --- Postes, test de liaison, journal des échanges (finitions du 07/12/2026) -----------------------------------------------------------------
+  // AUCUN service réseau nouveau : le moteur pair ne DÉCOUVRE pas les postes et ne journalise pas ses cycles. L'écran montre ce qui est su (les postes qui ont écrit au journal
+  // d'audit, l'état du moteur, les conflits marqués) et dit ce qui n'est pas disponible, en petit, à côté.
+
+  static const _petit = TextStyle(fontSize: 12, height: 16 / 12, fontStyle: FontStyle.italic, color: Color(0xFF64748B));
+
+  /// Les postes CONNUS : ceux qui portent une entrée du journal d'audit de ce poste (le leur, reçu par la synchronisation), avec la dernière date et le nombre d'entrées.
+  List<Map<String, Object?>> _postesConnus(ContexteEcran c) {
+    final par = <String, Map<String, Object?>>{};
+    for (final a in c.magasin.collection('audit').toutes) {
+      final p = '${a['poste'] ?? ''}'.trim();
+      if (p.isEmpty) continue;
+      final f = par.putIfAbsent(p, () => {'poste': p, 'dernier': '', 'entrees': 0});
+      f['entrees'] = (f['entrees'] as int) + 1;
+      if ('${a['dateHeure'] ?? ''}'.compareTo('${f['dernier']}') > 0) f['dernier'] = '${a['dateHeure']}';
+    }
+    final l = par.values.toList()..sort((a, b) => '${b['dernier']}'.compareTo('${a['dernier']}'));
+    return l;
+  }
+
+  /// « Tester la liaison » : LIT l'état du moteur pair (aucun appel réseau nouveau) et le dit ; le test est journalisé (RG-12).
+  void _testerLiaison(BuildContext ctx, ContexteEcran c) {
+    final source = EtatPairPoste.source;
+    if (source == null) {
+      ToastsSigh.afficher(ctx, 'Test non disponible : le moteur pair n’est pas démarré sur ce poste.',
+          type: TypeToast.attention, detail: 'MOTEUR_PAIR_ARRETE — Activer le mode pair et redémarrer le poste.');
+      c.magasin.journaliser('Test de liaison', 'CFG', 'Mode pair', '${_fichier['nom'] ?? 'poste'}', null, {'resultat': 'moteur non démarré'});
+      return;
+    }
+    final i = source.value;
+    final ok = i.appaire && !i.horsLigne && i.cycles > 0;
+    final etat = !i.appaire ? 'non appairé' : (i.cycles == 0 ? 'aucun cycle encore' : (i.horsLigne ? 'hors ligne au dernier cycle' : 'en ligne au dernier cycle'));
+    c.magasin.journaliser('Test de liaison', 'CFG', 'Mode pair', '${_fichier['nom'] ?? 'poste'}', null, {'resultat': etat, 'cycles': i.cycles, 'enAttente': i.enAttente});
+    ToastsSigh.afficher(ctx, ok ? 'Liaison établie : $etat.' : 'Liaison non établie : $etat.',
+        type: ok ? TypeToast.succes : TypeToast.attention, detail: '${i.cycles} cycle(s), ${i.enAttente} opération(s) en attente. Lu dans l’état du moteur pair.');
+  }
+
+  Widget _cartePostes(BuildContext ctx, ContexteEcran c) {
+    final postes = _postesConnus(c);
+    return CarteSigh(
+        titre: 'Postes connus (${postes.length})',
+        sansRemplissage: true,
+        actions: [
+          BoutonSigh(key: const Key('cfg-pair:tester'), libelle: 'Tester la liaison', icone: LucideIcons.activity, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _testerLiaison(ctx, c)),
+        ],
+        child: cfaPile([
+          const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text('détection automatique non disponible : liste lue au journal d’audit', style: _petit)),
+          MiniTableauSigh(
+              colonnes: [
+                ColonneMini('Poste', (p) => '${p['poste']}'),
+                ColonneMini('Dernière activité', (p) => '${p['dernier']}'.length >= 16 ? '${_dateFr('${p['dernier']}'.substring(0, 10))} ${'${p['dernier']}'.substring(11, 16)}' : '${p['dernier']}'),
+                ColonneMini('Entrées au journal', (p) => '${p['entrees']}', droite: true),
+              ],
+              lignes: postes,
+              vide: 'Aucun poste n’a encore écrit au journal.'),
+        ], espace: 8));
+  }
+
+  Widget _carteJournal(ContexteEcran c) {
+    final lignes = [
+      for (final a in c.magasin.collection('audit').toutes)
+        if ('${a['entite']}' == 'Mode pair' || '${a['entite']}' == 'Clé du mode pair') {'date': a['dateHeure'], 'quoi': a['action'], 'detail': a['apres'] is Map ? (a['apres'] as Map)['resultat'] ?? '' : '', 'par': a['utilisateur']},
+      for (final k in c.magasin.collection('conflitsPair').toutes)
+        {'date': k['_creeLe'] ?? '', 'quoi': k['statut'] == 'archive' ? 'Conflit tranché' : 'Conflit marqué', 'detail': '${k['collection'] ?? ''} / ${k['champ'] ?? ''}', 'par': ''},
+    ]..sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
+    return CarteSigh(
+        titre: 'Journal des échanges (${lignes.length})',
+        sansRemplissage: true,
+        child: cfaPile([
+          const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text('cycles d’envoi et de réception non journalisés par le moteur : non disponibles', style: _petit)),
+          MiniTableauSigh(
+              colonnes: [
+                ColonneMini('Date', (l) => '${l['date']}'.length >= 16 ? '${_dateFr('${l['date']}'.substring(0, 10))} ${'${l['date']}'.substring(11, 16)}' : '${l['date']}'),
+                ColonneMini('Événement', (l) => '${l['quoi']}'),
+                ColonneMini('Détail', (l) => '${l['detail']}'),
+                ColonneMini('Par', (l) => '${l['par'] ?? ''}'),
+              ],
+              lignes: lignes.take(30).toList(),
+              vide: 'Aucun échange journalisé.'),
+        ], espace: 8));
+  }
+
   static String _dateFr(String iso) {
     final p = iso.split('-');
     return p.length == 3 ? '${p[2]}/${p[1]}/${p[0]}' : iso;
@@ -232,7 +314,7 @@ class _EtatPair extends State<EcranPair> {
     final c = ContexteEcran.of(context);
     final source = EtatPairPoste.source;
     return ListenableBuilder(
-        listenable: Listenable.merge([c.magasin.collection('conflitsPair'), _config!, _recup!, if (source != null) source]),
+        listenable: Listenable.merge([c.magasin.collection('conflitsPair'), c.magasin.collection('audit'), _config!, _recup!, if (source != null) source]),
         builder: (ctx, _) {
           final inst = source?.value ?? const InstantanePair();
           final actif = _fichier['actif'] == true;
@@ -273,6 +355,8 @@ class _EtatPair extends State<EcranPair> {
                   ('Clé de la clinique', _fichier['cle_illisible'] == true ? 'Illisible' : (_cleGeneree ? 'Générée' : 'Absente')),
                   ('Derniers échanges', echanges),
                 ])),
+            _cartePostes(ctx, c),
+            _carteJournal(c),
           ]);
         });
   }

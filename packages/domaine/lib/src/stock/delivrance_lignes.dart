@@ -20,9 +20,11 @@
 /// Comme `delivrance.dart` : les fiches arrivent EN ARGUMENT, le moteur RENVOIE ce qu'il faut écrire ; il n'écrit rien lui-même.
 library;
 
+import '../caisse/parametres_caisse.dart' show produitEstConsommable;
 import '../caisse/valorisation.dart' show ligneAValoriser;
 import '../format/format_fr.dart';
 import '../format/js.dart';
+import '../format/recherche.dart' show normaliser;
 import 'delivrance.dart';
 import '../numerotation/numerotation.dart';
 
@@ -192,7 +194,7 @@ String? refusAnnulationEncaissement(
   if (d.isEmpty) return null;
   final noms = d.map((l) => '« ${l.designation} »${_vrai(l.ligne['delivreMouvement']) ? ' (mouvement ${l.ligne['delivreMouvement']})' : ''}').join(', ');
   return 'Annulation refusée : ${d.length == 1 ? 'la ligne' : 'les lignes'} $noms ${d.length == 1 ? 'a' : 'ont'} déjà été délivrée${d.length == 1 ? '' : 's'} '
-      'au titre de l’ordonnance ${ordonnance['numero']} — le produit est sorti du stock (RG-03). L’encaissement ne s’annule plus : la correction passe par un avoir '
+      'au titre de l’ordonnance ${ordonnance['numero']} — le produit est sorti du stock. L’encaissement ne s’annule plus : la correction passe par un avoir '
       '(« Factures d’avoir »), et le retour du produit par un mouvement d’entrée justifié (« Mouvements de stock »).';
 }
 
@@ -216,13 +218,17 @@ List<LigneStock> couvertureStock(List<LigneOrdonnanceDelivrance> aServir, Iterab
 String motifStockInsuffisant(LigneStock m) =>
     'Délivrance refusée — stock insuffisant sur « ${m.ligne['produit']} » : ${nombre(m.disponible)} en rayon pour ${nombre(m.ligne['quantite'])} demandé(s).';
 
-/// Le lot FEFO (RG-05) d'un produit : le premier à périmer, hors périmé (statut ou date passée) et hors épuisé ; null sans lot.
+/// Le lot FEFO (RG-05) d'un produit : le premier à périmer, hors périmé (statut ou date passée), hors épuisé et hors lot bloqué (quarantaine) ; null sans lot.
 Map<String, Object?>? lotFefo(Object? produitId, Iterable<Map<String, Object?>> lots, String jour) {
   final candidats = [
     for (final x in lots)
       if (x['produitId'] == produitId &&
           x['statut'] != 'perime' &&
           x['statut'] != 'archive' &&
+          // Un lot en QUARANTAINE (bloqué, 06/12/2026) ne sort plus : le lot suivant prend sa place.
+          x['bloque'] != true &&
+          // Un lot reçu en DON (Dotations, 08/12/2026) ne sort pas par la délivrance payante : il ne se remet que gratuitement, à un bénéficiaire.
+          x['origineStock'] != 'don' &&
           _n(x['quantiteRestante']) > 0 &&
           !(_vrai(x['datePeremption']) && '${x['datePeremption']}'.compareTo(jour) < 0))
         x
@@ -276,6 +282,21 @@ class DelivranceLignes {
   final List<LigneOrdonnanceDelivrance> enAttente;
 }
 
+/// LE LIEN PRODUIT ↔ ALLERGIE (Direction, 23/11/2026) : les « substances / allergènes concernés » d'un produit (`allergenes`, libellés du référentiel des allergies) qui figurent aussi parmi
+/// les allergies du patient (`allergies`). Comparaison sans casse ni accents ; une liste ou un texte séparé par virgule ou point-virgule. Vide : aucun conflit.
+List<String> allergenesEnConflit(Map<String, Object?>? produit, Map<String, Object?>? patient) {
+  // Un CONSOMMABLE (catégorie de produit conso_medical ou petit_materiel) n'a pas de contrôle d'allergie à la délivrance (Direction, 23/11/2026).
+  if (produit != null && produitEstConsommable(produit)) return const [];
+  List<String> liste(Object? v) => v is List
+      ? [for (final x in v) if ('$x'.trim().isNotEmpty) '$x'.trim()]
+      : [for (final x in '${v ?? ''}'.split(RegExp(r'[,;]'))) if (x.trim().isNotEmpty) x.trim()];
+  final allergies = {for (final a in liste(patient?['allergies'])) normaliser(a): a};
+  return [
+    for (final x in liste(produit?['allergenes']))
+      if (allergies.containsKey(normaliser(x))) allergies[normaliser(x)]!
+  ];
+}
+
 /// Délivre les lignes RÉGLÉES de [ordonnance]. [lignes] : les rangs à servir (null : toutes les lignes délivrables) ; [voie] : `orale` ou `parenterale` pour ne servir
 /// que la pharmacie concernée (null : toutes). Une ligne déjà délivrée est IGNORÉE (jamais deux sorties) ; une ligne demandée en attente ou non couverte par le stock
 /// lève [RefusDelivrance] en la nommant — rien n'est écrit. [lots] : pour le lot FEFO ; [dispensationsExistantes] : pour la série `DISP-NNNNN` ;
@@ -290,6 +311,7 @@ DelivranceLignes delivrerLignes({
   Iterable<Map<String, Object?>> dispensationsExistantes = const [],
   List<int>? lignes,
   String? voie,
+  Map<String, Object?>? patient,
   required String methode,
   required String utilisateur,
   required String instant,
@@ -324,6 +346,17 @@ DelivranceLignes delivrerLignes({
     }
     throw RefusDelivrance('Aucune ligne délivrable sur l’ordonnance ${ordonnance['numero']} — '
         '${enAttente.map((l) => '« ${l.designation} » : ${l.motif}').join(' ; ')}. Seule une ligne réglée à la caisse se délivre.');
+  }
+
+  // ALLERGIE (23/11/2026) : un produit dont les allergènes touchent une allergie du patient ne se délivre pas ; le refus se nomme (code, motif, geste), rien n'est écrit.
+  final conflits = <String>[];
+  for (final l in servies) {
+    final c = allergenesEnConflit(produitDe(l.produitId), patient);
+    if (c.isNotEmpty) conflits.add('« ${l.designation} » contient ${c.join(', ')}');
+  }
+  if (conflits.isNotEmpty) {
+    throw RefusDelivrance('ALLERGIE_PATIENT : ${conflits.join(' ; ')}, allergie connue du patient (ordonnance ${ordonnance['numero']}). '
+        'Geste : joindre le prescripteur pour modifier l’ordonnance ; si l’allergie est erronée, la corriger au dossier du patient.');
   }
 
   final etatStock = couvertureStock(servies, liste);
@@ -447,6 +480,8 @@ DelivranceLignes delivrerLignes({
       'date': instant,
       'ordonnanceId': ordonnance['id'],
       'ordonnanceNumero': ordonnance['numero'],
+      // La FACTURE DE SORTIE (02/12/2026) : la dispensation porte le séjour de l'ordonnance (facultatif), pour que la sortie la retrouve.
+      if ('${ordonnance['admissionId'] ?? ''}'.isNotEmpty) 'admissionId': ordonnance['admissionId'],
       'patientId': ordonnance['patientId'],
       'patient': ordonnance['patient'],
       'patientCode': ordonnance['patientCode'],

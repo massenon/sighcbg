@@ -96,9 +96,20 @@ class SceneAcces extends StatelessWidget {
       ]));
 
   // Le panneau défile si la saisie est plus courte que lui : rien ne déborde, rien ne se perd.
-  Widget _panneau() => _fondPanneau(SingleChildScrollView(
-      padding: const EdgeInsets.all(40),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  // Le contenu est CENTRÉ (haut/bas et gauche/droite) dans le panneau, marges homogènes de 40 px au moins (Direction, 23/11/2026).
+  Widget _panneau() => _fondPanneau(LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+          child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: c.maxHeight),
+              child: Center(
+                  child: Padding(
+                      padding: const EdgeInsets.all(40),
+                      child: ConstrainedBox(
+                          key: const Key('acces:panneau-contenu'),
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: _contenuPanneau())))))));
+
+  Widget _contenuPanneau() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         _marque(),
         const SizedBox(height: 24),
         ConstrainedBox(
@@ -135,7 +146,7 @@ class SceneAcces extends StatelessWidget {
             ])),
         const SizedBox(height: 24),
         Text(IdentiteClinique.mentionLegale, style: const TextStyle(color: JetonsShell.sante200, fontSize: 12, height: 16 / 12)),
-      ])));
+      ]);
 
   /// Sous la largeur d'une tablette, le panneau bleu passe AU-DESSUS de la saisie, réduit à l'en-tête et au titre.
   Widget _panneauReduit() => _fondPanneau(Padding(
@@ -147,9 +158,12 @@ class SceneAcces extends StatelessWidget {
       ])));
 
   /// Le panneau de saisie, blanc (la carte elle-même est la scène ; aucun second cadre).
-  Widget _carte(bool large) => Container(
+  Widget _carte(bool large, [double hauteurMin = 0]) => Container(
       color: Colors.white,
-      padding: EdgeInsets.all(large ? 40 : 24),
+      // Le bloc de saisie est CENTRÉ (haut/bas et gauche/droite) dans le panneau blanc, avec de la marge de tous les côtés (Direction, 23/11/2026).
+      constraints: BoxConstraints(minHeight: hauteurMin),
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(large ? 64 : 32),
       child: Center(
           child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 448),
@@ -157,13 +171,7 @@ class SceneAcces extends StatelessWidget {
                 KeyedSubtree(
                     key: const Key('acces:carte'),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      if (icone != null)
-                        Container(
-                            width: 48,
-                            height: 48,
-                            margin: const EdgeInsets.only(bottom: 16),
-                            decoration: BoxDecoration(color: JetonsShell.sante50, borderRadius: BorderRadius.circular(12)),
-                            child: Icon(icone, size: 24, color: JetonsShell.sante700)),
+                      // Aucun cadre bleu à icône en tête de carte (Direction, 23/11/2026) : l'icône d'un écran n'est plus affichée ici.
                       Semantics(
                           header: true,
                           child: Text(titre,
@@ -231,11 +239,12 @@ class SceneAcces extends StatelessWidget {
                           if (large)
                             LayoutBuilder(
                                 builder: (context, k) => ConstrainedBox(
-                                    constraints: const BoxConstraints(minHeight: 640),
+                                    // La scène occupe toute la hauteur de la fenêtre (moins la marge et les deux liserés), 640 au moins.
+                                    constraints: BoxConstraints(minHeight: c.maxHeight - 70 > 640 ? c.maxHeight - 70 : 640),
                                     child: Stack(children: [
                                       // Le panneau (55 %) remplit la hauteur que la saisie donne à la scène.
                                       Positioned(left: 0, top: 0, bottom: 0, width: k.maxWidth * 0.55, child: _panneau()),
-                                      Padding(padding: EdgeInsets.only(left: k.maxWidth * 0.55), child: _carte(true)),
+                                      Padding(padding: EdgeInsets.only(left: k.maxWidth * 0.55), child: _carte(true, c.maxHeight - 70 > 640 ? c.maxHeight - 70 : 640)),
                                     ])))
                           else ...[
                             _panneauReduit(),
@@ -246,9 +255,8 @@ class SceneAcces extends StatelessWidget {
                     child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: c.maxHeight),
                         child: Center(
-                            child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1152), child: scene)))));
+                            // Marge de 32 px (réduite à 8 px le 21/11, jugée trop faible le 23/11) et pas de largeur plafonnée : la scène remplit la fenêtre.
+                            child: Padding(padding: const EdgeInsets.all(32), child: scene))));
               }),
             ])));
   }
@@ -266,6 +274,7 @@ class ChampAcces extends StatelessWidget {
     this.entete,
     this.surValidation,
     this.cle,
+    this.cleOeil,
     this.autofocus = false,
   });
   final String libelle;
@@ -278,7 +287,25 @@ class ChampAcces extends StatelessWidget {
   final Widget? entete;
   final VoidCallback? surValidation;
   final Key? cle;
+
+  /// Clé de l'œil d'un champ masqué ; par défaut `<clé du champ>:oeil`.
+  final Key? cleOeil;
   final bool autofocus;
+
+  /// Le champ de saisie ; [oeil] n'est posé que pour un champ masqué (mot de passe).
+  Widget _saisie(bool masqueEffectif, Widget? oeil) => Semantics(
+      textField: true,
+      label: libelle,
+      child: TextField(
+          key: cle,
+          controller: controleur,
+          obscureText: masqueEffectif,
+          autofocus: autofocus,
+          enableSuggestions: !masque,
+          autocorrect: !masque,
+          style: styleSaisie,
+          decoration: decorationChamp(indicatif: indicatif, suffixe: oeil ?? suffixe),
+          onSubmitted: surValidation == null ? null : (_) => surValidation!()));
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -292,19 +319,9 @@ class ChampAcces extends StatelessWidget {
                           color: JetonsShell.slate600, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500)),
                   entete!,
                 ])),
-        Semantics(
-            textField: true,
-            label: libelle,
-            child: TextField(
-                key: cle,
-                controller: controleur,
-                obscureText: masque,
-                autofocus: autofocus,
-                enableSuggestions: !masque,
-                autocorrect: !masque,
-                style: styleSaisie,
-                decoration: decorationChamp(indicatif: indicatif, suffixe: suffixe),
-                onSubmitted: surValidation == null ? null : (_) => surValidation!())),
+        masque
+            ? BasculeMotDePasse(cleOeil: cleOeil ?? cleOeilDe(cle), constructeur: (_, cache, oeil) => _saisie(cache, oeil))
+            : _saisie(false, null),
       ]);
 }
 

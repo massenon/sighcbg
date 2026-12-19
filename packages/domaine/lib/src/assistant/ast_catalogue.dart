@@ -12,6 +12,8 @@ library;
 
 import 'ast_texte.dart';
 
+part 'ast_catalogue_domaines.dart';
+
 /// Un indice de reconnaissance : une ou plusieurs formes consécutives (`*` final = préfixe), et son poids (1 indice, 2 net, 3 fort, 4 et plus décisif).
 typedef IndiceAst = (String, int);
 
@@ -31,6 +33,7 @@ class IntentionAst {
     this.refus = const ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
     this.actif = true,
     this.exemple = '',
+    this.ecransSources = const [],
   });
 
   final String id;
@@ -57,7 +60,19 @@ class IntentionAst {
   final List<String> refus;
   final bool actif;
   final String exemple;
+
+  /// Les écrans que la réponse CITE comme source (liens) quand ils ne sont pas des écrans de lecture : écrans AJOUTÉS par le poste (hors manifeste engendré, 10/12/2026), qui portent
+  /// les droits d'un écran de lecture de l'intention (leur écran modèle, `DonneesNavigation.ecransAjoutes` : garde `assistant_ecrans_connus_test` du poste), ou écrans des états
+  /// imprimés vers lesquels l'intention renvoie. Ils ne donnent AUCUN droit : le droit reste celui de [ecransLecture].
+  final List<String> ecransSources;
 }
+
+/// Les écrans que l'assistant CONNAÎT : ceux qu'une intention lit ou cite, et ceux vers lesquels un refus d'écriture renvoie. Le poste éprouve que tout écran de sa navigation y
+/// figure ou en est exclu avec son motif (`assistant_ecrans_connus_test`, décision du 10/12/2026).
+Set<String> ecransConnusAst(CatalogueAst c) => {
+      for (final i in c.intentions.values) ...[...i.ecransLecture, ...i.ecransSources],
+      for (final e in ecransEcritureAst) e.ecran,
+    };
 
 /// Les refus et réactions NOMMÉS : un code, ce qui est dit, et le geste proposé. Aucun refus n'est muet.
 class RefusAst {
@@ -115,7 +130,7 @@ const List<({List<String> mots, String ecran})> ecransEcritureAst = [
 ];
 
 
-/// Les 36 lignes du tableau de couverture, toutes LIVRÉES : I26 et I27 répondent « pas de fiche » tant qu'aucune fiche n'est validée ; I28 à I36 viennent de la relecture des 100
+/// Les 55 lignes du tableau de couverture, toutes LIVRÉES (I37 à I41, puis I42 à I55 [catalogueAstDomaines] : décisions de l'utilisateur du 10/12/2026) : I26 et I27 répondent « pas de fiche » tant qu'aucune fiche n'est validée ; I28 à I36 viennent de la relecture des 100
 /// questions d'agents (16/11/2026), chacune lue sur un écran existant et sous le droit de cet écran.
 const List<IntentionAst> catalogueAstDefaut = [
   IntentionAst(
@@ -138,9 +153,9 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Patients (M1)',
     libelle: 'Validité de l’assurance à la date du jour ou à une date',
     ecransLecture: ['m1-patients', 'm9-assures', 'm8-facturation'],
-    sources: ['packages/domaine/lib/src/caisse/prise_en_charge.dart : carteValide, couvertureALaDate (RG-09, couverture datée)'],
+    sources: ['packages/domaine/lib/src/caisse/prise_en_charge.dart : carteValide, couvertureALaDate (couverture datée)'],
     statut: 'calculable',
-    raison: 'RG-09 se lit à la date par le moteur de la caisse ; une carte absente se dit « aucune carte », jamais « invalide » ni zéro.',
+    raison: 'La couverture se lit à la date par le moteur de la caisse ; une carte absente se dit « aucune carte », jamais « invalide » ni zéro.',
     indices: [('assurance', 4), ('assure', 2), ('assureur', 2), ('mutuelle', 3), ('carte', 1), ('valide', 1), ('valable', 1), ('validite', 2), ('jusqu a quand', 2), ('compagnie', 2), ('couverture', 2), ('prise en charge', 3)],
     requis: ['patient'],
     futurOk: true,
@@ -169,7 +184,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     ecransLecture: ['m3-admissions', 'm3-plan-lits'],
     sources: ['collection `admissions` : statut (en_cours), lit, chambre, dateEntree', 'collections `lits` et `chambres` (plan des lits)'],
     statut: 'calculable',
-    raison: 'Les admissions en cours se lisent ; les lits libres exigent le plan des lits renseigné : sans lui, la réponse dit « non calculable » et ne devine pas.',
+    raison: 'Les admissions en cours se lisent ; les lits libres exigent le plan des lits renseigné : sans lui, la réponse dit « _____ » et ne devine pas.',
     indices: [('hospitalis*', 4), ('lits libres', 5), ('lit libre', 5), ('dans le lit', 4), ('lit', 3), ('lits', 3), ('occupe', 2), ('admission', 2), ('admissions', 2), ('chambre', 1), ('hospitalises', 4), ('dans quel lit', 5), ('quel lit', 4)],
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT', 'NON_CALCULABLE'],
     exemple: 'Qui est hospitalisé en ce moment ?',
@@ -179,7 +194,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Tarifs (CFG)',
     libelle: 'Prix d’un acte, d’une analyse ou d’un produit (deux prix, du jour ou à une date)',
     ecransLecture: ['cfg-tarifs', 'm8-facturation', 'm6-produits'],
-    sources: ['packages/domaine/lib/src/tarifs/tarifs.dart : ReferentielTarifs.instantane, enVigueur, aLaDate (versions datées)', 'collection `produits` : prixVente (médicaments, RG-02)'],
+    sources: ['packages/domaine/lib/src/tarifs/tarifs.dart : ReferentielTarifs.instantane, enVigueur, aLaDate (versions datées)', 'collection `produits` : prixVente (médicaments)'],
     statut: 'calculable',
     raison: 'Le référentiel de prix est unique et daté : deux colonnes (non assuré, assuré), la version en vigueur à la date, la mention « valeur d’attente » quand la version est provisoire. '
         'Un tiret est une valeur manquante, jamais un zéro.',
@@ -210,12 +225,12 @@ const List<IntentionAst> catalogueAstDefaut = [
     libelle: 'Niveau d’un article (total, gros, détail), seuil, lots dans l’ordre FEFO',
     ecransLecture: ['m6-produits', 'm6-stock-gros', 'm6-stock-detail', 'm6-lots', 'm5-reactifs'],
     sources: [
-      'packages/domaine/lib/src/stock/stock.dart : ordreFefo, etatStock, seuilFixe ; collections `produits` (stock, stockGros, stockDetail, seuilAlerte, emplacement) et `lots` (datePeremption, quantiteRestante, RG-05)',
+      'packages/domaine/lib/src/stock/stock.dart : ordreFefo, etatStock, seuilFixe ; collections `produits` (stock, stockGros, stockDetail, seuilAlerte, emplacement) et `lots` (datePeremption, quantiteRestante)',
       'packages/domaine/lib/src/assistant/ast_stock_date.dart : reconstituerStockA ; collection `mouvements` (date, type, quantite, stockType, sens)',
     ],
     statut: 'calculable',
-    raison: 'Le stock se lit sur la fiche article ; l’ordre de sortie est le tri des lots par péremption (RG-05). À une date PASSÉE (décision du 16/11/2026), le stock est RECONSTITUÉ : stock actuel moins les mouvements postérieurs, par magasin ; '
-        'un mouvement illisible (sans date, sans quantité, de sens inconnu), un stock actuel incohérent ou une reconstitution négative rendent « non calculable », jamais zéro.',
+    raison: 'Le stock se lit sur la fiche article ; l’ordre de sortie est le tri des lots par péremption. À une date PASSÉE (décision du 16/11/2026), le stock est RECONSTITUÉ : stock actuel moins les mouvements postérieurs, par magasin ; '
+        'un mouvement illisible (sans date, sans quantité, de sens inconnu), un stock actuel incohérent ou une reconstitution négative rendent « _____ », jamais zéro.',
     indices: [('stock', 3), ('combien reste', 4), ('il reste', 2), ('quantite', 2), ('par lot', 2), ('lot', 1), ('lots', 1), ('fefo', 3), ('sortir en premier', 4), ('disponible', 1), ('combien de', 2), ('en rayon', 2), ('on a encore', 4), ('encore du', 3), ('encore des', 3), ('je sors', 3), ('sors en premier', 4), ('quel lot', 4), ('y avait', 3), ('pharmacie', 2)],
     requis: ['article'],
     historique: true,
@@ -257,7 +272,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     sources: ['packages/domaine/lib/src/stock/stock.dart : valeurStock, libelleCategorie ; collection `produits` (stock, cump, categorie, valorisationProvisoire)'],
     statut: 'calculable',
     raison: 'Valeur = quantité × CUMP, par catégorie ; les références valorisées à titre provisoire sont comptées et signalées. Aucun axe de secteur n’existe au magasin : la ventilation est par catégorie d’article. '
-        'À une date passée, les QUANTITÉS sont reconstituées depuis les mouvements, mais la VALEUR est « non calculable » : le CUMP n’est conservé qu’à aujourd’hui.',
+        'À une date passée, les QUANTITÉS sont reconstituées depuis les mouvements, mais la VALEUR est « _____ » : le CUMP n’est conservé qu’à aujourd’hui.',
     indices: [('valeur du stock', 6), ('valeur', 3), ('valorisation', 5), ('cump', 3), ('combien vaut', 5), ('vaut', 3), ('montant du stock', 5)],
     historique: true,
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT', 'NON_CALCULABLE'],
@@ -272,6 +287,8 @@ const List<IntentionAst> catalogueAstDefaut = [
     statut: 'calculable',
     raison: 'Le dernier inventaire porte son état, le nombre d’écarts, leur valeur et ses lignes.',
     indices: [('inventaire', 5), ('ecarts', 2), ('non comptes', 4), ('comptage', 3)],
+    // La feuille de comptage (10/12/2026) : l'inventaire en cours se saisit et se lit là, aux droits de l'écran des inventaires.
+    ecransSources: ['m6-inventaire-feuille'],
     historique: true,
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
     exemple: 'Où en est le dernier inventaire ?',
@@ -289,23 +306,25 @@ const List<IntentionAst> catalogueAstDefaut = [
     ],
     statut: 'calculable',
     raison: 'Décision du 16/11/2026 (remplace « une seule définition », Q13, pour l’assistant) : DEUX chiffres et l’ÉCART, nommés — les factures fournisseurs non payées (définition prudente de l’écran M7, inchangée) '
-        'et le solde comptable des comptes 401 (écritures VALIDÉES, crédit moins débit). Chaque chiffre n’est donné que si l’agent voit son écran ; sans les deux, l’écart est « non calculable ». '
+        'et le solde comptable des comptes 401 (écritures VALIDÉES, crédit moins débit). Chaque chiffre n’est donné que si l’agent voit son écran ; sans les deux, l’écart est « _____ ». '
         'Sans nom de fournisseur, la dette est GLOBALE. Un téléphone absent se dit « non renseigné ».',
     indices: [('fournisseur*', 5), ('livraisons', 2), ('livraison', 2), ('coordonnees', 2), ('contact', 1), ('devons', 3), ('doit on', 2), ('dette fournisseur*', 6), ('dettes fournisseur*', 6), ('dette envers', 5), ('dettes', 3), ('401', 3)],
+    // La fiche d'une facture fournisseur (écran ajouté, aux droits du registre des factures fournisseurs) : citée, jamais un droit de plus (10/12/2026).
+    ecransSources: ['m7-facture-fournisseur-fiche'],
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT', 'HOMONYMES', 'NON_CALCULABLE'],
     exemple: 'Que devons-nous au fournisseur EXEMPLE/Fournisseur ?',
   ),
   IntentionAst(
     id: 'I13',
     groupe: 'Achats (M7)',
-    libelle: 'Commandes en attente de validation (RG-04) et validateur',
+    libelle: 'Commandes en attente de validation et validateur',
     ecransLecture: ['m7-commandes'],
     sources: [
       'packages/domaine/lib/src/achats/commandes.dart : statuts (attente_validation, validee), valideePar, dateValidation',
       'packages/domaine/lib/src/droits/gestes_reserves.dart : gesteValiderAchats, DroitsGestes (qui détient le geste, matrice en force)',
     ],
     statut: 'calculable',
-    raison: 'RG-04 : une commande de stock gros est validée avant transmission par le titulaire du geste réservé « Valider les achats », LU dans la matrice (jamais un poste en dur). '
+    raison: 'Une commande de stock gros est validée avant transmission par le titulaire du geste réservé « Valider les achats », LU dans la matrice (jamais un poste en dur). '
         'Un rôle qui ne détient pas le geste reçoit un SUIVI (« voici ce qui attend la validation de <poste> »), jamais « à valider par vous » (décision du 16/11/2026).',
     indices: [('commande*', 4), ('attente', 2), ('validation', 2), ('valider', 2), ('valide', 1), ('bon de commande', 3), ('ma validation', 5), ('mon accord', 4)],
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
@@ -355,12 +374,13 @@ const List<IntentionAst> catalogueAstDefaut = [
     id: 'I17',
     groupe: 'Patients (M1)',
     libelle: 'Vue du dossier : ordonnances, pièces, courriers, compte rendu opératoire, anesthésie',
-    ecransLecture: ['m2-ordonnances', 'm1-pieces', 'm1-reference', 'm1-contre-reference', 'm13-courriers', 'm3-bloc-cro', 'm3-cr-anesthesie', 'm3-cpa'],
+    ecransLecture: ['m2-ordonnances', 'm1-pieces', 'm1-reference', 'm1-contre-reference', 'm13-courriers', 'm3-bloc-cro', 'm3-cr-anesthesie', 'm3-cpa', 'm4-comptes-rendus', 'm2-consultation-fiche'],
     sources: [
       'collection `ordonnances` : numero, date, patientCode',
       'collection `pieces` : reference, libelle, dateDelivrance, patientCode',
       'collections `fichesReference` et `contreReferences` (courriers de référence) : numero, patientCode',
       'collections `crOperatoires`, `crAnesthesie`, `cpa` : reference, dateOperation, patientCode',
+      'collections `crMaternite` (écran « Comptes rendus de maternité ») et `dossiersConsultation` (le dossier de consultation renvoie à l’écran « Fiche de consultation ») : reference, dateHeure / dateArrivee, patientCode — décision M du 23/11/2026',
       'collection `courriers` (registre du courrier, `m13-courriers`) : reference, sens, date, correspondant, nature — aucun lien structuré avec un dossier : le courrier d’un patient est celui dont l’objet ou les observations portent son code',
     ],
     statut: 'petit_lot',
@@ -368,7 +388,7 @@ const List<IntentionAst> catalogueAstDefaut = [
         'Les documents numérisés (`documentsPatient`) suivent leur propre droit (zone 2) et ne sont pas lus ici.',
     indices: [
       ('courrier*', 5), ('ordonnance*', 5), ('certificat*', 4), ('document*', 2), ('piece*', 3), ('attestation*', 3), ('compte rendu operatoire', 6), ('cro', 4), ('anesthesie', 4), ('fiche d anesthesie', 6),
-      ('consultation pre anesthesique', 6), ('fiche de reference', 5), ('contre reference', 5), ('tout le dossier', 5), ('dossier complet', 5),
+      ('consultation pre anesthesique', 6), ('compte rendu de maternite', 6), ('fiche de reference', 5), ('contre reference', 5), ('tout le dossier', 5), ('dossier complet', 5),
     ],
     requis: ['patient'],
     historique: true,
@@ -449,8 +469,14 @@ const List<IntentionAst> catalogueAstDefaut = [
     ecransLecture: ['rapports-bibliotheque'],
     sources: ['packages/domaine/lib/src/rapports/rap_regles.dart (bibliothèque des états)', 'écrans `rapports-bibliotheque`, `rapports-generateur`, `m8-recettes`, `m6-point-stock`'],
     statut: 'calculable',
-    raison: 'L’assistant n’imprime rien : il nomme l’état et son écran (lien profond, si l’agent le voit). Le droit de l’état visé est celui de son écran.',
-    indices: [('imprime*', 7), ('rapport*', 7), ('etat de', 2), ('etat des', 2), ('etat du', 2), ('rouleau', 3), ('80 mm', 2), ('genere*', 2), ('pdf', 3)],
+    raison: 'L’assistant n’imprime rien : il nomme l’état et son écran (lien profond, si l’agent le voit). Le droit de l’état visé est celui de son écran. '
+        'Les fiches de soins imprimées (10/12/2026 : feuille de température, fiche de surveillance, fiche de surveillance transfusionnelle) renvoient à leur écran.',
+    indices: [
+      ('imprime*', 7), ('rapport*', 7), ('etat de', 2), ('etat des', 2), ('etat du', 2), ('rouleau', 3), ('80 mm', 2), ('genere*', 2), ('pdf', 3),
+      // Les fiches de soins imprimées (Direction, 10/12/2026) : chacune s'imprime depuis SON écran.
+      ('feuille de temperature', 6), ('fiche de surveillance', 6), ('surveillance transfusionnelle', 7),
+    ],
+    ecransSources: ['m3-feuille-temperature', 'm3-surveillance', 'm3-transfusion', 'm8-recettes', 'm6-point-stock', 'm6-point-ventes', 'm9-creances', 'm6-inventaire', 'm12-balance', 'm12-compte-resultat', 'm8-factures'],
     refus: ['LECTURE_NON_AUTORISEE', 'ENVOI_EXTERNE_REFUSE'],
     exemple: 'Je veux imprimer l’état des recettes du mois',
   ),
@@ -487,10 +513,10 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Aide',
     libelle: 'Procédures : comment faire, où saisir, qui valide',
     ecransLecture: [],
-    sources: ['collection `fichesAide` (type aide : titre, motsCles, etapes, ecrans, roles facultatif, statut validee, validePar, valideLe) — AUCUNE fiche n’est livrée : le contenu est écrit et validé par la Direction (écran `aide-apropos` : texte fixe sur l’éditeur et le support)'],
+    sources: ['collection `fichesAide` (type aide : titre, motsCles, etapes, ecrans, roles facultatif, statut validee, validePar, valideLe) — les neuf fiches attendues sont livrées RÉDIGÉES (`fichesAideRedigees`) : toutes les neuf VALIDÉES par la Direction, la check-liste du bloc (Q94) comprise (relecture du professionnel nommé : à confirmer) (écran `aide-apropos` : texte fixe sur l’éditeur et le support)'],
     statut: 'petit_lot',
     raison: 'Reconnue et LIVRÉE pour dire « pas de fiche » (décision du 16/11/2026) : le contenu des procédures n’existe pas, l’inventer serait précisément ce que l’assistant s’interdit. '
-        'Le MÉCANISME est prêt (fiche validée citée avec son validateur, fiche réservée à des rôles, fiche proposée jamais citée) ; tant qu’aucune fiche n’est écrite et validée par la Direction, la réponse est « pas de fiche validée », jamais un mode d’emploi improvisé.',
+        'Le MÉCANISME est prêt (fiche validée citée avec son validateur, fiche réservée à des rôles, fiche proposée jamais citée) ; les neuf fiches validées par la Direction sont citées ; pour une question sans fiche validée, la réponse est « pas de fiche validée », jamais un mode d’emploi improvisé.',
     indices: [('comment faire', 6), ('comment', 4), ('ou je saisis', 5), ('ou saisir', 5), ('procedure', 4), ('mode d emploi', 6), ('ou je note', 6), ('ou on note', 6), ('ou noter', 6)],
     refus: ['PAS_DE_FICHE'],
     exemple: 'Comment enregistrer une sortie contre avis médical ?',
@@ -500,7 +526,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     groupe: 'Aide',
     libelle: 'Glossaire et règles de gestion (« c’est quoi… »)',
     ecransLecture: [],
-    sources: ['collection `fichesAide` (type definition : titre, motsCles, definition, statut validee, validePar, valideLe) — AUCUNE fiche n’est livrée ; les règles RG-01 à RG-14 vivent dans la documentation du dépôt, pas dans une collection du poste'],
+    sources: ['collection `fichesAide` (type definition : titre, motsCles, definition, statut validee, validePar, valideLe) — AUCUNE fiche n’est livrée ; les règles de gestion vivent dans la documentation du dépôt, pas dans une collection du poste'],
     statut: 'petit_lot',
     raison: 'Reconnue et LIVRÉE pour dire « pas de fiche » (décision du 16/11/2026) : aucune fiche de glossaire validée n’est portée au magasin du poste. La réponse le dit au lieu de définir de mémoire.',
     indices: [('c est quoi', 6), ('c quoi', 6), ('que veut dire', 6), ('qu est ce que', 3), ('qu est ce qu une', 6), ('qu est ce qu un', 6), ('definition*', 5), ('signifie', 5), ('veut dire quoi', 6)],
@@ -541,7 +567,7 @@ const List<IntentionAst> catalogueAstDefaut = [
     ecransLecture: ['m12-balance'],
     sources: ['packages/domaine/lib/src/comptabilite/cpa_ecritures.dart : cpaBalance ; collections `ecritures` (date, compte, debit, credit, statut) et `comptes`'],
     statut: 'calculable',
-    raison: 'La balance de l’écran, restreinte aux écritures VALIDÉES datées de la période (le mois par défaut) ; les brouillons sont comptés et dits, jamais ajoutés en silence. RG-10 : l’équilibre débit = crédit est vérifié et dit.',
+    raison: 'La balance de l’écran, restreinte aux écritures VALIDÉES datées de la période (le mois par défaut) ; les brouillons sont comptés et dits, jamais ajoutés en silence. L’équilibre débit = crédit est vérifié et dit.',
     indices: [('balance des comptes', 9), ('balance comptable', 9), ('balance generale', 9), ('balance', 4)],
     historique: true,
     refus: ['LECTURE_NON_AUTORISEE', 'PERIODE_FUTURE', 'AUCUN_RESULTAT'],
@@ -630,6 +656,89 @@ const List<IntentionAst> catalogueAstDefaut = [
     refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
     exemple: 'Quand a été faite la dernière sauvegarde ?',
   ),
+  // --- Intentions AJOUTÉES le 10/12/2026 (décision de l'utilisateur : l'Assistant intègre les nouveaux écrans et les nouvelles données). Chacune lit un écran existant, sous son droit. ---
+  IntentionAst(
+    id: 'I37',
+    groupe: 'Maternité (M4)',
+    libelle: 'Activité de la maternité : hospitalisation, suites de couches, avortements, SAA, demandes d’imagerie',
+    ecransLecture: ['m4-maternite', 'm4-accouchements', 'm4-cpn'],
+    ecransSources: ['m4-hospitalisation', 'm4-suites-couches', 'm4-avortements', 'm4-saa', 'm4-demande-imagerie'],
+    sources: [
+      'packages/domaine/lib/src/maternite/mat_passerelles.dart : matLitDeMaternite ; collection `admissions` (origine maternite, statut, dateEntree)',
+      'collections `suitesCouches` (entree, etat), `avortements` (dateAdmission), `soinsApresAvortement` (avortementId), `demandesImagerie` (origineMaternite, statut)',
+    ],
+    statut: 'calculable',
+    raison: 'Les cinq écrans de la maternité du 08/12/2026 sont des écrans AJOUTÉS par le poste, aux droits de leur écran modèle (`m4-maternite`, `m4-accouchements`, `m4-cpn`) : chaque compte n’est donné que si '
+        'l’agent voit son écran, et seulement avec la catégorie « données obstétricales ». Des comptes, jamais un nom ; le registre PTME n’est jamais lu.',
+    indices: [
+      ('suites de couches', 8), ('suite de couches', 8), ('suites couches', 7), ('post partum', 6), ('avortement*', 7), ('saa', 7), ('soins apres avortement', 10),
+      ('hospitalisation maternite', 8), ('grossesse* pathologique*', 8), ('imagerie de la maternite', 8),
+    ],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
+    exemple: 'Combien d’avortements et de suites de couches ce mois-ci ?',
+  ),
+  IntentionAst(
+    id: 'I38',
+    groupe: 'Maternité (M4)',
+    libelle: 'Registre des naissances d’une période et numéros d’ordre',
+    ecransLecture: ['m4-naissances'],
+    sources: ['packages/domaine/lib/src/maternite/mat_specification.dart : matNumeroNaissance ; collection `naissances` (dateHeure, vivant, numeroOrdre, rangOrdre, anneeOrdre)'],
+    statut: 'calculable',
+    raison: 'Le registre des naissances, filtré sur la période : nombre, issue, et le numéro d’ordre annuel porté par chaque naissance (décision de la Direction), jamais recalculé ni deviné. '
+        'Aucun nom ; la catégorie « données obstétricales » est exigée.',
+    indices: [('naissances', 6), ('registre des naissances', 9), ('numero d ordre', 6), ('numeros d ordre', 6), ('nouveau nes', 4), ('mort nes', 5), ('mort ne', 5)],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
+    exemple: 'Combien de naissances au registre ce mois-ci ?',
+  ),
+  IntentionAst(
+    id: 'I39',
+    groupe: 'Comptabilité (M12)',
+    libelle: 'Dépenses d’une période et leurs justificatifs (facture jointe)',
+    ecransLecture: ['m12-depenses'],
+    sources: ['collection `depenses` : date, reference, montant, documentId (facture jointe, fiche de `documentsComptables`), justificatif (référence d’un reçu papier)'],
+    statut: 'calculable',
+    raison: 'Une dépense a une facture JOINTE quand un document comptable lui est rattaché (`documentId`) ; une référence de reçu seule est dite à part ; une dépense sans justificatif est signalée, jamais refusée.',
+    indices: [('depense*', 6), ('facture jointe', 7), ('factures jointes', 7), ('sans justificatif', 7), ('justificatif*', 5), ('sans facture', 5)],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'PERIODE_FUTURE', 'AUCUN_RESULTAT'],
+    exemple: 'Quelles dépenses du mois n’ont pas de facture jointe ?',
+  ),
+  IntentionAst(
+    id: 'I40',
+    groupe: 'Certificats (CFG)',
+    libelle: 'Modèles de texte des certificats : à contresigner, et qui contresigne',
+    ecransLecture: ['cfg-types-piece'],
+    sources: [
+      'packages/domaine/lib/src/patients/pat_certificat_texte.dart : patModeleEnVigueur, colModelesCertificat ; collection `modelesCertificat` (trame, version, dateEffet, aValider, valideRole) et `typesPiece`',
+      'packages/domaine/lib/src/droits/gestes_reserves.dart : gesteCertificatTextesContresigner, DroitsGestes (qui détient le geste, matrice en force ; libellés de rôle réglés)',
+    ],
+    statut: 'calculable',
+    raison: 'La version en vigueur de chaque modèle de texte, et sa mention « à contresigner » (décision du 10/12/2026). Les contresignataires sont les titulaires du geste réservé, lus dans la matrice en force et nommés '
+        'par leur libellé de rôle RÉGLÉ (point E, 09/12/2026) ; aucun rôle écrit ici. Le texte n’est jamais recopié.',
+    indices: [('contresign*', 7), ('modele* de certificat*', 8), ('modele* de texte', 7), ('texte* des certificats', 7), ('texte en vigueur', 6), ('modeles proposes', 6)],
+    refus: ['LECTURE_NON_AUTORISEE', 'AUCUN_RESULTAT'],
+    exemple: 'Quels modèles de certificat restent à contresigner ?',
+  ),
+  IntentionAst(
+    id: 'I41',
+    groupe: 'Comptabilité (M12)',
+    libelle: 'Répartition des charges fixes et variables (seuil de rentabilité)',
+    ecransLecture: ['m12-seuil-rentabilite'],
+    sources: [
+      'packages/domaine/lib/src/comptabilite/cpb_feuillets.dart : cpbChargesParNature, cpbNatureCharge ; collections `ecritures` (écritures validées, classe 6) et `reglages` (fiche naturesCharges : corrections de la clinique)',
+    ],
+    statut: 'calculable',
+    raison: 'Le MÊME calcul que l’écran du seuil de rentabilité : chaque compte de charge validé de la période va aux charges fixes ou variables selon le référentiel, ou la correction de la clinique. '
+        'Les brouillons sont comptés à part ; le seuil lui-même se lit à l’écran.',
+    indices: [('charges fixes', 8), ('charges variables', 8), ('fixes et variables', 8), ('seuil de rentabilite', 9), ('point mort', 7), ('repartition des charges', 8)],
+    historique: true,
+    refus: ['LECTURE_NON_AUTORISEE', 'PERIODE_FUTURE', 'AUCUN_RESULTAT'],
+    exemple: 'Quelle est la répartition des charges fixes et variables du mois ?',
+  ),
+  // I42 à I55 (décision de l'utilisateur du 10/12/2026 : maternité, soins et urgences, laboratoire, bloc, imagerie, banque de sang, pharmacie et achats).
+  ...catalogueAstDomaines,
 ];
 
 /// Le catalogue en force : celui du code, corrigé par les lignes de la collection `assistantIntentions` (ajouts de synonymes bornés, désactivation). Une ligne ne crée
@@ -662,7 +771,7 @@ class CatalogueAst {
       }
       out.add(IntentionAst(
         id: i.id, groupe: i.groupe, libelle: i.libelle, ecransLecture: i.ecransLecture, sources: i.sources, statut: i.statut, raison: i.raison,
-        indices: [...i.indices, ...extra], requis: i.requis, futurOk: i.futurOk, historique: i.historique, refus: i.refus, exemple: i.exemple,
+        indices: [...i.indices, ...extra], requis: i.requis, futurOk: i.futurOk, historique: i.historique, refus: i.refus, exemple: i.exemple, ecransSources: i.ecransSources,
         // une intention non disponible ne se réactive pas par une ligne : son exécuteur n'existe pas
         actif: i.statut == 'non_disponible' ? false : (s['actif'] != false) && i.actif,
       ));

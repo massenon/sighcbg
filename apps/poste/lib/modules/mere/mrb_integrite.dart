@@ -26,9 +26,6 @@ class EcranIntegrite extends StatefulWidget with EcranMaquette {
   String get titre => 'Intégrité et altérations';
   @override
   String get description => 'Enveloppes altérées ou manquantes, appareils bloqués, décisions de l’administrateur.';
-  @override
-  String get regle =>
-      'Avant de débloquer : vérifier l’appareil en personne (perdu ? volé ? relais compromis ?). Débloquer sans vérifier annule le contrôle.';
 
   @override
   State<EcranIntegrite> createState() => _EtatIntegrite();
@@ -134,11 +131,7 @@ class _EtatIntegrite extends MrbEtatEcran<EcranIntegrite, _Integrite> {
               : null,
         ),
       ),
-      const SizedBox(height: 12),
-      NoteSigh(
-          'Débloquer remet l’appareil en circulation après vérification en personne ; Révoquer le retire définitivement. Les alertes que le service tient en mémoire '
-          'sont perdues à son redémarrage : le compte des $fenetreJours jours se lit dans le journal technique, qui les conserve.',
-          icone: LucideIcons.info),
+      // Aucun bandeau explicatif (Direction, 24/11/2026) : débloquer après vérification en personne, révoquer définitivement ; le compte des jours se lit au journal technique.
     ]);
   }
 }

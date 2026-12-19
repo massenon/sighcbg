@@ -223,8 +223,17 @@ class ReconnaisseurAst {
     final prix = _a(mots, 'prix') || _a(mots, 'tarif') || _a(mots, 'coute') || _a(mots, 'combien');
     if (certif && prix) plus('I18', 8);
     // Une question qui demande COMMENT faire, ou CE QUE VEUT DIRE un mot, vise l'aide ou le glossaire (« pas de fiche » tant qu'aucune n'est validée) avant le registre qu'elle cite.
-    if (_a(mots, 'comment faire') || _a(mots, 'comment on') || _a(mots, 'comment je') || _a(mots, 'comment j') || _a(mots, 'comment enregistrer') || _a(mots, 'comment saisir') || _a(mots, 'ou saisir') || _a(mots, 'ou je saisis')) plus('I26', 5);
-    if (_a(mots, 'c est quoi') || _a(mots, 'c quoi') || _a(mots, 'que veut dire') || _a(mots, 'veut dire quoi') || _a(mots, 'qu est ce qu une') || _a(mots, 'qu est ce qu un') || _a(mots, 'definition*') || _a(mots, 'signifie')) plus('I27', 5);
+    final procedure = _a(mots, 'comment faire') || _a(mots, 'comment on') || _a(mots, 'comment je') || _a(mots, 'comment j') || _a(mots, 'comment enregistrer') || _a(mots, 'comment saisir') || _a(mots, 'ou saisir') || _a(mots, 'ou je saisis');
+    final definition = _a(mots, 'c est quoi') || _a(mots, 'c quoi') || _a(mots, 'que veut dire') || _a(mots, 'veut dire quoi') || _a(mots, 'qu est ce qu une') || _a(mots, 'qu est ce qu un') || _a(mots, 'definition*') || _a(mots, 'signifie');
+    if (procedure) plus('I26', 5);
+    if (definition) plus('I27', 5);
+    // Les registres du 10/12/2026 (I42 à I55) COMPTENT : une question de procédure ou de définition qui en cite le vocabulaire (« comment on remplit la check-list du bloc ? »)
+    // reste à l'aide ou au glossaire.
+    if (procedure || definition) {
+      for (var k = 42; k <= 55; k++) {
+        scores.remove('I$k');
+      }
+    }
     // « Échographies du jour » compte les examens : une question de PRIX, de RÉSULTAT ou sur UN patient n'est pas la sienne.
     if (_a(mots, 'prix') || _a(mots, 'tarif*') || _a(mots, 'coute') || _a(mots, 'resultat*') || _a(mots, 'historique') || params.containsKey('codePatient') || params.containsKey('nomPatient')) scores.remove('I34');
     final stats = _a(mots, 'consultation*') || _a(mots, 'admission*') || _a(mots, 'analyse*') || _a(mots, 'examen*');
@@ -244,10 +253,18 @@ class ReconnaisseurAst {
     if (patientDit && (scores['I17'] ?? 0) >= 4) plus('I17', 2);
     // Un courrier cherché SANS patient (« le dernier courrier de la compagnie… ») : la vue du dossier lit alors le registre du courrier, par correspondant.
     if (_a(mots, 'courrier*') && !_a(mots, 'comment') && !params.containsKey('codePatient') && !params.containsKey('nomPatient')) plus('I17', 6);
+    // Le BLOC (10/12/2026) : un patient nommé, c'est la vue de SON dossier (I17) ; sans patient, les comptes rendus et check-lists se comptent au registre du bloc (I51).
+    final unPatient = params.containsKey('codePatient') || params.containsKey('nomPatient') || params.containsKey('patient');
+    if (unPatient) {
+      scores.remove('I51');
+    } else if ((scores['I51'] ?? 0) >= 4 && !_a(mots, 'courrier*')) {
+      scores.remove('I17');
+    }
 
     // 4. Les noms de maladie : refus, sauf si la question lit un état, un prix ou un stock.
     if (reglage.refuserAvis && _termesMaladie.any((t) => _a(mots, t))) {
-      final fort = ['I19', 'I05', 'I07', 'I08', 'I17'].any((id) => (scores[id] ?? 0) >= 4);
+      // 10/12/2026 : les registres de santé publique, du PTME, de la banque de sang, du contrôle qualité et des événements indésirables se COMPTENT (aucun avis).
+      final fort = ['I19', 'I05', 'I07', 'I08', 'I17', 'I44', 'I48', 'I49', 'I50', 'I53'].any((id) => (scores[id] ?? 0) >= 4);
       if (!fort) return const ReconnaissanceAst(statut: 'refus', code: 'AVIS_MEDICAL_REFUSE');
     }
 

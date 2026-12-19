@@ -7,6 +7,8 @@ import 'dart:io';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:test/test.dart';
 
+import 'aide_part_personnel.dart';
+
 import 'aide_vecteurs.dart' show sousLeSigleDeLaMaquette;
 
 typedef M = Map<String, Object?>;
@@ -25,7 +27,7 @@ final maintenant = DateTime(2026, 10, 30, 10);
 void main() {
   sousLeSigleDeLaMaquette();
   final v = lire('rap');
-  final factures = actives(jeuDossier('factures'));
+  final factures = piecesCommeLaMaquette(actives(jeuDossier('factures'))); // écart voulu : `aide_part_personnel.dart`
   final produits = actives(jeuDossier('produits'));
 
   group('constantes extraites de la maquette', () {
@@ -292,12 +294,21 @@ void main() {
   group('rapports-historique', () {
     final noms = [for (final p in actives(jeuDossier('personnel'))) '${p['nomComplet']}'];
 
+    // Une édition de DÉMONSTRATION (`ED…`) est tirée à une heure du MUR (7 h à 19 h, heure locale du poste, comme `setHours` de la maquette) puis rangée en
+    // instant UTC. La maquette tournait en UTC : son attendu « …T15:40Z » est 15 h 40 au mur. Sur un poste en UTC+1, la même heure du mur est l'instant
+    // « …T14:40Z » ; l'attendu est traduit (identique quand le banc est en UTC). Les éditions du journal gardent leur instant.
+    Object? murLocal(M attendu) {
+      final x = attendu['dateHeure'];
+      if (!'${attendu['id']}'.startsWith('ED') || x is! String || !x.endsWith('Z')) return x;
+      return DateTime.parse(x.substring(0, x.length - 1)).toUtc().toIso8601String();
+    }
+
     void comparer(List<M> rows, M att, String nom) {
       final l = liste(att['lignes']);
       expect(rows.length, l.length, reason: nom);
       for (var i = 0; i < l.length; i++) {
         for (final k in ['id', 'reference', 'dateHeure', 'utilisateur', 'etat', 'module', 'format', 'poste']) {
-          expect(rows[i][k], l[i][k], reason: '$nom #$i $k');
+          expect(rows[i][k], k == 'dateHeure' ? murLocal(l[i]) : l[i][k], reason: '$nom #$i $k');
         }
       }
       final st = rapStatsHistorique(rows, maintenant);

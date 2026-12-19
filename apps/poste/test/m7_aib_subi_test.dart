@@ -10,7 +10,7 @@ import 'aide_polices.dart';
 
 /// L'AIB SUBI sur facture fournisseur, AU GESTE (position de la Direction du 09/11/2026) : l'AIB facturé se saisit dans la modale d'édition (entier, cohérent,
 /// refus nommés), « Constater l'AIB subi » pose UNE pièce plate en brouillon (débit compte d'AIB subi, crédit compte fournisseur, RG-10), la facture PORTE son
-/// AIB subi, une seule fois ; les comptes se lisent aux Paramètres à la date de la pièce ; un taux hors barème est SIGNALÉ sans bloquer ; le registre de
+/// AIB subi, une seule fois ; les comptes se lisent aux Paramètres à la date de la pièce ; plus de barème : aucun signal de taux (01/12/2026) ; le registre de
 /// `m12-aib` relit le tout et indique l'imputation sur l'impôt sur les bénéfices, sans écriture.
 final _donnees = DonneesNavigation.depuisDossier();
 
@@ -188,35 +188,30 @@ void main() {
       await _ouvrir(t, m, 'm12-aib');
       expect(find.textContaining('Imputation sur l’impôt sur les bénéfices de 2026'), findsOneWidget);
       expect(_texteImputation(t), contains('AIBsubi10000'));
-      await _toucher(t, find.text('AIB subi (créance)'));
-      expect(find.text('Registre de l’AIB subi'), findsOneWidget);
+      // Refonte du 07/12/2026 : un registre UNIQUE de l'AIB (retenu et subi), filtrable par type — plus d'onglets « Retenues » / « AIB subi ».
+      expect(find.byKey(const Key('aib:registre')), findsOneWidget);
       expect(find.text('FF-TEST-0001'), findsWidgets);
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('un taux de 1 %, non arrêté au barème, est SIGNALÉ — jamais refusé : la pièce naît, la fiche porte le signal, le registre aussi', (t) async {
+    testWidgets('plus de barème (01/12/2026) : un taux de 1 % ou décimal se constate SANS signal « non arrêté »', (t) async {
       final m = _avecFacture(aib: const {'montant': 2000, 'taux': 1, 'baseHt': 200000});
       await _ouvrir(t, m, 'm7-factures-fournisseurs');
       await _toucher(t, find.byTooltip('Constater l’AIB subi').first);
-      expect(find.byKey(const Key('aibsubi:signal')), findsOneWidget);
-      expect(find.textContaining('Taux non arrêté au barème'), findsWidgets);
+      expect(find.byKey(const Key('aibsubi:signal')), findsNothing);
       await _toucher(t, find.byKey(const Key('aibsubi:constater')));
       final s = (_facture(m)['aibSubi'] as Map).cast<String, Object?>();
       expect(s['montant'], 2000);
-      expect('${s['signalTaux']}', contains('Taux non arrêté au barème'));
-      expect(_pieceDe(m).length, 2);
-      await _ouvrir(t, m, 'm12-aib');
-      await _toucher(t, find.text('AIB subi (créance)'));
-      expect(find.text('Taux non arrêté au barème'), findsWidgets);
+      expect(s['signalTaux'], isNull);
       await t.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('le tiroir de la facture dit l\'AIB facturé et, pour un taux hors barème, le signal', (t) async {
+    testWidgets('le tiroir de la facture dit l\'AIB facturé, sans signal de barème', (t) async {
       final m = _avecFacture(aib: const {'montant': 2000, 'taux': 1, 'baseHt': 200000});
       await _ouvrir(t, m, 'm7-factures-fournisseurs');
       await _toucher(t, find.text('FF-TEST-0001').first);
       expect(find.textContaining('1 % de'), findsWidgets);
-      expect(find.byKey(const Key('aibsubi:signal-detail')), findsOneWidget);
+      expect(find.byKey(const Key('aibsubi:signal-detail')), findsNothing);
       await t.pump(const Duration(seconds: 10));
     });
 
@@ -241,11 +236,9 @@ void main() {
       final ret = _avecFacture(date: '2026-11-12', aib: null, parametres: const [_comptesV2]);
       await _ouvrir(t, ret, 'm7-factures-fournisseurs');
       await _toucher(t, find.byTooltip('Retenir l’AIB').first);
-      // Le barème se choisit (compléments du 16/11/2026) : aucune entrée présélectionnée.
-      for (final (champ, cible) in const [('bareme', 'Barème par situation de l’acheteur'), ('situation', 'Barème par situation de l’acheteur — Acheteur sans IFU actif — 5 %')]) {
-        await _toucher(t, find.descendant(of: find.byKey(Key('kit:champ:$champ')), matching: find.byType(InkWell)).first);
-        await _toucher(t, find.text(cible).last);
-      }
+      // LE TAUX SE SAISIT (01/12/2026).
+      await t.enterText(find.descendant(of: find.byKey(const Key('kit:champ:taux')), matching: find.byType(TextField)), '5');
+      await t.pump();
       await _toucher(t, find.widgetWithText(BoutonSigh, 'Constater la retenue'));
       final r = _pieceDe(ret);
       expect(r.firstWhere((e) => (e['debit'] as num) > 0)['compte'], '401100');
@@ -318,10 +311,9 @@ void main() {
       final m = _avecFacture(aib: null);
       final avant = m.collection('ecritures').actives.length;
       await _ouvrir(t, m, 'm12-aib');
-      expect(find.text('Retenues (dette)'), findsOneWidget);
-      expect(find.text('AIB subi (créance)'), findsOneWidget);
-      await _toucher(t, find.text('AIB subi (créance)'));
-      expect(find.textContaining('Aucun AIB subi constaté'), findsOneWidget);
+      // Refonte du 07/12/2026 : un registre UNIQUE de l'AIB (retenu et subi) ; vide, il le dit.
+      expect(find.byKey(const Key('aib:registre')), findsOneWidget);
+      expect(find.textContaining('Aucune opération d’AIB'), findsOneWidget);
       expect(_texteImputation(t), contains('AIBsubi0FCFA+AIBretenu0FCFA=0FCFA'));
       expect(m.collection('ecritures').actives.length, avant);
       await t.pump(const Duration(seconds: 10));
@@ -336,8 +328,7 @@ void main() {
       final note = _texteImputation(t);
       expect(note, contains('AIBsubi10000FCFA+AIBretenu3000FCFA=13000FCFA'));
       expect(note, contains('compted’imputation891'));
-      await _toucher(t, find.text('AIB subi (créance)'));
-      expect(find.text('Registre de l’AIB subi'), findsOneWidget);
+      expect(find.byKey(const Key('aib:registre')), findsOneWidget);
       await t.pump(const Duration(seconds: 10));
     });
   });

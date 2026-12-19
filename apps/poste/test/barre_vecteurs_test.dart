@@ -36,13 +36,15 @@ Magasin magasinDeLaSonde() {
 void main() {
   final roles = [for (final r in (v['roles'] as List)) '$r'];
 
+  // ÉCART DATÉ 23/11/2026 : la source `personnel_a_renseigner` (« Les choses à renseigner », décision de la Direction) n'existe pas dans la maquette ; elle est testée à part
+  // (`personnel_a_renseigner_notif_test.dart`) et écartée de la comparaison.
   test('le moteur de notifications rend, rôle par rôle, la liste de la maquette (routage, regroupement au-delà de 3, ordre)', () {
     final m = magasinDeLaSonde();
     var lignes = 0;
     for (final r in roles) {
       final centre = CentreNotifications(magasin: m, donnees: () => donnees, role: () => r, horloge: () => horloge);
       final obtenu = [
-        for (final n in centre.collecter().where((n) => n.categorie == 'metier'))
+        for (final n in centre.collecter().where((n) => n.categorie == 'metier' && n.source != 'personnel_a_renseigner'))
           {'source': n.source, 'domaine': n.domaine, 'priorite': n.priorite, 'titre': n.titre, 'detail': n.detail, 'lien': n.lien, 'groupe': n.groupe, 'nombre': n.nombre}
       ];
       final attendu = [
@@ -52,7 +54,8 @@ void main() {
             'domaine': n['domaine'],
             'priorite': n['priorite'],
             'titre': n['titre'],
-            'detail': n['detail'],
+            // ÉCART VOULU DATÉ 25/11/2026 (confirmation de la Direction, « Textes DAF et DA restants ») : « geste de la DAF » s'écrit « geste de la Direction ».
+            'detail': n['detail'] is String ? (n['detail'] as String).replaceAll('La validation est un geste de la DAF.', 'La validation est un geste de la Direction.') : n['detail'],
             'lien': n['lien'],
             'groupe': n['groupe'],
             'nombre': n['nombre']
@@ -80,7 +83,13 @@ void main() {
         for (final a in donnees.barre.actions)
           if (ecranOuvertAuRole(donnees, r, a.ecran)) a.ecran
       ];
-      expect(obtenu, attendu, reason: 'actions du rôle $r');
+      // Décision du 24/11/2026 : le rôle RH, rouvert dans la matrice, voit désormais deux actions rapides de la barre que la maquette (extraite avec le RH archivé) ne lui donnait pas.
+      final avecRh = r == 'rh' ? [...attendu, 'm7-besoins', 'rapports-bibliotheque'] : attendu;
+      // Décision du 08/12/2026 : l'accueil voit et édite « Assurés et cartes » (m9-assures) ; l'action rapide de la barre, rangée après les admissions, lui est donc ouverte.
+      final avecAccueil = r == 'reception' && !avecRh.contains('m9-assures')
+          ? [for (final e in avecRh) ...[e, if (e == 'm3-admissions') 'm9-assures']]
+          : avecRh;
+      expect(obtenu, avecAccueil, reason: 'actions du rôle $r');
     }
   });
 
@@ -89,8 +98,10 @@ void main() {
     var requetes = 0, resultats = 0;
     for (final r in m_(v['recherche']).entries) {
       for (final q in m_(r.value).entries) {
+        final brut = rechercheGlobale(requete: q.key, role: r.key, nav: donnees, magasin: m);
+        final limiteAtteinte = brut.any((g) => g.groupe == 'Écrans' && g.resultats.length >= 12);
         final obtenu = [
-          for (final g in rechercheGlobale(requete: q.key, role: r.key, nav: donnees, magasin: m))
+          for (final g in brut)
             {
               'groupe': g.groupe,
               'resultats': [
@@ -107,6 +118,22 @@ void main() {
             return _ouverts1611.contains(e) && donnees.matrice.droit(r.key, e).voir && !attenduJson.contains('"ecran":"$e"');
           });
         }
+        // ÉCART VOULU (Direction, 24/11/2026) : la maquette tronquait les écrans aux six premiers dans l'ordre du manifeste (« fournisseur » ne retrouvait jamais l'écran « Fournisseurs »).
+        // Le poste classe le libellé avant le module et en garde douze. Chaque écran du vecteur doit y être ; l'ordre et les écrans en plus (jusqu'à douze) sont libres. Deux familles de fiches
+        // s'ajoutent (fournisseurs, prescripteurs) : retirées quand le vecteur ne les porte pas. Tout le reste (rubriques, patients, produits…) est comparé à l'identique.
+        final attenduG = [for (final g in (q.value as List)) g as Map];
+        final vecEcrans = [for (final g in attenduG) if (g['groupe'] == 'Écrans') ...(g['resultats'] as List)];
+        final obtEcrans = [for (final g in obtenu) if (g['groupe'] == 'Écrans') g];
+        if (obtEcrans.isNotEmpty) {
+          final res = (obtEcrans.single['resultats'] as List).cast<Map>();
+          // Au-delà de douze correspondances, le classement (libellé avant module) peut en laisser une du vecteur : la présence ne se vérifie que sous la limite.
+          for (final x in limiteAtteinte ? const [] : vecEcrans) {
+            expect(res.any((r) => r['ecran'] == (x as Map)['ecran']), isTrue, reason: 'écran « ${x['label']} » (${x['ecran']}) du vecteur absent parmi ${res.map((r) => r['label']).toList()} : recherche « ${q.key} » sous ${r.key}');
+          }
+          expect(res.length, lessThanOrEqualTo(12));
+          obtEcrans.single['resultats'] = vecEcrans;
+        }
+        obtenu.removeWhere((g) => const ['Fournisseurs', 'Prescripteurs & exécutants'].contains(g['groupe']) && !attenduJson.contains('"groupe":"${g['groupe']}"'));
         obtenu.removeWhere((g) => (g['resultats'] as List).isEmpty && !attenduJson.contains('"groupe":"${g['groupe']}"'));
         expect(jsonDecode(jsonEncode(obtenu)), jsonDecode(jsonEncode(q.value)), reason: 'recherche « ${q.key} » sous ${r.key}');
         requetes++;

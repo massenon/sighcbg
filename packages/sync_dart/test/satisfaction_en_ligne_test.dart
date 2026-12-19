@@ -179,6 +179,28 @@ void main() {
       expect(etat.toString().contains('privee'), isFalse, reason: 'l’état ne montre jamais la clé privée');
     });
 
+    test('les points de collecte, lus en base, paraissent sur le lien (décision AV) ; la réponse en porte le point, un point hors liste est écarté', () async {
+      // Un réglage daté de la clinique remplace les sept points d'origine : la mère le lit en base, jamais dans le code.
+      await fiche('parametres', 'PAR00001', {
+        'cle': 'qualite.pointsCollecteSatisfaction', 'famille': 'qualite', 'type': 'texte', 'valeur': 'accueil:Accueil;bloc:Bloc opératoire', 'defaut': '',
+        'dateEffet': '2026-01-01', 'version': 1, 'auteur': 'Essai', 'statut': 'actif',
+      });
+      await m.pont.satisfaction.publier();
+      final page = (await http('GET', '/satisfaction/$code')).corps;
+      expect(page, contains('Où avez-vous été reçu ?'));
+      expect(page, contains('Bloc opératoire'));
+      expect(page.contains('Laboratoire'), isFalse, reason: 'les points réglés remplacent la semence');
+      final modele = (jsonDecode((await http('GET', '/satisfaction/$code/modele')).corps) as Map).cast<String, Object?>();
+      for (final (point, attendu) in [('Bloc opératoire', true), ('Cave', false)]) {
+        final env = ((await navigateur({'action': 'chiffrer', 'reponses': {'Q_POINT': point, 'Q_ACCUEIL': '5'}, 'publication': modele}))['enveloppe'] as Map).cast<String, Object?>()..remove('voie');
+        expect((await http('POST', '/satisfaction/$code/reponse', {'enveloppe': env})).statut, 202);
+        expect((await m.pont.satisfaction.relever())['recues'], 1);
+        final rows = await m.base.select("SELECT data FROM fiches WHERE collection='reponsesEnquetes' ORDER BY rowid DESC LIMIT 1");
+        final rep = (jsonDecode(rows.first['data'] as String) as Map).cast<String, Object?>();
+        expect((rep['reponses'] as Map).containsKey('Q_POINT'), attendu, reason: point);
+      }
+    });
+
     test('une question ajoutée au modèle paraît sur le lien ; une enveloppe illisible est écartée et nommée ; la révocation ferme la porte', () async {
       await m.pont.satisfaction.publier();
       await fiche('enquetes', 'ENQ00001', {

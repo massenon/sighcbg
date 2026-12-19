@@ -11,7 +11,7 @@
   {
    "libelle": "Colonnes",
    "rect": [
-    697.0,
+    1075.2,
     6.0,
     102.3,
     30.0
@@ -20,7 +20,7 @@
   {
    "libelle": "Exporter",
    "rect": [
-    807.3,
+    1185.5,
     6.0,
     97.1,
     30.0
@@ -352,6 +352,12 @@
    1440.0,
    1000.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -367,7 +373,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -389,22 +395,52 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   349.8,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   995.6,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   1099.0,
+   847.4,
    10.0,
    36.0,
    36.0
+  ],
+  "barre-plein-ecran": [
+   887.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   931.4,
+   10.0,
+   163.6,
+   36.0
+  ],
+  "pastille-sync": [
+   1103.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1208.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1233.4,
+   14.0,
+   9.0,
+   9.0
   ],
   "barre-cloche": [
    1248.4,
@@ -445,61 +481,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Financier": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   119.0,
+   79.3,
+   36.0
+  ],
+  "domaine-Compta": [
+   343.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   450.8,
+   531.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   524.8,
+   586.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   679.5,
+   714.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   806.7,
+  "raccourci-Assistant": [
+   818.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   907.7,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1025.6,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -633,23 +669,50 @@
   {
    "message": "Actions rapides",
    "rect": [
-    995.6,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    1099.0,
+    847.4,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "5 alerte(s) en attente",
+   "message": "Plein écran (F11)",
+   "rect": [
+    887.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Clôturer ma caisse",
+   "rect": [
+    931.4,
+    10.0,
+    163.6,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1103.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1208.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "7 alerte(s) en attente",
    "rect": [
     1248.4,
     10.0,

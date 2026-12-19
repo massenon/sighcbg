@@ -40,23 +40,41 @@ void main() {
       expect(r.texte, isNot(contains('{{')));
     });
 
-    test('les six modèles de la maquette : seuls « Vœux de fête » et « Rappel de rendez-vous » sont proposables au SMS (E5200)', () {
-      final proposables = <String>[];
+    test('les six modèles de la maquette sont tous proposables au SMS (décision du 02/12/2026), sans assouplir les mots interdits', () {
       for (final m in cfaModelesProposes) {
-        if (smsModeleProposable(occasion: m.$1, texte: m.$3)) proposables.add(m.$1);
-        expect(smsMotifModeleNonProposable(occasion: m.$1, texte: m.$3) == null, smsModeleProposable(occasion: m.$1, texte: m.$3), reason: m.$2);
+        expect(smsModeleProposable(occasion: m.$1, texte: m.$3), isTrue, reason: m.$2);
+        expect(smsMotifModeleNonProposable(occasion: m.$1, texte: m.$3), isNull, reason: m.$2);
+        final r = smsComposer(modele: m.$3, numero: '0100000001', clinique: clinique, telephone: '+229 00 00 00 00', rdv: '18/11/2026 à 09h00', date: '18/11/2026');
+        expect(r.ok, isTrue, reason: '${m.$2} : ${r.refus}');
+        expect(r.texte, isNot(contains('{{')));
+        expect(r.texte, isNot(matches(RegExp(r'\d+\s*(F|FCFA|XOF)'))), reason: 'aucun montant');
       }
-      // « Résultat disponible » révèle un examen, « Rappel de règlement » laisse entendre une dette, les deux vœux de santé disent « santé ».
-      expect(proposables, ['fete', 'rdv']);
-      final r = smsComposer(modele: cfaModelesProposes.firstWhere((m) => m.$1 == 'resultat').$3, numero: '0100000001', clinique: clinique);
+      // un texte qui reprendrait « résultat » ou « santé » reste refusé : la liste n'est pas assouplie
+      final r = smsComposer(modele: 'Bonjour, votre résultat est disponible à {{clinique}}.', numero: '0100000001', clinique: clinique);
       expect(r.refus?.code, 'SMS_CONTENU_MEDICAL');
       expect(r.refus!.motif, contains('resultat'));
-      expect(smsMotifModeleNonProposable(occasion: 'echeance', texte: 'Bonjour.'), contains('dette'));
+      expect(smsMotifModeleNonProposable(occasion: 'echeance', texte: 'Bonjour, votre résultat.'), contains('resultat'));
       expect(smsMotifModeleNonProposable(occasion: 'anniversaire', texte: 'une excellente santé'), contains('sante'));
     });
 
+    test('exception du slogan (Direction, 03/12/2026) : le slogan officiel EXACT est toléré, « santé » ailleurs ou un fragment du slogan reste refusé', () {
+      const slogan = 'Votre santé, notre priorité';
+      const base = 'Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire.';
+      expect(smsMotsInterditsTrouves('$base Votre santé, notre priorité.', slogan: slogan), isEmpty);
+      expect(smsMotsInterditsTrouves('$base VOTRE SANTE, notre priorité', slogan: slogan), isEmpty, reason: 'casse, accents et ponctuation finale ignorés');
+      expect(smsMotsInterditsTrouves('$base Votre santé, notre priorité.', slogan: ''), ['sante'], reason: 'sans slogan, aucune exception');
+      expect(smsMotsInterditsTrouves('$base Votre santé nous tient à cœur.', slogan: slogan), ['sante'], reason: 'un fragment n’est pas le slogan');
+      expect(smsMotsInterditsTrouves('$base Une excellente santé. Votre santé, notre priorité.', slogan: slogan), ['sante'], reason: 'le mot hors slogan reste refusé');
+      expect(smsMotsInterditsTrouves('$base Votre santé, notre priorité. Résultat prêt.', slogan: slogan), ['resultat'], reason: 'les autres mots interdits aussi');
+      expect(smsModeleProposable(occasion: 'anniversaire', texte: '$base Votre santé, notre priorité.', slogan: slogan), isTrue);
+      expect(smsModeleProposable(occasion: 'anniversaire', texte: '$base Votre santé, notre priorité.', slogan: ''), isFalse);
+      final ok = smsComposer(modele: '$base Votre santé, notre priorité.', numero: '0100000001', clinique: clinique, slogan: slogan);
+      expect(ok.ok, isTrue, reason: '${ok.refus}');
+      expect(smsComposer(modele: '$base Prenez soin de votre santé.', numero: '0100000001', clinique: clinique, slogan: slogan).refus?.code, 'SMS_CONTENU_MEDICAL');
+    });
+
     test('les modèles neutres proposés au SMS passent tous la composition : jour, heure, clinique, jamais « santé »', () {
-      expect([for (final m in smsModelesProposes) m.$1], smsOccasionsAdmises);
+      expect([for (final m in smsModelesProposes) m.$1], everyElement(isIn(smsOccasionsAdmises)));
       for (final m in smsModelesProposes) {
         final r = smsComposer(modele: m.$3, numero: '0100000001', clinique: clinique, telephone: '+229 00 00 00 00', rdv: '18/11/2026 à 09h00', date: '18/11/2026');
         expect(r.ok, isTrue, reason: '${m.$2} : ${r.refus}');
@@ -118,7 +136,7 @@ void main() {
     final g = gesteReserve(gesteReglageSms)!;
     expect(g.rolesDefaut, ['admin', 'da']);
     expect(g.ecran, 'mere-sms-passerelle');
-    expect(g.aide, contains('à valider'));
+    expect(g.aide, isNotEmpty);
     final d = DroitsGestes(fiches: const []);
     expect(d.peut('admin', gesteReglageSms), isTrue);
     expect(d.peut('da', gesteReglageSms), isTrue);

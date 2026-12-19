@@ -51,8 +51,13 @@ class _Contexte {
     decoupage = ptaDecoupageDe(p.valeur(ptaCleDecoupage, dateReglage));
     seuil = ptaSeuilDe(p.valeur(ptaCleSeuilRetard, dateReglage));
     prefixe = ptaPrefixeDe(p.valeur(ptaClePrefixe, dateReglage));
-    // RIEN EN DUR : les signataires du plan et du bilan se lisent à l'organigramme (réglage « signataires du plan », sinon le poste qui coiffe l'organigramme).
-    signataires = [for (final s in ptaSignataires(postes: m.collection('postes').actives, reglage: p.valeur(ptaCleSignataires, dateReglage))) Signature(s.intitule, nom: s.titulaire)];
+    // RIEN EN DUR : les signataires du plan et du bilan se lisent à l'organigramme (réglage « signataires du plan », sinon la DAF et le Directeur Médical : décision AY).
+    final reglageSignataires = '${p.valeur(ptaCleSignataires, dateReglage) ?? ''}'.trim();
+    // Décision AY (23/11/2026) : sans réglage, la DAF et le Directeur Médical signent. Chaque ligne est une QUALITÉ : l'intitulé est celui du poste à l'organigramme, le titulaire est
+    // lu au personnel À L'IMPRESSION (`PieceA4.avecSignatures`) ; le libellé écrit n'est que le repli quand l'organigramme ne porte pas le poste.
+    signataires = reglageSignataires.isEmpty
+        ? const [Signature('La Direction', qualite: PaiQualite.daf), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]
+        : [for (final s in ptaSignataires(postes: m.collection('postes').actives, reglage: reglageSignataires)) Signature(s.intitule, nom: s.titulaire)];
     periodes = ptaPeriodes(exercice, decoupage);
     axes = m.collection(ptaCollectionAxes).toutes;
     etats = m.collection(ptaCollectionEtats).toutes;
@@ -116,7 +121,8 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
                   child: NoteSigh('L’exercice ${x.annee} n’a pas de fiche d’exercice : ses périodes sont lues sur l’année civile.', ton: TonSigh.attention)),
             _bandeauPlan(context, x, versions, plan, actions, s),
             const SizedBox(height: 16),
-            admKpis(ptaKpis(s)),
+            // Quatre cartes (Direction, 01/12/2026) : programmées, réalisées, en retard, taux d'exécution ; le budget se lit au module Budgets.
+            admKpis(ptaKpis(s).take(4).toList()),
             if (s.enRetard > 0) ...[
               const SizedBox(height: 12),
               NoteSigh(
@@ -128,7 +134,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             if (horsPlan.isNotEmpty) ...[
               const SizedBox(height: 12),
               NoteSigh(
-                  '${nombre(horsPlan.length)} action${horsPlan.length > 1 ? 's' : ''} saisie${horsPlan.length > 1 ? 's' : ''} avant le PTA, sans exercice ni version : rattachée${horsPlan.length > 1 ? 's' : ''} à aucun plan, ni affichée${horsPlan.length > 1 ? 's' : ''} ni comptée${horsPlan.length > 1 ? 's' : ''} ici (RG-14 : rien n’est effacé).',
+                  '${nombre(horsPlan.length)} action${horsPlan.length > 1 ? 's' : ''} saisie${horsPlan.length > 1 ? 's' : ''} avant le PTA, sans exercice ni version : rattachée${horsPlan.length > 1 ? 's' : ''} à aucun plan, ni affichée${horsPlan.length > 1 ? 's' : ''} ni comptée${horsPlan.length > 1 ? 's' : ''} ici (rien n’est effacé).',
                   ton: TonSigh.neutre),
             ],
             const SizedBox(height: 16),
@@ -505,6 +511,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             correspond: (l, v) => (retard(l) != null) == (v == 'oui')),
       ],
       alClicLigne: (f) => _consulter(context, x, f),
+      archivage: ArchivageLot(collection: c.magasin.collection(ptaCollectionActions), droit: c.droit.annuler && etatPlan == ptaPlanBrouillon, entite: 'action'),
       actionsLigne: (ctx, f) => [
         BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _consulter(ctx, x, f)),
         if (c.droit.editer && plan != null && !arrete) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisirAction(ctx, x, plan, f)),
@@ -560,7 +567,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
           ('Valeur de départ', _valeur(a['valeurDepart'], a['cibleUnite'])),
           ('Cible', _valeur(a['cibleValeur'], a['cibleUnite'])),
           ('Valeur réalisée', _valeur(a['realiseValeur'], a['cibleUnite'])),
-          ('Écart (réalisé − cible)', ptaEcart(a) == null ? 'Non calculable' : _valeur(ptaEcart(a), a['cibleUnite'])),
+          ('Écart (réalisé − cible)', ptaEcart(a) == null ? '_____' : _valeur(ptaEcart(a), a['cibleUnite'])),
           ('Avancement', '${t.texte} — ${t.explication}'),
           ('Calendrier', [for (final p in x.periodes) if (ptaCouvre(a, p)) p.libelleLong].join(', ')),
           ('Retard', j == null ? 'Aucun' : '$j jours (seuil : ${x.seuil} jours après la fin de la période)'),
@@ -570,7 +577,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
           ('Budget prévu', a['budgetPrevu'] == null ? null : money(a['budgetPrevu'])),
           ('Source de financement', ptaLibelleFinancement(a['sourceFinancement'], x.financements)),
           ('Ligne de budget liée', '${a['budgetReference'] ?? ''}'.isEmpty ? 'Aucune' : (b == null ? '${a['budgetReference']} — introuvable ou archivée au module Budgets' : '${b['reference']} (${b['centre'] ?? b['centreCout'] ?? ''})')),
-          ('Budget réalisé', r == null ? 'Non calculable (aucune ligne liée)' : '${money(r)} — lu au module Budgets (débits de classe 6 du centre, exercice ${b?['exercice']})'),
+          ('Budget réalisé', r == null ? '_____ (aucune ligne liée)' : '${money(r)} — lu au module Budgets (débits de classe 6 du centre, exercice ${b?['exercice']})'),
           ('État', BadgeSigh(ptaLibelleEtat(a['etat'], x.etats), ton: matTon(ptaTonEtat(a['etat'], x.etats)))),
           ('Observations', a['observations']),
         ]));
@@ -583,12 +590,8 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
         for (final s in _services(m)) OptionChamp('service||$s', 'Service : $s'),
       ];
 
-  List<String> _services(Magasin m) => ({
-        for (final s in m.collection('secteurs').actives) '${s['libelle'] ?? ''}'.trim(),
-        for (final e in m.collection('personnel').actives) '${e['service'] ?? ''}'.trim(),
-      }..remove(''))
-          .toList()
-        ..sort();
+  /// LES services de la clinique (organisation + spécialités actives), la même fonction que tous les champs « Service » : sans doublon, en casse normale.
+  List<String> _services(Magasin m) => ServicesClinique.libelles();
 
   void _saisirAction(BuildContext ctx, _Contexte x, Fiche plan, Fiche? existante) {
     final c = x.c;
@@ -622,7 +625,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
           aide: 'Cocher les périodes de l’exercice ${x.annee} (périodicité réglée : ${x.decoupage}).',
           options: [for (final p in x.periodes) OptionChamp('${p.debutIso}/${p.finIso}', p.libelleLong)]),
       ChampDef(nom: 'responsableChoix', libelle: 'Responsable', type: TypeChamp.select, requis: true, options: _responsables(c.magasin)),
-      ChampDef(nom: 'service', libelle: 'Service porteur', type: TypeChamp.select, options: admOptions(_services(c.magasin))),
+      ChampDef(nom: 'service', libelle: 'Service porteur', type: TypeChamp.select, options: optionsServices()),
       const ChampDef(nom: 'partenaires', libelle: 'Partenaires', col: ColChamp.plein),
       const ChampDef(nom: 'budgetPrevu', libelle: 'Budget prévu (FCFA)', type: TypeChamp.nombre),
       ChampDef(nom: 'sourceFinancement', libelle: 'Source de financement', type: TypeChamp.select, options: [
@@ -804,7 +807,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
         titre: 'Référentiels du plan',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-              'Modèle proposé par la Direction (16/11/2026) : chaque élément semé est une proposition à valider. ${peutRegler ? 'Vous les réglez (geste « ${gesteReserve(gestePtaRegler)!.libelle} »).' : 'Ils se règlent sous le geste « ${gesteReserve(gestePtaRegler)!.libelle} », que votre profil ne détient pas.'} Périodicité, seuil de retard et préfixe de numérotation se règlent aux Paramètres (famille « Plan de travail annuel »).',
+              'Modèle proposé : chaque élément semé est une proposition à valider. ${peutRegler ? 'Vous les réglez (geste « ${gesteReserve(gestePtaRegler)!.libelle} »).' : 'Ils se règlent sous le geste « ${gesteReserve(gestePtaRegler)!.libelle} », que votre profil ne détient pas.'} Périodicité, seuil de retard et préfixe de numérotation se règlent aux Paramètres (famille « Plan de travail annuel »).',
               style: _petit),
           const SizedBox(height: 12),
           bloc(ptaCollectionAxes, 'Axes', x.axes),
@@ -876,7 +879,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
         ('Actions programmées', nombre(s.programmees)),
         ('Réalisées', nombre(s.realisees)),
         ('En retard', nombre(s.enRetard)),
-        ('Taux d’exécution', s.taux == null ? 'Non calculable' : '${s.taux} %'),
+        ('Taux d’exécution', s.taux == null ? '_____' : '${s.taux} %'),
         if (plan['adoptePar'] != null) ('Adopté par', '${plan['adoptePar']} le ${_date(plan['adopteLe'])}'),
         ('Date d’édition', dateFR(x.c.aujourdhui)),
       ];
@@ -918,7 +921,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             ColonneEtat(libelle: 'Observations', valeur: (r) => r['observations']),
           ], lignes: actions), titre: 'Suivi'),
           if (ptaSemenceAxes().isNotEmpty && [...x.axes, ...x.etats, ...x.financements].any((f) => f['aValider'] == true))
-            const BlocTexte('Référentiels du plan : certains éléments sont des propositions à valider par la Direction (modèle proposé le 16/11/2026).', italique: true),
+            const BlocTexte('Référentiels du plan : certains éléments sont des propositions à valider.', italique: true),
         ],
         signatures: x.signataires);
   }
@@ -945,7 +948,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
             ColonneEtat(libelle: 'Indicateur', valeur: (r) => r['indicateur']),
             ColonneEtat(libelle: 'Cible', droite: true, valeur: (r) => _valeur(r['cibleValeur'], r['cibleUnite'])),
             ColonneEtat(libelle: 'Réalisé', droite: true, valeur: (r) => _valeur(r['realiseValeur'], r['cibleUnite'])),
-            ColonneEtat(libelle: 'Écart', droite: true, valeur: (r) => ptaEcart(r) == null ? 'Non calculable' : _valeur(ptaEcart(r), r['cibleUnite'])),
+            ColonneEtat(libelle: 'Écart', droite: true, valeur: (r) => ptaEcart(r) == null ? '_____' : _valeur(ptaEcart(r), r['cibleUnite'])),
             ColonneEtat(libelle: 'Avancement', droite: true, valeur: (r) => '${ptaTaux(r).texte} (${ptaTaux(r).mode == 'saisi' ? 'saisi' : 'calculé'})'),
             ColonneEtat(libelle: 'Budget prévu', droite: true, valeur: (r) => r['budgetPrevu'] == null ? '—' : money(r['budgetPrevu']), somme: (r) => num.tryParse('${r['budgetPrevu'] ?? ''}') ?? 0),
             ColonneEtat(libelle: 'Budget réalisé', droite: true, valeur: (r) {
@@ -958,7 +961,7 @@ class _EcranPlanAnnuelState extends State<EcranPlanAnnuel> {
               return j == null ? '—' : '$j j';
             }),
           ], lignes: actions)),
-          const BlocTexte('Le budget réalisé est lu au module Budgets (une ligne liée comptée une fois au total du cartouche) ; « Non calculable » n’est pas zéro.', italique: true),
+          const BlocTexte('Le budget réalisé est lu au module Budgets (une ligne liée comptée une fois au total du cartouche) ; « _____ » n’est pas zéro.', italique: true),
         ],
         signatures: x.signataires);
   }

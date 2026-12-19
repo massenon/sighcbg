@@ -518,7 +518,7 @@
   },
   {
    "entree": {
-    "nom": "RG-03 : une ligne qui dépasse le stock est refusée en nommant l'article, rien n'est ajouté",
+    "nom": "Une ligne qui dépasse le stock est refusée en nommant l'article, rien n'est ajouté",
     "produits": [
      {
       "id": "PRD-ZT10",
@@ -572,7 +572,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — « ZZ Test 10 » : 8 Boîte encore disponible(s) au magasin.",
+      "message": "« ZZ Test 10 » : 8 Boîte encore disponible(s) au magasin.",
       "type": "error",
       "detail": null
      },
@@ -599,7 +599,7 @@
   },
   {
    "entree": {
-    "nom": "RG-03 : le disponible tient compte de ce qui est DÉJÀ posé sur le bon (« déjà N sur ce bon »)",
+    "nom": "Le disponible tient compte de ce qui est DÉJÀ posé sur le bon (« déjà N sur ce bon »)",
     "produits": [
      {
       "id": "PRD-ZT11",
@@ -659,7 +659,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — « ZZ Test 11 » : 5 Boîte encore disponible(s) au magasin (déjà 15 sur ce bon).",
+      "message": "« ZZ Test 11 » : 5 Boîte encore disponible(s) au magasin (déjà 15 sur ce bon).",
       "type": "error",
       "detail": null
      },
@@ -744,7 +744,7 @@
   },
   {
    "entree": {
-    "nom": "RG-03 : le cumul exact du stock est accepté",
+    "nom": "Le cumul exact du stock est accepté",
     "produits": [
      {
       "id": "PRD-ZT12",
@@ -1361,7 +1361,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — « ZZ Test 17 » : 20 Boîte disponible(s) seulement.",
+      "message": "« ZZ Test 17 » : 20 Boîte disponible(s) seulement.",
       "type": "error",
       "detail": null
      },
@@ -1867,7 +1867,7 @@
   },
   {
    "entree": {
-    "nom": "le stock a bougé pendant la saisie : dernier contrôle RG-03 avant écriture, la ligne fautive est nommée",
+    "nom": "le stock a bougé pendant la saisie : dernier contrôle du stock avant écriture, la ligne fautive est nommée",
     "produits": [
      {
       "id": "PRD-ZT22",
@@ -1953,7 +1953,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — « ZZ Test 22 » : le stock du magasin ne couvre plus 15 Boîte.",
+      "message": "« ZZ Test 22 » : le stock du magasin ne couvre plus 15 Boîte.",
       "type": "error",
       "detail": null
      }
@@ -2746,7 +2746,7 @@
   },
   {
    "entree": {
-    "nom": "RG-03 : sortie supérieure au stock GROS refusée",
+    "nom": "Sortie supérieure au stock GROS refusée",
     "produit": {
      "id": "PRD-ZT29",
      "statut": "actif",
@@ -2785,7 +2785,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — sortie de 11 impossible : stock disponible de 10 seulement.",
+      "message": "Sortie de 11 impossible : stock disponible de 10 seulement.",
       "type": "error",
       "detail": null
      }
@@ -2802,7 +2802,7 @@
   },
   {
    "entree": {
-    "nom": "RG-03 : sortie supérieure au stock DÉTAIL refusée (le stock concerné est celui qui est choisi)",
+    "nom": "Sortie supérieure au stock DÉTAIL refusée (le stock concerné est celui qui est choisi)",
     "produit": {
      "id": "PRD-ZT30",
      "statut": "actif",
@@ -2841,7 +2841,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — sortie de 5 impossible : stock disponible de 4 seulement.",
+      "message": "Sortie de 5 impossible : stock disponible de 4 seulement.",
       "type": "error",
       "detail": null
      }
@@ -2897,7 +2897,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — sortie de 5 impossible : stock disponible de 4 seulement.",
+      "message": "Sortie de 5 impossible : stock disponible de 4 seulement.",
       "type": "error",
       "detail": null
      }
@@ -3023,7 +3023,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — sortie de 5 impossible : stock disponible de 4 seulement.",
+      "message": "Sortie de 5 impossible : stock disponible de 4 seulement.",
       "type": "error",
       "detail": null
      }
@@ -3223,7 +3223,7 @@
    "sortie": {
     "messages": [
      {
-      "message": "RG-03 — sortie de 50 impossible : stock disponible de 4 seulement.",
+      "message": "Sortie de 50 impossible : stock disponible de 4 seulement.",
       "type": "error",
       "detail": null
      }
@@ -4840,7 +4840,7 @@
      {
       "message": "Perte supérieure au stock.",
       "type": "error",
-      "detail": "ZZ Test 41 — 14 en stock, 15 déclaré(s). RG-03 : le stock ne peut pas devenir négatif."
+      "detail": "ZZ Test 41 — 14 en stock, 15 déclaré(s). Le stock ne peut pas devenir négatif."
      }
     ],
     "mouvements": [],

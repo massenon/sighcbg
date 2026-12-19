@@ -50,7 +50,7 @@ class EcranDashChirurgien extends StatelessWidget with EcranMaquette {
               EtapeDef('Feuille de température', ecran: 'm3-feuille-temperature'),
               EtapeDef('Résultats de laboratoire', ecran: 'm5-resultats'),
               EtapeDef('Sortie d’hospitalisation',
-                  ecran: 'm3-sorties', poste: 'Caisse', detail: 'Le solde s’apure à la caisse avant la signature de sortie (RG-06).'),
+                  ecran: 'm3-sorties', poste: 'Caisse', detail: 'Le solde s’apure à la caisse avant la signature de sortie.'),
             ]),
           ],
           sections: const [
@@ -149,7 +149,7 @@ class EcranDashAideComptable extends StatelessWidget with EcranMaquette {
                   ecran: 'm12-depenses', detail: 'Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée.'),
               EtapeDef('L’écriture naît en brouillon', ecran: 'm12-ecritures'),
               EtapeDef('Validation',
-                  ecran: 'm12-ecritures', poste: 'Comptable', detail: 'La validation et l’annulation restent au Comptable principal et à la DAF.'),
+                  ecran: 'm12-ecritures', poste: 'Comptable', detail: 'La validation et l’annulation restent au Comptable principal et à la Direction.'),
             ]),
             ParcoursDef('Suivre les créances', 'shield-alert', action: 'Créances', [
               EtapeDef('État des créances', ecran: 'm9-creances'),
@@ -161,8 +161,8 @@ class EcranDashAideComptable extends StatelessWidget with EcranMaquette {
             CarteSigh(
                 titre: 'Périmètre du profil',
                 child: NoteSigh(
-                    'Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au '
-                    'Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.',
+                    'Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au '
+                    'Comptable principal et à la Direction. Aucune suppression : D est interdit sur toute la matrice de ce rôle.',
                     icone: LucideIcons.shield)),
           ],
         ),

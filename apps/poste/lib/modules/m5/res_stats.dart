@@ -181,6 +181,11 @@ class _EtatStatsLabo extends State<EcranStatsLabo> {
                 icone: LucideIcons.users,
                 ton: TonSigh.info),
           ]),
+          // Le DÉLAI MOYEN DE RENDU (TAT = validation biologique − prélèvement, Spécification Laboratoire 08/12/2026) : ligne de synthèse non cartée (quatre cartes au plus).
+          Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('Délai moyen de rendu : ${laboTexteDelai(laboDelaiRenduMoyen(s.lignes))}',
+                  key: const Key('res:stats:delai-rendu'), style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12))),
           const SizedBox(height: 16),
           if (s.demandes == 0)
             const CarteSigh(

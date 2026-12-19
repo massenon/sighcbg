@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, mobFonctions, mobLibelleFonction, repPhraseValiditeCode;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, hosServicesDeSoins, mobFonctions, mobFonctionsDirection, mobLibelleFonction, mobLibelleFonctionDirection, mobLibelleProfilDirection, mobProfilDirection, repPhraseValiditeCode;
 
 import '../core/jetons_shell.dart';
 import '../core/theme.dart';
+import '../modules/cfg/cfb_livraison.dart' show LivraisonJeu;
 import '../kit/kit.dart';
 import 'client_mere.dart';
 
@@ -368,6 +369,8 @@ class _ConsoleMereState extends State<ConsoleMere> {
     // E1600 : pour un mobile, la console affecte le PROFIL et la FONCTION du soignant ; le téléphone les reçoit de la mère et ne peut plus les déclarer.
     var profil = 'soignant';
     var fonction = mobFonctions.first;
+    var fonctionDirection = mobFonctionsDirection.isEmpty ? '' : mobFonctionsDirection.first;
+    var service = '';
     final etiquette = await afficherModale<String>(
       context,
       titre: mobile ? 'Appairer un mobile' : 'Appairer un poste',
@@ -383,7 +386,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
               key: const Key('console-profil'),
               libelle: 'Profil du téléphone',
               valeur: profil,
-              options: const [OptionChamp('soignant', 'Soignant'), OptionChamp('reception', 'Réception de secours')],
+              options: const [OptionChamp('soignant', 'Soignant'), OptionChamp('reception', 'Réception de secours'), OptionChamp(mobProfilDirection, mobLibelleProfilDirection)],
               surChange: (v) => majEtat(() => profil = v),
             ),
             if (profil == 'soignant') ...[
@@ -396,9 +399,27 @@ class _ConsoleMereState extends State<ConsoleMere> {
                 options: [for (final f in mobFonctions) OptionChamp(f, mobLibelleFonction(f))],
                 surChange: (v) => majEtat(() => fonction = v),
               ),
-              const SizedBox(height: 4),
-              const Text('La fonction est fixée par ce code : le téléphone ne peut ni la choisir ni la changer.',
-                  style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
+              // Textes d'aide retirés (Direction, 25/11/2026, images 173 et 174) : purement explicatifs.
+              const SizedBox(height: 12),
+              const LibelleChamp('Service du soignant (aile) pour « Mon service »'),
+              SelecteurSigh(
+                key: const Key('console-service'),
+                libelle: 'Service du soignant',
+                valeur: service,
+                options: [const OptionChamp('', 'Aucun service (pas de « Mon service »)'), for (final s in hosServicesDeSoins()) OptionChamp(s, s)],
+                surChange: (v) => majEtat(() => service = v),
+              ),
+            ],
+            if (profil == mobProfilDirection) ...[
+              const SizedBox(height: 12),
+              const LibelleChamp('Rôle de la Direction sur le téléphone'),
+              SelecteurSigh(
+                key: const Key('console-fonction-direction'),
+                libelle: 'Rôle de la Direction sur le téléphone',
+                valeur: fonctionDirection,
+                options: [for (final f in mobFonctionsDirection) OptionChamp(f, mobLibelleFonctionDirection(f))],
+                surChange: (v) => majEtat(() => fonctionDirection = v),
+              ),
             ],
           ],
         ]),
@@ -412,16 +433,14 @@ class _ConsoleMereState extends State<ConsoleMere> {
     try {
       final String code;
       String? cle;
-      int? validite;
       if (mobile) {
-        final r = await widget.client.codeMobileEmis(etiquette, profil: profil, fonction: profil == 'soignant' ? fonction : null);
+        final r = await widget.client.codeMobileEmis(etiquette,
+            profil: profil, fonction: profil == 'soignant' ? fonction : (profil == mobProfilDirection ? fonctionDirection : null), service: profil == 'soignant' && service.isNotEmpty ? service : null);
         code = r.code;
         cle = r.cle;
-        validite = r.validiteSecondes;
       } else {
         final r = await widget.client.emettreCodeAppareil(etiquette);
         code = r.code;
-        validite = r.validiteSecondes;
       }
       if (!mounted) return;
       await afficherModale<void>(
@@ -431,7 +450,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           SelectableText(code,
               style: const TextStyle(color: JetonsShell.slate900, fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
-          Text(repPhraseValiditeCode(validite), style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
+          Text(repPhraseValiditeCode(), style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
           if (cle != null) ...[
             const SizedBox(height: 12),
             const Text('Clé de la clinique à saisir sur le téléphone (ne jamais l’envoyer par messagerie) :',
@@ -468,7 +487,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
                     const SizedBox(height: 6),
                     if (c.estDoublon)
                       Text(
-                          'Fiche existante : ${c.a}\nFiche créée : ${c.b}\nLe code patient attribué ne change jamais (RG-01) ; une fusion se fait par une nouvelle opération.')
+                          'Fiche existante : ${c.a}\nFiche créée : ${c.b}\nLe code patient attribué ne change jamais ; une fusion se fait par une nouvelle opération.')
                     else
                       Text(
                           'Version A (déjà enregistrée) : ${c.a}\nVersion B (proposée) : ${c.b}'),
@@ -510,6 +529,8 @@ class _ConsoleMereState extends State<ConsoleMere> {
               child: const Text('Renvoyer')),
         ),
       ),
+      // Build « sans jeu » : aucun jeu de démonstration à archiver, la carte est ABSENTE (Direction, 23/11/2026).
+      if (LivraisonJeu.avecJeu) ...[
       const SizedBox(height: 12),
       Card(
         child: Padding(
@@ -519,7 +540,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
             Text('Archiver le jeu de démonstration',
                 style: Theme.of(context).textTheme.titleMedium),
             const Text(
-                'Archive l’activité de démonstration (patients, factures, stocks mouvementés, brouillons…) sans rien supprimer (RG-14) et conserve ce qui fait fonctionner le logiciel (référentiels, comptes, droits, tarifs). Une sauvegarde préalable est toujours faite. La commande n’est disponible que pendant une fenêtre ouverte par l’administrateur. La suppression physique se fait à l’écran « Réinitialisation de production ».'),
+                'Archive l’activité de démonstration (patients, factures, stocks mouvementés, brouillons…) sans rien supprimer et conserve ce qui fait fonctionner le logiciel (référentiels, comptes, droits, tarifs). Une sauvegarde préalable est toujours faite. La commande n’est disponible que pendant une fenêtre ouverte par l’administrateur. La suppression physique se fait à l’écran « Réinitialisation de production ».'),
             SwitchListTile(
                 value: e.reinitOuverte,
                 onChanged: (v) =>
@@ -534,7 +555,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
                   controller: _secondProfil,
                   decoration: const InputDecoration(
                       labelText:
-                          'Second profil confirmant (DAF ou Direction)')),
+                          'Second profil confirmant (Direction)')),
               TextField(
                   controller: _motifReinit,
                   decoration: const InputDecoration(
@@ -559,6 +580,7 @@ class _ConsoleMereState extends State<ConsoleMere> {
           ]),
         ),
       ),
+      ],
     ]);
   }
 }

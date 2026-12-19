@@ -1,0 +1,20 @@
+{
+ "_doc": "Règlement différé à l'émission (Direction, 01/12/2026). Écrit à la main depuis la décision, pas engendré par la maquette. Entrées : role, patientIdentifie, resteDu, dateFacture, dateEcheance, joursMax, plafond (0 = aucun plafond), fiches (surcharges de rôle). Sortie : code du refus, ou null.",
+ "cas": [
+  {"nom": "accordé : droit, patient, reste dû, 30 jours pile, sans plafond", "role": "da", "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-31", "joursMax": 30, "plafond": 0, "code": null},
+  {"nom": "accordé : plafond atteint exactement", "role": "direction", "patientIdentifie": true, "resteDu": 50000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 50000, "code": null},
+  {"nom": "accordé : l'administrateur d'origine", "role": "admin", "patientIdentifie": true, "resteDu": 1, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-02", "joursMax": 30, "plafond": 0, "code": null},
+  {"nom": "refus : le caissier n'a pas le geste", "role": "caissier", "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 0, "code": "DIFFERE_RESERVE"},
+  {"nom": "refus : rôle vide", "role": "", "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 0, "code": "DIFFERE_RESERVE"},
+  {"nom": "refus : sans dossier patient (vente au comptoir)", "role": "admin", "patientIdentifie": false, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 0, "code": "DIFFERE_SANS_PATIENT"},
+  {"nom": "refus : aucun reste dû", "role": "admin", "patientIdentifie": true, "resteDu": 0, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 0, "code": "DIFFERE_SANS_RESTE"},
+  {"nom": "refus : échéance le jour même", "role": "admin", "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-01", "joursMax": 30, "plafond": 0, "code": "DIFFERE_ECHEANCE_INVALIDE"},
+  {"nom": "refus : échéance illisible", "role": "admin", "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "", "joursMax": 30, "plafond": 0, "code": "DIFFERE_ECHEANCE_INVALIDE"},
+  {"nom": "refus : 31 jours pour 30 permis", "role": "admin", "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2027-01-01", "joursMax": 30, "plafond": 0, "code": "DIFFERE_TROP_LONG"},
+  {"nom": "accordé : la durée réglée à 90 jours autorise 60 jours", "role": "admin", "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2027-01-30", "joursMax": 90, "plafond": 0, "code": null},
+  {"nom": "refus : un franc au-dessus du plafond", "role": "admin", "patientIdentifie": true, "resteDu": 50001, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 50000, "code": "DIFFERE_AU_DESSUS_DU_PLAFOND"},
+  {"nom": "ordre des refus : le droit passe avant le patient", "role": "caissier", "patientIdentifie": false, "resteDu": 0, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-01", "joursMax": 30, "plafond": 10, "code": "DIFFERE_RESERVE"},
+  {"nom": "fiche de rôle : le caissier reçoit le geste", "role": "caissier", "fiches": [{"role": "caissier", "droitsGestes": {"caisse_accorder_differe": true}}], "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 0, "code": null},
+  {"nom": "fiche de rôle : la DAF perd le geste", "role": "da", "fiches": [{"role": "da", "droitsGestes": {"caisse_accorder_differe": false}}], "patientIdentifie": true, "resteDu": 8000, "dateFacture": "2026-12-01", "dateEcheance": "2026-12-15", "joursMax": 30, "plafond": 0, "code": "DIFFERE_RESERVE"}
+ ]
+}

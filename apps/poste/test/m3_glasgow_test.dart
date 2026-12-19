@@ -107,7 +107,7 @@ void main() {
     expect(find.text('Modifications enregistrées.'), findsOneWidget);
   });
 
-  cas('glasgow : l\'archivage est annulable et la fiche reste au registre (RG-14)', (t) async {
+  cas('glasgow : l\'archivage est annulable et la fiche reste au registre', (t) async {
     final m = magasin();
     await ouvrir(t, m, 'm3-glasgow');
     

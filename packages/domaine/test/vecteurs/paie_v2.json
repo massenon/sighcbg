@@ -1,0 +1,47 @@
+{
+  "source": "Direction, 06/12/2026 (S18) : personnel de soins et paie v2. Vecteurs écrits à la main sur les règles de pai_v2.dart (aucune maquette) ; agents fictifs, montants d'essai.",
+  "agent": {"id": "E1", "matricule": "T-001", "nomComplet": "AGENT Essai", "fonction": "medecin", "service": "Médecine générale", "salaireBase": 200000, "dateEmbauche": "2026-01-01", "statut": "actif"},
+  "recette": {
+    "annee": 2026,
+    "mois": 10,
+    "avance": {"id": "AV1", "statut": "actif", "employeId": "E1", "montant": 30000, "nbMensualites": 3, "mensualite": 10000, "rembourse": 0, "statutAvance": "en_cours"},
+    "heuresSup": {"id": "HS1", "statut": "actif", "employeId": "E1", "periode": "Novembre 2026", "heures": 4, "majoration": 50, "tauxHoraire": 1731, "montant": 6924, "valide": true},
+    "pret": {"id": "PR1", "statut": "actif", "employeId": "E1", "reference": "PRT-T1", "montant": 90000, "nbEcheances": 3, "premiereEcheance": "2026-11", "retenues": []},
+    "attendu": {"avances": 10000, "heuresSupMontant": 6924, "heuresSupNb": 4, "prets": 30000, "brut": 206924}
+  },
+  "avanceNetAcquis": [
+    {"montant": 150000, "net": 160000, "code": null},
+    {"montant": 160000, "net": 160000, "code": null},
+    {"montant": 160001, "net": 160000, "code": "AVANCE_SUPERIEURE_AU_NET"},
+    {"montant": 250000, "net": 160000, "code": "AVANCE_SUPERIEURE_AU_NET"},
+    {"montant": 1000, "net": null, "code": "AVANCE_NET_NON_CALCULABLE"},
+    {"montant": 0, "net": 160000, "code": "AVANCE_MONTANT_INVALIDE"}
+  ],
+  "echeancierReports": [
+    {"pret": {"montant": 90000, "nbEcheances": 3, "premiereEcheance": "2026-11"}, "mois": ["2026-11", "2026-12", "2027-01"]},
+    {"pret": {"montant": 90000, "nbEcheances": 3, "premiereEcheance": "2026-11", "reports": ["2026-12"]}, "mois": ["2026-11", "2027-01", "2027-02"]},
+    {"pret": {"montant": 100000, "nbEcheances": 3, "premiereEcheance": "2026-11", "reports": ["2026-11", "2026-12"]}, "mois": ["2027-01", "2027-02", "2027-03"], "montants": [33333, 33333, 33334]}
+  ],
+  "numeroOrdre": {
+    "soignants": [
+      {"id": "S1", "personnelId": "E1", "nomComplet": "AGENT Essai", "numeroInscriptionOrdre": "ORD-T-1", "statut": "actif"},
+      {"id": "S2", "nomComplet": "EXTERNE Radiologue", "origine": "externe", "numeroInscriptionOrdre": "ORD-T-2", "statut": "actif"},
+      {"id": "S3", "nomComplet": "SANS Numero", "statut": "actif"}
+    ],
+    "cas": [
+      {"id": "S1", "attendu": "ORD-T-1"},
+      {"id": "E1", "attendu": "ORD-T-1"},
+      {"nom": "externe radiologue", "attendu": "ORD-T-2"},
+      {"id": "S3", "attendu": null},
+      {"nom": "Inconnu", "attendu": null}
+    ]
+  },
+  "ordreIntervenants": {
+    "entree": [
+      {"id": "S2", "nomComplet": "EXTERNE Radiologue", "origine": "externe"},
+      {"id": "E2", "nomComplet": "BETA Infirmier", "origine": "personnel"},
+      {"id": "S1", "nomComplet": "ALPHA Medecin", "personnelId": "E1"}
+    ],
+    "ordre": ["S1", "E2", "S2"]
+  }
+}

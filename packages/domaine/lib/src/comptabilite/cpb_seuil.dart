@@ -62,3 +62,30 @@ CpbSeuil cpbSeuilRentabilite(Iterable<CpaFiche> toutes, Bornes b,
       comptes: ch.comptes,
       brouillons: ch.brouillons);
 }
+
+/// LE GRAPHIQUE « Couverture des charges par le chiffre d'affaires » : chiffre d'affaires, charges variables, charges fixes, puis le seuil — ABSENT quand il est
+/// incalculable ([seuilIncalculable] : l'écran le dit « incalculable »). Écart voulu sur la maquette, qui dessinait une barre à 0 (10/12/2026 : « non calculable »
+/// n'est pas zéro).
+({List<String> etiquettes, List<double> valeurs, bool seuilIncalculable}) cpbGraphiqueCouverture(CpbSeuil r) => (
+      etiquettes: ['Chiffre d’affaires', 'Charges variables', 'Charges fixes', if (r.seuil != null) 'Seuil de rentabilité'],
+      valeurs: [r.ca, r.variable, r.fixe, if (r.seuil != null) r.seuil!],
+      seuilIncalculable: r.seuil == null,
+    );
+
+/// LA RÉPARTITION DES CHARGES entre fixes et variables (second graphique de l'écran, en anneau ; demande du 10/12/2026). [total] = fixes + variables ;
+/// [partFixe] et [partVariable] en pour cent du total.
+class CpbRepartitionCharges {
+  const CpbRepartitionCharges({required this.fixe, required this.variable, required this.total, required this.partFixe, required this.partVariable});
+  final double fixe, variable, total, partFixe, partVariable;
+}
+
+/// La répartition des charges de la période, ou `null` quand elle est NON CALCULABLE : aucune charge sur la période (total nul), ou une nature au solde
+/// négatif (un anneau ne dessine pas une part négative). « Non calculable » n'est pas zéro : l'écran le dit, il ne dessine jamais un anneau vide ni 0 %.
+/// Vecteurs : `test/vecteurs/cpb_repartition_charges.json`.
+CpbRepartitionCharges? cpbRepartitionCharges({required num fixe, required num variable}) {
+  if (fixe < 0 || variable < 0) return null;
+  final total = fixe + variable;
+  if (total <= 0) return null;
+  return CpbRepartitionCharges(
+      fixe: fixe.toDouble(), variable: variable.toDouble(), total: total.toDouble(), partFixe: fixe / total * 100, partVariable: variable / total * 100);
+}

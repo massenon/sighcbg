@@ -724,9 +724,9 @@
    }
   },
   {
-   "nom": "RG-03 — deux lignes du MÊME produit : le cumul dépasse le stock, refusé (écart E42 corrigé)",
+   "nom": "Deux lignes du MÊME produit : le cumul dépasse le stock, refusé (écart E42 corrigé)",
    "entree": {
-    "nom": "RG-03 — deux lignes du MÊME produit : le cumul dépasse le stock, refusé (écart E42 corrigé)",
+    "nom": "Deux lignes du MÊME produit : le cumul dépasse le stock, refusé (écart E42 corrigé)",
     "methode": "prixVente",
     "utilisateur": "BICHIASI Cezoune Sichovian",
     "refMouvementMax": "M000404",
@@ -3669,7 +3669,7 @@
     "ordonnance": "ORD-D1",
     "bouton": "Délivrer",
     "absent": false,
-    "modale": "Délivrer ORD-D1 TEST Dispensation1 Patient TEST Dispensation1 Dossier CBG/1/26 Prescripteur Dr TEST Ordonnance ORD-D1 Règlement Encaissé Lignes à servir PRODUIT POSOLOGIE DEMANDÉ EN PHARMACIE SERVABLE ARTESUNATE 60 MG INJ 1 inj/j 2 12 Oui GANT STERILE — 1 5 Oui La sortie portera le numéro d’ordonnance comme justificatif (RG-03) et sera valorisée au prix d’achat (RG-02). Fermer Confirmer la délivrance",
+    "modale": "Délivrer ORD-D1 TEST Dispensation1 Patient TEST Dispensation1 Dossier CBG/1/26 Prescripteur Dr TEST Ordonnance ORD-D1 Règlement Encaissé Lignes à servir PRODUIT POSOLOGIE DEMANDÉ EN PHARMACIE SERVABLE ARTESUNATE 60 MG INJ 1 inj/j 2 12 Oui GANT STERILE — 1 5 Oui La sortie portera le numéro d’ordonnance comme justificatif et sera valorisée au prix d’achat. Fermer Confirmer la délivrance",
     "boutonsModale": [
      "Fermer",
      "Confirmer la délivrance"
@@ -3899,7 +3899,7 @@
     "ordonnance": "ORD-D2",
     "bouton": "Délivrer",
     "absent": false,
-    "modale": "Délivrer ORD-D2 TEST Dispensation2 Patient TEST Dispensation2 Dossier CBG/2/26 Prescripteur Dr TEST Ordonnance ORD-D2 Règlement Encaissé Lignes à servir PRODUIT POSOLOGIE DEMANDÉ EN PHARMACIE SERVABLE GANT STERILE 2/j 4 4 Oui SERUM SALE 0,9 % 500 ML INJ 1/j 6 2 Stock insuffisant RG-03 — le stock ne peut pas devenir négatif. La délivrance est refusée tant qu’une ligne n’est pas couverte : approvisionner la pharmacie par un transfert depuis le magasin, puis revenir ici. Fermer Aller aux transferts",
+    "modale": "Délivrer ORD-D2 TEST Dispensation2 Patient TEST Dispensation2 Dossier CBG/2/26 Prescripteur Dr TEST Ordonnance ORD-D2 Règlement Encaissé Lignes à servir PRODUIT POSOLOGIE DEMANDÉ EN PHARMACIE SERVABLE GANT STERILE 2/j 4 4 Oui SERUM SALE 0,9 % 500 ML INJ 1/j 6 2 Stock insuffisant le stock ne peut pas devenir négatif. La délivrance est refusée tant qu’une ligne n’est pas couverte : approvisionner la pharmacie par un transfert depuis le magasin, puis revenir ici. Fermer Aller aux transferts",
     "boutonsModale": [
      "Fermer",
      "Aller aux transferts"
@@ -3910,7 +3910,7 @@
     "ordonnance": "ORD-D3",
     "bouton": "Délivrer",
     "absent": false,
-    "modale": "Délivrer ORD-D3 TEST Dispensation3 Patient TEST Dispensation3 Dossier CBG/3/26 Prescripteur Dr TEST Ordonnance ORD-D3 Règlement NON ENCAISSÉ Lignes à servir PRODUIT POSOLOGIE DEMANDÉ EN PHARMACIE SERVABLE ARTESUNATE 60 MG INJ 1/j 1 10 Oui La sortie portera le numéro d’ordonnance comme justificatif (RG-03) et sera valorisée au prix d’achat (RG-02). Fermer Confirmer la délivrance",
+    "modale": "Délivrer ORD-D3 TEST Dispensation3 Patient TEST Dispensation3 Dossier CBG/3/26 Prescripteur Dr TEST Ordonnance ORD-D3 Règlement NON ENCAISSÉ Lignes à servir PRODUIT POSOLOGIE DEMANDÉ EN PHARMACIE SERVABLE ARTESUNATE 60 MG INJ 1/j 1 10 Oui La sortie portera le numéro d’ordonnance comme justificatif et sera valorisée au prix d’achat. Fermer Confirmer la délivrance",
     "boutonsModale": [
      "Fermer",
      "Confirmer la délivrance"

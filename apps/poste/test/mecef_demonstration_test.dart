@@ -75,7 +75,7 @@ void main() {
     expect(textes(caisse).any((x) => x.contains('EXEMPLE DE DÉMONSTRATION')), isTrue);
     final fiscale = pieceFactureNormalisee(base, p, utilisateur: 'T', edite: aujourdhui, reference: 'R');
     expect(fiscale.sousTitre, contains(mentionMecefDemonstration));
-    expect(textes(fiscale).any((x) => x.contains('EXEMPLE DE DÉMONSTRATION')), isTrue);
+    expect(fiscale.blocs.whereType<BlocCadreFiscal>().any((b) => b.echantillon), isTrue);
 
     final sans = {...base}..remove('numeroMecef');
     sans['statutMecef'] = 'en_attente';

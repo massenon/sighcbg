@@ -9,13 +9,13 @@
         <div class="carte">
             <h2>Clé de la clinique</h2>
             <p class="note">64 caractères hexadécimaux. Elle n’est pas conservée : fermer la page l’oublie.</p>
-            <label class="champ"><span>Clé de la clinique</span><input type="password" autocomplete="off" placeholder="Clé de la clinique" x-model="cle" aria-label="Clé de la clinique"></label>
+            <label class="champ"><span>Clé de la clinique</span><span class="mdp"><input type="password" autocomplete="off" placeholder="Clé de la clinique" x-model="cle" aria-label="Clé de la clinique">@include('panneau._oeil')</span></label>
             <p class="note">Clé perdue ? Si la récupération par courriel a été activée aux paramètres, collez le coffre reçu puis saisissez la phrase secrète.</p>
             <details>
                 <summary>Ouvrir un coffre</summary>
                 <div class="champs">
                     <label class="champ pleine"><span>Coffre reçu par courriel</span><textarea x-model="coffre" rows="3" aria-label="Coffre reçu par courriel"></textarea></label>
-                    <label class="champ pleine"><span>Phrase secrète</span><input type="password" autocomplete="off" x-model="phrase" placeholder="Phrase secrète" aria-label="Phrase secrète"></label>
+                    <label class="champ pleine"><span>Phrase secrète</span><span class="mdp"><input type="password" autocomplete="off" x-model="phrase" placeholder="Phrase secrète" aria-label="Phrase secrète">@include('panneau._oeil')</span></label>
                 </div>
                 <div class="actions"><button type="button" class="secondaire" @click="ouvrirCoffre()">Retrouver la clé</button></div>
             </details>
@@ -24,7 +24,7 @@
             <h2>Dossiers patients</h2>
             <div class="actions"><button type="button" @click="charger()">Charger et déchiffrer</button></div>
             <p class="note" x-text="message" role="status"></p>
-            <label class="champ"><span>Rechercher un dossier</span><input type="search" x-model="recherche" @input.debounce.200ms="page = 0; filtrer()" placeholder="Rechercher un dossier" aria-label="Rechercher un dossier"></label>
+            <label class="champ"><span>Rechercher un dossier</span><input type="search" x-model="recherche" @input.debounce.200ms="rechercher()" placeholder="Rechercher un dossier" aria-label="Rechercher un dossier"></label>
             <div class="table-wrap" tabindex="0"><table>
                 <thead><tr><th>Fiche</th><th>Contenu</th><th>Archivé</th></tr></thead>
                 <tbody>
@@ -33,9 +33,9 @@
                     </template>
                 </tbody>
             </table></div>
-            <p class="note" role="status" x-show="nbFiltrees > 0" x-text="'Fiches ' + (page * taillePage + 1) + ' à ' + Math.min((page + 1) * taillePage, nbFiltrees) + ' sur ' + nbFiltrees"></p>
-            <div class="pagination"><button type="button" class="secondaire" @click="page = Math.max(0, page - 1); filtrer()" :disabled="page === 0">Précédent</button>
-            <button type="button" class="secondaire" @click="page = page + 1; filtrer()" :disabled="(page + 1) * taillePage >= nbFiltrees">Suivant</button></div>
+            <p class="note" role="status" x-show="nbFiltrees > 0" x-text="resumePage"></p>
+            <div class="pagination"><button type="button" class="secondaire" @click="precedent()" :disabled="premierePage">Précédent</button>
+            <button type="button" class="secondaire" @click="suivant()" :disabled="dernierePage">Suivant</button></div>
         </div>
     </div>
     <script>
@@ -45,6 +45,13 @@
                 var table = {}, index = [];
                 return {
                     cle: '', coffre: '', phrase: '', message: '', recherche: '', volume: 'Mesure en cours…', visibles: [], nbFiltrees: 0, page: 0, taillePage: 50,
+                    /* Lot K : la version CSP d'Alpine (sans eval) n'admet dans les vues que des propriétés et des appels de méthode : les calculs de pagination vivent ici. */
+                    get resumePage() { return 'Fiches ' + (this.page * this.taillePage + 1) + ' à ' + Math.min((this.page + 1) * this.taillePage, this.nbFiltrees) + ' sur ' + this.nbFiltrees; },
+                    get premierePage() { return this.page === 0; },
+                    get dernierePage() { return (this.page + 1) * this.taillePage >= this.nbFiltrees; },
+                    rechercher() { this.page = 0; this.filtrer(); },
+                    precedent() { this.page = Math.max(0, this.page - 1); this.filtrer(); },
+                    suivant() { this.page = this.page + 1; this.filtrer(); },
                     async init() {
                         try {
                             var r = await (await fetch(urlAppareils, { headers: { Accept: 'application/json' } })).json();

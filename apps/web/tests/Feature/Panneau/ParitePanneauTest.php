@@ -47,7 +47,7 @@ class ParitePanneauTest extends TestCase
     /** Textes visibles de <main> : un texte par élément qui ne contient aucun bloc, plus le texte direct des blocs, plus les attributs lisibles. */
     public static function textesVisibles(string $html): array
     {
-        $dom = new \DOMDocument();
+        $dom = new \DOMDocument;
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NOERROR | LIBXML_NOWARNING);
         $main = $dom->getElementsByTagName('main')->item(0);
         $out = [];
@@ -162,7 +162,7 @@ class ParitePanneauTest extends TestCase
         foreach ([['mobile-parite-1', 'vers_mere', 1], ['mobile-parite-1', 'vers_mobile', 1], ['mobile-parite-1', 'journal', 1]] as $i => [$app, $dir, $n]) {
             DB::table('relais_enveloppes')->insert(['id' => 'e'.$i, 'appareil' => $app, 'dir' => $dir, 'n' => $n, 'nonce' => 'nn', 'ct' => base64_encode(random_bytes(2000)), 'taille' => 2668, 'recu' => $maintenant - 60000]);
         }
-        DB::table('relais_codes')->insert([['hash' => str_repeat('a', 64), 'utilise' => false, 'cree' => $maintenant, 'utilise_le' => null],['hash' => str_repeat('b', 64), 'utilise' => true, 'cree' => $maintenant - 86400000, 'utilise_le' => $maintenant - 3600000]]);
+        DB::table('relais_codes')->insert([['hash' => str_repeat('a', 64), 'utilise' => false, 'cree' => $maintenant, 'utilise_le' => null], ['hash' => str_repeat('b', 64), 'utilise' => true, 'cree' => $maintenant - 86400000, 'utilise_le' => $maintenant - 3600000]]);
         DB::table('relais_alertes')->insert(['type' => 'appareil_bloque', 'detail' => 'parité', 'debut' => $maintenant - 7200000, 'fin' => $maintenant - 3600000]);
         DB::table('relais_indicateurs_historique')->insert(['quand' => $maintenant - 3600000, 'charge' => json_encode(['seq' => 12391, 'appareils_actifs' => 8, 'conflits_ouverts' => 3, 'appareils_bloques' => 1])]);
         DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => $u->email, 'action' => 'connexion', 'detail' => null]);

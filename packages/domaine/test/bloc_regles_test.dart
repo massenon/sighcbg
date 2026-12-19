@@ -20,7 +20,9 @@ void main() {
     expect([for (final o in blocAsa) [o.id, o.label]], (r['asa'] as List).map((x) => (x as List).cast<String>()).toList());
     expect([for (final o in blocMallampati) [o.id, o.label]], (r['mallampati'] as List).map((x) => (x as List).cast<String>()).toList());
     expect(blocTechniques, [for (final x in r['techniques'] as List) (x as List)[0]]);
-    expect(blocConclusionsCpa, [for (final x in r['conclusions'] as List) (x as List)[0]]);
+    // Les trois conclusions de la maquette, puis « Contre-indiqué » (Spécification Hospitalisation & Bloc, Direction, 08/12/2026).
+    expect(blocConclusionsCpa.take(3).toList(), [for (final x in r['conclusions'] as List) (x as List)[0]]);
+    expect(blocConclusionsCpa.last, 'Contre-indiqué');
     expect(blocDecisionsReveil, [for (final x in r['decisions'] as List) (x as List)[0]]);
     final c = m(r['checklist']);
     expect(blocChecklistEntree, (c['entree'] as List).cast<String>());
@@ -245,7 +247,7 @@ void main() {
       expect([k1.hospitalises, k1.finalisables, k1.bloquees, k1.realisees], [k(f, 0), k(f, 1), k(f, 2), k(f, 3)]);
     });
 
-    test('RG-07 puis RG-06 : trois signatures, puis dérogation motivée si le solde n’est pas apuré', () {
+    test('RG-07 puis trois signatures, puis dérogation motivée si le solde n’est pas apuré', () {
       String? msg(BlocRefus? r) => r == null ? null : '${r.message} | ${r.detail}';
       String attendu(String cle) {
         final t = ((m(s['refus'])[cle] as Map)['toasts'] as List)[0] as List;
@@ -278,7 +280,7 @@ void main() {
     });
   });
 
-  group('sortie contre avis médical (RG-08)', () {
+  group('sortie contre avis médical', () {
     final a = m(d['avisMedical']);
     final jeu = m(a['jeu']);
 

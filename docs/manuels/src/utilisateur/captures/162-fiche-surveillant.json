@@ -11,27 +11,27 @@
   {
    "libelle": "Personnel",
    "rect": [
-    870.7,
+    886.7,
     141.0,
     123.4,
     38.0
    ]
   },
   {
-   "libelle": "Badges du personnel",
+   "libelle": "Affectation de poste",
    "rect": [
-    1002.1,
+    1018.1,
     141.0,
-    200.4,
+    194.7,
     38.0
    ]
   },
   {
-   "libelle": "Ressources humaines",
+   "libelle": "Personnel & carrière",
    "rect": [
-    1210.5,
+    1220.8,
     141.0,
-    205.5,
+    195.2,
     38.0
    ]
   },
@@ -43,10 +43,25 @@
     160.3,
     38.0
    ]
+  },
+  {
+   "libelle": "Suivant",
+   "rect": [
+    741.3,
+    276.0,
+    105.8,
+    38.0
+   ]
   }
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -67,7 +82,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -89,34 +104,52 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   350.3,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   996.5,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   1100.0,
+   1020.0,
    10.0,
    36.0,
    36.0
+  ],
+  "barre-plein-ecran": [
+   1060.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1104.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1209.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1234.3,
+   14.0,
+   9.0,
+   9.0
   ],
   "barre-cloche": [
    1249.3,
    10.0,
    36.0,
    36.0
-  ],
-  "cloche-badge": [
-   1269.3,
-   12.0,
-   16.0,
-   14.0
   ],
   "barre-profil": [
    1295.3,
@@ -142,34 +175,40 @@
    1392.0,
    40.0
   ],
-  "domaine-Soins": [
+  "domaine-Accueil": [
    8.0,
    60.0,
-   92.2,
+   83.1,
    36.0
   ],
   "domaine-Logistique": [
-   100.2,
+   91.1,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
   "domaine-RH": [
-   226.4,
+   192.8,
    60.0,
-   74.1,
+   55.0,
    36.0
   ],
   "domaine-Administration": [
-   300.5,
+   247.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   455.2,
+   375.1,
    60.0,
-   110.2,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   479.4,
+   60.0,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -232,6 +271,18 @@
    512.0,
    60.0
   ],
+  "rhe:agent-suivant": [
+   741.3,
+   276.0,
+   105.8,
+   38.0
+  ],
+  "fiche:poste": [
+   117.0,
+   404.0,
+   193.0,
+   16.0
+  ],
   "kit:onglets-barre": [
    45.0,
    468.0,
@@ -244,38 +295,44 @@
    115.3,
    42.0
   ],
-  "kit:onglet:planning": [
+  "kit:onglet:affectations": [
    160.3,
+   468.0,
+   112.4,
+   42.0
+  ],
+  "kit:onglet:planning": [
+   272.7,
    468.0,
    146.4,
    42.0
   ],
   "kit:onglet:planning-individuel": [
-   306.7,
+   419.1,
    468.0,
    158.9,
    42.0
   ],
   "kit:onglet:primes": [
-   465.7,
+   578.1,
    468.0,
-   138.7,
+   75.8,
    42.0
   ],
   "kit:onglet:presences": [
-   604.4,
+   653.9,
    468.0,
    168.9,
    42.0
   ],
   "kit:onglet:evaluations": [
-   773.3,
+   822.7,
    468.0,
    192.0,
    42.0
   ],
   "kit:onglet:assurances": [
-   965.3,
+   1014.8,
    468.0,
    109.4,
    42.0
@@ -297,23 +354,41 @@
   {
    "message": "Actions rapides",
    "rect": [
-    996.5,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    1100.0,
+    1020.0,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "Plein écran (F11)",
+   "rect": [
+    1060.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1104.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1209.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
    "rect": [
     1249.3,
     10.0,

@@ -619,7 +619,7 @@
     }
    ],
    "notes": [
-    "1 référence(s) sans seuil d’alerte. Sans seuil, aucune alerte n’est possible : le seuil se fixe référence par référence à l’écran « Réactifs & consommables » — le document SAGE ne renseigne pas cette colonne."
+    "1 référence(s) sans seuil d’alerte. Sans seuil, aucune alerte n’est possible : le seuil se fixe référence par référence à l’écran « Réactifs & consommables » — le document ne renseigne pas cette colonne."
    ],
    "cartes": [
     "Demandes d’analyses par section — activité qui consomme les réactifs",

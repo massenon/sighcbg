@@ -6,6 +6,7 @@
 // Aucune valeur n'est codée ici : le DÉFAUT vient de la définition (donnée du registre), la valeur en vigueur de la base. Un paramètre inconnu se REFUSE en le nommant.
 
 import '../droits/gestes_reserves.dart' show gesteReserve;
+import 'graines_remplacees.dart';
 import 'parametres.dart';
 
 typedef LireFichesParametres = List<Map<String, Object?>> Function();
@@ -39,6 +40,7 @@ class ServiceParametres {
     required this.ecrireUsage,
     required this.auteur,
     required this.maintenant,
+    this.dateInstallation,
   });
 
   final List<DefinitionParametre> definitions;
@@ -52,6 +54,10 @@ class ServiceParametres {
 
   /// Le moment du geste (horloge du poste).
   final DateTime Function() maintenant;
+
+  /// LA DATE D'INSTALLATION (AAAA-MM-JJ) enregistrée sur le poste, ou `null` : la date d'adoption des défauts adoptés que [semerDefauts] écrit (décision de l'utilisateur
+  /// du 10/12/2026). Absente : le jour du semis ([maintenant]), c'est-à-dire le premier démarrage de la mère.
+  final String? Function()? dateInstallation;
 
   DefinitionParametre? definition(String cle) {
     for (final d in definitions) {
@@ -68,14 +74,28 @@ class ServiceParametres {
 
   /// Sème la version 0 (le défaut) de chaque définition qui n'a pas encore sa fiche. À appeler sur la MÈRE seulement : un fileul reçoit les mêmes fiches par le
   /// journal, et en attendant la valeur en vigueur retombe sur le défaut de la définition, identique. Rend le nombre de fiches semées.
-  int semerDefauts() {
+  ///
+  /// DATE D'ADOPTION = DATE D'INSTALLATION (décision de l'utilisateur du 10/12/2026) : un défaut adopté par la Direction reçoit [installeLe], sinon la date d'installation
+  /// enregistrée ([dateInstallation]), sinon le jour du semis. Une fiche DÉJÀ semée n'est jamais réécrite : un poste déjà installé garde la date qu'il porte.
+  int semerDefauts({String? installeLe}) {
     final connues = {for (final f in lireVersions()) '${f['id']}'};
+    final jour = installeLe ?? dateInstallation?.call() ?? parametreDateIso(maintenant());
     var n = 0;
     for (final d in definitions) {
-      final p = Parametres.semer(d);
+      final p = Parametres.semer(d, installeLe: jour);
       if (connues.contains(p.id)) continue;
       ecrireVersion(p.id, p.toJson());
       n++;
+    }
+    // LES GRAINES REMPLACÉES (validations du 10/12/2026, `graines_remplacees.dart`) : un poste déjà installé dont la clé ne porte que la version 0 semée, encore à l'ANCIENNE
+    // graine, reçoit une nouvelle version datée du jour au nouveau défaut ; une valeur réglée par la clinique n'est jamais touchée. Non comptées dans le rendu (ce ne sont pas
+    // des semis).
+    for (final g in grainesRemplacees) {
+      final d = definition(g.cle);
+      if (d == null || '${d.defaut ?? ''}' == '${g.ancienne ?? ''}') continue;
+      final vs = versions(g.cle);
+      if (vs.length != 1 || vs.single.version != 0 || '${vs.single.valeur ?? ''}' != '${g.ancienne ?? ''}') continue;
+      regler(g.cle, d.defaut, parametreDateIso(maintenant()), motif: g.motif);
     }
     return n;
   }

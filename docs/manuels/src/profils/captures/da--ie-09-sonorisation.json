@@ -1,0 +1,1395 @@
+{
+ "nom": "da--ie-09-sonorisation",
+ "ecran": "cfg-sonorisation",
+ "role": "da",
+ "taille": [
+  1440.0,
+  2400.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Tarifs et prix",
+   "rect": [
+    768.5,
+    141.0,
+    141.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Fiche acte / prestation",
+   "rect": [
+    917.8,
+    141.0,
+    209.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Tarification & information patient",
+   "rect": [
+    1134.8,
+    141.0,
+    281.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Ajouter une plage",
+   "rect": [
+    41.0,
+    746.0,
+    151.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer les réglages",
+   "rect": [
+    204.5,
+    743.0,
+    216.2,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    873.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    873.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    926.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    926.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1046.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1046.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1099.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1099.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1162.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1162.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1302.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1302.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1365.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1365.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1418.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1418.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1538.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1538.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1658.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1658.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1711.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1711.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1764.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1764.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1884.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1884.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    1937.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    1937.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    2057.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    2057.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    2110.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    2110.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    2230.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    2230.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Écouter",
+   "rect": [
+    1052.3,
+    2350.0,
+    92.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Importer un enregistrement (WAV)",
+   "rect": [
+    1152.4,
+    2350.0,
+    250.6,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Retirer la plage",
+   "icone": true,
+   "rect": [
+    292.5,
+    693.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   2400.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   2400.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   2400.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   870.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   910.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   954.6,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1114.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1219.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1244.3,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1259.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1275.8,
+   12.0,
+   19.6,
+   14.0
+  ],
+  "barre-profil": [
+   1305.3,
+   0.0,
+   122.7,
+   56.0
+  ],
+  "nom-courant": [
+   1351.3,
+   14.5,
+   54.7,
+   14.0
+  ],
+  "role-courant": [
+   1351.3,
+   28.5,
+   46.7,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   162.4,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   264.1,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.3,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   531.3,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   586.2,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   713.5,
+   60.0,
+   91.4,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   804.9,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   938.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1042.4,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-sonorisation|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   2271.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   166.5,
+   116.0,
+   121.9,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   132.5,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   50.0
+  ],
+  "sonorisation:note-voix": [
+   24.0,
+   317.0,
+   1392.0,
+   50.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   384.0,
+   1390.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   398.0,
+   1350.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   433.0,
+   1390.0,
+   362.0
+  ],
+  "sonorisation:sourdine": [
+   41.0,
+   449.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:volume": [
+   171.0,
+   489.0,
+   1138.0,
+   48.0
+  ],
+  "sonorisation:plancher-critique": [
+   171.0,
+   537.0,
+   267.6,
+   20.0
+  ],
+  "sonorisation:rafale": [
+   171.0,
+   563.0,
+   90.0,
+   48.0
+  ],
+  "sonorisation:rappel": [
+   171.0,
+   611.0,
+   90.0,
+   48.0
+  ],
+  "sonorisation:plage-0": [
+   41.0,
+   687.0,
+   1358.0,
+   48.0
+  ],
+  "sonorisation:plage-0-debut": [
+   101.0,
+   687.0,
+   80.0,
+   48.0
+  ],
+  "sonorisation:plage-0-fin": [
+   212.5,
+   687.0,
+   80.0,
+   48.0
+  ],
+  "sonorisation:plage-ajouter": [
+   41.0,
+   746.0,
+   151.5,
+   30.0
+  ],
+  "sonorisation:enregistrer": [
+   204.5,
+   743.0,
+   216.2,
+   36.0
+  ],
+  "sonorisation:ligne-accueil_bienvenue": [
+   25.0,
+   862.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-accueil_bienvenue": [
+   37.0,
+   868.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-accueil_bienvenue": [
+   662.2,
+   878.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-accueil_bienvenue": [
+   1052.3,
+   873.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-accueil_bienvenue": [
+   1152.4,
+   873.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-accueil_orientation": [
+   25.0,
+   915.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-accueil_orientation": [
+   37.0,
+   921.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-accueil_orientation": [
+   662.2,
+   931.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-accueil_orientation": [
+   1052.3,
+   926.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-accueil_orientation": [
+   1152.4,
+   926.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-notification_recue": [
+   25.0,
+   1035.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-notification_recue": [
+   37.0,
+   1041.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-notification_recue": [
+   662.2,
+   1051.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-notification_recue": [
+   1052.3,
+   1046.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-notification_recue": [
+   1152.4,
+   1046.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-notification_importante": [
+   25.0,
+   1088.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-notification_importante": [
+   37.0,
+   1094.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-notification_importante": [
+   662.2,
+   1104.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-notification_importante": [
+   1052.3,
+   1099.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-notification_importante": [
+   1152.4,
+   1099.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-alerte_critique": [
+   25.0,
+   1141.0,
+   1390.0,
+   73.0
+  ],
+  "sonorisation:actif-alerte_critique": [
+   37.0,
+   1157.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:critique-alerte_critique": [
+   77.0,
+   1167.0,
+   159.8,
+   20.0
+  ],
+  "sonorisation:source-alerte_critique": [
+   662.2,
+   1167.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-alerte_critique": [
+   1052.3,
+   1162.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-alerte_critique": [
+   1152.4,
+   1162.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-stock_rupture": [
+   25.0,
+   1281.0,
+   1390.0,
+   73.0
+  ],
+  "sonorisation:actif-stock_rupture": [
+   37.0,
+   1297.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:critique-stock_rupture": [
+   77.0,
+   1307.0,
+   159.8,
+   20.0
+  ],
+  "sonorisation:source-stock_rupture": [
+   662.2,
+   1307.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-stock_rupture": [
+   1052.3,
+   1302.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-stock_rupture": [
+   1152.4,
+   1302.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-stock_seuil": [
+   25.0,
+   1354.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-stock_seuil": [
+   37.0,
+   1360.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-stock_seuil": [
+   662.2,
+   1370.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-stock_seuil": [
+   1052.3,
+   1365.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-stock_seuil": [
+   1152.4,
+   1365.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-stock_peremption": [
+   25.0,
+   1407.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-stock_peremption": [
+   37.0,
+   1413.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-stock_peremption": [
+   662.2,
+   1423.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-stock_peremption": [
+   1052.3,
+   1418.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-stock_peremption": [
+   1152.4,
+   1418.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-rdv_rappel": [
+   25.0,
+   1527.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-rdv_rappel": [
+   37.0,
+   1533.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-rdv_rappel": [
+   662.2,
+   1543.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-rdv_rappel": [
+   1052.3,
+   1538.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-rdv_rappel": [
+   1152.4,
+   1538.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-labo_nouvelle_demande": [
+   25.0,
+   1647.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-labo_nouvelle_demande": [
+   37.0,
+   1653.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-labo_nouvelle_demande": [
+   662.2,
+   1663.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-labo_nouvelle_demande": [
+   1052.3,
+   1658.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-labo_nouvelle_demande": [
+   1152.4,
+   1658.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-labo_resultat_disponible": [
+   25.0,
+   1700.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-labo_resultat_disponible": [
+   37.0,
+   1706.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-labo_resultat_disponible": [
+   662.2,
+   1716.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-labo_resultat_disponible": [
+   1052.3,
+   1711.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-labo_resultat_disponible": [
+   1152.4,
+   1711.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-imagerie_nouvelle_demande": [
+   25.0,
+   1753.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-imagerie_nouvelle_demande": [
+   37.0,
+   1759.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-imagerie_nouvelle_demande": [
+   662.2,
+   1769.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-imagerie_nouvelle_demande": [
+   1052.3,
+   1764.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-imagerie_nouvelle_demande": [
+   1152.4,
+   1764.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-demande_nouvelle": [
+   25.0,
+   1873.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-demande_nouvelle": [
+   37.0,
+   1879.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-demande_nouvelle": [
+   662.2,
+   1889.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-demande_nouvelle": [
+   1052.3,
+   1884.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-demande_nouvelle": [
+   1152.4,
+   1884.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-validation_en_attente": [
+   25.0,
+   1926.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-validation_en_attente": [
+   37.0,
+   1932.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-validation_en_attente": [
+   662.2,
+   1942.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-validation_en_attente": [
+   1052.3,
+   1937.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-validation_en_attente": [
+   1152.4,
+   1937.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-caisse_alerte": [
+   25.0,
+   2046.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-caisse_alerte": [
+   37.0,
+   2052.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-caisse_alerte": [
+   662.2,
+   2062.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-caisse_alerte": [
+   1052.3,
+   2057.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-caisse_alerte": [
+   1152.4,
+   2057.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-facture_rejetee": [
+   25.0,
+   2099.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-facture_rejetee": [
+   37.0,
+   2105.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-facture_rejetee": [
+   662.2,
+   2115.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-facture_rejetee": [
+   1052.3,
+   2110.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-facture_rejetee": [
+   1152.4,
+   2110.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-sortie_a_facturer": [
+   25.0,
+   2219.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-sortie_a_facturer": [
+   37.0,
+   2225.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-sortie_a_facturer": [
+   662.2,
+   2235.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-sortie_a_facturer": [
+   1052.3,
+   2230.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-sortie_a_facturer": [
+   1152.4,
+   2230.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-sync_terminee": [
+   25.0,
+   2339.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-sync_terminee": [
+   37.0,
+   2345.0,
+   40.0,
+   40.0
+  ],
+  "sonorisation:source-sync_terminee": [
+   662.2,
+   2355.0,
+   390.1,
+   20.0
+  ],
+  "sonorisation:ecouter-sync_terminee": [
+   1052.3,
+   2350.0,
+   92.0,
+   30.0
+  ],
+  "sonorisation:importer-sync_terminee": [
+   1152.4,
+   2350.0,
+   250.6,
+   30.0
+  ],
+  "sonorisation:ligne-sync_echouee": [
+   25.0,
+   2392.0,
+   1390.0,
+   53.0
+  ],
+  "sonorisation:actif-sync_echouee": [
+   37.0,
+   2398.0,
+   40.0,
+   40.0
+  ],
+  "pied-legal": [
+   0.0,
+   2371.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   2378.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    870.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    910.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    954.6,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1114.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1219.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "10 alerte(s) en attente",
+   "rect": [
+    1259.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1305.3,
+    0.0,
+    122.7,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Retirer la plage",
+   "rect": [
+    292.5,
+    693.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

@@ -15,6 +15,7 @@ import 'package:sigh_poste/sync/service_demandes_import.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// T13, À TRAVERS LE VRAI POSTE : vraie mère Dart, vrai moteur de fileul, vrais ponts, vraie configuration diffusée.
 ///  - GARANTIES (configuration de la mère, famille R) : le fileul importe (écriture chez lui ET demande), la mère rejoue les contrôles sous le rôle de l'auteur, pose la version sous les MÊMES
@@ -32,9 +33,10 @@ List<List<Object?>> fichierGaranties(List<Map<String, Object?>> lignes) => [
 
 void main() {
   test('BOUT EN BOUT, VRAIE MÈRE : garanties datées (direct et demande, mêmes identifiants, version remplacée gardée) ; couvertures (direct seul) qui voyagent comme les fiches patient ; rien vers un téléphone', () async {
-    const port = 19613;
+    // 10/12/2026 : 19613 était aussi pris par `demandes_import_prestataires_sync_test` (collision quand les deux tournent ensemble).
+    const port = 19614;
     final d = Directory.systemTemp.createTempSync('garanties-sync');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
     await mere0.demarrer();
     addTearDown(() async {
@@ -195,11 +197,13 @@ void main() {
 
       Future<Set<String>> recues(String role, Map<String, Object?> extra) async {
         final c = (await appel('POST', '/admin/code', corps: {'etiquette': role, 'role': role, ...extra}, entetes: {'x-admin': 'secret-test'}))['code'];
-        final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-$role', 'plateforme': 'test'});
+        // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+        final uuidCanal = 'dev-$role';
+        final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'POST', '/appairage', corps: {'code': c, 'uuid': uuidCanal, 'plateforme': 'test'}, code: '$c');
         final noms = <String>{};
         var depuis = 0;
         while (true) {
-          final pull = await appel('GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+          final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
           if (pull['ops'] == null) fail('pull de $role à $depuis : $pull');
           final ops = (pull['ops'] as List).cast<Map>();
           for (final o in ops) {
@@ -213,10 +217,10 @@ void main() {
 
       final fileulOps = await recues('fileul', {});
       expect(fileulOps, containsAll(['garanties', 'couverturesAssurance']), reason: 'un fileul reçoit les deux');
-      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
       expect(mobileOps, isNotEmpty, reason: 'le téléphone lit bien le journal : l\'absence est une EXCLUSION, pas un journal vide');
       expect(mobileOps, isNot(contains('garanties')), reason: 'les taux conventionnés ne partent jamais vers un téléphone');
-      expect(mobileOps, isNot(contains('couverturesAssurance')), reason: 'quelle compagnie couvre quel patient : donnée nominative (RG-13)');
+      expect(mobileOps, isNot(contains('couverturesAssurance')), reason: 'quelle compagnie couvre quel patient : donnée nominative');
     } finally {
       http0.close(force: true);
       svcM.arreter();

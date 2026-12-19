@@ -44,6 +44,10 @@ Uint8List csv(List<List<String>> lignes) => Uint8List.fromList(utf8.encode('﻿$
 
 Magasin magasin() => Magasin({
       'examensLabo': const [],
+      // Décision du 08/12/2026 : l'import du catalogue des analyses écrit dans la collection de la fiche (`analyses`). Une fiche déjà tenue évite l'amorçage depuis le référentiel livré.
+      'analyses': [
+        {'id': 'ANA00', 'code': 'L00', 'designation': 'Analyse déjà tenue', 'categorie': 'Biochimie', 'echantillon': 'Sérum', 'delai': '2 h', 'statut': 'Actif'}
+      ],
       'assureurs': [
         {'id': 'A0', 'code': 'AFR', 'nom': 'AFRICAINE', 'statut': 'actif'}
       ],
@@ -61,7 +65,7 @@ class Cas {
 }
 
 final cas3 = [
-  Cas('analyses', 'm5-catalogue', 'examensLabo', 'a.csv', [jeuAnalyses.colonnes.map((c) => c.label).toList(), ['TST1', 'Examen de test', 'Biochimie', 'Sérum', '2 h']], 'code'),
+  Cas('analyses', 'm5-catalogue', 'analyses', 'a.csv', [jeuAnalyses.colonnes.map((c) => c.label).toList(), ['TST1', 'Examen de test', 'Biochimie', 'Sérum', '2 h']], 'code'),
   Cas('assureurs', 'm9-compagnies', 'assureurs', 'c.csv', [jeuAssureurs.colonnes.map((c) => c.label).toList(), ['NSIA', 'NSIA ASSURANCE', '0153212091', 'contact@exemple.bj', 'Signée']], 'code'),
   Cas('souscripteurs', 'm9-conventions', 'souscripteurs', 's.csv', [jeuSouscripteurs.colonnes.map((c) => c.label).toList(), ['Entreprise Test', 'TST/2026/0001', 'AFR', 'entreprise', '10', '2026-01-01', '']], 'police'),
 ];

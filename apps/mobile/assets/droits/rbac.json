@@ -33,8 +33,8 @@
   },
   {
    "id": "da",
-   "label": "Directrice de l’Administration et des Finances (DAF)",
-   "short": "DAF",
+   "label": "Direction Administrative",
+   "short": "Dir. Admin.",
    "color": "info",
    "home": "dash-direction",
    "labelOrigine": "Directrice Administrative",
@@ -119,7 +119,7 @@
    "home": "dash-rh",
    "labelOrigine": "Responsable RH",
    "shortOrigine": "RH",
-   "archive": true
+   "archive": false
   },
   {
    "id": "reception",
@@ -249,6 +249,16 @@
    "home": "dash-responsable-assurance",
    "labelOrigine": "Responsable Assurance",
    "shortOrigine": "Resp. Assurance",
+   "archive": false
+  },
+  {
+   "id": "responsable_bloc",
+   "label": "Responsable Bloc Opératoire",
+   "short": "Resp. Bloc",
+   "color": "success",
+   "home": "dash-responsable-bloc",
+   "labelOrigine": "Responsable Bloc Opératoire",
+   "shortOrigine": "Resp. Bloc",
    "archive": false
   }
  ],
@@ -772,7 +782,7 @@
     "annuler": false
    },
    "M6": {
-    "voir": true,
+    "voir": false,
     "editer": false,
     "annuler": false
    },
@@ -1531,7 +1541,7 @@
    },
    "MECEF": {
     "voir": true,
-    "editer": true,
+    "editer": false,
     "annuler": false
    },
    "M12": {
@@ -1663,14 +1673,14 @@
     "annuler": false
    },
    "M10": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "M11": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "M13": {
     "voir": false,
@@ -1683,9 +1693,9 @@
     "annuler": false
    },
    "RAP": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "M14": {
     "voir": false,
@@ -1718,9 +1728,9 @@
     "annuler": false
    },
    "DASH": {
-    "voir": false,
-    "editer": false,
-    "annuler": false
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "AUTH": {
     "horsMatrice": true
@@ -3315,6 +3325,129 @@
     "voir": false,
     "editer": false,
     "annuler": false
+   },
+   "DASH": {
+    "voir": true,
+    "editer": true,
+    "annuler": true
+   },
+   "AUTH": {
+    "horsMatrice": true
+   },
+   "SUP": {
+    "horsMatrice": true
+   }
+  },
+  "responsable_bloc": {
+   "M2": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M1": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M3": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M4": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M5": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M6": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M7": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M8": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M9": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "MECEF": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M12": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M10": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M11": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M13": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "GED": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "RAP": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "M14": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "CFG": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "IMP": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "MERE": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "RLS": {
+    "voir": false,
+    "editer": false,
+    "annuler": false
+   },
+   "PIL": {
+    "voir": true,
+    "editer": true,
+    "annuler": true
    },
    "DASH": {
     "voir": true,
@@ -9059,56 +9192,6 @@
     1,
     0
    ],
-   "m6-pharmacie-interne": [
-    1,
-    0,
-    0
-   ],
-   "m6-pharmacie-externe": [
-    1,
-    0,
-    0
-   ],
-   "m6-dashboard": [
-    1,
-    0,
-    0
-   ],
-   "m6-produits": [
-    1,
-    0,
-    0
-   ],
-   "m6-mouvements": [
-    1,
-    0,
-    0
-   ],
-   "m6-lots": [
-    1,
-    0,
-    0
-   ],
-   "m6-alertes": [
-    1,
-    0,
-    0
-   ],
-   "m6-pertes": [
-    1,
-    0,
-    0
-   ],
-   "m6-dispensation": [
-    1,
-    0,
-    0
-   ],
-   "m6-etiquetage": [
-    1,
-    0,
-    0
-   ],
    "m7-besoins": [
     1,
     1,
@@ -10937,27 +11020,27 @@
    ],
    "mecef-dashboard": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-factures": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-transmission": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-avoirs": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-journal": [
     1,
-    1,
+    0,
     0
    ],
    "mecef-config": [
@@ -11112,7 +11195,7 @@
    ],
    "m11-validation": [
     1,
-    0,
+    1,
     0
    ],
    "adm-validations": [
@@ -11150,6 +11233,16 @@
     1,
     0
    ],
+   "cfg-tarifs": [
+    1,
+    0,
+    0
+   ],
+   "cfg-catalogue": [
+    1,
+    0,
+    0
+   ],
    "imp-accueil": [
     1,
     1,
@@ -11176,26 +11269,6 @@
     1
    ],
    "imp-soldes-ouverture": [
-    1,
-    1,
-    1
-   ],
-   "dash-da": [
-    1,
-    1,
-    1
-   ],
-   "dash-croise": [
-    1,
-    1,
-    1
-   ],
-   "m10-cout-agent": [
-    1,
-    1,
-    1
-   ],
-   "m12-rentabilite-groupes": [
     1,
     1,
     1
@@ -11334,20 +11407,271 @@
     1,
     1,
     1
-   ],
-   "cfg-tarifs": [
-    1,
-    0,
-    0
-   ],
-   "cfg-catalogue": [
-    1,
-    0,
-    0
    ]
   },
-  "rh": {},
+  "rh": {
+   "m7-besoins": [
+    1,
+    1,
+    0
+   ],
+   "m10-fiches-poste": [
+    1,
+    1,
+    1
+   ],
+   "m10-dashboard": [
+    1,
+    1,
+    1
+   ],
+   "m10-personnel": [
+    1,
+    1,
+    1
+   ],
+   "m10-employe-profil": [
+    1,
+    1,
+    1
+   ],
+   "m10-contrats": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges-verification": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges-modeles": [
+    1,
+    1,
+    1
+   ],
+   "m10-badges-impression": [
+    1,
+    1,
+    1
+   ],
+   "m10-planning": [
+    1,
+    1,
+    1
+   ],
+   "m10-stats-gardes": [
+    1,
+    1,
+    1
+   ],
+   "m10-stats-permanences": [
+    1,
+    1,
+    1
+   ],
+   "m10-stats-presence": [
+    1,
+    1,
+    1
+   ],
+   "m10-presences": [
+    1,
+    1,
+    1
+   ],
+   "m10-conges": [
+    1,
+    1,
+    1
+   ],
+   "m10-missions": [
+    1,
+    1,
+    1
+   ],
+   "m10-evaluations": [
+    1,
+    1,
+    1
+   ],
+   "m10-sanctions": [
+    1,
+    1,
+    1
+   ],
+   "m10-primes": [
+    1,
+    1,
+    1
+   ],
+   "m10-evenements": [
+    1,
+    1,
+    1
+   ],
+   "m10-participations": [
+    1,
+    1,
+    1
+   ],
+   "m10-assurance-personnel": [
+    1,
+    1,
+    1
+   ],
+   "m10-prestataires": [
+    1,
+    1,
+    1
+   ],
+   "m10-securite-entretien": [
+    1,
+    1,
+    1
+   ],
+   "m11-prets-etudes": [
+    1,
+    1,
+    1
+   ],
+   "m11-dashboard": [
+    1,
+    1,
+    1
+   ],
+   "m11-calcul": [
+    1,
+    1,
+    1
+   ],
+   "m11-bulletins": [
+    1,
+    1,
+    1
+   ],
+   "m11-cotisations": [
+    1,
+    1,
+    1
+   ],
+   "m11-heures-sup": [
+    1,
+    1,
+    1
+   ],
+   "m11-avances": [
+    1,
+    1,
+    1
+   ],
+   "m11-ortb": [
+    1,
+    1,
+    1
+   ],
+   "m11-validation": [
+    1,
+    1,
+    1
+   ],
+   "rapports-bibliotheque": [
+    1,
+    1,
+    1
+   ],
+   "m10-cout-agent": [
+    1,
+    1,
+    1
+   ],
+   "dash-rh": [
+    1,
+    1,
+    1
+   ],
+   "index": [
+    1,
+    1,
+    1
+   ],
+   "auth-forgot": [
+    1,
+    1,
+    1
+   ],
+   "auth-reset": [
+    1,
+    1,
+    1
+   ],
+   "auth-2fa": [
+    1,
+    1,
+    1
+   ],
+   "auth-lock": [
+    1,
+    1,
+    1
+   ],
+   "error-404": [
+    1,
+    1,
+    1
+   ],
+   "error-403": [
+    1,
+    1,
+    1
+   ],
+   "plan-du-site": [
+    1,
+    1,
+    1
+   ],
+   "aide-apropos": [
+    1,
+    1,
+    1
+   ],
+   "parametres-hub": [
+    1,
+    1,
+    1
+   ],
+   "contact-editeur": [
+    1,
+    1,
+    1
+   ],
+   "sup-assistant": [
+    1,
+    1,
+    1
+   ],
+   "m10-propositions-planning": [
+    1,
+    1,
+    1
+   ],
+   "m10-mes": [
+    1,
+    1,
+    1
+   ]
+  },
   "reception": {
+   "m9-assures": [
+    1,
+    1,
+    0
+   ],
    "m2-agenda": [
     1,
     1,
@@ -13653,16 +13977,6 @@
     1,
     1,
     0
-   ],
-   "m6-stock-detail": [
-    1,
-    0,
-    0
-   ],
-   "m6-lots": [
-    1,
-    0,
-    0
    ]
   },
   "aide_comptable": {
@@ -14936,6 +15250,148 @@
     1,
     1,
     1
+   ],
+   "m1-patient-nouveau": [
+    1,
+    0,
+    0
+   ],
+   "m10-propositions-planning": [
+    1,
+    1,
+    0
+   ],
+   "m10-mes": [
+    1,
+    1,
+    0
+   ]
+  },
+  "responsable_bloc": {
+   "m1-patients": [
+    1,
+    0,
+    0
+   ],
+   "m1-patient-profil": [
+    1,
+    0,
+    0
+   ],
+   "m1-antecedents": [
+    1,
+    0,
+    0
+   ],
+   "m3-cpa": [
+    1,
+    1,
+    0
+   ],
+   "m3-bloc-cro": [
+    1,
+    0,
+    0
+   ],
+   "m3-cr-anesthesie": [
+    1,
+    0,
+    0
+   ],
+   "m3-bloc-checklist": [
+    1,
+    1,
+    0
+   ],
+   "m7-besoins": [
+    1,
+    1,
+    0
+   ],
+   "m10-planning": [
+    1,
+    0,
+    0
+   ],
+   "adm-validations": [
+    1,
+    0,
+    0
+   ],
+   "m3-stats-bloc": [
+    1,
+    0,
+    0
+   ],
+   "dash-chirurgien": [
+    1,
+    1,
+    0
+   ],
+   "index": [
+    1,
+    1,
+    1
+   ],
+   "auth-forgot": [
+    1,
+    1,
+    1
+   ],
+   "auth-reset": [
+    1,
+    1,
+    1
+   ],
+   "auth-2fa": [
+    1,
+    1,
+    1
+   ],
+   "auth-lock": [
+    1,
+    1,
+    1
+   ],
+   "error-404": [
+    1,
+    1,
+    1
+   ],
+   "error-403": [
+    1,
+    1,
+    1
+   ],
+   "plan-du-site": [
+    1,
+    1,
+    1
+   ],
+   "aide-apropos": [
+    1,
+    1,
+    1
+   ],
+   "parametres-hub": [
+    1,
+    1,
+    1
+   ],
+   "contact-editeur": [
+    1,
+    1,
+    1
+   ],
+   "sup-assistant": [
+    1,
+    1,
+    1
+   ],
+   "m1-dossier-medical": [
+    1,
+    0,
+    0
    ],
    "m1-patient-nouveau": [
     1,

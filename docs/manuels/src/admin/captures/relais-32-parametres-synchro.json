@@ -1,0 +1,182 @@
+{
+ "nom": "relais-32-parametres-synchro",
+ "ecran": "/panneau/parametres",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  1002
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Enregistrer les réglages de synchronisation",
+   "rect": [
+    39,
+    922.9,
+    323.3,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   14,
+   14.7,
+   1102,
+   973.2
+  ],
+  "champ:Durée de conservation de l’historique": [
+   450.4,
+   211.9,
+   265.8,
+   40
+  ],
+  "champ:Intervalle entre deux relevés de l’historique": [
+   450.4,
+   276.9,
+   265.8,
+   40
+  ],
+  "champ:Mère en retard au-delà de": [
+   450.4,
+   341.9,
+   265.8,
+   40
+  ],
+  "champ:Mère silencieuse au-delà de": [
+   450.4,
+   406.9,
+   265.8,
+   40
+  ],
+  "champ:Fileul en retard au-delà de": [
+   450.4,
+   471.9,
+   265.8,
+   40
+  ],
+  "champ:Fileul silencieux au-delà de": [
+   450.4,
+   536.9,
+   265.8,
+   40
+  ],
+  "champ:Fileul en retard au-delà de (journal)": [
+   450.4,
+   601.9,
+   265.8,
+   40
+  ],
+  "champ:Mobile en retard au-delà de": [
+   450.4,
+   666.9,
+   265.8,
+   40
+  ],
+  "champ:Mobile silencieux au-delà de": [
+   450.4,
+   731.9,
+   265.8,
+   40
+  ],
+  "champ:Fileul jamais vu : alerte après": [
+   450.4,
+   796.9,
+   265.8,
+   40
+  ],
+  "champ:Boîte qui grossit au-delà de": [
+   450.4,
+   861.9,
+   265.8,
+   40
+  ],
+  "col:Réglage": [
+   40,
+   153.9,
+   394.4,
+   45.5
+  ],
+  "col:Bornes": [
+   732.1,
+   153.9,
+   357.9,
+   45.5
+  ],
+  "ligne:1:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   199.4,
+   1050,
+   65
+  ],
+  "ligne:2:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   264.4,
+   1050,
+   65
+  ],
+  "ligne:3:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   329.4,
+   1050,
+   65
+  ],
+  "ligne:4:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   394.4,
+   1050,
+   65
+  ],
+  "ligne:5:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   459.4,
+   1050,
+   65
+  ],
+  "ligne:6:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   524.4,
+   1050,
+   65
+  ],
+  "ligne:7:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   589.4,
+   1050,
+   65
+  ],
+  "ligne:8:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   654.4,
+   1050,
+   65
+  ],
+  "ligne:9:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   719.4,
+   1050,
+   65
+  ],
+  "ligne:10:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   784.4,
+   1050,
+   65
+  ],
+  "ligne:11:SYNCHRONISATION : CONSERVATION ET SEUILS": [
+   40,
+   849.4,
+   1050,
+   64.5
+  ],
+  "note:Réglages de l’écran « Synchronisation », enregistr": [
+   39,
+   69.9,
+   1052,
+   71
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

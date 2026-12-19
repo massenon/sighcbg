@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config_poste.dart';
+import '../../core/donnees_navigation.dart' show DonneesNavigation;
+import 'rha_affectations.dart';
 import 'rha_conges.dart';
 import 'rha_contrats.dart';
 import 'rha_dashboard.dart';
 import 'rha_fiches_poste.dart';
 import 'rha_missions.dart';
 import 'rha_personnel.dart';
+import 'rha_grille_salariale.dart';
 import 'rha_prestataires.dart';
 import 'rha_profil.dart';
+import 'rha_remuneration.dart';
 import 'rhb_evaluations.dart';
 import 'rhb_planning.dart';
 import 'rhb_presences.dart';
@@ -19,7 +23,9 @@ import 'rhb_sanctions.dart';
 import 'rhb_stats_gardes.dart';
 import 'rhb_stats_permanences.dart';
 import 'rhb_stats_presence.dart';
+import 'rhc_assurance_m10.dart';
 import 'rhc_assurance_personnel.dart';
+import 'dechets_biomedicaux.dart';
 import 'rhc_badges.dart';
 import 'rhc_badges_impression.dart';
 import 'rhc_badges_modeles.dart';
@@ -59,4 +65,17 @@ final Map<String, ConstruireEcran> ecransM10 = {
   'm10-participations': (c, cfg) => const EcranParticipations(),
   'm10-assurance-personnel': (c, cfg) => const EcranAssurancePersonnel(),
   'm10-securite-entretien': (c, cfg) => const EcranSecuriteEntretien(),
+  DonneesNavigation.ecranDechetsBiomedicaux: (c, cfg) => const EcranDechetsBiomedicaux(),
+  // Module RH, lot 3 (24/11/2026) : « Affectation de poste » (registre, organigramme des postes), rangée « Affectations et carrière » du ruban RH.
+  DonneesNavigation.ecranAffectations: (c, cfg) => const EcranAffectations(),
+  // Module RH, lot 4 (24/11/2026) : « Propositions à valider » (rémunérations) et « Grille salariale », même rangée.
+  DonneesNavigation.ecranRemunerationsAValider: (c, cfg) => const EcranRemunerationsAValider(),
+  DonneesNavigation.ecranGrilleSalariale: (c, cfg) => const EcranGrilleSalariale(),
+  // Assurance du personnel (M10, Direction, 06/12/2026) : tableau de bord et suivi, répertoire, fiche agent et famille, émission et registre des bons (non fiscalisés).
+  // 08/12/2026 : le tableau de bord est FONDU dans « Assurance du personnel » ; son identifiant reste un alias de l'écran fusionné (`DonneesNavigation.ecransFusionnes`).
+  DonneesNavigation.ecranAssuranceTableau: (c, cfg) => const EcranAssurancePersonnel(),
+  DonneesNavigation.ecranAssuranceRepertoire: (c, cfg) => const EcranAssuranceRepertoire(),
+  DonneesNavigation.ecranAssuranceFiche: (c, cfg) => const EcranAssuranceFiche(),
+  DonneesNavigation.ecranAssuranceBons: (c, cfg) => const EcranAssuranceBons(),
+  DonneesNavigation.ecranAssuranceVerifierBon: (c, cfg) => const EcranVerifierBonM10(),
 };

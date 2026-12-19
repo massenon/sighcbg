@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Relais\Format;
+use App\Relais\IndicateursClinique;
+use App\Relais\Synchro\Boites;
 use App\Relais\Synchro\Historique;
 use App\Relais\Synchro\ListeBlanche;
+use App\Relais\Synchro\Reglages;
+use App\Relais\Synchro\Silences;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Relais\Format;
-use App\Relais\IndicateursClinique;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -74,8 +77,10 @@ class RelaisController extends Controller
             ->where('dir', $dir)->where('appareil', $appareil)->where('n', '>', $depuisN)
             ->orderBy('n')->limit($limite)
             ->get(['rid', 'id', 'appareil', 'dir', 'n', 'nonce', 'ct']);
+        /* ADR-0010 : le PLANCHER d'une boîte nettoyée (dernier rang retiré, déjà accusé) : un lecteur qui part d'avant sait que ce n'est pas un trou. */
+        $plancher = (int) DB::table('relais_accuses')->where('appareil', $appareil)->where('dir', $dir)->value('plancher_n');
 
-        return ['env' => $rows, 'fin' => $rows->count() < $limite];
+        return ['env' => $rows, 'fin' => $rows->count() < $limite, 'plancher_n' => $plancher];
     }
 
     // --- la mère déclare un code d'appairage (par son hachage) ------------------------------
@@ -86,10 +91,15 @@ class RelaisController extends Controller
            pas la valeur. L'autorité est la table de la mère, relue à chaque dépôt. */
         $profil = $r->input('profil');
         $fonction = $r->input('fonction');
-        $expire = $r->input('expire_le');
+        /* Un code d'appairage n'a PAS de durée de validité (Direction, 03/12/2026) : un éventuel `expire_le` envoyé par une mère plus ancienne est ignoré, jamais stocké ni contrôlé. */
+        /* 24/11/2026 : un corps sans empreinte (`{}`) répondait {ok:true} et ne posait AUCUN code utilisable : la mère croyait avoir déclaré un code que personne ne pouvait appairer. L'empreinte
+           (SHA-256 du code, 64 caractères hexadécimaux) est exigée ; sinon refus nommé, rien n'est écrit. */
+        $hash = $r->input('hash');
+        if (! is_string($hash) || ! preg_match('/^[0-9a-f]{64}$/', $hash)) {
+            $this->refus(422, 'hash_invalide', 'Le code d\'appairage doit être déclaré par son empreinte SHA-256 (64 caractères hexadécimaux).', ['geste' => 'Générer un nouveau code à la console de la mère']);
+        }
         DB::table('relais_codes')->insertOrIgnore([
-            'hash' => (string) $r->input('hash'), 'utilise' => false, 'cree' => (int) (microtime(true) * 1000),
-            'expire_le' => is_numeric($expire) && (int) $expire > 0 ? (int) $expire : null,
+            'hash' => $hash, 'utilise' => false, 'cree' => (int) (microtime(true) * 1000),
             'profil' => is_string($profil) && $profil !== '' ? mb_substr($profil, 0, 32) : null,
             'fonction' => is_string($fonction) && $fonction !== '' ? mb_substr($fonction, 0, 32) : null,
         ]);
@@ -108,8 +118,8 @@ class RelaisController extends Controller
         if ($c->utilise) {
             $this->refus(403, 'code_utilise', 'Code déjà utilisé.');
         }
-        if ($c->expire_le !== null && (int) (microtime(true) * 1000) > (int) $c->expire_le) {
-            $this->refus(403, 'code_expire', 'Ce code a expiré : demander un nouveau code à la console de la mère.');
+        if (($c->coupe_le ?? null) !== null) {
+            $this->refus(403, 'code_coupe', 'Ce code a été coupé au panneau du relais.', ['geste' => 'Demander un nouveau code à la console de la mère']);
         }
         $uuid = (string) $r->input('uuid');
         if ($uuid === '') {
@@ -159,7 +169,24 @@ class RelaisController extends Controller
         }
         $deja = DB::table('relais_enveloppes')->where('id', $e['id'])->first(['rid']);
         if ($deja) {
+            // Lot I : un RENVOI (même id) est compté pour le panneau, sans rien écrire d'autre.
+            Boites::noter($e['appareil'], $e['dir'], Boites::RENVOI);
+
             return response()->json(['rid' => $deja->rid, 'rejeu' => true]);
+        }
+        /* ADR-0010 : une enveloppe a une TAILLE MAXIMALE et une boîte un QUOTA (octets en attente, non accusés). Refus nommés, rien d'écrit : l'émetteur garde son enveloppe et
+           redéposera quand la boîte se videra (un hébergement mutualisé a un espace borné). Le jugement porte sur la taille, jamais sur le contenu. */
+        $taille = strlen($e['ct']);
+        $boite = in_array($e['dir'], ['vers_mere', 'vers_mobile'], true); // le journal de la mère, les journaux pair et les copies ne sont pas des boîtes : jamais bornés ici
+        if ($boite && $taille > (int) config('relais.enveloppe_octets_max')) {
+            Boites::noter($e['appareil'], $e['dir'], 'enveloppe_trop_grosse');
+            $this->refus(413, 'enveloppe_trop_grosse', 'Cette enveloppe dépasse la taille maximale acceptée par le relais.', ['geste' => 'Réduire la taille des tranches (réglage sync.trancheRelaisFileul de la mère)']);
+        }
+        $accuse = $boite ? (int) DB::table('relais_accuses')->where('appareil', $e['appareil'])->where('dir', $e['dir'])->value('n') : 0;
+        $enAttente = $boite ? (int) DB::table('relais_enveloppes')->where('appareil', $e['appareil'])->where('dir', $e['dir'])->where('n', '>', $accuse)->sum('taille') : 0;
+        if ($boite && $enAttente + $taille > (int) config('relais.quota_boite_octets')) {
+            Boites::noter($e['appareil'], $e['dir'], 'quota_depasse');
+            $this->refus(413, 'quota_depasse', 'La boîte de cet appareil au relais est pleine : ce qui est en attente n\'a pas encore été relevé.', ['geste' => 'Laisser l\'appareil (ou la mère) relever sa boîte ; le dépôt repartira seul']);
         }
         try {
             $rid = DB::table('relais_enveloppes')->insertGetId([
@@ -168,6 +195,7 @@ class RelaisController extends Controller
                 'recu' => (int) (microtime(true) * 1000),
             ], 'rid');
         } catch (UniqueConstraintViolationException) {
+            Boites::noter($e['appareil'], $e['dir'], 'rang_deja_pris');
             $this->refus(409, 'rang_deja_pris', 'Ce rang est déjà occupé par une autre enveloppe.');
         }
 
@@ -227,12 +255,51 @@ class RelaisController extends Controller
         return response()->json(['appareils' => $rows]);
     }
 
+    /** Lot G (24/11/2026) : les SILENCES OUVERTS par appareil (calculés par la tâche planifiée) et les délais en vigueur. Identifiants et dates seulement ; la mère seule. */
+    public function silencesMere(Request $r): JsonResponse
+    {
+        $this->exigerMere($r);
+        $seuils = [];
+        foreach (array_keys(Silences::DEFAUTS) as $type) {
+            $seuils[$type] = Silences::seuilMinutes($type);
+        }
+
+        return response()->json(['silences' => Silences::ouverts(), 'seuils_min' => $seuils]);
+    }
+
     public function compteur(Request $r): JsonResponse
     {
         $a = $this->appareil($r);
         $max = DB::table('relais_enveloppes')->where('dir', 'vers_mobile')->where('appareil', $a->uuid)->max('n');
+        // 24/11/2026 (message dédié du téléphone « mère coupée ») : un BOOLÉEN, le silence de la mère jugé sur le seuil réglé en base (le même que l'alerte « battement ») ; rien d'autre.
+        $bt = DB::table('relais_meta')->where('k', 'battement')->value('v');
+        $silencieuse = $bt === null || Format::maintenant() - (int) $bt > Reglages::seuilBattementMs();
 
-        return response()->json(['max_n' => (int) $max]);
+        return response()->json(['max_n' => (int) $max, 'mere_silencieuse' => $silencieuse]);
+    }
+
+    /**
+     * ADR-0010 : la mère ANNONCE jusqu'à quel rang une boîte a été relevée et appliquée (`vers_mere` : par elle ; `vers_mobile` : par l'appareil). Schéma fermé : un appareil, un sens
+     * parmi deux, un rang entier ; le rang ne recule jamais. Le nettoyage planifié (`relais:nettoyer`) ne retire que ce qui est accusé.
+     */
+    public function accuse(Request $r): JsonResponse
+    {
+        $this->exigerMere($r);
+        $appareil = $r->input('appareil');
+        $dir = $r->input('dir');
+        $n = $r->input('n');
+        if (! is_string($appareil) || $appareil === '' || strlen($appareil) > 64 || ! in_array($dir, ['vers_mere', 'vers_mobile'], true) || ! is_int($n) || $n < 0
+            || array_diff(array_keys($r->all()), ['appareil', 'dir', 'n']) !== []) {
+            $this->refus(422, 'accuse_invalide', 'Un accusé porte un appareil, un sens (vers_mere ou vers_mobile) et un rang entier, rien d\'autre.');
+        }
+        $actuel = DB::table('relais_accuses')->where('appareil', $appareil)->where('dir', $dir)->first();
+        if (! $actuel) {
+            DB::table('relais_accuses')->insert(['appareil' => $appareil, 'dir' => $dir, 'n' => $n, 'plancher_n' => 0, 'maj' => (int) (microtime(true) * 1000)]);
+        } elseif ($n > (int) $actuel->n) {
+            DB::table('relais_accuses')->where('appareil', $appareil)->where('dir', $dir)->update(['n' => $n, 'maj' => (int) (microtime(true) * 1000)]);
+        }
+
+        return response()->json(['ok' => true]);
     }
 
     public function revoquer(Request $r): JsonResponse
@@ -263,14 +330,28 @@ class RelaisController extends Controller
         if (is_array($actuelle) && ($actuelle['uuid'] ?? null) !== $uuid) {
             $bt = $this->meta('battement');
             $age = $bt ? $maintenant - (int) $bt : null;
-            $silencieuse = $age === null || $age > (int) config('relais.seuil_battement_ms');
+            $silencieuse = $age === null || $age > Reglages::seuilBattementMs();
+            $ancienne = (string) ($actuelle['etiquette'] ?? '?');
+            // REMPLACEMENT DE LA MÈRE (essai piloté du 24/11/2026) : le refus dit au poste le NOM de l'ancienne mère et si elle est silencieuse, pour que le dialogue n'offre
+            // « Remplacer la mère » qu'à bon escient et exige la saisie de ce nom (confirmation renforcée).
+            $plus = ['etiquette_actuelle' => $ancienne, 'silencieuse' => $silencieuse, 'geste' => $silencieuse
+                ? 'L’ancienne mère ne bat plus : la remplacer (reprise après réinstallation) en saisissant son nom, ou l’arrêter proprement'
+                : 'Arrêter d’abord l’ancienne mère (Désactiver le mode mère sur ce poste), puis recommencer'];
             if (! $remplacer) {
-                $this->refus(409, 'mere_deja_active', 'Une mère est déjà active : « '.($actuelle['etiquette'] ?? '?').' » depuis le '.date('d/m/Y H:i', (int) (($actuelle['depuis'] ?? 0) / 1000)).'. Il ne peut y avoir qu\'un seul poste mère par clinique.');
+                $this->refus(409, 'mere_deja_active', 'Une mère est déjà active : « '.$ancienne.' » depuis le '.date('d/m/Y H:i', (int) (($actuelle['depuis'] ?? 0) / 1000)).'. Il ne peut y avoir qu\'un seul poste mère par clinique.', $plus);
             }
             if (! $silencieuse) {
-                $this->refus(409, 'mere_vivante', 'La mère « '.($actuelle['etiquette'] ?? '?').' » a battu il y a '.round($age / 1000).' s : elle ne peut pas être remplacée tant qu\'elle est vivante. Arrêtez-la d\'abord.');
+                DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacement_refuse', 'detail' => 'mere_vivante : '.$ancienne]);
+                $this->refus(409, 'mere_vivante', 'La mère « '.$ancienne.' » a battu il y a '.round($age / 1000).' s : elle ne peut pas être remplacée tant qu\'elle est vivante. Arrêtez-la d\'abord.', $plus);
             }
-            DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacee', 'detail' => ($actuelle['etiquette'] ?? '?').' → '.$etiquette]);
+            // La saisie du nom de l'ancienne mère est vérifiée ICI aussi (pas seulement à l'écran) : un remplacement sans elle est refusé en le nommant.
+            if (mb_strtolower(trim((string) $r->input('confirmation', ''))) !== mb_strtolower(trim($ancienne))) {
+                DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacement_refuse', 'detail' => 'confirmation_invalide : '.$ancienne]);
+                $this->refus(422, 'confirmation_remplacement_invalide', 'Le nom saisi n’est pas celui de l’ancienne mère (« '.$ancienne.' ») : rien n’a changé.', ['geste' => 'Saisir exactement le nom de l’ancienne mère, puis confirmer'] + $plus);
+            }
+            DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_remplacee', 'detail' => $ancienne.' → '.$etiquette]);
+            // La nouvelle mère n'a pas encore battu : le battement de l'ancienne ne doit pas la faire passer pour silencieuse (remplacements croisés).
+            $this->poserMeta('battement', (string) $maintenant);
         } elseif (! is_array($actuelle)) {
             DB::table('relais_audit')->insert(['quand' => $maintenant, 'acteur' => 'mere:'.$uuid, 'action' => 'mere_activee', 'detail' => $etiquette]);
         }
@@ -378,7 +459,7 @@ class RelaisController extends Controller
 
         return response()->json([
             'age_battement_ms' => $age,
-            'alerte_battement' => $age === null || $age > (int) config('relais.seuil_battement_ms'),
+            'alerte_battement' => $age === null || $age > Reglages::seuilBattementMs(),
             'indicateurs' => (object) $ind,
             'nb_enveloppes' => DB::table('relais_enveloppes')->count(),
         ]);

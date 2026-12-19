@@ -20,6 +20,9 @@ import 'package:sigh_mobile/moteur/moteur_mobile.dart';
 
 import 'aide_mobile.dart';
 import 'aide_suite.dart';
+import 'direction_ecrans_test.dart' as dir show FauxMoteurDirection, recu;
+import 'mon_service_ecrans_test.dart' as svc show FauxMoteurService, recue;
+import 'synchronisation_reappairage_test.dart' as syn show FauxMoteurSynchro, svc, instant;
 
 final String? _sortie = Platform.environment['SIGH_CAPTURES'];
 const _taille = Size(412, 900);
@@ -58,6 +61,23 @@ Geste cle(String k) => (t) async {
       await _pomper(t);
     };
 
+/// Fait glisser la barre d'onglets vers la gauche : sur un téléphone étroit, les derniers onglets sont hors de l'écran.
+Geste glisserOnglets() => (t) async {
+      final f = find.byType(TabBar);
+      if (f.evaluate().isEmpty) return;
+      await t.drag(f.first, const Offset(-500, 0));
+      await _pomper(t, 4);
+    };
+
+/// Sélectionne l'onglet de rang [i] de la barre d'onglets (le dernier est hors de l'écran d'un téléphone étroit).
+Geste ongletNumero(int i) => (t) async {
+      final f = find.byType(TabBar);
+      if (f.evaluate().isEmpty) return;
+      final c = t.widget<TabBar>(f.first).controller ?? DefaultTabController.of(t.element(f.first));
+      c.animateTo(i);
+      await _pomper(t, 8);
+    };
+
 Geste ecrire(String k, String texte) => (t) async {
       final f = find.byKey(Key(k));
       if (f.evaluate().isEmpty) return;
@@ -84,7 +104,7 @@ Geste natureAnalyse() => (t) async {
 class _Cap {
   const _Cap(this.nom, this.moteur, {this.gestes = const [], this.coffre, this.hauteur = 900});
   final String nom;
-  final FauxMoteur Function() moteur;
+  final MoteurMobile Function() moteur;
   final List<Geste> gestes;
   final CoffrePin Function()? coffre;
   final double hauteur;
@@ -143,6 +163,17 @@ final _captures = <_Cap>[
     m.etat.value = const EtatMobile(horsLigne: false, aTraiter: 1);
     return m;
   }, gestes: [cle('bandeau')]),
+  // 23 et 24/11/2026 : « Mon service » du soignant, écran « Synchronisation », réappairage, téléphone de la Direction.
+  _Cap('m21-mon-service', () => svc.FauxMoteurService(fonction: 'infirmier', vue: svc.recue())..profil = ProfilMobile.soignant, gestes: [ongletNumero(2)], hauteur: 1500),
+  _Cap('m22-synchronisation', () {
+    final m = syn.FauxMoteurSynchro(service: syn.svc)..profil = ProfilMobile.soignant;
+    m.etat.value = EtatMobile(appaire: true, horsLigne: false, enAttente: 2, derniereSyncLe: syn.instant.subtract(const Duration(minutes: 12)), protocole: 1);
+    return m;
+  }, gestes: [cle('ouvrir-synchro')], hauteur: 1000),
+  _Cap('m23-reappairage-requis', () => syn.FauxMoteurSynchro(service: '')..profil = ProfilMobile.soignant, hauteur: 900),
+  _Cap('m24-reappairage-saisie', () => syn.FauxMoteurSynchro(service: '')..profil = ProfilMobile.soignant, gestes: [cle('saisir-nouveau-code')], hauteur: 1100),
+  _Cap('m25-direction-tableau', () => dir.FauxMoteurDirection(fonction: 'direction', tableau: dir.recu()), hauteur: 1500),
+  _Cap('m26-direction-validations', () => dir.FauxMoteurDirection(fonction: 'direction', tableau: dir.recu()), gestes: [ongletNumero(2)], hauteur: 1300),
 ];
 
 List<double> _rect(Rect r) => [r.left, r.top, r.width, r.height].map((v) => (v * 10).roundToDouble() / 10).toList();
@@ -206,7 +237,7 @@ void main() {
       // Le défilement d'un `ensureVisible` est remis en haut : la capture montre l'écran tel qu'il s'ouvre.
       for (final s in find.byType(Scrollable).evaluate()) {
         final st = (s as StatefulElement).state as ScrollableState;
-        if (st.position.pixels != 0) st.position.jumpTo(0);
+        if (st.widget.axis == Axis.vertical && st.position.pixels != 0) st.position.jumpTo(0);
       }
       await _pomper(t, 3);
       final reperes = _reperes(t, taille);

@@ -1,62 +1,49 @@
 'use strict';
-/* Scénario APP1 (Direction de Baguidi, 18/11/2026 : « plus de valeur en dur — toutes les valeurs seront des réglages ou paramétrables ») : la DURÉE DE VALIDITÉ d'un code d'appairage est un RÉGLAGE de la
-   mère (`mere.validiteCodeAppairageMinutes`), daté et borné, relu à chaque émission, et RENDU AVEC LE CODE (`validite_s`, `expire`) pour un poste ordinaire COMME pour un mobile. Les écrans la lisent
-   dans cette réponse : aucun n'écrit « 15 minutes ». Miroir de `sync_dart/lib/src/mere.dart` (`Mere.validiteCodeMs`) et de `domaine/lib/src/mere/reprise_poste_regles.dart` (`cleValiditeCodeAppairage`).
-   Ici, SANS surcharge de lancement (`--code-ttl`) : c'est le réglage qui décide. Ce que les écrans disent de cette durée (ou de son absence) est éprouvé par les tests du poste. */
+/* Scénario APP1 : un code d'appairage n'a PAS de durée de validité (décision de la Direction) : il est à usage unique et annulable, mais n'expire pas. La mère ne rend avec le code ni durée
+   (`validite_s`) ni échéance (`expire`), pour un poste ordinaire COMME pour un mobile ; l'ancien réglage `mere.validiteCodeAppairageMinutes`, s'il traîne encore dans la base (fiche déjà écrite),
+   est IGNORÉ (lecture tolérante, rien n'est supprimé). Miroir de `sync_dart/lib/src/mere.dart` (`POST /admin/code`, `POST /admin/code-mobile`) et de
+   `sync_dart/test/sans_expiration_appairage_test.dart`. Ce que les écrans disent du code (sans « expire ») est éprouvé par les tests du poste et du domaine (`validite_code_parite_test.dart`). */
 const P = require('./parametres');
 
-const CLE = 'mere.validiteCodeAppairageMinutes';
-const DEF = { cle: CLE, famille: 'mere', type: 'entier', defaut: 15, source: 'fixture du banc (miroir de la définition du domaine)' };
+const CLE = 'mere.validiteCodeAppairageMinutes'; // l'ANCIEN réglage, retiré : une fiche écrite avant la décision doit rester sans effet
+const DEF = { cle: CLE, famille: 'mere', type: 'entier', defaut: 0, source: 'fixture du banc (ancien réglage, retiré)' };
 const local = (d) => `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const sansEcheance = (r) => r && typeof r.code === 'string' && r.validite_s === undefined && r.expire === undefined;
 
 module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
   async APP1() {
-    titre('APP-APP1 · validité d\'un code d\'appairage : réglage de la mère (daté, borné), annoncé avec le code (poste ordinaire et mobile), jamais écrit par un écran');
+    titre('APP-APP1 · code d\'appairage sans durée de validité : ni durée ni échéance (poste ordinaire et mobile), ancien réglage ignoré, usage unique conservé');
     const m = await monde({ relais: true });
     const poste = async (etiquette) => (await m.mere.admin('POST', '/admin/code', { role: 'fileul', etiquette })).json;
     const mobile = async (etiquette) => (await m.mere.admin('POST', '/admin/code-mobile', { etiquette, profil: 'reception' })).json;
-    const regler = (valeur, dateEffet, version) => {
+    /* Une fiche de l'ANCIEN réglage, écrite comme avant la décision (la mère la garde telle quelle : rien n'est supprimé). */
+    const reglerAncien = (valeur, dateEffet, version) => {
       const v = P.proposer({ definition: DEF, versions: [], usages: [], valeur, dateEffet, auteur: 'admin', creeLe: '2026-11-18T08:00:00Z', motif: 'banc' });
       v.fiche.version = version;
       return m.mere.admin('POST', '/admin/referentiel', { collection: 'parametres', fiche: `${CLE}@${dateEffet}@${version}`, champs: v.fiche }).then((r) => r.json);
     };
-    const aujourdhui = local(new Date());
     const hier = local(new Date(Date.now() - 86400000));
-    const demain = local(new Date(Date.now() + 86400000));
 
-    /* 1. Aucun réglage posé : la valeur d'attente de la définition, annoncée avec le code. */
+    /* 1. La mère rend le code SANS durée ni échéance, pour un poste comme pour un mobile. */
     const a0 = await poste('A0');
     const b0 = await mobile('T0');
-    verifier('sans réglage posé, la mère annonce la valeur d\'attente (15 minutes) avec le code d\'un POSTE', a0.validite_s === 900 && typeof a0.expire === 'number', a0);
-    verifier('… et avec le code d\'un MOBILE (même réponse, jamais « 15 minutes » écrit par l\'écran)', b0.validite_s === 900 && typeof b0.expire === 'number' && typeof b0.cle === 'string', b0);
-    verifier('l\'échéance annoncée tient la durée annoncée', Math.abs((a0.expire - Date.now()) - a0.validite_s * 1000) < 5000, a0);
+    verifier('le code d\'un POSTE est rendu sans durée de validité ni échéance', sansEcheance(a0), a0);
+    verifier('… et celui d\'un MOBILE aussi (avec sa clé), jamais une durée à afficher', sansEcheance(b0) && typeof b0.cle === 'string', b0);
 
-    /* 2. Un réglage daté d'hier s'applique aux codes émis ensuite ; celui d'avant garde l'échéance qu'il a reçue. */
-    const r1 = await regler(30, hier, 1);
-    verifier('la mère accepte la version datée du réglage', r1.statut === 'acceptee', r1);
+    /* 2. L'ancien réglage, s'il existe encore dans la base (1 minute, en vigueur depuis hier), est sans effet. */
+    const r1 = await reglerAncien(1, hier, 1);
+    verifier('une fiche de l\'ancien réglage reste lisible (la mère la garde, rien n\'est supprimé)', r1.statut === 'acceptee', r1);
     const a1 = await poste('A1');
     const b1 = await mobile('T1');
-    verifier('le réglage (30 minutes) est annoncé pour un poste ET pour un mobile, dès l\'émission suivante', a1.validite_s === 1800 && b1.validite_s === 1800, [a1, b1]);
-    verifier('le code émis AVANT le réglage garde son échéance (900 s)', a0.validite_s === 900);
+    verifier('l\'ancien réglage est IGNORÉ : aucun code émis ensuite ne porte de durée ni d\'échéance', sansEcheance(a1) && sansEcheance(b1), [a1, b1]);
 
-    /* 3. Une version à venir ne s'applique pas encore. */
-    const r2 = await regler(5, demain, 2);
-    verifier('une version datée de demain est acceptée', r2.statut === 'acceptee', r2);
-    verifier('… mais ne s\'applique pas encore : la durée annoncée reste celle d\'aujourd\'hui (30 minutes)', (await poste('A2')).validite_s === 1800);
-
-    /* 4. Borné : une valeur hors bornes retombe sur la valeur d'attente, jamais sur zéro ni sur une durée absurde. */
-    const r3 = await regler(100000, aujourdhui, 3);
-    verifier('une version hors bornes est stockée telle quelle par la mère (le contrôle de bornes est à la lecture)', r3.statut === 'acceptee', r3);
-    const a3 = await poste('A3');
-    verifier('hors bornes (100000 minutes) : la valeur d\'attente (15 minutes), jamais la valeur absurde', a3.validite_s === 900, a3);
-    const r4 = await regler(20, aujourdhui, 4);
-    verifier('une version plus récente et valide reprend la main (20 minutes)', r4.statut === 'acceptee' && (await poste('A4')).validite_s === 1200 && (await mobile('T4')).validite_s === 1200, r4);
-
-    /* 5. Le code émis sous le réglage sert vraiment (le réglage n'est pas qu'affiché). */
+    /* 3. Le code sert vraiment, une seule fois (usage unique conservé). */
     const f = await m.fileul('F1', { sansAppairage: true });
-    const c = await poste('F1');
-    const ap = await f.post('/appairer', { code: c.code });
-    verifier('un code émis sous le réglage appaire un poste', ap.status === 200, ap.json);
+    const g = await m.fileul('G1', { sansAppairage: true });
+    const ap = await f.post('/appairer', { code: a0.code });
+    verifier('un code émis avant l\'ancien réglage appaire encore un poste (il n\'expire pas)', ap.status === 200, ap.json);
+    const bis = await g.post('/appairer', { code: a0.code });
+    verifier('… mais une seule fois : usage unique (code_utilise)', bis.status === 403 && bis.json.code === 'code_utilise', bis.json);
     await m.fermer();
   },
 });

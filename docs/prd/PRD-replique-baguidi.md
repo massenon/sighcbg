@@ -107,7 +107,7 @@ Le logo et la charte sont dans la branche `baguidi-sources` (en cours d'envoi) :
 | Document | Format Baguidi | Séquence | Remarque |
 |---|---|---|---|
 | Facture normalisée | `FN-AAAA-NNNNN` | strictement séquentielle | |
-| Facture pro-forma | `PRO-AAAA-NNNNN` | indépendante | l'écran `m8-proforma` est fermé par P0-4 : à rouvrir si Baguidi émet des pro-forma (Q22) |
+| Facture pro-forma | `PRO-AAAA-NNNNN` | indépendante | l'écran `m8-proforma` est fermé par P0-4 : à rouvrir si Baguidi émet des pro-forma (Q22). Précision du 10/12/2026 (utilisateur) : cette série est celle de la pro-forma DEVIS seule ; une facture émise pro-forma faute de MECeF actif garde sa série `FN-` de bout en bout (DECISIONS, 10/12/2026). |
 | Avoir | `AV-AAAA-NNNN` | strictement séquentielle | 4 chiffres, pas 5 |
 | Dossier patient | `CBG/[n°]/[AA]` | par année civile (RG-01) | M1 est fermé : le format est **paramétré pour la réouverture**, il ne sert pas en version 1 |
 | Bon de commande | `BC-AAAA-NNNN` | par exercice | |

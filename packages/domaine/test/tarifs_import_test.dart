@@ -178,4 +178,42 @@ void main() {
     final a = analyser(p, [ligne('MG01', 5500, 3300)]);
     expect(a.problemes.where((x) => x.estRefus).map((x) => x.code), ['TARIF_DEJA_UTILISE']);
   });
+
+  group('la fiche tarifée d\'aujourd\'hui (08/12/2026) : groupe de taxe et centre de coût', () {
+    const enteteComplet = [...entete, 'Groupe de taxe', 'Centre de coût'];
+    test('le modèle porte les deux colonnes, facultatives ; l\'ancien en-tête (sans elles) s\'importe encore et les nomme en avertissement', () {
+      final m = modeleImport(jeuTarifs, monde(decideur));
+      expect([for (final x in m.donnees.first) '$x'], enteteComplet);
+      expect(jeuTarifs.colonnes.where((c) => c.cle == 'groupeTaxe' || c.cle == 'centreCout').every((c) => !c.obligatoire), isTrue);
+      final a = analyser(monde(decideur), [ligne('MG01', 5500, 3300, valider: 'oui')]);
+      expect(a.accepte, isTrue);
+      expect({for (final x in a.globaux) if (x.code == 'COLONNE_ABSENTE') x.colonne}, {'Groupe de taxe', 'Centre de coût'});
+    });
+
+    test('à la création, le groupe de taxe et le centre de coût s\'écrivent sur la fiche ; un centre inconnu est refusé en le nommant ; une prestation connue ne change pas', () {
+      final p = monde(decideur);
+      p.toutes('centresCouts').add({'id': 'CC1', 'code': 'CC-MED', 'libelle': 'Médecine', 'statut': 'actif'});
+      List<Object?> complete(String code, String groupe, String centre, {String designation = 'Acte nouveau', String famille = 'ACTE'}) =>
+          [...ligne(code, 12000, 9000, designation: designation, famille: famille, valider: 'oui', motif: 'Création'), groupe, centre];
+      final a = analyserLignes(jeuTarifs, [enteteComplet, complete('NV02', 'b', 'CC-MED')], 't.xlsx', p);
+      expect(a.accepte, isTrue, reason: a.problemes.map((x) => '${x.code}:${x.motif}').join(' / '));
+      expect(appliquer(jeuTarifs, a, p).ok, isTrue);
+      final f = p.toutes('tarifs').firstWhere((x) => x['code'] == 'NV02');
+      expect(f['groupeTaxe'], 'B');
+      expect(f['centreCout'], 'CC-MED');
+      final inconnu = analyserLignes(jeuTarifs, [enteteComplet, complete('NV03', '', 'NOPE')], 't.xlsx', p);
+      expect(inconnu.accepte, isFalse);
+      final r = inconnu.problemes.firstWhere((x) => x.code == 'CENTRE_INCONNU');
+      expect(r.colonne, 'Centre de coût');
+      expect(r.geste, isNotEmpty);
+      final connue = analyserLignes(jeuTarifs, [enteteComplet, [...ligne('MG01', 5500, 3300, valider: 'oui'), 'A', '']], 't.xlsx', p);
+      expect(connue.problemes.map((x) => x.code), contains('FICHE_NON_MODIFIEE'));
+    });
+
+    test('une colonne obligatoire manquante (Code) donne un refus nommé', () {
+      final a = analyserLignes(jeuTarifs, [enteteComplet.skip(1).toList(), ligne('MG01', 5500, 3300).skip(1).toList()], 't.xlsx', monde(decideur));
+      expect(a.accepte, isFalse);
+      expect(a.globaux.firstWhere((x) => x.code == 'COLONNE_MANQUANTE').colonne, 'Code');
+    });
+  });
 }

@@ -9,7 +9,6 @@ import '../../kit/kit.dart';
 import '../../shell/choix_exercice.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
-import 'cpc_commun.dart' show noteSansDocumentFiscal;
 import 'cpb_commun.dart';
 
 /// `m12-compte-resultat` (feuillet 7/51) et `m12-flux-tresorerie` (feuillet 8/51) — la liasse déposée à la DGI, déposée OU calculée.
@@ -48,10 +47,6 @@ class EcranCompteResultat extends _EcranFeuillet {
       'Le compte de résultat au format du feuillet 7/51 de la liasse DGI : déposé ou calculé depuis le journal.';
 
   @override
-  String get regle =>
-      'L’écran reproduit le formulaire de la liasse de démonstration (feuillet 7/51) : références TA à XI, libellés, colonne (2), notes et sous-totaux, au même ordre. Un exercice déposé se cite ; un exercice du journal se calcule — chaque écriture validée va à la ligne de son compte SYSCOHADA, et les sous-totaux suivent les formules imprimées sur le formulaire. Seules les écritures validées sont retenues, et le nombre de brouillons écartés est annoncé. $cpbMentionDemonstration';
-
-  @override
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
     return [
@@ -81,10 +76,6 @@ class EcranFluxTresorerie extends _EcranFeuillet {
   @override
   String get description =>
       'Le tableau des flux au format du feuillet 8/51 de la liasse DGI : déposé ou calculé depuis le journal, contrôle compris.';
-
-  @override
-  String get regle =>
-      'L’écran reproduit le formulaire déposé (feuillet 8/51) : trésorerie au 1er janvier (ZA), flux opérationnels (FA à FE, ZB), d’investissement (FF à FJ, ZC), de financement (FK à FQ, ZD à ZF), variation (ZG) et trésorerie au 31 décembre (ZH). Un exercice du journal se calcule par la méthode indirecte et se termine par le contrôle du formulaire — trésorerie-actif moins trésorerie-passif. Un écart ne se corrige pas : il nomme les comptes que le tableau ne classe pas. Les écarts internes du document déposé sont signalés, jamais arbitrés. $cpbMentionDemonstration';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -126,7 +117,7 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
     final String initial;
     if (annees.contains(choisi)) {
       initial = '$choisi';
-    } else if (choisi == cpbExerciceN) {
+    } else if (cpcLiasseDeposee && choisi == cpbExerciceN) {
       initial = 'depose';
     } else {
       annees.add(choisi);
@@ -137,7 +128,8 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
     _exercice = champUnique(
         ChampDef(nom: 'exercice', libelle: 'Exercice', type: TypeChamp.select, col: ColChamp.plein, requis: true, options: [
           for (final a in annees) OptionChamp('$a', 'Exercice $a — calculé depuis le journal'),
-          OptionChamp('depose', 'Exercice $cpbExerciceN — liasse déposée (${cpbDepot['code']})'),
+          // Sans liasse importée, il n'y a pas d'exercice déposé à citer : l'option est absente (11/12/2026).
+          if (cpcLiasseDeposee) OptionChamp('depose', 'Exercice $cpbExerciceN — liasse déposée (${cpbDepot['code']})'),
         ]),
         initial);
     _dernierExercice = initial;
@@ -175,7 +167,9 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
   }
 
   List<CpbColonne> _colonnes(ContexteEcran c) {
-    final choix = '${_exercice!['exercice']}';
+    final lu = '${_exercice!['exercice']}';
+    // Une liasse archivée pendant que l'écran est ouvert : plus d'exercice déposé à citer, l'exercice choisi se calcule.
+    final choix = lu == 'depose' && !cpcLiasseDeposee ? '${exerciceChoisi(c)}' : lu;
     final arrete = choix == 'depose' ? null : DateTime.tryParse('${_arrete!['arrete'] ?? ''}');
     return cpbColonnesFeuilletEcran(widget.genre, choix, arrete, ecrituresToutes(c));
   }
@@ -328,8 +322,8 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
         return Wrap(spacing: 32, runSpacing: 4, children: [
           SizedBox(width: l, child: ligne('Date de dépôt :', depose ? dateFR(DateTime.parse('${cpbDepot['dateDepot']}')) : 'Non déposé — exercice calculé')),
           SizedBox(width: l, child: ligne('Code de dépôt :', depose ? '${cpbDepot['code']}' : '—', mono: true)),
-          SizedBox(width: l, child: ligne('Dénomination sociale :', '${cpbDepot['denomination']}')),
-          SizedBox(width: l, child: ligne('IFU :', '${cpbDepot['ifu']}', mono: true)),
+          SizedBox(width: l, child: ligne('Dénomination sociale :', '${cpbDepot['denomination']}'.isEmpty ? '—' : '${cpbDepot['denomination']}')),
+          SizedBox(width: l, child: ligne('IFU :', '${cpbDepot['ifu']}'.isEmpty ? '—' : '${cpbDepot['ifu']}', mono: true)),
         ]);
       }),
       const SizedBox(height: 12),
@@ -376,20 +370,36 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
         notes.add(NoteSigh(texte,
             ton: faux.isNotEmpty ? TonSigh.attention : TonSigh.succes,
             icone: faux.isNotEmpty ? LucideIcons.triangleAlert : LucideIcons.circleCheck));
+      } else if (_resultat && c.nbLignes == 0) {
+        notes.add(NoteSigh('${c.titre} (calculé) — _____ : le journal ne porte aucune écriture validée de ${c.annee}. Les lignes restent vides (—), jamais à zéro.',
+            ton: TonSigh.neutre, icone: LucideIcons.info));
       } else if (_resultat) {
         final orph = c.orphelins.keys.toList();
         notes.add(NoteSigh(
             '${c.titre} (calculé) — ${orph.isNotEmpty ? '${nombre(orph.length)} compte(s) de gestion sans ligne du formulaire : ${orph.map((k) => '$k (${money(c.orphelins[k])})').join(', ')}. Ils ne sont PAS comptés — les rattacher au plan comptable.' : 'toutes les écritures de gestion retenues se rattachent à une ligne du formulaire. Les lignes vides (—) sont celles que le journal n’alimente pas.'}',
             ton: orph.isNotEmpty ? TonSigh.attention : TonSigh.succes,
             icone: orph.isNotEmpty ? LucideIcons.triangleAlert : LucideIcons.circleCheck));
+      } else if (cpcControleTresorerie(c) == null) {
+        // Journal vide pour l'exercice : le contrôle n'est PAS calculable (jamais un « concordant » sur des zéros).
+        notes.add(NoteSigh(
+            '${c.titre} (calculé) — contrôle de cohérence non calculable : le journal ne porte aucune écriture validée de ${c.annee} (ni trésorerie d’ouverture, ni mouvement).',
+            ton: TonSigh.neutre,
+            icone: LucideIcons.info));
       } else {
         final ok = c.ecart.abs() < 1;
         final nc = c.nonClasses.keys.toList();
+        final ctl = cpcControleTresorerie(c)!;
+        notes.add(NoteSigh(
+            '${c.titre} (calculé) — contrôle de cohérence : variation de trésorerie par les flux (ZG) ${money(ctl.variationFlux)} ; trésorerie de clôture − d’ouverture = ${money(ctl.cloture)} − ${money(ctl.ouverture)} = ${money(ctl.variationSoldes)}'
+            '${ctl.concordant ? ' : concordant.' : ' : écart de ${money(ctl.ecart)}.'}',
+            key: Key('feuillet:controle-variation:${c.annee}'),
+            ton: ctl.concordant ? TonSigh.succes : TonSigh.danger,
+            icone: ctl.concordant ? LucideIcons.circleCheck : LucideIcons.triangleAlert));
         notes.add(NoteSigh(
             '${c.titre} (calculé) — contrôle du formulaire : trésorerie des comptes de classe 5 au ${dateFR(c.bornes!.fin)} = ${money(c.controle)}, trésorerie par les flux (ZH) = ${money(c.val('ZH'))}. ${ok ? 'Les deux concordent : chaque mouvement de trésorerie est expliqué par une ligne du tableau.' : 'Écart de ${money(c.ecart)}${nc.isNotEmpty ? ', porté par des comptes que le tableau ne classe pas : ${nc.map((k) => '$k (${money(c.nonClasses[k])})').join(', ')}' : ''}. Il se lève en complétant les écritures, pas en retouchant le tableau.'}',
             ton: ok ? TonSigh.succes : TonSigh.danger,
             icone: ok ? LucideIcons.circleCheck : LucideIcons.triangleAlert));
-        if (c.val('ZA') == 0) {
+        if (c.val('ZA') == 0 && cpcLiasseDeposee) {
           final zh = cpbLignesFlux.firstWhere((x) => x.ref == 'ZH');
           notes.add(NoteSigh(
               'La trésorerie au 1er janvier ${c.annee} se lit dans le journal : sans à-nouveaux (bilan d’ouverture), elle vaut zéro. La liasse déposée porte ${money(zh.n)} au 31/12/$cpbExerciceN — reporter les soldes par le bilan d’ouverture pour les faire coïncider.',
@@ -478,12 +488,15 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
     return ListenableBuilder(
       listenable: ecouteCompta(c),
       builder: (context, _) {
-        if (!DocumentsFiscaux.importee(docFiscalLiasse)) return noteSansDocumentFiscal('liasse déposée');
+        // Sans liasse déposée (11/12/2026) : le formulaire se lit sur son GABARIT et toutes les colonnes se CALCULENT depuis le journal (mention ci-dessous).
+        final deposee = cpcLiasseDeposee;
         final cc = _colonnes(c);
         // La colonne N-1 de COMPARAISON : la calculée au même filtre quand le journal porte l'exercice précédent, sinon la citée du dépôt (lot CLO).
         final n = cc[0], n1 = cpbColonneN1Reference(cc);
-        final depose = '${_exercice!['exercice']}' == 'depose';
-        final anneeAffichee = depose ? cpbExerciceN : int.parse('${_exercice!['exercice']}');
+        final depose = deposee && '${_exercice!['exercice']}' == 'depose';
+        final anneeAffichee = depose ? cpbExerciceN : (int.tryParse('${_exercice!['exercice']}') ?? exerciceChoisi(c));
+        // La colonne N calculée sans aucune donnée du journal : les indicateurs sont « non calculables », jamais des zéros.
+        final nSansDonnee = !n.depose && (_resultat ? n.nbLignes == 0 : cpcControleTresorerie(n) == null);
         final precs = [for (final a in _annees) if (a < anneeAffichee) a];
         final suivs = [for (final a in _annees) if (a > anneeAffichee) a];
         final prefixeN1 = cc.length > 2 ? 'N-1 (${n1.depose ? 'déposé' : 'calculé'})' : 'N-1';
@@ -551,10 +564,6 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
                 return CarteSigh(
                     titre: 'Écarts internes du document déposé — conservés, non arbitrés',
                     child: pile([
-                      const NoteSigh(
-                          'Le formulaire déposé ne se recoupe pas partout. Ces écarts sont ceux du document remis à l’administration : les corriger ici ferait diverger le logiciel de ce que la clinique a réellement déposé — précisément ce qu’un contrôle vient comparer.',
-                          ton: TonSigh.attention,
-                          icone: LucideIcons.triangleAlert),
                       MiniTableauSigh(colonnes: [
                         ColonneMini('Ligne', (x) => '${x['titre']}'),
                         ColonneMini('Constat', (x) => '${x['constat']}'),
@@ -607,15 +616,26 @@ class _EtatFeuillet extends State<_EcranFeuillet> {
           ])),
           const SizedBox(height: 16),
           pile([
+            if (!deposee)
+              NoteSigh(
+                  'Aucune liasse déposée n’est importée : le formulaire est $cpcMentionCalculee (écritures validées, par les préfixes de comptes SYSCOHADA de chaque ligne). '
+                  'Pour citer le dépôt à côté du calcul, importer la liasse à « Import de la liasse fiscale ».',
+                  key: const Key('feuillet:calcule'),
+                  ton: TonSigh.attention,
+                  icone: LucideIcons.calculator),
             _noteSource(cc),
-            KpiGrilleSigh(kpis: kpis),
+            if (nSansDonnee)
+              NoteSigh('Exercice $anneeAffichee : _____ — le journal ne porte aucune écriture validée de cet exercice. Les indicateurs ne sont pas affichés (aucun zéro à la place).',
+                  key: const Key('feuillet:non-calculable'), ton: TonSigh.neutre, icone: LucideIcons.info)
+            else
+              KpiGrilleSigh(kpis: kpis),
             carteFeuillet,
             if (_resultat)
               CarteSigh(
                   titre: 'Lecture du formulaire',
                   child: pile(const [
                     NoteSigh(
-                        'MARGE COMMERCIALE (XA) — RG-02 facture les médicaments au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.',
+                        'MARGE COMMERCIALE (XA) — les médicaments sont facturés au prix d’achat, sans marge : ce solde doit être nul ou quasi nul, et il l’est à la liasse déposée. S’il cessait de l’être, ce serait un signal, pas une bonne nouvelle.',
                         ton: TonSigh.succes,
                         icone: LucideIcons.circleCheck),
                     NoteSigh(

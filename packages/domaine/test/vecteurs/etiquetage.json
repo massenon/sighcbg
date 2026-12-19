@@ -1420,7 +1420,7 @@
   },
   "archivageSansMotif": {
    "code": "R9",
-   "modale": "Archiver cet enregistrement ? Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
+   "modale": "Archiver cet enregistrement ? Archivage logique : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
    "toasts": [
     [
      "Enregistrement archivé."
@@ -1741,7 +1741,7 @@
   },
   "archivageAvecMotif": {
    "code": "F1",
-   "modale": "Archiver cet enregistrement ? Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
+   "modale": "Archiver cet enregistrement ? Archivage logique : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
    "toasts": [
     [
      "Enregistrement archivé."

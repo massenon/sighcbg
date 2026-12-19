@@ -11,6 +11,7 @@
 library;
 
 import '../administration/pta.dart' show ptaCleDecoupage, ptaClePrefixe, ptaCleSeuilRetard, ptaCleSignataires;
+import '../caisse/comptes_caisse.dart';
 import '../droits/gestes_reserves.dart';
 import '../mecef/facture_tiers_payeur.dart' show factureTiersCleSignataires;
 import '../parametres/definitions.dart';
@@ -24,6 +25,20 @@ const String valGenreReglage = 'reglage_clinique';
 /// Les réglages qui se posent sous un GESTE RÉSERVÉ (clé du paramètre → geste). Une donnée : ajouter un réglage ici suffit à le rendre déposable depuis un fileul.
 const Map<String, String> reglagesSousGeste = {
   cleEncaisserResteSansPrix: gesteReglageEncaissementSansPrix,
+  // Les paramètres de caisse (23/11/2026, nuit) : compte du coffre, fond fixe, réserve de liquidité, seuil de remise.
+  cleCaisseFondFixe: gesteCaisseParametres,
+  cleCaisseReserveLiquidite: gesteCaisseParametres,
+  cleCaisseCompteCoffre: gesteCaisseParametres,
+  cleCaisseSeuilRemisePct: gesteCaisseParametres,
+  cleCaisseDiffereJoursMax: gesteCaisseParametres,
+  cleCaisseDifferePlafond: gesteCaisseParametres,
+  // Les décisions BK (23/11/2026) : les comptes du crédit patient, de l'écart et de l'avoir, et les sessions par guichet.
+  cleCaisseCompteCreditPatient: gesteCaisseParametres,
+  cleCaisseCompteAttenteEcart: gesteCaisseParametres,
+  cleCaisseCompteEcartManquant: gesteCaisseParametres,
+  cleCaisseCompteEcartExcedent: gesteCaisseParametres,
+  cleCaisseCompteProduitAvoir: gesteCaisseParametres,
+  cleCaissePlusieursSessionsParGuichet: gesteCaisseParametres,
   // Le plan de travail annuel (lot PTA, 17/11/2026) : découpage, seuil de retard et préfixe de numérotation.
   ptaCleDecoupage: gestePtaRegler,
   ptaCleSeuilRetard: gestePtaRegler,

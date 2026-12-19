@@ -195,12 +195,12 @@ void main() {
     test('deux échecs comptent, le troisième pose le verrou pour quinze minutes et remet le compteur à zéro', () {
       var f = fiche();
       for (var i = 1; i <= 2; i++) {
-        final r = accApresEchec(f, auj);
+        final r = accApresEchec(f, auj, dureeVerrou: const Duration(minutes: 15));
         expect(r.verrouille, isFalse);
         expect(r.patch['echecs'], i);
         f = {...f, ...r.patch};
       }
-      final r3 = accApresEchec(f, auj);
+      final r3 = accApresEchec(f, auj, dureeVerrou: const Duration(minutes: 15));
       expect(r3.verrouille, isTrue);
       expect(r3.patch['echecs'], 0);
       f = {...f, ...r3.patch};
@@ -208,6 +208,19 @@ void main() {
       expect(fin, auj.add(const Duration(minutes: 15)));
       expect(accVerrouJusqua(f, auj.add(const Duration(minutes: 14))), isNotNull);
       expect(accVerrouJusqua(f, auj.add(const Duration(minutes: 15))), isNull, reason: 'le verrou tombe à l\'heure dite');
+    });
+
+    test('durée de verrou à 0 : aucun verrou, le compteur ne monte pas, la saisie se reprend aussitôt', () {
+      var f = fiche();
+      for (var i = 1; i <= 5; i++) {
+        final r = accApresEchec(f, auj, dureeVerrou: Duration.zero);
+        expect(r.verrouille, isFalse);
+        expect(r.patch['echecs'], 0);
+        expect(r.patch['verrouJusqua'], isNull);
+        f = {...f, ...r.patch};
+      }
+      expect(accVerrouJusqua(f, auj), isNull);
+      expect(accApresEchec(fiche(), auj).verrouille, isFalse, reason: 'la valeur semée est 0 : pas de verrou');
     });
 
     test('un succès remet le compteur et le verrou à zéro', () {

@@ -6,7 +6,12 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m10/rhc_assurance_m10.dart' show apOuvrirVerification, apPeutExecuterBon;
 import 'dem_commun.dart';
+import 'labo_securite_poste.dart' show appelerPatientLabo, filtresPrelevementLabo;
+
+/// Le lieu d'exécution nommé à la vérification d'un bon M10 (journal M10).
+const lieuExecutionLaboratoire = 'Laboratoire';
 
 enum _Mode { attente, transmettre, labo }
 
@@ -26,6 +31,21 @@ class EcranPrelevement extends StatelessWidget with EcranMaquette {
   @override
   String get regle =>
       'Le prélèvement ne s’effectue qu’après encaissement : une demande impayée reste visible mais non exécutable. Une fois prélevé, le patient peut partir — c’est la salle qui transmet l’échantillon au laboratoire, accompagné du bon d’analyse. Le laboratoire ne saisit un résultat que sur un échantillon reçu.';
+
+  @override
+  List<Widget> actionsEntete(BuildContext context) => [if (boutonBonM10(context) case final b?) b];
+
+  // « Vérifier un bon M10 » (Direction, 06/12/2026) : la modale du module M10, appelée au nom du LABORATOIRE ; ABSENTE pour un profil qui ne peut pas l'exécuter.
+  static Widget? boutonBonM10(BuildContext context) {
+    final c = ContexteEcran.maybeOf(context);
+    if (c == null || !apPeutExecuterBon(c)) return null;
+    return BoutonSigh(
+        key: const Key('labo:verifier-bon'),
+        libelle: 'Vérifier un bon',
+        icone: LucideIcons.scanLine,
+        variante: VarianteBouton.secondaire,
+        onPressed: () => apOuvrirVerification(context, c, lieu: lieuExecutionLaboratoire));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +125,8 @@ class EcranPrelevement extends StatelessWidget with EcranMaquette {
       lignes: rows,
       nomExport: 'prelevements',
       taillePage: 15,
+      // Spécification Laboratoire (08/12/2026) : statut de la file, type de prélèvement, préleveur, urgence.
+      filtres: filtresPrelevementLabo(c, rows),
       messageVide: mode == _Mode.attente
           ? 'Aucun prélèvement en attente.'
           : 'Aucun échantillon à ce stade.',
@@ -198,6 +220,14 @@ class EcranPrelevement extends StatelessWidget with EcranMaquette {
                       detail:
                           'La demande n’est pas réglée. Le patient doit d’abord passer à la caisse.')));
             } else {
+              // « Appeler le patient » (Spécification Laboratoire, 08/12/2026) : l'heure de l'appel, tracée ; la file passe « Appelé ».
+              if (!vrai(r['appeleLe'])) {
+                actes.add(BoutonIcone(
+                    key: Key('labo:appeler:${r['reference']}'),
+                    icone: LucideIcons.megaphone,
+                    libelle: 'Appeler le patient',
+                    onPressed: () => appelerPatientLabo(ctx, c, r)));
+              }
               actes.add(BoutonIcone(
                   icone: LucideIcons.syringe,
                   libelle: 'Enregistrer le prélèvement',
@@ -229,7 +259,7 @@ class EcranPrelevement extends StatelessWidget with EcranMaquette {
           libelle: 'Prélevé par',
           type: TypeChamp.select,
           requis: true,
-          options: laborantins(m)),
+          options: preleveurs(m)),
       ChampDef(
           nom: 'heurePrelevement',
           libelle: 'Heure du prélèvement',
@@ -267,9 +297,6 @@ class EcranPrelevement extends StatelessWidget with EcranMaquette {
             ('Examen', r['analyse']),
             ('Prescripteur', vrai(r['prescripteur']) ? r['prescripteur'] : '—'),
           ]),
-          const SizedBox(height: 12),
-          const NoteSigh(
-              'Une fois le prélèvement enregistré, le patient peut partir. L’échantillon reste à acheminer au laboratoire avec son bon.'),
           const SizedBox(height: 12),
           FormulaireSigh(controleur: f),
         ]),

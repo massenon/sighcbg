@@ -8,6 +8,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m14/crud_m14.dart';
 import 'cpa_commun.dart';
+import 'cpa_referentiel_syscohada.dart';
 
 /// `m12-plan-comptable` — « Plan comptable OHADA » : le référentiel des comptes SYSCOHADA de la clinique, par classe. Création et modification en
 /// modale (`CrudM14` : le CRUD à formulaire du kit), archivage avec motif, annulable (RG-14). Les commandes d'écriture sont ABSENTES sans le droit.
@@ -184,7 +185,9 @@ class EcranPlanComptable extends StatelessWidget with EcranMaquette {
                       const SizedBox(height: 16),
                     ]
                   ]);
-                })
+                }),
+            // Référentiel SYSCOHADA de la Direction (07/12/2026) : comptes par rôle, trésorerie par mode, comptes à créer, concordance, remise en banque — à valider par le comptable.
+            OngletDef(id: 'referentiel-syscohada', libelle: 'Référentiel SYSCOHADA (à valider)', construire: (ctx) => const BlocReferentielSyscohada()),
           ],
           champs: (ctx, record) => [
             const ChampDef(

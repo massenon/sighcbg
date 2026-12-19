@@ -30,7 +30,8 @@ void main() {
         expect(norm(kpis(t)[x.key]), x.value, reason: x.key);
       }
       expect(find.textContaining('Le barème est consultable. Pour le modifier, ouvrir la porte depuis « Paramètres système »'), findsOneWidget);
-      expect(find.text('Barème d’évaluation — NS 131/07/DM/DA/CBG/2026'), findsOneWidget);
+      expect(find.text('Barème d’évaluation'), findsOneWidget);
+      expect(find.textContaining('NS 131'), findsNothing, reason: 'aucune mention de note de service à l’écran (25/11/2026, images 179 et 181)');
       expect(find.text('Évaluations mensuelles'), findsWidgets);
       // La porte est fermée : la modification est ABSENTE, pas grisée.
       for (final c in ['Nouveau critère', 'Modifier ce critère', 'Retirer ce critère']) {
@@ -116,7 +117,7 @@ void main() {
       expect(find.text(money(72000, avecDevise: false)), findsOneWidget);
       expect(find.text('L’Évaluateur'), findsOneWidget);
       // La signataire est LUE au personnel (le poste de la direction administrative), jamais écrite dans le code.
-      expect(find.text(intituleSigne(magasinRhb(), PaiQualite.daf, 'La Directrice Administrative')), findsOneWidget);
+      expect(find.text('La Direction'), findsOneWidget);
       final daf = paiSignataire(magasinRhb().collection('personnel').actives, PaiQualite.daf);
       expect(daf, isNotNull);
       expect(find.text(daf!), findsWidgets);
@@ -131,11 +132,14 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Modifier l’évaluation'), findsOneWidget);
     });
 
-    casM14('« Imprimer la note » : la note de service NS 131 et son signataire', (t) async {
+    casM14('« Imprimer la note » : la note de service (sans sa référence, 25/11/2026) et son signataire', (t) async {
       await ouvrirM14(t, magasinRhb(), 'm10-evaluations', horloge: auj16);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Imprimer la note'));
       expect(find.text('Note de service'), findsOneWidget);
-      expect(find.text('N/Réf. : NS 131/07/DM/DA/CBG/2026'), findsOneWidget);
+      // Plus aucune référence de note de service sur une pièce imprimée (Direction, 25/11/2026) : l'objet et les dates identifient la note.
+      expect(find.textContaining(RegExp(r'\bNS (n° )?\d{3}')), findsNothing);
+      expect(find.textContaining('N/Réf.'), findsNothing);
+      expect(find.textContaining('Évaluation du rendement'), findsWidgets);
       // Le signataire de la note est LU au personnel (le poste de directeur médical), jamais écrit dans le code.
       expect(find.text(intituleSigne(magasinRhb(), PaiQualite.directeurMedical, 'Le Directeur Médical')), findsOneWidget);
       final dm = paiSignataire(magasinRhb().collection('personnel').actives, PaiQualite.directeurMedical);
@@ -269,8 +273,8 @@ void main() {
         expect(norm(kpis(t)[x.key]), x.value, reason: x.key);
       }
       expect(find.text('Registre des sanctions'), findsOneWidget);
-      expect(find.textContaining('Les sanctions sont exclusivement issues du barème NS 131/07/DM/DA/CBG/2026.'), findsOneWidget);
-      for (final titre in ['Sanctions par direction et service', 'Critères sanctionnés (NS 131)', 'Montant retenu par critère']) {
+      expect(find.textContaining('Les sanctions sont exclusivement issues du barème d’évaluation.'), findsOneWidget);
+      for (final titre in ['Sanctions par direction et service', 'Critères sanctionnés', 'Montant retenu par critère']) {
         expect(find.text(titre), findsOneWidget, reason: titre);
       }
       expect(find.text('Évolution des retenues'), findsNothing, reason: 'une seule période : pas de courbe');
@@ -298,7 +302,9 @@ void main() {
       expect(find.text('${n['sousTitre']}'), findsOneWidget);
       expect(find.textContaining('il est procédé à une retenue de 10 % sur votre salaire brut, soit un montant de ${money(45000)}.'), findsOneWidget);
       expect(find.text('Pris connaissance'), findsOneWidget);
-      expect(find.text(intituleSigne(magasinRhb(), PaiQualite.daf, 'La Directrice Administrative')), findsWidgets);
+      expect(find.textContaining('en application du barème d’évaluation en vigueur'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\bNS (n° )?\d{3}')), findsNothing, reason: 'aucune référence de note de service sur la pièce (25/11/2026)');
+      expect(find.text('La Direction'), findsWidgets);
     });
 
     casM14('registre vide : « Aucune sanction prononcée. », quatre zéros', (t) async {
@@ -323,7 +329,7 @@ void main() {
       for (final x in v.entries) {
         expect(norm(kpis(t)[x.key]), x.value, reason: x.key);
       }
-      expect(find.text('Grille des primes — NS n° 132/07/DM/DA/CBG/2026'), findsOneWidget);
+      expect(find.text('Grille des primes'), findsOneWidget);
       expect(find.text('Primes acquises — août 2026'), findsOneWidget);
       for (final p in m.collection('grillePrimes').actives) {
         expect(find.text('${p['label']}'), findsWidgets, reason: '${p['label']}');
@@ -390,7 +396,7 @@ void main() {
       final m = magasinRhb();
       await ouvrirM14(t, m, 'm10-primes', horloge: auj16);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Nouvelle prime'));
-      expect(find.textContaining('Une prime créée hors note de service devra être couverte par un avenant.'), findsOneWidget);
+      expect(find.textContaining('Une prime créée hors note de service doit être couverte par un avenant.'), findsOneWidget);
       await taper(t, 'label', 'Prime de nuit');
       await choisirM14(t, 'mode', 'Par occurrence');
       await taper(t, 'm_infirmier', '1200');
@@ -515,13 +521,15 @@ void main() {
       expect(find.text('Note de service — primes diverses'), findsOneWidget);
       expect(find.textContaining('Reçu par : l’agent destinataire — reçu le 13/07/2026'), findsOneWidget);
       expect(find.textContaining('* Pour les primes qui varient en fonction du nombre'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\bNS (n° )?\d{3}')), findsNothing, reason: 'aucune référence de note de service sur la pièce (25/11/2026)');
     });
 
     casM14('« Éditer l\'état des primes » : total du mois, quatre colonnes totalisées', (t) async {
       await ouvrirM14(t, magasinRhb(), 'm10-primes', horloge: auj16);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Éditer l’état des primes'));
       expect(find.text('État des primes diverses'), findsOneWidget);
-      expect(find.text('août 2026 — barème NS n° 132/07/DM/DA/CBG/2026'), findsOneWidget);
+      expect(find.text('août 2026'), findsWidgets);
+      expect(find.textContaining(RegExp(r'\bNS (n° )?\d{3}')), findsNothing, reason: 'aucune référence de note de service sur la pièce (25/11/2026)');
       expect(find.text('Le Responsable RH'), findsOneWidget);
       expect(find.text(money(460500, avecDevise: false)), findsWidgets);
     });

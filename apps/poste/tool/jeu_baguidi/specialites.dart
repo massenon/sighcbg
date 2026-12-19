@@ -17,15 +17,7 @@ void generer(Contexte ctx) {
     ctx.ajouter('specialites', f);
   }
 
-  // La fiche d'aptitude : pièce certifiante TPC15, tarifée par la grille MT-FAP.
-  ctx.ajouter('typesPiece', {
-    'id': mdtTypePiece.id,
-    'sigle': mdtTypePiece.sigle,
-    'libelle': mdtTypePiece.libelle,
-    'direction': mdtTypePiece.direction,
-    'tarifCode': mdtTypePiece.tarifCode,
-    'statut': 'actif',
-  });
+  // La fiche d'aptitude (TPC15, grille MT-FAP) n'est PLUS un type livré (Direction, 25/11/2026 : le jeu des types est vidé) : elle est au classeur des types de pièces certifiantes.
 
   // Une convention de visites par entreprise cliente (les six du socle).
   var n = 0;

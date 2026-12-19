@@ -15,12 +15,24 @@ import 'aide_qualite.dart';
 // Le jeu LIVRÉ du poste (celui qui porte le doublon CERT-APT), non le jeu de référence d'une autre clinique.
 List<Fiche> jeuReel(String nom) => liste(jsonDecode(File('assets/donnees/jeu/$nom.json').readAsStringSync()));
 
+// Le jeu livré n'a plus aucun prix (21/11/2026) : la grille d'attente et le doublon CERT-APT (deux lignes de catalogue de prix différents, après un import) sont posés par le test.
+List<Fiche> refTest(String nom) => liste(jsonDecode(File('test/fixtures/jeu_reference/$nom.json').readAsStringSync()));
+
 Magasin magasin({List<Fiche> couvertures = const []}) => magasinDe({
       'tarifs': jeuReel('tarifs'),
-      'versionsTarif': jeuReel('versionsTarif'),
-      'catalogueTarifs': jeuReel('catalogueTarifs'),
-      'actes': jeuReel('actes'),
-      'analyses': jeuReel('analyses'),
+      'versionsTarif': [
+        ...refTest('versionsTarif'),
+        {'id': 'MT05@origine@1', 'code': 'MT05', 'version': 1, 'prixNonAssure': 5000, 'prixAssure': 5000, 'etatAssure': 'montant', 'origine': 'migration', 'statut': 'valide', 'provisoire': true},
+      ],
+      'catalogueTarifs': [
+        ...refTest('catalogueTarifs'),
+        {'id': 'TAR152', 'code': 'CERT-APT', 'libelle': 'Certificat d’aptitude', 'famille': 'CERTIFICAT', 'prixNonAssure': 5000, 'prixAssure': 5000, 'nonCouvert': false, 'assurable': 'sos', 'statut': 'actif'},
+      ],
+      'actes': [
+        ...refTest('actes'),
+        {'id': 'ACT-MT05', 'code': 'MT05', 'libelle': 'Certificat d’aptitude', 'secteur': 'Médecine du travail', 'prix': 5000, 'prixNonAssure': 5000, 'prixAssure': 5000, 'assurable': 'sos', 'codeTarif': 'CERT-APT', 'statut': 'actif'},
+      ],
+      'analyses': refTest('analyses'),
       'patients': jeuReel('patients'),
       'couverturesAssurance': couvertures,
     });

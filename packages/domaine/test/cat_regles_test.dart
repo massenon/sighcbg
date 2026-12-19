@@ -528,7 +528,7 @@ void main() {
         expect(ecrit['seuilCritique'], isNull);
         expect(obj((c['nouvelles'] as List).first)['seuilCritique'], isNull);
       });
-      test('refus : désignation manquante (champ obligatoire) et stock négatif (RG-03, refus nommé)', () {
+      test('refus : désignation manquante (champ obligatoire) et stock négatif (refus nommé)', () {
         for (final c in liste(s['creations']).skip(2)) {
           expect(c['nouvelles'], isEmpty, reason: '${c['nom']}');
           expect(c['modaleOuverte'], isTrue);

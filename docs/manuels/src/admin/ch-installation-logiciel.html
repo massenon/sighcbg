@@ -1,0 +1,129 @@
+<!-- Chapitre 1 : installer le logiciel sur une machine (repris de l’ancien manuel, mis à jour). Fragment inclus par manuel.html. -->
+<h1 class="chap" id="installer"><span class="no">1.</span> Installer le logiciel sur une machine</h1>
+<p class="chapo">Un seul installateur sert la mère et les fileuls. Le mode se choisit après l’installation.</p>
+<h2 id="installer-prerequis">1.1 Vérifier les prérequis</h2>
+<ul>
+<li>Windows 64 bits (l’installateur n’accepte que x64).</li>
+<li>Un compte administrateur Windows pour installer (privilèges demandés par l’installateur).</li>
+<li>Le « Microsoft Visual C++ Redistributable 2015-2022 x64 » : sans lui, l’application ne démarre pas.</li>
+<li>Pour le poste mère : le serveur de la clinique, allumé en permanence, sur onduleur, à adresse IP fixe, branché au réseau local et avec un accès Internet vers le relais (chapitre 2).</li>
+</ul>
+<h2 id="installer-construire">1.2 Construire l’installateur</h2>
+<p>L’installateur se construit sur un poste de développement Windows qui dispose de Flutter (Desktop Windows), de Visual Studio 2022 (C++) et d’Inno Setup 6.</p>
+<ol class="etapes">
+<li>Ouvrir une invite de commandes dans <code>apps\poste</code>.</li>
+<li>Définir le <b>secret d’administration</b> dans la variable d’environnement <code>SIGH_ADMIN</code> : <b>16 caractères au moins</b>, jamais <code>admin-local</code>. Le script l’exige (encadré ci-dessous).</li>
+<li>Lancer <code>build_windows.bat</code>. Le script enchaîne neuf étapes et s’arrête à la première qui échoue, en la nommant.</li>
+<li>Récupérer <code>build\installer\SIGH_Poste_Setup_&lt;version&gt;.exe</code> et son fichier <code>.sha256</code>.</li>
+</ol>
+<pre>cd apps\poste
+set SIGH_ADMIN=&lt;secret-d-administration-de-16-caracteres-au-moins&gt;
+build_windows.bat</pre>
+<div class="encadre attention" data-titre="Attention : le secret d’administration est obligatoire">
+<ul>
+<li>À la première étape, le script <b>s’arrête</b> en nommant <code>SIGH_ADMIN</code> si la variable est <b>absente</b>, si elle vaut <code>admin-local</code> (valeur de développement) ou si elle compte <b>moins de 16 caractères</b>. Aucun installateur n’est alors produit.</li>
+<li>Le secret est transmis à la compilation (<code>--dart-define=SIGH_ADMIN</code>) et <b>n’est jamais affiché</b> ni écrit dans le dépôt. Il est compilé dans le programme : tous les postes installés avec cet installateur partagent le même secret, et c’est lui qu’emploient la mère et les écrans qui lui parlent (appairage, reprise d’un poste, supervision).</li>
+<li>Éviter <code>&amp;</code>, <code>%</code>, <code>^</code> et les guillemets dans le secret : l’invite de commandes les interprète.</li>
+<li>Le conserver <b>hors du dépôt</b>, dans le gestionnaire de secrets de la clinique, au même titre que la clé de clinique. Le perdre oblige à reconstruire l’installateur (donc à réinstaller les postes).</li>
+<li>Un programme de production construit autrement (sans secret solide) <b>refuse de démarrer en mère</b> : refus <code>SECRET_ADMIN_FAIBLE</code> (3.5, annexe J). Le mode fileul n’est pas concerné.</li>
+</ul>
+</div>
+
+<h2 id="installer-empreinte">1.3 Contrôler l’empreinte</h2>
+<ol class="etapes">
+<li>Copier l’installateur et son fichier <code>.sha256</code> sur le poste cible.</li>
+<li>Calculer l’empreinte de l’installateur dans PowerShell : <code>Get-FileHash .\SIGH_Poste_Setup_&lt;version&gt;.exe -Algorithm SHA256</code>.</li>
+<li>Comparer le résultat au contenu du fichier <code>.sha256</code>. Ne pas installer en cas d’écart.</li>
+</ol>
+<h2 id="installer-lancer">1.4 Installer sur chaque poste</h2>
+<ol class="etapes">
+<li>Double-cliquer sur <code>SIGH_Poste_Setup_&lt;version&gt;.exe</code>.</li>
+<li>Suivre l’assistant en français. Cocher l’icône de bureau si besoin.</li>
+<li>Page <b>Adresse du relais web de la clinique</b> : saisir l’adresse donnée par l’administrateur (par exemple <code>https://relais.exemple.bj</code>). Un poste fileul neuf y dépose sa demande d’accès sans autre saisie. Laisser vide si on ne la connaît pas : le poste rejoindra la clinique avec un code d’appairage, ou l’adresse se saisira à la main. En installation silencieuse : <code>SIGH_Poste_Setup_&lt;version&gt;.exe /VERYSILENT /RELAIS=https://relais.exemple.bj</code>. L’adresse est écrite dans <code>config-clinique.json</code>, à côté du programme ; une mise à jour sans adresse garde le fichier existant.</li>
+<li>Page <b>Rôle de ce poste</b> : <b>Poste mère (le serveur de la clinique)</b> sur la seule machine qui portera la mère, <b>Poste fileul (tout autre poste)</b> partout ailleurs. Un poste fileul n’a rien d’autre à régler. Sur un poste mère, trois réglages suivent (2.4, 2.6, 2.13) :
+<ul>
+<li>page <b>Port du service de la mère</b> : <b>9000</b> proposé par défaut (à valider avec l’administrateur du réseau), un nombre de 1024 à 65535 ; écrit dans <code>config-clinique.json</code> (clé <code>"port"</code>) à côté de l’adresse du relais ;</li>
+<li>case <b>Autoriser les autres postes de la clinique à joindre cette mère</b> (cochée) : l’installateur pose la règle <b>entrante</b> du pare-feu Windows sur ce port, profil <b>Privé</b> seulement, nommée « SIGH-CBG, poste mère (port 9000) » (avec le port saisi), et la retire à la désinstallation ;</li>
+<li>case <b>Démarrer la mère automatiquement à l’ouverture de session de cette machine</b> (cochée) : la tâche planifiée « SIGH-CBG, poste mère » lance le logiciel <b>fenêtre réduite</b> à chaque ouverture de session du compte qui installe, relancée en cas d’échec ; retirée à la désinstallation.</li>
+</ul>
+Si la règle ou la tâche ne peut pas être posée, l’installation continue et le dit dans un message de fin d’installation. En installation silencieuse d’un poste mère : <code>/VERYSILENT /RELAIS=https://relais.exemple.bj /MERE=1 /PORT=9000</code> ; <code>/PAREFEU=0</code> ou <code>/DEMARRAGE=0</code> refusent l’une des deux options ; un <code>/PORT=</code> invalide arrête l’installation (<code>PORT_INVALIDE</code>).</li>
+<li>Lancer l’application à la fin de l’installation.</li>
+</ol>
+<p>Les données du poste vivent dans <code>%LOCALAPPDATA%\SIGHCBG\donnees</code> : base, magasin, clé de chiffrement du poste et, sur la mère, ses sauvegardes.</p>
+<div class="encadre attention" data-titre="Attention : une mise à jour est bloquée sans autorisation">
+<p>Sur une machine qui porte déjà des données (dossier <code>magasin</code> ou fichier <code>mere.db</code>), l’installateur <b>refuse</b> de s’exécuter tant que le poste n’a pas écrit son autorisation de mise à jour : message « Mise à jour BLOQUÉE ». La première installation d’un poste neuf passe sans condition. La procédure est en F.7.</p>
+</div>
+<div class="encadre attention">
+<p>La désinstallation supprime aussi <b>toutes les données du poste</b>. L’installateur propose d’abord une sauvegarde, puis demande une confirmation explicite. Les saisies non encore synchronisées sont perdues. Sur la mère, la base est la copie de référence de la clinique : les fileuls ne la reconstituent pas entièrement.</p>
+</div>
+
+<h2 id="installer-contenu">1.5 Choisir ce que contient l’installateur : jeu de démonstration et lecture des scans</h2>
+<p>Deux variables d’environnement, lues par <code>build_windows.bat</code>, décident de ce qui entre dans l’installateur. Aucune n’est obligatoire.</p>
+<table class="tableau">
+<thead><tr><th style="width:22%">Variable</th><th style="width:20%">Valeur de départ</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td><code>SIGH_JEU</code></td><td><code>aucun</code></td><td><b>Livraison sans jeu</b> : l’installateur ne contient <b>aucune</b> donnée de démonstration (patients, factures, stocks) ; seules la configuration et les données essentielles sont livrées. Le script vide <b>physiquement</b> les fichiers du jeu du programme construit (étape 6b), et l’onglet « Jeux de test » ainsi que l’écran « Réinitialisation de production » sont absents de la navigation. <code>complet</code> embarque le jeu de démonstration, pour une formation ou un essai. Toute autre valeur arrête le script.</td></tr>
+<tr><td><code>SIGH_OCR</code></td><td><em>moteur embarqué</em></td><td><b>Lecture des scans</b> : le moteur Tesseract (version 5.4.0, licence Apache 2.0, langues française et anglaise) est copié dans <code>{app}\ocr</code>. Le script appelle <code>node tools\ocr\telecharger-tesseract.mjs</code>, qui vérifie l’empreinte SHA-256 de chaque fichier (refus <code>EMPREINTE_DIFFERENTE</code>) et exige Node et 7-Zip. <code>SIGH_OCR=aucun</code> construit un installateur <b>sans moteur</b>.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Avec le moteur, la lecture est <b>active d’office</b> ; la mère peut la désactiver par un réglage daté. Sans moteur, elle est désactivée et la carte « Lecture des scans » en dit la raison. Le texte lu est conservé sans limite.</li>
+<li>Un <b>PDF scanné</b> n’est pas encore lu : Tesseract ne lit que des images (PNG, JPEG, WebP) ; le refus <code>RENDU_PAGES_ABSENT</code> demande de déposer le scan en image.</li>
+<li>Les binaires ne sont <b>pas dans le dépôt</b> (dossiers ignorés par <code>.gitignore</code>). Le téléchargement et les empreintes sont vérifiés ; l’extraction par 7-Zip et la qualité de lecture sur de vrais scans restent à contrôler au premier build.</li>
+</ul>
+
+<h2 id="installer-relais">1.6 Choisir où mettre le relais : sur le réseau local ou sur cPanel</h2>
+<p>Le <b>relais</b> est le site qui stocke les enveloppes chiffrées et les agrégats non nominatifs, envoie les SMS et reçoit les enquêtes. Il ne contient aucune règle métier. Deux emplacements sont possibles ; la mère n’en voit qu’une adresse.</p>
+<table class="tableau">
+<thead><tr><th style="width:24%">Emplacement</th><th>Quand le choisir</th><th>Où la procédure est écrite</th></tr></thead>
+<tbody>
+<tr><td><b>Local</b> (une machine de la clinique, PostgreSQL)</td><td>Essais, recette, formation : tout reste dans la clinique ; les téléphones ne joignent le relais que sur le réseau local.</td><td>Annexe K.2 (« Relais web en local »)</td></tr>
+<tr><td><b>cPanel</b> (hébergement mutualisé, sans accès SSH)</td><td>Production : le relais est joignable depuis Internet, par les téléphones en tournée et par les liens d’enquête.</td><td>Annexe K.3 (« Relais web (cPanel) ») et <code>docs/guides/DEPLOIEMENT-CPANEL.md</code></td></tr>
+</tbody>
+</table>
+<p>Dans les deux cas, l’adresse du relais se saisit à l’activation de la mère (3.5). Le champ « Adresse du relais web » attend <b>le site du relais</b> (hébergé sur Internet, ou un relais local d’essai), <b>pas l’adresse de l’ordinateur ni celle de la mère</b> : saisir l’adresse de ce poste avec le port de la mère (9000 par défaut) est refusé avant toute requête, avec le refus nommé <code>relais_adresse_de_la_mere</code> (geste : saisir l’adresse du site du relais web). Un relais local d’essai sur un autre port n’est pas touché.</p>
+<p><b>L’adresse du relais est préremplie à la construction.</b> Quand l’installateur a été construit avec l’adresse du relais de la clinique (fichier privé de l’ordinateur de construction, jamais publié), le champ « Adresse du relais web » de « Activer la mère » la propose déjà, sans « https:// ». Vérifier l’adresse, la corriger au besoin, puis activer. Rien n’est proposé si le poste a déjà une adresse de relais réglée (page de l’installateur ou activation précédente) : elle n’est jamais remplacée.</p>
+
+<h2 id="installer-ordre">1.7 L’ordre à suivre pour une clinique neuve</h2>
+<ol class="etapes">
+<li>Construire <b>un seul installateur</b> (1.2), avec le secret d’administration d’au moins 16 caractères (jamais <code>admin-local</code>), et contrôler son empreinte (1.3).</li>
+<li>L’installer sur le <b>serveur de la clinique</b>, qui sera la <b>mère</b> (2.2, 1.4), après avoir fixé son adresse (2.3) : page <b>Rôle de ce poste</b> ➔ <b>Poste mère</b>, port de la mère (9000 par défaut), cases du pare-feu et du démarrage automatique cochées. Puis choisir « Première installation de la clinique » et <b>activer la mère</b> (3.2 à 3.5).</li>
+<li>Vérifier la règle du pare-feu posée par l’installateur (2.6) : <code>Get-NetFirewallRule -DisplayName "SIGH-CBG, poste mère*"</code> ; si la case a été décochée, la poser à la main en administrateur : <code>netsh advfirewall firewall add rule name="SIGH-CBG, poste mère (port 9000)" dir=in action=allow protocol=TCP localport=9000 profile=private</code> (avec le port de la mère). Régler la connexion automatique de la session du serveur (2.13). Tester depuis un autre poste (2.7).</li>
+<li>Installer le <b>même installateur</b> sur chaque autre poste (<b>Poste fileul</b>) et choisir <b>Rejoindre une clinique existante</b> (2.8, 3.9) avec l’adresse de la mère (<code>http://&lt;adresse du serveur&gt;:&lt;port de la mère&gt;</code>, 9000 par défaut, écran « Réseau local ») et le code émis par la mère. Le mode (mère ou fileul) s’active après l’installation (activation de la mère), jamais à la construction.</li>
+<li>Pour chaque téléphone, émettre un code d’appairage qui nomme son service (3.8) ; un téléphone déjà appairé sans service se réapparie (3.9).</li>
+</ol>
+
+<h2 id="installer-boitier-usb">1.8 Brancher le boîtier MECeF en USB</h2>
+<p>Le boîtier MECeF de la clinique (ELTRADE CC300) se branche en <b>USB</b> au poste de caisse. <b>Aucune spécification officielle du CC300 n’est publique</b> : le logiciel ne suppose ni identifiant USB, ni débit, ni jeu de commandes. Tout ce qui suit se relève sur place et se règle à l’écran ; chaque valeur proposée est marquée « à valider ».</p>
+<ol class="etapes">
+<li>Installer sur le poste de caisse le <b>pilote fourni par le distributeur agréé</b> du boîtier, puis brancher le câble USB et allumer le boîtier.</li>
+<li>Relever ce que le pilote a créé : soit une <b>adresse locale</b> (un service sur ce poste, de la forme <code>http://localhost:port</code>), soit un <b>port série virtuel</b> (COMn, visible dans le Gestionnaire de périphériques, rubrique « Ports (COM et LPT) »). Noter aussi l’identifiant matériel (VID/PID) affiché dans les propriétés du périphérique.</li>
+<li>Sur la mère, ouvrir <b>Configuration fiscale › Liaison USB du boîtier</b> (droit « configuration MECeF ») et choisir la voie : « USB par pilote local » (saisir l’adresse et la route de contrôle) ou « USB par port série virtuel » (« Détecter les ports », puis « Choisir COMn »). Régler le délai de réponse, puis « Enregistrer la liaison ». Chaque réglage est une version datée.</li>
+<li>Sur le poste de caisse, toucher <b>Tester le boîtier</b>. L’état est nommé et gardé au journal : <i>Boîtier branché et répond</i> (<code>BOITIER_BRANCHE</code>), <i>Boîtier non branché</i> (<code>BOITIER_DEBRANCHE</code>), <i>Port introuvable</i> (<code>BOITIER_PORT_INTROUVABLE</code>), <i>Pas de réponse</i> (<code>BOITIER_SANS_REPONSE</code>), <i>Réponse inattendue</i> (<code>BOITIER_REPONSE_INATTENDUE</code>), <i>Port présent, boîtier non interrogé</i> (<code>BOITIER_PROTOCOLE_NON_DOCUMENTE</code>) ; chacun dit le geste à faire.</li>
+</ol>
+<ul>
+<li>L’<b>émission des factures par le boîtier n’est pas branchée</b> tant que le constructeur n’a pas fourni son manuel d’intégration : une vente encaissée reste « pro-forma » (<code>MECEF_NON_CONFIGURE</code>), sans numéro, quel que soit l’état du boîtier. Aucune facture n’est bloquée.</li>
+<li>L’adresse proposée par défaut est celle d’un pilote <b>non officiel</b> relevé le 24/11/2026 : à remplacer par celle du pilote livré. Une adresse qui n’est pas locale est refusée (<code>BOITIER_REGLAGE_INVALIDE</code>).</li>
+<li>Ce qu’il faut demander au distributeur et relever sur place : <code>docs/guides/MECEF-BOITIER-ELTRADE-CC300.md</code>.</li>
+</ul>
+
+<h2 id="installer-reseau">1.9 Mettre la clinique en réseau : l’essentiel</h2>
+<p>Le résumé du chapitre 2, à garder sous la main le jour de l’installation.</p>
+<table class="tableau">
+<thead><tr><th style="width:28%">Question</th><th>Réponse</th></tr></thead>
+<tbody>
+<tr><td>Sur quelle machine installer la mère ?</td><td>Sur le <b>serveur de la clinique</b>, une seule machine : allumée en permanence, sur onduleur, disque sauvegardé, branchée par câble, session Windows ouverte et logiciel ouvert (le service de la mère tourne dans le logiciel ; l’installateur pose son démarrage automatique à l’ouverture de session, 2.13). Jamais un poste d’accueil qu’on éteint le soir (2.2).</td></tr>
+<tr><td>Comment garder la même adresse ?</td><td>Réserver l’adresse du serveur au routeur par son adresse MAC (<code>ipconfig /all</code>, « Adresse physique »), ou la fixer à la main dans Windows (2.3).</td></tr>
+<tr><td>Comment la machine devient-elle la mère ?</td><td>Assistant « Première installation de la clinique », puis <b>Activer la mère</b> (adresse du relais, secret de la mère, clé de clinique) ; le service démarre et écoute tout le réseau local (2.4).</td></tr>
+<tr><td>Quel port ?</td><td>Le <b>port de la mère</b> : <b>9000</b> par défaut, réglé à l’installation (page « Port du service de la mère », clé <code>"port"</code> de <code>config-clinique.json</code>). L’écran Réseau local dit le port en service et sa source. Vérifier sur le serveur : <code>netstat -ano | findstr :9000</code> doit montrer <code>0.0.0.0:9000 … LISTENING</code> (2.4, 2.5). Port pris ou invalide : refus <code>PORT_OCCUPE</code> ou <code>PORT_INVALIDE</code> (2.11).</td></tr>
+<tr><td>Quelle adresse saisir sur les autres postes ?</td><td><code>http://&lt;adresse IPv4 du serveur&gt;:&lt;port de la mère&gt;</code>, par exemple <code>http://192.168.1.10:9000</code>. Elle se lit et se copie sur l’écran <b>Poste mère ➔ Plateforme locale ➔ Réseau local</b> (bouton <b>Copier</b>), ou se compose avec <code>ipconfig</code> (2.5).</td></tr>
+<tr><td>Le pare-feu ?</td><td>Sur un poste mère, l’installateur pose la règle entrante du port de la mère, profil Privé seulement, si la case <b>Autoriser les autres postes de la clinique à joindre cette mère</b> est cochée ; la voir : <code>Get-NetFirewallRule -DisplayName "SIGH-CBG, poste mère*"</code>. Case décochée : en administrateur, <code>netsh advfirewall firewall add rule name="SIGH-CBG, poste mère (port 9000)" dir=in action=allow protocol=TCP localport=9000 profile=private</code> ; réseau classé « Privé » (2.6). Jamais de redirection du port de la mère sur la box.</td></tr>
+<tr><td>La mère redémarre-t-elle seule ?</td><td>Oui, à l’ouverture de session du serveur (tâche « SIGH-CBG, poste mère », fenêtre réduite, posée par l’installateur) ; régler la connexion automatique de la session (netplwiz, compte de service sans droits d’administration, local fermé à clé), l’onduleur et les heures d’activité de Windows Update, puis tester en redémarrant le serveur (2.13).</td></tr>
+<tr><td>Comment tester ?</td><td>Depuis un autre poste : <code>Test-NetConnection 192.168.1.10 -Port 9000</code> (avec le port de la mère ; <code>TcpTestSucceeded : True</code>) et le navigateur sur <code>http://192.168.1.10:9000/acces/cle</code> (réponse avec <code>"empreinte"</code>) ; sur la mère, <b>Tester depuis cette machine</b> (2.7).</td></tr>
+<tr><td>Comment installer un poste fileul ?</td><td>Même installateur ; page <b>Rôle de ce poste</b> ➔ <b>Poste fileul</b> (rien à régler) ; <b>Rejoindre une clinique existante</b> ➔ <b>Réseau de la clinique</b>, adresse de la mère (avec son port) et code d’appairage, ou <b>Demander l’accès</b>. L’adresse peut être préposée dans <code>config-clinique.json</code> (clé <code>"mere"</code>) (2.8).</td></tr>
+<tr><td>Et si le réseau local tombe ?</td><td>Avec le chemin <b>Les deux</b> (défaut), les fileuls passent par le relais web et reviennent au réseau local seuls ; sans réseau ni Internet, ils saisissent seuls et envoient au retour. Les scans attendent le réseau local (2.9).</td></tr>
+<tr><td>Quels débits ?</td><td>Commutateurs 10/100 Mbit/s : environ 10 Mo/s utiles, partagés. Estimation : 1 à 2 minutes par Go pour la première synchronisation d’un poste, moins d’une seconde par page scannée ; la sauvegarde quotidienne reste sur le disque du serveur (2.10).</td></tr>
+<tr><td>Un refus ?</td><td><code>mere_injoignable</code>, <code>mere_ne_repond_pas</code>, <code>CLINIQUE_INJOIGNABLE</code>, <code>CLINIQUE_NON_RECONNUE</code>, <code>service_non_demarre</code>… : leur geste est dans le tableau 2.11.</td></tr>
+<tr><td>À relever sur place</td><td>Adresse réelle du serveur, modèle du routeur, modèle du serveur et onduleur, Wi-Fi des téléphones, débit Internet (2.12).</td></tr>
+</tbody>
+</table>

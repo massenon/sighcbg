@@ -46,7 +46,9 @@ class RangeeManifeste {
       required this.alias,
       required this.secondaire,
       required this.ecrans,
-      this.libellesEcrans = const {}});
+      this.libellesEcrans = const {},
+      this.libellesRuban = const {},
+      this.auRuban = true});
   final String domaine;
   final String code;
   final String label;
@@ -60,6 +62,13 @@ class RangeeManifeste {
   /// Le libellé que CETTE rangée donne à un écran quand il diffère du canonique (rangées alias : « Référentiel tarifaire public » pour `cfg-tarifs`).
   /// Seul le plan du site l'affiche ; le ruban garde le libellé canonique de l'écran.
   final Map<String, String> libellesEcrans;
+
+  /// Le libellé que le RUBAN donne à un écran de CETTE rangée (le lien « Importation de données IMP » ouvre `imp-accueil`) ; vide pour toutes les rangées de la maquette.
+  final Map<String, String> libellesRuban;
+
+  /// `false` : la rangée n'est PAS offerte au ruban (méga-menu) mais reste au manifeste : sa page d'accueil (hub), le plan du site et la recherche la composent toujours (adaptation de navigation
+  /// de la Direction, 21/11/2026 : « Importation de données » est un simple lien du ruban, ses écrans restent ceux de la page d'accueil du module).
+  final bool auRuban;
 }
 
 class DomaineManifeste {
@@ -75,7 +84,9 @@ class RangeeRuban {
       required this.label,
       required this.icone,
       required this.hub,
-      required this.ecrans});
+      required this.ecrans,
+      this.libellesRuban = const {},
+      this.auRuban = true});
   final String code;
   final String label;
   final String? icone;
@@ -83,6 +94,12 @@ class RangeeRuban {
   /// Identifiant de la page d'accueil du module (cartes de ses écrans).
   final String hub;
   final List<EcranNav> ecrans;
+
+  /// `false` : la rangée n'est pas dessinée au ruban (méga-menu) ; elle reste dans la liste, car la page d'accueil du module et le plan du site la composent.
+  final bool auRuban;
+
+  /// Les libellés propres au ruban (écran vers libellé) ; vide sauf adaptation de la Direction.
+  final Map<String, String> libellesRuban;
 }
 
 class DomaineRuban {
@@ -94,8 +111,16 @@ class DomaineRuban {
   int get nombreEcrans => rangees.fold(0, (n, r) => n + r.ecrans.length);
 }
 
-/// Domaines réservés au mode MÈRE : ils n'existent pas sur un poste fileul, quels que soient les droits.
+/// Domaines réservés au mode MÈRE : ils n'existent pas sur un poste fileul, quels que soient les droits — sauf leurs rangées qui ne sont pas des modules de la mère
+/// ([modulesMere]) : depuis le 08/12/2026 (nuit, réorganisation des rubans arbitrée), « Ce poste » (module CFG) est un méga-menu du ruban « Poste mère » (affiché « Réseau &
+/// Poste ») et reste visible sur un fileul comme il l'était dans Système.
 const domainesMere = {'Poste mère', 'Relais en ligne'};
+
+/// Les modules propres à la mère (console de la mère, relais) : leurs rangées n'existent jamais sur un poste fileul.
+const modulesMere = {'MERE', 'RLS'};
+
+/// Les rangées du module de configuration (CFG) rangées dans un domaine de la mère (« Ce poste ») suivent la règle de l'onglet « Système » : le geste `systeme_administrer`.
+const moduleConfiguration = 'CFG';
 
 /// LE RUBAN ET « PARAMÈTRES SYSTÈME » (arbitrage du 05/11/2026), miroir de `N.treeRuban` de la maquette. « Relais en ligne » QUITTE le ruban : ses écrans sont
 /// des cartes de hub dans « Paramètres système » (on le retire de l'AFFICHAGE, jamais du manifeste ni des droits). L'onglet « Système » n'est affiché qu'à
@@ -158,6 +183,10 @@ class Manifeste {
               libellesEcrans: {
                 for (final e in ((m['libellesEcrans'] ?? const {}) as Map).entries) '${e.key}': '${e.value}'
               },
+              libellesRuban: {
+                for (final e in ((m['libellesRuban'] ?? const {}) as Map).entries) '${e.key}': '${e.value}'
+              },
+              auRuban: m['auRuban'] != false,
             );
           }(),
       ],
@@ -191,7 +220,8 @@ class Manifeste {
       required String code,
       required String libelleRangee,
       String? icone,
-      required List<String> idsRangee}) {
+      required List<String> idsRangee,
+      String? apres}) {
     final tous = {..._ecrans};
     for (final e in ecrans) {
       tous.putIfAbsent(e.id, () => e);
@@ -209,8 +239,10 @@ class Manifeste {
                 icone: r.icone,
                 alias: r.alias,
                 secondaire: r.secondaire,
-                ecrans: [...r.ecrans, for (final id in idsRangee) if (!r.ecrans.contains(id)) id],
-                libellesEcrans: r.libellesEcrans);
+                ecrans: _inserer(r.ecrans, [for (final id in idsRangee) if (!r.ecrans.contains(id)) id], apres),
+                libellesEcrans: r.libellesEcrans,
+                libellesRuban: r.libellesRuban,
+                auRuban: r.auRuban);
           }()
         else
           r
@@ -220,6 +252,49 @@ class Manifeste {
           domaine: domaine, code: code, label: libelleRangee, icone: icone, alias: false, secondaire: true, ecrans: [...idsRangee]));
     }
     return Manifeste._(domaines, rangees, tous, _raccourcis);
+  }
+
+  /// Le même manifeste SANS les écrans [ids] (build sans jeu : l'écran « Réinitialisation de production » n'existe plus, ni au ruban, ni dans les cartes d'accueil, ni au plan du site, ni à la
+  /// recherche : aucune commande ni lien, jamais un bouton grisé). Retrait de l'AFFICHAGE : le code de l'écran et les droits ne sont jamais supprimés (fermeture réversible). Un identifiant inconnu est ignoré.
+  Manifeste sansEcrans(Set<String> ids) {
+    if (ids.isEmpty || !ids.any(_ecrans.containsKey)) return this;
+    return Manifeste._(
+        domaines,
+        [
+          for (final r in rangees)
+            RangeeManifeste(
+                domaine: r.domaine,
+                code: r.code,
+                label: r.label,
+                icone: r.icone,
+                alias: r.alias,
+                secondaire: r.secondaire,
+                ecrans: [for (final e in r.ecrans) if (!ids.contains(e)) e],
+                libellesEcrans: r.libellesEcrans,
+                libellesRuban: r.libellesRuban,
+                auRuban: r.auRuban)
+        ],
+        {for (final e in _ecrans.entries) if (!ids.contains(e.key)) e.key: e.value},
+        _raccourcis);
+  }
+
+  /// Ajoute [nouveaux] à [ecrans] : à la fin, ou juste APRÈS l'écran [apres] quand la rangée le porte (un écran voisin se range à côté de celui dont il dépend).
+  static List<String> _inserer(List<String> ecrans, List<String> nouveaux, String? apres) {
+    final i = apres == null ? -1 : ecrans.indexOf(apres);
+    return i < 0 ? [...ecrans, ...nouveaux] : [...ecrans.sublist(0, i + 1), ...nouveaux, ...ecrans.sublist(i + 1)];
+  }
+
+  /// La rangée (non alias) qui porte l'écran [id], ou `null`. Un écran cité par DEUX rangées (« Statistiques RH » : sa rangée « Pilotage RH » et le méga-menu « Pilotage & analyse »,
+  /// Direction, 25/11/2026) a pour rangée PROPRE celle qui porte son libellé de module ; à défaut, la première.
+  RangeeManifeste? rangeeDe(String id) {
+    final propre = _ecrans[id]?.moduleLabel;
+    RangeeManifeste? premiere;
+    for (final r in rangees) {
+      if (r.alias || !r.ecrans.contains(id)) continue;
+      if (propre != null && r.label == propre) return r;
+      premiere ??= r;
+    }
+    return premiere;
   }
 
   EcranNav? ecran(String id) => _ecrans[id];
@@ -232,26 +307,29 @@ class Manifeste {
         if (domainesHorsRuban.contains(d)) return false;
         if (d == 'Système') return (gestes ?? gestesOrigine()).peut(role, gesteSystemeAdministrer);
         return true;
-      });
+      }, rangeeRetenue: (d, r) => !(domainesMere.contains(d) && r.code == moduleConfiguration) || (gestes ?? gestesOrigine()).peut(role, gesteSystemeAdministrer));
 
   /// Les cartes de « Paramètres système » : les domaines nommés, déjà filtrés par les droits (jamais une carte vers un écran interdit, RG-13) et par le mode
   /// (un poste fileul n'a ni le poste mère ni le relais).
   List<DomaineRuban> cartesParametres(MatriceDroits matrice, String role, {required bool estMere, required Set<String> domaines}) =>
       _domainesVisibles(matrice, role, estMere, domaines.contains);
 
-  List<DomaineRuban> _domainesVisibles(MatriceDroits matrice, String role, bool estMere, bool Function(String) retient) {
+  List<DomaineRuban> _domainesVisibles(MatriceDroits matrice, String role, bool estMere, bool Function(String) retient,
+      {bool Function(String domaine, RangeeManifeste r)? rangeeRetenue}) {
     final out = <DomaineRuban>[];
     for (final d in domaines) {
-      if (!estMere && domainesMere.contains(d.nom)) continue;
       if (!retient(d.nom)) continue;
       final rangees = <RangeeRuban>[];
       for (final r in this.rangees.where((r) => r.domaine == d.nom)) {
+        // Un poste fileul n'a ni la console de la mère ni le relais ; une autre rangée d'un domaine de la mère (« Ce poste ») lui reste ouverte.
+        if (!estMere && domainesMere.contains(d.nom) && (modulesMere.contains(r.code) || r.code != moduleConfiguration)) continue;
+        if (rangeeRetenue != null && !rangeeRetenue(d.nom, r)) continue;
         final visibles = [
           for (final id in r.ecrans)
             if (_ecrans[id] != null && matrice.peutVoir(role, id)) _ecrans[id]!,
         ];
         if (visibles.isEmpty) continue;
-        rangees.add(RangeeRuban(code: r.code, label: r.label, icone: r.icone, hub: 'hub-${r.code.toLowerCase()}', ecrans: visibles));
+        rangees.add(RangeeRuban(code: r.code, label: r.label, icone: r.icone, hub: 'hub-${r.code.toLowerCase()}', ecrans: visibles, libellesRuban: r.libellesRuban, auRuban: r.auRuban));
       }
       if (rangees.isNotEmpty) out.add(DomaineRuban(nom: d.nom, icone: d.icone, rangees: rangees));
     }

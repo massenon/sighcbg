@@ -1,0 +1,64 @@
+{
+ "nom": "cfg-174-acces-erreur-404",
+ "ecran": "error-404",
+ "ecrans": [
+  "error-404"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Retour à l’accueil",
+   "rect": [
+    634.8,
+    467.5,
+    170.4,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "autonome|error-404": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

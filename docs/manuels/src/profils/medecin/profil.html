@@ -1,0 +1,97 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type de médecin</h1>
+<p>Le logiciel suit le chemin du patient. Votre part commence quand l’accueil a ouvert le dossier et relevé les constantes :</p>
+<ol class="etapes">
+  <li><strong>Vous ouvrez le dossier de consultation</strong> du patient : anamnèse, antécédents, examen physique.</li>
+  <li><strong>Vous rédigez la fiche de consultation</strong> : diagnostic, puis, en un seul geste, l’ordonnance, les demandes d’analyses et d’imagerie.</li>
+  <li><strong>Le patient passe à la caisse</strong> : les analyses et l’imagerie restent bloquées jusqu’au règlement.</li>
+  <li><strong>Vous relisez les résultats</strong> quand ils sont validés, et vous délivrez au besoin un certificat.</li>
+  <li><strong>Vous suivez vos patients hospitalisés</strong> : admission, bloc, sortie.</li>
+</ol>
+
+<h1 id="scenario-consultation">Scénario 1 : mener une consultation</h1>
+<p class="but">Vous recevez un patient : vous consultez son dossier, vous recueillez l’anamnèse et vous examinez.</p>
+<!-- SECTION fiche-patient -->
+<!-- SECTION elements-medicaux? -->
+<!-- SECTION dossier-consultation -->
+
+<h1 id="scenario-ordonnance">Scénario 2 : rédiger la fiche et prescrire une ordonnance</h1>
+<p class="but">Vous concluez la consultation : diagnostic, médicaments, analyses et imagerie en une seule fiche. La fiche est la seule porte de prescription.</p>
+<!-- SECTION fiche-consultation -->
+<!-- SECTION ordonnances -->
+
+<h1 id="scenario-certificat">Scénario 3 : délivrer un certificat</h1>
+<p class="but">Un patient a besoin d’un certificat médical ou d’une attestation.</p>
+<!-- SECTION certificats -->
+<!-- SECTION certificat-corriger? -->
+
+<h1 id="scenario-examen">Scénario 4 : demander un examen et lire le résultat</h1>
+<p class="but">La demande d’analyse ou d’imagerie se fait sur la <strong>fiche de consultation</strong> (cochez les analyses et l’imagerie à prescrire, scénario 2). Ce scénario montre ce qui se passe ensuite et où vous lisez le résultat.</p>
+<figure class="capture" data-capture="captures/@ecran-m5-demandes">
+  <figcaption>L’écran <strong>Demandes d’analyses</strong> : la file des prescriptions de laboratoire, rattachées au dossier du patient et à sa facture.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/@ecran-m5-resultats">
+  <figcaption>L’écran <strong>Saisie des résultats</strong> : le laboratoire y enregistre, valide et archive les résultats. Vous les lisez ici une fois validés biologiquement.</figcaption>
+</figure>
+<div class="encadre info"><span class="titre">Information</span><p>Un examen non payé ne s’exécute pas, et un résultat n’est visible du prescripteur qu’après la <strong>validation biologique</strong>. Un résultat validé ne s’écrase jamais : une correction devient une rectification qui garde la trace de l’original.</p></div>
+<!-- SECTION imagerie? -->
+
+<h1 id="scenario-hospitalisation">Scénario 5 : hospitaliser un patient et suivre le bloc</h1>
+<p class="but">Vous admettez un patient dans un lit, vous suivez son séjour et, au besoin, vous programmez le bloc opératoire.</p>
+<!-- SECTION ruban-hospitalisation -->
+<!-- SECTION hospitalisation -->
+<!-- SECTION bloc -->
+<!-- SECTION bloc-programmation? -->
+
+<h1 id="scenario-urgences">Scénario 6 : urgences et santé publique</h1>
+<p class="but">Vous triez et prenez en charge les urgences, vous déclarez les maladies à déclaration obligatoire, vous suivez les vaccinations et les malades chroniques.</p>
+<!-- SECTION venues-du-jour? -->
+<!-- SECTION tri-arrivee? -->
+<!-- SECTION urgences -->
+<!-- SECTION maladies-declaration -->
+<!-- SECTION vaccinations -->
+<!-- SECTION maladies-chroniques -->
+
+<h1 id="scenario-surveillance">Scénario 7 : surveillance des hospitalisés, maternité et imagerie</h1>
+<p class="but">Vous lisez les transmissions et les évaluations infirmières, vous transférez un patient, vous suivez la salle de naissance et vous lisez les comptes rendus d’imagerie.</p>
+<!-- SECTION transmissions? -->
+<!-- SECTION evaluations-infirmieres? -->
+<!-- SECTION transferts-services? -->
+<!-- SECTION salle-naissance? -->
+<!-- SECTION vaccination-nouveau-ne? -->
+<!-- SECTION comptes-rendus-imagerie? -->
+<!-- SECTION kits-urgence? -->
+<!-- SECTION evenements-indesirables? -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-validation-mentions~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire du médecin</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Retrouver un patient</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span>, nom ou code dossier</td></tr>
+  <tr><td>Lire allergies et antécédents</td><td>La fiche du patient et l’écran <strong>Éléments médicaux</strong>, avant toute prescription</td></tr>
+  <tr><td>Ouvrir une consultation</td><td><strong>Dossiers de consultation</strong> ➔ <strong>Nouveau dossier</strong> (un seul dossier ouvert par patient)</td></tr>
+  <tr><td>Prescrire</td><td><strong>Fiche de consultation</strong> : médicaments, analyses, imagerie, en une seule fiche</td></tr>
+  <tr><td>Réimprimer une ordonnance</td><td><strong>Ordonnances</strong> ➔ recherche ➔ action d’impression de la ligne</td></tr>
+  <tr><td>Savoir si le patient a payé</td><td>Les analyses et l’imagerie restent <strong>bloquées</strong> tant que la caisse n’a pas encaissé</td></tr>
+  <tr><td>Hospitaliser</td><td><strong>Hospitalisation</strong> ➔ <strong>Admissions</strong> ➔ <strong>Nouveau</strong></td></tr>
+  <tr><td>Délivrer un certificat</td><td><strong>Certificats &amp; attestations</strong> ➔ <strong>Délivrer une pièce</strong></td></tr>
+  <tr><td>Corriger une erreur</td><td>Jamais en supprimant : <strong>Modifier</strong> tant que c’est permis, sinon rectificatif ; un résultat validé ne s’écrase pas</td></tr>
+</table>
+<!-- COMMUN memo-general -->

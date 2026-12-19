@@ -1,0 +1,485 @@
+{
+ "nom": "cfg-03-hub-securite",
+ "ecran": "hub-m14",
+ "ecrans": [
+  "hub-m14"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Prescripteurs & exécutants de soins",
+   "rect": [
+    649.3,
+    141.0,
+    302.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Fiche prescripteur / exécutant",
+   "rect": [
+    960.0,
+    141.0,
+    262.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Personnel de soins",
+   "rect": [
+    1230.5,
+    141.0,
+    185.5,
+    38.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   582.8,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   849.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   904.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.1,
+   60.0,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1122.8,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1255.9,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1360.3,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "hub-m14|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   232.7,
+   28.0
+  ],
+  "hub": [
+   24.0,
+   233.0,
+   1392.0,
+   358.0
+  ],
+  "hub-carte:m14-soignants": [
+   24.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "kit:carte-acces-titre": [
+   92.0,
+   249.0,
+   251.5,
+   20.0
+  ],
+  "kit:carte-acces-description": [
+   92.0,
+   273.0,
+   344.0,
+   40.0
+  ],
+  "hub-carte:m14-soignant-fiche": [
+   492.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:m14-utilisateurs": [
+   960.0,
+   233.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:m14-roles": [
+   24.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:m14-securite-utilisateurs": [
+   492.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:m14-sessions": [
+   960.0,
+   341.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:m14-audit": [
+   24.0,
+   449.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:m14-sauvegardes": [
+   492.0,
+   449.0,
+   456.0,
+   96.0
+  ],
+  "hub-carte:m14-taches": [
+   960.0,
+   449.0,
+   456.0,
+   96.0
+  ],
+  "hub-voisin:hub-cfg:Identité & organisation": [
+   258.7,
+   561.0,
+   176.1,
+   30.0
+  ],
+  "hub-voisin:hub-cfg:Règles & paramètres": [
+   442.8,
+   561.0,
+   165.1,
+   30.0
+  ],
+  "hub-voisin:hub-imp:Importation de données": [
+   615.9,
+   561.0,
+   184.0,
+   30.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}

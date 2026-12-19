@@ -84,7 +84,7 @@ void main() {
     }
   });
 
-  test('un archivage voyage (RG-14) et rien n’est supprimé', () async {
+  test('un archivage voyage et rien n’est supprimé', () async {
     ma.collection('patients').inserer({'nom': 'AGORO', 'code': 'CBG/1/26'}, prefixe: 'PAT');
     await tour([pa, pb]);
     mb.collection('patients').archiver(mb.collection('patients').toutes.single['id']);
@@ -123,7 +123,7 @@ void main() {
     expect(mb.collection('identifiants').parId('agent1')!['hache'], 'H-nouveau');
   });
 
-  test('RG-01 : deux dossiers au même code après rencontre de deux postes sont MARQUÉS, jamais renumérotés en silence', () async {
+  test('Deux dossiers au même code après rencontre de deux postes sont MARQUÉS, jamais renumérotés en silence', () async {
     ma.collection('patients').inserer({'nom': 'AGORO', 'code': 'CBG/7/26'}, prefixe: 'PAT');
     mb.collection('patients').inserer({'nom': 'ZIAKPA', 'code': 'CBG/7/26'}, prefixe: 'PAT');
     await tour([pa, pb, pm]);

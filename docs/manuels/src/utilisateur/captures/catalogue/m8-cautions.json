@@ -1,0 +1,17 @@
+{
+ "id": "m8-cautions",
+ "titre": "Cautions & avances",
+ "libelle": "Cautions & avances",
+ "domaine": "Caisse",
+ "module": "M8",
+ "moduleLibelle": "Encaissements & caisse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-cautions"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 970
+}

@@ -3,22 +3,116 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/lecture_factures_poste.dart' show avecServiceDesLignes;
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../m10/rhc_assurance_service.dart' show AssurancePersonnelPoste;
+import '../m5/dem_commun.dart' show libellePraticien, praticiensImagerie, praticiensPrescripteurs;
+import 'cr_commun.dart' show AdresseCompteRendu, detailCR, imprimerCR, messageVerrouCR, modaliteDe, refusCRVerrouille, saisirCR, telechargerCR;
+import 'cr_saisie.dart' show aideAucunRealisateur;
 import 'img_commun.dart';
+import 'img_parcours.dart';
 
 bool _vrai(Object? v) => v != null && v != '' && v != 0 && v != false;
 
-/// « Saisir le CR » / « Poursuivre le CR » : la saisie des VARIABLES du compte rendu (`saisirCR`, par examen) n'est pas portée avec ces trois
-/// écrans ; la commande reste offerte aux profils qui ont le droit d'écrire et DIT ce qu'il en est (écart E108) — jamais un compte rendu à moitié écrit.
-void saisirCompteRendu(BuildContext ctx, Fiche demande) => ToastsSigh.afficher(
-    ctx, 'La saisie du compte rendu n’est pas encore portée sur ce poste.',
-    type: TypeToast.info,
-    detail:
-        'Demande ${demande['reference']} — ${demande['examen']} : la saisie des variables de l’examen reste à la maquette.',
-    duree: const Duration(seconds: 8));
+/// L'écran de la page de compte rendu (une page pour les cinq modalités).
+const _ecranCompteRendu = 'm2-imagerie-cr';
+
+/// « Saisir le CR » / « Poursuivre le CR » d'une DEMANDE (écart E108 levé le 06/12/2026 : la commande disait « pas encore portée », le parcours demande → caisse → compte rendu
+/// s'arrêtait là). Un compte rendu déjà ouvert pour la demande se POURSUIT ; sinon l'examen, le patient, l'indication et le prescripteur viennent de la demande (on ne les
+/// ressaisit pas : deux saisies, deux vérités) et une courte modale ne demande que ce que la demande ignore — qui réalise, la DDR en échographie, la provenance, la condition.
+/// Rien n'est écrit ici : la fiche naît à l'enregistrement de la page, liée à la demande, qui passe alors « exécutée ».
+Future<void> saisirCompteRendu(BuildContext ctx, Fiche demande) async {
+  final c = ContexteEcran.of(ctx);
+  final m = c.magasin;
+  if (!c.droit.editer) return;
+  if (demande['statut'] == 'demandee') {
+    ToastsSigh.afficher(ctx, 'Saisie impossible : examen non réglé.',
+        type: TypeToast.erreur, detail: 'La caisse doit encaisser la pièce ${demande['factureNumero'] ?? ''} d’abord.');
+    return;
+  }
+  if (c.ouvre != null && !c.ouvre!(_ecranCompteRendu)) {
+    ToastsSigh.afficher(ctx, 'La page du compte rendu d’imagerie n’est pas ouverte à votre profil.',
+        type: TypeToast.erreur, detail: 'Les droits se règlent dans la matrice des rôles (Sécurité > Rôles).', duree: const Duration(seconds: 8));
+    return;
+  }
+  final cr = compteRenduDeDemande(demande, m.collection('resultatsImagerie').actives);
+  // IRM : les contre-indications se vérifient AVANT l'examen (Direction, 06/12/2026) — pas de compte rendu tant que le contrôle n'est pas fait (« Démarrer l'examen »).
+  if (cr == null && demande['controleIrm'] == null && modaliteDe(m, demande['examenCode']) == 'irm') {
+    await demarrerExamen(ctx, demande);
+    return;
+  }
+  if (cr != null) {
+    // Rendu au prescripteur, ou SIGNÉ par le radiologue (08/12/2026) : verrouillé.
+    if (crVerrouille(cr)) {
+      ToastsSigh.afficher(ctx, messageVerrouCR(cr) ?? refusCRVerrouille, type: TypeToast.attention, detail: '${cr['reference']}');
+      return;
+    }
+    saisirCR(c, cr, retour: c.ecranId);
+    return;
+  }
+  final mod = modaliteOuInconnue(modaliteDe(m, demande['examenCode']));
+  final realisateurs = praticiensImagerie(m);
+  // Le contexte de la LIGNE du tableau ne survit pas à l'ouverture de la modale (la ligne se reconstruit) : les messages de la modale passent par le contexte de l'ÉCRAN,
+  // stable et sous l'overlay racine.
+  final BuildContext racine = ctx.getElementForInheritedWidgetOfExactType<ContexteEcran>() ?? ctx;
+  final ctl = ControleurFormulaire([
+    ChampDef(
+        nom: 'realisateurId',
+        libelle: 'Réalisé par',
+        type: TypeChamp.select,
+        requis: true,
+        // Qui a réalisé l'examen se CHOISIT : aucune présélection (la première entrée de la liste signerait à la place d'un autre).
+        sansPreselection: true,
+        aide: realisateurs.isEmpty ? aideAucunRealisateur : null,
+        options: [for (final p in realisateurs) OptionChamp(p.id, libellePraticien(p))]),
+    if (mod.code == 'echographie')
+      const ChampDef(
+          nom: 'ddr',
+          libelle: 'DDR — date des dernières règles',
+          aide: 'Laisser « inconnue » si la patiente ne la connaît pas — c’est le cas sur les pièces réelles.'),
+    if (mod.provenance) const ChampDef(nom: 'provenance', libelle: 'Provenance', aide: 'Service ou établissement d’où vient le patient.'),
+    ChampDef(
+        nom: 'condition',
+        libelle: 'Condition de l’examen',
+        type: TypeChamp.select,
+        options: [for (final x in ListesReference.valeurs('listes.m2.conditionsExamen')) OptionChamp(x)]),
+  ], {
+    'ddr': 'inconnue',
+    'condition': 'Bonne'
+  });
+  await afficherModale<void>(ctx,
+      titre: 'Compte rendu — ${demande['examen']}',
+      sousTitre: '${demande['patient']} — demande ${demande['reference']}. L’examen, le patient et le prescripteur viennent de la demande.',
+      taille: TailleModale.lg,
+      corps: FormulaireSigh(controleur: ctl),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                libelle: 'Continuer vers la saisie',
+                icone: LucideIcons.arrowRight,
+                onPressed: () {
+                  final v = ctl.valider();
+                  if (v == null) {
+                    ToastsSigh.afficher(racine, 'L’en-tête comporte des erreurs.', type: TypeToast.erreur);
+                    return;
+                  }
+                  AdresseCompteRendu.enAttente = AdresseCompteRendu(nouveau: true, modalite: mod.code, retour: c.ecranId, entete: {
+                    ...v,
+                    'examenCode': demande['examenCode'],
+                    'patientCode': demande['patientCode'],
+                    'patientId': demande['patientId'],
+                    'indication': demande['indication'],
+                    'prescripteurNom': demande['prescripteur'],
+                    'demandeImagerieId': demande['id'],
+                  });
+                  fermer();
+                  c.aller(_ecranCompteRendu);
+                }),
+          ]);
+}
 
 /// `rendreCR(r, apres)` : la conclusion est obligatoire ; la confirmation précède l'écriture ; la demande passe à « validée », le poste du
 /// prescripteur est notifié.
@@ -31,6 +125,12 @@ Future<void> rendreCompteRenduEcran(BuildContext ctx, Fiche cr) async {
     r = rendreCompteRendu(cr, maintenant: maintenant);
   } on RefusImagerie catch (e) {
     ToastsSigh.afficher(ctx, e.message, type: TypeToast.erreur);
+    return;
+  }
+  // K2 (Direction, 09/12/2026) : comme « Remettre », le rendu au prescripteur exige la SIGNATURE du radiologue (refus nommé `CR_RENDU_NON_SIGNE`).
+  final refusSignature = crRefusRendre(cr);
+  if (refusSignature != null) {
+    ToastsSigh.afficher(ctx, refusSignature.motif, type: TypeToast.erreur, detail: refusSignature.geste);
     return;
   }
   final ok = await confirmerSigh(ctx,
@@ -49,55 +149,6 @@ Future<void> rendreCompteRenduEcran(BuildContext ctx, Fiche cr) async {
       .inserer({'id': nouvelIdImagerie('NOT'), ...r.notification}, prefixe: 'NOT');
   ToastsSigh.afficher(ctx, 'Compte rendu rendu au prescripteur.',
       type: TypeToast.succes, detail: '${cr['reference']}');
-}
-
-/// Les rubriques rédigées d'un compte rendu : l'échographie garde la Conclusion ; les autres modalités suivent le plan radiologique.
-List<(String, String)> rubriquesLibres(String modalite) => modalite ==
-        'echographie'
-    ? const [('conclusion', 'Conclusion')]
-    : const [
-        ('resultats', 'Résultats — description rédigée'),
-        ('conclusion', 'Conclusion'),
-        ('recommandation', 'Recommandation')
-      ];
-
-/// `detailCR(r)` — l'en-tête et les rubriques rédigées. Le tableau « Résultats » (variables de l'examen) n'est pas porté (écart E108).
-Widget detailCompteRendu(Fiche r, List<Fiche> catalogue) {
-  final modalite = modaliteDemandeDeExamen(catalogue, r['examenCode']);
-  final age = r['age'];
-  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    DescListeSigh([
-      ('Référence', r['reference']),
-      ('Examen', r['examen']),
-      ('Patient', '${r['patient']} — ${r['patientCode']}'),
-      ('Âge', age != null ? '$age ans' : '—'),
-      ('Indication', r['indication']),
-      ('DDR', _vrai(r['ddr']) ? r['ddr'] : '—'),
-      ('Provenance', _vrai(r['provenance']) ? r['provenance'] : '—'),
-      ('Condition de l’examen', _vrai(r['condition']) ? r['condition'] : '—'),
-      ('Prescripteur', r['prescripteur']),
-      ('Réalisé par', r['realisateur']),
-      ('État', r['statut'] == 'rendu' ? 'Rendu au prescripteur' : 'En rédaction'),
-    ]),
-    for (final (code, libelle) in rubriquesLibres(modalite))
-      if (_vrai(r[code])) ...[
-        const SizedBox(height: 16),
-        SectionSigh(
-            titre: libelle,
-            child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text('${r[code]}',
-                    style: TextStyle(
-                        color: code == 'conclusion'
-                            ? JetonsShell.slate800
-                            : JetonsShell.slate600,
-                        fontSize: 14,
-                        height: 20 / 14,
-                        fontWeight: code == 'conclusion'
-                            ? FontWeight.w500
-                            : FontWeight.w400)))),
-      ],
-  ]);
 }
 
 /// `m2-imagerie-demandes` — « Demandes d’imagerie médicale » : le registre des examens demandés, aux mêmes états que le laboratoire
@@ -179,7 +230,8 @@ class EcranDemandesImagerie extends StatelessWidget with EcranMaquette {
                   ]),
                   FiltreTableau(nom: 'statut', libelle: 'État', options: [
                     for (final e in etatsImagerie)
-                      OptionChamp(e.id, e.libelle)
+                      OptionChamp(e.id, e.libelle),
+                    OptionChamp(etatImagerieAnnulee.id, etatImagerieAnnulee.libelle),
                   ]),
                 ],
                 colonnes: [
@@ -187,12 +239,18 @@ class EcranDemandesImagerie extends StatelessWidget with EcranMaquette {
                       cle: 'reference',
                       libelle: 'N°',
                       texte: (r) =>
-                          '${r['reference']} ${r['factureNumero'] ?? ''}'.trim(),
+                          '${r['reference']} ${r['factureNumero'] ?? ''} ${_vrai(r['bonM10Numero']) ? 'Bon M10 ${r['bonM10Numero']}' : ''}'.trim(),
                       rendu: (_, r) => Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text('${r['reference']}', style: styleMono),
+                                if (_vrai(r['bonM10Numero']))
+                                  Text('Bon M10 ${r['bonM10Numero']}',
+                                      style: const TextStyle(
+                                          fontFamily: 'LiberationMono',
+                                          fontSize: 10,
+                                          color: JetonsShell.navy700)),
                                 if (_vrai(r['factureNumero']))
                                   Text('${r['factureNumero']}',
                                       style: const TextStyle(
@@ -227,14 +285,14 @@ class EcranDemandesImagerie extends StatelessWidget with EcranMaquette {
                   ColonneTableau(
                       cle: 'statut',
                       libelle: 'État',
-                      valeur: (r) => etatImagerie(r['statut']).libelle,
-                      texte: (r) => etatImagerie(r['statut']).libelle,
+                      valeur: (r) => imgEtatAffiche(r['statut']).libelle,
+                      texte: (r) => imgEtatAffiche(r['statut']).libelle,
                       rendu: (_, r) {
-                        final e = etatImagerie(r['statut']);
+                        final e = imgEtatAffiche(r['statut']);
                         return BadgeSigh(e.libelle, ton: tonImagerie(e.ton));
                       }),
                 ],
-                alClicLigne: (r) => _consulter(context, c, r, catalogue),
+                alClicLigne: (r) => _consulter(context, c, r),
                 actionsLigne: (ctx, r) {
                   final cr = compteRenduDeDemande(r, crs.actives);
                   return [
@@ -268,6 +326,18 @@ class EcranDemandesImagerie extends StatelessWidget with EcranMaquette {
                           taille: TailleBouton.sm,
                           variante: VarianteBouton.secondaire,
                           onPressed: () => rendreCompteRenduEcran(ctx, cr)),
+                    // La pièce imprimée du compte rendu (E108 levé) : aperçu, impression et téléchargement (« Enregistrer sous », ouvert sur Téléchargements).
+                    if (cr != null)
+                      BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer le compte rendu', onPressed: () => imprimerCR(ctx, cr)),
+                    if (cr != null)
+                      BoutonIcone(icone: LucideIcons.fileDown, libelle: 'Télécharger le compte rendu (PDF)', onPressed: () => telechargerCR(ctx, cr)),
+                    // ANNULER une demande non réglée avec sa pièce (Direction, 06/12/2026) : le circuit de la caisse (avoir si normalisée, « Sans objet » sinon). ABSENT sans le droit d'annuler.
+                    if (r['statut'] == 'demandee' && c.droit.annuler)
+                      BoutonIcone(
+                          key: Key('img:annuler:${r['id']}'),
+                          icone: LucideIcons.ban,
+                          libelle: 'Annuler la demande et sa pièce',
+                          onPressed: () => annulerDemandeImagerie(ctx, r)),
                   ];
                 },
                 actions: [
@@ -285,13 +355,14 @@ class EcranDemandesImagerie extends StatelessWidget with EcranMaquette {
   }
 
   void _consulter(
-      BuildContext ctx, ContexteEcran c, Fiche r, List<Fiche> catalogue) {
+      BuildContext ctx, ContexteEcran c, Fiche r) {
     final cr = compteRenduDeDemande(r, c.magasin.collection('resultatsImagerie').actives);
     afficherTiroir<void>(ctx,
         titre: '${r['examen']}',
         sousTitre: '${r['patient']} — ${r['reference']}',
+        // Le compte rendu ENTIER : en-tête, tableau des variables de l'examen, rubriques rédigées (E108 levé le 06/12/2026).
         corps: cr != null
-            ? detailCompteRendu(cr, catalogue)
+            ? detailCR(c.magasin, cr)
             : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 DescListeSigh([
                   ('Référence', r['reference']),
@@ -302,7 +373,9 @@ class EcranDemandesImagerie extends StatelessWidget with EcranMaquette {
                   ('Indication', _vrai(r['indication']) ? r['indication'] : '—'),
                   ('Tarif', money(r['prix'])),
                   ('Facture', _vrai(r['factureNumero']) ? r['factureNumero'] : '—'),
-                  ('État', etatImagerie(r['statut']).libelle),
+                  if (_vrai(r['bonM10Numero'])) ('Bon M10', '${r['bonM10Numero']} — prise en charge du personnel, non fiscalisée'),
+                  ('État', imgEtatAffiche(r['statut']).libelle),
+                  if (r['statut'] == imgEtatAnnulee) ('Annulation', '${r['motifAnnulation'] ?? ''} — ${r['annuleePar'] ?? ''}'),
                 ]),
                 if (r['statut'] == 'demandee') ...[
                   const SizedBox(height: 16),
@@ -318,7 +391,11 @@ class EcranDemandesImagerie extends StatelessWidget with EcranMaquette {
       ctx,
       titre: 'Nouvelle demande d’imagerie',
       taille: TailleModale.lg,
-      corps: _ModaleDemande(contexte: c, ecran: ctx),
+      // Catalogue vide : l'écran le DIT et montre où le créer, au lieu d'une liste « Examens demandés » muette (Direction, 06/12/2026).
+      corps: catalogueExamens(c.magasin).isEmpty
+          ? Builder(
+              builder: (m) => AvisCatalogueImagerieVide(contexte: c, avantOuverture: () => Navigator.of(m, rootNavigator: true).pop()))
+          : _ModaleDemande(contexte: c, ecran: ctx),
       pied: null);
 }
 
@@ -339,11 +416,8 @@ class _EtatModaleDemande extends State<_ModaleDemande> {
   void initState() {
     super.initState();
     final m = widget.contexte.magasin;
-    final prescripteurs = [
-      for (final s in m.collection('soignants').actives)
-        if (_vrai(s['prescrit']))
-          OptionChamp('${s['nomComplet']}', '${s['nomComplet']} — ${s['poste']}')
-    ];
+    // Soignants habilités à prescrire ET personnel saisi en RH (médecin, infirmier, sage-femme), sans doublon (Direction, 06/12/2026) ; la demande porte le NOM.
+    final prescripteurs = [for (final p in praticiensPrescripteurs(m)) OptionChamp(p.nom, libellePraticien(p))];
     // Patient du répertoire OU adressé de l'extérieur : une échographie prescrite ailleurs se pratique ici comme une analyse prescrite ailleurs.
     _f = ControleurFormulaire([
       ChampDef(
@@ -423,9 +497,7 @@ class _EtatModaleDemande extends State<_ModaleDemande> {
           nom: 'prescripteurExterne',
           libelle: 'Prescripteur extérieur — nom, qualification et structure',
           col: ColChamp.tiers,
-          condition: (controle: 'prescripteur', quand: [prescripteurExterneImagerie]),
-          aide:
-              'Ex. : Dr SAZO Asounouta, médecin généraliste, Centre de santé de Perma. C’est ce qui permet de lui renvoyer le compte rendu.'),
+          condition: (controle: 'prescripteur', quand: [prescripteurExterneImagerie])),
       const ChampDef(
           nom: 'indication',
           libelle: 'Indication',
@@ -438,8 +510,29 @@ class _EtatModaleDemande extends State<_ModaleDemande> {
           libelle: 'Examen urgent',
           type: TypeChamp.case_,
           col: ColChamp.plein),
+      // ENVOI PAR BON M10 (Direction, 06/12/2026) : un agent ou un ayant droit muni d'un bon de prise en charge du personnel ne passe pas par la caisse ; le bon (NON
+      // FISCALISÉ) est vérifié par le module M10 et la demande naît réglée, sans facture.
+      const ChampDef.section('Prise en charge'),
+      const ChampDef(
+          nom: 'priseEnCharge',
+          libelle: 'Règlement',
+          type: TypeChamp.select,
+          requis: true,
+          recherche: false,
+          col: ColChamp.demi,
+          options: [
+            OptionChamp('caisse', 'Facture à la caisse (patient ou tiers payant)'),
+            OptionChamp('bon', 'Bon M10 du personnel (non fiscalisé)'),
+          ]),
+      const ChampDef(
+          nom: 'bonM10',
+          libelle: 'Bon M10 — contenu du QR interne ou numéro',
+          col: ColChamp.demi,
+          aide: 'Le bon émis par l’assurance du personnel pour ce patient et cet examen.',
+          condition: (controle: 'priseEnCharge', quand: ['bon'])),
     ], {
-      'naissanceConnue': 'date'
+      'naissanceConnue': 'date',
+      'priseEnCharge': 'caisse',
     });
   }
 
@@ -482,6 +575,10 @@ class _EtatModaleDemande extends State<_ModaleDemande> {
     final patients = m.collection('patients');
     final demandes = m.collection('demandesImagerie');
     final maintenant = c.aujourdhui.toIso8601String();
+    if (v['priseEnCharge'] == 'bon') {
+      _emettreParBon(v, pt);
+      return;
+    }
     final OuvertureImagerie r;
     try {
       r = ouvrirDemandeImagerie(
@@ -521,7 +618,7 @@ class _EtatModaleDemande extends State<_ModaleDemande> {
     for (final d in r.demandes) {
       demandes.inserer(d, prefixe: 'IME');
     }
-    m.collection('factures').inserer(r.facture, prefixe: 'FAC');
+    m.collection('factures').inserer(avecServiceDesLignes(m, r.facture), prefixe: 'FAC');
     m.collection('taches').inserer(r.tacheEncaissement, prefixe: 'TCH');
     m.collection('taches').inserer(r.tacheExamen, prefixe: 'TCH');
     m.collection('notifications').inserer(r.notification, prefixe: 'NOT');
@@ -534,6 +631,55 @@ class _EtatModaleDemande extends State<_ModaleDemande> {
         type: TypeToast.succes,
         detail: t.detail,
         duree: const Duration(seconds: 8));
+  }
+
+  /// La voie du BON M10 : un patient du répertoire (le bénéficiaire du bon), chaque examen porté par le bon, vérifié par le module M10 ; aucune facture, aucune tâche de caisse.
+  void _emettreParBon(Map<String, Object?> v, Fiche? pt) {
+    final c = widget.contexte;
+    final m = c.magasin;
+    if (pt == null) {
+      ToastsSigh.afficher(widget.ecran, 'IMG_BON_PATIENT_REQUIS : un bon M10 couvre un agent ou un ayant droit qui a son dossier.', type: TypeToast.erreur,
+          detail: 'Choisir le dossier du bénéficiaire du bon dans le répertoire.');
+      return;
+    }
+    final saisie = '${v['bonM10'] ?? ''}'.trim();
+    if (saisie.isEmpty) {
+      ToastsSigh.afficher(widget.ecran, 'IMG_BON_REQUIS : le numéro du bon M10 (ou le contenu de son QR) est obligatoire.', type: TypeToast.erreur,
+          detail: 'Lire le QR du ticket du bon, ou saisir son numéro.');
+      return;
+    }
+    final catalogue = catalogueExamens(m);
+    final codes = [for (final x in (v['examens'] as List)) '$x'];
+    // Tout est contrôlé AVANT d'écrire : un examen que le bon ne porte pas refuse l'envoi entier (refus nommé), rien n'est écrit.
+    final examens = [for (final code in codes) catalogue.where((x) => x['code'] == code).firstOrNull];
+    final bon = AssurancePersonnelPoste(m).bonParQr(saisie);
+    final prises = [...m.collection('demandesImagerie').actives];
+    for (final ex in examens) {
+      final refus = ex == null
+          ? const RefusParcoursImagerie('EXAMEN_INCONNU', 'Examen absent du catalogue d’imagerie.', 'Choisir un examen du catalogue.')
+          : imgRefusBonPourExamen(bon: bon, patientId: '${pt['id']}', examen: ex, demandes: prises);
+      if (refus != null) {
+        ToastsSigh.afficher(widget.ecran, '${refus.code} : ${refus.motif}', type: TypeToast.erreur, detail: refus.geste, duree: const Duration(seconds: 10));
+        return;
+      }
+    }
+    final emises = <Fiche>[];
+    for (final ex in examens) {
+      final r = bonPourExamen(widget.ecran, c, saisie: saisie, patientId: '${pt['id']}', examen: ex!);
+      if (r == null) break;
+      emises.add(ecrireDemandeParBon(c,
+          bon: r.bon,
+          ligne: r.ligne,
+          examen: ex,
+          patient: pt,
+          prescripteur: nomPrescripteurImagerie(v['prescripteur'], v['prescripteurExterne']),
+          indication: v['indication'] as String?,
+          urgent: v['urgent'] == true));
+    }
+    if (emises.isEmpty) return;
+    Navigator.of(context).pop();
+    ToastsSigh.afficher(widget.ecran, 'Demande émise par bon M10 — ${emises.length} examen(s).',
+        type: TypeToast.succes, detail: 'Bon ${emises.first['bonM10Numero']} : examen exécutable sans passage en caisse (non fiscalisé).', duree: const Duration(seconds: 8));
   }
 
   @override

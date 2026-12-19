@@ -34,9 +34,9 @@ const Map<String, Object?> champsFacturePatientSansAib = {
   'aibMotif': null,
 };
 
-/// La mention dite à l'écran et sur la pièce : la facture d'un patient est normalisée sans acheteur ni AIB.
+/// La mention imprimée sur la pièce (jamais un bandeau d'écran, retiré le 24/11/2026) : la facture d'un patient est normalisée sans acheteur ni AIB.
 const String mecefMentionFacturePatient =
-    'Facture d’un patient : normalisée MECeF sans acheteur ni AIB (le patient paie le total, décision de la Direction du 16/11/2026).';
+    'Facture d’un patient : normalisée MECeF sans acheteur ni AIB.';
 
 /// Où la saisie de l'acheteur et de l'AIB garde un sens, et pourquoi (affiché par la configuration fiscale, et repris par les écarts E3770 à E3779).
 const List<(String, String)> mecefSaisieAcheteurAibConservee = [

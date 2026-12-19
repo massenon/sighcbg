@@ -461,7 +461,7 @@ class Stock {
     for (final l in (bon['lignes'] as List).cast<Map<String, Object?>>()) {
       final q = _n(l['quantiteAccordee']);
       final p = _produit(l['produitId']);
-      if (q > _n(p['stockGros'])) throw StateError('RG-03 : ${p['designation']} : ${p['stockGros']} au magasin, $q accordé(s).');
+      if (q > _n(p['stockGros'])) throw StateError('${p['designation']} : ${p['stockGros']} au magasin, $q accordé(s).');
       for (final (lot, qte) in _consommer(p['id'], q, jour)) {
         _mouvement(
             date: jour,
@@ -722,7 +722,7 @@ class Stock {
       final h = t.entre(8, 16);
       final mn = t.entre(0, 59);
       final quand = (j.month == 11 && j.day == 7) ? instant(j, 8, mn) : instant(j, h, mn);
-      final mode = t.pondere({'especes': 7, 'tpe': 1, 'mtn': 1, 'moov': 1});
+      final mode = t.pondere({'especes': 7, 'tpe': 1, 'mobile_money': 2});
       a.planifier(quand, () {
         _vente(quand, mode);
         if (tentatives.contains(k)) _refusRg03(quand);
@@ -779,7 +779,7 @@ class Stock {
     final detail = _n(p['stockDetail']);
     try {
       caisse.ligne((produitId: '${p['id']}', designation: '${p['designation']}', nature: 'medicament', prixVente: _n(p['prixVente']), quantite: detail + 1, stockDetail: detail));
-      throw StateError('Le moteur aurait dû refuser (RG-03) : ${p['designation']}.');
+      throw StateError('Le moteur aurait dû refuser : ${p['designation']}.');
     } on d.RefusEmission catch (e) {
       if (e.code != 'RG03_STOCK') rethrow;
       refus++;

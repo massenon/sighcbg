@@ -179,7 +179,7 @@ void main() {
   group('valoriser EN PLACE : compléter un montant absent, jamais réécrire une pièce validée', () {
     const prix = PrixValorisation(prixUnitaire: 450, version: 2, dateEffet: '2026-11-16', regle: 'a_la_date');
 
-    test('les parts suivent la règle de la pièce (taux arrêté à sa date), aucune remise (RG-02), la trace est portée ; les autres lignes ne bougent pas', () {
+    test('les parts suivent la règle de la pièce (taux arrêté à sa date), aucune remise, la trace est portée ; les autres lignes ne bougent pas', () {
       final f = facture(taux: 80);
       final r = valoriserLigne(f, 'L002', prix, utilisateur: 'CAISSE', maintenant: '2026-11-20T08:00:00Z');
       expect(r.ok, isTrue);

@@ -11,6 +11,8 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import 'rhb_circuit.dart';
 import 'rhb_commun.dart';
+import 'rhe_complements.dart' show rheTypesVacation;
+import 'rhf_complements.dart' show rhfCommandesPlanning;
 
 const _jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
@@ -61,7 +63,7 @@ class _EtatPlanning extends State<EcranPlanning> {
     _q = RhbFiltre(const ChampDef(nom: 'pl_f_q', libelle: 'Recherche', indicatif: 'Agent, matricule, vacation, service'));
     _agent = RhbFiltre(liste('pl_f_agent', 'Agent', 'Tous les agents', [for (final e in agents) OptionChamp('${e['id']}', '${e['nomComplet']}')]));
     _matricule = RhbFiltre(liste('pl_f_matricule', 'Matricule', 'Tous les matricules', [for (final e in agents) OptionChamp('${e['matricule']}', '${e['matricule']} · ${e['nomComplet']}')]));
-    _service = RhbFiltre(liste('pl_f_service', 'Service', 'Tous les services', [for (final s in rhbServices) OptionChamp(s)]));
+    _service = RhbFiltre(liste('pl_f_service', 'Service', 'Tous les services', optionsServices(existants: [for (final e in rhbActives(c, 'personnel')) e['service']])));
     _fonction = RhbFiltre(liste('pl_f_fonction', 'Fonction', 'Toutes les fonctions', [for (final f in _fonctionsGrille) OptionChamp(f, rhbFonctionLabel(f))]));
     _regime = RhbFiltre(liste('pl_f_regime', 'Régime', 'Tous les régimes', [
       for (final r in rhbActives(c, 'regimesTravail')) OptionChamp('${r['libelle']}'),
@@ -112,7 +114,7 @@ class _EtatPlanning extends State<EcranPlanning> {
   bool _agentRetenu(ContexteEcran c, PlanningRhPoste p, Fiche e, {bool pourVacation = false}) {
     if (_agent!.valeur.isNotEmpty && e['id'] != _agent!.valeur) return false;
     if (_matricule!.valeur.isNotEmpty && e['matricule'] != _matricule!.valeur) return false;
-    if (_service!.valeur.isNotEmpty && e['service'] != _service!.valeur) return false;
+    if (_service!.valeur.isNotEmpty && !ServicesClinique.memeService(e['service'], _service!.valeur)) return false;
     if (_fonction!.valeur.isNotEmpty && e['fonction'] != _fonction!.valeur) return false;
     if (pourVacation) return true;
     if (_regime!.valeur.isNotEmpty) {
@@ -168,7 +170,7 @@ class _EtatPlanning extends State<EcranPlanning> {
 
   @override
   Widget build(BuildContext context) => RhbEcoute(
-      collections: const ['planning', 'regimesTravail', 'regimesIndividuels', 'personnel', 'parametres'], construire: _corps);
+      collections: const ['planning', 'regimesTravail', 'regimesIndividuels', 'personnel', 'parametres', TypesVacation.collection, rh2ColPublications], construire: _corps);
 
   Widget _corps(BuildContext context, ContexteEcran c) {
     final p = rhbPlanningPoste(c);
@@ -177,8 +179,11 @@ class _EtatPlanning extends State<EcranPlanning> {
     final auj = planning.where((v) => v['date'] == iso(c.aujourdhui)).toList();
     final debut = _du!.valeur.isNotEmpty && DateTime.tryParse(_du!.valeur) != null ? DateTime.parse(_du!.valeur) : ajouterJours(c.aujourdhui, -3);
     final jours = [for (var i = 0; i < 7; i++) ajouterJours(debut, i)];
-    final agents = trierPar(
-        [for (final e in rhbActives(c, 'personnel')) if (_fonctionsGrille.contains(e['fonction']) && _agentRetenu(c, p, e)) e], (e) => e['nomComplet']);
+    // AGENT SORTI (Direction, 06/12/2026) : un agent sorti avant le premier jour affiché n'est plus proposé à la grille (filtre partagé) ; ses vacations restent au registre.
+    final agents = trierPar([
+      for (final e in rhbActives(c, 'personnel'))
+        if (_fonctionsGrille.contains(e['fonction']) && _agentRetenu(c, p, e) && !rh2AgentSorti(e, date: iso(jours.first))) e
+    ], (e) => e['nomComplet']);
     final retenues = [for (final v in planning) if (_vacationRetenue(c, p, v, personnel)) v];
     final modifiable = c.droit.editer && gestePeutEcran(c, gesteRhEncadrer);
     return rhbEspace([
@@ -207,7 +212,14 @@ class _EtatPlanning extends State<EcranPlanning> {
       CarteSigh(
           titre: 'Planning du ${dateFR(jours.first)} au ${dateFR(jours.last)}',
           sansRemplissage: true,
-          actions: [BoutonSigh(libelle: 'Imprimer le planning', icone: LucideIcons.printer, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _imprimer(context, c, agents, jours))],
+          actions: [
+            // LE RÉFÉRENTIEL DES TYPES DE VACATION (Direction, 06/12/2026) : réglable ici (la liste de départ reprend l'existant, plus matin, après-midi, nuit, astreinte).
+            if (c.droit.editer)
+              BoutonSigh(key: const Key('rhe:types-vacation-ouvrir'), libelle: 'Types de vacation', icone: LucideIcons.settings2, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => rheTypesVacation(context, c)),
+            BoutonSigh(libelle: 'Imprimer le planning', icone: LucideIcons.printer, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _imprimer(context, c, agents, jours)),
+            // DUPLIQUER LA SEMAINE et PUBLIER (Direction, 06/12/2026) : état de publication de la semaine affichée, puis les deux commandes (absentes sans le droit d'encadrer).
+            ...rhfCommandesPlanning(context, c, jours.first),
+          ],
           child: agents.isEmpty
               ? const VideSigh('Aucun agent ne correspond aux filtres.', indice: 'Effacer un filtre pour élargir la sélection.', icone: LucideIcons.users)
               : _Grille(agents: agents, jours: jours, contexte: context, p: p, modifiable: modifiable, retenue: (v) => _vacationRetenue(c, p, v, personnel))),
@@ -428,6 +440,9 @@ bool voitHonorairesPlanning(ContexteEcran c) => c.droit.editer || (c.donnees?.ma
 /// Le texte d'un montant d'honoraire que le profil ne lit pas : il le DIT, un champ vide se lirait comme une absence d'honoraire.
 const String honoraireReserve = 'montant réservé (droit de lire les primes)';
 
+/// La même mention, en petit sous un tiret, dans un compteur (Direction, 08/12/2026) : le tiret tient la place du montant, la raison se lit dessous.
+const String honoraireReserveCourt = 'réservé (droit de lire les primes)';
+
 List<String> _textesDerogations(List<String> derog,
         {List<String> vacations = const [],
         String? repos,
@@ -519,6 +534,13 @@ void affecter(BuildContext ctx, ContexteEcran c, Fiche e, DateTime jour, Fiche? 
                 onPressed: () {
                   final v = ctl.valider();
                   if (v == null) return;
+                  // CONGÉ VALIDÉ (Direction, 06/12/2026) : une vacation de TRAVAIL ne se pose pas sur un congé accordé ; le refus se nomme (PLANNING_CONGE_VALIDE).
+                  final conflit = rh2RefusVacationSurConge(
+                      employeId: e['id'], date: iso(jour), vacationDeTravail: (rhbTypePlanning(v['type'])?.duree ?? 0) > 0, conges: rhbActives(c, 'conges'));
+                  if (conflit != null) {
+                    rhbToastRefus(ctx, conflit.toJson());
+                    return;
+                  }
                   // Le contrôle d'incompatibilité vit au MOTEUR : une seule règle, quelle que soit la voie. La vacation porte le régime sous lequel elle est posée.
                   final r = p.poserVacation(employeId: e['id'], date: iso(jour), type: '${v['type']}', observation: v['observation'] as String?, existantId: existant?['id']);
                   if (r['ok'] != true) {
@@ -714,7 +736,7 @@ class _Individuels extends StatelessWidget {
   void _deroger(BuildContext ctx, ContexteEcran c, Fiche? agent) {
     final ctl = ControleurFormulaire([
       ChampDef(nom: 'employeId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
-        for (final e in rhbPersonnelTrie(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
+        for (final e in rhbPersonnelProposable(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
       ]),
       const ChampDef(nom: 'dateEffet', libelle: 'Date d’effet', type: TypeChamp.date, requis: true),
       const ChampDef(nom: 'retourCategorie', libelle: 'Revenir au régime de la catégorie (retire la dérogation)', type: TypeChamp.case_, col: ColChamp.plein),
@@ -821,7 +843,7 @@ class _Regimes extends StatelessWidget {
           ]);
         }),
         ColonneMini('Cycle', (r) => '${r['cycle']} jours', droite: true),
-        ColonneMini('Source', (r) => '', rendu: (r) => Text('${r['source']}', style: rhbPetit)),
+        ColonneMini('Source', (r) => '', rendu: (r) => Text(sansMentionNoteService('${r['source']}', siVide: 'Note de service'), style: rhbPetit)),
         ColonneMini('', (r) => '', droite: true, rendu: (r) => Row(mainAxisSize: MainAxisSize.min, children: [
               if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier ce régime', onPressed: () => _editer(context, c, r)),
               if (c.droit.annuler) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver ce régime', onPressed: () => _archiver(context, c, r)),
@@ -861,7 +883,7 @@ class _Regimes extends StatelessWidget {
           });
     afficherModale<void>(ctx,
         titre: creation ? 'Nouveau régime de travail' : 'Modifier le régime « ${regime['libelle']} »',
-        sousTitre: creation ? 'Les champs marqués d’un astérisque sont obligatoires.' : '${regime['source']}',
+        sousTitre: creation ? 'Les champs marqués d’un astérisque sont obligatoires.' : sansMentionNoteService('${regime['source']}', siVide: 'Note de service'),
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           if (!creation) ...[
@@ -949,11 +971,11 @@ class _Regimes extends StatelessWidget {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Archiver le régime « ${regime['libelle']} » ?',
         message:
-            'Attention. ${nombre(n)} vacation(s) s’adossent à ce régime. Elles ne sont pas supprimées, mais aucune nouvelle affectation ne pourra s’en réclamer, et les fonctions concernées (${(regime['fonctions'] as List? ?? const []).length}) se retrouveront sans régime codifié tant qu’un autre ne les couvre pas.\n\nConformément à RG-14, l’archivage est logique : le régime reste consultable, restaurable depuis la corbeille, et jamais supprimé définitivement.',
+            'Attention. ${nombre(n)} vacation(s) s’adossent à ce régime. Elles ne sont pas supprimées, mais aucune nouvelle affectation ne pourra s’en réclamer, et les fonctions concernées (${(regime['fonctions'] as List? ?? const []).length}) se retrouveront sans régime codifié tant qu’un autre ne les couvre pas.\n\nConformément aux règles de la clinique, l’archivage est logique : le régime reste consultable, restaurable depuis la corbeille, et jamais supprimé définitivement.',
         libelleOk: 'Archiver le régime',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
     final annuler = c.magasin.collection('regimesTravail').archiver(regime['id']);
-    ToastsSigh.afficher(ctx, 'Régime archivé.', type: TypeToast.succes, detail: 'Restaurable depuis la corbeille (RG-14).', annuler: annuler);
+    ToastsSigh.afficher(ctx, 'Régime archivé.', type: TypeToast.succes, detail: 'Restaurable depuis la corbeille.', annuler: annuler);
   }
 }

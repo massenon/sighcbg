@@ -3,6 +3,7 @@
 /// `packages/sync_dart`, banc `packages/sync/banc`). Une valeur sans source reste `null` : l'écran dit « non disponible », jamais zéro.
 library;
 
+import '../mobile/mob_qr_appairage.dart' show mobTexteQrAppairage;
 import '../parametres/parametres_clinique.dart' show seuilSeme;
 import 'synchro_fileuls.dart';
 
@@ -102,7 +103,8 @@ String? mrbEmpreinteCourte(String? hex) {
 
 /// Le contenu du QR d'appairage d'un mobile : le code à usage unique ET la clé de clinique (le téléphone en a besoin pour chiffrer). C'est le SEUL
 /// endroit où la clé quitte le serveur sous une forme exploitable, et seulement sous forme de QR : jamais en caractères lisibles à l'écran.
-String mrbPayloadQrMobile({required String code, required String cleBase64}) => 'sigh-mobile:1:$code:$cleBase64';
+/// UNE SEULE FORME (25/11/2026) : celle de la fenêtre du code d'appairage ([mobTexteQrAppairage]), que le téléphone relit ([mobLireTexteQr]).
+String mrbPayloadQrMobile({required String code, required String cleBase64, String? relais}) => mobTexteQrAppairage(code: code, cle: cleBase64, relais: relais);
 
 /// Retire la clé de tout texte destiné à un message, un toast ou un journal. À appliquer aux messages d'erreur qui pourraient citer la requête.
 String mrbSansCle(String texte, String? cleBase64) {
@@ -132,9 +134,12 @@ Duration get mrbDureeFenetreReinit => Duration(minutes: seuilSeme(mrbCleFenetreR
 
 /// Un refus NOMMÉ : `code` stable, `motif` lisible. Jamais un bouton muet.
 class MrbRefus {
-  const MrbRefus(this.code, this.motif);
+  const MrbRefus(this.code, this.motif, {this.geste = ''});
   final String code;
   final String motif;
+
+  /// Ce qu'il faut faire pour lever le refus (« où aller »). Vide : le motif suffit.
+  final String geste;
   @override
   String toString() => motif;
 }
@@ -148,6 +153,7 @@ class MrbRefus {
 ///  5. selon le mode : un MOTIF pour archiver (`motif_requis`), la confirmation EXPLICITE de la suppression physique pour supprimer
 ///     (`suppression_physique_non_confirmee`, elle contredit RG-14).
 MrbRefus? mrbRefusReinit({
+  bool fileulRattache = false,
   required bool droitAnnuler,
   required bool fenetreOuverte,
   required String confirmation,
@@ -158,23 +164,31 @@ MrbRefus? mrbRefusReinit({
   String motif = '',
   bool suppressionConfirmee = false,
 }) {
+  if (fileulRattache && mode == mrbModeSupprimer) return mrbRefusSuppressionDepuisFileul;
   if (!droitAnnuler) return const MrbRefus('droit_refuse', 'Votre profil ne permet pas la réinitialisation de production.');
   if (!fenetreOuverte) return const MrbRefus('reinit_fermee', 'La réinitialisation est fermée : l’administrateur doit ouvrir la fenêtre.');
   if (nomClinique.trim().isEmpty || confirmation.trim() != nomClinique.trim()) {
     return const MrbRefus('confirmation_invalide', 'Saisir le nom de la clinique, à l’identique, pour confirmer.');
   }
-  if (second.trim().isEmpty) return const MrbRefus('second_profil_requis', 'Un second profil (DAF ou Direction) doit confirmer.');
+  if (second.trim().isEmpty) return const MrbRefus('second_profil_requis', 'Un second profil (Direction) doit confirmer.');
   if (second.trim().toLowerCase() == auteur.trim().toLowerCase()) {
     return const MrbRefus('second_profil_identique', 'Le second profil doit être une autre personne que celle qui réinitialise.');
   }
   if (mode == mrbModeArchiver && motif.trim().isEmpty) {
-    return const MrbRefus('motif_requis', 'Un motif est obligatoire pour archiver le jeu de démonstration (journalisé, RG-12).');
+    return const MrbRefus('motif_requis', 'Un motif est obligatoire pour archiver le jeu de démonstration (journalisé).');
   }
   if (mode == mrbModeSupprimer && !suppressionConfirmee) {
-    return const MrbRefus('suppression_physique_non_confirmee', 'La suppression physique contredit RG-14 : la confirmer explicitement, ou archiver le jeu de démonstration.');
+    return const MrbRefus('suppression_physique_non_confirmee', 'La suppression physique contredit le principe « rien ne se supprime » : la confirmer explicitement, ou archiver le jeu de démonstration.');
   }
   return null;
 }
+
+/// La suppression physique se lance DEPUIS LA MÈRE (Direction, 21/11/2026) : elle diffuse ensuite le changement d'époque aux fileuls, qui purgent leur activité (`Mere.reinitialiser`).
+/// Un poste fileul RATTACHÉ ne la lance pas chez lui : elle resterait locale, la mère et les autres postes gardant les données. Un poste non rattaché, ou la mère, la lance.
+const MrbRefus mrbRefusSuppressionDepuisFileul = MrbRefus(
+    'suppression_depuis_la_mere',
+    'La suppression physique se lance depuis le poste mère : ce poste est rattaché à une clinique, une suppression faite ici resterait locale et la mère, comme les autres postes, garderaient les données.',
+    geste: 'À lancer depuis le poste mère : console de la mère, « Réinitialisation de production », mode « Supprimer physiquement ». Les postes rattachés la reçoivent à leur prochaine synchronisation.');
 
 /// Les deux modes de la mise en production de la mère. Le défaut ARCHIVE (décision D6, 09/11/2026) : la suppression physique a sa propre porte.
 const String mrbModeArchiver = 'archiver';
@@ -213,9 +227,9 @@ const List<String> mrbVideSpec = [
 // Indicateurs publiés (M-14) et opacité du relais (M-13), spec §12
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
-/// La liste FERMÉE des COMPTEURS que la mère publie au relais en clair (`POST /mere/indicateurs`, `Pont.demarrer`). Un test lit `pont.dart` et vérifie que cette liste, avec
+/// La liste FERMÉE des COMPTEURS que la mère publie au relais en clair (`POST /mere/indicateurs`, `Pont.demarrer`). Un test lit `indicateursBattement` de `pont.dart` et vérifie que cette liste, avec
 /// [mrbChampsStructures], est exactement celle du moteur : elle ne peut pas dériver sans que la suite de tests l'annonce.
-const List<String> mrbChampsPublies = ['patients_actifs', 'seq_max', 'retard_replication'];
+const List<String> mrbChampsPublies = ['patients_actifs', 'seq_max', 'retard_replication', 'protocole'];
 
 /// Lot RLS-SYNC : les champs STRUCTURÉS de la même publication. `fileuls` est un tableau de compteurs et d'horodatages, jamais un texte libre : sa liste blanche et ses types sont
 /// ceux de `synchro_fileuls.dart`, vérifiés par [synchroVerifierIndicateurs].

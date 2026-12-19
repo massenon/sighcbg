@@ -2,6 +2,8 @@
 
 Décision 12 de la Direction de Baguidi (17/11/2026, `docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md` § 12). Ce guide dit ce que le code fait réellement ; ce qui n'est pas vérifié est marqué comme tel.
 
+> **Mise à jour du 23/11/2026 (décisions BG 1 à BG 16).** Le parcours guidé « Mise à jour du logiciel » (un seul droit `lancer_mise_a_jour`, copie vérifiée de moins de `maj.ageMaxCopieHeures` heures, migration de format lancée explicitement et jamais au démarrage, retour arrière, erreur 426 d'écart de version, commandes du relais) est décrit dans `docs/modifications/mise-a-jour-logiciel-23-11.md`. Le réglage `maj.sauvegardeMaxHeures` ci-dessous s'appelle désormais `maj.ageMaxCopieHeures`.
+
 ## Les principes
 
 1. **Une mise à jour peut changer la forme des données.** Le logiciel porte un numéro de **schéma des données** (constante unique `schemaDonneesCourant`, domaine, `schema_donnees.dart`), écrit dans la méta du magasin du poste et dans celle de la mère, lu à chaque ouverture.

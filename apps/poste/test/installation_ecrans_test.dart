@@ -3,12 +3,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/core/config_clinique.dart';
 import 'package:sigh_poste/core/config_poste.dart';
+import 'package:sigh_poste/core/graine_editeur_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/etat_installation.dart';
 import 'package:sigh_poste/core/identifiants.dart';
 import 'package:sigh_poste/core/parametres_poste.dart';
+import 'package:sigh_poste/core/profil_poste.dart';
 import 'package:sigh_poste/core/service_installation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
@@ -57,6 +61,27 @@ Future<void> monter(WidgetTester t, Magasin m, SessionPoste s) async {
 Future<void> saisir(WidgetTester t, String cle, String texte) async {
   await t.enterText(find.byKey(Key(cle)), texte);
   await t.pump();
+}
+
+/// Saisit (réglages datés, valeurs d'essai fictives) les coordonnées de l'éditeur : le nom, et un moyen de contact.
+void _saisirEditeur({required bool nom, required bool contact}) {
+  final valeurs = {if (nom) 'support.editeurAuteur': 'Éditeur d’essai', if (contact) 'support.editeurEmails': 'editeur@exemple.test'};
+  ListesReference.brancher(() => [
+        for (final e in valeurs.entries)
+          Parametre(
+                  cle: e.key,
+                  famille: definitionDeParametre(e.key)!.famille,
+                  type: definitionDeParametre(e.key)!.type,
+                  valeur: e.value,
+                  defaut: definitionDeParametre(e.key)!.defaut,
+                  dateEffet: '2000-01-01',
+                  version: 1,
+                  auteur: 'Test',
+                  motif: 'essai',
+                  creeLe: '2000-01-01T00:00:00.000')
+              .toJson()
+      ]);
+  addTearDown(ListesReference.debrancher);
 }
 
 Future<void> toucher(WidgetTester t, Finder f) async {
@@ -163,6 +188,8 @@ void main() {
     expect(find.byKey(const Key('acces:identifiant')), findsOneWidget, reason: 'un compte existe : la connexion');
     await toucher(t, find.text('J’ai perdu mon mot de passe administrateur'));
     expect(find.text('Mot de passe administrateur perdu'), findsOneWidget);
+    // Le cadre bleu clair à la clé (icône seule, pleine largeur) est retiré (Direction, 24/11/2026).
+    expect(find.descendant(of: find.byKey(const Key('acces:carte')), matching: find.byWidgetPredicate((w) => w is Icon && w.size == 24)), findsNothing);
 
     await saisir(t, 'sec:identifiant', 'k.agbuzia');
     await saisir(t, 'sec:code', 'AAAAA-BBBBB-CCCCC-DDDDD-EEEEE');
@@ -240,13 +267,40 @@ void mainModale() {
       }
     }
 
+    testWidgets('ADRESSE DU RELAIS PRÉREMPLIE (25/11/2026, graine FICTIVE) : proposée par la graine si rien n’est réglé, modifiable ; jamais si une adresse est déjà réglée', (t) async {
+      final dossier = Directory.systemTemp.createTempSync('graine-relais-');
+      File('${dossier.path}/$accFichierGraineEditeur').writeAsStringSync(jsonEncode({'relais': 'https://relais.exemple.bj'}));
+      GraineEditeurPoste.dossierExecutable = dossier.path;
+      final avant = ConfigCliniquePoste.valeur.value;
+      ConfigCliniquePoste.valeur.value = const ConfigClinique();
+      addTearDown(() {
+        GraineEditeurPoste.dossierExecutable = null;
+        ConfigCliniquePoste.valeur.value = avant;
+        dossier.deleteSync(recursive: true);
+      });
+      String saisie() => (t.widget(find.descendant(of: find.byKey(const Key('kit:champ:relais')), matching: find.byType(TextField))) as TextField).controller!.text;
+      await installeEtConnecte(t);
+      await toucher(t, find.byKey(const Key('ins:activer')));
+      expect(saisie(), 'relais.exemple.bj', reason: 'la graine propose l’adresse, sans « https:// »');
+      await champ(t, 'relais', 'autre.exemple.bj');
+      expect(saisie(), 'autre.exemple.bj', reason: 'le champ reste modifiable');
+      await fin(t);
+
+      // Une adresse déjà réglée (installateur /RELAIS, config-clinique.json ou activation) : elle préremplit le champ, la graine ne propose rien d'autre.
+      ConfigCliniquePoste.valeur.value = const ConfigClinique(relais: 'https://deja.exemple.bj');
+      await installeEtConnecte(t);
+      await toucher(t, find.byKey(const Key('ins:activer')));
+      expect(saisie(), 'deja.exemple.bj');
+      await fin(t);
+    });
+
     testWidgets('les étapes B, C, D sont verrouillées avec leur motif tant que la mère n’est pas réglée ; l’activation échoue en le disant, puis se reporte', (t) async {
       final (_, _, service) = await installeEtConnecte(t);
       for (final id in ['configurations', 'comptes', 'appairages']) {
         expect((t.widget(find.byKey(Key('ins:motif-$id'))) as Text).data, contains('Activer d’abord la mère'));
         expect(find.byKey(Key('ins:verifier-cfg-entetes')), findsNothing, reason: 'une étape verrouillée n’offre aucune commande');
       }
-      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async =>
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async =>
           throw ActivationRefusee('relais_injoignable', 'Le relais n’a pas répondu : l’activation exige de le joindre.');
       await remplirActivation(t);
       expect(find.byKey(const Key('ins:erreur-activation')), findsOneWidget);
@@ -255,13 +309,50 @@ void mainModale() {
       await toucher(t, find.byKey(const Key('ins:reporter')));
       expect(service.etat.etat('mere'), EtapeEtat.reportee);
       expect(find.byKey(const Key('ins:verifier-cfg-entetes')), findsOneWidget, reason: 'reportée, la mère déverrouille les autres étapes');
+      // Le BANDEAU de l'étape 2 tant que la mère n'est que reportée (décision de l'utilisateur du 10/12/2026).
+      expect(find.descendant(of: find.byKey(const Key('ins:etape-configurations')), matching: find.byKey(const Key('ins:avertissement-configurations'))), findsOneWidget);
+      expect(find.text(EtatInstallation.avertissementMereReportee), findsOneWidget);
+      await fin(t);
+    });
+
+    testWidgets('REMPLACEMENT DE LA MÈRE dans « Activer la mère » : offert seulement pour une ancienne mère silencieuse, avec la saisie de son nom ; une mère vivante : refus nommé, rien d’offert', (t) async {
+      final (_, _, service) = await installeEtConnecte(t);
+      var silencieuse = false;
+      final appels = <String>[];
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async {
+        appels.add('remplacer=$remplacer confirmation=$confirmation');
+        if (remplacer && confirmation == 'Ancien serveur') return;
+        throw ActivationRefusee('mere_deja_active', 'Une mère est déjà active : « Ancien serveur ».',
+            geste: silencieuse ? 'La remplacer en saisissant son nom' : 'Arrêter d’abord l’ancienne mère', etiquetteActuelle: 'Ancien serveur', silencieuse: silencieuse);
+      };
+      await remplirActivation(t);
+      expect(find.textContaining('mere_deja_active'), findsOneWidget, reason: 'le refus est nommé (code, motif, geste)');
+      expect(find.textContaining('Arrêter d’abord l’ancienne mère'), findsOneWidget);
+      expect(find.byKey(const Key('ins:remplacer-mere')), findsNothing, reason: 'une mère vivante ne se remplace pas');
+      silencieuse = true;
+      await toucher(t, find.byKey(const Key('ins:activer-valider')));
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await toucher(t, find.byKey(const Key('ins:remplacer-mere')));
+      await t.enterText(find.byKey(const Key('ins:remplacer-confirmation')), 'Mauvais nom');
+      await toucher(t, find.byKey(const Key('ins:remplacer-valider')));
+      expect(find.byKey(const Key('ins:remplacer-erreur')), findsOneWidget);
+      expect(appels.where((a) => a.startsWith('remplacer=true')), isEmpty, reason: 'un nom faux ne part pas');
+      await t.enterText(find.byKey(const Key('ins:remplacer-confirmation')), 'Ancien serveur');
+      await toucher(t, find.byKey(const Key('ins:remplacer-valider')));
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(appels.last, 'remplacer=true confirmation=Ancien serveur');
+      expect(service.etat.etat('mere'), EtapeEtat.faite);
       await fin(t);
     });
 
     testWidgets('l’activation réussie marque l’étape et passe par le geste réel du poste', (t) async {
       final (_, _, service) = await installeEtConnecte(t);
       Map<String, String?>? recu;
-      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async =>
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async =>
           recu = {'relais': relais, 'secret': secretMere, 'cle': cleClinique};
       await remplirActivation(t);
       expect(recu!['relais'], 'https://relais.exemple.bj');
@@ -272,7 +363,7 @@ void mainModale() {
 
     testWidgets('la clôture exige les quatre étapes ET un second administrateur ; une fois close, la pastille disparaît et le dernier administrateur ne s’archive plus', (t) async {
       final (m, _, service) = await installeEtConnecte(t);
-      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste}) async {};
+      service.activerMere = ({required relais, required secretMere, required cleClinique, nomPoste, remplacer = false, confirmation}) async {};
       await remplirActivation(t);
       expect((t.widget(find.byKey(const Key('ins:cloturer'))) as BoutonSigh).onPressed, isNull, reason: 'il reste des étapes');
       expect(find.textContaining('second administrateur est obligatoire'), findsOneWidget);
@@ -280,8 +371,24 @@ void mainModale() {
       service.compterAppareils = () async => 2;
       for (final (id, _) in ecransConfigurationsInstallation) {
         if (id == 'cfg-fiscalite' || id == 'cfg-comptabilite') continue; // ces deux lignes ne se « vérifient » pas : elles se VALIDENT
+        if (id == 'cfg-systeme') continue; // les coordonnées de l'éditeur se SAISISSENT : « Rien à changer » n'existe pas pour elles
         await toucher(t, find.byKey(Key('ins:verifier-$id')));
       }
+      // Tant que le nom et un moyen de contact de l'éditeur ne sont pas saisis, la ligne dit « À saisir » et l'étape ne se termine pas.
+      expect(find.byKey(const Key('ins:a-saisir-cfg-systeme')), findsOneWidget);
+      expect(find.byKey(const Key('ins:verifier-cfg-systeme')), findsNothing);
+      for (final nom in ['identiteLegale', 'obligationsFiscales']) {
+        if (m.collection(nom).actives.isEmpty) m.collection(nom).inserer({'valideLe': '2026-11-06', 'validePar': 'test'}, prefixe: nom == 'identiteLegale' ? 'IDL' : 'OBF');
+        for (final f in m.collection(nom).actives) {
+          m.collection(nom).mettreAJour(f['id'], {'valideLe': '2026-11-06', 'validePar': 'test'}, journaliser: false);
+        }
+      }
+      await t.runAsync(() => service.detecter());
+      expect(service.etat.etat('configurations'), EtapeEtat.aFaire, reason: 'les coordonnées de l’éditeur ne sont pas saisies');
+      _saisirEditeur(nom: true, contact: false);
+      await t.runAsync(() => service.detecter());
+      expect(service.etat.etat('configurations'), EtapeEtat.aFaire, reason: 'le nom seul ne suffit pas');
+      _saisirEditeur(nom: true, contact: true);
       for (final nom in ['identiteLegale', 'obligationsFiscales']) {
         if (m.collection(nom).actives.isEmpty) m.collection(nom).inserer({'valideLe': '2026-11-06', 'validePar': 'test'}, prefixe: nom == 'identiteLegale' ? 'IDL' : 'OBF');
         for (final f in m.collection(nom).actives) {
@@ -382,6 +489,52 @@ void mainRejoindre() {
       await fin(t);
     });
 
+    testWidgets('LOT F : par le relais (poste hors du bâtiment) : adresse du RELAIS, code et clé ; refus nommés ; attente de la mère dite, puis « Vérifier de nouveau » rattache', (t) async {
+      final m = await posteNeuf(t);
+      final service = ServiceInstallation.de(m);
+      var validee = false;
+      final appels = <String>[];
+      service.rattacherParRelaisMoteur = ({required adresse, required code, required cle}) async {
+        appels.add('$adresse $code $cle');
+        if (cle == 'COURTE') throw StateError('cle_appairage_invalide — clé incomplète');
+        if (code == 'COUPE234') throw StateError('code_coupe — coupé au panneau');
+        return validee;
+      };
+      final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
+      await monter(t, m, s);
+      await toucher(t, find.byKey(const Key('ins:rejoindre')));
+      await toucher(t, find.text('Par le relais (Internet)'));
+      expect(find.text('Adresse du relais'), findsOneWidget);
+      expect(find.byKey(const Key('rej:cle')), findsOneWidget, reason: 'la clé d’appairage se saisit avec le code');
+
+      await saisir(t, 'rej:adresse', 'https://relais.exemple.bj');
+      await saisir(t, 'rej:code', 'ABCD2345');
+      await saisir(t, 'rej:cle', 'COURTE');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(find.textContaining('n’est pas complète'), findsOneWidget);
+      await saisir(t, 'rej:code', 'COUPE234');
+      await saisir(t, 'rej:cle', 'CLE-ESSAI');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(find.textContaining('coupé au panneau du relais'), findsOneWidget);
+
+      // La mère n'a pas encore relevé le relais : ce n'est pas un refus, l'écran le dit et propose de vérifier de nouveau.
+      await saisir(t, 'rej:code', 'ABCD2345');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(find.byKey(const Key('rej:attente-mere')), findsOneWidget);
+      expect(find.text('Vérifier de nouveau'), findsOneWidget);
+      expect(service.rattache, isFalse);
+      validee = true;
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(service.rattache, isTrue);
+      expect(appels.last, 'https://relais.exemple.bj ABCD2345 CLE-ESSAI');
+      expect(find.text('Réception de la configuration'), findsOneWidget);
+      await fin(t);
+    });
+
     testWidgets('un CODE DE REPRISE se saisit au même endroit : l’écran dit ce que la mère a repris, et nomme les refus (poste inconnu, déjà repris)', (t) async {
       final m = await posteNeuf(t);
       final service = ServiceInstallation.de(m);
@@ -394,7 +547,7 @@ void mainRejoindre() {
       final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
       await monter(t, m, s);
       await toucher(t, find.byKey(const Key('ins:rejoindre')));
-      expect(find.byKey(const Key('rej:aide-reprise')), findsOneWidget, reason: 'l’écran dit qu’un code de reprise se saisit ici');
+      expect(find.byKey(const Key('rej:aide-reprise')), findsNothing, reason: 'la note sur le code de reprise est retirée (Direction, 23/11/2026)');
       expect(find.textContaining('15 minutes'), findsNothing, reason: 'la durée de validité est celle de la mère, jamais écrite ici');
       await saisir(t, 'rej:adresse', 'http://192.168.1.10:9000');
       await saisir(t, 'rej:code', 'inconnu1');
@@ -414,6 +567,28 @@ void mainRejoindre() {
       expect(service.derniereReprise?.de, 'uuid-ancien-poste-0042');
       final note = t.widget<NoteSigh>(find.byKey(const Key('rej:reprise-faite'))).texte;
       expect(note, allOf(contains('uuid-ancien-poste-0042'), contains('2 plages de numéros'), contains('1 bail de stock'), contains('révoqué')));
+      await fin(t);
+    });
+
+    testWidgets('24/11/2026 : le PROFIL fixé par le code est rangé avec le poste et borne ses écrans (un administrateur y voit moins) ; sans profil, le poste n’est pas borné', (t) async {
+      final m = await posteNeuf(t);
+      final service = ServiceInstallation.de(m);
+      service.rattacherMoteur = ({required adresse, required code}) async => null;
+      service.lireProfilPoste = () => 'caissier';
+      final s = SessionPoste(exigeConnexion: true, horloge: () => auj);
+      await monter(t, m, s);
+      await toucher(t, find.byKey(const Key('ins:rejoindre')));
+      await saisir(t, 'rej:adresse', 'http://192.168.1.10:9000');
+      await saisir(t, 'rej:code', 'PROFIL23');
+      await toucher(t, find.byKey(const Key('rej:valider')));
+      await calculer(t);
+      expect(service.profilPoste, 'caissier');
+      expect(ProfilPosteCourant.valeur.value, 'caissier');
+      final nav = donnees.matrice;
+      final borne = nav.borneeAuProfil('caissier');
+      expect(borne.ecransVisibles('admin').length, lessThan(nav.ecransVisibles('admin').length));
+      expect(nav.ecransVisibles('caissier').containsAll(borne.ecransVisibles('admin')), isTrue);
+      ProfilPosteCourant.valeur.value = null;
       await fin(t);
     });
 

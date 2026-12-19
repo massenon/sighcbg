@@ -1,0 +1,17 @@
+{
+ "id": "m3-bilan-hydrique",
+ "titre": "Bilan hydrique & drains",
+ "libelle": "Bilan hydrique & drains",
+ "domaine": "Hospitalisation",
+ "module": "M3",
+ "moduleLibelle": "Hospitalisation & surveillance",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m3-bilan-hydrique"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 773
+}

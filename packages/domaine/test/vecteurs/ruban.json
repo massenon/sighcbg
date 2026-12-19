@@ -2457,23 +2457,6 @@
      "domaine": "Logistique",
      "rangees": [
       {
-       "code": "M6",
-       "label": "Pharmacie & Stocks",
-       "hub": "hub-m6",
-       "ecrans": [
-        "m6-pharmacie-interne",
-        "m6-pharmacie-externe",
-        "m6-dashboard",
-        "m6-produits",
-        "m6-mouvements",
-        "m6-lots",
-        "m6-alertes",
-        "m6-pertes",
-        "m6-dispensation",
-        "m6-etiquetage"
-       ]
-      },
-      {
        "code": "M7",
        "label": "Achats & Fournisseurs",
        "hub": "hub-m7",
@@ -4869,15 +4852,6 @@
     {
      "domaine": "Logistique",
      "rangees": [
-      {
-       "code": "M6",
-       "label": "Pharmacie & Stocks",
-       "hub": "hub-m6",
-       "ecrans": [
-        "m6-stock-detail",
-        "m6-lots"
-       ]
-      },
       {
        "code": "M7",
        "label": "Achats & Fournisseurs",

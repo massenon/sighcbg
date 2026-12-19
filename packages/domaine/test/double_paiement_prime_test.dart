@@ -33,7 +33,7 @@ void main() {
       final r = poser('aide_soignant', remplacement());
       expect(r, isNotNull);
       expect(r!.code, 'DOUBLE_PAIEMENT_PRIME');
-      expect(r.motif, allOf(contains('Incinération'), contains('NS 132'), contains('5 000'), contains('01/12/2026'), contains('ne se paie pas deux fois')));
+      expect(r.motif, allOf(contains('Incinération'), contains('note de service des primes'), contains('5 000'), contains('01/12/2026'), contains('ne se paie pas deux fois')));
       expect(r.geste, contains('Retirer l’honoraire'));
       expect(r.extra, containsPair('prime', 'incineration'));
       expect(r.extra, containsPair('vacation', 'incineration'));

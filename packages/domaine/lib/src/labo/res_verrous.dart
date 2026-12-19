@@ -10,6 +10,7 @@
 library;
 
 import 'res_etats.dart';
+import '../notifications/notifications_sans_nom.dart' show notifCompte;
 import 'res_habilitations.dart';
 
 class RefusResultat implements Exception {
@@ -97,8 +98,9 @@ GesteResultat validerBiologique(FicheLabo? demande,
       interim: interim,
       notification: notificationResultat(
           type: 'resultat_disponible',
-          libelle: 'Résultat disponible — ${demande['analyse']}',
-          detail: '${demande['patient']} (${demande['patientCode']})',
+          // J4 (Direction, 09/12/2026) : le NOMBRE seul, jamais le patient (`notifications_sans_nom.dart`) ; « Voir » ouvre les résultats.
+          libelle: notifCompte(1, 'résultat disponible', 'résultats disponibles'),
+          detail: '${demande['analyse']}',
           demande: demande));
 }
 
@@ -147,8 +149,8 @@ GesteResultat rectifierResultat(FicheLabo? demande, Map<String, Object?> valeurs
       notification: notificationResultat(
           type: 'resultat_rectifie',
           priorite: 'haute',
-          libelle: 'RÉSULTAT RECTIFIÉ — ${demande['analyse']}',
-          detail:
-              '${demande['patient']} (${demande['patientCode']}) — version ${numero + 1}. Motif : $motif. Le résultat que vous avez consulté a changé.',
+          // J4 (Direction, 09/12/2026) : le NOMBRE seul, jamais le patient ; « Voir » ouvre les résultats.
+          libelle: notifCompte(1, 'résultat rectifié', 'résultats rectifiés'),
+          detail: '${demande['analyse']} — version ${numero + 1}. Motif : $motif. Le résultat que vous avez consulté a changé.',
           demande: demande));
 }

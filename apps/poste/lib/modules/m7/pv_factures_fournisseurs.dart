@@ -8,6 +8,8 @@ import '../../donnees/parametres_aib.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'pv_crud.dart';
+import '../m12/aib_taux_carte.dart';
+import 'v2_factures.dart';
 
 String _m(Object? v) => money(v, avecDevise: false);
 String _date(Object? v) {
@@ -108,7 +110,7 @@ List<ChampDef> _champsAib(Object? factureDeLaFiche, Fiche? record) => [
           libelle: 'AIB facturé — taux (%)',
           type: TypeChamp.nombre,
           aide:
-              'Entier (1 % ou 5 % le plus souvent). Un taux hors barème arrêté est signalé, pas refusé.',
+              'Le taux que le fournisseur a facturé, décimal permis (exemple : 2,5).',
           valider: (v, vals) => _controleAib(
               vals['aibFactureMontant'],
               v,
@@ -281,7 +283,7 @@ class EcranFacturesFournisseurs extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le système détecte les incohérences commande ≠ livraison et livraison ≠ facture et génère une anomalie.';
+      'Le système détecte les incohérences commande ≠ livraison et livraison ≠ facture et génère une anomalie. Une facture se valide et se comptabilise avant d’être réglée ; elle n’est payable qu’à hauteur de ce qui est reçu tant qu’un écart de livraison est ouvert. L’AIB se retient au taux saisi, jamais pour un patient.';
 
   @override
   Widget build(BuildContext context) {
@@ -296,6 +298,9 @@ class EcranFacturesFournisseurs extends StatelessWidget with EcranMaquette {
         return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Le taux général de l'AIB sur les prestations de service (décision du 01/12/2026), proposé à chaque retenue : réglé ici par qui écrit cet écran.
+              const CarteTauxAib(cles: {aibCleTauxPrestations}, titre: 'Taux général de l’AIB sur les prestations de service'),
+              const SizedBox(height: 12),
               if (note != null) ...[
                 NoteSigh(note,
                     ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
@@ -324,14 +329,28 @@ class EcranFacturesFournisseurs extends StatelessWidget with EcranMaquette {
               ]),
               const SizedBox(height: 8),
               const NoteSigh(detteFournisseurAValider, icone: LucideIcons.info),
+              const SizedBox(height: 12),
+              // Totaux du registre (06/12/2026) : hors taxes, TVA, AIB retenu, net à payer, reste à payer.
+              carteTotauxFactures(rows),
               const SizedBox(height: 16),
               TableauSigh(
+                archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'facture fournisseur'),
                 titre: 'Factures fournisseurs',
                 taillePage: 12,
                 triInitial: 'date',
                 sensInitial: 'desc',
                 nomExport: 'factures-fournisseurs',
                 lignes: rows,
+                // Le numéro normalisé se cherche comme le numéro de la facture (barre de recherche).
+                rechercheExtra: (r) => '${r['numeroNormalise'] ?? ''} ${r['commandeRef'] ?? ''}',
+                actions: [
+                  if (c.droit.editer)
+                    BoutonSigh(
+                        libelle: 'Nouvelle facture',
+                        icone: LucideIcons.plus,
+                        taille: TailleBouton.sm,
+                        onPressed: () => nouvelleFactureFournisseur(context)),
+                ],
                 filtres: [
                   const FiltreTableau(
                       nom: 'statutRappro',
@@ -355,8 +374,9 @@ class EcranFacturesFournisseurs extends StatelessWidget with EcranMaquette {
                             in c.magasin.collection('fournisseurs').actives)
                           OptionChamp('${f['code']}', '${f['nom']}')
                       ]),
+                  ...filtresFacturesV2(c),
                 ],
-                colonnesMasquees: const ['montantLivraison'],
+                colonnesMasquees: const ['montantLivraison', 'numeroNormalise'],
                 colonnes: [
                   ColonneTableau(
                       cle: 'reference',
@@ -436,13 +456,20 @@ class EcranFacturesFournisseurs extends StatelessWidget with EcranMaquette {
                           reglementsFournisseur['${r['statutPaiement']}']?.$1 ??
                           '${r['statutPaiement'] ?? ''}',
                       rendu: (_, r) => _badgeReglement(r['statutPaiement'])),
+                  ...colonnesFacturesV2(),
                 ],
+                // LA FICHE de la facture : la fiche d'origine, puis le rapprochement à trois, les totaux, la ventilation comptable, les règlements, les avoirs, le scan.
                 alClicLigne: (r) => afficherTiroir<void>(context,
                     titre: 'Facture ${r['reference']}',
                     sousTitre: '${r['fournisseurNom']} — ${_date(r['date'])}',
-                    corps: detailFactureFournisseur(r,
-                        signalTaux: _signalAib(c, r))),
+                    largeurMax: 860,
+                    corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      detailFactureFournisseur(r, signalTaux: _signalAib(c, r)),
+                      FicheFactureFournisseur(factureId: r['id']),
+                    ]),
+                    pied: (_) => actionsPiedFacture(context, c, r)),
                 actionsLigne: (ctx, r) => [
+                  ...actionsFactureV2(ctx, c, r),
                   if (c.droit.editer)
                     BoutonIcone(
                         icone: LucideIcons.pencil,
@@ -481,8 +508,8 @@ class EcranFacturesFournisseurs extends StatelessWidget with EcranMaquette {
   }
 }
 
-/// « Retenir l'AIB » : la retenue se CALCULE au barème daté (jamais saisie), se constate par une pièce plate en brouillon (RG-10), et la facture la PORTE.
-/// Refus nommés : aucun taux arrêté en vigueur, facture déjà retenue, exercice en clôture.
+/// « Retenir l'AIB » : l'agent SAISIT le taux (décision du 01/12/2026 ; proposé d'office : le taux général des prestations de service, décimal permis) ; la retenue se
+/// constate par une pièce plate en brouillon (RG-10), et la facture la PORTE. Refus nommés : taux illisible ou nul, facture déjà retenue, exercice en clôture.
 void _retenirAib(BuildContext ctx, ContexteEcran c, Fiche r) {
   final refus = cpdControlerRetenueFacture(r);
   if (refus != null) {
@@ -491,57 +518,31 @@ void _retenirAib(BuildContext ctx, ContexteEcran c, Fiche r) {
     return;
   }
   final date = DateTime.tryParse('${r['date'] ?? ''}') ?? c.aujourdhui;
-  final bareme = c.magasin.collection('baremeAib').actives;
-  final situations = c.magasin.collection('situationsAib').actives;
-  final applicables = [
-    for (final b in cpdBaremeEnVigueur(situations, bareme, date))
-      if (b.reponse.taux != null) b
-  ];
-  if (applicables.isEmpty) {
-    ToastsSigh.afficher(ctx, 'Retenue impossible.',
-        type: TypeToast.erreur,
-        detail:
-            'Aucun taux d’AIB arrêté n’est en vigueur à la date de la facture (${dateFR(date)}). La Direction arrête le barème dans Paramètres, « Acompte sur impôt (AIB) ».');
-    return;
-  }
   // D7 : la BASE vient des Paramètres (version en vigueur à la date de la facture) : le hors-taxes quand il est renseigné, sinon le montant facturé — et
   // la fenêtre DIT laquelle des deux sert.
   final baseCalculee = cpaBaseRetenue(r, parametresAib(c.magasin, date));
   // Les COMPTES de la pièce se lisent aux Paramètres, à la date de la facture : la pièce déjà passée garde les siens quand une version de plus est validée.
   final comptes = comptesAib(c.magasin, date);
   final base = baseCalculee.base;
-  // LE BARÈME SE CHOISIT (compléments du 16/11/2026) : deux barèmes en paramètres (retenue sur la facture d'un tiers ; barème par situation de l'acheteur), le comptable
-  // choisit à CHAQUE retenue. Aucun défaut silencieux : la première entrée de chaque liste est VIDE (une liste obligatoire présélectionnerait sinon son premier choix).
-  String bar(String code) => [for (final s in situations) if ('${s['code']}' == code) cpdBaremeDeSituation(s)].firstOrNull ?? cpdBaremeSituationAcheteur;
+  // LE TAUX SE SAISIT (décision du 01/12/2026) : proposé d'office au taux général des prestations de service en vigueur à la date de la facture, modifiable.
+  final tauxGeneral = aibTauxGeneralA(c.magasin.collection(parCollectionParametres).toutes, aibCleTauxPrestations, iso(date));
   final ctl = ControleurFormulaire([
     ChampDef(
-        nom: 'bareme',
-        libelle: 'Barème de l’AIB',
-        type: TypeChamp.select,
+        nom: 'taux',
+        libelle: 'Taux de l’AIB (%)',
+        type: TypeChamp.nombre,
         requis: true,
-        options: [
-          const OptionChamp('', 'Choisir le barème…'),
-          for (final b in cpdBaremesAib) OptionChamp(b.$1, b.$2),
-        ],
-        aide: 'Aucun barème n’est supposé : le comptable choisit à chaque retenue, et la pièce porte le barème choisi et le taux appliqué.'),
-    ChampDef(
-        nom: 'situation',
-        libelle: 'Catégorie de la retenue (situation du barème)',
-        type: TypeChamp.select,
-        requis: true,
-        options: [
-          const OptionChamp('', 'Choisir la catégorie…'),
-          for (final b in applicables)
-            OptionChamp(b.code, '${cpdLibelleBareme(bar(b.code))} — ${b.libelle} — ${b.reponse.taux} %')
-        ]),
+        aide: 'Proposé d’office : le taux général des prestations de service (Paramètres, famille « AIB »). Modifiable pour cette facture ; décimal permis (exemple : 2,5).',
+        valider: (v, _) => aibControlerTaux(v)),
     const ChampDef(
         nom: 'base',
         libelle: 'Base de la retenue (FCFA)',
         type: TypeChamp.nombre,
         requis: true,
         aide:
-            'Proposée d’après les Paramètres (voir ci-dessus). Le montant retenu = base × taux du barème à la date de la facture, arrondi au franc.'),
+            'Proposée d’après les Paramètres (voir ci-dessus). Le montant retenu = base × taux saisi, arrondi au franc.'),
   ], {
+    'taux': aibLibelleTaux(tauxGeneral).replaceAll(' %', ''),
     'base': '${base.round()}'
   });
   afficherModale<void>(ctx,
@@ -578,20 +579,15 @@ void _retenirAib(BuildContext ctx, ContexteEcran c, Fiche r) {
                         type: TypeToast.erreur);
                     return;
                   }
-                  final refusBareme = cpdRefusChoixBareme('${v['bareme'] ?? ''}', '${v['situation'] ?? ''}', situations);
-                  if (refusBareme != null) {
-                    ToastsSigh.afficher(ctx, 'Retenue refusée.', type: TypeToast.erreur, detail: refusBareme, duree: const Duration(seconds: 9));
-                    return;
-                  }
                   final CpdRetenueAib ret;
                   final List<Map<String, Object?>> lignes;
                   try {
                     final baseSaisie = num.tryParse('${v['base']}'.trim()) ?? 0;
                     final modifiee = baseSaisie != baseCalculee.base;
-                    ret = cpdCalculerRetenueAib(
-                        bareme, '${v['situation']}', baseSaisie, date,
-                        situations: situations,
-                        baremeChoisi: '${v['bareme']}',
+                    ret = cpdRetenueAibAuTauxSaisi(
+                        taux: v['taux'],
+                        base: baseSaisie,
+                        date: date,
                         baseSource: modifiee ? 'manuelle' : baseCalculee.source,
                         baseMotif: modifiee
                             ? 'Base corrigée à la main à la retenue (proposée : ${money(baseCalculee.base)}). ${baseCalculee.motif}'
@@ -646,7 +642,6 @@ void _retenirAib(BuildContext ctx, ContexteEcran c, Fiche r) {
                   });
                   c.magasin.journaliser('Retenue d’AIB sur facture fournisseur',
                       'M7', 'FactureFournisseur', '${r['reference']}', null, {
-                    'bareme': ret.bareme,
                     'taux': ret.taux,
                     'base': ret.base,
                     'montant': ret.montant,
@@ -659,22 +654,15 @@ void _retenirAib(BuildContext ctx, ContexteEcran c, Fiche r) {
                       'Retenue de ${money(ret.montant)} constatée (brouillon).',
                       type: TypeToast.succes,
                       detail:
-                          '${cpdLibelleBareme(ret.bareme)}, ${ret.taux} % — à reverser à l’État le ${dateFR(cpdEcheanceReversementAib(date))} (compte ${comptes.retenu}).');
+                          '${aibLibelleTaux(ret.taux)} — à reverser à l’État le ${dateFR(cpdEcheanceReversementAib(date))} (compte ${comptes.retenu}).');
                 }),
           ]);
 }
 
 /// Le SIGNAL « taux non arrêté au barème » d'une facture qui porte un AIB facturé, à la date de la facture : `null` quand le taux est celui d'une version arrêtée
 /// du barème en vigueur (ou quand la facture ne porte pas d'AIB facturé). Il ne bloque rien : le fournisseur a facturé ce qu'il a facturé.
-String? _signalAib(ContexteEcran c, Fiche r) {
-  final a = r['aibFacture'];
-  if (a is! Map) return null;
-  final taux = a['taux'];
-  if (taux is! num) return null;
-  final date = DateTime.tryParse('${r['date'] ?? ''}') ?? c.aujourdhui;
-  return cpdSignalTauxAibFacture(c.magasin.collection('situationsAib').actives,
-      c.magasin.collection('baremeAib').actives, taux, date);
-}
+// Plus de barème (décision du 01/12/2026) : aucun taux « arrêté » auquel comparer le taux facturé ; le signal ne dit plus rien.
+String? _signalAib(ContexteEcran c, Fiche r) => null;
 
 /// « Constater l'AIB subi » : l'AIB que le fournisseur a FACTURÉ est une créance sur l'État que l'acheteur récupère sur son impôt sur les bénéfices (position de
 /// la Direction du 09/11/2026). Une pièce PLATE en brouillon, RG-10 contrôlée équilibrée AVANT écriture : débit du compte d'AIB subi, crédit du compte fournisseur

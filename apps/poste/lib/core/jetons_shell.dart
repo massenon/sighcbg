@@ -117,4 +117,10 @@ class JetonsShell {
     BoxShadow(color: Color.fromRGBO(11, 30, 61, 0.22), offset: Offset(0, 12), blurRadius: 32, spreadRadius: -8),
   ];
   static Color get ombre => _ombre;
+
+  /// TAILLE DU TEXTE DE LA BARRE DES RUBANS ET DE SES MÉGA-MENUS (Direction, 09/12/2026) : la référence est la taille des TITRES DES RUBANS (14, et 12,5 en
+  /// « libellés compacts », sous `Ruban.largeurLibellesCompacts`) ; les textes du méga-menu (titres de rangée, pastilles d'écran) l'adoptent. Une seule source.
+  static const double texteRuban = 14;
+  static const double texteRubanCompact = 12.5;
+  static double tailleTexteRuban({required bool compact}) => compact ? texteRubanCompact : texteRuban;
 }

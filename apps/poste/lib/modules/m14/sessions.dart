@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/surcharges_poste.dart';
 import '../../donnees/verrou_secours_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
@@ -28,7 +29,7 @@ class EcranSessions extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le registre tient une fiche par session : active, suspendue ou clôturée. Une session ne se crée ni ne se modifie ici : elle se clôture (statut, date, heure et auteur écrits, RG-12). Une session clôturée ne se rouvre pas et ne s’efface pas (RG-14) ; le poste retombe sur la connexion à son prochain geste.';
+      'Le registre tient une fiche par session : active, suspendue ou clôturée. Une session ne se crée ni ne se modifie ici : elle se clôture (statut, date, heure et auteur écrits). Une session clôturée ne se rouvre pas et ne s’efface pas ; le poste retombe sur la connexion à son prochain geste.';
 
   @override
   State<EcranSessions> createState() => _EtatSessions();
@@ -111,14 +112,21 @@ class _EtatSessions extends State<EcranSessions> {
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const NoteSigh(
-              'Un poste partagé de secours, où un agent sans téléphone ouvre sa propre session, se verrouille plus vite qu’un poste ordinaire. Le délai de secours est une valeur d’attente proposée par l’équipe, à valider par la Direction : aucun document ne la fixe. Le délai ordinaire (CDCT 12.2) ne change pas.',
+              'Un poste partagé de secours, où un agent sans téléphone ouvre sa propre session, se verrouille plus vite qu’un poste ordinaire. Le délai de secours est une valeur d’attente proposée par l’équipe, à valider par la Direction : aucun document ne la fixe. Le délai ordinaire ne change pas.',
               ton: TonSigh.info,
               icone: LucideIcons.timer),
           const SizedBox(height: 12),
           Row(children: [
-            valeur('Poste ordinaire', Text('${vs.delaiOrdinaire()} min', style: gras)),
-            valeur('Poste de secours', Row(children: [Text('${vs.delaiSecours()} min', style: gras), const SizedBox(width: 8), const BadgeSigh('À valider', ton: TonSigh.attention)])),
-            valeur('Ce poste', Text('${secours ? 'Poste de secours' : 'Poste ordinaire'} : verrou à ${vs.delaiPoste()} min', style: gras)),
+            // Les deux premières colonnes disent la valeur de la CLINIQUE (celle que règle cet écran) ; « Ce poste » dit le délai EFFECTIF, valeur propre du poste comprise.
+            valeur('Poste ordinaire', Text('${vs.delaiOrdinaireClinique()} min', style: gras)),
+            valeur('Poste de secours', Row(children: [Text('${vs.delaiSecoursClinique()} min', style: gras), const SizedBox(width: 8), const BadgeSigh('À valider', ton: TonSigh.attention)])),
+            valeur(
+                'Ce poste',
+                Text(
+                    '${secours ? 'Poste de secours' : 'Poste ordinaire'} : verrou à ${vs.delaiPoste()} min'
+                    '${SurchargesPoste.valeur(c.magasin, secours ? cleDelaiVerrouSecours : cleDelaiVerrouOrdinaire) != null ? ' (valeur propre à ce poste)' : ''}',
+                    key: const Key('sessions:delai-ce-poste'),
+                    style: gras)),
           ]),
         ]));
   }
@@ -137,7 +145,7 @@ class _EtatSessions extends State<EcranSessions> {
           col: ColChamp.plein,
           aide: 'Entier de $delaiVerrouSecoursMin à $delaiVerrouSecoursMax. Valeur d’attente de $delaiVerrouSecoursDefautMin minutes, à valider par la Direction.'),
       const ChampDef(nom: 'motif', libelle: 'Motif (facultatif)', col: ColChamp.plein),
-    ], {'minutes': '${vs.delaiSecours()}'});
+    ], {'minutes': '${vs.delaiSecoursClinique()}'});
     afficherModale<void>(ctx,
         titre: 'Délai de verrou d’un poste de secours',
         taille: TailleModale.md,
@@ -171,7 +179,9 @@ class _EtatSessions extends State<EcranSessions> {
     return ListenableBuilder(
         listenable: m.collection('sessionsUtilisateur'),
         builder: (context, _) {
-          final delaiMin = VerrouSecoursPoste(m, auteur: () => c.utilisateur, role: c.role).delaiOrdinaire();
+          // Le délai de la CLINIQUE (les sessions listées viennent de tous les postes) ; la valeur propre de CE poste, s'il en a une, est dite en indice.
+          final vsp = VerrouSecoursPoste(m, auteur: () => c.utilisateur, role: c.role);
+          final delaiMin = vsp.delaiOrdinaireClinique();
           final rows = secLignesSessions(reg.fiches);
           final k = secKpisSessions(rows);
           final lignes = <Map<String, Object?>>[
@@ -184,12 +194,6 @@ class _EtatSessions extends State<EcranSessions> {
               KpiSigh(libelle: 'Verrouillées pour inactivité', valeur: nombre(k.suspendues), icone: LucideIcons.lock, ton: TonSigh.attention),
               KpiSigh(
                   libelle: 'Clôturées', valeur: nombre(k.cloturees), icone: LucideIcons.logOut, ton: TonSigh.neutre, indice: 'Conservées au registre'),
-              KpiSigh(
-                  libelle: 'Délai de verrouillage',
-                  valeur: '$delaiMin min',
-                  icone: LucideIcons.timer,
-                  ton: TonSigh.neutre,
-                  indice: 'Postes partagés'),
             ]),
             const SizedBox(height: 16),
             NoteSigh(

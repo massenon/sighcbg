@@ -72,9 +72,9 @@
     <form class="carte" wire:submit="changerMotDePasse">
         <h2>Changer le mot de passe</h2>
         <div class="champs">
-            <label class="champ pleine" for="actuel"><span>Mot de passe actuel</span><input id="actuel" type="password" wire:model="actuel" autocomplete="current-password" required></label>
-            <label class="champ" for="nouveau"><span>Nouveau mot de passe ({{ (int) config('relais.mdp_superadmin_min') }} caractères au moins)</span><input id="nouveau" type="password" wire:model="nouveau" autocomplete="new-password" required></label>
-            <label class="champ" for="confirmation"><span>Confirmation</span><input id="confirmation" type="password" wire:model="confirmation" autocomplete="new-password" required></label>
+            <label class="champ pleine" for="actuel"><span>Mot de passe actuel</span><span class="mdp"><input id="actuel" aria-label="Mot de passe actuel" type="password" wire:model="actuel" autocomplete="current-password" required>@include('panneau._oeil')</span></label>
+            <label class="champ" for="nouveau"><span>Nouveau mot de passe ({{ (int) config('relais.mdp_superadmin_min') }} caractères au moins)</span><span class="mdp"><input id="nouveau" aria-label="Nouveau mot de passe" type="password" wire:model="nouveau" autocomplete="new-password" required>@include('panneau._oeil')</span></label>
+            <label class="champ" for="confirmation"><span>Confirmation</span><span class="mdp"><input id="confirmation" aria-label="Confirmation du mot de passe" type="password" wire:model="confirmation" autocomplete="new-password" required>@include('panneau._oeil')</span></label>
         </div>
         <div class="actions"><button class="btn" type="submit">Changer le mot de passe</button></div>
     </form>

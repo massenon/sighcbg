@@ -49,8 +49,11 @@ const Map<String, int> _rangCommande = {
   'attente_validation': 1,
   'validee': 2,
   'transmise': 3,
-  'livree': 4,
-  'soldee': 5,
+  // 06/12/2026 : la livraison partielle précède « livrée » ; l'annulation est une FIN (rien ne la suit, aucune fusion tardive ne la défait).
+  'partielle': 4,
+  'livree': 5,
+  'soldee': 6,
+  'annulee': 7,
 };
 
 /// Le rang d'un état, `null` s'il est inconnu (jamais deviné : une fusion qui ne connaît pas l'état ne tranche pas).
@@ -65,13 +68,13 @@ const Map<String, Set<String>> circuitEtatsReserves = {
 /// Les états qui supposent que l'arbitrage est déjà détenu par la mère.
 const Map<String, Set<String>> _enAval = {
   'besoins': {'prepare', 'livre', 'distribue', 'cloture'},
-  'commandes': {'transmise', 'livree', 'soldee'},
+  'commandes': {'transmise', 'partielle', 'livree', 'soldee'},
 };
 
 /// Les états qui valent « arbitrage détenu ».
 const Map<String, Set<String>> _arbitrageDetenu = {
   'besoins': {'accorde', 'prepare', 'livre', 'distribue', 'cloture'},
-  'commandes': {'validee', 'transmise', 'livree', 'soldee'},
+  'commandes': {'validee', 'transmise', 'partielle', 'livree', 'soldee'},
 };
 
 /// L'état le plus avancé d'un bon à la création qu'un fileul peut écrire : tout ce qui précède l'arbitrage.
@@ -217,7 +220,7 @@ Map<String, Object?>? _trouver(Iterable<Map<String, Object?>> fiches, String cib
   if (!estArbitre(role, gestes)) {
     return (
       refus: r('VALIDATION_RESERVEE',
-          'Arbitrer un besoin ou valider une commande (RG-04) est un geste réservé de la fiche de rôle (« Valider les achats », d’origine : la Directrice Administrative) : le rôle « $role » ne le détient pas.',
+          'Arbitrer un besoin ou valider une commande est un geste réservé de la fiche de rôle (« Valider les achats », d’origine : la Directrice Administrative) : le rôle « $role » ne le détient pas.',
           'Demander à un rôle qui détient le geste, ou à la Direction de l’accorder dans Rôles et permissions › Gestes réservés'),
       sansEffet: false,
       bon: null
@@ -376,7 +379,7 @@ ApplicationCircuit? circuitAppliquer(
           collection: 'commandes',
           ficheId: '${bon['id']}',
           patch: patch,
-          action: 'Validation de la commande (RG-04)',
+          action: 'Validation de la commande',
           entite: 'Commande',
           reference: '${bon['reference']}',
           apres: {'statut': 'validee', 'validée par': acteur}));

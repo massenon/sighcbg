@@ -1,5 +1,7 @@
 import '../parametres/listes_reference.dart' show ListesReference;
-import '../administration/adm_notes_donnees.dart' show admFonctions, admPrimesNs132;
+import '../organisation/services_clinique.dart' show ServicesClinique;
+import '../administration/adm_notes_donnees.dart' show admPrimesNs132;
+import '../organisation/fonctions_clinique.dart' show FonctionsClinique;
 import '../format/format_fr.dart';
 import '../impression/identite.dart' show IdentiteClinique;
 import '../format/js.dart' show arrondiJs;
@@ -7,8 +9,11 @@ import '../format/recherche.dart' show trierPar;
 import '../referentiels/regles.dart' show joursEntre;
 import '../droits/gestes_reserves.dart' show DroitsGestes, gestesOrigine, gesteRhConfirmerValeur;
 import 'planning_rh.dart' show RefusRh;
+import 'anciennete.dart' show ancienneteClinique;
+import 'rh_v2_regles.dart' show rh2FemmesHommes;
 import 'rhb_regles.dart' show rhbMontantAgent, rhbPrimesALaDate, vacationCompteRh;
 import '../numerotation/numerotation.dart';
+import '../paie/pai_moteur.dart' show paiPeriodeLibelle;
 import '../parametres/enumerations.dart';
 
 /// M10 — RH, premier lot (fiches de poste, tableau de bord, personnel, fiche employé, contrats, congés, ordres de mission, prestataires externes).
@@ -23,7 +28,7 @@ typedef RhaFiche = Map<String, Object?>;
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 /// `D.SERVICES` (un seul intitulé « Direction » : l'ancien « Administration » coupait l'effectif en deux).
-List<String> get rhaServices => ListesReference.valeurs('listes.socle.services');
+List<String> get rhaServices => ServicesClinique.libelles();
 
 /// `D.TYPES_PLANNING` : (identifiant, libellé, ton du badge).
 const _tonsPlanning = {
@@ -57,7 +62,7 @@ String rhaTypePlanningTon(Object? id) {
 }
 
 /// `fonctionLabel(id)` : le libellé de `D.FONCTIONS`, ou l'identifiant lui-même s'il est inconnu.
-String rhaFonctionLabel(Object? id) => admFonctions[id] ?? '$id';
+String rhaFonctionLabel(Object? id) => FonctionsClinique.libelle(id).isEmpty ? '$id' : FonctionsClinique.libelle(id);
 
 const List<String> rhaSituations = ['Célibataire', 'Marié(e)', 'Divorcé(e)', 'Veuf(ve)'];
 List<String> get rhaNaturesContrat => ListesReference.valeurs('listes.m10.naturesContrat');
@@ -152,10 +157,10 @@ class RhaKpi {
   final String ton;
 }
 
-/// `anciennete(e)` : mois = ⌊jours / 30,44⌋ depuis la date d'embauche.
+/// `anciennete(e)` : UNE formule (`ancienneteEntre`, années et mois révolus par anniversaire, 24/11/2026) ; elle remplace les mois de 30,44 jours.
 ({int ans, int mois}) rhaAnciennete(Object? dateEmbauche, DateTime auj) {
-  final mois = (rhaJoursEntre(dateEmbauche, auj) / 30.44).floor();
-  return (ans: (mois / 12).floor(), mois: mois % 12);
+  final a = ancienneteClinique(dateEmbauche, auj);
+  return (ans: a?.ans ?? 0, mois: a?.mois ?? 0);
 }
 
 /// `anciennete moyenne` du tableau de bord : arrondie à la décimale (`Math.round(x * 10) / 10`), écrite comme un nombre JavaScript.
@@ -171,18 +176,39 @@ String rhaSalaireMoyen(List<RhaFiche> p) => moneyOu(moyenneOuNul(p.map((e) => e[
 /// Masse salariale de base ; « Non renseignée » tant qu'aucun salaire n'est saisi : un zéro se lirait comme une clinique sans salaires.
 String rhaMasseSalariale(Iterable<RhaFiche> p) => moneyOu(sommeOuNul(p.map((e) => e['salaireBase'])), 'Non renseignée');
 
-/// Indicateurs du tableau de bord RH (`m10-dashboard`).
-List<RhaKpi> rhaKpisDashboard(List<RhaFiche> personnel, List<RhaFiche> planningDuJour, DateTime auj) {
+/// La période d'une évaluation NS 131 à la date donnée : « Novembre 2026 » (le libellé que porte le champ `periode` de la fiche d'évaluation).
+String rhaPeriodeEvaluation(DateTime auj) => paiPeriodeLibelle(auj.year, auj.month - 1);
+
+/// Les évaluations ACTIVES de la période (une fiche archivée ne compte pas).
+List<RhaFiche> rhaEvaluationsDeLaPeriode(Iterable<RhaFiche> evaluations, DateTime auj) {
+  final p = rhaPeriodeEvaluation(auj);
+  return [
+    for (final e in evaluations)
+      if (e['statut'] != 'archive' && e['periode'] == p) e
+  ];
+}
+
+/// « Agents à évaluer » : les agents de l'effectif SANS fiche d'évaluation pour la période en cours (la maquette affichait l'effectif entier, écart C7). Sans le registre des
+/// évaluations (`evaluations` absent), la mesure n'est PAS calculable : on le dit, on n'affiche pas l'effectif à sa place.
+RhaKpi rhaKpiAgentsAEvaluer(List<RhaFiche> personnel, Iterable<RhaFiche>? evaluations, DateTime auj) {
+  if (evaluations == null) return const RhaKpi('Agents à évaluer', '_____', indice: 'Registre des évaluations non fourni', ton: 'navy');
+  final faites = {for (final e in rhaEvaluationsDeLaPeriode(evaluations, auj)) '${e['employeId']}'};
+  final restants = personnel.where((x) => !faites.contains('${x['id']}')).length;
+  return RhaKpi('Agents à évaluer', nombre(restants), indice: 'Évaluations de ${rhaPeriodeEvaluation(auj).toLowerCase()}', ton: 'navy');
+}
+
+/// Indicateurs du tableau de bord RH (`m10-dashboard`). `evaluations` : le registre des évaluations (collection `evaluations`), pour « Agents à évaluer ».
+List<RhaKpi> rhaKpisDashboard(List<RhaFiche> personnel, List<RhaFiche> planningDuJour, DateTime auj, {Iterable<RhaFiche>? evaluations}) {
   int de(bool Function(RhaFiche) t) => planningDuJour.where(vacationCompteRh).where(t).length;
   return [
-    RhaKpi('Effectif total', nombre(personnel.length), indice: 'Organigramme de la clinique', ton: 'navy'),
+    RhaKpi('Effectif total', nombre(personnel.length), indice: 'Organigramme de l’établissement', ton: 'navy'),
     RhaKpi('Masse salariale (base)', rhaMasseSalariale(personnel), ton: 'info'),
     RhaKpi('Salaire moyen', rhaSalaireMoyen(personnel)),
     RhaKpi('Ancienneté moyenne', rhaAncienneteMoyenne(personnel, auj), ton: 'success'),
     RhaKpi('De garde aujourd’hui', nombre(de((x) => x['type'] == 'garde')), ton: 'danger'),
     RhaKpi('En permanence', nombre(de((x) => x['type'] == 'permanence')), ton: 'warning'),
     RhaKpi('En repos', nombre(de((x) => '${x['type']}'.startsWith('repos'))), ton: 'info'),
-    RhaKpi('Agents à évaluer', nombre(personnel.length), indice: 'Barème NS 131', ton: 'navy'),
+    rhaKpiAgentsAEvaluer(personnel, evaluations, auj),
   ];
 }
 
@@ -225,7 +251,8 @@ List<RhaKpi> rhaKpisPersonnel(List<RhaFiche> rows) => [
       RhaKpi('Effectif', nombre(rows.length), ton: 'navy'),
       RhaKpi('Masse salariale', rhaMasseSalariale(rows), ton: 'info'),
       RhaKpi('Salaire moyen', rhaSalaireMoyen(rows)),
-      RhaKpi('Femmes / Hommes', '${nombre(rows.where((e) => e['sexe'] == 'F').length)} / ${nombre(rows.where((e) => e['sexe'] == 'M').length)}', ton: 'success'),
+      // Les fiches SANS sexe se disent (constat du 06/12/2026 : « 0 / 0 » pour 30 agents semés sans sexe) : « 0 / 0 · 30 non renseignés ». Le sexe ne se déduit jamais d'un prénom.
+      RhaKpi('Femmes / Hommes', rh2FemmesHommes(rows), ton: 'success'),
     ];
 
 /// `transform` de `m10-personnel` : le nom complet suit « NOM Prénom ».
@@ -302,7 +329,7 @@ Map<String, Object?> rhaConfirmerValeur({
     return RefusRh('CHAMP_SANS_ATTENTE', 'Le champ « $champ » ne porte pas de valeur d’attente.', 'Choisir le salaire, la catégorie, la date d’embauche ou le numéro CNSS.').toJson();
   }
   if (!(gestes ?? gestesOrigine()).peut(role, gesteRhConfirmerValeur)) {
-    return RefusRh('GESTE_RESERVE', 'Confirmer une valeur d’attente est réservé (la DAF, la Direction, l’administrateur).', gesteRhConfirmerValeur).toJson();
+    return RefusRh('GESTE_RESERVE', 'Confirmer une valeur d’attente est réservé aux rôles qui détiennent ce droit (fiche de droits du rôle).', gesteRhConfirmerValeur).toJson();
   }
   final libelle = rhaLibellesAttente[champ] ?? champ;
   if (agent[paire.$2] != true) {
@@ -312,7 +339,7 @@ Map<String, Object?> rhaConfirmerValeur({
     return RefusRh('VALEUR_VIDE', 'Le $libelle est vide : une valeur absente se saisit, elle ne se confirme pas.', 'Saisir la valeur remise depuis la fiche de l’agent (elle arrête l’attente).').toJson();
   }
   if (motif.trim().isEmpty) {
-    return RefusRh('MOTIF_OBLIGATOIRE', 'Le motif de la confirmation du $libelle est obligatoire (RG-12).', 'Écrire pourquoi la valeur d’attente est retenue telle quelle.').toJson();
+    return RefusRh('MOTIF_OBLIGATOIRE', 'Le motif de la confirmation du $libelle est obligatoire.', 'Écrire pourquoi la valeur d’attente est retenue telle quelle.').toJson();
   }
   final avant = [for (final x in (agent['confirmationsValeurs'] as List? ?? const [])) x];
   return {
@@ -330,6 +357,16 @@ Map<String, Object?> rhaConfirmerValeur({
 /// Les libellés des valeurs d'attente d'un agent, lisibles : « salaire de base, numéro CNSS ». Vide si l'agent n'en porte aucune.
 List<String> rhaLibellesEnAttente(RhaFiche f, [List<(String, String)> paires = rhaAttentePersonnel]) =>
     [for (final c in rhaValeursEnAttente(f, paires)) rhaLibellesAttente[c] ?? c];
+
+/// LES CHOSES À RENSEIGNER (Direction, 23/11/2026, BF) : pour chaque agent ACTIF, les valeurs d'attente (catégorie, numéro CNSS, date d'embauche, salaire) qui MANQUENT
+/// (champ vide, quel que soit le drapeau) : un agent sans catégorie ni CNSS reste « à renseigner » ET il est listé ici, pour la notification du centre. Une valeur
+/// présente mais encore provisoire n'y figure pas (elle se CONFIRME, ce n'est pas une saisie manquante). Fonction pure : rend `[(agent, [libellés])]`, dans l'ordre des fiches ;
+/// l'agent qui n'a rien à renseigner n'y est pas. Archivé : exclu (RG-14, il n'est plus au personnel).
+List<({RhaFiche agent, List<String> manques})> rhaChosesARenseigner(Iterable<RhaFiche> agents, [List<(String, String)> paires = rhaAttentePersonnel]) => [
+      for (final a in agents)
+        if (a['statut'] != 'archive' && a['statutArchive'] != true)
+          if ([for (final (champ, _) in paires) if (_videAttente(a[champ])) rhaLibellesAttente[champ] ?? champ] case final m when m.isNotEmpty) (agent: a, manques: m),
+    ];
 
 /// Le portrait de l'agent : les deux premières initiales (`C.initials`).
 String rhaInitiales(Object? s) => '$s'
@@ -397,7 +434,7 @@ class RhaLignePrime {
   final num total;
 }
 
-/// L'onglet « Primes (NS 132) » : une ligne par prime prévue pour la fonction ; forfait mensuel × 1, garde et permanence × leur nombre du mois, les
+/// L'onglet « Primes » : une ligne par prime prévue pour la fonction ; forfait mensuel × 1, garde et permanence × leur nombre du mois, les
 /// autres × 0 (elles se comptent à l'acte, au bulletin).
 ///
 /// Les primes sont celles du barème d'origine PLUS les primes créées à l'écran (E651), une prime retirée n'étant plus lue après sa date de fin, et un
@@ -494,9 +531,9 @@ List<(String, String)> rhaArticlesContrat(RhaFiche c) => [
       ('Article 4 — Période d’essai', '${rhaVrai(c['essai']) ? c['essai'] : '3 mois'}, renouvelable une fois.'),
       (
         'Article 5 — Rémunération',
-        'Salaire mensuel de base de ${money(c['salaire'])}, auquel s’ajoutent les primes prévues par la note de service en vigueur (NS 132).'
+        'Salaire mensuel de base de ${money(c['salaire'])}, auquel s’ajoutent les primes prévues par la note de service en vigueur.'
       ),
-      ('Article 6 — Obligations', 'L’Employé(e) est soumis(e) au règlement intérieur et au barème d’évaluation en vigueur (NS 131).'),
+      ('Article 6 — Obligations', 'L’Employé(e) est soumis(e) au règlement intérieur et au barème d’évaluation en vigueur.'),
     ];
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -579,7 +616,7 @@ RhaStatsConges rhaStatsConges(List<RhaFiche> rows) {
 List<String> rhaTexteDecisionConge(RhaFiche c) {
   final nature = '${c['nature']}'.toLowerCase();
   final periode = 'du ${rhaDateFR(c['dateDebut'])} au ${rhaDateFR(c['dateFin'])}';
-  final l = <String>['La Directrice Administrative de la ${IdentiteClinique.nom},'];
+  final l = <String>['La Direction de la ${IdentiteClinique.nom},'];
   if (c['statutConge'] == 'valide') {
     l.add('Accorde à ${c['employe']}, matricule ${c['matricule']}, un $nature de ${c['duree']} jour(s), $periode inclus.');
   } else if (c['statutConge'] == 'refuse') {
@@ -684,7 +721,7 @@ List<RhaKpi> rhaKpisFichesPoste(List<RhaFiche> rows) {
     RhaKpi('Postes recensés', nombre(rows.length), ton: 'navy'),
     RhaKpi('Fiches rédigées', nombre(redigees), indice: '${nombre(rows.length - redigees)} à rédiger', ton: redigees == rows.length ? 'success' : 'warning'),
     RhaKpi('Missions décrites', nombre(rows.fold<int>(0, (a, r) => a + rhaMissionsDeFiche(r).length)), ton: 'info'),
-    RhaKpi('Indicateurs de performance', nombre(rows.fold<int>(0, (a, r) => a + rhaNbIndicateurs(r))), indice: 'ils rendent l’évaluation NS 131 mesurable', ton: 'success'),
+    RhaKpi('Indicateurs de performance', nombre(rows.fold<int>(0, (a, r) => a + rhaNbIndicateurs(r))), indice: 'ils rendent l’évaluation mesurable', ton: 'success'),
   ];
 }
 

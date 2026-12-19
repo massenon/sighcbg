@@ -24,37 +24,47 @@ void main() {
       expect(d.peut(r, interim), isFalse, reason: 'l’intérim n’est accordé à personne d’origine : $r');
     }
     expect(d.origine('laborantin', g), 'origine');
+    // Direction, 01/12/2026 : « Accorder un règlement différé » (gesteCaisseAccorderDiffere) s'ajoute après la remise exceptionnelle.
     expect(gestesReserves.map((x) => x.id), [
-      g, interim, gesteDeciderPrix, gesteDaterPrixPasse, gesteProposerPrixAchat, gesteExporter, gesteImprimerTableau, gesteReglerLimiteExport, gesteCircuitCloture, gesteValiderAchats, gesteNumerotationModifier, gesteReglageFichiers, gesteReglageOcr, gesteReglageMecef,
-      // Ligne sans prix (16/11/2026, §7) : le réglage « encaisser le reste » se pose sous un geste réservé, jamais sous un rôle en dur.
-      gesteReglageEncaissementSansPrix,
-      gesteVersementAnnuler,
-      gesteVersementRegler,
-      // Pharmacie et caisse séparables (Direction de Baguidi, 16/11/2026) : le routage des alertes et la retransmission MECeF ne sont plus des listes de rôles en dur.
-      gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock, gesteAlertesPeremption, gesteAlertesMecefRejet, gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite,
-      // Aucune liste de rôles en dur (compléments du 16/11/2026) : une décision métier, un geste.
-      gesteAlertesComptable, gesteAlertesDirection, gesteAlertesImagerie, gesteAlertesLaboratoire, gesteAlertesPrescripteur, gesteAlertesSalleSoins, gesteAlertesHospitalisation,
-      gesteAlertesEcheancesFiscales, gesteAlertesCreances, gesteAlertesBesoinsAValider, gesteAlertesEcrituresBrouillon, gesteAlertesDoublonsSync, gesteConflitsTrancher, gesteSyncValiderFlux,
-      gesteSystemeAdministrer, gesteInstallationConduire, gesteDoubleFacteurImpose, gesteComptesReinitialiser, gesteReglageVerrouSecours, gesteReglageHorsSite,
-      // SMS par le relais (ADR-0009, 16/11/2026) : régler la passerelle et tester l'envoi.
-      gesteReglageSms,
-      gesteFiscalValiderConfiguration, gesteAibTenir, gesteFiscalConfirmer,
-      // 17/11/2026 : la facture à une entreprise (tiers payeur) et les écritures d'inventaire en clôture (une case de la fiche de rôle).
-      gesteFactureTiersEmettre, gesteClotureInventaire,
-      gesteValidationsVueComplete, gesteValidationsCentreElargi, gesteValiderRefDirection, gesteValiderRefLabo,
-      gesteValiderRefPathologies, gesteValiderRefImagerie, gesteValiderRefBloc, gesteValiderRefRepartition, gesteValiderRefBaremeAib, gesteRhRegler, gesteRhPlanningIndividuel, gesteRhEncadrer,
-      gesteRhEtapeSurveillant, gesteRhEtapeDaf, gesteRhPointerBadge, gesteRhConfirmerValeur, gesteImagerieExecuter, gesteRubriquesChirurgicales, gesteAchatsRegistre,
-      // Plan de travail annuel (lot PTA, 17/11/2026) : adopter, régler les référentiels, recevoir l'alerte de retard.
-      gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard,
-      // Mise à jour du logiciel (17/11/2026) : exporter, importer, lever le blocage.
-      gesteBaseExporter, gesteBaseImporter, gesteMajLeverBlocage,
-      // Reprise d'identité d'un poste fileul (17/11/2026, décision 12) : émettre le code de reprise.
-      gesteRepriseEmettre,
-      // Import daté de la liasse fiscale et validation des fiches d'aide de l'assistant (17/11/2026).
-      gesteDocumentsFiscauxImporter, gesteFichesAideValider,
+      g, interim,
+      gesteDeciderPrix, gesteValiderADistance, gesteDaterPrixPasse, gesteProposerPrixAchat, gesteExporter,
+      gesteImprimerTableau, gesteReglerLimiteExport, gesteCircuitCloture, gesteClotureSeul, gesteValiderAchats,
+      gesteNumerotationModifier, gesteReglageFichiers, gesteReglageOcr, gesteTesterBoitierMecef, gesteReglageMecef, gesteReglageImprimanteCaisse,
+      gesteReglerParametresClinique, gesteReglageEncaissementSansPrix, gesteVersementAnnuler, gesteVersementRegler, gesteRapprocherMobileMoney,
+      gesteCaisseSession, gesteCaisseValiderCloture, gesteCaisseValiderBonRetour, gesteApprovisionnerCaisse, gesteCaisseQualifierEcart,
+      // Direction, 08/12/2026 : « Accorder une remise » (gesteAccorderRemise) suit l'autorisation de la remise exceptionnelle.
+      gesteCaisseParametres, gesteCaisseAutoriserRemise, gesteAccorderRemise, gesteCaisseAccorderDiffere, gesteAlertesCaisse, gesteAlertesStock, gesteAlertesSeuilStock,
+      gesteAlertesPeremption, gesteAlertesMecefRejet, gesteMecefRetransmettre, gesteMecefRetransmettreSansLimite, gesteAlertesComptable,
+      gesteAlertesDirection, gesteAlertesImagerie, gesteAlertesLaboratoire, gesteAlertesPrescripteur, gesteAlertesSalleSoins,
+      gesteAlertesHospitalisation, gesteAlertesEcheancesFiscales, gesteAlertesCreances, gesteAlertesBesoinsAValider, gesteAlertesEcrituresBrouillon,
+      gesteAlertesDoublonsSync, gesteConflitsTrancher, gesteSyncValiderFlux, gesteSystemeAdministrer, gesteInstallationConduire,
+      gesteDoubleFacteurImpose, gesteComptesReinitialiser, gesteReglageVerrouSecours, gesteReglageHorsSite, gesteGererAppairage, gesteApprouverAccesEleve, gesteReglageSms,
+      gesteFiscalValiderConfiguration, gesteAibTenir, gesteFiscalConfirmer, gesteFactureTiersEmettre, gesteConfirmerGrilleAssure, gesteCorrigerFactureTiers,
+      gesteClotureInventaire, gesteValidationsVueComplete, gesteConsulterTableauMobile, gesteValidationsCentreElargi, gesteValiderRefDirection,
+      gesteValiderRefLabo, gesteValiderRefPathologies, gesteValiderRefImagerie, gesteValiderRefBloc, gesteValiderRefRepartition,
+      gesteValiderRefBaremeAib, gesteRhRegler, gesteRhPlanningIndividuel, gesteRhEncadrer, gesteRhEtapeSurveillant,
+      gesteRhEtapeDaf, gesteRhPointerBadge, gesteRhExporterPointagePaie, gesteQualiteModerer, gesteRhConfirmerValeur,
+      gesteFicheEquipePersonnel, gesteRhPlanningPersonnalise, gesteBlocProgrammer, gesteBlocAnnuler, gesteBlocSignerConsentement,
+      gesteBlocValiderTexteConsentement, gesteConsulterServiceMobile, gesteExecuterServiceMobile, gesteRapportsModelesEditer, gesteHosDeposerSoins,
+      gesteHosDeposerOrdres, gesteHosDeposerReglement, gesteSiglesResoudreCollisions, gesteImagerieExecuter, gesteRubriquesChirurgicales,
+      gesteAchatsRegistre, gestePtaAdopter, gestePtaRegler, gesteAlertesPtaRetard, gesteBaseExporter,
+      gesteBaseImporter, gesteMajLeverBlocage, gesteLancerMiseAJour, gesteRepriseEmettre, gesteDocumentsFiscauxImporter,
+      gesteFichesAideValider, gesteCertificatRediger, gesteCertificatModelesRegler, gesteCertificatTextesContresigner, gesteSyncDeclencher, gesteReglageEditeur,
+      gesteRhAffecterPoste, gesteRhCloturerAffectation, gesteRhProposerRemuneration, gesteRhValiderRemuneration, gesteRhConsulterRemuneration,
+      gesteRhConsulterCarriere, gesteRhStatistiques, gesteRhReglerGrille, gesteRhImporterGrille, gesteRhAssuranceDerogerPlafond, gesteRhAssuranceVerifierBon,
+      // Direction, 07/12/2026 : le visa du chef de service.
+      gesteViserService,
+      // Direction, 08/12/2026 : les Dotations & action sociale.
+      gesteDotationGerer, gesteDotationAccorder, gesteDotationStock,
+      // Direction, 08/12/2026 (suite du lot 1 des écrans) : déclaration obligatoire, contrôle qualité, sous-traitance, signature des comptes rendus d'imagerie.
+      gesteMdoTransmettre, gesteLaboCqDecider, gesteLaboSousTraitanceViser, gesteImagerieCrSigner,
+      // Direction, 08/12/2026 (lot 2 des écrans) : lettrage, clôture et réouverture d'un mois, accord préalable, rappel de lot, événement indésirable.
+      gesteComptaLettrer, gesteComptaMoisCloturer, gesteComptaMoisRouvrir, gesteAccordPrealableDecider, gesteRappelLotBloquer, gesteRappelLotBeneficiaires, gesteEiClore,
+      // Direction, 11/12/2026 : circuit du bon de décaissement (visa DAF, approbation DG, décaissement) et traitement des déchets biomédicaux.
+      gesteBdViserDaf, gesteBdApprouverDg, gesteBdDecaisser, gesteDasriTraiter,
     ]);
     expect(gestesReserves.map((x) => x.id).toSet().length, gestesReserves.length, reason: 'un identifiant par geste');
-    expect(DroitsGestes(fiches: const []).rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'stock', 'comptable']), ['da'], reason: 'valider les achats (RG-04) : la DAF seule d\'origine, pas l\'administrateur');
+    expect(DroitsGestes(fiches: const []).rolesAvec(gesteValiderAchats, const ['admin', 'da', 'direction', 'stock', 'comptable']), ['da'], reason: 'valider les achats : la DAF seule d\'origine, pas l\'administrateur');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteDeciderPrix, const ['admin', 'da', 'direction', 'caissier', 'stock']), ['admin', 'da', 'direction'], reason: 'décider un prix : origine de la matrice');
     expect(DroitsGestes(fiches: const []).rolesAvec(gesteDaterPrixPasse, const ['admin', 'da', 'direction']), ['da', 'direction'], reason: 'dater dans le passé : la DAF et la Direction, pas l\'administrateur');
   });

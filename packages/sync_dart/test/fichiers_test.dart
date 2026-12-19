@@ -138,6 +138,20 @@ void main() {
     });
     tearDown(() => mere.arreter());
 
+    test('COPIE LOCALE DES SCANS : incrémentale et vérifiée, à la période du réglage (60 min), jamais avant', () async {
+      final o = pdfDe(50, 3);
+      await mere.stockFichiers!.deposer(octets: o, sha256: docSha256(o), nomNormalise: '2026-11-11_ARR_0001.pdf');
+      final r1 = (await mere.copierScansSiDu())!;
+      expect(r1['copies'], 1);
+      expect(File(chemin('sauvegardes/scans/2026-11-11_ARR_0001.pdf')).readAsBytesSync(), o);
+      expect(await mere.copierScansSiDu(), isNull, reason: 'la période n’est pas écoulée');
+      final r2 = (await mere.copierScansSiDu(force: true))!;
+      expect((r2['copies'], r2['inchanges']), (0, 1), reason: 'incrémentale');
+      expect(seuilSeme(mereCleSauvegardeScansMinutes), 60);
+      expect(definitionDeParametre(mereCleSauvegardeScansMinutes)!.min, 15);
+      expect(definitionDeParametre(mereCleSauvegardeScansMinutes)!.max, 1440);
+    });
+
     Future<Map<String, Object?>> http(String m, String p, [Object? corps, Map<String, String>? ent]) async {
       final c = HttpClient();
       final r = await c.openUrl(m, Uri.parse('$base$p'));
@@ -168,11 +182,17 @@ void main() {
       expect(File(chemin('mere-scans/2026-11-11_ARR_0042.pdf')).readAsBytesSync(), o);
       // un autre fileul lit, et le client RECALCULE l'empreinte
       expect(await b.clientFichiers().lire(sha), o);
+      // Un poste appairé SANS clé dans sa configuration lit les scans avec la clé reçue de la mère, chiffrée, à son appairage (10/12/2026).
+      final recue = await poste();
+      expect(recue.cleCliniqueRecue, hasLength(64));
+      expect(await recue.clientFichiers().lire(sha), o);
       expect((await b.clientFichiers().info())['dossier'], chemin('mere-scans'));
       // un fichier inconnu : null, pas une erreur
       expect(await b.clientFichiers().lire('0' * 64), isNull);
-      // sans la clé de clinique : refus nommé côté poste
-      final sansCle = await poste();
+      // sans la clé de clinique : refus nommé côté poste. Depuis le canal local chiffré (10/12/2026), un poste APPAIRÉ par le réseau local reçoit la clé avec son appairage :
+      // le poste sans clé est donc un poste qui ne l'a ni dans sa configuration ni reçue de la mère.
+      final sansCle = Fileul(ConfigFileul(port: 0, mere: base, dbChemin: ':memory:'));
+      expect(sansCle.cleCliniqueRecue, isEmpty);
       expect(() => sansCle.clientFichiers(), throwsA(isA<DocErreur>().having((e) => e.code, 'code', 'CLE_ABSENTE')));
       // mauvaise clé : la mère refuse un bloc qu'elle ne sait pas authentifier
       final fausse = await poste(cle: 'ab' * 32);

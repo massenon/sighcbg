@@ -24,9 +24,9 @@ void main() {
   });
 
   test('sans poste lisible à l’organigramme, l’intitulé écrit à l’appelant reste le repli ; un poste archivé ne signe pas', () {
-    final p = piece(const [Signature('La Directrice Administrative', qualite: PaiQualite.daf), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)])
+    final p = piece(const [Signature('La Direction', qualite: PaiQualite.daf), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)])
         .avecSignatures(personnel, postes: postes);
-    expect(p.signatures[0].role, 'La Directrice Administrative', reason: 'aucun poste de directeur administratif à l’organigramme : le repli');
+    expect(p.signatures[0].role, 'La Direction', reason: 'aucun poste de directeur administratif à l’organigramme : le repli');
     expect(p.signatures[1].role, 'Le Directeur Médical', reason: 'le poste de directeur médical est archivé : il n’est pas lu');
     expect(p.signatures[1].nom, isNull, reason: 'aucun titulaire : la ligne reste sans nom, jamais devinée');
   });

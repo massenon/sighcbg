@@ -1,0 +1,17 @@
+{
+ "id": "m8-facture-fiche",
+ "titre": "Fiche facture",
+ "libelle": "Fiche facture",
+ "domaine": "Caisse",
+ "module": "M8",
+ "moduleLibelle": "Facturation",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-facture-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1115
+}

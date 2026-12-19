@@ -1,0 +1,89 @@
+{
+  "_source": "Spécification Maternité, Direction, 08/12/2026 (14 écrans) ; décisions datées du 08/12/2026 (durée de référence dpaJours vide par défaut, bornes vitales). Vecteurs écrits à la main (aucune maquette pour ces règles).",
+  "dossierActif": [
+    {"nom": "aucun dossier : accepté", "patientId": "P1", "dossiers": [], "code": null},
+    {"nom": "un dossier en cours : refusé", "patientId": "P1", "dossiers": [{"id": "D1", "patientId": "P1", "numeroDossier": "00001/26", "statutDossier": "suivi"}], "code": "DOSSIER_OBSTETRICAL_ACTIF"},
+    {"nom": "une accouchée reste active : refusé", "patientId": "P1", "dossiers": [{"id": "D1", "patientId": "P1", "statutDossier": "accouchee"}], "code": "DOSSIER_OBSTETRICAL_ACTIF"},
+    {"nom": "clôturé : accepté", "patientId": "P1", "dossiers": [{"id": "D1", "patientId": "P1", "statutDossier": "clos"}], "code": null},
+    {"nom": "interrompu : accepté", "patientId": "P1", "dossiers": [{"id": "D1", "patientId": "P1", "statutDossier": "interrompue"}], "code": null},
+    {"nom": "archivé : accepté", "patientId": "P1", "dossiers": [{"id": "D1", "patientId": "P1", "statutDossier": "suivi", "statut": "archive"}], "code": null},
+    {"nom": "autre patiente : accepté", "patientId": "P1", "dossiers": [{"id": "D1", "patientId": "P2", "statutDossier": "suivi"}], "code": null},
+    {"nom": "le dossier modifié lui-même : accepté", "patientId": "P1", "exceptId": "D1", "dossiers": [{"id": "D1", "patientId": "P1", "statutDossier": "suivi"}], "code": null}
+  ],
+  "terme": [
+    {"nom": "durée non réglée : terme calculé, date non calculée", "ddr": "2026-10-01", "jour": "2026-12-08", "duree": null, "dpa": null, "semaines": 9, "jours": 5, "refus": "DUREE_REFERENCE_NON_REGLEE"},
+    {"nom": "durée réglée à 280 j", "ddr": "2026-10-01", "jour": "2026-12-08", "duree": 280, "dpa": "2027-07-08", "semaines": 9, "jours": 5, "refus": null},
+    {"nom": "durée réglée à 287 j", "ddr": "2026-10-01", "jour": "2026-12-08", "duree": 287, "dpa": "2027-07-15", "semaines": 9, "jours": 5, "refus": null},
+    {"nom": "DDR absente", "ddr": "", "jour": "2026-12-08", "duree": 280, "dpa": null, "semaines": null, "jours": null, "refus": "DDR_ABSENTE"}
+  ],
+  "dureeReference": [
+    {"nom": "aucune fiche ne la règle", "specialites": [{"code": "GYN"}], "duree": null},
+    {"nom": "la fiche qui la règle", "specialites": [{"code": "CAR"}, {"code": "GYN", "dpaJours": 280}], "duree": 280},
+    {"nom": "fiche archivée ignorée", "specialites": [{"code": "GYN", "dpaJours": 287, "statut": "archive"}], "duree": null}
+  ],
+  "preEclampsie": [
+    {"nom": "TA et protéinurie normales", "tas": 120, "tad": 80, "proteinurie": "négative", "alerteTas": 140, "alerteTad": 90, "alerte": false},
+    {"nom": "systolique à la borne d'alerte", "tas": 140, "tad": 80, "proteinurie": "", "alerteTas": 140, "alerteTad": 90, "alerte": true},
+    {"nom": "diastolique à la borne d'alerte", "tas": 130, "tad": 90, "proteinurie": "", "alerteTas": 140, "alerteTad": 90, "alerte": true},
+    {"nom": "protéinurie +", "tas": 120, "tad": 70, "proteinurie": "++", "alerteTas": 140, "alerteTad": 90, "alerte": true},
+    {"nom": "sans borne réglée, la TA seule n'alerte pas", "tas": 170, "tad": 110, "proteinurie": "", "alerteTas": null, "alerteTad": null, "alerte": false}
+  ],
+  "categorieDeces": [
+    {"nom": "accouchée depuis 10 jours", "ageJours": 9000, "accouchee": 10, "categorie": "maternel"},
+    {"nom": "accouchée depuis 42 jours : plus maternel", "ageJours": 9000, "accouchee": 42, "categorie": null},
+    {"nom": "nouveau-né de 3 jours", "ageJours": 3, "accouchee": null, "categorie": "neonatal_precoce"},
+    {"nom": "nouveau-né de 7 jours", "ageJours": 7, "accouchee": null, "categorie": "neonatal_precoce"},
+    {"nom": "nouveau-né de 8 jours", "ageJours": 8, "accouchee": null, "categorie": "neonatal_tardif"},
+    {"nom": "nouveau-né de 28 jours", "ageJours": 28, "accouchee": null, "categorie": "neonatal_tardif"},
+    {"nom": "enfant de 29 jours", "ageJours": 29, "accouchee": null, "categorie": null}
+  ],
+  "suitesDeces": {
+    "patientId": "P1",
+    "jour": "2026-12-08",
+    "rendezVous": [
+      {"id": "R1", "patientId": "P1", "date": "2026-12-08T09:00", "statut": "planifiee"},
+      {"id": "R2", "patientId": "P1", "date": "2026-12-20", "statut": "planifiee"},
+      {"id": "R3", "patientId": "P1", "date": "2026-12-01", "statut": "planifiee"},
+      {"id": "R4", "patientId": "P1", "date": "2026-12-21", "statut": "terminee"},
+      {"id": "R5", "patientId": "P2", "date": "2026-12-21", "statut": "planifiee"}
+    ],
+    "dossiers": [
+      {"id": "D1", "patientId": "P1", "statutDossier": "suivi"},
+      {"id": "D2", "patientId": "P1", "statutDossier": "clos"}
+    ],
+    "rdvClos": ["R1", "R2"],
+    "dossiersClos": ["D1"]
+  },
+  "avortements": [
+    {"nom": "spontané incomplet, AMIU, PF proposée et acceptée", "saisie": {"type": "spontane", "etatAdmission": "incomplet", "methode": "amiu", "ageGestationnel": "10", "pfProposee": true, "pfAcceptee": true}, "refus": null, "fonctions": [5]},
+    {"nom": "médicamenteuse + antibiotiques", "saisie": {"type": "provoque_securise", "etatAdmission": "complet", "methode": "medicamenteuse", "fonctionsSonu": [1]}, "refus": null, "fonctions": [1]},
+    {"nom": "curetage + transfusion", "saisie": {"type": "provoque_non_securise", "etatAdmission": "hemorragique", "methode": "curetage", "fonctionsSonu": [8, "3"]}, "refus": null, "fonctions": [3, 5, 8]},
+    {"nom": "sans type", "saisie": {"etatAdmission": "complet", "methode": "amiu"}, "refus": "TYPE_AVORTEMENT_REQUIS", "fonctions": [5]},
+    {"nom": "sans état à l'admission", "saisie": {"type": "geu"}, "refus": "ETAT_ADMISSION_REQUIS", "fonctions": []},
+    {"nom": "âge gestationnel illisible", "saisie": {"type": "molaire", "etatAdmission": "septique", "ageGestationnel": "dix"}, "refus": "AGE_GESTATIONNEL_ILLISIBLE", "fonctions": []},
+    {"nom": "PF acceptée non proposée", "saisie": {"type": "spontane", "etatAdmission": "complet", "pfAcceptee": true}, "refus": "PF_NON_PROPOSEE", "fonctions": []}
+  ],
+  "saa": [
+    {"nom": "rattachée, AMIU", "saisie": {"avortementId": "AV1", "methode": "amiu"}, "refus": null},
+    {"nom": "sans ligne du registre", "saisie": {"methode": "amiu"}, "refus": "LIGNE_REGISTRE_REQUISE"},
+    {"nom": "sans méthode", "saisie": {"avortementId": "AV1"}, "refus": "METHODE_REQUISE"}
+  ],
+  "antiD": [["O-", true], ["A Rh-", true], ["B négatif", true], ["AB+", false], ["O+", false], ["", false]],
+  "suitesAvortement": {
+    "patientId": "P1",
+    "jour": "2026-12-08",
+    "rendezVous": [
+      {"id": "R1", "patientId": "P1", "date": "2026-12-20", "statut": "planifiee", "motif": "CPN 3"},
+      {"id": "R2", "patientId": "P1", "date": "2026-12-20", "statut": "planifiee", "motif": "Consultation dentaire"},
+      {"id": "R3", "patientId": "P1", "date": "2026-11-20", "statut": "planifiee", "motif": "CPN 2"}
+    ],
+    "dossiers": [{"id": "D1", "patientId": "P1", "statutDossier": "suivi"}],
+    "rdvAnnules": ["R1"],
+    "dossiersClos": ["D1"]
+  },
+  "bonSortie": [
+    {"nom": "tout est en ordre", "bebeSansVaccins": false, "critiques": [], "refus": null},
+    {"nom": "vaccins de naissance manquants", "bebeSansVaccins": true, "critiques": [], "refus": "VACCINS_NAISSANCE_MANQUANTS"},
+    {"nom": "constante critique sans avis", "bebeSansVaccins": false, "critiques": ["Température 39"], "refus": "CONSTANTE_CRITIQUE_SANS_AVIS"}
+  ]
+}

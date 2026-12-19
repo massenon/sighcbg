@@ -65,8 +65,16 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     verifier('un nom déjà pris par un AUTRE contenu est refusé : rien ne s\'écrase', pris.status === 422 && pris.json.code === 'NOM_PRIS' && sha(fs.readFileSync(path.join(dossier, nom))) === s, pris.json);
     const mauvaiseCle = await faux.post('/fichier/deposer', { b64: o.toString('base64'), sha: s, nom: '2026-11-11_ARR_0045.pdf', famille: 'courrier' });
     verifier('un poste qui scelle avec une autre clé est refusé par la mère', mauvaiseCle.status === 422 && /enveloppe_alteree/.test(JSON.stringify(mauvaiseCle.json)), mauvaiseCle.json);
-    const sans = await sansCle.post('/fichier/deposer', { b64: o.toString('base64'), sha: s, nom: '2026-11-11_ARR_0046.pdf', famille: 'courrier' });
-    verifier('un poste sans la clé de clinique ne dépose rien (CLE_ABSENTE)', sans.status === 422 && sans.json.code === 'CLE_ABSENTE', sans.json);
+    if (process.env.SIGH_FILEUL === 'dart') {
+      /* LE CANAL LOCAL CHIFFRÉ (10/12/2026) : un fileul appairé par le réseau local REÇOIT la clé de clinique, chiffrée, avec son appairage : le poste « sans clé » de sa configuration
+         dépose donc avec la clé reçue (un AUTRE fichier, pour ne pas toucher aux vérifications qui suivent). Le refus CLE_ABSENTE d'un poste sans aucune clé : `sync_dart/test/fichiers_test.dart`. */
+      const p3 = pdfDe(3);
+      const recue = await sansCle.post('/fichier/deposer', { b64: p3.toString('base64'), sha: sha(p3), nom: '2026-11-11_ARR_0046.pdf', famille: 'courrier' });
+      verifier('un poste sans clé dans sa configuration dépose avec la clé de clinique REÇUE de la mère dans le canal chiffré', recue.status === 200, recue.json);
+    } else {
+      const sans = await sansCle.post('/fichier/deposer', { b64: o.toString('base64'), sha: s, nom: '2026-11-11_ARR_0046.pdf', famille: 'courrier' });
+      verifier('un poste sans la clé de clinique ne dépose rien (CLE_ABSENTE)', sans.status === 422 && sans.json.code === 'CLE_ABSENTE', sans.json);
+    }
 
     /* 5. un fichier altéré sur le disque de la mère n'est JAMAIS servi */
     fs.appendFileSync(path.join(dossier, nom), Buffer.from([1]));

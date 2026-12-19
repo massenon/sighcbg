@@ -14,10 +14,10 @@ typedef CpaFiche = Map<String, Object?>;
 const List<(String, String, String?)> cpaJournaux = [
   ('ACH', 'Journal des achats', '401000'),
   ('VTE', 'Journal des ventes', '411000'),
-  ('CAI', 'Journal de caisse-dépenses', '571000'),
-  ('BQ', 'Journal de banque', '521000'),
+  ('CAI', 'Journal de caisse-dépenses', '571100'),
+  ('BQ', 'Journal de banque', '521100'),
   // E719 levé : une dépense réglée par banque s'écrit au journal BQE ; le code manquait au référentiel.
-  ('BQE', 'Journal de banque, dépenses', '521000'),
+  ('BQE', 'Journal de banque, dépenses', '521100'),
   ('SAL', 'Journal des salaires', '422000'),
   ('IMM', 'Journal des immobilisations', '241000'),
   ('OD', 'Journal des opérations diverses', null),

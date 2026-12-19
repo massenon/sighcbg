@@ -3,7 +3,9 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../core/service_parametres.dart';
 
 import '../core/donnees_navigation.dart';
+import '../donnees/installation_poste.dart';
 import '../donnees/magasin.dart';
+import '../kit/tableau.dart' show FiltreDeLien;
 import 'recherche_globale.dart' show ecranOuvertAuRole;
 
 /// Le MOTEUR DE NOTIFICATIONS du poste (`SIGH.notifications` de la maquette, `notifications.js`). Il AFFICHE, il ne DÉCIDE pas : chaque source lit ce que
@@ -30,6 +32,7 @@ class AlerteNotif {
     this.groupe = false,
     this.membres = const [],
     this.nombre = 1,
+    this.filtreLien,
   });
   final String cle, source, categorie, domaine, priorite, titre, detail;
   final String? lien;
@@ -38,6 +41,9 @@ class AlerteNotif {
   final bool groupe;
   final List<String> membres;
   final int nombre;
+
+  /// Le filtre (nom, valeur) que « Voir » pose sur le tableau de l'écran [lien] (Direction, 08/12/2026) : la notification dit un COMPTE, la liste filtrée dit qui et quoi.
+  final (String, String)? filtreLien;
   bool get acquittee => acquitteeLe != null;
 
   AlerteNotif avecAcquittement(String? quand) => AlerteNotif(
@@ -53,14 +59,32 @@ class AlerteNotif {
       acquitteeLe: quand,
       groupe: groupe,
       membres: membres,
-      nombre: nombre);
+      nombre: nombre,
+      filtreLien: filtreLien);
 }
+
+/// « Voir » : pose le filtre de la notification sur l'écran visé (s'il en porte un), puis l'écran s'ouvre par `aller`. Appelé par le centre et par la file d'alertes.
+void preparerVoir(AlerteNotif n) {
+  final f = n.filtreLien;
+  if (f != null && n.lien != null) FiltreDeLien.poser(n.lien!, f.$1, f.$2);
+}
+
+/// Le filtre « agents à compléter » de la liste du personnel (`m10-personnel`) : celui qu'ouvre « Voir » de « Les choses à renseigner ».
+const filtrePersonnelARenseigner = ('aRenseigner', 'a_completer');
 
 /// Rang d'une priorité : le plus grave d'abord, c'est l'ordre dans lequel on veut les lire.
 int rangPriorite(String p) => switch (p) { 'critique' => 0, 'important' => 1, _ => 2 };
 
 /// Libellé d'une priorité (`PRIORITES[x].label`).
 String libellePriorite(String p) => switch (p) { 'critique' => 'Critique', 'important' => 'Important', _ => 'Information' };
+
+/// Le NIVEAU réglé au paramétrage des notifications (Configuration, finitions du 07/12/2026) pour l'événement de cette source, à la date ; `null` : la source décide (défaut).
+String? _prioriteReglee(Magasin m, String source, DateTime auj) {
+  final evt = evenementNotificationDeSource[source];
+  if (evt == null) return null;
+  final f = m.collection('reglages').actives.where((x) => x['id'] == idReglageClassementNotifications).firstOrNull;
+  return prioriteDuNiveau(classementNotification(f?['valeur'], evt, iso(auj))['niveau']);
+}
 
 /// Au-delà de ce nombre d'alertes de même nature et de même priorité (trois en attente, paramètre `notifications.seuilRegroupement`), c'est le NOMBRE qui informe : en dessous,
 /// nommer l'article rend service.
@@ -87,6 +111,7 @@ const _liensNotif = <String, String>{
   'prescription_soins': 'm2-salle-soins',
   'resultat_disponible': 'm5-resultats',
   'resultat_rectifie': 'm5-resultats',
+  'valeur_critique': 'm5-resultats',
   'cloture': 'm12-cloture',
 };
 
@@ -100,15 +125,17 @@ String _prioriteDePoste(Fiche n) {
 
 /// Libellés des lignes groupées : [intitulé après le nombre, détail].
 const _libellesGroupe = <String, (String, String)>{
-  'stock_seuil': ('article(s) sous leur seuil d’alerte', 'Établir un bon de commande, validation de la Direction requise (RG-04).'),
-  'lots_peremption': ('lot(s) périmés ou proches de la péremption', 'Appliquer le principe FEFO (RG-05) et déclarer les pertes constatées.'),
+  'stock_seuil': ('article(s) sous leur seuil d’alerte', 'Établir un bon de commande, validation de la Direction requise.'),
+  'lots_peremption': ('lot(s) périmés ou proches de la péremption', 'Appliquer le principe FEFO et déclarer les pertes constatées.'),
   'mecef_rejet': ('facture(s) rejetée(s) par la MECeF', 'Corriger puis réémettre auprès de l’administration fiscale.'),
   'echeance_fiscale': ('échéance(s) fiscale(s) dépassée(s)', 'Une pénalité court sur chacune. Déclarer et payer.'),
+  'echeance_proche': ('paiement(s) fiscal(aux) ou social(aux) proche(s)', 'Préparer le règlement avant la date : la date en vigueur est celle des Obligations et règles.'),
+  'echeance_declaration': ('déclaration(s) fiscale(s) à préparer', 'Une déclaration précède le paiement.'),
   'creance_agee': ('créance(s) assureur en souffrance', 'Relancer chaque compagnie : ces créances pèsent sur le besoin en fonds de roulement.'),
   'labo_a_traiter': ('analyse(s) réglée(s), prélèvement à faire', 'Les patients ont payé : ils peuvent être appelés en salle de prélèvement.'),
   'labo_a_saisir': ('échantillon(s) reçu(s), résultat à saisir', 'Le prescripteur ne verra rien tant que le résultat n’est pas validé.'),
   'a_valider_besoins': ('bon(s) de besoins à valider', 'Arbitrer chaque bon : validé, complément demandé ou rejeté avec son motif.'),
-  'a_valider_ecritures': ('pièce(s) comptable(s) en brouillon', 'Contrôler l’équilibre (RG-10) puis valider.'),
+  'a_valider_ecritures': ('pièce(s) comptable(s) en brouillon', 'Contrôler l’équilibre puis valider.'),
   'pair_conflits': ('champ(s) modifié(s) en même temps sur deux postes', 'Deux valeurs coexistent, la plus récente est retenue provisoirement : la personne habilitée tranche.'),
   'poste': ('notification(s) de poste', 'À consulter dans les écrans concernés.'),
 };
@@ -118,11 +145,23 @@ String _ou(Object? a, Object? b) => _v(a) ? '$a' : '$b';
 num? _num(Object? x) => x is num ? x : (x is String ? num.tryParse(x) : null);
 String _entier(num x) => x == x.roundToDouble() ? '${x.toInt()}' : '$x';
 
+/// Empreinte STABLE (FNV-1a 32 bits) : la clé d'une alerte « à renseigner » change quand ce qui manque change (un acquittement ne cache pas un manque nouveau).
+String _empreinte(String t) {
+  var h = 0x811c9dc5;
+  for (final c in t.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xffffffff;
+  }
+  return h.toRadixString(16);
+}
+
 class _Ligne {
-  const _Ligne(this.cle, this.priorite, this.titre, this.detail, this.lien, this.postes, {this.geste, this.ecranEdite});
+  const _Ligne(this.cle, this.priorite, this.titre, this.detail, this.lien, this.postes, {this.geste, this.ecranEdite, this.filtreLien});
   final String cle, priorite, titre, detail;
   final String? lien;
   final List<String>? postes;
+
+  /// Le filtre que « Voir » pose sur l'écran [lien] (voir [AlerteNotif.filtreLien]).
+  final (String, String)? filtreLien;
 
   /// Le GESTE RÉSERVÉ qui route la ligne (en plus des postes et de l'écran) : seuls les rôles qui le détiennent, dans la matrice en force, la reçoivent.
   final String? geste;
@@ -138,6 +177,16 @@ class _Source {
   final List<_Ligne> Function(Magasin m, DateTime auj) lire;
 }
 
+/// Les rappels d'échéance d'un [niveau] (`retard`, `proche`, `declaration`), lus aux échéances qui existent à l'installation.
+List<_Ligne> _rappels(Magasin m, DateTime auj, String niveau) => [
+      for (final r in cfbRappelsEcheances(m.collection('echeancesFiscales').actives,
+          installation: dateInstallationPoste(m), aujourdhui: auj, seuils: seuilsEcheance(m, auj)))
+        if (r.niveau == niveau)
+          _Ligne('fisc:${niveau == 'retard' ? '' : '$niveau:'}${r.cle}', niveau == 'retard' ? 'critique' : (niveau == 'proche' ? 'important' : 'information'), r.titre, r.detail,
+              'm12-echeances', null,
+              geste: gesteAlertesEcheancesFiscales),
+    ];
+
 final List<_Source> _sources = [
   _Source('stock_seuil', 'metier', 'Stock', (m, auj) => [
         for (final p in m.collection('produits').actives)
@@ -146,7 +195,7 @@ final List<_Source> _sources = [
                 'stock:${p['id']}',
                 (_num(p['stock']) ?? 0) <= 0 ? 'critique' : 'important',
                 '${p['designation']} : ${nombre(p['stock'])} en stock',
-                'Seuil d’alerte fixé à ${nombre(p['seuilAlerte'])}. Établir un bon de commande, validation de la Direction requise (RG-04).',
+                'Seuil d’alerte fixé à ${nombre(p['seuilAlerte'])}. Établir un bon de commande, validation de la Direction requise.',
                 'm6-alertes',
                 null,
                 geste: gesteAlertesSeuilStock),
@@ -158,7 +207,7 @@ final List<_Source> _sources = [
                 'lot:${l['id']}',
                 l['statut'] == 'perime' ? 'critique' : 'important',
                 l['statut'] == 'perime' ? 'Lot périmé : ${_ou(l['produit'], l['numero'])}' : 'Péremption proche : ${_ou(l['produit'], l['numero'])}',
-                l['statut'] == 'perime' ? 'À sortir du rayon et à déclarer en perte.' : 'Appliquer le principe FEFO (RG-05).',
+                l['statut'] == 'perime' ? 'À sortir du rayon et à déclarer en perte.' : 'Appliquer le principe FEFO.',
                 'm6-lots',
                 null,
                 geste: gesteAlertesPeremption),
@@ -170,20 +219,18 @@ final List<_Source> _sources = [
                 'Corriger puis réémettre auprès de l’administration fiscale.', 'mecef-transmission', null,
                 geste: gesteAlertesMecefRejet),
       ]),
-  _Source('echeance_fiscale', 'metier', 'Comptabilité', (m, auj) {
-    // Le calendrier fiscal est un référentiel : le moteur ne recalcule aucune date, il lit ce qui est déjà dépassé.
-    final j = iso(auj);
-    return [
-      for (final e in m.collection('echeancesFiscales').actives)
-        if (!_v(e['paye']) && '${e['echeance']}'.compareTo(j) < 0)
-          _Ligne('fisc:${e['id']}', 'critique', '${_ou(e['libelle'], e['obligation'])} : échéance dépassée',
-              'Échéance au ${_dateFr(e['echeance'])}. Une pénalité court.', 'm12-echeances', null,
-              geste: gesteAlertesEcheancesFiscales),
-    ];
-  }),
+  // LES ÉCHÉANCES FISCALES ET DE PAIEMENT (Direction, 21/11/2026) : aucune date n'est écrite ici. Les rappels sont CALCULÉS à chaque lecture depuis les échéances de la base
+  // (elles-mêmes engendrées par les règles de périodicité des obligations, à partir de la date d'installation) et les délais des Paramètres. Une obligation modifiée (l'AIB par
+  // exemple) régénère ses échéances : le rappel prend la nouvelle date, ou disparaît si la date n'est plus proche ; un paiement validé le retire. Les périodes antérieures à
+  // l'installation n'existent pas.
+  _Source('echeance_fiscale', 'metier', 'Comptabilité', (m, auj) => _rappels(m, auj, 'retard')),
+  _Source('echeance_proche', 'metier', 'Comptabilité', (m, auj) => _rappels(m, auj, 'proche')),
+  _Source('echeance_declaration', 'metier', 'Comptabilité', (m, auj) => _rappels(m, auj, 'declaration')),
   _Source('creance_agee', 'metier', 'Recouvrement', (m, auj) {
     // La source ROUTE, elle ne décide pas du seuil : il vit dans `objectifsPilotage`, où la Direction le règle.
-    final alertes = cpcAlertesRecouvrement(factures: m.collection('factures').actives, objectifs: m.collection('objectifsPilotage').actives, auj: auj);
+    // Relevé du 07/12/2026 : le reste dû RÉEL des compagnies (règlements et rejets clôturés déduits), pas la part assureur brute.
+    final alertes = cpcAlertesRecouvrement(
+        factures: m.collection('factures').actives, objectifs: m.collection('objectifsPilotage').actives, auj: auj, meres: m.collection('facturesMere').actives);
     return [
       for (final a in alertes)
         _Ligne(
@@ -196,16 +243,36 @@ final List<_Source> _sources = [
             geste: gesteAlertesCreances),
     ];
   }),
+  // LES CHOSES À RENSEIGNER (Direction, 23/11/2026) : un agent sans catégorie, sans numéro CNSS (ou sans date d'embauche, sans salaire) reste « à renseigner » ET une notification
+  // le signale tant que ça manque ; elle se met à jour à chaque saisie et disparaît quand tout est renseigné. Elle va aux rôles qui peuvent MODIFIER la fiche du
+  // personnel (droit d'édition de l'écran, jamais une liste de rôles). Direction, 08/12/2026 : JAMAIS de liste nominative dans une notification — le texte ne porte que
+  // le COMPTE ; « Voir » ouvre la liste du personnel filtrée sur les agents à compléter (qui et quoi). Recalculée à chaque collecte : rien n'est stocké, l'ancien texte ne survit pas.
+  _Source('personnel_a_renseigner', 'metier', 'Personnel', (m, auj) {
+    final manques = rhaChosesARenseigner(m.collection('personnel').actives);
+    if (manques.isEmpty) return const [];
+    final n = manques.length;
+    return [
+      _Ligne(
+          'rh:a_renseigner:${_empreinte([for (final x in manques) '${x.agent['id']}=${x.manques.join(',')}'].join('|'))}',
+          'information',
+          'Les choses à renseigner',
+          '${nombre(n)} agent${n > 1 ? 's' : ''} à compléter',
+          'm10-personnel',
+          null,
+          ecranEdite: 'm10-personnel',
+          filtreLien: filtrePersonnelARenseigner),
+    ];
+  }),
   _Source('labo_a_traiter', 'metier', 'Laboratoire', (m, auj) => [
         for (final d in m.collection('demandesAnalyses').actives)
-          if (d['etatAnalyse'] == 'attente_prelevement')
+          if (laboAPrelever(d))
             _Ligne('labo-prel:${d['id']}', 'important', 'Analyse réglée, prélèvement à faire',
                 '${_ou(d['analyse'], 'Analyse')} : le patient a payé, il peut être appelé.', 'm5-prelevement', null,
                 geste: gesteAlertesLaboratoire),
       ]),
   _Source('labo_a_saisir', 'metier', 'Laboratoire', (m, auj) => [
         for (final d in m.collection('demandesAnalyses').actives)
-          if (_v(d['recuLaboLe']) && d['etatAnalyse'] == 'en_cours')
+          if (laboASaisir(d))
             _Ligne('labo-saisie:${d['id']}', 'information', 'Échantillon reçu, résultat à saisir',
                 '${_ou(d['analyse'], 'Analyse')} : reçu le ${_dateFr(d['recuLaboLe'])}.', 'm5-resultats', null,
                 geste: gesteAlertesLaboratoire),
@@ -217,7 +284,7 @@ final List<_Source> _sources = [
                 'besoin:${b['id']}',
                 'important',
                 'Bon de besoins à valider${_v(b['reference']) ? ' : ${b['reference']}' : ''}',
-                '${_ou(b['service'], 'Service')}${_v(b['motif']) ? ' : ${b['motif']}' : ''}. La validation est un geste de la DAF.',
+                '${_ou(b['service'], 'Service')}${_v(b['motif']) ? ' : ${b['motif']}' : ''}. La validation est un geste de la Direction.',
                 'm7-besoins',
                 null,
                 geste: gesteAlertesBesoinsAValider),
@@ -239,7 +306,7 @@ final List<_Source> _sources = [
   // E2143 (arbitrage du 04/11/2026) : un doublon détecté par la synchronisation n'est JAMAIS corrigé en silence (RG-01, pièce émise intouchable) ; il est
   // signalé à ceux qui tranchent, avec le nom de l'objet et l'écran où il se traite.
   _Source('sync_a_arbitrer', 'metier', 'Synchronisation', (m, auj) {
-    // Routé par le geste réservé `alertes_doublons_sync` (origine : la Direction, la DAF, le Comptable, l'administrateur), jamais par une liste de rôles.
+    // Routé par le geste réservé `alertes_doublons_sync` (origine : la Direction, le Comptable, l'administrateur), jamais par une liste de rôles.
     List<_Ligne> par(String col, String marqueur, String prefixe, String titre, String detail, String lien, String Function(Map<String, Object?>) nom, [String priorite = 'important']) => [
           for (final f in m.collection(col).actives)
             // Un marqueur vaut vrai OU porte la liste de ce qui est en double (rangs de lignes, identifiants de lignes payables) : une liste vide n'alerte pas.
@@ -248,7 +315,7 @@ final List<_Source> _sources = [
         ];
     String ou(Object? a, Object? b) => '${a ?? b ?? ''}';
     return [
-      ...par('patients', 'codeEnDoublon', 'dbl-pat', 'Dossier en doublon', 'Deux dossiers portent le même code patient. Le code n’est jamais renuméroté (RG-01) : la Direction décide du dossier à conserver ou à fusionner.', 'm1-patients', (f) => ou(f['code'], f['id'])),
+      ...par('patients', 'codeEnDoublon', 'dbl-pat', 'Dossier en doublon', 'Deux dossiers portent le même code patient. Le code n’est jamais renuméroté : la Direction décide du dossier à conserver ou à fusionner.', 'm1-patients', (f) => ou(f['code'], f['id'])),
       ...par('factures', 'numeroEnDoublon', 'dbl-fac', 'Facture au numéro en double', 'Une pièce émise ne se réécrit pas : régler par avoir et réémission, ou justifier par écrit.', 'm8-factures', (f) => ou(f['numero'], f['id'])),
       ...par('factures', 'encaissementEnDoublon', 'dbl-enc', 'Encaissement en double', 'La même ligne a été encaissée par deux guichets : vérifier la caisse et rembourser par avoir si besoin.', 'm8-factures', (f) => ou(f['numero'], f['id']), 'critique'),
       // Délivrance ligne par ligne (16/11/2026) : deux postes HORS LIGNE ont délivré la même ligne d'ordonnance ; les deux sorties de stock ont eu lieu (RG-03 les
@@ -261,10 +328,10 @@ final List<_Source> _sources = [
       // dont le début est le plus récent. Une ligne par patient, jamais bloquante.
       for (final g in assCouverturesEnConflit([for (final f in m.collection('couverturesAssurance').actives) if (f['couvertureEnConflit'] == true) f]))
         _Ligne('dbl-cov:${g.first['patientId']}', 'important', 'Conflit de couverture à arbitrer : ${ou(g.first['patientCode'], g.first['patient'])}',
-            'Deux couvertures sont ouvertes pour le même patient (${assLibelleConflitCouverture(g)}). La plus récente s’applique en attendant ; la DAF clôt l’une des deux, avec un motif, au centre des validations.',
+            'Deux couvertures sont ouvertes pour le même patient (${assLibelleConflitCouverture(g)}). La plus récente s’applique en attendant ; la Direction clôt l’une des deux, avec un motif, au centre des validations.',
             'adm-validations', null,
             geste: gesteConflitsTrancher),
-      ...par('produits', 'stockNegatifDetecte', 'dbl-stk', 'Stock négatif détecté', 'Deux postes ont sorti le dernier exemplaire hors ligne (RG-03) : régulariser par un inventaire.', 'm6-stock-detail', (f) => ou(f['designation'], f['id']), 'critique'),
+      ...par('produits', 'stockNegatifDetecte', 'dbl-stk', 'Stock négatif détecté', 'Deux postes ont sorti le dernier exemplaire hors ligne : régulariser par un inventaire.', 'm6-stock-detail', (f) => ou(f['designation'], f['id']), 'critique'),
     ];
   }),
   // LE PLAN DE TRAVAIL ANNUEL (lot PTA, 17/11/2026) : une action NON TERMINÉE d'un plan EN VIGUEUR dont la période est échue depuis plus que le seuil réglé (paramètre de clinique, lu à la
@@ -298,7 +365,7 @@ final List<_Source> _sources = [
         for (final c in m.collection('conflitsPair').actives)
           _Ligne('pair:${c['collection']}:${c['fiche']}:${c['champ']}', 'important',
               'Conflit à trancher : ${_ou(c['libelle'], '${c['collection']} / ${c['champ']}')}',
-              'Valeurs en présence : ${_ou(c['valeurs'], '')}. Le conflit reste marqué tant que la Direction ou la DAF ne tranche pas.',
+              'Valeurs en présence : ${_ou(c['valeurs'], '')}. Le conflit reste marqué tant que la Direction ne tranche pas.',
               _v(c['ecran']) ? '${c['ecran']}' : 'pair-trancher', null,
               geste: gesteConflitsTrancher),
       ]),
@@ -317,7 +384,11 @@ final List<_Source> _sources = [
               _v(n['ecran']) ? '${n['ecran']}' : _liensNotif['${n['type']}'],
               _rolesDuPoste(n['poste'], routage),
               geste: gesteDuPosteRoute(n['poste'], routage),
-              ecranEdite: ecranDuPosteEditeurs(n['poste'])),
+              ecranEdite: ecranDuPosteEditeurs(n['poste']),
+              // Le filtre que « Voir » pose sur l'écran (VD-17, 08/12/2026) : une notification qui ne nomme personne mène à la liste filtrée.
+              filtreLien: n['filtreLien'] is Map && _v((n['filtreLien'] as Map)['nom']) && _v((n['filtreLien'] as Map)['valeur'])
+                  ? ('${(n['filtreLien'] as Map)['nom']}', '${(n['filtreLien'] as Map)['valeur']}')
+                  : null),
     ];
   }),
 ];
@@ -353,6 +424,7 @@ class CentreNotifications extends ChangeNotifier {
     'lots',
     'factures',
     'echeancesFiscales',
+    colInstallation,
     'objectifsPilotage',
     'demandesAnalyses',
     'besoins',
@@ -459,12 +531,13 @@ class CentreNotifications extends ChangeNotifier {
             source: src.code,
             categorie: src.categorie,
             domaine: src.domaine,
-            priorite: n.priorite,
+            priorite: _prioriteReglee(magasin, src.code, auj) ?? n.priorite,
             titre: n.titre,
             detail: n.detail,
             lien: n.lien,
             postes: n.postes,
-            acquitteeLe: acq[n.cle]));
+            acquitteeLe: acq[n.cle],
+            filtreLien: n.filtreLien));
       }
     }
     // Le canal sonore : une notification SYSTÈME, distincte du métier.

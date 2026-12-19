@@ -14,7 +14,10 @@ import '../../shell/contexte_ecran.dart';
 /// Ce que l'écran ne fait jamais : écrire (le contexte de lecture n'a aucun écrivain ; une commande d'écriture est REFUSÉE en nommant l'écran qui l'accueille), inventer
 /// (toute réponse cite sa source, ou dit « non calculable », « pas de données », « vous n'avez pas le droit »), donner un avis médical, ouvrir le réseau.
 class EcranAssistant extends StatefulWidget with EcranMaquette {
-  const EcranAssistant({super.key, this.service});
+  const EcranAssistant({super.key, this.service, this.enTiroir = false});
+
+  /// Affiché dans le tiroir de la coque (au-dessus de l'écran de travail en cours) : un lien de réponse referme le tiroir avant d'ouvrir l'écran visé.
+  final bool enTiroir;
 
   /// Pour les tests : un service posé de l'extérieur (mémoire, horloge fixée).
   final ServiceAssistant? service;
@@ -111,6 +114,12 @@ class _EcranAssistantState extends State<EcranAssistant> {
     _focus.requestFocus();
   }
 
+  /// Ouvre l'écran visé par une réponse ; dans le tiroir, il se referme d'abord.
+  void _aller(String ecran) {
+    if (widget.enTiroir) Navigator.of(context, rootNavigator: true).pop();
+    ContexteEcran.of(context).aller(ecran);
+  }
+
   Future<void> _poser(String texte) async {
     final q = texte.trim();
     if (q.isEmpty) return;
@@ -126,11 +135,6 @@ class _EcranAssistantState extends State<EcranAssistant> {
     final cx = contexteAssistant(c);
     final exemples = (s?.moteur ?? AssistantAst()).exemples(cx);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      NoteSigh(
-          'Lecture seule : l’assistant ne modifie rien, ne donne aucun avis médical et n’envoie rien hors de la clinique. Chaque réponse cite sa source ; ce que votre profil ne lit pas ne vous est jamais montré.'
-          '${s == null ? '' : ' Votre conversation reste sur ce poste, chiffrée, et s’efface après ${s.joursConservation} jours.'}',
-          icone: LucideIcons.shieldCheck),
-      const SizedBox(height: 16),
       CarteSigh(
           titre: 'Votre question',
           actions: [
@@ -157,7 +161,7 @@ class _EcranAssistantState extends State<EcranAssistant> {
                       maxLength: astQuestionMax,
                       textInputAction: TextInputAction.send,
                       onSubmitted: _poser,
-                      decoration: const InputDecoration(hintText: 'Ex. : Combien doit encore le patient CBG/12/26 ?', counterText: '', isDense: true, border: OutlineInputBorder()),
+                      decoration: const InputDecoration(hintText: 'Ex. : Combien doit encore le patient CBG/012/26 ?', counterText: '', isDense: true, border: OutlineInputBorder()),
                       style: const TextStyle(fontSize: 14))),
               const SizedBox(width: 8),
               BoutonSigh(key: const Key('assistant:envoyer'), libelle: 'Demander', icone: LucideIcons.send, onPressed: s == null || !s.charge ? null : () => _poser(_champ.text)),
@@ -179,10 +183,10 @@ class _EcranAssistantState extends State<EcranAssistant> {
       else ...[
         if (s.erreur != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: NoteSigh(s.erreur!, ton: TonSigh.attention, icone: LucideIcons.triangleAlert, key: const Key('assistant:erreur'))),
         if (s.tours.isEmpty)
-          const VideSigh('Aucune question pour l’instant', indice: 'Posez une question ci-dessus, ou choisissez un exemple : il ne propose que ce que votre profil peut lire.', icone: LucideIcons.sparkles, key: Key('assistant:vide'))
+          const CorpsVideSigh('Aucune question pour l’instant', indice: 'Posez une question ci-dessus, ou choisissez un exemple : il ne propose que ce que votre profil peut lire.', icone: LucideIcons.sparkles, key: Key('assistant:vide'))
         else
           for (final (i, t) in s.tours.reversed.indexed) ...[
-            _Tour(key: Key('assistant:tour-$i'), tour: t, contexte: c, surProposition: _remplir),
+            _Tour(key: Key('assistant:tour-$i'), tour: t, contexte: c, surProposition: _remplir, aller: _aller),
             const SizedBox(height: 16),
           ],
       ],
@@ -191,7 +195,8 @@ class _EcranAssistantState extends State<EcranAssistant> {
 }
 
 class _Tour extends StatelessWidget {
-  const _Tour({super.key, required this.tour, required this.contexte, required this.surProposition});
+  const _Tour({super.key, required this.tour, required this.contexte, required this.surProposition, required this.aller});
+  final void Function(String) aller;
   final TourAst tour;
   final ContexteEcran contexte;
   final void Function(String) surProposition;
@@ -253,7 +258,7 @@ class _Tour extends StatelessWidget {
                           icone: LucideIcons.externalLink,
                           variante: VarianteBouton.secondaire,
                           taille: TailleBouton.sm,
-                          onPressed: () => contexte.aller(r.ecranRenvoi!))),
+                          onPressed: () => aller(r.ecranRenvoi!))),
                 ],
                 if (r.sources.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -264,7 +269,7 @@ class _Tour extends StatelessWidget {
                       if (ouvre(s.ecran))
                         InkWell(
                             key: Key('assistant:source-${s.ecran}'),
-                            onTap: () => contexte.aller(s.ecran),
+                            onTap: () => aller(s.ecran),
                             child: Text('${contexte.donnees?.manifeste.ecran(s.ecran)?.label ?? s.ecran} (${s.collection})',
                                 style: const TextStyle(color: JetonsShell.navy700, fontSize: 12, decoration: TextDecoration.underline)))
                       else

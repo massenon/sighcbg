@@ -153,7 +153,10 @@ class _CorpsNotifications extends StatelessWidget {
           SizedBox(width: 92, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (n.lien != null)
               BoutonSigh(
-                  key: Key('notif-voir:${n.cle}'), libelle: 'Voir', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => aller(n.lien!)),
+                  key: Key('notif-voir:${n.cle}'), libelle: 'Voir', taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () {
+                    preparerVoir(n);
+                    aller(n.lien!);
+                  }),
             const SizedBox(height: 4),
             BoutonSigh(
                 key: Key('notif-acquitter:${n.cle}'),

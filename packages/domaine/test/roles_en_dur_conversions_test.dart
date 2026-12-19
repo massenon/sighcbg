@@ -38,14 +38,14 @@ const _avant = <String, List<String>>{
   gesteValiderRefLabo: ['laborantin'],
   gesteValiderRefPathologies: ['dm', 'medecin'],
   gesteValiderRefImagerie: ['echographiste', 'responsable_radiologie', 'dm'],
-  gesteValiderRefBloc: ['chirurgien', 'anesthesiste'],
+  gesteValiderRefBloc: ['responsable_bloc', 'chirurgien', 'anesthesiste'], // + Responsable Bloc Opératoire (rôle créé par décision de la Direction du 25/11/2026)
   gesteValiderRefRepartition: ['comptable', 'direction', 'da', 'admin'],
   gesteValiderRefBaremeAib: ['direction', 'da', 'admin', 'comptable'],
   gesteRhRegler: ['admin', 'da'], // planning_rh, pointage_badge, espace_mes : role == 'admin' || role == 'da'
   gesteRhPlanningIndividuel: ['surveillant', 'da', 'admin'], // « Planning individuel » : DA et admin l'écrivaient par rh_regler, le surveillant s'y ajoute
   gesteRhEncadrer: ['surveillant', 'da', 'admin'],
-  gesteRhEtapeSurveillant: ['surveillant', 'admin'], // rolesEtapeRh['surveillant']
-  gesteRhEtapeDaf: ['da', 'admin'], // rolesEtapeRh['daf']
+  gesteRhEtapeSurveillant: ['surveillant', 'rh', 'admin'], // rolesEtapeRh['surveillant']
+  gesteRhEtapeDaf: ['da', 'rh', 'admin'], // rolesEtapeRh['daf']
   gesteRhPointerBadge: ['surveillant', 'da', 'admin', 'direction', 'rh'], // rolesPointageBadge
   gesteImagerieExecuter: ['echographiste', 'responsable_radiologie'], // rolesExecutantsImagerie
   gesteRubriquesChirurgicales: ['chirurgien'], // cs_dossiers : c.role == 'chirurgien'
@@ -55,7 +55,7 @@ const _avant = <String, List<String>>{
 const _tousLesRoles = [
   'admin', 'direction', 'dm', 'da', 'medecin', 'infirmier', 'pharmacien', 'laborantin', 'stock', 'caissier', 'comptable', 'rh', 'reception', 'agentadmin', 'ambulancier',
   'aide_soignant', 'echographiste', 'surveillant', 'assistant_comptable', 'chirurgien', 'anesthesiste', 'aide_comptable', 'responsable_radiologie', 'sage_femme',
-  'responsable_assurance', 'un_role_cree_en_exploitation',
+  'responsable_assurance', 'responsable_bloc', 'un_role_cree_en_exploitation',
 ];
 
 void main() {
@@ -103,7 +103,7 @@ void main() {
     expect(peutPoserPlanningRh('surveillant'), isNull);
     expect(peutPoserPlanningRh('medecin'), isNotNull);
     expect(peutPoserPlanningRh('medecin', gestes: DroitsGestes(fiches: [fiche('medecin', {gesteRhEncadrer: true})])), isNull);
-    expect(rolesEtapeRh, {'surveillant': ['surveillant', 'admin'], 'daf': ['da', 'admin']});
+    expect(rolesEtapeRh, {'surveillant': ['surveillant', 'rh', 'admin'], 'daf': ['da', 'rh', 'admin']});
     expect(controlerReglageCopiePaie('admin'), isNull);
     expect(controlerReglageCopiePaie('rh'), isNotNull);
     // Imagerie, achats, validations.

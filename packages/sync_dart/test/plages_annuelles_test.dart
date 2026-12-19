@@ -60,9 +60,9 @@ void main() {
     expect(refus.corps['geste'], contains('51'), reason: 'le geste dit où reprendre : plus grand rang + 1');
     expect((await m.base.select('SELECT COUNT(*) AS n FROM plages')).single['n'], avant, reason: 'rien n\'est alloué');
     // Les dossiers : même contrôle.
-    final an = DateTime.now().year; // la série de l'année en cours d'une base neuve ouvre à 1000 : F1 détient 1000 à 1049
+    final an = DateTime.now().year; // la série de l'année en cours d'une base neuve ouvre à 1 : F1 détient 1 à 50
     await m.allouerPlage('F1', 'patients', 50, 0, annee: an);
-    await m.base.poserMeta(Mere.cleSeriePatients(an), 1010);
+    await m.base.poserMeta(Mere.cleSeriePatients(an), 10);
     await expectLater(() => m.allouerPlage('F2', 'patients', 5, 0, annee: an), throwsA(isA<Err>().having((e) => e.code, 'code', 'plage_chevauchement')));
     await m.base.fermer();
   });

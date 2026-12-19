@@ -1,0 +1,353 @@
+{
+ "nom": "relais-40-sauvegarde",
+ "ecran": "/panneau/sauvegarde",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1300
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.7,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.7,
+    246,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    250.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    286.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    569.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    605.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Double authentification",
+   "rect": [
+    12,
+    641.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    677.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    746.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    782.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    818.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1207,
+    238,
+    44
+   ]
+  },
+  {
+   "libelle": "Exporter maintenant",
+   "rect": [
+    306,
+    580.5,
+    169.8,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Sauvegarde du relais": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:DERNIER EXPORT": [
+   306,
+   276,
+   543,
+   121.8
+  ],
+  "carte:TAILLE": [
+   865,
+   276,
+   543,
+   121.8
+  ],
+  "carte:EXPORTS": [
+   306,
+   413.8,
+   1102,
+   150.7
+  ],
+  "carte:SAUVEGARDES HORS SITE": [
+   306,
+   723.5,
+   1102,
+   1050
+  ],
+  "carte:ESPACE UTILISÉ": [
+   331,
+   823.7,
+   518,
+   155.3
+  ],
+  "carte:LIBÉRABLE SANS TOUCHER UNE COPIE COURANTE": [
+   865,
+   823.7,
+   518,
+   155.3
+  ],
+  "puce:OK": [
+   348,
+   934.9,
+   46.6,
+   27
+  ],
+  "col:Type": [
+   332,
+   995.9,
+   262.9,
+   45.5
+  ],
+  "col:Courantes": [
+   594.9,
+   995.9,
+   129.5,
+   45.5
+  ],
+  "col:Archivées": [
+   724.4,
+   995.9,
+   126.7,
+   45.5
+  ],
+  "col:Purgées": [
+   851.1,
+   995.9,
+   121.6,
+   45.5
+  ],
+  "col:Dernière copie": [
+   972.7,
+   995.9,
+   166,
+   45.5
+  ],
+  "col:Taille": [
+   1138.7,
+   995.9,
+   121.6,
+   45.5
+  ],
+  "col:Blocs": [
+   1260.3,
+   995.9,
+   121.7,
+   45.5
+  ],
+  "col:Limite": [
+   332,
+   1256.4,
+   460,
+   45.5
+  ],
+  "col:Valeur": [
+   792,
+   1256.4,
+   590,
+   45.5
+  ],
+  "ligne:1:SAUVEGARDES HORS SITE": [
+   332,
+   1041.4,
+   1050,
+   46
+  ],
+  "ligne:2:SAUVEGARDES HORS SITE": [
+   332,
+   1087.4,
+   1050,
+   45.5
+  ],
+  "note:Avant chaque migrate : export de la base (commande": [
+   306,
+   181,
+   1102,
+   71
+  ],
+  "valeur:Aucun": [
+   331,
+   331.2,
+   493,
+   33.6
+  ],
+  "valeur:n/d": [
+   890,
+   331.2,
+   493,
+   33.6
+  ],
+  "vide:Aucun export.": [
+   331,
+   469,
+   1052,
+   70.5
+  ],
+  "note:Cet export contient les enveloppes du journal, les": [
+   306,
+   636.5,
+   1102,
+   71
+  ],
+  "valeur:7,9 Mo": [
+   348,
+   870.8,
+   484,
+   33.6
+  ],
+  "valeur:0,0 Ko": [
+   882,
+   870.8,
+   484,
+   33.6
+  ],
+  "note:Une copie archivée reste restaurable ; elle n’est ": [
+   331,
+   1149.9,
+   1052,
+   93.5
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1300
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   162
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

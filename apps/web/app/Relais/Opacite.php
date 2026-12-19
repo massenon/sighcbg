@@ -2,6 +2,7 @@
 
 namespace App\Relais;
 
+use App\Relais\Sauvegarde\Entrepot;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -57,7 +58,7 @@ class Opacite
         $lisibles = 0;
         $ecartes = 0;
         foreach (DB::table('relais_sauv_blocs')->orderByDesc('recu')->limit($max)->pluck('id') as $id) {
-            $chemin = \App\Relais\Sauvegarde\Entrepot::chemin((string) $id);
+            $chemin = Entrepot::chemin((string) $id);
             $octets = is_file($chemin) ? (string) file_get_contents($chemin) : '';
             if ($octets === '') {
                 continue;

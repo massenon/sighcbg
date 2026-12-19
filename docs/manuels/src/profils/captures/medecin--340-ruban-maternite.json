@@ -1,0 +1,698 @@
+{
+ "nom": "medecin--340-ruban-maternite",
+ "ecran": "m4-dossier-obstetrical",
+ "role": "medecin",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Suivi maternité",
+   "rect": [
+    885.3,
+    319.0,
+    157.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "CPN & carte maternelle",
+   "rect": [
+    1051.0,
+    319.0,
+    215.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Suivi & soins",
+   "rect": [
+    1274.1,
+    319.0,
+    141.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Aujourd’hui",
+   "rect": [
+    409.0,
+    676.0,
+    133.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Sept derniers jours",
+   "rect": [
+    554.6,
+    676.0,
+    185.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Toute la période",
+   "rect": [
+    752.4,
+    676.0,
+    166.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    1086.5,
+    827.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1196.8,
+    827.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Nouveau",
+   "rect": [
+    1301.8,
+    828.0,
+    97.2,
+    28.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   1032.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1072.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1116.7,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1222.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1247.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1262.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1308.0,
+   0.0,
+   120.0,
+   56.0
+  ],
+  "nom-courant": [
+   1354.0,
+   14.5,
+   52.0,
+   14.0
+  ],
+  "role-courant": [
+   1354.0,
+   28.5,
+   44.7,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   97.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   482.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-RH": [
+   583.7,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   638.6,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   765.9,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   870.2,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "panneau-ruban": [
+   0.0,
+   100.0,
+   1440.0,
+   178.0
+  ],
+  "pastille-m4-dossier-obstetrical": [
+   248.0,
+   104.0,
+   162.3,
+   32.0
+  ],
+  "pastille-m4-maternite": [
+   412.3,
+   104.0,
+   138.5,
+   32.0
+  ],
+  "pastille-m4-cpn": [
+   552.9,
+   104.0,
+   190.2,
+   32.0
+  ],
+  "pastille-m4-demande-imagerie": [
+   745.1,
+   104.0,
+   173.7,
+   32.0
+  ],
+  "pastille-m4-ptme": [
+   920.8,
+   104.0,
+   136.9,
+   32.0
+  ],
+  "pastille-m4-hospitalisation": [
+   248.0,
+   136.0,
+   373.4,
+   32.0
+  ],
+  "pastille-m4-salle-naissance": [
+   623.4,
+   136.0,
+   245.6,
+   32.0
+  ],
+  "pastille-m4-partogramme": [
+   871.0,
+   136.0,
+   129.7,
+   32.0
+  ],
+  "pastille-m4-accouchements": [
+   1002.7,
+   136.0,
+   146.1,
+   32.0
+  ],
+  "pastille-m4-dossier-bebe": [
+   1150.7,
+   136.0,
+   272.7,
+   32.0
+  ],
+  "pastille-m4-vaccination-nouveau-ne": [
+   248.0,
+   168.0,
+   214.8,
+   32.0
+  ],
+  "pastille-m4-suites-couches": [
+   464.8,
+   168.0,
+   160.0,
+   32.0
+  ],
+  "pastille-m4-cpon": [
+   626.8,
+   168.0,
+   260.2,
+   32.0
+  ],
+  "pastille-m4-planification": [
+   889.0,
+   168.0,
+   177.5,
+   32.0
+  ],
+  "pastille-m4-soins-curatifs": [
+   1068.4,
+   168.0,
+   265.8,
+   32.0
+  ],
+  "pastille-m4-naissances": [
+   248.0,
+   209.0,
+   195.7,
+   32.0
+  ],
+  "pastille-m4-deces": [
+   445.7,
+   209.0,
+   164.4,
+   32.0
+  ],
+  "pastille-m4-sonu": [
+   612.0,
+   209.0,
+   205.8,
+   32.0
+  ],
+  "pastille-m4-avortements": [
+   819.8,
+   209.0,
+   203.3,
+   32.0
+  ],
+  "pastille-m4-saa": [
+   1025.2,
+   209.0,
+   231.7,
+   32.0
+  ],
+  "pastille-m4-comptes-rendus": [
+   248.0,
+   241.0,
+   228.9,
+   32.0
+  ],
+  "m4-dossier-obstetrical|fileul": [
+   0.0,
+   278.0,
+   1440.0,
+   593.0
+  ],
+  "fil-ariane": [
+   24.0,
+   294.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   294.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   171.8,
+   294.0,
+   74.9,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   319.0,
+   196.5,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   429.0,
+   1392.0,
+   66.0
+  ],
+  "kit:kpi": [
+   24.0,
+   511.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   528.0,
+   100.7,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   548.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   528.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   584.0,
+   251.7,
+   16.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   634.0,
+   1390.0,
+   100.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   654.0,
+   170.0,
+   60.0
+  ],
+  "kit:champ:du": [
+   45.0,
+   654.0,
+   170.0,
+   60.0
+  ],
+  "kit:champ:au": [
+   227.0,
+   654.0,
+   170.0,
+   60.0
+  ],
+  "mat:aujourdhui": [
+   409.0,
+   676.0,
+   133.6,
+   38.0
+  ],
+  "mat:sept-jours": [
+   554.6,
+   676.0,
+   185.9,
+   38.0
+  ],
+  "mat:toute-periode": [
+   752.4,
+   676.0,
+   166.0,
+   38.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   751.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:liste:actif": [
+   24.0,
+   751.0,
+   263.8,
+   42.0
+  ],
+  "kit:onglet:archives": [
+   287.8,
+   751.0,
+   113.5,
+   42.0
+  ],
+  "kit:tableau": [
+   24.0,
+   810.0,
+   1392.0,
+   485.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   811.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   823.0,
+   142.5,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   874.0,
+   1390.0,
+   379.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    1032.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1072.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1116.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1222.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1262.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1308.0,
+    0.0,
+    120.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Replier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "État",
+   "rect": [
+    191.5,
+    823.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Trimestre",
+   "rect": [
+    342.0,
+    823.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Sage-femme référente",
+   "rect": [
+    492.5,
+    823.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Surveillance",
+   "rect": [
+    643.0,
+    823.0,
+    142.5,
+    38.0
+   ]
+  },
+  {
+   "message": "Venue",
+   "rect": [
+    793.5,
+    823.0,
+    142.5,
+    38.0
+   ]
+  }
+ ],
+ "onglets": []
+}

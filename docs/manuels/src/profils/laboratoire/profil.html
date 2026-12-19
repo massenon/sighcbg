@@ -1,0 +1,65 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type au laboratoire</h1>
+<p>Le circuit d’une analyse suit toujours le même ordre. Le logiciel verrouille chaque étape tant que la précédente n’est pas faite :</p>
+<ol class="etapes">
+  <li><strong>Le médecin prescrit</strong> l’analyse sur la fiche de consultation.</li>
+  <li><strong>Le patient règle à la caisse</strong> : la demande est débloquée. Sans règlement, rien ne s’exécute.</li>
+  <li><strong>Vous prélevez</strong> à la salle de prélèvement, puis vous transmettez l’échantillon au laboratoire avec son bon.</li>
+  <li><strong>Vous recevez l’échantillon</strong>, vous saisissez les résultats (validation technique), puis le biologiste les valide (validation biologique).</li>
+  <li><strong>Le résultat est imprimé</strong> et transmis au prescripteur, ou remis au patient s’il est externe.</li>
+</ol>
+
+<h1 id="scenario-demandes">Scénario 1 : lire les demandes d’analyses</h1>
+<p class="but">Vous retrouvez les prescriptions de laboratoire, rattachées au dossier du patient et à sa facture.</p>
+<figure class="capture" data-capture="captures/@ecran-m5-demandes">
+  <figcaption>L’écran <strong>Demandes d’analyses</strong> : la file des prescriptions de laboratoire, rattachées au dossier patient et à la facturation.</figcaption>
+</figure>
+<!-- SECTION patient-externe? -->
+
+<h1 id="scenario-prelevement">Scénario 2 : le prélèvement et la saisie des résultats</h1>
+<p class="but">Du prélèvement à la validation du résultat.</p>
+<!-- SECTION laboratoire -->
+
+<h1 id="scenario-reactifs">Scénario 3 : suivre les réactifs et consommables</h1>
+<p class="but">Le stock de réactifs, la consommation rattachée aux analyses réalisées et le carnet de demande se suivent sur un écran dédié.</p>
+<figure class="capture" data-capture="captures/@ecran-m5-reactifs">
+  <figcaption>L’écran <strong>Réactifs &amp; consommables de laboratoire</strong>.</figcaption>
+</figure>
+
+<h1 id="scenario-qualite">Scénario 4 : le contrôle qualité et les analyses sous-traitées</h1>
+<p class="but">Vous saisissez les contrôles de qualité interne et le biologiste les décide ; vous envoyez à un laboratoire partenaire les analyses que la clinique ne fait pas, et vous retournez au fournisseur un réactif non conforme.</p>
+<!-- SECTION controle-qualite-labo -->
+<!-- SECTION sous-traitance-labo -->
+<!-- SECTION retours-fournisseurs? -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-validation-mentions~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire du laboratoire</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Voir ce qui est à faire</td><td><strong>Demandes d’analyses</strong> ; les onglets séparent les demandes à prélever, à transmettre et reçues</td></tr>
+  <tr><td>Prélever</td><td><strong>Salle de prélèvement</strong> : prélevez, enregistrez le geste, puis transmettez l’échantillon avec son bon</td></tr>
+  <tr><td>Saisir un résultat</td><td><strong>Saisie des résultats</strong> : vérifiez le code d’analyse et la référence, comparez au bon papier, saisissez les valeurs</td></tr>
+  <tr><td>Un résultat est hors des bornes</td><td>Il est <strong>signalé</strong> à l’écran ; il n’est jamais corrigé en silence</td></tr>
+  <tr><td>La saisie est verrouillée</td><td>L’échantillon n’est pas encore reçu : le bouton indique à quel poste se trouve la demande</td></tr>
+  <tr><td>Une demande ne se débloque pas</td><td>Le patient n’a pas encore réglé : voir la caisse</td></tr>
+  <tr><td>Corriger un résultat validé</td><td>Il ne s’écrase jamais : une rectification est créée et garde la trace de l’original</td></tr>
+  <tr><td>Retrouver un patient</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
+</table>
+<!-- COMMUN memo-general -->

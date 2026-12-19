@@ -1,0 +1,65 @@
+{
+ "nom": "relais-01-connexion",
+ "ecran": "/panneau/connexion",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    865,
+    576.9,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Se connecter",
+   "rect": [
+    535,
+    632.9,
+    370,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Relais SIGH-CBG": [
+   535,
+   409.9,
+   370,
+   22.5
+  ],
+  "champ:courriel": [
+   535,
+   495.9,
+   370,
+   40
+  ],
+  "champ:Mot de passe": [
+   535,
+   576.9,
+   370,
+   40
+  ],
+  "champ:Courriel": [
+   535,
+   470.9,
+   370,
+   65
+  ],
+  "logo": [
+   511,
+   199.1,
+   418,
+   184.8
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

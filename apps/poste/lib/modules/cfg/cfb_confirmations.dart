@@ -21,6 +21,21 @@ bool _fileul(ContexteEcran c) => ServiceInstallation.de(c.magasin).rattache;
 /// Le bouton s'offre-t-il ? Le geste réservé en force ET un poste qui tient sa configuration.
 bool peutConfirmerFiscal(ContexteEcran c) => !_fileul(c) && gestePeutEcran(c, gesteFiscalConfirmer);
 
+/// POURQUOI la commande « Confirmer » est absente (Direction, 20/11/2026 : « aucun message » quand on ne pouvait pas valider) : l'écran le DIT au lieu de se taire. Le droit se lit
+/// de la matrice en force ; aucun nom de rôle n'est écrit ici.
+String messageSansDroitConfirmer(ContexteEcran c) {
+  if (_fileul(c)) {
+    return 'Ce poste est un fileul rattaché : la configuration fiscale est tenue par la mère, vous la lisez ici. Confirmez depuis le poste mère.';
+  }
+  // D'où vient l'absence : une décision EXPLICITE de la clinique (fiche de rôle) ou l'origine du geste. Aucun nom de rôle ici : la lecture est celle de la matrice en force.
+  final decision = droitsGestesEcran(c).decision(c.role, gesteFiscalConfirmer);
+  final cause = decision == false
+      ? 'Ce droit a été RETIRÉ à votre profil par une décision de la clinique (fiche de rôle)'
+      : 'Ce droit n’est pas accordé à votre profil d’origine';
+  return 'Votre profil lit cette valeur sans pouvoir la confirmer : confirmer un taux fiscal ou saisir le taux de l’AIB est le geste réservé « Confirmer un taux fiscal et saisir le taux de l’AIB » (code fiscal_confirmer). '
+      '$cause. Pour l’obtenir : un administrateur le donne à ce profil, avec un motif, depuis Administration › Rôles et permissions › Gestes réservés.';
+}
+
 String _jourFr(Object? iso) {
   final s = '${iso ?? ''}';
   return s.length >= 10 ? '${s.substring(8, 10)}/${s.substring(5, 7)}/${s.substring(0, 4)}' : '—';
@@ -31,10 +46,10 @@ String libelleConfirmation(Map<String, Object?>? f) => f == null
     ? 'Non confirmé : aucune confirmation (motif, auteur, date) n’est enregistrée à ce jour.'
     : 'Confirmé par ${f['confirmePar']} le ${_jourFr(f['confirmeLe'])}, avec effet au ${_jourFr(f['dateEffet'])}. Motif : ${f['motif']}';
 
-/// La modale de confirmation : date d'effet (proposée : [effetPropose], verrouillée quand [effetFige]) et motif, tous deux obligatoires ; avec [texte], le TEXTE CITÉ
-/// (référence du texte qui fonde la valeur) est demandé lui aussi, obligatoire. Rend `(dateEffet, motif, texte)` ou `null`.
-Future<({String dateEffet, String motif, String texte})?> demanderConfirmation(BuildContext context,
-    {required String titre, required String ce, required DateTime effetPropose, bool effetFige = false, bool texte = false}) {
+/// La modale de confirmation : date d'effet (proposée : [effetPropose], verrouillée quand [effetFige]) et motif, tous deux obligatoires. Le champ « Texte cité » obligatoire
+/// est retiré (décision de la Direction du 23/11/2026 : le motif suffit). Rend `(dateEffet, motif)` ou `null`.
+Future<({String dateEffet, String motif})?> demanderConfirmation(BuildContext context,
+    {required String titre, required String ce, required DateTime effetPropose, bool effetFige = false}) {
   final ctl = ControleurFormulaire([
     ChampDef(
         nom: 'dateEffet',
@@ -51,17 +66,10 @@ Future<({String dateEffet, String motif, String texte})?> demanderConfirmation(B
         col: ColChamp.plein,
         requis: true,
         aide: 'Sur quoi repose la confirmation : texte officiel, notification de l’organisme, avis de l’expert-comptable.'),
-    if (texte)
-      const ChampDef(
-          nom: 'texte',
-          libelle: 'Texte cité',
-          col: ColChamp.plein,
-          requis: true,
-          aide: 'La référence du texte qui fonde la valeur (loi de finances, décret, arrêté), avec sa date : sans elle, la valeur reste « à confirmer ».'),
   ], {
     'dateEffet': iso(effetPropose),
   });
-  return afficherModale<({String dateEffet, String motif, String texte})>(context,
+  return afficherModale<({String dateEffet, String motif})>(context,
       titre: titre,
       sousTitre: ce,
       corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -85,7 +93,7 @@ Future<({String dateEffet, String motif, String texte})?> demanderConfirmation(B
                         ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                         return;
                       }
-                      Navigator.of(ctx, rootNavigator: true).pop((dateEffet: '${v['dateEffet']}', motif: '${v['motif']}'.trim(), texte: '${v['texte'] ?? ''}'.trim()));
+                      Navigator.of(ctx, rootNavigator: true).pop((dateEffet: '${v['dateEffet']}', motif: '${v['motif']}'.trim()));
                     })),
           ]);
 }
@@ -116,18 +124,16 @@ PaiTauxPaie tauxPaieA(ContexteEcran c, DateTime date) => PaiTauxPaie.aLaDate(_pa
 /// « Confirmer » les taux de la CNSS (part ouvrière, part patronale, plafond — ce qui existe) : la valeur confirmée est celle en vigueur à la date d'effet choisie.
 Future<void> confirmerCnss(BuildContext context, ContexteEcran c) => confirmerTaux(context, c, fcoObjetCnss);
 
-/// « Confirmer » la valeur d'un objet daté (CNSS, VPS, barème de l'ITS) : celle EN VIGUEUR à la date d'effet choisie. Le barème de l'ITS exige le texte cité.
+/// « Confirmer » la valeur d'un objet daté (CNSS, VPS, barème de l'ITS) : celle EN VIGUEUR à la date d'effet choisie. Le texte cité n'est plus demandé (23/11/2026).
 Future<void> confirmerTaux(BuildContext context, ContexteEcran c, String objet) async {
-  final its = objet == fcoObjetBaremeIts;
   final r = await demanderConfirmation(context,
-      titre: objet == fcoObjetCnss ? 'Confirmer les taux de la CNSS' : 'Confirmer : ${_titreObjet(objet)}', ce: fcoLibelleDe(objet, fcoValeursDe(objet, tauxPaieA(c, c.aujourdhui))), effetPropose: c.aujourdhui, texte: its);
+      titre: objet == fcoObjetCnss ? 'Confirmer les taux de la CNSS' : 'Confirmer : ${_titreObjet(objet)}', ce: fcoLibelleDe(objet, fcoValeursDe(objet, tauxPaieA(c, c.aujourdhui))), effetPropose: c.aujourdhui);
   if (r == null || !context.mounted) return;
   final res = fcoConfirmerTaux(
       objet: objet,
       parametres: _parametres(c),
       dateEffet: r.dateEffet,
       motif: r.motif,
-      texte: r.texte,
       role: c.role,
       auteur: acteur(c).nom,
       maintenant: c.magasin.horloge(),
@@ -183,7 +189,7 @@ Future<void> poserVersionTaux(BuildContext context, ContexteEcran c, String obje
     const ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.textarea, lignes: 3, col: ColChamp.plein, requis: true,
         aide: 'Sur quoi repose le changement : texte officiel, notification de l’organisme, avis de l’expert-comptable.'),
     const ChampDef(nom: 'texte', libelle: 'Texte cité (facultatif)', col: ColChamp.plein,
-        aide: 'La référence du texte qui fonde la valeur. Pour le barème de l’ITS, sans texte cité, la version reste « à confirmer ».'),
+        aide: 'La référence du texte qui fonde la valeur (facultatif : le motif suffit).'),
   ];
   final ctl = ControleurFormulaire(champs, {
     if (objet == fcoObjetCnss) ...{'tauxOuvrier': paiNumTexte(t.cnssOuvriere), 'tauxPatronal': paiNumTexte(t.cnssPatronale)},
@@ -270,35 +276,6 @@ List<Fiche> _versionsObjet(ContexteEcran c, String objet) {
   final l = [for (final f in _parametres(c)) if (f['statut'] != 'archive' && cles.contains(f['cle']) && f['dateEffet'] != null) f];
   l.sort((a, b) => '${b['dateEffet']}'.compareTo('${a['dateEffet']}'));
   return l;
-}
-
-/// « Confirmer » une version du barème de l'AIB : la confirmation s'ajoute ; une version NON ARRÊTÉE est arrêtée à la date d'effet choisie (par l'auteur, aujourd'hui).
-Future<void> confirmerVersionAib(BuildContext context, ContexteEcran c, Fiche version) async {
-  final arretee = cpdEstArretee(version);
-  final effet = DateTime.tryParse('${version['dateEffet'] ?? ''}');
-  final r = await demanderConfirmation(context,
-      titre: 'Confirmer une version du barème de l’AIB',
-      ce: '${version['situation']} — ${version['taux']} %${arretee ? ' (version arrêtée)' : ' (non arrêtée : la confirmation l’arrête)'}',
-      effetPropose: arretee && effet != null ? effet : c.aujourdhui,
-      effetFige: arretee && effet != null);
-  if (r == null || !context.mounted) return;
-  final bareme = c.magasin.collection('baremeAib');
-  final res = fcoConfirmerVersionAib(
-      version: version,
-      versions: bareme.actives,
-      situations: c.magasin.collection('situationsAib').actives,
-      dateEffet: r.dateEffet,
-      motif: r.motif,
-      role: c.role,
-      auteur: acteur(c).nom,
-      maintenant: c.magasin.horloge(),
-      existantes: c.magasin.collection(fcoCollection).actives,
-      gestes: gestesEcran(c),
-      fileul: _fileul(c));
-  if (res.refus != null) return _refuser(context, res.refus!);
-  if (res.arret != null) bareme.mettreAJour(version['id'], res.arret!);
-  _ecrire(c, res.fiche!);
-  ToastsSigh.afficher(context, res.arret != null ? 'Version confirmée et arrêtée.' : 'Version confirmée.', type: TypeToast.succes, detail: libelleConfirmation(res.fiche));
 }
 
 /// La carte de la CNSS : ce qui existe (taux, plafond), l'état de la confirmation, l'historique, et « Confirmer » / « Nouvelle version » pour qui détient le geste.
@@ -393,7 +370,7 @@ class CarteTauxPaie extends StatelessWidget {
               const SizedBox(height: 8),
               if (aConfirmer)
                 NoteSigh(
-                    'À confirmer : aucune confirmation de ce barème ne cite le texte qui le fonde. Il s’applique, mais reste marqué tant qu’un texte n’est pas cité.',
+                    'À confirmer : aucune confirmation de ce barème n’est enregistrée. Il s’applique, mais reste marqué tant qu’il n’est pas confirmé.',
                     key: const Key('fco:bareme_its:aconfirmer'),
                     ton: TonSigh.attention,
                     icone: LucideIcons.triangleAlert),
@@ -418,6 +395,9 @@ class CarteTauxPaie extends StatelessWidget {
                       variante: VarianteBouton.secondaire,
                       onPressed: () => poserVersionTaux(context, c, objet)),
                 ]),
+              ] else ...[
+                const SizedBox(height: 8),
+                NoteSigh(messageSansDroitConfirmer(c), key: Key('fco:$objet:sans-droit'), icone: LucideIcons.lock),
               ],
               if (versions.isNotEmpty) ...[
                 const SizedBox(height: 12),

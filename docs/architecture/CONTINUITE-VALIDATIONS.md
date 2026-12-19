@@ -141,3 +141,5 @@ Dans les deux cas : verdict nommé (`appliquee`, `sans_effet`, `refusee` avec co
 
 Preuves : `apps/poste/test/fiche_aide_liasse_sync_test.dart` (vraie mère Dart, deux fileuls et le poste mère : refus à blanc, mère coupée, rejeu sous le rôle du compte, retrait du geste, contenu falsifié, compte inconnu, collection en R), `packages/domaine/test/fiches_aide_synchro_test.dart`, `packages/domaine/test/documents_fiscaux_synchro_test.dart`, banc `FLI1` (Node et Dart).
 
+
+> **Mise à jour du 10/12/2026 (décision de l'utilisateur, « tout synchroniser »)** : les collections de classe L de ce tableau (bulletins, factures fournisseurs, dépenses, clôtures, résultats d'imagerie, pièces, GED, seuils de variation, CPA, comptes rendus d'anesthésie, livraisons…) ont rejoint le pont : elles sont désormais de classe **A** (fusion champ à champ, conflit consigné). Table complète : `docs/specs/SYNC-TOUTES-COLLECTIONS.md`. Les lignes ci-dessus gardent l'état du 15/11/2026.

@@ -90,7 +90,7 @@ class ReservationStock {
             : '${derniereSynchro!.hour.toString().padLeft(2, '0')}:${derniereSynchro!.minute.toString().padLeft(2, '0')}';
         return 'Poste hors ligne (dernière synchronisation : $heure) : la part de ce poste sur « $nom » est de $part unité(s) '
             '(stock connu ${base.toInt()}, $nbPostes postes), ${deja > 0 ? deja.toInt() : 0} déjà sortie(s) : une sortie de $d risquerait de rendre le stock négatif '
-            'quand les autres postes se reconnectent (RG-03). Reconnectez le poste, ou demandez un transfert à un poste en liaison.';
+            'quand les autres postes se reconnectent. Reconnectez le poste, ou demandez un transfert à un poste en liaison.';
       }
     }
     return null;

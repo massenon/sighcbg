@@ -29,11 +29,31 @@ const SECRET = 'DESIGNATION-SECRETE-IMP1-Zébulon';
    (VRAIE mère Dart) et par `packages/domaine/test/idempotence_import_test.dart`. Le journal des demandes n'étant lu que par la mère et le poste auteur (E2538), ce que la mère détient se lit à sa console. */
 const entropie = (b) => { const c = new Array(256).fill(0); for (const x of b) c[x]++; return -c.reduce((a, n) => (n ? a + (n / b.length) * Math.log2(n / b.length) : a), 0); };
 
+/* L'outil du domaine est COMPILÉ une fois (`dart compile exe`, ~10 s) : `dart run` recompile à chaque appel (~5 s sous Windows) et IMP1 en fait des dizaines, ce qui dépassait le garde-fou de 150 s du scénario. Repli sur `dart run` si la compilation échoue. */
+let _outil = null;
+function outil() {
+  if (_outil) return _outil;
+  const dart = process.env.DART || 'dart';
+  const win = process.platform === 'win32';
+  const exe = path.join(require('node:os').tmpdir(), `sigh-import-banc-${process.pid}${win ? '.exe' : ''}`);
+  /* `dart` est un dart.bat sous Windows : `spawn` sans shell échoue (ENOENT). Les arguments sont fixes et sans espace ; le chemin de l'exécutable est entre guillemets. */
+  _outil = new Promise((ok) => {
+    const c = spawn(dart, ['compile', 'exe', 'tool/import_banc.dart', '-o', win ? `"${exe}"` : exe], { cwd: DOMAINE, stdio: 'ignore', shell: win });
+    c.once('error', () => ok(null));
+    c.once('close', (code) => ok(code === 0 && require('node:fs').existsSync(exe) ? exe : null));
+  });
+  process.once('exit', () => { try { require('node:fs').unlinkSync(exe); } catch (e) { /* déjà absent */ } });
+  return _outil;
+}
+
 /* Le poste du banc : la règle du domaine, rejouée dans un processus à part. */
-function poste(commande, entree) {
+async function poste(commande, entree) {
+  const exe = await outil();
   /* Asynchrone : un processus qui BLOQUE la boucle d'événements du banc pendant plusieurs secondes casse les connexions ouvertes vers la mère et les fileuls (« fetch failed »). */
   return new Promise((ok, ko) => {
-    const p = spawn(process.env.DART || 'dart', ['run', 'tool/import_banc.dart', commande], { cwd: DOMAINE, stdio: ['pipe', 'pipe', 'pipe'] });
+    const p = exe
+      ? spawn(exe, [commande], { cwd: DOMAINE, stdio: ['pipe', 'pipe', 'pipe'] })
+      : spawn(process.env.DART || 'dart', ['run', 'tool/import_banc.dart', commande], { cwd: DOMAINE, stdio: ['pipe', 'pipe', 'pipe'], shell: process.platform === 'win32' });
     let sortie = '', erreur = '';
     p.stdout.on('data', (d) => { sortie += d; }); p.stderr.on('data', (d) => { erreur += d; });
     p.once('error', ko);
@@ -152,7 +172,7 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     verifier('retirer une demande DÉJÀ jugée est refusé, nommé : un verdict ne se retire pas', await attendre(async () => (await f1.etat()).a_traiter.length > n1, 15000) && (await chezLaMere('DIM-F1-1')).etat === 'appliquee');
 
     /* 6. UN JEU RESTREINT NE PASSE JAMAIS PAR UNE DEMANDE : le fileul ne dépose rien ; et une demande FORGÉE pour ce jeu est refusée par la mère en le nommant, même sous un rôle qui détient tout. */
-    for (const jeu of ['patients', 'personnel']) {
+    for (const jeu of ['patients']) {
       const o = await poste('fileul', { role: 'admin', par: 'ADMIN', poste: 'F1', jeu, lignes: [['x']], magasin: magF, idDemande: 'DIM-R-' + jeu });
       verifier(`fileul, jeu restreint « ${jeu} » : aucune demande n'est composée (JEU_NON_DEMANDABLE)`, !o.ok && o.refus.code === 'JEU_NON_DEMANDABLE' && !o.demande, o);
     }
@@ -204,6 +224,33 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     await attendre(async () => !!(await chezLaMere('DIM-F1-3')), 15000);
     await dormir(900);
     verifier('le téléphone ne reçoit AUCUNE demande d\'import (ni lignes, ni verdict)', (await mob.liste('demandesImport')).length === 0, (await mob.liste('demandesImport')).length);
+    /* 10. P 4 (Direction, 23/11/2026) : LE PERSONNEL VOYAGE dans la demande d'un fileul, sous le droit paie de l'AUTEUR (jugé au fileul, relu par la mère) ; chiffré de bout en bout ; lignes lisibles de la mère et du poste auteur seulement. */
+    const SALAIRE = 987654, PERS_SECRET = 'AGENT-SECRET-P4-Quinquina';
+    const ENTETE_P = ['Matricule', 'Nom', 'Prénom', 'Sexe', 'Fonction', 'Poste', 'Service', 'Catégorie', 'Date d’embauche', 'Téléphone', 'N° CNSS', 'Situation familiale', 'Salaire de base'];
+    const lignePers = (matricule, nom) => [matricule, nom, 'Alpha', 'F', 'infirmier', 'Infirmière', 'Soins infirmiers', 'E3-2', '2024-03-01', '0197000000', '294011540', 'Marié(e)', SALAIRE];
+    const existant = { id: 'EMP0', matricule: 'M0', nom: 'EXISTANT', prenom: 'X', service: 'Soins infirmiers', statut: 'actif' };
+    const magP = { personnel: [existant], lotsImportation: [] };
+    const magPM = { personnel: [existant], lotsImportation: [] };
+    const sansDroitPaie = await poste('fileul', { role: 'caissier', par: 'CAISSIER', poste: 'F1', jeu: 'personnel', lignes: [ENTETE_P.slice(0, 12), lignePers('M9000', 'SANS-PAIE').slice(0, 12)], magasin: magP, idDemande: 'DIM-F1-PERS0' });
+    verifier('P 4 : sans le droit paie de l\'auteur, le fileul refuse en nommant (DROIT_PAIE_REQUIS), rien n\'est écrit ni déposé', !sansDroitPaie.ok && sansDroitPaie.refus.code === 'DROIT_PAIE_REQUIS' && !sansDroitPaie.demande && actives(sansDroitPaie.magasin, 'personnel').length === 1, sansDroitPaie);
+    const p1 = await poste('fileul', { role: 'admin', par: 'AGENT PAIE', poste: 'F1', jeu: 'personnel', lignes: [ENTETE_P, lignePers('M9001', PERS_SECRET)], magasin: magP, idDemande: 'DIM-F1-PERS' });
+    verifier('P 4 : avec le droit paie, le fileul écrit chez lui (salaire compris) et compose la demande', p1.ok && p1.demande && p1.demande.jeu === 'personnel' && actives(p1.magasin, 'personnel').some((f) => f.matricule === 'M9001' && f.salaireBase === SALAIRE), p1);
+    await f1.ecrire({ type: 'creer', collection: 'demandesImport', fiche: 'DIM-F1-PERS', champs: p1.demande });
+    verifier('P 4 : la mère détient la demande du personnel avec ses lignes (elle doit pouvoir rejouer)', await attendre(async () => { const d = await chezLaMere('DIM-F1-PERS'); return !!d && d.lignes.length === 2 && d.etat === 'en_attente'; }, 15000));
+    await dormir(900);
+    verifier('P 4 : le SECOND fileul ne reçoit JAMAIS la demande du personnel (ni salaire, ni nom) ; le téléphone non plus', !JSON.stringify(await lecteur.liste('demandesImport')).includes(PERS_SECRET) && (await mob.liste('demandesImport')).length === 0);
+    await attendre(async () => (await m.mere.admin('GET', '/admin/etat')).json.rep_seq === (await m.mere.admin('GET', '/admin/etat')).json.seq_max, 15000);
+    const brutP = (await m.relais.direct('GET', '/banc/tout')).json;
+    const journalP = brutP.lignes.filter((l) => l.dir === 'journal');
+    const toutP = JSON.stringify({ lignes: brutP.lignes, codes: brutP.codes, appareils: brutP.appareils });
+    verifier('P 4 : le relais ne lit NI le salaire ni le nom d\'un agent, même après décodage des octets (chiffré de bout en bout, relais opaque)', !toutP.includes(PERS_SECRET) && !toutP.includes(String(SALAIRE)) && journalP.map((l) => Buffer.from(l.ct, 'base64')).every((b) => !b.toString('latin1').includes(PERS_SECRET)), toutP.length);
+    verifier('P 4 : avec la clé de clinique (que le relais n\'a pas), l\'enveloppe contient bien les lignes du personnel : l\'opacité ne vient pas d\'un contenu vide',
+      journalP.map((l) => dechiffrer(cleClinique, l)).flatMap((c) => c.ops || []).some((o) => o.collection === 'demandesImport' && JSON.stringify(o.champs || {}).includes(PERS_SECRET)));
+    const oP = await poste('mere', { demande: { id: 'DIM-F1-PERS', ...(await chezLaMere('DIM-F1-PERS')) }, magasin: magPM });
+    verifier('P 4 : la mère relit le droit paie, applique sous les MÊMES identifiants que le fileul, et le verdict efface les lignes', oP.appliquee && actives(oP.magasin, 'personnel').some((f) => f.matricule === 'M9001' && f.salaireBase === SALAIRE && actives(p1.magasin, 'personnel').some((g) => g.id === f.id)) && oP.champs.lignes.length === 0, oP);
+    const forgeePaie = { ...(await chezLaMere('DIM-F1-PERS')), id: 'DIM-F1-PERSF', demandeRole: 'caissier', demandePar: 'FAUX PAIE', lignes: [ENTETE_P, lignePers('M9002', 'FORGE')] };
+    const oF = await poste('mere', { demande: forgeePaie, magasin: { personnel: [existant], lotsImportation: [] } });
+    verifier('P 4 : demande FORGÉE (rôle sans le droit paie) : la mère relit SA matrice et refuse (DROIT_PAIE_REQUIS), rien n\'est écrit', !oF.appliquee && oF.code === 'DROIT_PAIE_REQUIS' && actives(oF.magasin, 'personnel').length === 1, oF);
     await m.fermer();
   },
   async IMP2() {
@@ -290,13 +337,17 @@ module.exports = ({ monde, verifier, attendre, dormir, titre }) => ({
     verifier('aucune ligne de l\'inventaire de F2 n\'est arrivée chez F1, même dans ses fiches restantes', !JSON.stringify(await f1.liste('demandesImport')).includes(STOCK_SECRET));
     verifier('la mère n\'a écrit AUCUN lot pour le refusé : le stock reste celui de la première demande (150, deux lots), la mère l\'emporte', (await compte('lots')) === 2 && (await compte('mouvements')) === 2);
 
-    /* 5. LA MÈRE EST INJOIGNABLE : la demande ET la variation du fileul attendent dans sa file (hors ligne d'abord), puis arrivent UNE fois ; la mère est ensuite TUÉE, relancée sur sa base */
+    /* 5. LA MÈRE EST INJOIGNABLE : la demande ET la variation du fileul attendent dans sa file (hors ligne d'abord), puis arrivent UNE fois ; la mère est ensuite TUÉE, relancée sur sa base.
+       ADR-0010 (Direction, 24/11/2026) : le chemin par défaut d'un poste fileul est `les_deux`, le réseau local d'abord, LE RELAIS EN SECOURS. Couper le seul réseau local
+       laisse la mère joignable par le relais (le poste Dart y passe, comme l'éprouve FILEUL-RELAIS) : « injoignable », c'est le réseau local ET l'accès au relais coupés. */
     m.reseau.regler('ferme');
+    m.internet.regler('ferme');
     await f1.ecrire({ type: 'creer', collection: 'demandesImport', fiche: 'DIM-F1G-3', champs: demande('DIMG3', { fichier: 'hors-ligne.xlsx', lotLocalId: 'LOT-DIMG3-1' }) });
     await f1.ecrire({ type: 'creer', collection: 'deltasCompteurs', fiche: 'F1~2~0', champs: { cle: 'lots/LOT-DIMG1-2/quantiteRestante', delta: -5, poste: 'F1' } });
     await dormir(700);
     verifier('mère injoignable : la demande et la sortie restent dans la file du fileul, la mère ne les a pas', (await f1.etat()).en_attente >= 2 && (await compte('demandesImport')) === 2 && (await compte('deltasCompteurs')) === 1, await f1.etat());
     m.reseau.regler('ouvert');
+    m.internet.regler('ouvert');
     verifier('le réseau revient : la demande et la sortie arrivent à la mère, UNE fois chacune', await attendre(async () => (await compte('demandesImport')) === 3 && (await compte('deltasCompteurs')) === 2 && await f1.vide(), 20000), [await compte('demandesImport'), await compte('deltasCompteurs')]);
     await m.mere.tuer();
     await f2.ecrire({ type: 'creer', collection: 'deltasCompteurs', fiche: 'F2~1~0', champs: { cle: 'lots/LOT-DIMG1-1/quantiteRestante', delta: -3, poste: 'F2' } });

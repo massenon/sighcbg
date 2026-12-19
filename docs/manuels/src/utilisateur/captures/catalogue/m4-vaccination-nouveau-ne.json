@@ -1,0 +1,17 @@
+{
+ "id": "m4-vaccination-nouveau-ne",
+ "titre": "Vaccination du nouveau-né",
+ "libelle": "Vaccination du nouveau-né",
+ "domaine": "Maternité",
+ "module": "M4",
+ "moduleLibelle": "Suivi & soins",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m4-vaccination-nouveau-ne"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 928
+}

@@ -10,6 +10,7 @@ import 'package:sigh_poste/sync/moteur_fileul.dart';
 import 'package:sigh_poste/sync/pont_activite.dart';
 import 'package:sigh_poste/sync/reservation_stock.dart';
 import 'package:sigh_sync/sigh_sync.dart';
+import 'aide_nettoyage.dart';
 
 /// PANNE DE CONNEXION (exigence de la Direction, 06/11/2026) : « les activités fileul et mère doivent continuer ». Les VRAIES pièces, dans le processus de test :
 /// la mère (service sur fichier), un moteur fileul réel, le pont d'activité et la réservation de stock. La mère s'arrête ; le fileul saisit un dossier, sort du
@@ -36,7 +37,7 @@ void main() {
   test('COUPURE puis RETOUR : le fileul coupé de la mère saisit, sort du stock dans sa part, la pastille le dit ; la mère revient, tout remonte UNE fois', () async {
     const port = 19461;
     final d = Directory.systemTemp.createTempSync('panne');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     ConfigMere config() => ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes', cleStockage: cleSqlite);
     var mere = await Mere.creer(config());
     await mere.demarrer();
@@ -90,7 +91,7 @@ void main() {
       expect(ReservationStock.de(mf).horsLigne, isTrue, reason: 'la liaison dit la vérité : la mère n’est pas atteinte');
       // le stock sort dans la PART du poste (un seul poste connu : toute la quantité connue), jamais au-delà
       mf.collection('produits').mettreAJour('PRD1', {'stockGros': 7});
-      expect(() => mf.collection('produits').mettreAJour('PRD1', {'stockGros': -1}), throwsA(isA<EcritureRefusee>()), reason: 'RG-03 : jamais négatif');
+      expect(() => mf.collection('produits').mettreAJour('PRD1', {'stockGros': -1}), throwsA(isA<EcritureRefusee>()), reason: 'Jamais négatif');
       await pf.cycle();
       final enAttente = (await moteur.instantane()).enAttente;
       expect(enAttente, greaterThan(0), reason: 'les gestes hors ligne attendent dans la file persistée, rien n’est perdu');
@@ -111,7 +112,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 200));
       }
       expect(mm.collection('patients').toutes.single['nom'], 'AGBUZIA');
-      expect(mm.collection('patients').toutes.single['code'], codePatient, reason: 'le code attribué hors ligne, dans la plage du poste, n’est pas renuméroté (RG-01)');
+      expect(mm.collection('patients').toutes.single['code'], codePatient, reason: 'le code attribué hors ligne, dans la plage du poste, n’est pas renuméroté');
       horloge = DateTime.now();
       for (var i = 0; i < 3; i++) {
         await pf.cycle();

@@ -9,8 +9,14 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../m13/adm_commun.dart';
 import '../m4/mat_commun.dart';
+import '../../donnees/affectations_poste.dart' show textePosteAffiche;
+import '../../donnees/remunerations_poste.dart' show lignesRemunerationDuMagasin;
+import 'rha_affectations.dart' show OngletAffectationsAgent;
+import 'rha_carriere.dart' show OngletCarriereAgent, voitCarriere;
+import 'rha_remuneration.dart' show OngletRemunerationAgent;
 import 'rha_commun.dart';
 import 'rha_planning_individuel.dart';
+import 'rhe_complements.dart' show OngletDossierAgent;
 
 /// `ficheEmploye(e)` de la maquette : le bandeau de l'agent puis SIX onglets — informations, planning du mois, primes NS 132, présences & congés,
 /// évaluations & sanctions, assurances du personnel — plus, depuis le 16/11/2026, l'onglet « Planning individuel » (régime effectif, calendrier, régime individuel). Servie par le tiroir de `m10-personnel` ET par la page `m10-employe-profil`.
@@ -25,9 +31,14 @@ class FicheEmploye extends StatelessWidget {
 
   static const _col = 'assurancesPersonnel';
 
+  /// LA PORTÉE de la session sur le personnel (BF, 23/11/2026) : à la portée « équipe », la fiche ouverte est la fiche COMPLÈTE de l'agent moins ses champs de paie, masqués au niveau du
+  /// DOMAINE (`masquerFichePersonnelEquipeRh`, liste blanche) : l'écran ne reçoit jamais salaire, catégorie, date d'embauche ni CNSS.
+  PorteePersonnel get _portee => porteePersonnelDe(c);
+
   @override
   Widget build(BuildContext context) {
-    final e = agent;
+    final reserve = _portee == PorteePersonnel.equipe;
+    final e = reserve ? masquerFichePersonnelEquipeRh(agent) : agent;
     final auj = c.aujourdhui;
     final remuneration = voitRemunerationAgent(c);
     final vac = trierPar(rhaVacations(c.magasin.collection('planning').actives, e['id'], auj.year, auj.month), (p) => p['date']);
@@ -47,10 +58,11 @@ class FicheEmploye extends StatelessWidget {
           Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${e['nomComplet']}', style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
-            Text('${e['poste'] ?? ''}', style: const TextStyle(color: JetonsShell.navy700, fontSize: 12, height: 16 / 12)),
+            // Le poste est LU des affectations en cours (le principal d'abord), le texte du dossier à défaut (module RH, lot 3, 24/11/2026).
+            Text(textePosteAffiche(c.magasin, e, auj), key: const Key('fiche:poste'), style: const TextStyle(color: JetonsShell.navy700, fontSize: 12, height: 16 / 12)),
             Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('Matricule ${e['matricule']} — ${e['service']} — catégorie ${e['categorie']}',
+                child: Text('Matricule ${e['matricule']} — ${e['service']}${reserve ? '' : ' — catégorie ${e['categorie']}'}',
                     style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12))),
           ])),
         ]),
@@ -58,13 +70,21 @@ class FicheEmploye extends StatelessWidget {
       const SizedBox(height: 16),
       OngletsSigh(onglets: [
         OngletDef(id: 'infos', libelle: 'Informations', construire: (_) => _infosVivantes(e, auj, remuneration)),
+        // AFFECTATIONS (module RH, lot 3, 24/11/2026) : la frise des postes occupés, l'ancienneté dans la clinique et dans le poste.
+        OngletDef(id: 'affectations', libelle: 'Affectations', construire: (_) => OngletAffectationsAgent(agent: e, c: c, ctx: ctx, ancienneteVisible: !reserve)),
+        // RÉMUNÉRATION et CARRIÈRE (module RH, lot 4, 24/11/2026) : l'historique des lignes (montants masqués sans `rh_consulter_remuneration`) et la frise de carrière (sous
+        // `rh_consulter_carriere`). Ni l'un ni l'autre à la portée d'équipe.
+        if (!reserve) OngletDef(id: 'remuneration', libelle: 'Rémunération', construire: (_) => OngletRemunerationAgent(agent: e, c: c, ctx: ctx)),
+        if (!reserve && voitCarriere(c)) OngletDef(id: 'carriere', libelle: 'Carrière', construire: (_) => OngletCarriereAgent(agent: e, c: c)),
         OngletDef(id: 'planning', libelle: 'Planning du mois', construire: (_) => _planning(vac, gardes, permanences)),
         // PLANNING INDIVIDUEL (16/11/2026) : le régime effectif de l'agent, son calendrier (semaine ou mois) et l'édition de son régime individuel.
         OngletDef(id: 'planning-individuel', libelle: 'Planning individuel', construire: (_) => OngletPlanningIndividuel(agent: e, c: c, ctx: ctx)),
-        OngletDef(id: 'primes', libelle: 'Primes (NS 132)', construire: (_) => remuneration ? _primes(e, gardes, permanences) : const MentionRemunerationReservee()),
+        OngletDef(id: 'primes', libelle: 'Primes', construire: (_) => remuneration ? _primes(e, gardes, permanences) : const MentionRemunerationReservee()),
         OngletDef(id: 'presences', libelle: 'Présences & congés', construire: (_) => _presences(e)),
         OngletDef(id: 'evaluations', libelle: 'Évaluations & sanctions', construire: (_) => remuneration ? _evaluations(e) : const MentionRemunerationReservee()),
         OngletDef(id: 'assurances', libelle: 'Assurances', construire: (_) => remuneration ? _assurances(e) : const MentionRemunerationReservee()),
+        // DOSSIER & DÉPART (Direction, 06/12/2026) : clôture du départ (cascade), compte utilisateur lié, contacts d'urgence, pièces du dossier. Jamais à la portée d'équipe.
+        if (!reserve) OngletDef(id: 'dossier', libelle: 'Dossier & départ', construire: (_) => OngletDossierAgent(agent: agent, c: c, ctx: ctx)),
       ]),
     ]);
   }
@@ -75,7 +95,8 @@ class FicheEmploye extends StatelessWidget {
     return ListenableBuilder(
         listenable: col,
         builder: (context, _) {
-          final frais = col.parId(e['id']) ?? e;
+          final fraisBrut = col.parId(e['id']) ?? e;
+          final frais = _portee == PorteePersonnel.equipe ? masquerFichePersonnelEquipeRh(fraisBrut) : fraisBrut;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_infos(frais, auj, remuneration), if (remuneration) _valeursAttente(frais)]);
         });
   }
@@ -83,6 +104,8 @@ class FicheEmploye extends StatelessWidget {
   /// Les VALEURS D'ATTENTE de l'agent (salaire, catégorie, date d'embauche, CNSS) : chacune est nommée, et « Confirmer » (motif obligatoire, journalisé, geste réservé
   /// `rh_confirmer_valeur`) la retient telle quelle. Une valeur vide ne se confirme pas : elle se saisit (modifier la fiche).
   Widget _valeursAttente(Fiche e) {
+    // BF 6 : une valeur d'attente ne se lit ni ne se confirme depuis la portée d'équipe (`VALEUR_ATTENTE_HORS_PORTEE`) : le bloc est ABSENT.
+    if (controlerPorteeValeurAttenteRh(_portee) != null) return const SizedBox.shrink();
     final champs = rhaValeursEnAttente(e, rhaAttentePersonnel);
     if (champs.isEmpty) return const SizedBox.shrink();
     final peut = gestePeutEcran(c, gesteRhConfirmerValeur);
@@ -110,6 +133,11 @@ class FicheEmploye extends StatelessWidget {
   }
 
   Future<void> _confirmer(Fiche e, String champ) async {
+    final hors = controlerPorteeValeurAttenteRh(_portee);
+    if (hors != null) {
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Confirmation refusée.', type: TypeToast.erreur, detail: hors.motif);
+      return;
+    }
     final libelle = rhaLibellesAttente[champ] ?? champ;
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Confirmer le $libelle ?',
@@ -126,24 +154,40 @@ class FicheEmploye extends StatelessWidget {
     if (ctx.mounted) ToastsSigh.afficher(ctx, 'Valeur confirmée.', type: TypeToast.succes, detail: 'Le $libelle de ${e['nomComplet']} est retenu ; motif journalisé.', annuler: annuler);
   }
 
-  Widget _infos(Fiche e, DateTime auj, bool remuneration) => Padding(
+  Widget _infos(Fiche e, DateTime auj, bool remuneration) {
+    final res = _portee == PorteePersonnel.equipe;
+    return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: DescListeSigh([
           ('Matricule', '${e['matricule']}'),
           ('Nom et prénoms', '${e['nomComplet']}'),
           ('Sexe', e['sexe'] == 'F' ? 'Féminin' : (e['sexe'] == 'M' ? 'Masculin' : 'Non renseigné')),
           ('Fonction', rhaFonctionLabel(e['fonction'])),
-          ('Poste', e['poste'] as String?),
+          ('Poste', textePosteAffiche(c.magasin, e, auj)),
           ('Service', e['service'] as String?),
-          ('Catégorie / échelon', '${e['categorie'] ?? ''}${e['categorieProvisoire'] == true ? ' (à renseigner : valeur d’attente à confirmer)' : ''}'),
-          ('Date d’embauche', rhaDateFR(e['dateEmbauche']) + (e['dateEmbaucheProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : '')),
-          ('Ancienneté', rhaAncienneteLongue(e['dateEmbauche'], auj)),
+          ('Catégorie / échelon', res ? remunerationReservee : '${e['categorie'] ?? ''}${e['categorieProvisoire'] == true ? ' (à renseigner : valeur d’attente à confirmer)' : ''}'),
+          ('Date d’embauche', res ? remunerationReservee : rhaDateFR(e['dateEmbauche']) + (e['dateEmbaucheProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : '')),
+          ('Ancienneté', res ? remunerationReservee : rhaAncienneteLongue(e['dateEmbauche'], auj)),
           ('Numéro CNSS', remuneration ? '${e['cnss'] ?? ''}${e['cnssProvisoire'] == true ? ' (à renseigner : valeur d’attente à confirmer)' : ''}' : remunerationReservee),
+          ('IFU', '${e['ifu'] ?? ''}'.trim().isEmpty ? 'Non renseigné (facultatif)' : '${e['ifu']}'),
           ('Téléphone', e['telephone'] as String?),
           ('Situation matrimoniale', e['situation'] as String?),
-          ('Salaire de base', remuneration ? moneyOu(e['salaireBase']) + (e['salaireProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : '') : remunerationReservee),
+          // Champs FACULTATIFS du dossier (réponses de la Direction du 24/11/2026) : vides, « — ».
+          ('Date de naissance', rhaVrai(e['dateNaissance']) ? rhaDateFR(e['dateNaissance']) : null),
+          ('Date de sortie', rhaVrai(e['dateSortie']) ? rhaDateFR(e['dateSortie']) : null),
+          ('Motif de sortie', e['motifSortie'] as String?),
+          // Le salaire FAIT FOI par la ligne validée en vigueur (réponses de la Direction du 24/11/2026) ; le champ du dossier n'en est que le rappel, dit tel quel sans ligne.
+          ('Salaire de base', remuneration ? _salaireAffiche(e, auj) : remunerationReservee),
         ]),
       );
+  }
+
+  /// Le salaire de base affiché : la ligne VALIDÉE en vigueur, sinon le salaire du dossier, dit « non validé » (aucun montant inventé).
+  String _salaireAffiche(Fiche e, DateTime auj) {
+    final l = ligneEnVigueur(lignesRemunerationDuMagasin(c.magasin), '${e['id']}', iso(auj));
+    if (l != null) return money(l.nouveauMontant);
+    return moneyOu(e['salaireBase']) + (e['salaireProvisoire'] == true ? ' (provisoire : valeur d’attente à confirmer)' : (rhaVrai(e['salaireBase']) ? ' (dossier, non validé)' : ''));
+  }
 
   Widget _planning(List<Fiche> vac, int gardes, int permanences) {
     if (vac.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune vacation programmée ce mois-ci.', icone: LucideIcons.calendar));
@@ -178,11 +222,11 @@ class FicheEmploye extends StatelessWidget {
         designations: c.magasin.collection('beneficiairesPrimes').actives,
         agentId: e['id'],
         date: iso(c.aujourdhui));
-    if (lignes.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune prime prévue pour cette fonction par la note NS 132.', icone: LucideIcons.gift));
+    if (lignes.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune prime prévue pour cette fonction par la note de service.', icone: LucideIcons.gift));
     return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          NoteSigh('Grille issue de la note de service ${admNs132.reference}, en vigueur depuis le ${rhaDateFR(admNs132.dateEffet)}.'),
+          NoteSigh('Grille issue de la note de service en vigueur depuis le ${rhaDateFR(admNs132.dateEffet)}.'),
           const SizedBox(height: 12),
           MiniTableauSigh(colonnes: [
             ColonneMini('Prime', (l) => '${l['prime']}'),
@@ -234,15 +278,15 @@ class FicheEmploye extends StatelessWidget {
   Widget _evaluations(Fiche e) {
     if (!paiActivites(c.magasin.collection('modulesActifs').toutes).sanctionsNs131) return _activiteFermee(paiBasculeNs131, LucideIcons.clipboardCheck);
     final evs = [for (final x in c.magasin.collection('evaluations').actives) if (x['employeId'] == e['id']) x];
-    if (evs.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune évaluation NS 131 enregistrée.', icone: LucideIcons.clipboardCheck));
+    if (evs.isEmpty) return const Padding(padding: EdgeInsets.only(top: 16), child: VideSigh('Aucune évaluation enregistrée.', icone: LucideIcons.clipboardCheck));
     final sanctions = evs.where((x) => rhaNum(x['prelevementPct']) > 0).length;
     return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           sanctions > 0
-              ? NoteSigh('$sanctions évaluation(s) ayant entraîné une retenue. La retenue découle du barème NS 131 ; elle se corrige en modifiant l’évaluation.',
+              ? NoteSigh('$sanctions évaluation(s) ayant entraîné une retenue. La retenue découle du barème d’évaluation ; elle se corrige en modifiant l’évaluation.',
                   ton: TonSigh.attention, icone: LucideIcons.triangleAlert)
-              : const NoteSigh('Aucune retenue sur la période — évaluations conformes au barème NS 131.', ton: TonSigh.succes, icone: LucideIcons.circleCheck),
+              : const NoteSigh('Aucune retenue sur la période — évaluations conformes au barème d’évaluation.', ton: TonSigh.succes, icone: LucideIcons.circleCheck),
           const SizedBox(height: 12),
           MiniTableauSigh(colonnes: [
             ColonneMini('Période', (x) => rhaVrai(x['periode']) ? '${x['periode']}' : rhaDateFR(x['date'])),
@@ -327,6 +371,7 @@ class FicheEmploye extends StatelessWidget {
                               initiales: {'dateDebut': iso(c.aujourdhui), 'taux': '80', 'beneficiaires': '0'},
                               fiche: transformer)),
                   ],
+                  archivage: ArchivageLot(collection: col, droit: c.droit.annuler),
                   actionsLigne: (context, x) => admActionsLigne(ctx, c, col, x,
                       modifier: (f) => admSaisir(ctx, col: col, champs: _champsAss, titreCreation: '', entite: 'Couverture', existante: f, fiche: transformer)),
                 ),

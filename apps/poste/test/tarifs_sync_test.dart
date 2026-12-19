@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/mere/client_mere.dart';
@@ -24,7 +25,7 @@ typedef M = Map<String, Object?>;
 final auj = DateTime(2026, 10, 30, 10);
 String plus(int n) => tarIso(auj.add(Duration(days: n)));
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin jeu() => jeuLivreAvecGrille();
 
 TarifsPoste poste(Magasin m, String role, String nom, {bool fileul = false, String etiquette = 'P'}) => TarifsPoste(m,
     role: role,
@@ -119,7 +120,7 @@ void main() {
       expect(mm.collection('versionsTarif').toutes.firstWhere((x) => x['code'] == 'MG02' && x['statut'] == 'refuse')['roleDecision'], 'direction');
 
       // 4. Un fileul qui n'a pas reçu une version déjà effective facture à l'ANCIEN prix : le prix se calcule à la date de la pièce, sans connexion.
-      final hors = Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+      final hors = jeuLivreAvecGrille();
       expect(TarifsPoste.prixActe(hors, 'MG01', aujourdhui: auj, date: plus(3)), 5000, reason: 'avant réception : l\'ancien prix, jamais un prix inventé');
 
       // 5. JAMAIS un prix, une demande, un refus ni un motif vers un téléphone (RG-13).
@@ -135,12 +136,14 @@ void main() {
 
       Future<List<String>> recues(String role, Map<String, Object?> extra) async {
         final c = (await appel('POST', '/admin/code', corps: {'etiquette': role, 'role': role, ...extra}, entetes: {'x-admin': 'secret-test'}))['code'];
-        final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-$role', 'plateforme': 'test'});
+        // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+        final uuidCanal = 'dev-$role';
+        final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'POST', '/appairage', corps: {'code': c, 'uuid': uuidCanal, 'plateforme': 'test'}, code: '$c');
         // Le journal est lu PAGE PAR PAGE jusqu'à sa fin : le jeu porte plus de 400 fiches de prix, la première page seule ne prouverait rien.
         final noms = <String>[];
         var depuis = 0;
         while (true) {
-          final pull = await appel('GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+          final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
           if (pull['ops'] == null) fail('pull de $role à $depuis : $pull');
           final ops = (pull['ops'] as List).cast<Map>();
           for (final o in ops) {
@@ -155,7 +158,7 @@ void main() {
       // La mère a écrit les versions, et les demandes ont voyagé : le journal les porte bien (un fileul les reçoit).
       final fileulOps = await recues('fileul', {});
       expect(fileulOps, containsAll(['tarifs', 'versionsTarif', 'propositionsTarif']), reason: 'un fileul reçoit tout');
-      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+      final mobileOps = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
       expect(mobileOps, isNotEmpty, reason: 'le téléphone lit bien le journal (le reste de la configuration lui est servi) : l\'absence des prix est une EXCLUSION, pas un journal vide');
       expect(mobileOps, isNot(contains('tarifs')), reason: 'le référentiel de prix ne part jamais vers un téléphone');
       expect(mobileOps, isNot(contains('versionsTarif')));

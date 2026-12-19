@@ -1,0 +1,656 @@
+{
+ "nom": "rh--ruban",
+ "ecran": "m10-dashboard",
+ "role": "rh",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Assurance du personnel",
+   "rect": [
+    749.5,
+    433.0,
+    222.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Agents et ayants droit",
+   "rect": [
+    979.9,
+    433.0,
+    205.8,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Assurance du personnel",
+   "rect": [
+    1193.7,
+    433.0,
+    222.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    648.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    648.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    648.0,
+    99.5,
+    30.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   986.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   1026.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1070.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1176.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1201.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1216.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1236.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1262.0,
+   0.0,
+   166.0,
+   56.0
+  ],
+  "nom-courant": [
+   1308.0,
+   14.5,
+   98.0,
+   14.0
+  ],
+  "role-courant": [
+   1308.0,
+   28.5,
+   84.7,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Logistique": [
+   8.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   109.7,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   212.7,
+   60.0,
+   55.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   267.7,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   395.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   499.3,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "panneau-ruban": [
+   0.0,
+   100.0,
+   1440.0,
+   292.0
+  ],
+  "pastille-m10-dashboard": [
+   248.0,
+   104.0,
+   168.3,
+   32.0
+  ],
+  "pastille-m10-fiches-poste": [
+   418.3,
+   104.0,
+   144.5,
+   32.0
+  ],
+  "pastille-m10-personnel": [
+   564.8,
+   104.0,
+   108.3,
+   32.0
+  ],
+  "pastille-m10-employe-profil": [
+   675.2,
+   104.0,
+   136.2,
+   32.0
+  ],
+  "pastille-m10-contrats": [
+   813.4,
+   104.0,
+   99.4,
+   32.0
+  ],
+  "pastille-m10-affectations": [
+   914.8,
+   104.0,
+   171.6,
+   32.0
+  ],
+  "pastille-m10-remunerations-a-valider": [
+   1088.4,
+   104.0,
+   179.6,
+   32.0
+  ],
+  "pastille-m10-grille-salariale": [
+   1270.0,
+   104.0,
+   134.0,
+   32.0
+  ],
+  "pastille-m10-evaluations": [
+   248.0,
+   136.0,
+   117.3,
+   32.0
+  ],
+  "pastille-m10-sanctions": [
+   367.3,
+   136.0,
+   107.4,
+   32.0
+  ],
+  "pastille-m10-prestataires": [
+   476.7,
+   136.0,
+   177.4,
+   32.0
+  ],
+  "pastille-m10-planning": [
+   248.0,
+   177.0,
+   157.9,
+   32.0
+  ],
+  "pastille-m10-propositions-planning": [
+   407.9,
+   177.0,
+   198.9,
+   32.0
+  ],
+  "pastille-m10-presences": [
+   608.8,
+   177.0,
+   186.1,
+   32.0
+  ],
+  "pastille-m10-conges": [
+   796.9,
+   177.0,
+   94.1,
+   32.0
+  ],
+  "pastille-m10-missions": [
+   893.0,
+   177.0,
+   158.4,
+   32.0
+  ],
+  "pastille-m10-stats-gardes": [
+   1053.4,
+   177.0,
+   177.3,
+   32.0
+  ],
+  "pastille-m10-stats-permanences": [
+   248.0,
+   209.0,
+   232.4,
+   32.0
+  ],
+  "pastille-m10-stats-presence": [
+   482.4,
+   209.0,
+   229.3,
+   32.0
+  ],
+  "pastille-m10-badges": [
+   248.0,
+   250.0,
+   177.1,
+   32.0
+  ],
+  "pastille-m10-badges-impression": [
+   427.1,
+   250.0,
+   253.5,
+   32.0
+  ],
+  "pastille-m10-badges-modeles": [
+   682.6,
+   250.0,
+   161.0,
+   32.0
+  ],
+  "pastille-m10-badges-verification": [
+   845.6,
+   250.0,
+   153.3,
+   32.0
+  ],
+  "pastille-m10-evenements": [
+   1000.9,
+   250.0,
+   206.1,
+   32.0
+  ],
+  "pastille-m10-participations": [
+   1209.0,
+   250.0,
+   176.6,
+   32.0
+  ],
+  "pastille-m10-securite-entretien": [
+   248.0,
+   282.0,
+   168.4,
+   32.0
+  ],
+  "pastille-m11-dashboard": [
+   248.0,
+   323.0,
+   176.6,
+   32.0
+  ],
+  "pastille-m11-heures-sup": [
+   426.6,
+   323.0,
+   196.2,
+   32.0
+  ],
+  "pastille-m10-primes": [
+   624.8,
+   323.0,
+   89.2,
+   32.0
+  ],
+  "pastille-m11-prets-etudes": [
+   716.0,
+   323.0,
+   149.0,
+   32.0
+  ],
+  "pastille-m11-calcul": [
+   867.0,
+   323.0,
+   148.6,
+   32.0
+  ],
+  "pastille-m11-validation": [
+   1017.6,
+   323.0,
+   170.6,
+   32.0
+  ],
+  "pastille-m11-bulletins": [
+   1190.2,
+   323.0,
+   148.3,
+   32.0
+  ],
+  "pastille-m11-cotisations": [
+   248.0,
+   355.0,
+   225.2,
+   32.0
+  ],
+  "pastille-m11-ortb": [
+   475.2,
+   355.0,
+   153.5,
+   32.0
+  ],
+  "m10-dashboard|fileul": [
+   0.0,
+   392.0,
+   1440.0,
+   479.0
+  ],
+  "fil-ariane": [
+   24.0,
+   408.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   408.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   132.8,
+   408.0,
+   120.5,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   433.0,
+   432.0,
+   28.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   526.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:service": [
+   1066.5,
+   546.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:fonction": [
+   45.0,
+   618.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:typeContrat": [
+   385.5,
+   618.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   648.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:tableau-bord-rh": [
+   912.0,
+   648.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:tableau-bord-rh": [
+   1021.1,
+   648.0,
+   99.5,
+   30.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   716.0,
+   1390.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   730.0,
+   1350.0,
+   20.0
+  ],
+  "kit:kpi": [
+   24.0,
+   894.0,
+   339.0,
+   106.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    986.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    1026.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1070.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1176.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1216.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1262.0,
+    0.0,
+    166.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Replier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}

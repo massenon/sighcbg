@@ -214,8 +214,8 @@ void main() {
       expect(a.mesures.map((x) => x['id']), ['S1', 'S2', 'S3']);
       expect(a.masquees, 0);
     });
-    test('une infirmière ne compare rien', () {
-      const inf = SessionLabo(role: 'infirmier', fonction: 'infirmier');
+    test('un profil sans habilitation sur les résultats ne compare rien', () {
+      const inf = SessionLabo(role: 'caissier', fonction: 'caissier');
       expect(mesuresRendues('P1', 'NFS', jeu(d, session: inf)).visibles, isEmpty);
     });
     test('la variation et la fiche imprimée n’utilisent jamais une antériorité interdite', () {

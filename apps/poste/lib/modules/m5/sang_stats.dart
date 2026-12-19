@@ -82,7 +82,7 @@ class EcranStatsReactifs extends StatelessWidget with EcranMaquette {
               if (sans > 0) ...[
                 const SizedBox(height: 16),
                 NoteSigh(
-                    '${nombre(sans)} référence(s) sans seuil d’alerte. Sans seuil, aucune alerte n’est possible : le seuil se fixe référence par référence à l’écran « Réactifs & consommables » — le document SAGE ne renseigne pas cette colonne.',
+                    '${nombre(sans)} référence(s) sans seuil d’alerte. Sans seuil, aucune alerte n’est possible : le seuil se fixe référence par référence à l’écran « Réactifs & consommables ».',
                     ton: TonSigh.attention,
                     icone: LucideIcons.triangleAlert),
               ],

@@ -113,7 +113,7 @@ class MrcAccesRefuse extends StatelessWidget {
   final String role;
   @override
   Widget build(BuildContext context) => NoteSigh(
-      'Accès refusé : la console du poste mère est réservée à l’administrateur système et à la Directrice Administrative. Le rôle « $role » n’y a pas accès (RG-13).',
+      'Accès refusé : la console du poste mère est réservée à l’administrateur système et à la Directrice Administrative. Le rôle « $role » n’y a pas accès.',
       ton: TonSigh.danger,
       icone: LucideIcons.shieldAlert);
 }
@@ -204,11 +204,13 @@ Future<({bool ok, String secret})> mrcConfirmerNommee(BuildContext context,
             onChanged: (v) => exacte.value = mrcPhraseExacte(phrase, v)),
         if (libelleSecret != null) ...[
           const SizedBox(height: 10),
-          TextField(
-              key: const Key('mrc-secret'),
-              controller: secret,
-              obscureText: true,
-              decoration: InputDecoration(isDense: true, border: const OutlineInputBorder(), labelText: libelleSecret)),
+          BasculeMotDePasse(
+              cleOeil: const Key('mrc-secret:oeil'),
+              constructeur: (_, masque, oeil) => TextField(
+                  key: const Key('mrc-secret'),
+                  controller: secret,
+                  obscureText: masque,
+                  decoration: InputDecoration(isDense: true, border: const OutlineInputBorder(), labelText: libelleSecret, suffixIcon: oeil))),
         ],
       ]),
       pied: (fermer) => [

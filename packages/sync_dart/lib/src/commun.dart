@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart' as c;
+import 'package:sigh_domaine/sigh_domaine.dart' show seuilSeme, cleDelaiReponseRelais;
 import 'package:sqlite3/sqlite3.dart';
 
 /// `--nom=valeur` → valeur (ou le défaut).
@@ -17,6 +18,11 @@ String arg(List<String> args, String nom, String defaut) {
 }
 
 String sha256hex(String s) => c.sha256.convert(utf8.encode(s)).toString();
+
+/// Le NUMÉRO DE VERSION du protocole de synchronisation (entier de 1 à 9999, décision U 9 du 23/11/2026). C'est LA source : la mère le PUBLIE dans ses indicateurs de battement
+/// (`protocole`), le relais l'accepte et l'affiche, rien d'autre ne l'écrit. À augmenter quand le format des enveloppes, du journal ou des rangs change d'une façon qui ne se lit pas
+/// à l'ancienne ; ne jamais le recopier ailleurs.
+const int versionProtocole = 1;
 
 final Random _alea = Random.secure();
 String hexAlea(int octets) => List.generate(octets, (_) => _alea.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
@@ -98,9 +104,15 @@ Database ouvrirSqlite(String chemin, [String cle = '']) {
 /// Base locale SQLite : méta-données, transactions (la plus extérieure décide).
 class Base {
   Base(String chemin, [String cle = '']) : db = ouvrirSqlite(chemin, cle) {
-    db.execute('PRAGMA journal_mode = WAL');
-    db.execute('PRAGMA busy_timeout = 5000');
-    db.execute('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)');
+    try {
+      db.execute('PRAGMA journal_mode = WAL');
+      db.execute('PRAGMA busy_timeout = 5000');
+      db.execute('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)');
+    } catch (_) {
+      // Une ouverture refusée (ex. base chiffrée ouverte sans clé) ne laisse pas la connexion ouverte : sous Windows elle verrouillerait le fichier.
+      db.dispose();
+      rethrow;
+    }
   }
 
   final Database db;
@@ -138,8 +150,17 @@ class Base {
 }
 
 /// Lit un corps JSON de requête HTTP (vide → `{}`).
+///
+/// ROBUSTESSE (10/12/2026) : un client qui coupe PENDANT l'envoi du corps fait échouer la lecture (`HttpException: Connection closed while receiving data`). Cette erreur devient un
+/// refus nommé (`Err(400, 'corps_interrompu')`) : l'appelant la lit DANS son `try` et répond proprement (ou constate que le client est parti) ; elle ne remonte jamais jusqu'à la zone
+/// du serveur, où elle tuait le processus — la mère comprise.
 Future<Map<String, Object?>> corpsJson(HttpRequest req) async {
-  final texte = await utf8.decoder.bind(req).join();
+  final String texte;
+  try {
+    texte = await utf8.decoder.bind(req).join();
+  } catch (e) {
+    throw Err(400, 'corps_interrompu', 'Le corps de la requête n’a pas pu être lu en entier (client parti pendant l’envoi ?) : $e', {'geste': 'Renvoyer la requête'});
+  }
   if (texte.trim().isEmpty) return {};
   try {
     final j = jsonDecode(texte);
@@ -158,6 +179,22 @@ Future<void> repondre(HttpRequest req, int statut, Object? corps) async {
     ..add(octets);
   await req.response.close();
 }
+
+/// DÉLAI D'UNE RÉPONSE du relais (millisecondes). 1,5 s ne laissait aucune marge à un relais d'essai (serveur intégré de PHP : une requête à la fois, ~0,7 s chacune) ni à un
+/// hébergement mutualisé au premier appel : le téléphone et la mère concluaient « réseau » alors que le relais répondait. La connexion garde son délai court (relais éteint : refus immédiat).
+/// Depuis le 24/11/2026 (« rien en dur ») : c'est le RÉGLAGE de la clinique `relais.delaiReponseMs` (définition du domaine, défaut et bornes). Ici, sa valeur d'attente, lue de la
+/// définition ; la mère relit la version en vigueur dans sa base ([Mere.delaiRelaisMs]), le téléphone reçoit la valeur injectée ([ConfigMobile.delaiReponseRelaisMs]).
+int delaiReponseRelaisDefautMs() => seuilSeme(cleDelaiReponseRelais);
+
+/// L'adresse du relais telle qu'on la tape : « relais.exemple.bj » suffit (https:// ajouté) ; `http://hôte:port` est gardée telle quelle (essai en réseau local). Vide : vide.
+String normaliserAdresseRelais(String saisie) {
+  final s = saisie.trim().replaceAll(RegExp(r'/+$'), '');
+  if (s.isEmpty) return '';
+  return RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(s) ? s : 'https://$s';
+}
+
+/// L'adresse d'un relais est-elle utilisable (http ou https, un hôte) ?
+bool adresseRelaisValide(String adresse) => RegExp(r'^https?://[^\s/:]+(:\d{1,5})?(/[^\s]*)?$').hasMatch(adresse);
 
 /// Annonce au processus parent (le banc) que le serveur écoute : une ligne `PRET <port>` sur la sortie standard.
 void annoncerPret(int port) {

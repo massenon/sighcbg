@@ -25,6 +25,8 @@ class Reglages
         'fileul_retard_journal' => ['defaut' => 500, 'min' => 10, 'max' => 100000, 'unite' => 'opérations', 'libelle' => 'Fileul en retard au-delà de (journal)'],
         'mobile_en_retard_min' => ['defaut' => 720, 'min' => 30, 'max' => 10080, 'unite' => 'min', 'libelle' => 'Mobile en retard au-delà de'],
         'mobile_silencieux_min' => ['defaut' => 2880, 'min' => 60, 'max' => 43200, 'unite' => 'min', 'libelle' => 'Mobile silencieux au-delà de'],
+        // Décision U 11 du 23/11/2026 : un fileul appairé et jamais contacté passe en ALERTE après un jour (et non trois).
+        'fileul_jamais_vu_jours' => ['defaut' => 1, 'min' => 1, 'max' => 30, 'unite' => 'jours', 'libelle' => 'Fileul jamais vu : alerte après'],
         'boite_enveloppes_max' => ['defaut' => 200, 'min' => 10, 'max' => 100000, 'unite' => 'enveloppes', 'libelle' => 'Boîte qui grossit au-delà de'],
     ];
 
@@ -65,6 +67,19 @@ class Reglages
     public static function valeur(string $nom): int
     {
         return self::toutes()[$nom];
+    }
+
+    /**
+     * Le silence de la mère au-delà duquel le relais lève l'alerte « battement » (décision U 4 du 23/11/2026) : le réglage « mère silencieuse » LU EN BASE (5 minutes par défaut, borné), jamais
+     * une constante du code. Seul le banc d'essai peut le raccourcir (RELAIS_SEUIL_BATTEMENT_MS, honoré quand les crochets du banc sont ouverts : jamais en production).
+     */
+    public static function seuilBattementMs(): int
+    {
+        if ((bool) config('relais.banc')) {
+            return (int) config('relais.seuil_battement_ms');
+        }
+
+        return self::valeur('mere_silencieuse_min') * 60000;
     }
 
     /**

@@ -343,6 +343,52 @@ class SynchronisationTest extends TestCase
         $this->assertDatabaseMissing('relais_alertes', ['type' => 'fileul_silencieux']);
     }
 
+    public function test_un_fileul_jamais_vu_leve_une_alerte_apres_un_jour_reglable_en_base(): void
+    {
+        $this->assertSame(1, Reglages::valeur('fileul_jamais_vu_jours'), 'décision U 11 : un jour par défaut, jamais trois');
+        $t = $this->maintenant();
+        // Premier relevé du poste il y a 23 h : encore dans le délai.
+        DB::table('relais_synchro_historique')->insert(['quand' => $t - 23 * 3600000, 'nature' => 'fileul', 'ref' => 'F1', 'dernier_contact' => null]);
+        $this->mere([$this->fileul('F1', null, null)]);
+        Surveillance::evaluer();
+        $this->assertDatabaseMissing('relais_alertes', ['type' => 'fileul_jamais_vu']);
+        // Il y a 25 h : l'alerte se lève, sans nom de personne.
+        DB::table('relais_synchro_historique')->update(['quand' => $t - 25 * 3600000]);
+        Surveillance::evaluer();
+        $this->assertDatabaseHas('relais_alertes', ['type' => 'fileul_jamais_vu', 'fin' => null]);
+        $this->assertStringContainsString('jamais vu', (string) DB::table('relais_alertes')->where('type', 'fileul_jamais_vu')->value('detail'));
+        // Le réglage en base prime : trois jours, l'alerte se résout.
+        $this->assertSame([], Reglages::poser(['fileul_jamais_vu_jours' => 3], 'test'));
+        Surveillance::evaluer();
+        $this->assertDatabaseMissing('relais_alertes', ['type' => 'fileul_jamais_vu', 'fin' => null]);
+        // Un poste qui a pris contact n'est plus « jamais vu ».
+        $this->assertSame([], Reglages::poser(['fileul_jamais_vu_jours' => 1], 'test'));
+        $this->mere([$this->fileul('F1', 60000, 0)]);
+        Surveillance::evaluer();
+        $this->assertDatabaseMissing('relais_alertes', ['type' => 'fileul_jamais_vu', 'fin' => null]);
+    }
+
+    public function test_l_alerte_de_battement_lit_le_reglage_en_base(): void
+    {
+        $t = $this->maintenant();
+        // La mère a battu il y a 3 minutes : en deçà du défaut (5 min), pas d'alerte.
+        DB::table('relais_meta')->updateOrInsert(['k' => 'battement'], ['v' => (string) ($t - 180000)]);
+        $this->assertSame(300000, Reglages::seuilBattementMs());
+        Surveillance::evaluer();
+        $this->assertDatabaseMissing('relais_alertes', ['type' => 'battement', 'fin' => null]);
+        // Le réglage « mère silencieuse » est ramené à 2 minutes : la même mère est maintenant silencieuse.
+        $this->assertSame([], Reglages::poser(['mere_en_retard_min' => 1, 'mere_silencieuse_min' => 2], 'test'));
+        $this->assertSame(120000, Reglages::seuilBattementMs());
+        Surveillance::evaluer();
+        $this->assertDatabaseHas('relais_alertes', ['type' => 'battement', 'fin' => null]);
+    }
+
+    public function test_la_version_du_protocole_publiee_par_la_mere_est_acceptee_et_lue(): void
+    {
+        $this->mere([], 0, ['protocole' => 1]);
+        $this->assertSame(1, Etat::mere()['protocole']);
+    }
+
     public function test_un_mobile_silencieux_et_une_boite_qui_grossit_levent_leurs_alertes(): void
     {
         $this->mobile('mob-silencieux', 4000 * self::MIN, 4000 * self::MIN);

@@ -3,6 +3,7 @@
 use App\Relais\Sauvegarde\Reglages;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -51,6 +52,6 @@ return new class extends Migration
         foreach (['relais_sauv_liens', 'relais_sauv_copies', 'relais_sauv_blocs'] as $table) {
             Schema::dropIfExists($table);
         }
-        \Illuminate\Support\Facades\DB::table('relais_meta')->where('k', 'like', 'reglage.sauvegarde.%')->delete();
+        DB::table('relais_meta')->where('k', 'like', 'reglage.sauvegarde.%')->delete();
     }
 };

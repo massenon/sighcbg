@@ -40,7 +40,7 @@ void main() {
       final k = kpis(t);
       expect([k['Vacations travaillées'], k['Gardes'], k['Agents concernés'], k['Moyenne par agent']], ['391', '298', '34', '11.5']);
       expect(indices(t)['Vacations travaillées'], 'sur 30 jour(s)');
-      expect(indices(t)['Gardes'], 'multiplicateur des primes NS 132');
+      expect(indices(t)['Gardes'], 'multiplicateur des primes');
       expect(find.text('Gardes par agent — du 18/07/2026 au 16/08/2026'), findsOneWidget);
       final lignes = t.widget<TableauSigh>(find.byType(TableauSigh)).lignes;
       final tab = (c['table'] as Map)['lignes'] as List;
@@ -115,7 +115,7 @@ void main() {
       expect(find.text('Vacations travaillées'), findsWidgets);
       expect(find.text(intituleSigne(magasinM14(), PaiQualite.surveillant, 'Le Surveillant Général')), findsWidgets);
       expect(find.text('GEVAMIAN Yelia'), findsWidgets);
-      expect(find.text(intituleSigne(magasinM14(), PaiQualite.daf, 'La Directrice Administrative')), findsWidgets);
+      expect(find.text('La Direction'), findsWidgets);
       expect(find.text('TOTAL'), findsNWidgets(2)); // l'en-tête de la colonne et la ligne de total
     });
   });
@@ -161,7 +161,7 @@ void main() {
       expect(find.text('Statistiques des permanences'), findsWidgets);
       expect(find.text('51'), findsWidgets);
       expect(find.text(intituleSigne(magasinM14(), PaiQualite.surveillant, 'Le Surveillant')), findsWidgets);
-      expect(find.text(intituleSigne(magasinM14(), PaiQualite.daf, 'La Directrice de l’Administration et des Finances')), findsWidgets);
+      expect(find.text('La Direction'), findsWidgets);
     });
   });
 

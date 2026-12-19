@@ -1,0 +1,57 @@
+{
+  "_source": "Demande de la Direction du 08/12/2026 (Dotations, dons & gratuités) et sa proposition détaillée (écrans A et B, cas d'utilisation 1 à 3, plan de recette : tests 1, 2 et 3). Vecteurs écrits à la main depuis l'exemple de la recette (enveloppe de 100 000 FCFA, prise en charge de 70 000 puis de 40 000) : la maquette n'est pas dans ce dépôt. Comptes : banque 521100 (validé le 07/12/2026) ; 477000, 658200, 241000, 141800, 601000, 758000 PROPOSÉS, à valider par le comptable. Donateurs, patients et montants FICTIFS.",
+  "jour": "2026-12-08",
+  "enveloppe": {
+    "id": "ENV1", "numero": "ENV-2026-00001", "type": "financiere", "donateurId": "DNT1", "donateur": "Fondation d'essai", "categorieDonateur": "fondation",
+    "libelle": "Soins de maternité aux patientes indigentes", "montant": 100000, "dateReception": "2026-12-01", "dateExpiration": "2027-06-30",
+    "perimetre": ["maternite"], "validee": true, "modaliteId": "MV-ENV1"
+  },
+  "fondsInterne": {
+    "id": "ENV2", "numero": "ENV-2026-00002", "type": "financiere", "donateurId": "DNT2", "donateur": "Fonds social de la clinique", "categorieDonateur": "fonds_interne",
+    "montant": 500000, "dateReception": "2026-12-01", "perimetre": [], "validee": true, "modaliteId": "MV-ENV2"
+  },
+  "pec": {
+    "id": "PCS1", "numero": "PCS-2026-00001", "patientId": "PAT9001", "patientCode": "X/1/26", "patient": "PATIENTE FICTIVE Une", "motif": "indigence",
+    "enquete": {"justificatif": "Enquête sociale n° 1 (fictive)"}, "taux": 100, "montantEstime": 150000, "enveloppeId": "ENV1", "statutPec": "approuvee",
+    "validateur": "Direction d'essai", "dateValidation": "2026-12-02", "date": "2026-12-02"
+  },
+  "facture70": {
+    "id": "FACD1", "numero": "FN-2026-09001", "patientId": "PAT9001", "patient": "PATIENTE FICTIVE Une", "patientCode": "X/1/26", "date": "2026-12-08",
+    "lignes": [
+      {"id": "L1", "designation": "Accouchement (fictif)", "categorie": "acte", "secteur": "Maternité", "montant": 70000, "partPatient": 70000},
+      {"id": "L2", "designation": "Analyse (fictive)", "categorie": "analyse", "montant": 5000, "partPatient": 5000}
+    ]
+  },
+  "facture40": {
+    "id": "FACD2", "numero": "FN-2026-09002", "patientId": "PAT9001", "patient": "PATIENTE FICTIVE Une", "patientCode": "X/1/26", "date": "2026-12-09",
+    "lignes": [
+      {"id": "L1", "designation": "Hospitalisation maternité (fictive)", "categorie": "acte", "secteur": "Maternité", "montant": 40000, "partPatient": 40000}
+    ]
+  },
+  "versement70": {"id": "VRS1", "numero": "VRS-2026-90001", "sens": "versement", "type": "dotation", "modalite": "MV-ENV1", "montant": 70000, "factureId": "FACD1", "factureNumero": "FN-2026-09001", "patientId": "PAT9001", "patientCode": "X/1/26", "patient": "PATIENTE FICTIVE Une", "date": "2026-12-08", "caissier": "Caissier d'essai", "lignes": ["L1"], "statut": "actif"},
+  "attendus": {
+    "soldeApres70": 30000,
+    "plafond40": {"dotation": 30000, "patient": 10000},
+    "eligibleFacture70": 70000,
+    "refus": {
+      "soldeInsuffisant": "DOT_SOLDE_INSUFFISANT",
+      "expiree": "DOT_ENVELOPPE_EXPIREE",
+      "nonValidee": "DOT_ENVELOPPE_NON_VALIDEE",
+      "cloturee": "DOT_ENVELOPPE_CLOTUREE",
+      "horsPerimetre": "DOT_HORS_PERIMETRE",
+      "pecAbsente": "DOT_PEC_ABSENTE",
+      "validationDirection": "DOT_VALIDATION_DIRECTION",
+      "motifPersonnel": "DOT_MOTIF_PERSONNEL",
+      "venteStockDon": "DOT_VENTE_STOCK_DON",
+      "stockDonInsuffisant": "DOT_STOCK_DON_INSUFFISANT"
+    },
+    "ecritureReceptionExterne": [["521100", 100000, 0], ["477000", 0, 100000]],
+    "ecritureEquipement": [["241000", 2500000, 0], ["141800", 0, 2500000]]
+  },
+  "stock": {
+    "enveloppeNature": {"id": "ENV3", "numero": "ENV-2026-00003", "type": "nature", "donateur": "ONG d'essai", "categorieDonateur": "ong", "validee": true, "valeurEstimee": 750000},
+    "produit": {"id": "PRDX1", "designation": "Amoxicilline 500 mg gélule (fictive)", "stockDetail": 100, "stockGros": 0, "stock": 100, "cump": 40},
+    "lotCommercial": {"id": "LOTX1", "produitId": "PRDX1", "numeroLot": "COM-1", "datePeremption": "2027-01-31", "quantiteRestante": 100, "statut": "actif"},
+    "ligneDon": {"produitId": "PRDX1", "quantite": 500, "numeroLot": "LOT-DON-2026", "datePeremption": "2026-12-31", "valeurUnitaireEstimee": 1500}
+  }
+}

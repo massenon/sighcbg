@@ -1,0 +1,821 @@
+{
+ "nom": "cfg-102-notifications-son",
+ "ecran": "cfg-notifications",
+ "ecrans": [
+  "cfg-notifications"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Tester la sonorisation",
+   "rect": [
+    45.0,
+    116.0,
+    203.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer le paramétrage",
+   "rect": [
+    1191.6,
+    358.0,
+    203.4,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    527.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    583.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    652.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    734.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    803.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    859.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    915.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Classer (module et niveau)",
+   "icone": true,
+   "rect": [
+    1351.4,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1375.0,
+    85.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   582.8,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   849.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   904.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.1,
+   60.0,
+   91.4,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1256.6,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1361.0,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-notifications|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "cfb:notif:reglages-son": [
+   45.0,
+   4.0,
+   1350.0,
+   96.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   4.0,
+   669.0,
+   60.0
+  ],
+  "kit:champ:profil": [
+   45.0,
+   4.0,
+   669.0,
+   60.0
+  ],
+  "kit:champ:temporisation": [
+   726.0,
+   4.0,
+   669.0,
+   60.0
+  ],
+  "kit:note": [
+   45.0,
+   170.0,
+   1350.0,
+   34.0
+  ],
+  "kit:kpi": [
+   24.0,
+   241.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   258.0,
+   144.5,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   278.0,
+   29.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   258.0,
+   36.0,
+   36.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   344.0,
+   1390.0,
+   57.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   362.0,
+   1146.6,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   401.0,
+   1390.0,
+   866.0
+  ],
+  "kit:champ:filtreModule": [
+   41.0,
+   413.0,
+   442.0,
+   60.0
+  ],
+  "kit:champ:filtreNiveau": [
+   499.0,
+   413.0,
+   442.0,
+   60.0
+  ],
+  "kit:champ:filtreRole": [
+   957.0,
+   413.0,
+   442.0,
+   60.0
+  ],
+  "cfb:canal:admission:app": [
+   969.4,
+   521.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:admission:sms": [
+   1106.2,
+   521.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:admission:mail": [
+   1231.5,
+   521.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:admission": [
+   1351.4,
+   527.0,
+   36.0,
+   36.0
+  ],
+  "cfb:canal:sortie:app": [
+   969.4,
+   577.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:sortie:sms": [
+   1106.2,
+   577.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:sortie:mail": [
+   1231.5,
+   577.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:sortie": [
+   1351.4,
+   583.0,
+   36.0,
+   36.0
+  ],
+  "cfb:canal:rupture:app": [
+   969.4,
+   646.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:rupture:sms": [
+   1106.2,
+   646.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:rupture:mail": [
+   1231.5,
+   646.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:rupture": [
+   1351.4,
+   652.0,
+   36.0,
+   36.0
+  ],
+  "cfb:canal:peremption:app": [
+   969.4,
+   728.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:peremption:sms": [
+   1106.2,
+   728.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:peremption:mail": [
+   1231.5,
+   728.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:peremption": [
+   1351.4,
+   734.0,
+   36.0,
+   36.0
+  ],
+  "cfb:canal:resultat:app": [
+   969.4,
+   797.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:resultat:sms": [
+   1106.2,
+   797.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:resultat:mail": [
+   1231.5,
+   797.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:resultat": [
+   1351.4,
+   803.0,
+   36.0,
+   36.0
+  ],
+  "cfb:canal:facture:app": [
+   969.4,
+   853.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:facture:sms": [
+   1106.2,
+   853.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:facture:mail": [
+   1231.5,
+   853.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:facture": [
+   1351.4,
+   859.0,
+   36.0,
+   36.0
+  ],
+  "cfb:canal:commande:app": [
+   969.4,
+   909.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:commande:sms": [
+   1106.2,
+   909.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:commande:mail": [
+   1231.5,
+   909.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:commande": [
+   1351.4,
+   915.0,
+   36.0,
+   36.0
+  ],
+  "cfb:canal:paie:app": [
+   969.4,
+   965.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:paie:sms": [
+   1106.2,
+   965.0,
+   48.0,
+   48.0
+  ],
+  "cfb:canal:paie:mail": [
+   1231.5,
+   965.0,
+   48.0,
+   48.0
+  ],
+  "cfb:notif:ouvrir-classer:paie": [
+   1351.4,
+   971.0,
+   36.0,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    527.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    583.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    652.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    734.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    803.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    859.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    915.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Classer (module et niveau)",
+   "rect": [
+    1351.4,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1375.0,
+    85.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

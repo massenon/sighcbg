@@ -1,0 +1,17 @@
+{
+ "id": "m8-file-encaissement",
+ "titre": "File d’encaissement",
+ "libelle": "File d’encaissement",
+ "domaine": "Caisse",
+ "module": "M8",
+ "moduleLibelle": "Encaissements & caisse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-file-encaissement"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1130
+}

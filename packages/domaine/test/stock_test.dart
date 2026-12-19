@@ -194,7 +194,7 @@ void main() {
               'perime')
           .length;
       expect((d()['notes']! as List), [
-        '$nb produit(s) sous le seuil d’alerte — établir un bon de commande (validation DA requise, RG-04).',
+        '$nb produit(s) sous le seuil d’alerte — établir un bon de commande (validation DA requise).',
         '$pe lot(s) périmé(s) — retour aux fournisseurs habilités (CAME, SoBAPS) et valorisation de la perte.',
       ]);
     });
@@ -301,7 +301,7 @@ void main() {
           final m = mouvementsDuStock(mouvements, type, def[0], def[1]);
           final att = carte(e()['mouvementsDefaut']);
           expect([for (final x in m) x['justificatif']],
-              colonne(att, 'JUSTIFICATIF (RG-03)'));
+              colonne(att, 'JUSTIFICATIF'));
           expect([for (final x in m) '${x['quantite']}'],
               colonne(att, 'QUANTITÉ'));
         });
@@ -313,7 +313,7 @@ void main() {
           final m = mouvementsDuStock(
               mouvements, type, '${pl['debut']}', '${pl['fin']}');
           expect([for (final x in m) x['justificatif']],
-              colonne(pl['table'], 'JUSTIFICATIF (RG-03)'));
+              colonne(pl['table'], 'JUSTIFICATIF'));
         });
       });
     }
@@ -489,7 +489,7 @@ void main() {
         if (sortie['creee'] == null) {
           // soit un champ obligatoire manque (contrôle du formulaire, côté écran), soit RG-03
           if (erreurs.isEmpty) {
-            expect(refus, 'RG-03 — le stock ne peut pas devenir négatif.');
+            expect(refus, 'Le stock ne peut pas devenir négatif.');
             expect(toasts, contains(refus));
           } else {
             expect(refus, isNull);
@@ -541,6 +541,26 @@ void main() {
       expect(kpi(d, 'Valeur totale du stock'), money(valeurStock([])));
       expect(aReapprovisionner(<Map<String, Object?>>[]), isEmpty);
       expect(ordreFefo(<Map<String, Object?>>[]), isEmpty);
+    });
+  });
+
+  group('compteur « sous le seuil » : une seule manière de compter', () {
+    // Le même seuil (10) pour les trois stocks : le détail et le gros, plus petits que le total, passent plus souvent dessous.
+    final produits = <Map<String, Object?>>[
+      {'stock': 12, 'stockDetail': 4, 'stockGros': 8, 'seuilAlerte': 10},
+      {'stock': 0, 'stockDetail': 0, 'stockGros': 0, 'seuilAlerte': 10},
+      {'stock': 30, 'stockDetail': 20, 'stockGros': 10, 'seuilAlerte': 10},
+      {'stock': 5, 'stockDetail': 5, 'stockGros': 0}, // seuil non fixé : seule la rupture compte
+      {'stock': 0, 'stockDetail': 0, 'stockGros': 0, 'seuilAlerte': ''}, // seuil vide = non fixé : rupture
+    ];
+    test('stock total, détail, gros : rupture comprise, un produit compté une fois', () {
+      expect(nombreSousSeuil(produits), 2);
+      expect(nombreSousSeuil(produits, champ: 'stockDetail'), 3);
+      expect(nombreSousSeuil(produits, champ: 'stockGros'), 5);
+    });
+    test('hors rupture = le compteur moins les ruptures', () {
+      expect(produits.where((p) => sousSeuilHorsRupture(p['stock'], p['seuilAlerte'])).length, 0);
+      expect(nombreSousSeuil([]), 0);
     });
   });
 

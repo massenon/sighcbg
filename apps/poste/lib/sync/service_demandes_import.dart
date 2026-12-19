@@ -21,10 +21,10 @@ import 'pont_activite.dart' show collectionsActivite, collectionsDeLaMereSeule;
 ///  * FILEUL rattaché : un jeu dont les cibles sont de la configuration de la mère s'écrit DIRECTEMENT ici (l'agent le voit aussitôt, les gardes « réglé sur la mère » étant levées pour ce
 ///    geste seul) et une demande part AUTOMATIQUEMENT à la mère ([importerEtDemander]). Les fiches portent l'IDENTITÉ de la demande (la même chez la mère : une fiche par code) et le marquage
 ///    « en attente de la mère ». Quand le verdict revient, [reconcilierVerdicts] en donne la suite : confirmé, le marquage tombe (la fiche de la mère a remplacé la sienne) ; refusé, le lot
-///    est RESTITUÉ (archivé, RG-14 ; une fiche qu'une pièce émise utilise reste, marquée « refusée par la mère ») — jamais disparu en silence — et une notification le dit. Mère
+///    est RESTITUÉ (archivé ; une fiche qu'une pièce émise utilise reste, marquée « refusée par la mère ») — jamais disparu en silence — et une notification le dit. Mère
 ///    injoignable : la demande attend dans la file du fileul, jamais dite « appliquée » avant la confirmation.
 ///  * MÈRE : [demarrerMere] puis [traiterEnAttente] — elle REJOUE chaque demande sous le rôle et le nom de son AUTEUR, avec SA matrice en force, applique par le chemin de l'import local
-///    ou refuse en nommant, journalise (RG-12) et écrit le verdict sur la même fiche. Le traitement est BRANCHÉ au démarrage de la mère (`main.dart`) : un test le prouve à travers le vrai
+///    ou refuse en nommant, journalise et écrit le verdict sur la même fiche. Le traitement est BRANCHÉ au démarrage de la mère (`main.dart`) : un test le prouve à travers le vrai
 ///    poste (`demandes_import_sync_test.dart`).
 ///
 /// Un import fait AU POSTE DE LA MÈRE reste local et direct : aucune demande. Un jeu RESTREINT ne passe jamais par une demande.
@@ -162,7 +162,7 @@ class ServiceDemandesImport {
               }, journaliser: false);
               if (etaitApplique) {
                 _notifier(d, 'import_non_retenu', 'Import refusé par la mère, écriture restituée',
-                  'La mère a refusé « ${d['jeuLibelle'] ?? d['jeu']} » (${d['fichier'] ?? ''}) : ${d['resultatCode']} : ${d['resultatMotif']}. ${r.archives} fiche(s) restituée(s) (archivées, RG-14)'
+                  'La mère a refusé « ${d['jeuLibelle'] ?? d['jeu']} » (${d['fichier'] ?? ''}) : ${d['resultatCode']} : ${d['resultatMotif']}. ${r.archives} fiche(s) restituée(s) (archivées)'
                   '${r.gardees.isEmpty ? '' : ', ${r.gardees.length} gardée(s) parce qu’une pièce émise s’appuie dessus (marquées « refusée par la mère »)'}. ${d['resultatGeste'] ?? ''}');
               }
               n++;

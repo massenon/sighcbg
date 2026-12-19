@@ -2,6 +2,7 @@
 // stockage en mémoire. Ce que ces tests NE prouvent PAS : le Keystore Android, le lancement sur appareil, SQLCipher.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show mobPinBlocage;
 import 'package:sigh_mobile/core/coffre_pin_securise.dart';
 import 'package:sigh_mobile/main.dart';
 import 'package:sigh_mobile/moteur/moteur_mobile.dart';
@@ -48,6 +49,9 @@ Future<Stockage> stockageAvecCode(String code) async {
 bool accueilVisible() => find.byKey(const Key('ouvrir-lot')).evaluate().isNotEmpty;
 
 void main() {
+  // Le blocage de 30 s après trois essais est LEVÉ par défaut (26/11/2026) ; ces essais le remettent pour éprouver le mécanisme, puis le lèvent.
+  setUpAll(() => mobPinBlocage = const Duration(seconds: 30));
+  tearDownAll(() => mobPinBlocage = Duration.zero);
   group('démarrage à froid', () {
     testWidgets('sans appairage : l\'appairage vient en premier, ni PIN ni accueil ; puis le code se choisit AVANT l\'accueil, sous le nom de l\'agent', (t) async {
       final s = Stockage();

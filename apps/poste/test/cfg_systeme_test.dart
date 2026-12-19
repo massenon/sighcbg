@@ -4,11 +4,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart'
-    show cfbChampsDeTestConserves, cfbEssentielles, cfbPlanVidage, paiActivites, paiBasculeNs131, paiBasculeNs132, paiFicheBascule;
+    show IdentiteClinique, cfbChampsDeTestConserves, cfbEssentielles, cfbPlanVidage, paiActivites, paiBasculeNs131, paiBasculeNs132, paiFicheBascule;
+import 'package:sigh_poste/donnees/base_portable_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
 
+import 'aide_admin.dart';
+import 'aide_nettoyage.dart';
 import 'aide_polices.dart';
 import 'm14_aide.dart';
 
@@ -28,7 +31,7 @@ void main() {
   casM14('ouverture : quatre onglets, quatre indicateurs CALCULÉS sur le magasin, persistance dite honnêtement (en mémoire)', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-systeme');
-    for (final k in ['Installation et données', 'Corbeille', 'Barème NS 131', 'Jeux de test']) {
+    for (final k in ['Installation et données', 'Corbeille', 'Barème d’évaluation', 'Jeux de test']) {
       expect(find.text(k), findsWidgets, reason: k);
     }
     final noms = cfbNomsCollections();
@@ -86,7 +89,7 @@ void main() {
     await ouvrirM14(t, m, 'cfg-systeme');
     await onglet(t, 'bareme');
     expect(find.text('Fermée'), findsOneWidget);
-    expect(find.text('NS 131/07/DM/DA/CBG/2026'), findsWidgets);
+    expect(find.textContaining('NS 131'), findsNothing, reason: 'la référence de la note ne s’affiche plus (25/11/2026)');
     expect(find.text('13/07/2026'), findsOneWidget);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Autoriser la modification'));
     expect(find.textContaining('Le barème fixe les retenues sur salaire.'), findsOneWidget);
@@ -132,8 +135,8 @@ void main() {
     expect(m.collection('patients').toutes.length, avant);
   });
 
-  casM14('ARCHIVER le jeu de démonstration (geste par défaut, RG-14) : motif exigé, rien n’est supprimé, bilan affiché, Corbeille, journal conservé, essentielles intactes', (t) async {
-    final m = magasinM14();
+  casM14('ARCHIVER le jeu de démonstration (geste par défaut) : motif exigé, rien n’est supprimé, bilan affiché, Corbeille, journal conservé, essentielles intactes', (t) async {
+    final m = avecAdminInstallation(magasinM14());
     final produits = m.collection('produits').toutes.length;
     final patients = m.collection('patients').toutes.length;
     final personnel = jsonEncode(m.collection('personnel').toutes);
@@ -145,7 +148,7 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Autoriser'));
     expect(find.text('Mise en production'), findsOneWidget);
     await toucherM14(t, find.byKey(const Key('cfb:reinit:archiver')));
-    expect(find.textContaining('Rien n’est supprimé (RG-14)'), findsOneWidget, reason: 'la confirmation DIT que rien n’est supprimé');
+    expect(find.textContaining('Rien n’est supprimé'), findsOneWidget, reason: 'la confirmation DIT que rien n’est supprimé');
     await t.tap(find.widgetWithText(BoutonSigh, 'Archiver le jeu de démonstration').last);
     await t.pump(const Duration(milliseconds: 400));
     expect(m.collection('patients').actives, isNotEmpty, reason: 'sans motif, rien ne part');
@@ -179,7 +182,7 @@ void main() {
   });
 
   casM14('SUPPRESSION PHYSIQUE (seconde porte, contraire à RG-14) : motif PUIS confirmation nommée ; les données d’ACTIVITÉ, la corbeille et le journal partent, le paramétrage et les droits restent ; le vidage est l’UNIQUE entrée du journal neuf', (t) async {
-    final m = magasinM14();
+    final m = avecAdminInstallation(magasinM14());
     final produits = m.collection('produits').toutes.length;
     final patients = m.collection('patients').toutes.length;
     // Une fiche archivée pendant les essais (référentiel conservé) : la corbeille doit être vide après le vidage (Direction, 02/11/2026).
@@ -189,7 +192,15 @@ void main() {
     final archivees = cfbNomsCollections().where((n) => !gardees.contains(n)).fold<int>(0, (a, n) => a + m.collection(n).archivees.length);
     expect(archivees, greaterThan(0));
     final comptesAvant = m.collection('utilisateurs').toutes.length;
-    final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, {...cfbEssentielles, ...cfbCollectionsTechniques});
+    final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, cfbCollectionsConservees());
+    final fictifs = m.collection('prestataires').toutes.where((f) => f['fictif'] == true).length;
+    // La sauvegarde qui précède la suppression est CHIFFRÉE (fichier .sghx du poste, clé de la clinique), écrite puis relue (Direction, 21/11/2026).
+    final tmp = Directory.systemTemp.createTempSync('sigh-supp-ecran-');
+    addTearDown(() => supprimerTemp(tmp));
+    ServiceBasePortable(
+        magasin: m, dossierDonnees: tmp.path, role: () => 'fileul', cleClinique: () async => List<int>.generate(32, (i) => (i * 7 + 3) % 256), peut: (_) => true, rattache: () => false)
+      .installer();
+    final dossierSauvegardes = Directory('${tmp.path}/sauvegardes-avant-suppression');
     final effectif = m.collection('personnel').toutes.length;
     final fiches = m.collection('fichesPoste').toutes.length;
     var valeursDeTest = 0;
@@ -207,29 +218,46 @@ void main() {
     expect(reglage(m, 'reinitAutorisee')!['valeur'], true);
     expect(find.text('Autorisée'), findsOneWidget);
     expect(m.collection('audit').toutes.any((a) => a['action'] == 'Déverrouillage'), isTrue);
-    expect(find.text('Suppression physique (hors RG-14)'), findsOneWidget);
-    expect(find.textContaining('CONTREDIT RG-14'), findsOneWidget, reason: 'l’écran dit que la suppression physique contredit RG-14');
+    expect(find.text('Suppression physique'), findsOneWidget);
+    expect(find.textContaining('CONTREDIT le principe'), findsOneWidget, reason: 'l’écran dit que la suppression physique contredit RG-14');
     await toucherM14(t, find.byKey(const Key('cfb:reinit:supprimer')));
     expect(find.textContaining('Les ${plan.tables} tables d’activité seront VIDÉES'), findsOneWidget);
-    await t.tap(find.widgetWithText(BoutonSigh, 'Continuer').last);
+    // Sans rien saisir : refus NOMMÉ dans la fenêtre, rien ne part.
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
     await t.pump(const Duration(milliseconds: 400));
-    expect(m.collection('patients').toutes.length, patients, reason: 'sans motif, rien ne part');
-    await t.enterText(find.byType(TextField).last, 'Fin de la recette');
+    expect(find.textContaining('Saisir le nom de la clinique'), findsOneWidget);
+    expect(m.collection('patients').toutes.length, patients, reason: 'sans confirmation nommée, rien ne part');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:clinique')), IdentiteClinique.confirmationReinit);
+    await t.enterText(find.byKey(const Key('cfb:supprimer:second')), 'Dr Direction');
     await t.pump();
-    await t.tap(find.widgetWithText(BoutonSigh, 'Continuer').last);
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('Motif obligatoire'), findsOneWidget, reason: 'le motif manque : refus nommé');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:motif')), 'Fin de la recette');
+    await t.pump();
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Suppression physique : dernière confirmation'), findsOneWidget);
-    expect(m.collection('patients').toutes.length, patients, reason: 'le motif ne suffit pas : la confirmation NOMMÉE est exigée');
+    expect(m.collection('patients').toutes.length, patients, reason: 'le formulaire ne suffit pas : la confirmation NOMMÉE est exigée');
+    expect(dossierSauvegardes.existsSync(), isFalse, reason: 'rien n’est écrit avant la dernière confirmation');
     await t.tap(find.widgetWithText(BoutonSigh, 'Renoncer'));
     await t.pump(const Duration(milliseconds: 400));
     expect(m.collection('patients').toutes.length, patients, reason: 'renoncer ne supprime rien');
     await toucherM14(t, find.byKey(const Key('cfb:reinit:supprimer')));
-    await t.enterText(find.byType(TextField).last, 'Fin de la recette');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:clinique')), IdentiteClinique.confirmationReinit);
+    await t.enterText(find.byKey(const Key('cfb:supprimer:second')), 'Dr Direction');
+    await t.enterText(find.byKey(const Key('cfb:supprimer:motif')), 'Fin de la recette');
     await t.pump();
-    await t.tap(find.widgetWithText(BoutonSigh, 'Continuer').last);
+    await t.tap(find.byKey(const Key('cfb:supprimer:continuer')));
     await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.widgetWithText(BoutonSigh, 'Supprimer physiquement'));
+    // L'écriture et la relecture de la sauvegarde chiffrée sont de vraies entrées-sorties : hors de l'horloge simulée du test.
+    for (var i = 0; i < 100 && m.collection('patients').toutes.isNotEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump(const Duration(milliseconds: 50));
+    }
     await t.pump(const Duration(milliseconds: 400));
+    expect(dossierSauvegardes.listSync().where((f) => f.path.endsWith('.sghx')).length, 1, reason: 'la sauvegarde chiffrée est écrite avant la suppression');
     expect(m.collection('patients').toutes, isEmpty);
     expect(m.collection('factures').toutes, isEmpty);
     expect(m.collection('produits').toutes.length, produits, reason: 'les référentiels sont conservés');
@@ -240,15 +268,15 @@ void main() {
     expect(m.collection('echeancesFiscales').toutes.any((e) => e['paye'] == true), isFalse);
     expect(cfbCorbeille(m).where((l) => !gardees.contains(l.collection)), isEmpty, reason: 'la corbeille est vidée avec les jeux de test');
     expect(cfbNomsCollections().where((n) => !gardees.contains(n)).fold<int>(0, (a, n) => a + m.collection(n).archivees.length), 0);
-    expect(m.collection('audit').toutes.length, 1, reason: 'le journal est vidé ; seule reste l’entrée qui dit le vidage (RG-12)');
+    expect(m.collection('audit').toutes.length, 1, reason: 'le journal est vidé ; seule reste l’entrée qui dit le vidage');
     final j = m.collection('audit').toutes.first;
     expect([j['action'], j['module'], j['entite'], j['reference']], ['Réinitialisation des jeux de test', 'CFG', 'Base', 'vidage']);
     final apres = (j['apres'] as Map).cast<String, Object?>();
     expect({for (final k in ['tables', 'enregistrements', 'valeursRetirees', 'motif']) k: apres[k]},
-        {'tables': plan.tables, 'enregistrements': plan.enregistrements, 'valeursRetirees': valeursDeTest, 'motif': 'Fin de la recette'});
+        {'tables': plan.tables + (fictifs > 0 ? 1 : 0), 'enregistrements': plan.enregistrements + fictifs, 'valeursRetirees': valeursDeTest, 'motif': 'Fin de la recette'});
     expect(apres['archiveesRetirees'], archivees);
-    expect(apres['comptesDemoRetires'], comptesAvant, reason: 'aucun compte du jeu n’a de mot de passe : tous partent');
-    expect(m.collection('utilisateurs').toutes, isEmpty);
+    expect(apres['comptesDemoRetires'], comptesAvant - 1, reason: 'aucun compte du jeu n’a de mot de passe : tous partent, sauf l’administrateur d’installation (23/11/2026)');
+    expect(m.collection('utilisateurs').toutes.map((u) => u['id']), ['USR100']);
     expect(apres['entreesJournalRetirees'], greaterThan(0));
     // Retour de la Direction du 01/11/2026 : l'effectif reste, ni sa rémunération de démonstration ni les fiches de poste.
     expect(m.collection('personnel').toutes.length, effectif);
@@ -341,14 +369,14 @@ void main() {
       final reglagesAvant = m.collection('reglages').toutes.length;
       await ouvrirM14(t, m, 'cfg-systeme');
       await onglet(t, 'activites');
-      expect(find.text('Primes (NS 132)'), findsWidgets);
-      expect(find.text('Évaluations & sanctions (barème NS 131)'), findsWidgets);
+      expect(find.text('Primes'), findsWidgets);
+      expect(find.text('Évaluations & sanctions'), findsWidgets);
       expect(find.text('Ouverte'), findsNWidgets(2));
-      expect(find.textContaining('Note de service NS n° 132/07/DM/DA/CBG/2026'), findsOneWidget, reason: 'l’écran dit d’où vient le barème');
+      expect(find.textContaining('Note de service reprise du logiciel d’origine'), findsWidgets, reason: 'l’écran dit d’où vient le barème');
       expect(paiActivites(m.collection('modulesActifs').toutes), (primesNs132: true, sanctionsNs131: true));
 
       await toucherM14(t, find.byKey(const Key('cfg:bascule:PAIE-NS132')));
-      expect(find.text('Fermer l’activité « Primes (NS 132) » ?'), findsOneWidget);
+      expect(find.text('Fermer l’activité « Primes » ?'), findsOneWidget);
       await confirmer(t, 'Fermer l’activité');
       expect(paiFicheBascule(m.collection('modulesActifs').toutes, paiBasculeNs132), isNull, reason: 'sans motif, rien n’est écrit');
       await t.enterText(find.byType(TextField).last, 'Pas de primes à la clinique');
@@ -366,7 +394,7 @@ void main() {
       await toucherM14(t, find.byKey(const Key('cfg:bascule:PAIE-NS132')));
       await confirmer(t, 'Rouvrir l’activité');
       final r = paiFicheBascule(m.collection('modulesActifs').toutes, paiBasculeNs132)!;
-      expect([r['id'], r['actif'], r['rouvertLe']], [f['id'], true, '2026-10-30'], reason: 'la même fiche, jamais supprimée (RG-14)');
+      expect([r['id'], r['actif'], r['rouvertLe']], [f['id'], true, '2026-10-30'], reason: 'la même fiche, jamais supprimée');
       expect(paiActivites(m.collection('modulesActifs').toutes).primesNs132, true);
       expect(m.collection('audit').toutes.any((a) => a['action'] == 'Réouverture d’une activité de la paie' && a['reference'] == 'PAIE-NS132'), isTrue);
       expect(find.text('Ouverte'), findsNWidgets(2));

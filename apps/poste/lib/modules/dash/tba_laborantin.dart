@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m5/cat_commun.dart' show collectionAnalyses;
 import 'tba_commun.dart';
 
 /// Les rappels du matin déjà montrés : UN par jour et par poste (la maquette l'écrit dans `sessionStorage`). Rouvrir la page dix fois ne doit pas
@@ -84,10 +85,11 @@ class _EtatDashLaborantin extends State<EcranDashLaborantin> {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: tbaEcoute(c, ['demandesAnalyses', 'taches', 'produits']),
+      listenable: tbaEcoute(c, ['demandesAnalyses', 'taches', 'produits', 'analyses']),
       builder: (context, _) {
         final d = tbaLaborantin(
-            demandes: tbaActives(c, 'demandesAnalyses'), produits: tbaActives(c, 'produits'), analyses: c.magasin.referentiel('analyses'));
+            demandes: tbaActives(c, 'demandesAnalyses'), produits: tbaActives(c, 'produits'), // Le CATALOGUE LIVRÉ (collection `analyses`), et non le référentiel statique, vide sur un poste installé.
+            analyses: collectionAnalyses(c.magasin).actives);
         final mois = parMois(const [], 'date', ref: c.aujourdhui).etiquettes;
         return TbaDash(
           alerte: tbaFileDuPoste(c, 'prelevement',

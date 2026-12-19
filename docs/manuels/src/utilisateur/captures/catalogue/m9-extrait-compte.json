@@ -1,0 +1,17 @@
+{
+ "id": "m9-extrait-compte",
+ "titre": "Extrait de compte assureur",
+ "libelle": "Extrait de compte assureur",
+ "domaine": "Assurance",
+ "module": "M9",
+ "moduleLibelle": "Assurances & Créances",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m9-extrait-compte"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1002
+}

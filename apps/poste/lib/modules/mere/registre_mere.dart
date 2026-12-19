@@ -12,11 +12,14 @@ import 'mrb_integrite.dart';
 import 'mrb_journal.dart';
 import 'mrb_reinit.dart';
 import 'mrb_relais.dart';
+import 'mrb_synchronisation.dart';
+import 'synchro_fileul_ecran.dart';
 import 'mrb_sauvegardes.dart';
 import 'mrb_sms.dart';
 import 'mrc_cycle.dart';
 import 'mrc_exploitation.dart';
 import 'mrc_plateforme.dart';
+import 'mrd_demandes_acces.dart';
 import 'mrd_reprise_poste.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
@@ -26,7 +29,12 @@ typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste con
 /// réinitialisation, relais, indicateurs (ils lisent le service par `mrbClientMere`, posé par `ecransPortes`).
 final Map<String, ConstruireEcran> ecransMERE = {
   'mere-supervision': (c, cfg) => const EcranMraSupervision(),
+  // Décision U 12 (23/11/2026) : l'écran « Synchronisation », côté mère puis côté fileul (ajoutés au manifeste par `DonneesNavigation`).
+  'mere-synchronisation': (c, cfg) => const EcranMrbSynchronisation(),
+  'cfg-synchronisation': (c, cfg) => const EcranSynchronisationFileul(),
   'mere-appareils': (c, cfg) => const EcranMraAppareils(),
+  // La demande d'accès d'un fileul (24/11/2026) : ajoutée au manifeste par `DonneesNavigation` (réservée au geste `gerer_appairage`).
+  'mere-demandes-acces': (c, cfg) => const EcranDemandesAcces(),
   'mere-conflits': (c, cfg) => const EcranMraConflits(),
   'mere-a-traiter': (c, cfg) => const EcranMraATraiter(),
   'mere-journal-operations': (c, cfg) => const EcranMraJournalOperations(),
@@ -59,6 +67,7 @@ Map<String, ConstruireEcran> ecransMEREPour(ClientMere client) {
   return {
     'mere-supervision': (c, cfg) => EcranMraSupervision(source: source),
     'mere-appareils': (c, cfg) => EcranMraAppareils(source: source),
+    'mere-demandes-acces': (c, cfg) => EcranDemandesAcces(source: source),
     'mere-conflits': (c, cfg) => EcranMraConflits(source: source),
     'mere-a-traiter': (c, cfg) => EcranMraATraiter(source: source),
     'mere-journal-operations': (c, cfg) => EcranMraJournalOperations(source: source),

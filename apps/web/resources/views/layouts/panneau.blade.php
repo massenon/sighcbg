@@ -7,8 +7,8 @@
     <title>{{ $titre ?? 'Panneau du relais' }} · SIGH-CBG</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/jetons.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/panneau.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/jetons.css') }}?v={{ filemtime(public_path('css/jetons.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/panneau.css') }}?v={{ filemtime(public_path('css/panneau.css')) }}">
     @livewireStyles
 </head>
 <body>
@@ -31,6 +31,7 @@
         'Sécurité' => [
             'panneau.journal' => ['Journal d’audit du relais', 'journal'],
             'panneau.superadmin' => ['Comptes superadmin', 'comptes'],
+            'panneau.securite' => ['Double authentification', 'cle'],
             'panneau.opacite' => ['Preuve d’opacité', 'cadenas'],
         ],
         'Exploitation' => [
@@ -76,6 +77,29 @@
             <p class="utilisateur">{{ auth()->user()?->email }}<small>Superadmin du relais</small></p>
             <form method="post" action="{{ route('panneau.deconnexion') }}">@csrf <button type="submit" class="deconnexion"><svg class="icone" aria-hidden="true"><use href="#i-sortie"/></svg>Se déconnecter</button></form>
             <p class="version">SIGH-CBG · relais {{ config('identite.version') }}</p>
+            {{-- Éditeur et maîtrise d'œuvre : lus de la graine du paquet de déploiement (App\Relais\GraineEditeur), jamais écrits ici. Sans graine : rien. --}}
+            @php $graineEditeur = \App\Relais\GraineEditeur::lire(); @endphp
+            @if($graineEditeur)
+                <details class="editeur-pied" id="editeur-pied">
+                    <summary>Éditeur et maîtrise d’œuvre</summary>
+                    @if($e = $graineEditeur['editeur'])
+                        <p class="editeur-bloc"><span class="editeur-titre">{{ $e['titre'] }}</span> {{ $e['nom'] }}
+                            @if($e['fonction'] !== '')<small>{{ $e['fonction'] }}</small>@endif
+                            @foreach($e['telephones'] as $t)<small><a href="tel:{{ preg_replace('/[^0-9+]/', '', $t) }}">{{ $t }}</a></small>@endforeach
+                            @foreach($e['courriels'] as $c)<small><a href="mailto:{{ $c }}">{{ $c }}</a></small>@endforeach
+                        </p>
+                    @endif
+                    @if($a = $graineEditeur['editeurAdditionnel'])
+                        <p class="editeur-bloc"><span class="editeur-titre">{{ $a['titre'] }}</span> {{ $a['nom'] }}</p>
+                    @endif
+                    @if($m = $graineEditeur['maitriseOeuvre'])
+                        <p class="editeur-bloc"><span class="editeur-titre">{{ $m['titre'] }}</span> {{ $m['nom'] }}
+                            @if($m['description'] !== '')<small>{{ $m['description'] }}</small>@endif
+                            @if($m['projet'] !== '')<small>{{ $m['projet'] }}</small>@endif
+                        </p>
+                    @endif
+                </details>
+            @endif
         </div>
     </aside>
     <div class="voile" id="voile"></div>
@@ -96,6 +120,7 @@
     </div>
 </div>
 <script src="{{ asset('js/panneau.js') }}" defer></script>
+<script src="{{ asset('js/oeil-mdp.js') }}" defer></script>
 @livewireScripts
 </body>
 </html>

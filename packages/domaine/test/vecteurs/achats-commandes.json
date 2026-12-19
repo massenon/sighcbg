@@ -4,7 +4,7 @@
  "produits": [
   {
    "valorisationProvisoire": true,
-   "sourceValorisation": "Décision de la Direction du 01/09/2026 — médiane de la catégorie, à confirmer",
+   "sourceValorisation": "Décision de la Direction — médiane de la catégorie, à confirmer",
    "id": "PRD0001",
    "code": "ABA",
    "designation": "ABAISSE LANGUE",
@@ -20,8 +20,8 @@
    "stock": 2,
    "emplacement": "Rayon A — Casier 1",
    "fournisseur": "CAME",
-   "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-   "lotImport": "IMPORT-SAGE-20260715",
+   "source": "Reprise de stock (jeu de démonstration)",
+   "lotImport": "IMPORT-DEMO-20260715",
    "dateImport": "2026-07-15",
    "quantiteImportee": 2,
    "valoriseSage": false,
@@ -44,8 +44,8 @@
    "stock": 50,
    "emplacement": "Rayon B — Casier 2",
    "fournisseur": "UBIPHARM",
-   "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-   "lotImport": "IMPORT-SAGE-20260715",
+   "source": "Reprise de stock (jeu de démonstration)",
+   "lotImport": "IMPORT-DEMO-20260715",
    "dateImport": "2026-07-15",
    "quantiteImportee": 50,
    "valoriseSage": true,
@@ -68,8 +68,8 @@
    "stock": 24,
    "emplacement": "Rayon C — Casier 3",
    "fournisseur": "NATIFOURN",
-   "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-   "lotImport": "IMPORT-SAGE-20260715",
+   "source": "Reprise de stock (jeu de démonstration)",
+   "lotImport": "IMPORT-DEMO-20260715",
    "dateImport": "2026-07-15",
    "quantiteImportee": 24,
    "valoriseSage": true,
@@ -130,7 +130,7 @@
     "valideePar": "Directrice administrative",
     "dateValidation": "2026-10-30"
    },
-   "message": "Valider la commande BC-2098-0112 ?En application de la règle RG-04, cette validation autorise la transmission au fournisseur CAME — Centrale d'Achat des Médicaments Essentiels pour un montant de 6 500 FCFA. L’opération est journalisée.AnnulerValider la commande",
+   "message": "Valider la commande BC-2098-0112 ?Cette validation autorise la transmission au fournisseur CAME — Centrale d'Achat des Médicaments Essentiels pour un montant de 6 500 FCFA. L’opération est journalisée.AnnulerValider la commande",
    "toasts": [
     {
      "message": "Commande validée par la Directrice Administrative.",
@@ -258,7 +258,7 @@
     "valideePar": "Directrice administrative",
     "dateValidation": "2026-10-30"
    },
-   "message": "Valider la commande BC-2098-0114 ?En application de la règle RG-04, cette validation autorise la transmission au fournisseur CAME — Centrale d'Achat des Médicaments Essentiels pour un montant de 6 500 FCFA. L’opération est journalisée.AnnulerValider la commande",
+   "message": "Valider la commande BC-2098-0114 ?Cette validation autorise la transmission au fournisseur CAME — Centrale d'Achat des Médicaments Essentiels pour un montant de 6 500 FCFA. L’opération est journalisée.AnnulerValider la commande",
    "toasts": [
     {
      "message": "Commande validée par la Directrice Administrative.",
@@ -406,7 +406,7 @@
    ]
   },
   {
-   "nom": "« Transmise » choisie à la saisie : le validateur est posé d'office (E72, RG-04)",
+   "nom": "« Transmise » choisie à la saisie : le validateur est posé d'office (E72)",
    "defauts": {
     "date": "2026-10-30",
     "fournisseur": "SOBAPS",
@@ -574,7 +574,7 @@
     "BC-2026-0012",
     "BC-2026-0007"
    ],
-   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation (RG-04).Comman"
+   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation.Comman"
   },
   {
    "role": "da",
@@ -611,7 +611,7 @@
     "BC-2026-0012",
     "BC-2026-0007"
    ],
-   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation (RG-04).Comman"
+   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation.Comman"
   },
   {
    "role": "direction",
@@ -648,7 +648,7 @@
     "BC-2026-0012",
     "BC-2026-0007"
    ],
-   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation (RG-04).Comman"
+   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation.Comman"
   },
   {
    "role": "comptable",
@@ -685,7 +685,7 @@
     "BC-2026-0012",
     "BC-2026-0007"
    ],
-   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation (RG-04).Comman"
+   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation.Comman"
   },
   {
    "role": "stock",
@@ -722,7 +722,7 @@
     "BC-2026-0012",
     "BC-2026-0007"
    ],
-   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation (RG-04).Comman"
+   "note": "5 commande(s) en attente de validation par la Directrice Administrative. Aucune transmission au fournisseur n’est possible avant cette validation.Comman"
   }
  ],
  "modifications": [

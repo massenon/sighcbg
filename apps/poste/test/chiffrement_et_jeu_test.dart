@@ -83,7 +83,12 @@ void main() {
       final a = await k.obtenir();
       expect(a.length, 32);
       expect(await k.obtenir(), a);
-    }, skip: Platform.isWindows ? 'DPAPI : essayé sur Windows seulement' : false);
+      // 10/12/2026 : la condition était inversée (« DPAPI : essayé sur Windows seulement » sautait le test… sous Windows). Le test tourne partout ; sous Windows il éprouve DPAPI :
+      // le fichier de clé ne porte JAMAIS la clé en clair (il est protégé pour la session Windows).
+      if (Platform.isWindows) {
+        expect(File('${d.path}/cle.bin').readAsStringSync().trim(), isNot(base64.encode(a)), reason: 'sous Windows, la clé est protégée par DPAPI, jamais écrite en clair');
+      }
+    });
   });
 
   group('SAUVEGARDE DE LA CLÉ', () {

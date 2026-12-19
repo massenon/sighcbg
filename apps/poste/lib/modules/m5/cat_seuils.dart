@@ -82,7 +82,7 @@ class _EtatSeuils extends State<SectionSeuils> {
                 v
         ];
         return Column(key: const Key('seuils:section'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          KpiGrilleSigh(kpis: [
+          SyntheseKpisSigh(kpis: [
             KpiSigh(libelle: 'Variables numériques', valeur: nombre(tous.length), icone: LucideIcons.hash, ton: TonSigh.navy),
             KpiSigh(
                 libelle: 'Seuils validés',
@@ -98,10 +98,6 @@ class _EtatSeuils extends State<SectionSeuils> {
                 indice: 'Sans effet tant qu’ils ne sont pas validés'),
             KpiSigh(libelle: 'Sans seuil', valeur: nombre(n((e) => e == 'aucun')), icone: LucideIcons.bellOff, ton: TonSigh.neutre, indice: 'Pas d’alerte configurée'),
           ]),
-          const SizedBox(height: 16),
-          const NoteSigh(
-              'Seuils de variation brutale. Aucun seuil n’est proposé : un seuil vide veut dire « pas d’alerte configurée », jamais zéro. Un seuil Enregistré est sans effet ; seul un seuil Validé par un rôle auquel la fiche de rôle accorde le geste « Valider un seuil » (par défaut le Biologiste médical ; l’administrateur système n’en fait pas partie par défaut, la Direction peut le lui accorder) alerte, au comparatif et à l’écran de validation biologique, jamais sur le résultat que lit le prescripteur. Modifier un seuil validé ajoute une version datée : l’ancienne reste lisible et les alertes déjà levées gardent leur seuil. Délai maximal entre deux mesures (facultatif, vide par défaut, jamais bloquant) : au-delà, la variation n’est pas évaluée et le comparatif le dit. Forme du seuil (décidée par la Direction le 13/11/2026) : une variation absolue et/ou relative, l’alerte part dès que l’UNE des deux est atteinte ; sur une valeur précédente nulle ou proche de zéro, le pourcentage n’est pas calculé et seul le seuil absolu juge.',
-              icone: LucideIcons.activity),
           const SizedBox(height: 16),
           CarteSigh(child: commande(_filtre, largeur: 260)),
           const SizedBox(height: 16),

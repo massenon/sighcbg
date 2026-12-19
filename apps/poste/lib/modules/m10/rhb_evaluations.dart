@@ -9,23 +9,20 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
+import 'rhf_complements.dart' show RhfCampagnesEvaluation, rhfOptionsCampagnes;
 
-/// `m10-evaluations` — « Évaluations mensuelles (NS 131) » : l'évaluation du rendement selon les QUATRE critères de la note de service, avec le prélèvement
+/// `m10-evaluations` — « Évaluations mensuelles » : l'évaluation du rendement selon les QUATRE critères de la note de service, avec le prélèvement
 /// calculé sur le salaire BRUT. Le barème est administrable, mais DERRIÈRE une porte : fermée par défaut, elle s'ouvre depuis « Paramètres système » ; fermée,
 /// la modification est ABSENTE (jamais grisée). Une modification demande sa portée : une évaluation déjà prononcée garde le barème sous lequel elle l'a été.
 class EcranEvaluations extends StatelessWidget with EcranMaquette {
   const EcranEvaluations({super.key});
 
   @override
-  String? get titre => 'Évaluations mensuelles (NS 131)';
+  String? get titre => 'Évaluations mensuelles';
 
   @override
   String get description =>
       'Évaluation du rendement selon les quatre critères de la note de service, avec calcul automatique du prélèvement sur salaire brut.';
-
-  @override
-  String get regle =>
-      'Barème de la note $rhbNs131Reference, en vigueur depuis le ${dateFR(DateTime.parse(rhbNs131DateEffet))}. Le prélèvement total s’applique au salaire brut de l’agent.';
 
   @override
   Widget build(BuildContext context) => RhbEcoute(
@@ -36,9 +33,11 @@ class EcranEvaluations extends StatelessWidget with EcranMaquette {
     final evs = col.actives;
     return rhbEspace([
       BlocBareme(contexte: context),
+      // CAMPAGNES D'ÉVALUATION (Direction, 06/12/2026) : période, population, date limite, avancement.
+      const RhfCampagnesEvaluation(),
       KpiGrilleSigh(kpis: [
         KpiSigh(libelle: 'Évaluations enregistrées', valeur: nombre(evs.length), icone: LucideIcons.clipboardCheck, ton: TonSigh.navy),
-        KpiSigh(libelle: 'Agents à évaluer', valeur: nombre(rhbActives(c, 'personnel').length), icone: LucideIcons.usersRound, ton: TonSigh.info),
+        KpiSigh(libelle: 'Agents à évaluer', valeur: rhaKpiAgentsAEvaluer(rhbActives(c, 'personnel'), evs, c.aujourdhui).valeur, icone: LucideIcons.usersRound, ton: TonSigh.info),
         KpiSigh(
             libelle: 'Avec prélèvement',
             valeur: nombre(evs.where((e) => (e['prelevementPct'] as num? ?? 0) > 0).length),
@@ -148,10 +147,12 @@ void ouvrirEvaluation(BuildContext ctx, ContexteEcran c, {Fiche? existante}) {
   final critsB = rhbCriteresDe(c, dateB);
   final champs = <ChampDef>[
     ChampDef(nom: 'employeId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
-      for (final e in rhbPersonnelTrie(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
+      for (final e in rhbPersonnelProposable(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
     ]),
     ChampDef(nom: 'periode', libelle: 'Période évaluée', type: TypeChamp.select, requis: true, options: [for (final p in rhbPeriodesEvaluation(c.aujourdhui.year)) OptionChamp(p)]),
-    const ChampDef.section('Éléments d’évaluation — barème $rhbNs131Reference'),
+    // CAMPAGNE (Direction, 06/12/2026) : l'évaluation se rattache à une campagne ouverte, ou reste hors campagne.
+    ChampDef(nom: 'campagneId', libelle: 'Campagne', type: TypeChamp.select, options: rhfOptionsCampagnes(c)),
+    const ChampDef.section('Éléments d’évaluation'),
     for (final k in critsB)
       ChampDef(
           nom: 'crit_${k.id}',
@@ -191,7 +192,7 @@ void ouvrirEvaluation(BuildContext ctx, ContexteEcran c, {Fiche? existante}) {
 
   afficherModale<void>(ctx,
       titre: existante != null ? 'Modifier l’évaluation' : 'Nouvelle fiche d’évaluation',
-      sousTitre: '$rhbNs131Reference — prélèvement calculé automatiquement sur le salaire brut',
+      sousTitre: 'Prélèvement calculé automatiquement sur le salaire brut',
       taille: TailleModale.lg,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         FormulaireSigh(controleur: ctl),
@@ -220,6 +221,7 @@ void ouvrirEvaluation(BuildContext ctx, ContexteEcran c, {Fiche? existante}) {
                     'fonction': emp?['fonction'] ?? '',
                     'categorie': emp?['categorie'] ?? '',
                     'periode': v['periode'],
+                    'campagneId': '${v['campagneId'] ?? ''}'.isEmpty ? null : v['campagneId'],
                     'criteres': criteres,
                     'prelevementPct': pct,
                     'prelevementMontant': emp != null ? rhbMontantPrelevement(emp['salaireBase'], pct) : 0,
@@ -364,7 +366,6 @@ void imprimerFiche(BuildContext ctx, ContexteEcran c, Fiche e) {
             ('Ancienneté', '${a.ans} ans ${a.mois} mois'),
             ('Catégorie / Échelon', '${e['categorie']}'),
             ('Service', '${e['service']}'),
-            ('Référence barème', rhbNs131Reference),
           ],
           tableaux: [
             TableauEtat(colonnes: [
@@ -393,9 +394,8 @@ void imprimerNoteNs131(BuildContext ctx, ContexteEcran c) {
       ctx,
       rhbPiece(c,
           titre: 'Note de service',
-          sousTitre: 'N/Réf. : $rhbNs131Reference',
+          // Plus aucune référence de note de service sur une pièce imprimée (Direction, 25/11/2026) : l'objet et les dates identifient la note ; la référence reste en donnée.
           cartouche: [
-            ('Référence', rhbNs131Reference),
             ('Objet', 'Évaluation du rendement'),
             ('Date de signature', dateFR(DateTime.parse(rhbNs131DateSignature))),
             ('Date d’effet', dateFR(DateTime.parse(rhbNs131DateEffet))),
@@ -441,12 +441,12 @@ class BlocBareme extends StatelessWidget {
       NoteSigh(
           ouvert
               ? 'Modification autorisée. La porte a été ouverte depuis « Paramètres système ». Chaque changement demandera sa portée — évaluations à venir seulement, ou évaluations déjà prononcées comprises. Penser à refermer la porte après usage.'
-              : 'Le barème est consultable. Pour le modifier, ouvrir la porte depuis « Paramètres système », onglet Barème NS 131. Un barème de sanctions ne se retouche pas au détour d’un écran d’évaluation.',
+              : 'Le barème est consultable. Pour le modifier, ouvrir la porte depuis « Paramètres système », onglet Barème d’évaluation. Un barème de sanctions ne se retouche pas au détour d’un écran d’évaluation.',
           ton: ouvert ? TonSigh.attention : TonSigh.info,
           icone: ouvert ? LucideIcons.lockOpen : LucideIcons.lock),
       const SizedBox(height: 12),
       TableauSigh(
-        titre: 'Barème d’évaluation — $rhbNs131Reference',
+        titre: 'Barème d’évaluation',
         lignes: colB.actives,
         taillePage: 10,
         triInitial: 'num',
@@ -557,7 +557,6 @@ class BlocBareme extends StatelessWidget {
           });
     afficherModale<void>(ctx,
         titre: creation ? 'Nouveau critère d’évaluation' : 'Modifier « ${b['label']} »',
-        sousTitre: rhbNs131Reference,
         taille: TailleModale.lg,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           NoteSigh(
@@ -680,7 +679,7 @@ class BlocBareme extends StatelessWidget {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Retirer le critère « ${b['label']} » ?',
         message:
-            'Ce critère cesse d’être évalué. Les évaluations déjà prononcées ne changent pas — les versions antérieures du barème restent consultables.\n\nConformément à RG-14, le critère est archivé et non supprimé. Un critère institué par note de service ne peut être retiré que par une note qui l’abroge.',
+            'Ce critère cesse d’être évalué. Les évaluations déjà prononcées ne changent pas — les versions antérieures du barème restent consultables.\n\nConformément aux règles de la clinique, le critère est archivé et non supprimé. Un critère institué par note de service ne peut être retiré que par une note qui l’abroge.',
         libelleOk: 'Retirer le critère',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
@@ -697,6 +696,6 @@ class BlocBareme extends StatelessWidget {
       'archivePar': acteur(c).nom,
     }, prefixe: 'HBA');
     final annuler = c.magasin.collection('baremeNS131').archiver(b['id']);
-    ToastsSigh.afficher(ctx, 'Critère retiré du barème.', type: TypeToast.succes, detail: 'Archivage logique (RG-14) — restaurable depuis la corbeille.', annuler: annuler);
+    ToastsSigh.afficher(ctx, 'Critère retiré du barème.', type: TypeToast.succes, detail: 'Archivage logique — restaurable depuis la corbeille.', annuler: annuler);
   }
 }

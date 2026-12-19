@@ -76,7 +76,8 @@ bool csDansPeriode(FicheCs r, String valeur, DateTime maintenant) {
   }
   return (
     emises: actives.length,
-    enAttente: actives.where((r) => r['statutPaiement'] != 'soldee').length,
+    // Une ordonnance de lignes libres seules (« à la charge du patient », 08/12/2026) n'a rien à encaisser : `sans_objet`.
+    enAttente: actives.where((r) => r['statutPaiement'] != 'soldee' && r['statutPaiement'] != 'sans_objet').length,
     // Délivrance ligne par ligne (16/11/2026) : une ordonnance PARTIELLEMENT délivrée a encore des lignes à servir.
     aDelivrer: actives.where((r) => r['statutDispensation'] == 'en_attente' || r['statutDispensation'] == 'partielle').length,
     valeur: v,

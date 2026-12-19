@@ -1,0 +1,338 @@
+{
+ "nom": "relais-07-synchronisation",
+ "ecran": "/panneau/synchronisation",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1300
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.7,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.7,
+    246,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    250.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    286.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    569.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    605.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Double authentification",
+   "rect": [
+    12,
+    641.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    677.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    746.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    782.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    818.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1207,
+    238,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Synchronisation": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:MÈRE": [
+   306,
+   298.5,
+   1102,
+   296.3
+  ],
+  "carte:FILEULS": [
+   306,
+   610.8,
+   1102,
+   279.7
+  ],
+  "carte:MOBILES": [
+   306,
+   906.5,
+   1102,
+   302.2
+  ],
+  "puce:À jour": [
+   331,
+   358.7,
+   67.3,
+   27
+  ],
+  "puce:Silencieux": [
+   498.7,
+   777,
+   95.9,
+   27
+  ],
+  "col:Poste": [
+   332,
+   667,
+   150.7,
+   45.5
+  ],
+  "col:État": [
+   482.7,
+   667,
+   160.3,
+   45.5
+  ],
+  "col:Dernier contact": [
+   642.9,
+   667,
+   171.7,
+   45.5
+  ],
+  "col:Retard de journal": [
+   814.6,
+   667,
+   184.8,
+   45.5
+  ],
+  "col:Conflits ouverts": [
+   999.5,
+   667,
+   175.5,
+   45.5
+  ],
+  "col:Demandes d’import": [
+   1175,
+   667,
+   207,
+   45.5
+  ],
+  "col:Mobile": [
+   332,
+   962.7,
+   171.3,
+   45.5
+  ],
+  "col:Fonction": [
+   503.3,
+   962.7,
+   254.1,
+   45.5
+  ],
+  "col:Dernier dépôt": [
+   870.8,
+   962.7,
+   144.3,
+   45.5
+  ],
+  "col:Dernière relève": [
+   1015.1,
+   962.7,
+   156.1,
+   45.5
+  ],
+  "col:Enveloppes en attente": [
+   1171.2,
+   962.7,
+   210.8,
+   45.5
+  ],
+  "ligne:1:FILEULS": [
+   332,
+   712.5,
+   1050,
+   52
+  ],
+  "ligne:2:FILEULS": [
+   332,
+   764.5,
+   1050,
+   51.5
+  ],
+  "ligne:1:MOBILES": [
+   332,
+   1008.2,
+   1050,
+   52
+  ],
+  "ligne:2:MOBILES": [
+   332,
+   1060.2,
+   1050,
+   51.5
+  ],
+  "note:Des compteurs et des horodatages, jamais un identi": [
+   306,
+   158.5,
+   1102,
+   116
+  ],
+  "valeur:À jour": [
+   331,
+   353.7,
+   1052,
+   33.6
+  ],
+  "note:En retard au-delà de 2 min, silencieuse au-delà de": [
+   331,
+   521.3,
+   1052,
+   48.5
+  ],
+  "note:En retard au-delà de 30 min ou de 500 opérations, ": [
+   331,
+   817,
+   1052,
+   48.5
+  ],
+  "note:En retard au-delà de 720 min, silencieux au-delà d": [
+   331,
+   1112.7,
+   1052,
+   71
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1300
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   184.5
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

@@ -7,6 +7,7 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
 import '../m4/mat_commun.dart';
 
 /// Briques communes aux écrans RH du premier lot (M10) : mise en page seulement — les règles chiffrées vivent dans
@@ -15,10 +16,23 @@ import '../m4/mat_commun.dart';
 /// LA RÉMUNÉRATION D'UN AGENT (décision de la Direction du 17/11/2026, point 1) : salaire, numéro CNSS, primes, retenues d'évaluation, couvertures et honoraires de régime ne se lisent
 /// qu'avec le droit d'ÉCRIRE l'écran ou de VOIR l'écran des primes (`m10-primes`). Le critère est la MATRICE, jamais un nom de rôle : le Surveillant ouvre la fiche du personnel en
 /// lecture seule (surcharge d'écran de sa fiche) sans que rien de ce qui se paie ni de ce qui se soigne ne s'affiche. Hors coque (matrice non branchée), rien n'est masqué.
-bool voitRemunerationAgent(ContexteEcran c) => c.droit.editer || (c.donnees?.matrice.peutVoir(c.role, 'm10-primes') ?? true);
+///
+/// MODULE RH, lot 4 (réponses de la Direction du 24/11/2026 : « UN SEUL droit de consultation, réglable ») : le critère est désormais le geste réservé `rh_consulter_remuneration` (DAF et
+/// Direction d'origine, la fiche de rôle accorde ou retire), et lui seul. Écrire l'écran ne donne plus la lecture du salaire (défaut corrigé : le salaire du contrat s'affichait sans contrôle).
+bool voitRemunerationAgent(ContexteEcran c) => c.donnees == null || gestePeutEcran(c, gesteRhConsulterRemuneration);
+
+/// LA PORTÉE DE LA SESSION SUR LE PERSONNEL (BF 1 à 7, Direction, 23/11/2026), tirée des DROITS, jamais d'un nom de rôle : « complète » quand la session lit tout le personnel, rémunération
+/// comprise (administrateur, DAF, Direction : aucun périmètre d'équipe) ; « équipe » quand elle détient le geste « ouvrir la fiche du personnel de son équipe » sans lire tout ; « aucune »
+/// sinon (un droit de planning sans l'un ni l'autre est refusé `FICHE_EQUIPE_RESERVEE`). Hors coque (matrice non branchée) : complète, rien n'est limité.
+PorteePersonnel porteePersonnelDe(ContexteEcran c) {
+  final mat = c.donnees?.matrice;
+  if (mat == null) return PorteePersonnel.complete;
+  final lecture = mat.peutVoir(c.role, 'm10-personnel') && (mat.peutEditer(c.role, 'm10-personnel') || mat.peutVoir(c.role, 'm10-primes'));
+  return porteePersonnelRh(lectureComplete: lecture, geste: gestePeutEcran(c, gesteFicheEquipePersonnel));
+}
 
 /// Ce qui remplace une valeur masquée : il le DIT (un champ vide se lirait comme une donnée absente).
-const String remunerationReservee = 'Information réservée — droit requis : lire la rémunération du personnel';
+const String remunerationReservee = 'Information restreinte';
 
 /// La mention d'une rubrique masquée de la fiche d'un agent.
 class MentionRemunerationReservee extends StatelessWidget {
@@ -34,7 +48,7 @@ class MentionRemunerationReservee extends StatelessWidget {
       ]));
 }
 
-const Signature rhaSignDa = Signature('La Directrice Administrative', qualite: PaiQualite.daf);
+const Signature rhaSignDa = Signature('La Direction', qualite: PaiQualite.daf);
 
 /// Un indicateur du domaine devient une carte (`U.kpiGrid`) ; les icônes viennent de la déclaration de l'écran, dans l'ordre des indicateurs.
 List<KpiSigh> rhaKpisW(List<RhaKpi> kpis, List<IconData> icones) => [
@@ -45,12 +59,17 @@ List<KpiSigh> rhaKpisW(List<RhaKpi> kpis, List<IconData> icones) => [
 /// Les agents ACTIFS, triés par nom complet (`C.sortBy(personnel(), 'nomComplet')`).
 List<Fiche> rhaAgents(Magasin m) => trierPar(m.collection('personnel').actives, (e) => e['nomComplet']);
 
-/// `optionsEmployes()` : « matricule — nom (poste) ».
+/// LE FILTRE PARTAGÉ DES LISTES DE SAISIE (Direction, 06/12/2026) : un agent SORTI (départ clôturé, date de sortie passée) n'est plus proposé ; son dossier reste consultable
+/// (RG-14). La règle est au domaine (`rh2AgentsProposables`) ; [date] : le jour de la saisie (l'horloge du magasin à défaut).
+List<Fiche> rhaAgentsProposables(Magasin m, {DateTime? date}) =>
+    trierPar(rh2AgentsProposables(m.collection('personnel').actives, date: rh2Jour(date ?? m.horloge())), (e) => e['nomComplet']);
+
+/// `optionsEmployes()` : « matricule — nom (poste) », agents SORTIS exclus (filtre partagé).
 List<OptionChamp> rhaOptionsEmployes(Magasin m) => [
-      for (final e in rhaAgents(m)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})'),
+      for (final e in rhaAgentsProposables(m)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})'),
     ];
 
-List<OptionChamp> rhaOptionsFonctions() => [for (final e in admFonctions.entries) OptionChamp(e.key, e.value)];
+List<OptionChamp> rhaOptionsFonctions({Iterable<Object?> existantes = const []}) => [for (final e in FonctionsClinique.avecValeurs(existantes)) OptionChamp(e.key, e.value)];
 
 List<OptionChamp> rhaOptions(Iterable<String> l) => [for (final x in l) OptionChamp(x)];
 

@@ -1,0 +1,78 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type de gestionnaire de stock</h1>
+<p>Le stock de la clinique ne descend <strong>jamais en dessous de zéro</strong> : chaque entrée et chaque sortie passe par un lot, avec sa date de péremption. La règle de sortie est « premier périmé, premier sorti » (FEFO).</p>
+<ol class="etapes">
+  <li><strong>Le matin</strong> : vous lisez les alertes (stock bas, péremptions proches) et le tableau de bord du stock.</li>
+  <li><strong>Les besoins</strong> des services arrivent ; vous les transformez en bons de commande.</li>
+  <li><strong>Les livraisons</strong> : vous réceptionnez, vous rapprochez la livraison du bon de commande, les lots entrent en stock.</li>
+  <li><strong>Les transferts</strong> : vous approvisionnez la pharmacie depuis le magasin central.</li>
+  <li><strong>Le mois et l’année</strong> : vous faites l’inventaire en comparant le stock physique au stock du logiciel.</li>
+</ol>
+
+<h1 id="scenario-produits">Scénario 1 : produits, stocks et lots</h1>
+<p class="but">Le référentiel produits est le catalogue de tous les articles gérés (médicaments, réactifs, consommables, fournitures, entretien, petit matériel, immobilisations). Les stocks et les lots disent ce qu’il y a, où, et jusqu’à quand.</p>
+<figure class="capture" data-capture="captures/@ecran-m6-produits">
+  <figcaption>L’écran <strong>Référentiel produits</strong> (Logistique ➔ Pharmacie &amp; Stocks).</figcaption>
+</figure>
+<!-- SECTION stocks -->
+<!-- SECTION lots -->
+
+<h1 id="scenario-commandes">Scénario 2 : besoins, commandes et réceptions</h1>
+<p class="but">De l’expression d’un besoin à la facture du fournisseur.</p>
+<!-- SECTION besoins -->
+<!-- SECTION commandes -->
+<!-- SECTION livraisons -->
+<!-- SECTION factures-fournisseurs -->
+
+<h1 id="scenario-transferts">Scénario 3 : transférer du magasin vers la pharmacie</h1>
+<p class="but">Vous approvisionnez la pharmacie d’urgence depuis le magasin central, avec une traçabilité complète.</p>
+<!-- SECTION transferts -->
+<!-- SECTION dispensation? -->
+
+<h1 id="scenario-inventaire">Scénario 4 : l’inventaire</h1>
+<p class="but">L’inventaire mensuel ou annuel compare automatiquement le stock physique que vous saisissez au stock théorique du logiciel.</p>
+<!-- SECTION inventaire -->
+
+<h1 id="scenario-services">Scénario 5 : demandes des services et kits d’urgence</h1>
+<p class="but">Vous délivrez ce que les services demandent, et vous contrôlez et réassortissez les kits d’urgence.</p>
+<!-- SECTION demandes-services -->
+<!-- SECTION kits-urgence -->
+
+<h1 id="scenario-rappels">Scénario 6 : rappels de lots, retours fournisseurs et pertes</h1>
+<p class="but">Un lot est rappelé : vous le bloquez, le retournez au fournisseur et clôturez. Une perte importante attend la seconde validation de la Direction.</p>
+<!-- SECTION rappels-lots -->
+<!-- SECTION retours-fournisseurs -->
+<!-- SECTION pertes-seconde-validation -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-validation-mentions~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire du gestionnaire de stock</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Savoir ce qu’il reste</td><td><strong>Stock détail</strong> et <strong>Stock gros</strong> ; les alertes de stock bas sont sur la cloche</td></tr>
+  <tr><td>Surveiller les péremptions</td><td><strong>Lots &amp; péremptions (FEFO)</strong></td></tr>
+  <tr><td>Commander</td><td><strong>Bons d’expression de besoins</strong>, puis <strong>Bons de commande</strong></td></tr>
+  <tr><td>Recevoir une livraison</td><td><strong>Bons de livraison</strong> : rapprochez-la du bon de commande</td></tr>
+  <tr><td>Réapprovisionner la pharmacie</td><td><strong>Transferts gros → détail</strong></td></tr>
+  <tr><td>Faire l’inventaire</td><td><strong>Inventaires</strong> : saisissez le stock physique ; l’écart est calculé</td></tr>
+  <tr><td>Une sortie est refusée</td><td>Le stock ne peut pas devenir négatif : vérifiez le lot et la quantité, ou réapprovisionnez</td></tr>
+  <tr><td>Une perte, une casse, un périmé</td><td>Déclarez-la dans <strong>Pertes</strong> ; on n’efface jamais une ligne de stock</td></tr>
+  <tr><td>Retrouver un produit</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span>, désignation du produit</td></tr>
+</table>
+<!-- COMMUN memo-general -->

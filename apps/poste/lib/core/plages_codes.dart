@@ -101,8 +101,16 @@ class PlagesCodes {
   String prochainCode(Iterable<Fiche> patients, DateTime maintenant) {
     if (!actif) return patProchainCode(patients, maintenant);
     final col = magasin.collection(collection);
+    // RG-01, point F (09/12/2026) : un code GARDÉ par l'import du répertoire papier peut tomber dans la plage ; il est sauté, jamais attribué deux fois.
+    final pris = <int>{
+      for (final x in patients)
+        if (lireCodePatient(x['code']) case final c? when c.annee == '${maintenant.year}'.substring(2)) c.rang
+    };
     for (final p in plagesDe(maintenant.year)) {
-      final n = (p['prochain'] as num).toInt();
+      var n = (p['prochain'] as num).toInt();
+      while (pris.contains(n) && n <= (p['fin'] as num).toInt()) {
+        n++;
+      }
       if (n <= (p['fin'] as num).toInt()) {
         // La plage avance DÈS la réservation : l'écran de saisie peut rester ouvert, et un second guichet ne reçoit pas le même numéro.
         col.appliquerDistante({...p, 'prochain': n + 1});
@@ -119,7 +127,8 @@ class PlagesCodes {
 /// LES NUMÉROS DE BONS NE SE CHEVAUCHENT JAMAIS ENTRE POSTES (Direction, 16/11/2026) : même mécanisme que les codes de dossier (plages reçues de la mère, un carnet PAR SÉRIE : `besoins`,
 /// `commandes`), mêmes règles. Deux fileuls hors ligne qui exprimaient chacun « le plus grand rang + 1 » produisaient deux `BEB-2026-0004` : avec une plage, chacun tire dans la sienne.
 /// Plage épuisée hors ligne : une référence PROVISOIRE (`BEB-2026-PROV-…`), unique par poste et par instant, qui ne ressemble à aucun numéro de série et que personne ne confondra ;
-/// elle n'est PAS renumérotée par la mère (un bon n'est pas une pièce certifiante ; la renuméroter romprait le lien avec le papier déjà remis au service). Les plages vivent dans la
+/// pour une COMMANDE, la mère lui donne son rang DÉFINITIF à la création (Direction, 23/11/2026, BB 1-3 : elle numérote aussi par le service ; `commandeReferenceDefinitive`, unique par construction) ;
+/// un bon de besoins garde sa référence provisoire (un bon n'est pas une pièce certifiante). Les plages vivent dans la
 /// même collection locale que celles des dossiers, distinguées par le champ `nom`.
 class PlagesNumeros {
   PlagesNumeros._(this.magasin);
@@ -196,6 +205,50 @@ class PlagesNumeros {
       }
     }
     unawaited(recharger(nom, serie, () => magasin.collection(nom).toutes, date: date));
-    return numeroProvisoire(serie, date: date, suffixe: date.millisecondsSinceEpoch.toRadixString(36).toUpperCase());
+    return numeroProvisoire(serie, date: date, suffixe: suffixeProvisoire());
+  }
+
+  /// LA PLAGE DE SECOURS D'UN REGISTRE (10/12/2026) : prend le rang suivant du carnet [nom] pour l'année [annee] (plages de CETTE année seulement : un registre repart à 1 chaque
+  /// année), sans le formater ni recharger ; `null` si aucune plage n'a de rang libre. La plage avance DÈS la prise (jamais deux fois le même rang).
+  int? prendreRang(String nom, {required int annee}) {
+    final col = magasin.collection(PlagesCodes.collection);
+    for (final p in plages(nom, annee: annee).where((p) => p['annee'] == annee)) {
+      final n = (p['prochain'] as num).toInt();
+      if (n <= (p['fin'] as num).toInt()) {
+        col.appliquerDistante({...p, 'prochain': n + 1});
+        return n;
+      }
+    }
+    return null;
+  }
+
+  /// Recharge la plage de secours du carnet [nom] pour [annee] : une plage de [taille] rangs est demandée à la mère dès qu'il en reste moins de la moitié. Hors ligne : rien (la plage
+  /// restante sert ; un refus nommé de la mère ne crée aucune plage).
+  Future<void> rechargerSecours(String nom, {required int annee, required int taille, required int minimum}) async {
+    final demander = obtenir;
+    final cle = '$nom/$annee';
+    final reste = plages(nom, annee: annee).where((p) => p['annee'] == annee).fold<int>(0, (s, f) => s + ((f['fin'] as num).toInt() - (f['prochain'] as num).toInt() + 1).clamp(0, 1 << 30));
+    if (demander == null || taille <= 0 || _enCours.contains(cle) || reste * 2 >= taille) return;
+    _enCours.add(cle);
+    try {
+      final (debut, fin) = await demander(nom, taille, minimum, annee: annee);
+      magasin.collection(PlagesCodes.collection).ajouterSansJournal({'id': 'PLG-$nom-$annee-$debut', 'nom': nom, 'debut': debut, 'fin': fin, 'prochain': debut, 'annee': annee, 'secours': true});
+    } catch (_) {
+      // Hors ligne ou mère arrêtée : on garde ce qu'on a.
+    } finally {
+      _enCours.remove(cle);
+    }
+  }
+
+  int _provisoires = 0;
+
+  /// LE SUFFIXE D'UNE RÉFÉRENCE PROVISOIRE (raccord du 07/12/2026) : l'IDENTIFIANT DU POSTE (son étiquette de synchronisation, propre à chaque poste), l'instant de l'horloge
+  /// et un compteur du poste — deux postes hors ligne ne produisent jamais la même référence, même à la même milliseconde ; un poste n'en produit jamais deux identiques.
+  /// [instant] : l'horloge (par défaut, maintenant).
+  String suffixeProvisoire([DateTime? instant]) {
+    final poste = magasin.etiquettePoste.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    final t = (instant ?? DateTime.now()).millisecondsSinceEpoch.toRadixString(36).toUpperCase();
+    final n = (++_provisoires).toRadixString(36).toUpperCase();
+    return poste.isEmpty ? '$t-$n' : '$poste-$t-$n';
   }
 }

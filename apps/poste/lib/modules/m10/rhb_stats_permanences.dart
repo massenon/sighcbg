@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
+import 'rhf_complements.dart' show RhfEtatsPermanences;
 
 /// `m10-stats-permanences` — « Statistiques des permanences » : la permanence (08h–18h) n'est PAS la garde (24 h) — deux fatigues, deux rémunérations, deux
 /// lignes de la NS 132. Les compter ensemble effacerait la distinction que la note de service a établie. Repos et congés restent exclus.
@@ -20,7 +21,7 @@ class EcranStatsPermanences extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'La permanence (08h–18h) n’est pas la garde (24h) : deux fatigues, deux rémunérations, deux lignes de la NS 132. Les compter ensemble effacerait la distinction que la note de service a établie — c’est pourquoi cet écran existe à côté des statistiques de garde. Repos et congés restent exclus : ils figurent au planning mais ne sont pas du travail effectué.';
+      'La permanence (08h–18h) n’est pas la garde (24h) : deux fatigues, deux rémunérations, deux lignes de la note de service. Les compter ensemble effacerait la distinction que la note de service a établie — c’est pourquoi cet écran existe à côté des statistiques de garde. Repos et congés restent exclus : ils figurent au planning mais ne sont pas du travail effectué.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -48,7 +49,8 @@ class _EtatStatsPermanences extends State<EcranStatsPermanences> {
         ChampDef(nom: 'periode', libelle: 'Périodicité', type: TypeChamp.select, options: [for (final p in periodes) OptionChamp(p.id, p.label)]), 'mois');
     _date = RhbFiltre(const ChampDef(nom: 'arret', libelle: 'Arrêtée au', type: TypeChamp.date), iso(c.aujourdhui));
     _service = RhbFiltre(ChampDef(nom: 'service', libelle: 'Service', type: TypeChamp.select, options: [
-      for (final s in ['— Tous les services —', ...services]) OptionChamp(s)
+      const OptionChamp('— Tous les services —'),
+      ...optionsServices(existants: services)
     ]));
     for (final f in [_periode!, _date!, _service!]) {
       f.controleur.addListener(_maj);
@@ -114,6 +116,8 @@ class _EtatStatsPermanences extends State<EcranStatsPermanences> {
       rhbBarre([_periode!, _date!, _service!], colonnes: 6, boutons: [
         BoutonSigh(libelle: 'Imprimer l’état', icone: LucideIcons.printer, onPressed: () => _imprimer(context, c)),
       ]),
+      // PLANIFIÉE, EFFECTUÉE, REMPLACÉE (Direction, 06/12/2026) : règle `rh2EtatPermanence`, mois en cours.
+      const RhfEtatsPermanences(),
       NoteSigh(
           '${libellePeriode(b)} — ${nombre(total)} permanence(s) assurée(s) par ${nombre(rows.length)} agent(s). La permanence court de 08h à 18h ; la garde de vingt-quatre heures est comptée sur son propre écran. Seules les permanences validées sont comptées : une permanence « à valider » n’y figure pas.',
           icone: LucideIcons.clock9),
@@ -132,7 +136,7 @@ class _EtatStatsPermanences extends State<EcranStatsPermanences> {
           taillePage: 20,
           nomExport: 'stats-permanences',
           filtres: [
-            FiltreTableau(nom: 'service', libelle: 'Service', options: [for (final s in (parSvc.keys.toList()..sort())) OptionChamp(s)])
+            filtreService(existants: parSvc.keys)
           ],
           lignes: [
             for (final x in rows) {'agent': x.agent, 'matricule': x.matricule, 'service': x.service, 'fonction': x.fonction, 'nombre': x.nombre}

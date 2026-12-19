@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/config_poste.dart';
+import 'pil_activite_secteurs.dart';
 import 'pil_clinique.dart';
 import 'pil_direction.dart';
 import 'pil_gestion.dart';
+import 'pil_stats_rh.dart';
 
 typedef ConstruireEcran = Widget Function(BuildContext contexte, ConfigPoste config);
 
@@ -21,6 +23,9 @@ final Map<String, ConstruireEcran> ecransPIL = {
   'm3-stats-bloc': (c, cfg) => const EcranStatsBloc(),
   'm3-stats-hospitalisations': (c, cfg) => const EcranStatsHospitalisations(),
   'm10-cout-agent': (c, cfg) => const EcranCoutAgent(),
+  'pil-stats-rh': (c, cfg) => const EcranStatsRh(),
   'm12-rentabilite-groupes': (c, cfg) => const EcranRentabiliteGroupes(),
   'm12-tableau-decisionnel': (c, cfg) => const EcranTableauDecisionnel(),
+  // Rapport d'activité par secteur (décision de l'utilisateur du 11/12/2026).
+  'pil-activite-secteurs': (c, cfg) => const EcranActiviteSecteurs(),
 };

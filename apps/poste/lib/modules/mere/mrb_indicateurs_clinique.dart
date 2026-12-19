@@ -147,12 +147,7 @@ class _EtatCarte extends State<CarteIndicateursClinique> {
     return CarteSigh(
       titre: 'Indicateurs agrégés vers le tableau de bord en ligne',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const NoteSigh(
-            'Le relais en ligne ne lit aucun dossier. Avec cet interrupteur ouvert, la mère lui envoie en plus, en clair, un instantané de NOMBRES agrégés '
-            '(patients actifs, factures du mois, articles sous seuil, échéances en retard…) : jamais un nom, un code patient, un téléphone, une adresse, '
-            'un motif, un diagnostic, un fournisseur ni un agent. L’instantané est signé avec le secret de la mère. Le contenu exact du dernier envoi est affiché ci-dessous.',
-            icone: LucideIcons.shieldCheck),
-        const SizedBox(height: 12),
+        // Aucun bandeau explicatif (Direction, 24/11/2026) : la règle reste (nombres agrégés seulement, instantané signé, contenu du dernier envoi affiché ci-dessous).
         if (panne != null) NoteSigh('Réglages non lus : $panne.', ton: TonSigh.danger, icone: LucideIcons.triangleAlert),
         if (panne == null && !enCours && e == null)
           const NoteSigh('Le service de la mère ne propose pas la publication des indicateurs agrégés : réglages non disponibles.', ton: TonSigh.attention, icone: LucideIcons.info),

@@ -75,6 +75,9 @@ Future<void> saisir(WidgetTester t, String champ, String valeur) async {
   await t.pump();
 }
 
+String codeAffiche(WidgetTester t) =>
+    t.widget<TextField>(find.descendant(of: find.byKey(const Key('kit:champ:code')), matching: find.byType(TextField))).controller!.text;
+
 Future<void> choisir(WidgetTester t, String champ, String cible) async {
   final portee = find.descendant(of: find.byKey(const Key('kit:modale-panneau')), matching: find.byKey(Key('kit:champ:$champ')));
   final zone = portee.evaluate().isNotEmpty ? portee : find.byKey(Key('kit:champ:$champ'));
@@ -137,7 +140,22 @@ void main() {
             : m;
         await ouvrir(t, mm, id);
         final r = comparerContenu(id, f, textesVisibles(t));
-        expect(r.manquants, isEmpty, reason: '$id : ${r.presents}/${r.attendus} — manque ${r.manquants}');
+        // Écarts voulus du 23/11/2026 (Direction) : le cadre « Ce que l’ouverture engage » quitte l’écran d’ouverture d’un dossier patient ; « les quatorze pièces… » devient « les pièces… » (le référentiel porte quinze types et plus).
+        const retires = {
+          // 08/12/2026 (Direction) : la couverture quitte la page d'ouverture ; elle s'ajoute à « Assurés et cartes » (M9).
+          'm1-patient-nouveau': {
+            'ce que l’ouverture engage',
+            'identité, coordonnées et couverture',
+            'identité, coordonnées, âge déclaré à défaut de date de naissance et couverture d’assurance — le premier acte du parcours.',
+            'compagnie d’assurance',
+            'numéro de police',
+            'taux de prise en charge (%)',
+            'expiration de la carte',
+          },
+          'm1-pieces': {'délivrance, numérotation et impression des quatorze pièces certifiantes de la clinique.'},
+        };
+        final manquants = [for (final x in r.manquants) if (!(retires[id] ?? const <String>{}).contains(x)) x];
+        expect(manquants, isEmpty, reason: '$id : ${r.presents}/${r.attendus} — manque ${r.manquants}');
         await t.pump(const Duration(seconds: 10));
       });
     }
@@ -168,8 +186,7 @@ void main() {
         'audit': []
       });
       await ouvrir(t, m, 'm1-patient-nouveau');
-      expect(find.byKey(const Key('m1:code')), findsOneWidget);
-      expect((t.widget<Text>(find.byKey(const Key('m1:code')))).data, 'CBG/1110/26');
+      expect(codeAffiche(t), 'CBG/1110/26');
       await saisir(t, 'nom', 'Bounoukia');
       await saisir(t, 'prenom', 'Zapeto');
       await choisir(t, 'naissanceConnue', 'Inconnue — indiquer l’âge déclaré');
@@ -183,13 +200,70 @@ void main() {
       expect(cree['ageReferenceLe'], '2026-10-30');
       expect(cree['statut'], 'actif');
       expect(cree['dateCreation'], '2026-10-30');
-      expect(m.collection('audit').toutes, isNotEmpty, reason: 'RG-12 : la création est journalisée');
+      expect(m.collection('audit').toutes, isNotEmpty, reason: 'La création est journalisée');
+    });
+
+    Future<void> remplirIdentite(WidgetTester t, String nom) async {
+      await saisir(t, 'nom', nom);
+      await saisir(t, 'prenom', 'Zapeto');
+      await choisir(t, 'naissanceConnue', 'Inconnue — indiquer l’âge déclaré');
+      await saisir(t, 'age', '41');
+      await saisir(t, 'telephone', '97000001');
+    }
+
+    cas('matricule : proposé, modifiable avant l’enregistrement ; la proposition suivante continue après le plus grand rang', (t) async {
+      final m = petit({'patients': [p('1', 'CBG/1109/26')], 'audit': []});
+      await ouvrir(t, m, 'm1-patient-nouveau');
+      expect(codeAffiche(t), 'CBG/1110/26');
+      expect(find.textContaining('Proposé : le prochain numéro libre'), findsNothing, reason: 'le bandeau d’aide est retiré (03/12/2026) : la valeur proposée suffit');
+      await saisir(t, 'code', 'cbg/2000/26');
+      await remplirIdentite(t, 'Modifie');
+      await toucher(t, find.text('Ouvrir le dossier').last);
+      expect(m.collection('patients').toutes.any((x) => x['code'] == 'CBG/2000/26'), isTrue);
+      await ouvrir(t, m, 'm1-patient-nouveau');
+      expect(codeAffiche(t), 'CBG/2001/26');
+    });
+
+    cas('matricule : un code déjà attribué (archivé compris) est refusé, rien n’est écrit', (t) async {
+      final m = petit({'patients': [p('1', 'CBG/7/26'), p('2', 'CBG/8/26', {'statut': 'archive'})], 'audit': []});
+      for (final pris in ['CBG/7/26', 'CBG/8/26']) {
+        await ouvrir(t, m, 'm1-patient-nouveau');
+        await saisir(t, 'code', pris);
+        await remplirIdentite(t, 'Doublon');
+        await toucher(t, find.text('Ouvrir le dossier').last);
+        expect(m.collection('patients').toutes.length, 2, reason: pris);
+        expect(find.textContaining('PATIENT_CODE_DEJA_ATTRIBUE'), findsWidgets, reason: pris);
+      }
+    });
+
+    cas('matricule : un format invalide est refusé', (t) async {
+      final m = petit({'patients': [p('1', 'CBG/7/26')], 'audit': []});
+      await ouvrir(t, m, 'm1-patient-nouveau');
+      await saisir(t, 'code', 'ABC');
+      await remplirIdentite(t, 'Mauvais');
+      await toucher(t, find.text('Ouvrir le dossier').last);
+      expect(m.collection('patients').toutes.length, 1);
+      expect(find.textContaining('PATIENT_CODE_INVALIDE'), findsOneWidget);
+    });
+
+    cas('matricule : à l’édition, le champ est en lecture seule (figé après enregistrement)', (t) async {
+      final m = petit({'patients': [p('1', 'CBG/7/26', {'nom': 'FIGE', 'prenom': 'Code'})], 'audit': []});
+      await ouvrir(t, m, 'm1-patient-profil');
+      await toucher(t, find.text('Modifier le dossier'));
+      final champ = find.descendant(of: find.byKey(const Key('kit:champ:code')), matching: find.byType(TextField));
+      expect(champ, findsOneWidget);
+      expect(t.widget<TextField>(champ).readOnly || t.widget<TextField>(champ).enabled == false, isTrue);
+      expect(find.textContaining('Figé après enregistrement'), findsWidgets);
+      // Le kit rend un champ en lecture seule comme un champ ouvert : le libellé dit lui-même « verrouillé ».
+      expect(find.textContaining('verrouillé, non modifiable'), findsWidgets);
     });
 
     cas('le consentement aux SMS (E5201) : trois états — non renseigné par défaut, jamais présumé ; coché, il est daté et signé', (t) async {
       final m = petit({'patients': [p('1', 'CBG/1/26')], 'audit': []});
       await ouvrir(t, m, 'm1-patient-nouveau');
       expect(find.text('Consentement aux SMS'), findsWidgets);
+      // Une seule étiquette « Date de naissance » (le champ date) : le choix connue / inconnue se nomme autrement.
+      expect(find.textContaining('Date de naissance connue ?'), findsWidgets);
       await saisir(t, 'nom', 'Sans', );
       await saisir(t, 'prenom', 'Reponse');
       await choisir(t, 'naissanceConnue', 'Inconnue — indiquer l’âge déclaré');
@@ -212,7 +286,7 @@ void main() {
       expect(avec['consentementSms'], isTrue);
       expect('${avec['consentementSmsPar']}', isNotEmpty);
       expect(DateTime.tryParse('${avec['consentementSmsLe']}'), isNotNull);
-      expect(m.collection('audit').toutes, isNotEmpty, reason: 'RG-12 : le consentement consigné à la création est journalisé avec le dossier');
+      expect(m.collection('audit').toutes, isNotEmpty, reason: 'Le consentement consigné à la création est journalisé avec le dossier');
     });
 
     cas('un champ obligatoire vide : rien n\'est écrit', (t) async {
@@ -246,7 +320,8 @@ void main() {
         final libelle = r.replaceAll(RegExp(r'\d+$'), '');
         expect(find.text(libelle), findsWidgets, reason: libelle);
       }
-      expect(find.textContaining('Allergie(s) déclarée(s) : Sulfamides'), findsOneWidget);
+      // Le bandeau rouge permanent (06/12/2026) remplace la note d'allergie : il porte les allergies, le groupe sanguin et les maladies chroniques.
+      expect(find.textContaining('ALLERGIES : Sulfamides'), findsOneWidget);
       // L'examen IPPOA par appareil s'affiche (écart E316 : la synthèse recevait le dossier et restait vide).
       expect(find.text('Appareil cardio-vasculaire'), findsOneWidget);
       expect(find.text('RAS — normal'), findsOneWidget);
@@ -338,6 +413,23 @@ void main() {
       expect(find.textContaining('hors bornes : fréquence respiratoire'), findsWidgets);
     });
 
+    cas('« Relevé par » est prérempli avec l’agent connecté', (t) async {
+      final m = petit({
+        'patients': [p('K2', 'CBG/2/26')],
+        'constantes': [],
+        'audit': []
+      });
+      await ouvrir(t, m, 'm1-constantes');
+      await toucher(t, find.text('Nouveau relevé').last);
+      await choisir(t, 'patientCode', 'CBG/2/26 — NOMK2 PreK2');
+      await choisir(t, 'moment', 'Midi');
+      await saisir(t, 'poids', '62.5');
+      await toucher(t, find.text('Créer').last);
+      final r = m.collection('constantes').toutes.first;
+      expect('${r['releveePar'] ?? ''}', isNotEmpty);
+      expect(find.text('Relevé créé.'), findsOneWidget);
+    });
+
     cas('un relevé complet : tension et IMC sont CALCULÉS, la référence suit le registre', (t) async {
       final m = petit({
         'patients': [p('K2', 'CBG/2/26')],
@@ -415,14 +507,16 @@ void main() {
           p('K4', 'CBG/4/26', {'externe': true}),
         ],
         'pieces': posees,
+        // Les types viennent du VECTEUR (la collection de la maquette) : le code ne porte plus aucune liste de types (Direction, 25/11/2026).
+        'typesPiece': [for (final x in (d['types'] as List)) {...(x as Map).cast<String, Object?>(), 'statut': 'actif'}],
         'factures': [
           {'id': 'F1', 'statut': 'actif', 'numero': 'FC-2026-00001', 'lignes': [{'statutPaiement': 'paye'}], 'reliquat': 0},
           {'id': 'F2', 'statut': 'actif', 'numero': 'FC-2026-00002', 'lignes': [{'statutPaiement': 'du'}], 'reliquat': 7000, 'partPatient': 7000},
         ],
         'catalogueTarifs': cat,
-        // Le prix d'une pièce se lit au RÉFÉRENTIEL de prix (lot T6) : le jeu livré le porte.
+        // Le prix d'une pièce se lit au RÉFÉRENTIEL de prix (lot T6) : le jeu livré n'a plus de prix (21/11/2026), la grille d'attente de la référence de test est posée.
         'tarifs': jsonListe('tarifs'),
-        'versionsTarif': jsonListe('versionsTarif'),
+        'versionsTarif': (jsonDecode(File('test/fixtures/jeu_reference/versionsTarif.json').readAsStringSync()) as List).map((e) => (e as Map).cast<String, Object?>()).toList(),
         'personnel': [
           {'id': 'MED', 'statut': 'actif', 'nomComplet': 'BICHIASI Cezoune Sichovian', 'fonction': 'medecin', 'poste': 'Directeur médical'}
         ],
@@ -564,7 +658,7 @@ void main() {
       expect(find.textContaining('PNG · 0 Ko'), findsOneWidget);
     });
 
-    cas('retirer un document : motif obligatoire, archivé (RG-14), annulable', (t) async {
+    cas('retirer un document : motif obligatoire, archivé, annulable', (t) async {
       final jeu = [for (final x in (d['jeu'] as List)) (x as Map).cast<String, Object?>()];
       final m = petit({'patients': [p('K1', 'CBG/1/26')], 'documentsPatient': jeu, 'audit': []});
       await ouvrir(t, m, 'm1-documents');
@@ -595,7 +689,7 @@ void main() {
       expect(chiffres(kpi(t, 'Reste à traiter (prioritaires)')), '1');
       expect(chiffres(kpi(t, 'Dossiers papier recensés')), '18000', reason: 'le fonds est déclaré : valeur d\'attente du réglage');
       expect(find.text('Lot 2 — Patients suivis (chroniques)'), findsOneWidget);
-      expect(find.text('non calculable'), findsOneWidget, reason: 'aucun champ ne marque une affection chronique : le lot se dit non calculable, il n\'affiche pas de zéro');
+      expect(find.text('_____'), findsOneWidget, reason: 'aucun champ ne marque une affection chronique : le lot se dit non calculable, il n\'affiche pas de zéro');
       expect(find.textContaining('Aucun champ de la fiche patient ne marque une affection chronique'), findsOneWidget);
       expect(find.textContaining('0 / 1 (0 %)'), findsWidgets);
       expect(find.textContaining('860 / 980'), findsNothing, reason: 'l\'ancien chiffre de la maquette a disparu');

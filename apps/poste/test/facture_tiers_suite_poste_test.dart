@@ -53,7 +53,7 @@ Fiche emise(Magasin m, {String role = 'comptable', String tag = ''}) {
       maintenant: auj,
       acheteurIfu: ifu,
       acheteurNom: 'Entreprise de test',
-      situationChoisie: 'prestation_service',
+      aibTaux: '5', aibMode: 'base_plus_aib',
       compagnieCode: 'AFR',
       compagnieNom: 'AFRICAINE DES ASSURANCES',
       periode: 'mois',
@@ -104,6 +104,10 @@ String texteDe(PieceA4 p) {
   return out.toString();
 }
 
+/// Les avoirs des factures à un tiers dans la collection UNIQUE `avoirs` (BE 12) : ceux de type `avoir_tiers_payeur`.
+List<Map<String, Object?>> avoirsTiersDe(Magasin m, {bool actifs = false}) =>
+    [for (final a in (actifs ? m.collection('avoirs').actives : m.collection('avoirs').toutes)) if (a['type'] == typeAvoirFactureTiers) a];
+
 void main() {
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
@@ -115,7 +119,9 @@ void main() {
       final p = pieceFactureTiers(f,
           signatures: signatairesPieceFactureTiers(m, auj), utilisateur: 'Essai', edite: auj, reference: 'CBG-20260816-0001', identite: identiteImprimeeDe(m, datePiece(f, auj)));
       final t = texteDe(p);
-      expect(p.titre, 'Facture à une entreprise — normalisée');
+      // Non certifiée : une PRO-FORMA, titre compris (règle du 10/12/2026).
+      expect(p.titre, 'Facture à une entreprise — pro-forma');
+      expect(p.filigrane, 'Pro-forma');
       expect(p.identite, isNotNull);
       expect(t, contains('Entreprise de test'));
       expect(t, contains(ifu));
@@ -128,7 +134,8 @@ void main() {
       expect(sp(t), contains('NET À PAYER (hors taxes + AIB)'));
       expect(sp(t).replaceAll(RegExp(r'\s'), ''), allOf(contains('12000'), contains('600'), contains('12600')));
       expect(t, contains('AIB 5 %'));
-      expect(t, contains('Base normalisée MECeF'));
+      expect(t, isNot(contains('Base normalisée MECeF')), reason: 'une pro-forma ne porte aucune base normalisée');
+      expect(t, contains('n’est pas une facture normalisée'));
       // Non certifiée : le bandeau DEMO, jamais un faux code.
       expect(t, contains('DEMO : pièce non normalisée'));
       expect(t, isNot(contains('MECeF NIM')));
@@ -141,10 +148,15 @@ void main() {
       PieceA4 piece({bool mecef = true}) => pieceFactureTiers(f, mecefActif: mecef, signatures: const [], utilisateur: 'Essai', edite: auj, reference: 'R');
       expect(texteDe(piece()), allOf(contains('MECeF NIM : CC300-000042'), contains('MECeF Compteurs'), contains('Code MECeF / DGI')));
       expect(piece().sousTitre, contains('CC300-000042'));
+      expect(piece().titre, 'Facture à une entreprise — normalisée');
+      expect(texteDe(piece()), contains('Base normalisée MECeF'));
       final ferme = texteDe(piece(mecef: false));
-      expect(ferme, isNot(contains('MECeF')));
+      expect(ferme, isNot(contains('MECeF NIM')));
+      expect(ferme, isNot(contains('Base normalisée MECeF')));
       expect(ferme, isNot(contains('DEMO')));
-      expect(piece(mecef: false).titre, 'Facture à une entreprise');
+      expect(ferme, contains('le module MECeF n’est pas en service'));
+      // MECeF fermé : la facture émise est une PRO-FORMA (règle du 10/12/2026).
+      expect(piece(mecef: false).titre, 'Facture à une entreprise — pro-forma');
     });
 
     test('les avoirs portés figurent à la pièce avec leur total, et le reste facturé', () {
@@ -153,7 +165,7 @@ void main() {
       final a = emettreAvoirTiers(m, role: 'comptable', maintenant: auj, factureId: '${f['id']}', motif: 'Erreur de période', montant: 5000);
       expect(a.ok, isTrue, reason: '${a.refus?.code} ${a.refus?.motif}');
       final f2 = m.collection(colFacturesTiers).parId(f['id'])!;
-      final p = pieceFactureTiers(f2, avoirs: m.collection(colAvoirsTiers).actives, signatures: const [], utilisateur: 'Essai', edite: auj, reference: 'R');
+      final p = pieceFactureTiers(f2, avoirs: avoirsTiersDe(m, actifs: true), signatures: const [], utilisateur: 'Essai', edite: auj, reference: 'R');
       final t = texteDe(p);
       expect(t, contains(a.fiche!['reference'] as String));
       expect(t, contains('Erreur de période'));
@@ -187,14 +199,14 @@ void main() {
       expect(emettreAvoirTiers(m, role: 'caissier', maintenant: auj, factureId: '${f['id']}', motif: 'x').refus!.code, 'TIERS_PAYEUR_RESERVE');
       expect(emettreAvoirTiers(m, role: 'comptable', maintenant: auj, factureId: '${f['id']}', motif: ' ').refus!.code, 'MOTIF_AVOIR_REQUIS');
       expect(emettreAvoirTiers(m, role: 'comptable', maintenant: auj, factureId: '${f['id']}', motif: 'x', fileul: true).refus!.code, 'FILEUL_LECTURE_SEULE');
-      expect(m.collection(colAvoirsTiers).toutes, isEmpty, reason: 'un refus n\'écrit rien');
+      expect(avoirsTiersDe(m), isEmpty, reason: 'un refus n\'écrit rien');
       expect(m.collection('ecritures').toutes.length, ecrituresAvant);
       final r = emettreAvoirTiers(m, role: 'comptable', maintenant: auj, factureId: '${f['id']}', motif: 'Erreur de période', montant: 5000);
       expect(r.ok, isTrue, reason: '${r.refus?.code} ${r.refus?.motif}');
       final a = r.fiche!;
       expect([a['montant'], a['factureNumero'], a['acheteurNom'], a['type']], [5000, f['numero'], 'Entreprise de test', typeAvoirFactureTiers]);
       final nouvelles = [for (final e in m.collection('ecritures').toutes) if (e['pieceNumero'] == a['reference']) e];
-      expect(nouvelles, hasLength(2));
+      expect(nouvelles, hasLength(3), reason: 'BE 6 : la contre-passation reprend les composantes de la pièce (hors taxes, AIB collecté, clients)');
       expect(nouvelles.fold<num>(0, (s, e) => s + (e['debit'] as num)), nouvelles.fold<num>(0, (s, e) => s + (e['credit'] as num)), reason: 'RG-10');
       expect(nouvelles.every((e) => e['statut'] == 'brouillon'), isTrue);
       final porteuse = m.collection(colFacturesTiers).parId(f['id'])!;
@@ -219,8 +231,8 @@ void main() {
       // Refus de transmettre une pièce contre-passée.
       expect(preparerCertificationFactureTiers(m.collection(colFacturesTiers).parId(f['id'])!).refus!.code, 'PIECE_CONTRE_PASSEE');
       r.annuler();
-      expect(m.collection(colAvoirsTiers).actives, isEmpty);
-      expect(m.collection(colAvoirsTiers).toutes, hasLength(1), reason: 'archivé, jamais supprimé (RG-14)');
+      expect(avoirsTiersDe(m, actifs: true), isEmpty);
+      expect(avoirsTiersDe(m), hasLength(1), reason: 'archivé, jamais supprimé');
     });
 
     test('la ligne du relevé est de nouveau offerte après un avoir total (même moteur que l\'écran)', () {
@@ -286,14 +298,21 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     await saisir(t, 'ifu', ifu);
     await saisir(t, 'nom', 'Université de Parakou');
-    await choisir(t, 'situation', 'Prestation de service retenue par le payeur');
+    await saisir(t, 'aibTaux', '5');
+    await choisir(t, 'aibMode', 'La clinique l’ajoute à sa facture');
     await toucher(t, find.byKey(const Key('tiers:emettre')));
     await t.pump(const Duration(milliseconds: 500));
     final f = m.collection(colFacturesTiers).toutes.single;
+    ToastsSigh.viderPourTests();
+    await t.pump(const Duration(milliseconds: 500));
+    // L'écriture passée à l'émission (brouillon comptable, BE 6) réveille la modale de notifications : elle se remet à plus tard.
+    final plusTard = find.text('Plus tard');
+    if (plusTard.evaluate().isNotEmpty) await toucher(t, plusTard.first);
     // Aperçu / impression.
     await toucher(t, find.byKey(Key('tiers:imprimer:${f['id']}')));
     await t.pump(const Duration(milliseconds: 600));
-    expect(find.textContaining('Facture à une entreprise — normalisée'), findsWidgets);
+    // Non certifiée (aucun boîtier actif) : la pièce est une PRO-FORMA (règle du 10/12/2026).
+    expect(find.textContaining('FACTURE À UNE ENTREPRISE — PRO-FORMA'), findsWidgets);
     expect(find.textContaining('Université de Parakou'), findsWidgets);
     final fermer = find.text('Fermer');
     if (fermer.evaluate().isNotEmpty) await toucher(t, fermer.first);
@@ -309,15 +328,15 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await toucher(t, find.byKey(const Key('tiers:avoir-valider')));
     await t.pump(const Duration(milliseconds: 400));
-    expect(m.collection(colAvoirsTiers).toutes, isEmpty);
+    expect(avoirsTiersDe(m), isEmpty);
     await saisir(t, 'motif', 'Erreur de période');
     await saisir(t, 'montant', '4000');
     await toucher(t, find.byKey(const Key('tiers:avoir-valider')));
     await t.pump(const Duration(milliseconds: 600));
-    final a = m.collection(colAvoirsTiers).toutes.single;
+    final a = avoirsTiersDe(m).single;
     expect([a['montant'], a['motif']], [4000, 'Erreur de période']);
     expect(m.collection(colFacturesTiers).parId(f['id'])!['montantAvoirs'], 4000);
-    // La facture du patient n'est pas touchée : aucun avoir de la caisse n'est né.
-    expect(m.collection('avoirs').toutes.where((x) => x['origine'] == 'facture_tiers'), isEmpty);
+    // BE 12 : UNE collection d'avoirs. L'avoir de la facture à un tiers y est (origine « facture_tiers »), rattaché à SA pièce ; aucun avoir n'est rattaché à une facture de patient.
+    expect(m.collection('avoirs').toutes.where((x) => x['origine'] == 'facture_tiers' && x['factureId'] == f['id']), hasLength(1));
   });
 }

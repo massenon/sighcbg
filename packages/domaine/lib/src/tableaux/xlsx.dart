@@ -96,9 +96,35 @@ String nomFeuilleValide(String nom) {
   return n.isEmpty ? 'Feuille1' : n;
 }
 
-/// Écrit le classeur : [entetes] en première ligne (gras, figée), puis [lignes]. Rend les octets du fichier .xlsx.
-/// [maintenant] date les entrées du zip (déterministe : un test fixe l'instant).
-Uint8List ecrireXlsx({required String feuille, required List<String> entetes, required Iterable<List<CelluleXlsx>> lignes, required DateTime maintenant}) {
+/// Une feuille d'un classeur à plusieurs feuilles : son nom (31 caractères au plus, rendu unique), son en-tête figé, ses lignes ; [filtre] : filtre automatique sur l'en-tête.
+class FeuilleDeClasseur {
+  const FeuilleDeClasseur({required this.nom, required this.entetes, required this.lignes, this.filtre = true});
+  final String nom;
+  final List<String> entetes;
+  final List<List<CelluleXlsx>> lignes;
+  final bool filtre;
+}
+
+/// Les noms de feuille, valides et UNIQUES (sans tenir compte de la casse, comme Excel) : un doublon reçoit « (2) », « (3) »…
+List<String> _nomsUniques(List<String> bruts) {
+  final vus = <String>{};
+  final r = <String>[];
+  for (final b in bruts) {
+    final base = nomFeuilleValide(b);
+    var n = base;
+    var k = 1;
+    while (!vus.add(n.toLowerCase())) {
+      k++;
+      final suf = ' ($k)';
+      n = (base.length + suf.length > 31 ? base.substring(0, 31 - suf.length).trim() : base) + suf;
+    }
+    r.add(n);
+  }
+  return r;
+}
+
+/// Le XML d'une feuille : [entetes] en première ligne (gras, figée), puis [lignes] ; le filtre automatique est facultatif ([filtre]).
+String _xmlFeuille(List<String> entetes, Iterable<List<CelluleXlsx>> lignes, {required bool filtre}) {
   if (entetes.isEmpty) throw const RefusExport('EXPORT_SANS_COLONNE', 'aucune colonne à exporter', 'Afficher au moins une colonne du tableau (menu « Colonnes »).');
   if (entetes.length > xlsxColonnesMax) {
     throw RefusExport('XLSX_COLONNES_MAX', '${entetes.length} colonnes : un classeur Excel en porte au plus $xlsxColonnesMax', 'Masquer des colonnes (menu « Colonnes »), ou exporter en CSV.');
@@ -156,10 +182,23 @@ Uint8List ecrireXlsx({required String feuille, required List<String> entetes, re
   }
   feuilleXml.write('</cols>');
   feuilleXml.write(donnees);
-  feuilleXml.write('<autoFilter ref="A1:${lettreColonne(entetes.length - 1)}${n + 1}"/>');
+  if (filtre) feuilleXml.write('<autoFilter ref="A1:${lettreColonne(entetes.length - 1)}${n + 1}"/>');
   feuilleXml.write('</worksheet>');
+  return feuilleXml.toString();
+}
 
-  final nom = _xml(nomFeuilleValide(feuille));
+
+/// Écrit le classeur d'une seule feuille : [entetes] en première ligne (gras, figée), puis [lignes]. Rend les octets du fichier .xlsx.
+/// [maintenant] date les entrées du zip (déterministe : un test fixe l'instant).
+Uint8List ecrireXlsx({required String feuille, required List<String> entetes, required Iterable<List<CelluleXlsx>> lignes, required DateTime maintenant}) =>
+    ecrireClasseurXlsx([FeuilleDeClasseur(nom: feuille, entetes: entetes, lignes: [for (final l in lignes) l])], maintenant: maintenant);
+
+/// Écrit un classeur de PLUSIEURS feuilles (au moins une), dans l'ordre donné. Mêmes cellules, mêmes limites et mêmes refus que [ecrireXlsx].
+Uint8List ecrireClasseurXlsx(List<FeuilleDeClasseur> feuilles, {required DateTime maintenant}) {
+  if (feuilles.isEmpty) throw const RefusExport('EXPORT_SANS_FEUILLE', 'aucune feuille à exporter', 'Choisir au moins un bloc à exporter.');
+  // Les feuilles sont validées AVANT d'écrire quoi que ce soit (un refus ne laisse aucun classeur à moitié construit).
+  final xmls = [for (final f in feuilles) _xmlFeuille(f.entetes, f.lignes, filtre: f.filtre)];
+  final noms = _nomsUniques([for (final f in feuilles) f.nom]);
   final zip = EcrivainZip(maintenant);
   zip.ajouter(
       '[Content_Types].xml',
@@ -168,7 +207,7 @@ Uint8List ecrireXlsx({required String feuille, required List<String> entetes, re
           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
           '<Default Extension="xml" ContentType="application/xml"/>'
           '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-          '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+          '${[for (var i = 0; i < feuilles.length; i++) '<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'].join()}'
           '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
           '</Types>');
   zip.ajouter(
@@ -181,14 +220,14 @@ Uint8List ecrireXlsx({required String feuille, required List<String> entetes, re
       'xl/workbook.xml',
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
           '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-          '<sheets><sheet name="$nom" sheetId="1" r:id="rId1"/></sheets>'
+          '<sheets>${[for (var i = 0; i < feuilles.length; i++) '<sheet name="${_xml(noms[i])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>'].join()}</sheets>'
           '</workbook>');
   zip.ajouter(
       'xl/_rels/workbook.xml.rels',
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
           '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-          '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+          '${[for (var i = 0; i < feuilles.length; i++) '<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>'].join()}'
+          '<Relationship Id="rId${feuilles.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
           '</Relationships>');
   zip.ajouter(
       'xl/styles.xml',
@@ -210,7 +249,9 @@ Uint8List ecrireXlsx({required String feuille, required List<String> entetes, re
           '</cellXfs>'
           '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
           '</styleSheet>');
-  zip.ajouterOctets('xl/worksheets/sheet1.xml', utf8.encode(feuilleXml.toString()));
+  for (var i = 0; i < xmls.length; i++) {
+    zip.ajouterOctets('xl/worksheets/sheet${i + 1}.xml', utf8.encode(xmls[i]));
+  }
   return zip.octets();
 }
 

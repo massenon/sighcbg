@@ -1,0 +1,17 @@
+{
+ "id": "cfg-parametres-poste",
+ "titre": "Paramètres de ce poste",
+ "libelle": "Paramètres de ce poste",
+ "domaine": "Poste mère",
+ "module": "CFG",
+ "moduleLibelle": "Ce poste",
+ "role": "admin",
+ "mode": "mère",
+ "capture": true,
+ "ecransAffiches": [
+  "dash-admin"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 780
+}

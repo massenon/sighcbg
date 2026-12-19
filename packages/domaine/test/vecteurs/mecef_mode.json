@@ -24,7 +24,7 @@
   "demonstration": false,
   "code": "MECEF_NON_CONFIGURE",
   "motif": "e-MECeF non configuré : dossier d’interface DGI requis.",
-  "geste": "La vente reste en attente de certification. Choisir le mode « Boîtier physique », ou fournir le dossier d’interface de la DGI."
+  "geste": "La vente reste une pro-forma. Choisir le mode « Boîtier physique », ou fournir le dossier d’interface de la DGI."
  },
  "vente": {
   "piece": {
@@ -92,7 +92,7 @@
    "ok": false,
    "code": "MECEF_NON_CONFIGURE",
    "motif": "e-MECeF non configuré : dossier d’interface DGI requis.",
-   "geste": "La vente reste en attente de certification. Choisir le mode « Boîtier physique », ou fournir le dossier d’interface de la DGI.",
+   "geste": "La vente reste une pro-forma. Choisir le mode « Boîtier physique », ou fournir le dossier d’interface de la DGI.",
    "etat": "en_attente"
   },
   "facture": {

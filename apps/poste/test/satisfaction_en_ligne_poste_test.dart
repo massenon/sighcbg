@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_poste/core/config_clinique.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
@@ -48,6 +49,9 @@ void main() {
   });
 
   cas('ouvrir un lien EN LIGNE : toujours anonyme (un choix nominatif est refusé en le nommant), en attente du poste mère, sans QR ni adresse', (t) async {
+    final avant = ConfigCliniquePoste.valeur.value;
+    ConfigCliniquePoste.valeur.value = const ConfigClinique(relais: 'https://relais.exemple.bj'); // un lien en ligne exige un relais rattaché
+    addTearDown(() => ConfigCliniquePoste.valeur.value = avant);
     final m = magasin();
     await ouvrir(t, m, 'adm-enquetes');
     await toucher(t, find.byTooltip('Partager à un tiers'));

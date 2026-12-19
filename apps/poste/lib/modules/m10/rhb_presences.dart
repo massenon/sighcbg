@@ -14,6 +14,7 @@ import '../../shell/gestes_ecran.dart';
 import '../m13/adm_commun.dart';
 import 'rhb_circuit.dart';
 import 'rhb_commun.dart';
+import 'rhf_complements.dart' show RhfPointageDuJour;
 
 const _etats = [OptionChamp('present', 'Présent'), OptionChamp('retard', 'Retard'), OptionChamp('absent', 'Absent'), OptionChamp('conge', 'Congé')];
 
@@ -68,7 +69,7 @@ class _EtatPresences extends State<EcranPresences> {
     _q = RhbFiltre(const ChampDef(nom: 'pr_f_q', libelle: 'Recherche', indicatif: 'Agent, matricule, motif'));
     _agent = RhbFiltre(liste('pr_f_agent', 'Agent', 'Tous les agents', [for (final e in agents) OptionChamp('${e['id']}', '${e['nomComplet']}')]));
     _matricule = RhbFiltre(liste('pr_f_matricule', 'Matricule', 'Tous les matricules', [for (final e in agents) OptionChamp('${e['matricule']}', '${e['matricule']} · ${e['nomComplet']}')]));
-    _service = RhbFiltre(liste('pr_f_service', 'Service', 'Tous les services', [for (final s in rhbServices) OptionChamp(s)]));
+    _service = RhbFiltre(liste('pr_f_service', 'Service', 'Tous les services', optionsServices(existants: [for (final e in rhbActives(c, 'personnel')) e['service']])));
     _etat = RhbFiltre(liste('pr_f_etat', 'État', 'Tous les états', _etats));
     _motif = RhbFiltre(liste('pr_f_motif', 'Motif codé', 'Tous les motifs', [for (final m in motifsAbsenceRh) OptionChamp(m.id, m.libelle), const OptionChamp('__aucun', 'Sans motif codé')]));
     _retard = RhbFiltre(const ChampDef(nom: 'pr_f_retard', libelle: 'Retard minimal (minutes après 08:00)', type: TypeChamp.nombre));
@@ -137,7 +138,7 @@ class _EtatPresences extends State<EcranPresences> {
     if (_au!.valeur.isNotEmpty && d.compareTo(_au!.valeur) > 0) return false;
     if (_agent!.valeur.isNotEmpty && r['employeId'] != _agent!.valeur) return false;
     if (_matricule!.valeur.isNotEmpty && r['matricule'] != _matricule!.valeur) return false;
-    if (_service!.valeur.isNotEmpty && r['service'] != _service!.valeur) return false;
+    if (_service!.valeur.isNotEmpty && !ServicesClinique.memeService(r['service'], _service!.valeur)) return false;
     if (_etat!.valeur.isNotEmpty && r['etat'] != _etat!.valeur) return false;
     if (_motif!.valeur.isNotEmpty) {
       final code = r['motifCode'] == null || r['motifCode'] == '' ? null : '${r['motifCode']}';
@@ -155,7 +156,7 @@ class _EtatPresences extends State<EcranPresences> {
 
   List<ChampDef> _champs(ContexteEcran c) => [
         ChampDef(nom: 'employeId', libelle: 'Agent', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: [
-          for (final e in rhbPersonnelTrie(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
+          for (final e in rhbPersonnelProposable(c)) OptionChamp('${e['id']}', '${e['matricule']} — ${e['nomComplet']} (${e['poste']})')
         ]),
         const ChampDef(nom: 'date', libelle: 'Date du pointage', type: TypeChamp.date, requis: true),
         const ChampDef(nom: 'etat', libelle: 'État', type: TypeChamp.select, requis: true, options: _etats),
@@ -231,16 +232,17 @@ class _EtatPresences extends State<EcranPresences> {
           })),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         KpiGrilleSigh(kpis: [
-          KpiSigh(libelle: 'Pointages comptés', valeur: nombre(comptees.length), icone: LucideIcons.clipboardCheck, ton: TonSigh.navy, indice: 'validés seulement'),
           KpiSigh(libelle: 'Présences', valeur: nombre(n('present')), icone: LucideIcons.circleCheck, ton: TonSigh.succes),
-          KpiSigh(libelle: 'Retards', valeur: nombre(n('retard')), icone: LucideIcons.clockAlert, ton: TonSigh.attention, indice: 'Critère NS 131'),
+          KpiSigh(libelle: 'Retards', valeur: nombre(n('retard')), icone: LucideIcons.clockAlert, ton: TonSigh.attention, indice: 'Critère d’évaluation'),
           KpiSigh(libelle: 'Absences', valeur: nombre(n('absent')), icone: LucideIcons.userX, ton: TonSigh.danger),
           KpiSigh(libelle: 'À valider', valeur: nombre(aValider), icone: LucideIcons.hourglass, ton: TonSigh.attention, indice: 'visibles, ne comptent pas'),
         ]),
         const SizedBox(height: 8),
         const NoteSigh(
-            'Les retards et absences validés et non justifiés alimentent le critère « Ponctualité et assiduité » du barème NS 131, avec incidence directe sur la fiche d’évaluation et le solde du mois. Un pointage à valider est visible mais ne compte pas.'),
+            'Les retards et absences validés et non justifiés alimentent le critère « Ponctualité et assiduité » du barème d’évaluation, avec incidence directe sur la fiche d’évaluation et le solde du mois. Un pointage à valider est visible mais ne compte pas.'),
       ]),
+      // POINTAGE DU JOUR, PERMISSION et ARRÊT MALADIE (Direction, 06/12/2026) : les agents planifiés aujourd'hui et leur pointage ; l'absence justifiée entre au registre, à valider.
+      const RhfPointageDuJour(),
       TableauSigh(
           titre: 'Registre des présences — ${f(_du!.valeur)} au ${f(_au!.valeur)}${_enForce ? ' (filtré)' : ''}',
           taillePage: 20,
@@ -254,6 +256,7 @@ class _EtatPresences extends State<EcranPresences> {
             if (c.droit.editer) BoutonSigh(libelle: 'Ajouter un pointage', icone: LucideIcons.plus, taille: TailleBouton.sm, onPressed: () => _saisir(context, c)),
             BoutonSigh(libelle: 'Imprimer l’état', icone: LucideIcons.printer, taille: TailleBouton.sm, variante: VarianteBouton.secondaire, onPressed: () => _imprimer(context, c, tous)),
           ],
+          archivage: ArchivageLot(collection: col, droit: c.droit.annuler),
           actionsLigne: (ctx, r) => [
                 ...rhbCommandesValidation(ctx, c, 'presences', r),
                 if (etatValidationRh('presences', r) == 'valide' && gestePeutEcran(c, gesteRhEncadrer))

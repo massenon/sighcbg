@@ -1110,7 +1110,7 @@
    "attendu": {
     "ok": false,
     "code": "auteur_manquant",
-    "motif": "Le champ « auteur » est obligatoire (RG-12 : aucune action anonyme).",
+    "motif": "Le champ « auteur » est obligatoire (aucune action anonyme).",
     "geste": "Renseigner le champ"
    }
   },
@@ -1824,7 +1824,7 @@
    "attendu": {
     "ok": false,
     "code": "mobile_interdit",
-    "motif": "« paie.exemple » ne peut pas aller sur un téléphone : famille « paie » réservée (RG-13).",
+    "motif": "« paie.exemple » ne peut pas aller sur un téléphone : famille « paie » réservée.",
     "geste": "Retirer l'envoi au téléphone de la définition"
    }
   },
@@ -1850,7 +1850,7 @@
    "attendu": {
     "ok": false,
     "code": "mobile_interdit",
-    "motif": "« accueil.confidentiel » ne peut pas aller sur un téléphone : paramètre sensible (RG-13).",
+    "motif": "« accueil.confidentiel » ne peut pas aller sur un téléphone : paramètre sensible.",
     "geste": "Retirer l'envoi au téléphone de la définition"
    }
   },
@@ -2417,7 +2417,7 @@
    "attendu": {
     "ok": false,
     "code": "mobile_interdit",
-    "motif": "« paie.exemple » ne peut pas aller sur un téléphone : famille « paie » réservée (RG-13).",
+    "motif": "« paie.exemple » ne peut pas aller sur un téléphone : famille « paie » réservée.",
     "geste": "Retirer l'envoi au téléphone de la définition"
    }
   },

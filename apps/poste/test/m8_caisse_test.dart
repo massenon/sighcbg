@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -8,6 +9,7 @@ import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'aide_kpis.dart';
 import 'aide_polices.dart';
 
 /// Paiements, reliquats, pro-forma : les gestes de la caisse. Encaisser refuse plus que le reste dû, l'annulation est visible, l'insolvabilité exige
@@ -49,6 +51,8 @@ Fiche aRegler(Magasin m) => (m
     .first;
 
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUpAll(chargerPolices);
   setUp(
       () => ImpressionPoste.enregistrer = (pdf, nom) async => '/faux/$nom.pdf');
@@ -63,18 +67,17 @@ void main() {
     num pour(String mode) => f
         .where((x) => x['modePaiement'] == mode)
         .fold<num>(0, (a, r) => a + ((r['montantPaye'] as num?) ?? 0));
-    final v = [
-      for (final w
-          in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur'))))
-        w.data
-    ];
+    // Cartes puis ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
+    // Les indicateurs de la seconde demande du 11/12/2026 (factures encaissées…) suivent les modes : on lit les cinq premiers.
+    final v = [for (final (_, x) in indicateursAffiches(t)) x].take(5).toList();
     expect(v, [
       money(pour('especes')),
       money(pour('tpe')),
+      // Décision du 20/11/2026 : « Mobile Money » est un type en service (opérateurs en modalités) ; aucune pièce du jeu ne l'utilise. Les types en service viennent d'abord (par ordre), puis les
+      // modes que des pièces portent sans type (mtn, moov : modes d'avant les types).
+      money(0),
       money(pour('mtn')),
-      money(pour('moov')),
-      // Décision du 20/11/2026 : « Mobile Money » est un type en service (opérateurs en modalités) ; aucune pièce du jeu ne l'utilise.
-      money(0)
+      money(pour('moov'))
     ]);
   });
 
@@ -113,7 +116,7 @@ void main() {
       expect(find.byKey(Key('kit:champ:$k')), findsNothing, reason: k);
     }
     expect(find.textContaining('AIB au '), findsNothing);
-    expect(find.text(mecefMentionFacturePatient), findsOneWidget);
+    expect(find.text(mecefMentionFacturePatient), findsNothing);
     await toucher(t, find.text('Valider l’encaissement'));
     expect(find.textContaining('IFU_INVALIDE'), findsNothing);
     expect(find.textContaining('AIB_SANS_BAREME'), findsNothing);
@@ -239,7 +242,7 @@ void main() {
     expect(f['reliquat'], premiere['reliquat'],
         reason: 'la créance n’est jamais effacée');
     expect(f['declarePar'], isNotEmpty,
-        reason: 'RG-12 : aucune action anonyme');
+        reason: 'Aucune action anonyme');
     await toucher(t, find.widgetWithText(BoutonSigh, 'Annuler').last);
     expect(
         m.collection('factures').parId(premiere['id'])!['insolvable'], isNull);

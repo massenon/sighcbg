@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show versionProtocole;
 
 import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
@@ -110,7 +111,7 @@ class EcranRlsAppareils extends EcranRls {
   String get description => 'Les appareils appairés : état, dernier contact, boîte aux lettres. Révocation.';
   @override
   String get regle =>
-      'Un appareil révoqué est effacé à son prochain contact s’il s’agit d’un mobile ; sa fiche reste (RG-14). Le jeton n’est jamais conservé en clair '
+      'Un appareil révoqué est effacé à son prochain contact s’il s’agit d’un mobile ; sa fiche reste. Le jeton n’est jamais conservé en clair '
       '(seule son empreinte l’est). La révocation passe par la mère, qui la transmet au relais.';
   @override
   State<EcranRlsAppareils> createState() => _EtatAppareils();
@@ -122,7 +123,7 @@ class _EtatAppareils extends RlsEtatEcran<EcranRlsAppareils> {
     if (s == null) return;
     final ok = await confirmerSigh(contexte,
         titre: 'Révoquer $nom ?',
-        message: 'Action journalisée. L’appareil perd l’accès dès son prochain contact ; sa fiche reste au registre (RG-14).',
+        message: 'Action journalisée. L’appareil perd l’accès dès son prochain contact ; sa fiche reste au registre.',
         libelleOk: 'Révoquer',
         dangereux: true);
     if (ok && contexte.mounted) await geste(contexte, () => s.revoquer(uuid), ok: 'Appareil révoqué : $nom.');
@@ -246,11 +247,11 @@ class EcranRlsCodes extends EcranRls {
   @override
   String get titre => 'Codes d’appairage';
   @override
-  String get description => 'Codes à usage unique créés par la mère : ils expirent, ne servent qu’une fois, ne sont jamais conservés en clair.';
+  String get description => 'Codes à usage unique créés par la mère : ils ne servent qu’une fois (sans limite de durée), ne sont jamais conservés en clair.';
   @override
   String get regle =>
-      'Le relais ne stocke que l’empreinte d’un code. Un code utilisé ou expiré est refusé avec la même réponse. '
-      'L’état des codes (valides, utilisés, expirés) est tenu par le relais ; la mère les crée, elle ne relit pas leur état.';
+      'Le relais ne stocke que l’empreinte d’un code. Un code utilisé ou coupé est refusé avec la même réponse. '
+      'L’état des codes (valides, utilisés, coupés) est tenu par le relais ; la mère les crée, elle ne relit pas leur état.';
   @override
   State<EcranRlsCodes> createState() => _EtatCodes();
 }
@@ -293,7 +294,7 @@ class _EtatCodes extends RlsEtatEcran<EcranRlsCodes> {
           corps: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             SelectableText(code, key: const Key('rls:code-emis'), style: const TextStyle(fontFamily: 'LiberationMono', fontSize: 24, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            const Text('À saisir sur le poste à appairer. Ce code n’est affiché qu’une fois, ne sert qu’une fois et expire ; il n’est conservé nulle part en clair.',
+            const Text('À saisir sur le poste à appairer. Ce code n’est affiché qu’une fois, ne sert qu’une fois, sans limite de durée ; il n’est conservé nulle part en clair.',
                 style: TextStyle(fontSize: 12, height: 16 / 12)),
           ]),
           pied: (fermer) => [BoutonSigh(libelle: 'Fermer', onPressed: fermer)]);
@@ -308,13 +309,13 @@ class _EtatCodes extends RlsEtatEcran<EcranRlsCodes> {
     final c = ContexteEcran.of(context);
     final lignes = <Ligne>[
       for (final (i, e) in _emis.indexed)
-        {'id': 'e$i', 'empreinte': 'non conservée (${e.etiquette})', 'cree': rlsIlYa(e.quand, c.aujourdhui), 'expire': rlsNd, 'etat': 'Émis depuis ce poste'}
+        {'id': 'e$i', 'empreinte': 'non conservée (${e.etiquette})', 'cree': rlsIlYa(e.quand, c.aujourdhui), 'etat': 'Émis depuis ce poste'}
     ];
     return rlsPage(context, ecran: 'rls-codes', panne: panne, lecture: donnees, blocs: [
       mrbGrilleKpi([
         mrbKpi('Codes valides', null, indice: 'État tenu par le relais ; la mère ne le relit pas.', icone: LucideIcons.ticket),
         mrbKpi('Utilisés (30 j)', null, indice: 'État tenu par le relais ; la mère ne le relit pas.', icone: LucideIcons.check),
-        mrbKpi('Expirés', null, indice: 'État tenu par le relais ; la mère ne le relit pas.', icone: LucideIcons.clock),
+        mrbKpi('Coupés', null, indice: 'État tenu par le relais ; la mère ne le relit pas.', icone: LucideIcons.clock),
       ]),
       if (c.peutEcrire)
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -323,9 +324,9 @@ class _EtatCodes extends RlsEtatEcran<EcranRlsCodes> {
       rlsCarteTableau(
           'Codes',
           rlsTableau(
-            colonnes: [rlsCol('empreinte', 'Empreinte'), rlsCol('cree', 'Créé'), rlsCol('expire', 'Expire'), rlsCol('etat', 'État')],
+            colonnes: [rlsCol('empreinte', 'Empreinte'), rlsCol('cree', 'Créé'), rlsCol('etat', 'État')],
             lignes: lignes,
-            messageVide: 'Liste des codes non disponible : le relais seul connaît les empreintes, les dates d’expiration et l’usage.',
+            messageVide: 'Liste des codes non disponible : le relais seul connaît les empreintes, l’usage.',
             indiceVide: rlsMotifRelais,
           )),
     ]);
@@ -358,6 +359,7 @@ class _EtatIndicateurs extends RlsEtatEcran<EcranRlsIndicateurs> {
       if (d?.patients != null) 'patients_actifs': d!.patients,
       if (d != null) 'seq_max': d.etat.seqMax,
       if (d != null) 'retard_replication': d.etat.retardRelais,
+      if (d != null) 'protocole': versionProtocole,
     };
     final verdict = d == null ? null : mrbVerifierIndicateurs(valeurs);
     return rlsPage(context, ecran: 'rls-indicateurs', panne: panne, lecture: d, blocs: [

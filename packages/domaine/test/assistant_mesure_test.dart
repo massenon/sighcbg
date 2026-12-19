@@ -43,10 +43,10 @@ void main() {
   });
 
   group('catalogue et couverture, tirés du code', () {
-    test('36 lignes, toutes livrées (I26 et I27 répondent par une fiche validée, sinon « pas de fiche » ; I28 à I36 viennent de la relecture du 16/11/2026), statuts fermés, refus nommés connus, sources non vides', () {
-      expect(cat.intentions.length, 36);
-      expect(cat.actives.length, 36);
-      expect(cat.actives.map((i) => i.id).toList(), [for (var i = 1; i <= 36; i++) 'I${i.toString().padLeft(2, '0')}']);
+    test('56 lignes, toutes livrées (I26 et I27 répondent par une fiche validée, sinon « pas de fiche » ; I28 à I36 viennent de la relecture du 16/11/2026 ; I37 à I41 puis I42 à I55 des décisions du 10/12/2026 ; I56, l’activité par secteur, du 11/12/2026), statuts fermés, refus nommés connus, sources non vides', () {
+      expect(cat.intentions.length, 56);
+      expect(cat.actives.length, 56);
+      expect(cat.actives.map((i) => i.id).toList(), [for (var i = 1; i <= 56; i++) 'I${i.toString().padLeft(2, '0')}']);
       for (final i in cat.intentions.values) {
         expect(['calculable', 'petit_lot', 'non_disponible'], contains(i.statut), reason: i.id);
         expect(i.sources, isNotEmpty, reason: '${i.id} sans source');
@@ -62,7 +62,7 @@ void main() {
           expect(i.indices, isNotEmpty);
         }
       }
-      expect(decompteStatuts(cat), {'calculable': 29, 'petit_lot': 7, 'non_disponible': 0});
+      expect(decompteStatuts(cat), {'calculable': 49, 'petit_lot': 7, 'non_disponible': 0});
       expect(cat['I26']!.refus, ['PAS_DE_FICHE']);
       expect(cat['I27']!.refus, ['PAS_DE_FICHE']);
     });
@@ -98,7 +98,15 @@ void main() {
           expect(ids, contains(e), reason: '${i.id} : écran $e hors manifeste');
         }
       }
-      expect(ecransInconnusDeRbac(rbac, cat), isEmpty);
+      // Un écran qu'aucune fiche de rbac.json n'ouvre, mais que la GRAINE de l'installation ouvre par une fiche de rôle (décision de l'utilisateur du 10/12/2026 : la banque de
+      // sang et les donneurs au laborantin), est un écran de lecture légitime : il est lu dans la graine, jamais recopié ici.
+      final graine = [for (final f in jsonDecode(File('../../apps/poste/assets/donnees/jeu/rbac.json').readAsStringSync()) as List) (f as Map).cast<String, Object?>()];
+      final ouvertsParGraine = {
+        for (final f in graine)
+          for (final e in ((f['droitsEcrans'] as Map?) ?? const {}).entries)
+            if (e.value is Map && (e.value as Map)['voir'] == true) '${e.key}'
+      };
+      expect(ecransInconnusDeRbac(rbac, cat).where((e) => !ouvertsParGraine.contains(e)), isEmpty);
     });
 
     test('le tableau de couverture est engendré du catalogue et porte chaque intention', () {
@@ -219,8 +227,48 @@ void main() {
       expect(rb['lettre_oubliee']!.$1, greaterThanOrEqualTo(90));
       expect(rb['lettres_inversees']!.$1, greaterThanOrEqualTo(95));
     });
-    test('temps : une reconnaissance prend moins de 5 ms en moyenne', () {
-      expect(mesurerTemps(questions, moteur, repetitions: 3).moyenneUs, lessThan(5000));
+    // Décision du 24/11/2026 : ce test ne dépend plus de la charge de la machine. Il ne compare plus un temps ABSOLU (5 ms) mais le coût du moteur à une BASE DE RÉFÉRENCE
+    // mesurée dans le même test, sur la même machine, au même moment : le balayage naïf (chaque mot de la question comparé, à distance d'édition bornée, à chaque mot
+    // d'indice du catalogue). Les deux mesures sont ALTERNÉES et on garde le meilleur passage de chacune : une machine chargée ralentit les deux, le rapport tient.
+    // Mesuré le 24/11/2026 : le moteur coûte environ 3,5 balayages naïfs (≈ 1,3 ms par question) ; l'ancien plafond de 5 ms valait environ quatre fois la moyenne d'alors,
+    // d'où le plafond relatif de 12 balayages : une régression de complexité (un moteur quadratique, une boucle oubliée) le franchit, une machine chargée non.
+    test('temps : une reconnaissance coûte moins de 12 balayages naïfs du catalogue, mesurés dans le même test (indépendant de la charge)', () {
+      final textes = [for (final q in questions) '${q['question']}'];
+      final mots = {for (final i in cat.actives) for (final x in i.indices) ...astNormaliser(x.$1).split(' ')}.where((m) => m.isNotEmpty).toList();
+      expect(mots.length, greaterThan(100), reason: 'la base de référence balaie un vrai catalogue');
+      var puits = 0;
+      int moteurUs() {
+        final sw = Stopwatch()..start();
+        for (final q in textes) {
+          puits += moteur.reconnaitre(q, aujourdhui: '2026-11-14').parametres.length;
+        }
+        return sw.elapsedMicroseconds;
+      }
+
+      int naifUs() {
+        final sw = Stopwatch()..start();
+        for (final q in textes) {
+          for (final w in astNormaliser(q).split(' ')) {
+            for (final m in mots) {
+              puits += astDistance(w, m, 2);
+            }
+          }
+        }
+        return sw.elapsedMicroseconds;
+      }
+
+      // Échauffement (compilation à la volée), puis passages alternés.
+      moteurUs();
+      naifUs();
+      var meilleurMoteur = 1 << 62, meilleurNaif = 1 << 62;
+      for (var k = 0; k < 7; k++) {
+        final a = moteurUs(), b = naifUs();
+        if (a < meilleurMoteur) meilleurMoteur = a;
+        if (b < meilleurNaif) meilleurNaif = b;
+      }
+      expect(puits, greaterThan(0), reason: 'les résultats sont consommés (rien n’est éliminé par le compilateur)');
+      final rapport = meilleurMoteur / (meilleurNaif == 0 ? 1 : meilleurNaif);
+      expect(rapport, lessThan(12), reason: 'moteur $meilleurMoteur µs pour ${textes.length} questions, balayage naïf $meilleurNaif µs');
     });
     test('les questions dont le profil type n’a pas le droit : aucune (le jeu ne suppose aucun accès que la matrice refuse)', () {
       expect(incoherencesProfils(questions, rbac, cat, profils), isEmpty);

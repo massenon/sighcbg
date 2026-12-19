@@ -40,7 +40,7 @@ const String tarCleSeuilVariation = 'tarifsVariationAlertePct';
 const String tarMotifNonCouvert = 'Acte NON COUVERT par les assurances — facturé au patient au tarif non assuré.';
 const String tarMotifSos = 'Les certificats ne sont couverts que par SOS — vérifier la compagnie.';
 const String tarDateSemence = '2026-11-11';
-const String tarMotifGrilleAnalyses = 'Prix de la grille imprimée « Tarifs des analyses de laboratoire » : proposé à la Direction (décision T2 du 11/11/2026), '
+const String tarMotifGrilleAnalyses = 'Prix de la grille imprimée « Tarifs des analyses de laboratoire » : proposé à la Direction, '
     'Oui ou Non analyse par analyse. Il ne change rien tant qu’il n’est pas validé.';
 
 /// Un refus NOMMÉ : le code (stable, testable), le motif (lisible au guichet) et le geste qui corrige. Un refus d'usage porte aussi les pièces en cause.
@@ -810,6 +810,7 @@ class DemandeProposition {
     this.motif,
     this.datePassee = false,
     this.valider = false,
+    this.confirmerProvisoire = false,
     this.creation,
     this.assurable,
   });
@@ -827,6 +828,10 @@ class DemandeProposition {
 
   /// « Valider » à la modale : la version naît `valide` en un geste, tracée avec le rôle de l'auteur (Q3, famille de décision seulement).
   final bool valider;
+
+  /// Confirmer EN L'ÉTAT un prix provisoire (valeur d'attente) : le prix identique n'est alors pas refusé (`PRIX_INCHANGE`). Seul le geste « Valider le prix provisoire » de l'écran le pose ; l'import
+  /// et les autres chemins gardent le refus d'un prix inchangé (Direction, 20/11/2026).
+  final bool confirmerProvisoire;
 
   /// Création d'une prestation : `{libelle, famille, secteur?, source?}`.
   final Map<String, Object?>? creation;
@@ -922,7 +927,8 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
   }
   if (o.valider && cx.fileul) return non(tarRefusFileul());
   final h = cx.referentiel;
-  if (h.vide) return non(const RefusTarif('REFERENTIEL_ABSENT', 'Le référentiel de prix n’est pas chargé.', 'Recharger la page.'));
+  // Un référentiel vide n'est pas un référentiel absent (build sans jeu, 24/11/2026) : la CRÉATION de la première prestation est permise, sinon aucun classeur ne se rechargerait.
+  if (h.vide && o.creation == null) return non(const RefusTarif('REFERENTIEL_ABSENT', 'Le référentiel de prix n’est pas chargé.', 'Recharger la page.'));
   final p = h.parCode[o.code];
   if (o.creation != null) {
     if (p != null) {
@@ -931,6 +937,13 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
     }
     if (o.code.trim().isEmpty || '${o.creation!['libelle'] ?? ''}'.trim().isEmpty) {
       return non(const RefusTarif('IDENTITE_INCOMPLETE', 'Une prestation porte un code et un libellé.', 'Renseigner le code et le libellé.'));
+    }
+    // Un AUTRE CODE (alias) se résout comme un code : il ne peut pas être déjà porté par une autre prestation (Direction, 08/12/2026).
+    for (final a in (o.creation!['codesAlias'] as List? ?? const [])) {
+      if ('$a'.trim().isNotEmpty && h.parCode['$a'.trim()] != null) {
+        return non(RefusTarif('CODE_EXISTANT', 'L’autre code « ${'$a'.trim()} » est déjà porté par une prestation du référentiel (code ou alias) : un code ne se réutilise pas.',
+            'Retirer cet autre code, ou en choisir un libre.'));
+      }
     }
   } else if (p == null) {
     return non(RefusTarif('PRESTATION_INTROUVABLE', 'Aucune prestation ne porte le code « ${o.code} ».', 'Choisir une prestation de la liste.'));
@@ -952,7 +965,9 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
   final na = _nombre(o.prixNonAssure).toInt();
   if (p != null) {
     final s = h.instantane(p, dateEffet);
-    if (s != null && s.na == na && s.etatAssure == etatA && (etatA != 'montant' || s.pa == _nombre(o.prixAssure))) {
+    // Un prix PROVISOIRE (valeur d'attente) peut être confirmé EN L'ÉTAT par le geste explicite [DemandeProposition.confirmerProvisoire] : c'est la seule façon de le valider quand la grille
+    // reçue est celle qu'il porte déjà. Hors de ce cas, un prix identique n'est pas une proposition (Direction, 20/11/2026).
+    if (s != null && !(o.confirmerProvisoire && s.provisoire) && s.na == na && s.etatAssure == etatA && (etatA != 'montant' || s.pa == _nombre(o.prixAssure))) {
       return non(const RefusTarif('PRIX_INCHANGE', 'Ce prix est déjà celui en vigueur à cette date : rien à proposer.', 'Modifier au moins un des prix, ou ne rien changer.'));
     }
     final us = tarUsages(p, dateEffet, cx.pieces, aujourdhui: cx.aujourdhui);
@@ -966,6 +981,12 @@ ResultatTarif<PropositionTarif> tarProposer(ContexteTarif cx, DemandeProposition
     identite = {'id': code, 'code': code, 'libelle': '${c['libelle']}'.trim(), 'famille': famille, 'statut': 'actif'};
     if (c['secteur'] != null && c['secteur'] != '') identite['secteur'] = c['secteur'];
     if (c['source'] != null && c['source'] != '') identite['source'] = c['source'];
+    // LA FICHE COMPLÈTE dès la création (Direction, 08/12/2026) : libellé de grille, autres codes, groupe de taxe DGI, centre de coût — portés tels que saisis, absents s'ils sont vides.
+    if ('${c['libelleGrille'] ?? ''}'.trim().isNotEmpty) identite['libelleGrille'] = '${c['libelleGrille']}'.trim();
+    final alias = [for (final a in (c['codesAlias'] as List? ?? const [])) if ('$a'.trim().isNotEmpty && '$a'.trim() != code) '$a'.trim()];
+    if (alias.isNotEmpty) identite['codesAlias'] = alias;
+    if ('${c['groupeTaxe'] ?? ''}'.trim().isNotEmpty) identite['groupeTaxe'] = '${c['groupeTaxe']}'.trim().toUpperCase();
+    if ('${c['centreCout'] ?? ''}'.trim().isNotEmpty) identite['centreCout'] = '${c['centreCout']}'.trim();
     if (famille == 'ACTE' || famille == 'HOSPITALISATION') {
       identite['codeActe'] = code;
     } else if (famille == 'LABO') {
@@ -1221,6 +1242,97 @@ List<(String, Map<String, Object?>)> tarLeverProvisoire(ReferentielTarifs h, Str
     ];
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
+// « Valider les prix provisoires » : la validation EN LOT (Direction, 21/11/2026)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+/// Un prix PROVISOIRE (valeur d'attente : import d'une grille, migration, saisie) que la validation en lot peut confirmer : ce qui est en vigueur AUJOURD'HUI et marqué provisoire,
+/// sans proposition en attente ni changement à venir (ces prestations se décident par leur propre circuit).
+class PrixProvisoire {
+  const PrixProvisoire({required this.code, required this.libelle, required this.famille, required this.secteur, required this.prixNonAssure, required this.prixAssure, required this.etatAssure});
+  final String code;
+  final String libelle;
+  final String? famille;
+
+  /// Vide quand la prestation n'a pas de secteur : la validation EXIGE alors le secteur.
+  final String secteur;
+  final num prixNonAssure;
+  final num? prixAssure;
+  final String? etatAssure;
+}
+
+/// Les prix provisoires en vigueur à [jour], dans l'ordre du référentiel. Une prestation sans prix en vigueur n'en fait JAMAIS partie (« à valider », jamais un zéro).
+List<PrixProvisoire> tarPrixProvisoires(ReferentielTarifs h, String jour) {
+  final out = <PrixProvisoire>[];
+  for (final p in h.tarifs) {
+    if (p['statut'] == 'archive') continue;
+    final s = h.instantane(p, jour);
+    if (s == null || s.na == null || !s.provisoire) continue;
+    final vs = h.versionsDe('${p['code']}');
+    if (vs.any((v) => v['statut'] == 'propose')) continue;
+    if (vs.any((v) => v['statut'] == 'valide' && v['dateEffet'] != null && '${v['dateEffet']}'.compareTo(jour) > 0)) continue;
+    out.add(PrixProvisoire(
+        code: '${p['code']}',
+        libelle: '${p['libelle'] ?? p['code']}',
+        famille: p['famille'] as String?,
+        secteur: '${p['secteur'] ?? ''}'.trim(),
+        prixNonAssure: s.na!,
+        prixAssure: s.pa,
+        etatAssure: s.etatAssure));
+  }
+  return out;
+}
+
+/// Le résultat de « Valider les prix provisoires » : les prix validés, les lignes REFUSÉES (code, cause nommée, geste) et la liste des codes demandés.
+class LotProvisoires {
+  const LotProvisoires({required this.valides, required this.refuses});
+  final List<Map<String, Object?>> valides;
+  final List<Map<String, Object?>> refuses;
+}
+
+/// « Valider les prix provisoires » : DÉROGATION expresse de la Direction à « un geste = un élément » (`docs/prd/DECISIONS-2026-11-21-VALIDATION-EN-LOT.md`). Le lot n'est qu'une BOUCLE sur la
+/// décision unitaire : [valider] est « Valider le prix provisoire » d'UNE ligne (une version et une ligne de journal par prix, rien n'écrasé ; le moteur refait tous ses contrôles).
+/// Garde-fous : le geste « décider un prix » (refus nommé sinon), un MOTIF commun obligatoire, le SECTEUR exigé de chaque ligne qui n'en a pas (celui de la ligne, sinon [secteurSaisi]),
+/// un refus NOMMÉ par ligne sans arrêter les autres. [secteurDe] rend le secteur actuel d'un code ; [valider] rend `null` si la ligne est validée, sinon son refus.
+ResultatTarif<LotProvisoires> tarValiderProvisoiresEnLot({
+  required bool peutDecider,
+  required List<String> codes,
+  required String? motif,
+  String? secteurSaisi,
+  required String Function(String code) secteurDe,
+  required RefusTarif? Function(String code, String secteur, String motif) valider,
+}) {
+  if (!peutDecider) {
+    return const ResultatTarif.refuse(RefusTarif('VALIDATION_RESERVEE', 'Décider d’un prix revient à la Direction, à la Directrice Administrative et à l’administrateur : valider n’est pas modifier la fiche.',
+        'Demander la validation à l’un de ces profils.'));
+  }
+  final m = (motif ?? '').trim();
+  if (m.isEmpty) {
+    return const ResultatTarif.refuse(RefusTarif('MOTIF_REQUIS', 'Valider des prix se motive : le motif est écrit sur chacune des versions.', 'Saisir le motif de la validation (grille reçue, accord de la Direction…).'));
+  }
+  if (codes.isEmpty) {
+    return const ResultatTarif.refuse(RefusTarif('LOT_VIDE', 'Aucun prix n’est coché : il n’y a rien à valider.', 'Cocher au moins un prix provisoire.'));
+  }
+  final saisi = (secteurSaisi ?? '').trim();
+  final valides = <Map<String, Object?>>[];
+  final refuses = <Map<String, Object?>>[];
+  for (final code in codes) {
+    final actuel = secteurDe(code).trim();
+    final secteur = actuel.isNotEmpty ? actuel : saisi;
+    if (secteur.isEmpty) {
+      refuses.add({'code': code, 'refus': 'SECTEUR_REQUIS', 'motif': 'Le secteur de « $code » manque : il est obligatoire pour valider un prix.', 'geste': 'Choisir le secteur dans la fenêtre, puis valider de nouveau.'});
+      continue;
+    }
+    final r = valider(code, secteur, m);
+    if (r == null) {
+      valides.add({'code': code, 'secteur': secteur});
+    } else {
+      refuses.add({'code': code, 'refus': r.code, 'motif': r.motif, 'geste': r.geste});
+    }
+  }
+  return ResultatTarif.ok(LotProvisoires(valides: valides, refuses: refuses));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
 // La pro-forma à la conversion (T5, Direction, 11/11/2026)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1295,7 +1407,7 @@ ResultatTarif<Map<String, Object?>> tarEcartProforma(
       'nouveau': nouveau,
       'retenu': retenu,
       'ecart': ecart,
-      'sansTarif': nouveau == null ? (code != null ? 'prix du jour absent du référentiel' : 'ligne sans prestation tarifée (médicament au prix d’achat, RG-02)') : null,
+      'sansTarif': nouveau == null ? (code != null ? 'prix du jour absent du référentiel' : 'ligne sans prestation tarifée (médicament au prix d’achat)') : null,
     });
   }
   return ResultatTarif.ok({
@@ -1334,7 +1446,7 @@ bool _memeValeur(Object? a, Object? b) => (a == null && b == null) || a == b;
 /// d'effet d'une proposition « à dater »), et l'arrêt du marquage « tarif d'attente » d'une version.
 String? tarGardeVersion(String operation, FicheTarif apres, FicheTarif? avant) {
   if (operation == 'archiver') {
-    return 'Une version de prix ne s’archive pas : elle se REFUSE ou se RETIRE, et reste lisible (RG-14 : le prix d’une pièce émise doit pouvoir se relire).';
+    return 'Une version de prix ne s’archive pas : elle se REFUSE ou se RETIRE, et reste lisible (le prix d’une pièce émise doit pouvoir se relire).';
   }
   if (operation == 'inserer') {
     return avant != null ? 'La version « ${apres['id']} » existe déjà : une version ne se réécrit pas.' : null;
@@ -1343,7 +1455,9 @@ String? tarGardeVersion(String operation, FicheTarif apres, FicheTarif? avant) {
   for (final k in tarChampsImmuables) {
     if (!_memeValeur(avant[k], apres[k])) return 'Une version de prix est IMMUABLE (champ « $k ») : une correction AJOUTE une version, elle ne réécrit pas l’ancienne.';
   }
-  if (avant['statut'] != apres['statut'] && !(avant['statut'] == 'propose' && const ['valide', 'refuse', 'retire'].contains(apres['statut']))) {
+  // RG-02, ZÉRO DÉCALAGE : la version posée au PAMP par une réception (validée par la règle, pas par un Oui) se RETIRE quand cette réception est annulée ; elle reste lisible (RG-14).
+  final pampAnnule = avant['pampReception'] == true && avant['statut'] == 'valide' && apres['statut'] == 'retire';
+  if (avant['statut'] != apres['statut'] && !pampAnnule && !(avant['statut'] == 'propose' && const ['valide', 'refuse', 'retire'].contains(apres['statut']))) {
     return 'Une version « ${avant['statut']} » ne devient pas « ${apres['statut']} » : seule une proposition se décide ; une version validée se remplace par une nouvelle version.';
   }
   if (!_memeValeur(avant['dateEffet'], apres['dateEffet']) && !(avant['aDater'] == true && apres['statut'] == 'valide')) {

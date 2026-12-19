@@ -1,0 +1,112 @@
+{
+  "_source": "Décisions de la Direction du 09/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : F5 notifications jamais nominatives (VD-17 suite) ; F7 relances des assureurs à 30 / 60 / 90 jours après le dépôt (VD-11) ; F9 seconde validation d'une perte de stock par la Direction au-delà de 50 000 FCFA (VD-29) ; F11 lits de type « observation » (VD-22). Vecteurs écrits À LA MAIN ; noms et montants d'ESSAI (fictifs).",
+  "notifications": {
+    "comptes": [
+      {"n": 1, "singulier": "sortie proposée", "pluriel": "sorties proposées", "attendu": "1 sortie proposée"},
+      {"n": 3, "singulier": "sortie proposée", "pluriel": "sorties proposées", "attendu": "3 sorties proposées"},
+      {"n": 1, "singulier": "relevé de constantes hors bornes", "pluriel": "relevés de constantes hors bornes", "attendu": "1 relevé de constantes hors bornes"}
+    ],
+    "controle": [
+      {"nom": "le nom du patient dans le libellé : refusé", "notification": {"libelle": "Sortie proposée — ESSAI Patient", "detail": ""}, "fiche": {"patient": "ESSAI Patient"}, "refus": "NOTIFICATION_NOMINATIVE"},
+      {"nom": "le nom de l'agent dans le détail, autre casse : refusé", "notification": {"libelle": "1 note de service publiée", "detail": "Publiée par agent d'essai b."}, "fiche": {"auteur": "Agent d'essai B"}, "refus": "NOTIFICATION_NOMINATIVE"},
+      {"nom": "le nombre seul : admis", "notification": {"libelle": "1 sortie proposée", "detail": "Lit A1 LIT2 : sortie proposée à la visite du 09/12/2026."}, "fiche": {"patient": "ESSAI Patient", "visiteur": "Agent d'essai C"}, "refus": null},
+      {"nom": "un nom de moins de 3 caractères n'est pas cherché", "notification": {"libelle": "1 ordonnance à servir"}, "fiche": {"nom": "Or"}, "refus": null}
+    ]
+  },
+  "relances": {
+    "semees": {"r1": 30, "r2": 60, "r3": 90},
+    "rangs": [
+      {"jours": 0, "rang": 0},
+      {"jours": 29, "rang": 0},
+      {"jours": 30, "rang": 1},
+      {"jours": 59, "rang": 1},
+      {"jours": 60, "rang": 2},
+      {"jours": 89, "rang": 2},
+      {"jours": 90, "rang": 3},
+      {"jours": 400, "rang": 3}
+    ],
+    "dates": [
+      {"depot": "2026-10-01", "rang": 1, "attendu": "2026-10-31"},
+      {"depot": "2026-10-01", "rang": 2, "attendu": "2026-11-30"},
+      {"depot": "2026-10-01", "rang": 3, "attendu": "2026-12-30"},
+      {"depot": "2026-10-01", "rang": 4, "attendu": ""}
+    ],
+    "bornes": [
+      {"nom": "suite croissante réglée : retenue", "valeurs": [15, 45, 75], "attendu": [15, 45, 75]},
+      {"nom": "2e relance avant la 1re : les valeurs semées ENSEMBLE", "valeurs": [60, 30, 90], "attendu": [30, 60, 90]},
+      {"nom": "mise en demeure égale à la 2e : les valeurs semées ENSEMBLE", "valeurs": [30, 60, 60], "attendu": [30, 60, 90]},
+      {"nom": "valeur illisible : les valeurs semées ENSEMBLE", "valeurs": ["x", 60, 90], "attendu": [30, 60, 90]}
+    ],
+    "versionDatee": {"dateEffet": "2027-01-01", "valeurs": [20, 40, 70], "avant": "2026-12-31", "apres": "2027-01-02"}
+  },
+  "pertesStock": {
+    "seuilSeme": 50000,
+    "cas": [
+      {"nom": "perte de 50 000 (au seuil) : une seule validation suffit", "valeur": 50000, "etapes": [{"par": "Agent d'essai B", "parId": "U2", "direction": false, "attendu": "validee"}]},
+      {"nom": "perte de 30 000 : une seule validation, même par la Direction", "valeur": 30000, "etapes": [{"par": "Agent d'essai D", "parId": "U4", "direction": true, "attendu": "validee"}]},
+      {"nom": "perte de 50 001 : première validation, puis la Direction", "valeur": 50001, "etapes": [
+        {"par": "Agent d'essai B", "parId": "U2", "direction": false, "attendu": "a_valider_direction"},
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "attendu": "validee"}
+      ]},
+      {"nom": "perte de 80 000 : la seconde validation hors Direction est refusée", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai B", "parId": "U2", "direction": false, "attendu": "a_valider_direction"},
+        {"par": "Agent d'essai C", "parId": "U3", "direction": false, "attendu": "PERTE_SECONDE_VALIDATION_DIRECTION"}
+      ]},
+      {"nom": "perte de 80 000 : le premier valideur ne valide pas une seconde fois (ADAPTÉ, décision J2 du 09/12 : la première validation n'est plus celle de la Direction)", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai D", "parId": "U4", "direction": false, "attendu": "a_valider_direction"},
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "attendu": "PERTE_MEME_VALIDEUR"}
+      ]},
+      {"nom": "J2 (09/12) : perte de 80 000, la Direction ne fait pas la première validation", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "attendu": "PERTE_PREMIERE_VALIDATION_DIRECTION"}
+      ]},
+      {"nom": "J2 (09/12) : perte de 80 000, le gestionnaire de stock valide en premier, la Direction en second", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai B", "parId": "U2", "direction": false, "attendu": "a_valider_direction"},
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "attendu": "validee"}
+      ]},
+      {"nom": "perte de 80 000 : le déclarant ne valide jamais", "valeur": 80000, "etapes": [{"par": "Agent d'essai A", "parId": "U1", "direction": true, "attendu": "DOUBLE_VALIDATION"}]},
+      {"nom": "perte de 80 000 : la Direction peut la refuser en second, avec un motif", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai B", "parId": "U2", "direction": false, "attendu": "a_valider_direction"},
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "refuser": true, "motif": "Constat incomplet", "attendu": "refusee"}
+      ]},
+      {"nom": "K1 (09/12) : perte de 80 000, la Direction ne valide pas en première étape mais peut la REFUSER, avec un motif", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "refuser": true, "motif": "Perte non justifiée", "attendu": "refusee"}
+      ]},
+      {"nom": "K1 (09/12) : perte de 80 000, le refus de la Direction en première étape exige un motif", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "refuser": true, "attendu": "MOTIF_REFUS_ABSENT"}
+      ]},
+      {"nom": "K1 (09/12) : perte de 80 000, la Direction peut la refuser en seconde étape, mais jamais sans motif", "valeur": 80000, "etapes": [
+        {"par": "Agent d'essai B", "parId": "U2", "direction": false, "attendu": "a_valider_direction"},
+        {"par": "Agent d'essai D", "parId": "U4", "direction": true, "refuser": true, "attendu": "MOTIF_REFUS_ABSENT"}
+      ]},
+      {"nom": "sans seuil (paramètre vide) : la règle d'avant, une seule validation", "valeur": 900000, "sansSeuil": true, "etapes": [{"par": "Agent d'essai B", "parId": "U2", "direction": false, "attendu": "validee"}]}
+    ]
+  },
+  "litsObservation": {
+    "lits": [
+      {"id": "L1", "statut": "actif", "chambre": "A1", "code": "A1 LIT1", "typeLit": "hospitalisation"},
+      {"id": "L2", "statut": "actif", "chambre": "A1", "code": "A1 LIT2"},
+      {"id": "L3", "statut": "actif", "chambre": "OB", "code": "OB LIT2", "typeLit": "observation"},
+      {"id": "L4", "statut": "actif", "chambre": "OB", "code": "OB LIT1", "typeLit": "observation"},
+      {"id": "L5", "statut": "archive", "chambre": "OB", "code": "OB LIT3", "typeLit": "observation"}
+    ],
+    "observations": [
+      {"id": "O1", "statut": "actif", "statutObservation": "en_cours", "lit": "OB LIT1"},
+      {"id": "O2", "statut": "actif", "statutObservation": "close", "lit": "OB LIT2"}
+    ],
+    "litsObservation": ["OB LIT1", "OB LIT2"],
+    "libres": ["OB LIT2"],
+    "refus": [
+      {"lit": "OB LIT2", "attendu": null},
+      {"lit": "OB LIT1", "attendu": "LIT_OBSERVATION_OCCUPE"},
+      {"lit": "A1 LIT1", "attendu": "LIT_PAS_OBSERVATION"},
+      {"lit": "OB LIT3", "attendu": "LIT_PAS_OBSERVATION"},
+      {"lit": "", "attendu": "LIT_PAS_OBSERVATION"}
+    ],
+    "aucunLit": {"lits": [{"id": "L1", "statut": "actif", "chambre": "A1", "code": "A1 LIT1"}], "attendu": "AUCUN_LIT_OBSERVATION"},
+    "changerType": [
+      {"nom": "lit d'observation occupé : refusé", "lit": "OB LIT1", "attendu": "LIT_OCCUPE_TYPE"},
+      {"nom": "lit d'hospitalisation occupé par une admission : refusé", "lit": "A1 LIT1", "admission": true, "attendu": "LIT_OCCUPE_TYPE"},
+      {"nom": "lit libre : permis", "lit": "OB LIT2", "attendu": null}
+    ]
+  }
+}

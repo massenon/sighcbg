@@ -6,6 +6,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/cfg/cfb_livraison.dart';
 import 'package:sigh_poste/modules/m14/sauvegardes.dart';
 
 import 'aide_polices.dart';
@@ -51,6 +52,23 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Restaurer'), findsNWidgets(rows.take(15).where((r) => r.succes).length));
   });
 
+  casM14('poste NEUF sans jeu (03/12/2026) : aucune sauvegarde fictive, aucune bannière d’échec, état vide propre ; une sauvegarde réelle apparaît ensuite', (t) async {
+    LivraisonJeu.sansJeu = true;
+    addTearDown(() => LivraisonJeu.sansJeu = false);
+    final m = Magasin({...{for (final n in Magasin.collectionsDuJeu) n: <Fiche>[]}}, 'POSTE', const {});
+    await ouvrirM14(t, m, 'm14-sauvegardes');
+    expect(m.collection('fichiersSauvegarde').toutes, isEmpty, reason: 'aucun fichier amorcé');
+    expect(find.textContaining('en échec'), findsNothing);
+    expect(find.textContaining('BK-2026'), findsNothing);
+    expect(find.textContaining('sigh-cbg-2026'), findsNothing);
+    expect(find.text('Aucun fichier de sauvegarde.'), findsOneWidget);
+    expect(find.text('Aucune sauvegarde pour l’instant.'), findsOneWidget);
+    await toucherM14(t, find.widgetWithText(BoutonSigh, 'Générer une sauvegarde'));
+    expect(m.collection('fichiersSauvegarde').actives.length, 1);
+    expect(find.text('Aucune sauvegarde pour l’instant.'), findsNothing);
+    expect(find.textContaining('en échec'), findsNothing);
+  });
+
   casM14('collection vide : les six fichiers hebdomadaires sont amorcés (graine 88), une fois', (t) async {
     final m = Magasin({...{for (final n in Magasin.collectionsDuJeu) n: <Fiche>[]}}, 'POSTE', const {});
     await ouvrirM14(t, m, 'm14-sauvegardes');
@@ -90,7 +108,7 @@ void main() {
     expect(find.textContaining('état courant du poste, non celui du'), findsOneWidget);
   });
 
-  casM14('« Lancer une sauvegarde manuelle » : confirmation, fichier réellement écrit, journal (RG-12) — volume et durée MESURÉS', (t) async {
+  casM14('« Lancer une sauvegarde manuelle » : confirmation, fichier réellement écrit, journal — volume et durée MESURÉS', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'm14-sauvegardes');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Lancer une sauvegarde manuelle'));
@@ -148,7 +166,7 @@ void main() {
     final avant = m.collection('audit').toutes.length;
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Importer par module'));
     expect(find.text('Import par module non porté sur le poste.'), findsOneWidget);
-    expect(find.textContaining('RG-14 : rien ne se supprime'), findsOneWidget);
+    expect(find.textContaining('rien ne se supprime'), findsOneWidget);
     expect(m.collection('audit').toutes.length, avant);
   });
 
@@ -156,7 +174,7 @@ void main() {
     await ouvrirM14(t, magasinM14(), 'm14-sauvegardes');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Exporter le journal des sauvegardes'));
     expect(find.text('Historique glissant — situation au 30/10/2026'), findsOneWidget);
-    expect(find.text(intituleSigne(magasinM14(), PaiQualite.daf, 'La Directrice Administrative')), findsOneWidget);
+    expect(find.text('La Direction'), findsOneWidget);
     expect(find.text('TACHEDI Arialu'), findsOneWidget);
   });
 

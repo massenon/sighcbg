@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/modules/m2/cs_commun.dart';
@@ -12,7 +13,8 @@ typedef M = Map<String, Object?>;
 
 final jour = DateTime(2026, 11, 16, 10);
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu')..horloge = () => jour;
+// Le jeu livré n'a plus de prix (21/11/2026) : la grille d'attente de la référence est posée par `jeuLivreAvecGrille`, avec le doublon CERT-APT (« Certificat d'aptitude » à 5 000 à côté de « Certificat médical d'aptitude » à 7 000).
+Magasin jeu() => jeuLivreAvecGrille()..horloge = () => jour;
 
 TarifsPoste poste(Magasin m, {String role = 'direction', bool fileul = false, bool peutEditer = true}) =>
     TarifsPoste(m, role: role, auteur: () => 'LA DIRECTION', fileul: fileul, peutEditerEcran: peutEditer, horloge: () => jour);
@@ -67,7 +69,7 @@ void main() {
       expect(a['statut'], 'archive');
       expect(a['motifArchivage'], 'Tarif de la médecine du travail confirmé');
       expect(a['archivePar'], 'LA DIRECTION');
-      expect(m.collection('catalogueTarifs').toutes.where((x) => x['code'] == 'CERT-APT'), hasLength(2), reason: 'RG-14 : rien n’est supprimé');
+      expect(m.collection('catalogueTarifs').toutes.where((x) => x['code'] == 'CERT-APT'), hasLength(2), reason: 'Rien n’est supprimé');
       expect(TarifsPoste.doublonsPrix(m).where((x) => x.code == 'CERT-APT'), isEmpty);
       expect(m.collection('audit').toutes.any((x) => '${x['action']}'.contains('Arbitrage d’un prix en doublon')), isTrue);
       expect(TarifsPoste.parites(m, jour), isEmpty, reason: 'la projection de lecture suit le référentiel');
@@ -169,7 +171,7 @@ void main() {
     });
   });
 
-  group('AJ (note de la Direction du 16/11/2026) : CERT-APT-2 amorcé, type de pièce relié', () {
+  group('AJ (note de la Direction du 16/11/2026) : CERT-APT-2 amorcé (le type de pièce n’est plus amorcé depuis le 25/11/2026)', () {
     test('la mère amorce CERT-APT-2 (5 000, SOS seule, version datée « à confirmer ») ; CERT-APT reste à 7 000 ; aucune facture réécrite ; rejouée, rien de plus', () {
       final m = jeu();
       final factures = [for (final f in m.collection('factures').toutes) '$f'];
@@ -180,15 +182,15 @@ void main() {
       final assure = TarifsPoste.prixGrille(m, 'CERT-APT-2', aujourdhui: jour, assure: true);
       expect([assure.montant, assure.reserveSos], [5000, true], reason: 'couverture SOS seule');
       final v = TarifsPoste.lire(m).versionsDe('CERT-APT-2').single;
-      expect([v['statut'], v['dateEffet'], v['provisoire'], v['origine']], ['valide', '2026-11-16', true, 'note-direction']);
-      expect('${v['motif']}', contains('à confirmer'));
+      expect([v['statut'], v['dateEffet'], v['provisoire'], v['origine']], ['valide', '2026-11-16', null, 'note-direction']);
+      expect('${v['motif']}', contains('validé par la Direction'));
       expect(m.collection('catalogueTarifs').parId('TAR152')!['code'], 'CERT-APT-2', reason: 'la ligne « Certificat d’aptitude » à 5 000 est rattachée');
       expect(m.collection('catalogueTarifs').parId('TAR147')!['code'], 'CERT-APT');
       expect(TarifsPoste.doublonsPrix(m).where((x) => x.code == 'CERT-APT'), isEmpty, reason: 'le doublon est résolu par la décision');
       expect([for (final f in m.collection('factures').toutes) '$f'], factures, reason: 'aucune pièce émise n’est relue ni réécrite');
-      final tp = m.collection('typesPiece').parId('TPC16')!;
-      expect([tp['sigle'], tp['tarifCode'], tp['aValider']], ['CAP', 'CERT-APT-2', true]);
-      expect(m.collection('typesPiece').toutes.where((t) => t['sigle'] == 'CAP'), hasLength(1), reason: 'sigle libre, sans collision');
+      // Direction, 25/11/2026 : aucun type de pièce n'est plus amorcé par le code (le jeu des types est vidé ; « CAP » est au classeur des types, rechargé par l'import).
+      expect(m.collection('typesPiece').parId('TPC16'), isNull);
+      expect(m.collection('typesPiece').toutes.where((t) => t['sigle'] == 'CAP'), isEmpty, reason: 'aucun type amorcé');
       expect(TarifsPoste.parites(m, jour), isEmpty);
       expect(TarifsPoste.amorcerDecisionsDirection(m, horloge: () => jour), 0, reason: 'rejouable : rien n’est écrasé');
     });
@@ -309,7 +311,8 @@ void main() {
   group('(Q18 bis) les voies : jamais une ligne à 0', () {
     // Direction de Baguidi, 16/11/2026 : revient sur le refus de la v20. Le médicament sans prix d'achat est PRESCRIT (le soin n'attend pas la pharmacie) ; sa ligne porte
     // « prix à valoriser », jamais 0, et seul son encaissement attend (voir `prix_a_valoriser_poste_test.dart`).
-    test('un médicament connu mais sans prix d’achat est PRESCRIT au « prix à valoriser », jamais à 0 ; le reste de l’ordonnance passe', () {
+    // ÉCART DATÉ DU 23/11/2026 (décision AM) : le médicament sans prix d'achat n'est plus prescrit « à valoriser » ; il est REFUSÉ à la composition (ARTICLE_SANS_PRIX), le reste passe.
+    test('un médicament connu mais sans prix d’achat est REFUSÉ À LA COMPOSITION (ARTICLE_SANS_PRIX), jamais à 0 ; le reste de l’ordonnance passe', () {
       final m = jeu();
       final s = StockMagasin(m, () => jour);
       final pt = m.collection('patients').actives.firstWhere((p) => p['externe'] != true);
@@ -320,11 +323,11 @@ void main() {
         {'produitId': prods[0]['id'], 'quantite': 1, 'posologie': 'x', 'duree': '1 j'},
         {'produitId': prods[1]['id'], 'quantite': 1, 'posologie': 'x', 'duree': '1 j'},
       ]}, session);
-      expect(r.refus, isEmpty);
+      expect(r.refus.single['codeErreur'], codeArticleSansPrix);
       expect(r.aValoriser.single['produitId'], prods[1]['id']);
-      expect((r.ordonnance['medicaments'] as List).length, 2);
+      expect((r.ordonnance['medicaments'] as List).length, 1);
       expect([for (final l in (r.facture['lignes'] as List).cast<M>()) l['montant']].where((x) => x == 0), isEmpty);
-      expect([for (final l in (r.facture['lignes'] as List).cast<M>()) ligneAValoriser(l)], [false, true]);
+      expect([for (final l in (r.facture['lignes'] as List).cast<M>()) ligneAValoriser(l)], [false]);
     });
 
     test('le relevé du jeu : chaque code sans prix a une cause, aucun code d’un référentiel tarifé n’est à 0', () {

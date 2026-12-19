@@ -184,7 +184,7 @@ class EcranChecklistBloc extends StatelessWidget with EcranMaquette {
               padding: const EdgeInsets.only(bottom: 16),
               child: enAttenteCk
                   ? const NoteSigh(
-                      'Les items proposés suivent la pratique courante de sécurité au bloc. La clinique n’a remis aucune check-liste écrite : cette liste est une proposition à valider par les praticiens du bloc (chirurgien, anesthésiste), pas une donnée reprise d’une source.',
+                      'Les items proposés suivent la pratique courante de sécurité au bloc. La clinique n’a remis aucune check-liste écrite : cette liste est une proposition à valider par le Responsable Bloc Opératoire ou les praticiens du bloc (chirurgien, anesthésiste), pas une donnée reprise d’une source.',
                       ton: TonSigh.attention,
                       icone: LucideIcons.triangleAlert)
                   : NoteSigh(

@@ -1,0 +1,92 @@
+{
+ "nom": "relais-37-parametres-recuperation",
+ "ecran": "/panneau/parametres",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  535
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1051,
+    302.8,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1051,
+    383.8,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Enregistrer",
+   "rect": [
+    39,
+    439.8,
+    107.5,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:RÉCUPÉRATION DE LA CLÉ PAR COURRIEL": [
+   14,
+   14.6,
+   1102,
+   506.2
+  ],
+  "champ:Courriel de récupération": [
+   39,
+   221.8,
+   1052,
+   40
+  ],
+  "champ:Clé de la clinique": [
+   39,
+   302.8,
+   1052,
+   40
+  ],
+  "champ:Phrase secrète": [
+   39,
+   383.8,
+   1052,
+   40
+  ],
+  "champ:Activer la récupération par courriel": [
+   39,
+   152.8,
+   1052,
+   44
+  ],
+  "champ:Clé de la clinique (64 caractères hexadécimaux)": [
+   39,
+   277.8,
+   1052,
+   65
+  ],
+  "champ:Phrase secrète (12 caractères au moins)": [
+   39,
+   358.8,
+   1052,
+   65
+  ],
+  "note:Désactivée par défaut. Activée, le relais conserve": [
+   39,
+   69.8,
+   1052,
+   71
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

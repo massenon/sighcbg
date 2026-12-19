@@ -8,7 +8,7 @@ part of 'jeux_import.dart';
 ///  * DIRECT ET DEMANDE (non restreints, cible de configuration de la mère) : natures de facture, centres de coûts, unités du laboratoire, catalogue de l'imagerie, et — décision de la Direction
 ///    du 14/11/2026, option 2, qui REMPLACE le classement « restreint » de E2588 — les prestataires externes (le tarif par acte est leur rémunération : il voyage dans la demande, la Direction
 ///    l'accepte ; jamais vers un téléphone). Sur un fileul rattaché, l'agent voit son import aussitôt et une demande vérifiée part à la mère, qui reste l'autorité (`demande_import.dart`) ;
-///  * DIRECT SEUL, RESTREINT : immobilisations (patrimoine), budgets (prévisionnel financier). Leurs lignes ne voyagent jamais dans une demande (RG-13) ;
+///  * DIRECT SEUL, RESTREINT : immobilisations (patrimoine), budgets (prévisionnel financier). Leurs lignes ne voyagent jamais dans une demande ;
 ///  * RÉSERVÉ À LA MÈRE : aucun (il faudrait un jeu restreint qui écrive de la configuration).
 ///
 /// « Ignorer les existants » reste réservé aux quatre jeux de la Direction (produits, fournisseurs, emplacements, courriers) : aucun de ces sept ne l'accorde, chacun étant le SUPPORT d'une pièce
@@ -75,7 +75,7 @@ final JeuImport jeuNaturesFacture = JeuImport(
     final f = port.actives('factures').where((x) => libs.contains(x['type'])).firstOrNull;
     return f == null
         ? null
-        : DependanceImport('NATURE_UTILISEE', 'la facture ${f['numero'] ?? f['id']} porte déjà cette nature', 'Archivez la nature à l’écran « Natures de facture » (RG-14) plutôt que d’annuler son lot.');
+        : DependanceImport('NATURE_UTILISEE', 'la facture ${f['numero'] ?? f['id']} porte déjà cette nature', 'Archivez la nature à l’écran « Natures de facture » plutôt que d’annuler son lot.');
   },
 );
 
@@ -121,7 +121,7 @@ final JeuImport jeuCentresCouts = JeuImport(
     final codes = {for (final id in _ecritsDe(lot, 'centresCouts')) port.parId('centresCouts', id)?['code']}..remove(null);
     final ec = port.actives('ecritures').where((x) => codes.contains(x['centreCout'])).firstOrNull;
     if (ec != null) {
-      return DependanceImport('CENTRE_IMPUTE', 'l’écriture ${ec['piece'] ?? ec['numero'] ?? ec['id']} est déjà imputée à ce centre', 'Archivez le centre à l’écran « Centres de coûts » (RG-14) plutôt que d’annuler son lot.');
+      return DependanceImport('CENTRE_IMPUTE', 'l’écriture ${ec['piece'] ?? ec['numero'] ?? ec['id']} est déjà imputée à ce centre', 'Archivez le centre à l’écran « Centres de coûts » plutôt que d’annuler son lot.');
     }
     final b = port.actives('budgets').where((x) => codes.contains(x['centreCout'])).firstOrNull;
     return b == null ? null : DependanceImport('CENTRE_BUDGETE', 'le budget ${b['reference']} porte déjà ce centre', 'Annulez d’abord le lot de budgets, ou archivez le centre.');
@@ -173,7 +173,7 @@ final JeuImport jeuUnitesLabo = JeuImport(
     final v = port.actives('variablesLabo').where((x) => cles.contains(x['unite'])).firstOrNull;
     return v == null
         ? null
-        : DependanceImport('UNITE_UTILISEE', 'la variable « ${v['libelle'] ?? v['code']} » s’exprime déjà dans cette unité', 'Archivez l’unité à l’écran « Unités de mesure » (RG-14) plutôt que d’annuler son lot.');
+        : DependanceImport('UNITE_UTILISEE', 'la variable « ${v['libelle'] ?? v['code']} » s’exprime déjà dans cette unité', 'Archivez l’unité à l’écran « Unités de mesure » plutôt que d’annuler son lot.');
   },
 );
 
@@ -200,6 +200,9 @@ final JeuImport jeuCatalogueImagerie = JeuImport(
         liste: (_) => [for (final m in modalitesImagerie) ValeurListe(m.code, m.label)], exemple: 'Radiographie', aide: 'Elle range l’examen dans SON tableau.'),
     _col('voie', 'Voie d’abord', 'texte', longueurMax: 60, exemple: 'sus-pubienne'),
     _col('tarifCode', 'Code tarifaire (si différent)', 'texte', longueurMax: 30, exemple: '', aide: 'Quand l’examen se facture comme un autre.'),
+    // Les champs de la fiche de l'examen (08/12/2026) : facultatifs, un fichier d'avant s'importe encore sans eux. La préparation est rédigée par le praticien.
+    _col('region', 'Région anatomique', 'texte', longueurMax: 60, exemple: 'Thorax'),
+    _col('preparation', 'Préparation du patient', 'texte', longueurMax: 500, aide: 'Vide : aucune préparation. Rédigée par le praticien, jamais proposée par le logiciel.'),
   ],
   contexte: (port) => {'examens': _actifsParCode(port, 'examensImagerie', 'code')},
   cle: (v) => [_n(v['code'])],
@@ -224,6 +227,7 @@ final JeuImport jeuCatalogueImagerie = JeuImport(
         'modalite': v['modalite'],
         'tarifCode': v['tarifCode'],
         'aValider': true,
+        for (final k in const ['region', 'preparation']) if (v[k] != null) k: v[k],
       });
     }
   },
@@ -232,7 +236,7 @@ final JeuImport jeuCatalogueImagerie = JeuImport(
     final d = port.actives('demandesImagerie').where((x) => codes.contains(x['examenCode'])).firstOrNull;
     return d == null
         ? null
-        : DependanceImport('EXAMEN_DEMANDE', 'l’examen est déjà demandé (${d['reference'] ?? d['id']})', 'Archivez l’examen à l’écran « Catalogue de l’imagerie » (RG-14) plutôt que d’annuler son lot.');
+        : DependanceImport('EXAMEN_DEMANDE', 'l’examen est déjà demandé (${d['reference'] ?? d['id']})', 'Archivez l’examen à l’écran « Catalogue de l’imagerie » plutôt que d’annuler son lot.');
   },
 );
 
@@ -305,7 +309,7 @@ final JeuImport jeuPrestataires = JeuImport(
     final p = [for (final id in _ecritsDe(lot, 'prestataires')) port.parId('prestataires', id)].where((x) => x != null && ((x['actesRealises'] as num?) ?? 0) > 0).firstOrNull;
     return p == null
         ? null
-        : DependanceImport('PRESTATAIRE_EN_ACTIVITE', 'le prestataire « ${p['nom']} » a déjà ${p['actesRealises']} acte(s) réalisé(s) ce mois', 'Archivez-le à l’écran « Prestataires externes » (RG-14).');
+        : DependanceImport('PRESTATAIRE_EN_ACTIVITE', 'le prestataire « ${p['nom']} » a déjà ${p['actesRealises']} acte(s) réalisé(s) ce mois', 'Archivez-le à l’écran « Prestataires externes ».');
   },
 );
 
@@ -405,7 +409,7 @@ final JeuImport jeuImmobilisations = JeuImport(
     for (final l in ordre) {
       final v = l.v;
       ecrireFiche('immobilisations', {
-        'reference': v['reference'] ?? numeroSuivant('compta.immobilisations', date: port.jour, existants: port.toutes('immobilisations')),
+        'reference': v['reference'] ?? gestionReferenceSuivante('compta.immobilisations', date: port.jour, poste: port.posteProvisoire, fiches: port.toutes('immobilisations')),
         'designation': v['designation'],
         'categorie': v['categorie'],
         'dateAcquisition': v['dateAcquisition'],
@@ -493,7 +497,7 @@ final JeuImport jeuBudgets = JeuImport(
       final v = l.v;
       final exercice = (v['exercice'] as num).toInt();
       ecrireFiche('budgets', {
-        'reference': numeroSuivant('compta.budgets', date: port.jour, annee: exercice, existants: port.toutes('budgets')),
+        'reference': gestionReferenceSuivante('compta.budgets', date: port.jour, annee: exercice, poste: port.posteProvisoire, fiches: port.toutes('budgets')),
         'exercice': exercice,
         'centreCout': v['centre'],
         'centre': (ctx['libelles'] as Map)['${v['centre']}'] ?? v['centre'],

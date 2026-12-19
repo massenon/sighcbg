@@ -1,0 +1,17 @@
+{
+ "id": "pil-stats-dotations",
+ "titre": "Statistiques des dotations & action sociale",
+ "libelle": "Statistiques des dotations & action sociale",
+ "domaine": "Pilotage",
+ "module": "M8",
+ "moduleLibelle": "Pilotage & analyse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "pil-stats-dotations"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 903
+}

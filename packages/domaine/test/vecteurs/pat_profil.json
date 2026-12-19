@@ -52,7 +52,7 @@
   },
   "hospi": {
    "libelle": "Hospitalisations",
-   "texte": "Hospitalisations Patient actuellement hospitalisé — chambre 3, lit B. Une feuille de température est ouverte tant que le séjour dure. Admissions et lits occupés ENTRÉE SORTIE CHAMBRE LIT DIAGNOSTIC STATUT 14/08/2026 en cours 3 B Pneumonie En cours 01/05/2026 04/05/2026 1 A Paludisme grave Sorti Mises en observation ENTRÉE MOTIF UNITÉ CONSTANTES ISSUE 01/07/2026 10h00 Malaise urgences 2 Retour à domicile Feuilles de température DATE TEMPÉRATURE TENSION POULS RELEVÉ PAR 15/08/2026 08:00 38.4 °C 12/8 90 bpm IDE X Sorties DATE DIAGNOSTIC ÉTAT À LA SORTIE SOLDE (RG-06) 04/05/2026 Paludisme grave Guéri Apuré"
+   "texte": "Hospitalisations Patient actuellement hospitalisé — chambre 3, lit B. Une feuille de température est ouverte tant que le séjour dure. Admissions et lits occupés ENTRÉE SORTIE CHAMBRE LIT DIAGNOSTIC STATUT 14/08/2026 en cours 3 B Pneumonie En cours 01/05/2026 04/05/2026 1 A Paludisme grave Sorti Mises en observation ENTRÉE MOTIF UNITÉ CONSTANTES ISSUE 01/07/2026 10h00 Malaise urgences 2 Retour à domicile Feuilles de température DATE TEMPÉRATURE TENSION POULS RELEVÉ PAR 15/08/2026 08:00 38.4 °C 12/8 90 bpm IDE X Sorties DATE DIAGNOSTIC ÉTAT À LA SORTIE SOLDE 04/05/2026 Paludisme grave Guéri Apuré"
   },
   "maternite": {
    "libelle": "Maternité",
@@ -80,11 +80,11 @@
   },
   "assurance": {
    "libelle": "Assurance",
-   "texte": "Assurance Compagnie NSIA ASSURANCE Numéro de police P-9 Taux de prise en charge 80 % Expiration de la carte 31/12/2027 Validité (RG-09) Carte valide"
+   "texte": "Assurance Compagnie NSIA ASSURANCE Numéro de police P-9 Taux de prise en charge 80 % Expiration de la carte 31/12/2027 Validité Carte valide"
   },
   "audit": {
    "libelle": "Traçabilité",
-   "texte": "Traçabilité Dossier créé Code CBG/1/26 attribué automatiquement (RG-01) 05/01/2026"
+   "texte": "Traçabilité Dossier créé Code CBG/1/26 attribué automatiquement 05/01/2026"
   }
  },
  "dossier": "Dossier de consultation — DOS-1 Dernier dossier : DOS-1 — venue du 10/08/2026 à 09h00, enregistré le 10/08/2026 à 09h05, par Dr A. Motif de consultation Toux Type de venue premiere Histoire de la maladie Depuis 3 jours Traitements en cours Salbutamol ANTÉCÉDENTS Antécédents médicaux Asthme Antécédents chirurgicaux Appendicectomie Antécédents gynéco-obstétricaux G2P2 DONNÉES PRÉALABLES Allergies Sulfamides Allergies médicamenteuses — Statut vaccinal À jour Groupe sanguin O+ Électrophorèse Hb — Dépistage — CONSTANTES REPRISES DE L’ACCUEIL Relevées le 10/08/2026 à 08h50 Température 37.2 °C Tension 12/8 Poids 62 kg Pouls 80 /min EXAMEN PHYSIQUE PAR APPAREIL (IPPOA) APPAREIL EXAMINÉ LE PORTÉ AU DOSSIER LE CONSTAT Appareil cardio-vasculaire 10/08/2026 à 09h00 10/08/2026 à 09h05 RAS — normal Appareil pleuro-pulmonaire 10/08/2026 à 09h00 10/08/2026 à 09h05 Inspection : RAS · Auscultation : Sibilants bilatéraux Ouvrir le dossier de consultation Fiche de consultation",

@@ -1,0 +1,188 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type au bloc opératoire</h1>
+<p>Le Responsable Bloc Opératoire <strong>tient le bloc</strong> : il programme les interventions, veille à ce que chaque dossier opératoire soit complet (consentement signé, consultation pré-anesthésique, check-listes d’entrée et de sortie, comptes rendus) et valide les check-listes et les textes de consentement. Il <strong>relit</strong> les comptes rendus opératoires et d’anesthésie sans les écrire, et il n’a aucun accès à la caisse, à la comptabilité, à la paie ni au paramétrage. Une journée ordinaire :</p>
+<ol class="etapes">
+  <li><strong>Vous ouvrez votre tableau de bord</strong> : les interventions du jour, les alertes (consentement manquant, check-liste incomplète, compte rendu absent) et l’occupation des salles.</li>
+  <li><strong>Vous programmez</strong> les interventions à venir : patient, acte, salle, horaire, durée et équipe.</li>
+  <li><strong>Vous faites signer le consentement éclairé</strong> avant l’intervention, sur un texte validé.</li>
+  <li><strong>Le jour de l’intervention</strong>, la check-liste d’entrée est remplie avant l’incision, celle de sortie avant la sortie de salle.</li>
+  <li><strong>Après l’intervention</strong>, vous relisez le compte rendu opératoire rédigé par le chirurgien et vous vérifiez que le dossier opératoire est complet.</li>
+</ol>
+
+<h1 id="scenario-tableau">Scénario 1 : lire votre tableau de bord en début de journée</h1>
+<p class="but">Voir d’un coup d’œil ce qui vous attend au bloc aujourd’hui et ce qui reste à compléter.</p>
+<p class="chemin">Votre page d’accueil : <strong>Tableau de bord — Responsable Bloc Opératoire</strong></p>
+<figure class="capture" data-capture="captures/@ecran-dash-responsable-bloc">
+  <figcaption>Votre <strong>tableau de bord</strong> : le nombre d’interventions programmées aujourd’hui, les indicateurs du bloc, les alertes, les interventions du jour et l’occupation des salles.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Le premier encadré dit combien d’interventions sont <strong>programmées aujourd’hui</strong> ; le lien <strong>Programmation du bloc</strong> ouvre le programme.</li>
+  <li>Les indicateurs comptent les interventions <strong>Programmées cette semaine</strong> (hors annulées), <strong>En cours</strong>, les <strong>Check-listes incomplètes</strong>, les <strong>Consentements non signés</strong> (interventions à venir ou en cours) et les <strong>Comptes rendus à relire</strong> (opérations des sept derniers jours).</li>
+  <li>La carte <strong>Alertes du bloc</strong> nomme chaque manque et ouvre l’écran où agir : <strong>Dossier opératoire</strong> pour un consentement, <strong>Check-listes du bloc</strong>, <strong>Comptes rendus opératoires</strong>.</li>
+  <li>La carte <strong>Interventions du jour</strong> donne, par heure, le patient, l’acte, la salle, l’état et ce qui manque encore au dossier.</li>
+  <li>La carte <strong>Occupation des salles</strong> donne le taux de la semaine en cours, salle par salle.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Le tableau <strong>lit</strong> les registres du bloc, il n’invente rien : sans intervention programmée, il le dit (« Aucune intervention n’est programmée aujourd’hui. »). Une salle sans plage d’ouverture a un taux <strong>non calculable</strong>, jamais zéro. Un compte rendu opératoire ne porte pas de marque « relu » dans le logiciel : l’indicateur <strong>Comptes rendus à relire</strong> compte ceux des sept derniers jours.</p></div>
+
+<h1 id="scenario-programmer">Scénario 2 : programmer une intervention et faire signer le consentement</h1>
+<p class="but">De la programmation au consentement signé : salle, créneau, équipe, texte validé, signature.</p>
+<p>Les gestes réservés <strong>Programmer une intervention au bloc</strong>, <strong>Annuler une intervention programmée</strong> et <strong>Faire signer le consentement éclairé d’une intervention</strong> vous sont accordés par défaut.</p>
+<!-- SECTION bloc-programmation -->
+<h2 id="bloc-annuler-profil">Annuler une intervention</h2>
+<ol class="etapes">
+  <li>Dans l’onglet <strong>Programme</strong>, sur la ligne de l’intervention, cliquez sur <strong>Annuler l’intervention</strong>.</li>
+  <li>Écrivez le motif, puis confirmez avec <strong>Annuler l’intervention</strong> : la fiche est gardée avec son motif, la salle et l’équipe sont libérées.</li>
+</ol>
+<div class="encadre attention"><span class="titre">Attention</span><p>Une intervention <strong>terminée</strong> ou <strong>annulée</strong> ne se modifie plus. Une révocation de consentement se motive : la pièce signée est gardée, un nouveau consentement devra être signé.</p></div>
+
+<h1 id="scenario-textes">Scénario 3 : rédiger et valider un texte de consentement</h1>
+<p class="but">Sans texte validé, aucun patient ne peut signer : c’est le premier travail à faire avant la première intervention.</p>
+<p class="chemin">Hospitalisation ➔ Hospitalisation ➔ Programmation du bloc ➔ onglet Textes de consentement</p>
+<ol class="etapes">
+  <li>Ouvrez l’onglet <strong>Textes de consentement</strong>. Sans texte, l’écran le dit : « Aucun texte de consentement : aucun consentement ne peut être signé. »</li>
+  <li>Cliquez sur <strong>Nouveau texte</strong>, rédigez le texte (général, ou propre à un acte) avec sa date d’effet, puis enregistrez : il naît en <strong>brouillon</strong>.</li>
+  <li>Relisez-le, puis cliquez sur <strong>Valider ce texte</strong> et confirmez avec <strong>Valider</strong>. Le logiciel enregistre votre nom, la date et une empreinte du texte.</li>
+  <li>Pour changer un texte validé, ajoutez une <strong>nouvelle version</strong> avec sa date d’effet : la version validée ne se réécrit pas.</li>
+</ol>
+<div class="encadre attention"><span class="titre">Attention</span><p><strong>Le logiciel ne fournit aucun texte de consentement.</strong> Le texte est celui de la clinique : il se rédige et se fait relire par les médecins concernés avant d’être validé. Le geste réservé <strong>Valider un texte de consentement éclairé</strong> vous est accordé par défaut, comme au Directeur Médical et au chirurgien.</p></div>
+
+<h1 id="scenario-dossier">Scénario 4 : suivre le dossier opératoire d’une intervention</h1>
+<p class="but">Vérifier qu’une intervention a tout ce qu’il lui faut, avant, pendant et après.</p>
+<p class="chemin">Hospitalisation ➔ Hospitalisation ➔ Dossier opératoire</p>
+<figure class="capture" data-capture="captures/@ecran-m3-bloc-dossier">
+  <figcaption>L’écran <strong>Dossier opératoire</strong> : les interventions <strong>Programmées</strong>, <strong>En cours</strong> et les <strong>Dossiers à compléter</strong>.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Choisissez l’intervention dans la liste (onglets <strong>Aujourd’hui</strong>, <strong>À venir</strong>, <strong>Passées</strong>) ou par la recherche (patient, acte, salle, référence).</li>
+  <li>Le dossier se lit en trois temps : <strong>pré-opératoire</strong> (consentement, consultation pré-anesthésique), <strong>per-opératoire</strong> (check-liste d’entrée, compte rendu d’anesthésie, check-liste de sortie), <strong>post-opératoire</strong> (compte rendu opératoire). Chaque étape manquante est signalée ; <strong>Renseigner</strong> ouvre l’écran qui la porte.</li>
+  <li>Quand tout est là, le dossier porte la mention <strong>Dossier complet</strong>.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Une étape manquante est <strong>signalée, jamais bloquante</strong> : l’urgence n’attend pas. Une intervention urgente démarre sans consentement ni créneau ; c’est dit à l’écran.</p></div>
+
+<h1 id="scenario-checklists">Scénario 5 : remplir et valider les check-listes d’entrée et de sortie</h1>
+<p class="but">Les vérifications de sécurité avant l’incision (entrée) et avant la sortie de salle (sortie).</p>
+<p class="chemin">Hospitalisation ➔ Hospitalisation ➔ Check-listes du bloc</p>
+<figure class="capture" data-capture="captures/@ecran-m3-bloc-checklist">
+  <figcaption>L’écran <strong>Check-listes du bloc</strong> : <strong>Check-listes remplies</strong>, <strong>Entrée</strong>, <strong>Sortie</strong>, <strong>Incomplètes</strong>, et les deux onglets <strong>Check-liste d’entrée</strong> et <strong>Check-liste de sortie</strong>.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Choisissez l’onglet <strong>Check-liste d’entrée</strong> (avant l’incision) ou <strong>Check-liste de sortie</strong> (avant la sortie de salle).</li>
+  <li>Cliquez sur <strong>Remplir la check-liste</strong>. Choisissez le <strong>Patient</strong> et le <strong>Responsable de la vérification</strong>, cochez chaque point vérifié, puis cliquez sur <strong>Enregistrer</strong>.</li>
+  <li>Une check-liste où un point n’est pas coché est comptée dans <strong>Incomplètes</strong> : complétez-la plutôt que de cocher pour avancer.</li>
+</ol>
+<h2 id="checklists-valider">Valider les items des check-listes</h2>
+<p>Les items proposés suivent la pratique courante de sécurité au bloc : la clinique n’a remis aucune check-liste écrite, et l’écran le dit tant qu’ils ne sont pas validés. Le geste réservé <strong>Valider les check-listes du bloc</strong> vous est accordé par défaut (comme au chirurgien et à l’anesthésiste).</p>
+<ol class="etapes">
+  <li>Relisez les items des deux check-listes avec les praticiens du bloc.</li>
+  <li>Cliquez sur <strong>Valider</strong> en haut de l’écran, puis confirmez : la validation est journalisée avec votre rôle et la date, et la note de l’écran le dit ensuite.</li>
+  <li>Les éléments en attente de validation se retrouvent aussi à l’écran <strong>Validations en attente</strong> (lecture), qui vous renvoie ici.</li>
+</ol>
+
+<h1 id="scenario-relire">Scénario 6 : relire les comptes rendus et la consultation pré-anesthésique</h1>
+<p class="but">Relire ce que le chirurgien et l’anesthésiste ont écrit, sans le modifier.</p>
+<p class="chemin">Hospitalisation ➔ Hospitalisation ➔ Comptes rendus opératoires</p>
+<figure class="capture" data-capture="captures/@ecran-m3-bloc-cro">
+  <figcaption>L’écran <strong>Comptes rendus opératoires</strong>, tel que votre rôle le voit : en lecture.</figcaption>
+</figure>
+<ul>
+  <li><strong>Comptes rendus opératoires</strong> : chaque compte rendu nomme l’opérateur, l’aide-opérateur et l’anesthésiste ; vous le consultez, vous ne le rédigez pas (c’est le chirurgien).</li>
+  <li><strong>Comptes rendus d’anesthésie</strong> : induction, entretien et réveil, en lecture.</li>
+  <li><strong>Consultation pré-anesthésique</strong> : avant l’intervention ; c’est aussi l’écran dont la programmation et le dossier opératoire reçoivent leurs droits.</li>
+  <li><strong>Statistiques du bloc &amp; anesthésie</strong> (Pilotage) : l’activité du bloc, en lecture.</li>
+</ul>
+<figure class="capture" data-capture="captures/@ecran-m3-cpa">
+  <figcaption>L’écran <strong>Consultation pré-anesthésique</strong>.</figcaption>
+</figure>
+<div class="encadre info"><span class="titre">Information</span><p>Le logiciel n’a pas de commande « marquer comme relu » sur un compte rendu opératoire. Si une correction est nécessaire, prévenez le chirurgien qui l’a rédigé.</p></div>
+
+<h1 id="scenario-patients">Scénario 7 : retrouver un patient opéré et lire son dossier</h1>
+<p class="but">Vérifier l’identité, les allergies et les antécédents d’un patient avant son passage au bloc.</p>
+<p class="chemin">Soins ➔ Patients &amp; Dossier médical ➔ Fiche patient</p>
+<figure class="capture" data-capture="captures/@ecran-m1-patient-profil">
+  <figcaption>La <strong>Fiche patient</strong>, telle que votre rôle la voit : en lecture.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Choisissez le patient dans le <strong>Répertoire des patients</strong> ou par la recherche (<span class="touche">Ctrl</span> + <span class="touche">K</span>).</li>
+  <li>Lisez l’identité ; les allergies déclarées apparaissent dans un bandeau. Les rubriques <strong>Antécédents &amp; allergies</strong> et <strong>Dossier médical informatisé</strong> se consultent.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Le dossier se <strong>lit</strong> sans se modifier. Le répertoire n’est pas limité aux seuls patients opérés : c’est le répertoire de la clinique, en lecture.</p></div>
+
+<h1 id="scenario-gardes">Scénario 8 : consulter le planning des gardes</h1>
+<p class="but">Savoir qui est de garde pour composer l’équipe d’une intervention.</p>
+<p class="chemin">RH ➔ Ressources humaines ➔ Planning &amp; gardes</p>
+<figure class="capture" data-capture="captures/@ecran-m10-planning">
+  <figcaption>L’écran <strong>Planning &amp; gardes</strong>, en lecture.</figcaption>
+</figure>
+<p>Vous lisez le planning ; il se pose et se valide par l’encadrement et les ressources humaines. Le logiciel n’a pas de planning propre au bloc : c’est le planning de la clinique.</p>
+
+<h1 id="scenario-besoins">Scénario 9 : demander du matériel pour le bloc</h1>
+<p class="but">Consommables, linge, petit matériel : vous exprimez votre besoin.</p>
+<!-- SECTION besoins -->
+
+<h1 id="ne-peut-pas">Ce que votre profil ne peut pas faire</h1>
+<p>Une commande interdite est <strong>absente</strong> de l’écran, jamais grisée. Pour le Responsable Bloc Opératoire :</p>
+<table class="simple">
+  <tr><th style="width:36%">Vous ne trouvez pas…</th><th>Pourquoi, et qui le fait</th></tr>
+  <tr><td>Le bouton <strong>Nouveau compte rendu</strong> opératoire ou d’anesthésie</td><td>Les comptes rendus se lisent ; ils s’écrivent par le chirurgien et l’anesthésiste.</td></tr>
+  <tr><td>La modification du dossier patient, des antécédents, des allergies</td><td>Le dossier se lit seulement ; il s’écrit chez le médecin et l’infirmier.</td></tr>
+  <tr><td>Les admissions, les soins, la feuille de température, les sorties</td><td>Ces écrans de l’hospitalisation ne sont pas ouverts à votre profil : ils relèvent des soignants.</td></tr>
+  <tr><td>La pose ou la validation du planning</td><td>Le planning se lit ; il se pose par l’encadrement et les ressources humaines.</td></tr>
+  <tr><td>La caisse, la facturation, les assurances, la comptabilité, la paie</td><td>Aucun accès financier ni aux ressources humaines.</td></tr>
+  <tr><td>Les paramètres, les rôles et permissions, l’appairage des postes</td><td>Le paramétrage et l’administration du système relèvent de l’administrateur.</td></tr>
+  <tr><td>La modification d’une intervention terminée ou annulée, d’un texte validé</td><td>Une pièce close ne se réécrit pas : nouvelle intervention ou nouvelle version du texte.</td></tr>
+</table>
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h2 id="refus-bloc">Les messages que vous rencontrerez au bloc</h2>
+<table class="simple">
+  <tr><th style="width:36%">Le logiciel affiche</th><th>Ce que cela veut dire, et que faire</th></tr>
+  <tr><td><code>SALLE_OCCUPEE</code>, <code>PERSONNE_OCCUPEE</code></td><td>La salle ou une personne de l’équipe est déjà prise sur une intervention qui chevauche. Choisir un autre créneau, une autre salle ou une autre personne.</td></tr>
+  <tr><td><code>SALLE_HORS_CRENEAU</code></td><td>L’intervention sort de la plage d’ouverture de la salle. Déplacer le créneau, ou cocher <strong>Intervention urgente</strong> si c’est une urgence.</td></tr>
+  <tr><td><code>EQUIPE_SANS_OPERATEUR</code></td><td>L’équipe doit compter un chirurgien. Le choisir dans <strong>Chirurgien</strong>.</td></tr>
+  <tr><td><code>CONSENTEMENT_REQUIS</code></td><td>On ne démarre pas une intervention sans consentement valable. Le faire signer depuis le dossier opératoire.</td></tr>
+  <tr><td><code>CONSENTEMENT_TEXTE_NON_VALIDE</code></td><td>Le texte est encore un brouillon. Le valider (onglet <strong>Textes de consentement</strong>) avant de le faire signer.</td></tr>
+  <tr><td><code>TEXTE_VALIDE_FIGE</code></td><td>Un texte validé ne se réécrit pas. Ajouter une nouvelle version, avec sa date d’effet.</td></tr>
+  <tr><td><code>INTERVENTION_FIGEE</code></td><td>L’intervention est terminée ou annulée. Programmer une nouvelle intervention si nécessaire.</td></tr>
+  <tr><td><code>INTERVENTION_MOTIF_ANNULATION_REQUIS</code></td><td>Une annulation se motive. Écrire le motif.</td></tr>
+  <tr><td><code>BLOC_GESTE_RESERVE</code></td><td>Le geste est réservé à d’autres rôles. Passer la main à la personne qui le détient.</td></tr>
+</table>
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="faq">Questions fréquentes</h1>
+<table class="simple">
+  <tr><th style="width:38%">Question</th><th>Réponse</th></tr>
+  <tr><td>Mon tableau de bord affiche zéro partout.</td><td>Aucune intervention n’est encore programmée, ou aucune salle n’est créée : le tableau lit les registres du bloc et ne montre que ce qui existe.</td></tr>
+  <tr><td>Un patient ne peut pas signer : le bouton manque.</td><td>Aucun texte de consentement validé n’est en vigueur à la date de l’intervention. Le rédiger, puis le valider (scénario 3).</td></tr>
+  <tr><td>Le taux d’occupation d’une salle est « non calculable ».</td><td>La salle n’a pas de plage d’ouverture. La renseigner dans l’onglet <strong>Salles</strong>.</td></tr>
+  <tr><td>Je veux corriger un compte rendu opératoire.</td><td>Vous le lisez seulement : prévenez le chirurgien qui l’a rédigé.</td></tr>
+  <tr><td>Deux postes ont programmé la même salle hors ligne.</td><td>À la synchronisation, l’indicateur <strong>Conflits à régler</strong> de la programmation le signale : déplacer l’une des deux interventions.</td></tr>
+  <tr><td>Je ne vois pas un écran de ce manuel.</td><td>Vos droits sont réglables dans <strong>Rôles et permissions</strong> : si la clinique les a modifiés, voyez l’administrateur.</td></tr>
+</table>
+
+<h1 id="memo">Aide-mémoire du Responsable Bloc Opératoire</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Voir la journée du bloc</td><td>Votre <strong>tableau de bord</strong> : interventions du jour, alertes, occupation</td></tr>
+  <tr><td>Programmer une intervention</td><td><strong>Programmation du bloc</strong> ➔ <strong>Programmer une intervention</strong></td></tr>
+  <tr><td>Créer une salle</td><td><strong>Programmation du bloc</strong> ➔ onglet <strong>Salles</strong> ➔ <strong>Nouvelle salle</strong></td></tr>
+  <tr><td>Valider un texte de consentement</td><td>Onglet <strong>Textes de consentement</strong> ➔ <strong>Valider ce texte</strong></td></tr>
+  <tr><td>Faire signer le consentement</td><td><strong>Dossier opératoire</strong> ➔ <strong>Faire signer le consentement</strong></td></tr>
+  <tr><td>Remplir une check-liste</td><td><strong>Check-listes du bloc</strong> ➔ onglet entrée ou sortie ➔ <strong>Remplir la check-liste</strong></td></tr>
+  <tr><td>Valider les check-listes</td><td><strong>Check-listes du bloc</strong> ➔ <strong>Valider</strong></td></tr>
+  <tr><td>Relire un compte rendu</td><td><strong>Comptes rendus opératoires</strong> (lecture)</td></tr>
+  <tr><td>Annuler une intervention</td><td><strong>Programme</strong> ➔ <strong>Annuler l’intervention</strong>, motif obligatoire</td></tr>
+  <tr><td>Retrouver un patient</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
+</table>
+<!-- COMMUN memo-general -->

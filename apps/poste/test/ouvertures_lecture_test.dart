@@ -30,7 +30,6 @@ const ouvertures = <String, List<String>>{
   'echographiste': ['cfg-tarifs', 'cfg-catalogue'],
   'responsable_radiologie': ['cfg-tarifs', 'cfg-catalogue'],
   'comptable': ['cfg-tarifs', 'cfg-catalogue'],
-  'anesthesiste': ['m6-stock-detail', 'm6-lots'],
   'agentadmin': ['m3-plan-lits'],
   'surveillant': ['m3-plan-lits', 'm10-personnel', 'm10-employe-profil'],
   'aide_soignant': ['m3-plan-lits'],
@@ -175,6 +174,14 @@ void main() {
     // L'onglet de la FICHE (le ruban porte lui aussi des libellés de même nom).
     Finder onglet(String nom) => find.descendant(of: find.byType(OngletsSigh), matching: find.text(nom));
 
+    /// Le Surveillant de la session est un AGENT du personnel d'un service (BF 2, 23/11/2026) : son équipe = les agents de ce service, sans lui. Sans fiche, son équipe est indéterminée.
+    void surveillantDuService(Magasin m, Object? service) {
+      final nom = agentDemonstration('surveillant', nom: donnees.matrice.libelle('surveillant')).nom;
+      m.collection('personnel').inserer(
+          {'id': 'EMPSURV', 'statut': 'actif', 'nomComplet': nom, 'matricule': '99999', 'fonction': 'infirmier', 'service': service, 'poste': 'Surveillant'},
+          prefixe: 'EMP');
+    }
+
     Future<void> ouvrirFiche(WidgetTester t, Magasin m, String role) async {
       await ouvrir(t, m, 'm10-employe-profil', role);
       expect(find.text('Accès refusé'), findsNothing, reason: role);
@@ -192,13 +199,15 @@ void main() {
         'baseRemplacement': 'Incinération des déchets de l’hôpital',
         'champs': <String, Object?>{},
       });
+      surveillantDuService(m, agent['service']);
       await ouvrirFiche(t, m, 'surveillant');
       expect(find.text('Matricule'), findsWidgets);
-      expect(find.text(remunerationReservee), findsNWidgets(2), reason: 'salaire et N° CNSS : la mention, jamais un champ vide');
+      // BF 1 (23/11/2026) : la fiche d'équipe est complète SANS les champs de paie, masqués au domaine : salaire, CNSS, catégorie, date d'embauche et ancienneté.
+      expect(find.text(remunerationReservee), findsNWidgets(5), reason: 'salaire, N° CNSS, catégorie, date d’embauche, ancienneté : la mention, jamais un champ vide');
       final cnss = '${agent['cnss'] ?? ''}';
       if (cnss.isNotEmpty) expect(textesSansEspaces(t).any((x) => x.contains(cnss.replaceAll(' ', ''))), isFalse, reason: 'aucun numéro CNSS');
       expect(textesSansEspaces(t).contains(textesSansEspaces(t).firstWhere((x) => x == '${agent['salaireBase']}', orElse: () => '#')), isFalse);
-      for (final nom in ['Primes (NS 132)', 'Évaluations & sanctions', 'Assurances']) {
+      for (final nom in ['Primes', 'Évaluations & sanctions', 'Assurances']) {
         await toucher(t, onglet(nom));
         expect(find.byKey(const Key('rha:remuneration-reservee')), findsOneWidget, reason: nom);
       }
@@ -214,6 +223,7 @@ void main() {
 
     testWidgets('le registre du personnel ouvert au Surveillant : colonnes salaire et CNSS réservées, masse salariale absente', (t) async {
       final m = jeu();
+      surveillantDuService(m, m.collection('personnel').actives.first['service']);
       await ouvrir(t, m, 'm10-personnel', 'surveillant');
       expect(find.text('Accès refusé'), findsNothing);
       expect(find.text('réservé'), findsWidgets);
@@ -236,7 +246,7 @@ void main() {
       });
       await ouvrirFiche(t, m, 'da');
       expect(find.text(remunerationReservee), findsNothing);
-      await toucher(t, onglet('Primes (NS 132)'));
+      await toucher(t, onglet('Primes'));
       expect(find.byKey(const Key('rha:remuneration-reservee')), findsNothing);
       await toucher(t, onglet('Planning individuel'));
       expect(find.text(honoraireReserve), findsNothing);

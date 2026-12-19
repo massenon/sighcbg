@@ -10,6 +10,8 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/service_validations_deposees.dart';
+import '../visa_service_commande.dart';
+import 'rha_commun.dart' show porteePersonnelDe;
 
 /// Les briques communes des cinq écrans du planning individuel, du circuit de validation et des propositions (lots L4 à L6, Direction, 09/11/2026) : la
 /// carte des réglages, le badge et les commandes de validation, les refus nommés. Les RÈGLES sont celles du domaine (`planning_rh.dart`), assemblées au
@@ -22,6 +24,7 @@ PlanningRhPoste rhbPlanningPoste(ContexteEcran c) => PlanningRhPoste(c.magasin,
     auteur: () => acteur(c).nom,
     role: c.role,
     horloge: () => c.aujourdhui,
+    porteeEnForce: () => porteePersonnelDe(c),
     deposer: ServiceInstallation.de(c.magasin).rattache ? ServiceValidationsDeposees.de(c.magasin).deposeurPlanning(role: c.role, acteur: acteur(c).nom) : null);
 
 /// Le message d'un geste du planning qui a réussi : le succès, ou « transmis à la mère, en attente » quand la validation s'est DÉPOSÉE (jamais « validé » avant la confirmation de la mère).
@@ -37,7 +40,7 @@ void rhbToastSuite(BuildContext ctx, Map<String, Object?> res, String succes, {S
 /// Les états de validation d'une pièce (libellés de la maquette).
 const Map<String, (String, TonSigh)> rhbEtatsValidation = {
   'a_valider': ('À valider', TonSigh.attention),
-  'valide_surveillant': ('Validé par le surveillant, DAF attendue', TonSigh.info),
+  'valide_surveillant': ('Validé par le surveillant, Direction attendue', TonSigh.info),
   'valide': ('Validé', TonSigh.succes),
   'refuse': ('Refusé', TonSigh.danger),
 };
@@ -71,19 +74,23 @@ String rhbLibelleEtape(ContexteEcran c, Object? etape) {
 /// Les commandes de validation d'une pièce : ABSENTES si le rôle courant n'est pas l'étape attendue du circuit (jamais grisées). [apres] : rafraîchissement
 /// de l'écran après le geste (les écrans écoutent déjà leurs collections : il sert surtout aux écrans qui ne le font pas).
 List<Widget> rhbCommandesValidation(BuildContext ctx, ContexteEcran c, String nom, Fiche r, {VoidCallback? apres}) {
+  // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : « Viser » n'apparaît qu'au chef du service de la pièce, visa actif ; il ne dépend pas du droit de trancher.
+  final enCours = etatValidationRh(nom, r) != 'valide' && etatValidationRh(nom, r) != 'refuse';
+  final viser = enCours ? commandeViserService(ctx, c, nom, r, apres: apres) : null;
   final p = rhbPlanningPoste(c);
   final peut = p.peutTrancher(nom, r);
-  if (peut.refus != null) return const [];
+  if (peut.refus != null) return [if (viser != null) viser];
   final def = rhbDefPiece(nom);
   final etape = rhbLibelleEtape(c, peut.etape);
   return [
+    if (viser != null) viser,
     BoutonIcone(
         icone: LucideIcons.check,
         libelle: 'Valider $def',
         onPressed: () async {
           final ok = await confirmerSigh(ctx,
               titre: 'Valider $def ?',
-              message: 'La validation est celle de $etape, consignée au journal (RG-12). Circuit en vigueur : ${libellesCircuitsRh[p.circuit()]}.',
+              message: 'La validation est celle de $etape, consignée au journal. Circuit en vigueur : ${libellesCircuitsRh[p.circuit()]}.',
               libelleOk: 'Valider');
           if (!ok || !ctx.mounted) return;
           final res = p.trancher(nom, r['id'], 'valider');

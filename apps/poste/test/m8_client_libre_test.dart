@@ -1,14 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
 import 'm8_facturation_test.dart' as f;
 
-/// Le CLIENT LIBRE : une vente au comptoir sans dossier patient. Ni code CBG consommé, ni patient créé, ni couverture ; la pièce porte le nom et le
+/// Le CLIENT LIBRE : une vente au comptoir sans dossier patient. Ni code patient consommé, ni patient créé, ni couverture ; la pièce porte le nom et le
 /// téléphone s'ils sont donnés ; une hospitalisation exige un dossier.
 void main() {
   setUpAll(chargerPolices);
+  // La caisse est verrouillée sans session (23/11/2026) : ces tests ne portent pas sur la session.
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUp(() => ImpressionPoste.enregistrer = (pdf, nom) async => '/faux/$nom.pdf');
   tearDown(ToastsSigh.viderPourTests);
 

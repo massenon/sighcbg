@@ -1,0 +1,71 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type à l’accueil</h1>
+<p>À l’accueil, vous êtes la première personne que le patient rencontre et la dernière à lui dire où aller. Votre journée suit toujours le même fil :</p>
+<ol class="etapes">
+  <li><strong>Le patient arrive.</strong> Vous retrouvez son dossier (recherche) ou vous en ouvrez un nouveau.</li>
+  <li><strong>Vous relevez ses constantes</strong> et vous notez ses allergies et antécédents connus.</li>
+  <li><strong>Vous prenez un rendez-vous</strong> ou vous enregistrez sa visite sans rendez-vous.</li>
+  <li><strong>Vous l’inscrivez dans la file d’attente</strong> du bon poste (consultation, caisse, prélèvement, pharmacie) et vous l’appelez quand le poste est prêt : c’est l’orientation.</li>
+  <li><strong>En fin de journée</strong>, vous relancez les rendez-vous non honorés et vous vérifiez que ce qui est parti hors ligne est à jour.</li>
+</ol>
+<p>Les scénarios ci-dessous reprennent ce fil écran par écran.</p>
+
+<h1 id="scenario-patient">Scénario 1 : ouvrir le dossier d’un nouveau patient</h1>
+<p class="but">Un patient se présente pour la première fois. Vous vérifiez d’abord qu’il n’a pas déjà un dossier, puis vous en ouvrez un.</p>
+<!-- SECTION nouveau-patient -->
+<!-- SECTION fiche-patient -->
+<!-- SECTION constantes -->
+<!-- SECTION elements-medicaux? -->
+
+<h1 id="scenario-rdv">Scénario 2 : prendre un rendez-vous</h1>
+<p class="but">Un patient veut voir un praticien à une date précise, ou se présente sans rendez-vous.</p>
+<!-- SECTION rendez-vous -->
+
+<h1 id="scenario-file">Scénario 3 : gérer la file d’attente et orienter le patient</h1>
+<p class="but">Vous envoyez chaque patient au bon poste, dans le bon ordre : une urgence passe en tête, les autres suivent leur ordre d’arrivée. Un patient adressé par un autre établissement passe par la demande externe.</p>
+<!-- SECTION file-attente -->
+<!-- SECTION patient-externe -->
+
+<h1 id="scenario-pieces">Scénario 4 : délivrer un certificat et suivre la numérisation</h1>
+<p class="but">Un patient demande un certificat ou une attestation ; vous suivez aussi les dossiers papier en cours de numérisation.</p>
+<!-- SECTION certificats -->
+<!-- SECTION certificat-corriger? -->
+<!-- SECTION numerisation? -->
+
+<h1 id="scenario-accueil-du-jour">Scénario 5 : l’accueil du jour</h1>
+<p class="but">Vous suivez l’étape de chaque patient arrivé aujourd’hui et vous triez les arrivées non programmées.</p>
+<!-- SECTION venues-du-jour -->
+<!-- SECTION tri-arrivee -->
+<!-- SECTION evenements-indesirables? -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire de l’accueil</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Retrouver un patient</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span>, nom ou code dossier ; sinon <strong>Accueil</strong> ➔ <strong>Répertoire des patients</strong> et la barre de recherche du tableau</td></tr>
+  <tr><td>Ouvrir un dossier</td><td><strong>Répertoire des patients</strong> ➔ <strong>Nouveau</strong> ; vérifiez d’abord les homonymes</td></tr>
+  <tr><td>Relever les constantes</td><td><strong>Constantes</strong> : température, poids, taille, tension, SpO₂, pouls</td></tr>
+  <tr><td>Donner un rendez-vous</td><td><strong>Rendez-vous &amp; visites</strong> ➔ <strong>Nouveau</strong> ; sans rendez-vous : <strong>Passage sans rendez-vous</strong></td></tr>
+  <tr><td>Orienter un patient</td><td><strong>File d’attente</strong> ➔ <strong>Inscrire un patient</strong>, puis <strong>Appeler</strong></td></tr>
+  <tr><td>Faire passer une urgence</td><td>Choisissez la <strong>priorité de triage</strong> à l’inscription, ou <strong>Modifier la priorité</strong></td></tr>
+  <tr><td>Recevoir un patient adressé par une autre structure</td><td><strong>Patient externe</strong> ➔ <strong>Nouvelle demande externe</strong> (jamais de montant libre)</td></tr>
+  <tr><td>Délivrer un certificat</td><td><strong>Certificats &amp; attestations</strong> ➔ <strong>Délivrer une pièce</strong> ; il passe par la caisse</td></tr>
+  <tr><td>Corriger une erreur sur un dossier</td><td>Jamais en supprimant : <strong>Modifier</strong> la fiche, ou <strong>Archiver</strong> avec un motif</td></tr>
+</table>
+<!-- COMMUN memo-general -->

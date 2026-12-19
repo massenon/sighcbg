@@ -1,0 +1,114 @@
+{
+  "_source": "Examens › Laboratoire : Contrôle qualité et Analyses sous-traitées (Direction, 08/12/2026 ; LOTS-ECRANS-2026-12-08.md). Vecteurs écrits à la main ; données d'ESSAI fictives, aucun automate ni partenaire réel. Règles de contrôle retenues : proposition à valider par le biologiste.",
+  "reglesDe": [
+    {"reglage": "1-3s; 2-2s; R-4s", "codes": ["1-3s", "2-2s", "R-4s"]},
+    {"reglage": "1-3S ; inconnue ; 10X; 1-3s", "codes": ["1-3s", "10x"]},
+    {"reglage": "", "codes": []}
+  ],
+  "rejet": ["1-3s", "2-2s", "R-4s"],
+  "alerte": ["1-2s", "4-1s", "10x"],
+  "series": [
+    {"nom": "point dans la cible", "z": [0.5], "violees": [], "statut": "accepte"},
+    {"nom": "un point à +2,5 : alerte 1-2s", "z": [0.1, 2.5], "violees": ["1-2s"], "statut": "alerte"},
+    {"nom": "un point à -3,2 : rejet 1-3s", "z": [0.0, -3.2], "violees": ["1-2s", "1-3s"], "statut": "rejete"},
+    {"nom": "deux points au-delà de +2 : rejet 2-2s", "z": [2.2, 2.4], "violees": ["1-2s", "2-2s"], "statut": "rejete"},
+    {"nom": "+2,1 puis -2,1 : rejet R-4s", "z": [2.1, -2.1], "violees": ["1-2s", "R-4s"], "statut": "rejete"},
+    {"nom": "quatre points au-delà de +1 : alerte 4-1s", "z": [1.2, 1.5, 1.1, 1.3], "violees": ["4-1s"], "statut": "alerte"},
+    {"nom": "dix points sous la cible : alerte 10x", "z": [-0.1, -0.2, -0.3, -0.1, -0.5, -0.2, -0.4, -0.1, -0.2, -0.3], "violees": ["10x"], "statut": "alerte"}
+  ],
+  "points": [
+    {"id": "Q1", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "cible": 1.0, "ecartType": 0.1, "valeur": 1.05, "dateHeure": "2026-12-07T08:00:00"},
+    {"id": "Q2", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "cible": 1.0, "ecartType": 0.1, "valeur": 1.22, "dateHeure": "2026-12-08T08:00:00"},
+    {"id": "Q3", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Haut", "lot": "LOT-1", "cible": 3.0, "ecartType": 0.2, "valeur": 3.5, "dateHeure": "2026-12-08T07:00:00"},
+    {"id": "Q4", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "cible": 1.0, "ecartType": 0.1, "valeur": 1.25, "dateHeure": "2026-12-08T09:00:00"}
+  ],
+  "serieDe": {"point": "Q4", "ids": ["Q1", "Q2", "Q4"], "violees": ["1-2s", "2-2s"]},
+  "validationPatient": [
+    {"nom": "aucun contrôle de l'analyse : validation permise", "analyseCode": "UREE", "points": [], "code": null},
+    {"nom": "dernier point de la série rejeté par le biologiste : refus", "analyseCode": "GLY", "points": [
+      {"id": "Q1", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "accepte", "dateHeure": "2026-12-07T08:00:00"},
+      {"id": "Q2", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "rejete", "dateHeure": "2026-12-08T08:00:00"}], "code": "CQ_SERIE_REJETEE"},
+    {"nom": "rejet suivi d'un contrôle accepté : validation permise", "analyseCode": "GLY", "points": [
+      {"id": "Q2", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "rejete", "dateHeure": "2026-12-08T08:00:00"},
+      {"id": "Q3", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "accepte", "dateHeure": "2026-12-08T10:00:00"}], "code": null},
+    {"nom": "rejet seulement proposé (non décidé) : ne bloque pas", "analyseCode": "GLY", "points": [
+      {"id": "Q2", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "statutPropose": "rejete", "dateHeure": "2026-12-08T08:00:00"}], "code": null},
+    {"nom": "rejet d'un autre niveau de la même analyse : refus", "analyseCode": "GLY", "points": [
+      {"id": "Q1", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "accepte", "dateHeure": "2026-12-08T09:00:00"},
+      {"id": "Q3", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Haut", "lot": "LOT-1", "decision": "rejete", "dateHeure": "2026-12-08T07:00:00"}], "code": "CQ_SERIE_REJETEE"},
+    {"nom": "rejet d'une autre analyse : sans effet", "analyseCode": "UREE", "points": [
+      {"id": "Q2", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "rejete", "dateHeure": "2026-12-08T08:00:00"}], "code": null},
+    {"nom": "rejet archivé : sans effet", "analyseCode": "GLY", "points": [
+      {"id": "Q2", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "rejete", "statut": "archive", "dateHeure": "2026-12-08T08:00:00"}], "code": null},
+    {"nom": "rejet sur un autre automate que celui du résultat : sans effet", "analyseCode": "GLY", "automate": "Automate B", "points": [
+      {"id": "Q2", "automate": "Automate A", "analyseCode": "GLY", "niveau": "Normal", "lot": "LOT-1", "decision": "rejete", "dateHeure": "2026-12-08T08:00:00"}], "code": null}
+  ],
+  "refusSaisie": [
+    {"nom": "complet", "point": {"automate": "A", "analyseCode": "GLY", "niveau": "Bas", "lot": "L", "cible": "1,2", "ecartType": "0,1", "valeur": "1,3"}, "code": null},
+    {"nom": "sans lot", "point": {"automate": "A", "analyseCode": "GLY", "niveau": "Bas", "lot": "", "cible": 1, "ecartType": 0.1, "valeur": 1}, "code": "CQ_CHAMP_REQUIS"},
+    {"nom": "écart type nul", "point": {"automate": "A", "analyseCode": "GLY", "niveau": "Bas", "lot": "L", "cible": 1, "ecartType": 0, "valeur": 1}, "code": "CQ_ECART_TYPE_INVALIDE"},
+    {"nom": "cible illisible", "point": {"automate": "A", "analyseCode": "GLY", "niveau": "Bas", "lot": "L", "cible": "x", "ecartType": 0.1, "valeur": 1}, "code": "CQ_CIBLE_ILLISIBLE"},
+    {"nom": "valeur illisible", "point": {"automate": "A", "analyseCode": "GLY", "niveau": "Bas", "lot": "L", "cible": 1, "ecartType": 0.1, "valeur": ""}, "code": "CQ_VALEUR_ILLISIBLE"}
+  ],
+  "refusDecision": [
+    {"nom": "accepter un point conforme", "point": {}, "decision": "accepte", "violees": [], "motif": "", "code": null},
+    {"nom": "accepter un rejet proposé sans motif", "point": {}, "decision": "accepte", "violees": ["1-3s"], "motif": "", "code": "CQ_ACCEPTER_MOTIF_REQUIS"},
+    {"nom": "accepter un rejet proposé avec motif", "point": {}, "decision": "accepte", "violees": ["1-3s"], "motif": "Recalibrage fait, contrôle repassé", "code": null},
+    {"nom": "accepter une simple alerte sans motif", "point": {}, "decision": "accepte", "violees": ["1-2s"], "motif": "", "code": null},
+    {"nom": "rejeter sans motif", "point": {}, "decision": "rejete", "violees": ["1-3s"], "motif": "", "code": "CQ_REJET_MOTIF_REQUIS"},
+    {"nom": "déjà décidé", "point": {"decision": "accepte"}, "decision": "rejete", "violees": [], "motif": "x", "code": "CQ_DEJA_DECIDE"},
+    {"nom": "décision inconnue", "point": {}, "decision": "peut-etre", "violees": [], "motif": "", "code": "CQ_DECISION_INCONNUE"}
+  ],
+  "sousTraitance": {
+    "jour": "2026-12-08",
+    "delai": 7,
+    "analyses": [
+      {"code": "L50", "realisation": "sous_traitee"},
+      {"code": "L51", "realisation": "sous_traitee", "statut": "archive"},
+      {"code": "L24"}
+    ],
+    "demandes": [
+      {"id": "D1", "analyseCode": "L50", "preleveLe": "2026-12-07T08:00:00"},
+      {"id": "D2", "analyseCode": "L50"},
+      {"id": "D3", "analyseCode": "L24", "preleveLe": "2026-12-07T08:00:00"},
+      {"id": "D4", "analyseCode": "L50", "preleveLe": "2026-12-07T08:00:00"},
+      {"id": "D5", "analyseCode": "L50", "preleveLe": "2026-12-07T08:00:00", "etatAnalyse": "valide"},
+      {"id": "D6", "analyseCode": "L51", "preleveLe": "2026-12-07T08:00:00"},
+      {"id": "D7", "analyseCode": "L50", "preleveLe": "2026-12-07T08:00:00", "statut": "archive"},
+      {"id": "D8", "analyseCode": "L50", "preleveLe": "2026-12-07T08:00:00"}
+    ],
+    "bordereaux": [
+      {"id": "B1", "demandeIds": ["D4"], "partenaire": "Partenaire Essai", "envoyeLe": "2026-11-28T10:00:00"},
+      {"id": "B2", "demandeIds": ["D8"], "partenaire": "Partenaire Essai", "statut": "archive"},
+      {"id": "B3", "demandeIds": [], "envoyeLe": "2026-12-05T10:00:00"},
+      {"id": "B4", "demandeIds": [], "envoyeLe": "2026-11-20T10:00:00", "recuLe": "2026-11-30"},
+      {"id": "B5", "demandeIds": [], "envoyeLe": "2026-11-20T10:00:00", "recuLe": "2026-11-30", "viseLe": "2026-12-01T08:00:00"},
+      {"id": "B6", "demandeIds": []}
+    ],
+    "envoyables": ["D1", "D8"],
+    "etats": {"B1": "envoye", "B3": "envoye", "B4": "recu", "B5": "vise", "B6": "prepare"},
+    "retards": {"B1": true, "B3": false, "B4": false, "B6": false},
+    "refusBordereau": [
+      {"nom": "complet", "partenaire": "Partenaire Essai", "demandes": ["D1"], "code": null},
+      {"nom": "sans partenaire", "partenaire": " ", "demandes": ["D1"], "code": "ST_PARTENAIRE_REQUIS"},
+      {"nom": "vide", "partenaire": "Partenaire Essai", "demandes": [], "code": "ST_BORDEREAU_VIDE"},
+      {"nom": "demande déjà portée", "partenaire": "Partenaire Essai", "demandes": ["D1", "D4"], "code": "ST_DEMANDE_NON_ENVOYABLE"}
+    ],
+    "refusGestes": [
+      {"nom": "envoyer un préparé", "geste": "envoyer", "bordereau": "B6", "code": null},
+      {"nom": "envoyer un envoyé", "geste": "envoyer", "bordereau": "B1", "code": "ST_ETAT"},
+      {"nom": "recevoir, complet", "geste": "recevoir", "bordereau": "B1", "date": "2026-12-08", "reference": "CR-P-1", "code": null},
+      {"nom": "recevoir avant l'envoi", "geste": "recevoir", "bordereau": "B1", "date": "2026-11-27", "reference": "CR-P-1", "code": "ST_RECEPTION_DATE"},
+      {"nom": "recevoir dans le futur", "geste": "recevoir", "bordereau": "B1", "date": "2026-12-09", "reference": "CR-P-1", "code": "ST_RECEPTION_DATE"},
+      {"nom": "recevoir sans référence", "geste": "recevoir", "bordereau": "B1", "date": "2026-12-08", "reference": "", "code": "ST_RESULTAT_REFERENCE"},
+      {"nom": "recevoir un préparé", "geste": "recevoir", "bordereau": "B6", "date": "2026-12-08", "reference": "x", "code": "ST_ETAT"},
+      {"nom": "viser un reçu", "geste": "viser", "bordereau": "B4", "code": null},
+      {"nom": "viser un envoyé", "geste": "viser", "bordereau": "B1", "code": "ST_ETAT"},
+      {"nom": "viser un visé", "geste": "viser", "bordereau": "B5", "code": "ST_ETAT"},
+      {"nom": "rapprocher, complet", "geste": "rapprocher", "bordereau": "B5", "reference": "FAC-P-1", "montant": "15000", "code": null},
+      {"nom": "rapprocher sans montant", "geste": "rapprocher", "bordereau": "B4", "reference": "FAC-P-1", "montant": "0", "code": "ST_FACTURE_MONTANT"},
+      {"nom": "rapprocher sans référence", "geste": "rapprocher", "bordereau": "B4", "reference": "", "montant": "100", "code": "ST_FACTURE_REFERENCE"},
+      {"nom": "rapprocher un envoyé", "geste": "rapprocher", "bordereau": "B1", "reference": "F", "montant": "100", "code": "ST_ETAT"}
+    ]
+  }
+}

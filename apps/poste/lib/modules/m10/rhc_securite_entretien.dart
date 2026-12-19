@@ -8,9 +8,11 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'rha_commun.dart' show voitRemunerationAgent;
 import 'rhb_commun.dart';
 import 'rhb_circuit.dart';
 import 'rhc_commun.dart';
+import 'rhe_hybrides.dart';
 
 /// `m10-securite-entretien` — « Sécurité & entretien » : le planning rotatif des agents de sécurité (garde 24 h, soirée 18 h → 8 h, repos) et d'entretien (permanence, entretien
 /// général de la journée). Les légendes sont reprises TELLES QUELLES des plannings transmis lors du cadrage. La rotation se règle ICI MÊME (une case s'ouvre au clic) et les
@@ -31,7 +33,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
       'La rotation se règle ici même : une case du planning s’ouvre au clic. Les vacations restent celles du planning validé — même collection que « Planning & gardes », donc toute modification y est immédiatement visible. Le repos de 24 h qui suit une garde reste opposable.';
 
   @override
-  Widget build(BuildContext context) => RhbEcoute(collections: const ['personnel', 'planning'], construire: _corps);
+  Widget build(BuildContext context) => RhbEcoute(collections: const ['personnel', 'planning', rh2ColHygiene], construire: _corps);
 
   static const _tonsCellule = {
     'danger': (JetonsShell.danger100, JetonsShell.danger800),
@@ -42,8 +44,14 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
     'neutral': (JetonsShell.slate100, JetonsShell.slate800),
   };
 
-  Widget _corps(BuildContext context, ContexteEcran c) {
-    final agents = rhcAgentsRotation(rhcPersonnel(c));
+  /// ÉCRAN HYBRIDE (Direction, 06/12/2026) : le planning rotatif est GARDÉ ; l'onglet « Opérations d'hygiène » s'y ajoute (bionettoyage, DASRI, rondes, liste de contrôle, incidents).
+  Widget _corps(BuildContext context, ContexteEcran c) => OngletsSigh(key: const Key('rhe:onglets-securite'), onglets: [
+        OngletDef(id: 'planning', libelle: 'Planning rotatif', construire: (ctx) => _planning(ctx, c)),
+        OngletDef(id: 'hygiene', libelle: 'Opérations d’hygiène', compte: rhbActives(c, rh2ColHygiene).length, construire: (_) => const RheHygiene()),
+      ]);
+
+  Widget _planning(BuildContext context, ContexteEcran c) {
+    final agents = rhcAgentsRotation(rhcPersonnelProposable(c));
     final planning = rhbActives(c, 'planning');
     final auj = DateTime(c.aujourdhui.year, c.aujourdhui.month, c.aujourdhui.day);
     final jours = [for (var i = 0; i < 14; i++) DateTime(auj.year, auj.month, auj.day + i - 3)];
@@ -53,7 +61,8 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
         KpiSigh(libelle: 'Agents de sécurité', valeur: nombre(agents.where((e) => e['fonction'] == 'securite').length), icone: LucideIcons.shield, ton: TonSigh.navy),
         KpiSigh(libelle: 'Agents d’entretien', valeur: nombre(agents.where((e) => e['fonction'] == 'entretien').length), icone: LucideIcons.sprayCan, ton: TonSigh.info),
         KpiSigh(libelle: 'En poste aujourd’hui', valeur: nombre(enPoste), icone: LucideIcons.userCheck, ton: TonSigh.succes),
-        KpiSigh(libelle: 'Masse salariale', valeur: money(rhcSomme(agents, 'salaireBase')), icone: LucideIcons.banknote, ton: TonSigh.neutre),
+        // Module RH, lot 4 (24/11/2026) : un montant de rémunération ne s'affiche qu'avec le geste `rh_consulter_remuneration`.
+        KpiSigh(libelle: 'Masse salariale', valeur: voitRemunerationAgent(c) ? money(rhcSomme(agents, 'salaireBase')) : 'Masqué', icone: LucideIcons.banknote, ton: TonSigh.neutre),
       ]),
       // Légendes reprises telles quelles des plannings de la clinique.
       LayoutBuilder(builder: (_, k) {
@@ -202,7 +211,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
                       final ok = await confirmerSigh(ctx,
                           titre: 'Retirer cette vacation ?',
                           message:
-                              'La vacation est archivée, pas supprimée (RG-14) : elle reste consultable et l’opération est annulable. Le poste redevient vacant sur la rotation.',
+                              'La vacation est archivée, pas supprimée : elle reste consultable et l’opération est annulable. Le poste redevient vacant sur la rotation.',
                           libelleOk: 'Retirer',
                           dangereux: true);
                       if (!ok || !ctx.mounted) return;
@@ -236,13 +245,13 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
 
   // ---- Les agents ------------------------------------------------------------------------------------------------------------------------------------
 
-  static List<ChampDef> _champsAgent() => const [
-        ChampDef(nom: 'nomComplet', libelle: 'Nom et prénoms', requis: true, col: ColChamp.plein),
-        ChampDef(nom: 'fonction', libelle: 'Fonction', type: TypeChamp.select, requis: true, sansPreselection: true, options: [OptionChamp('securite', 'Agent de sécurité'), OptionChamp('entretien', 'Agent d’entretien')]),
-        ChampDef(nom: 'poste', libelle: 'Poste occupé'),
-        ChampDef(nom: 'dateEmbauche', libelle: 'Date d’embauche', type: TypeChamp.date, requis: true),
-        ChampDef(nom: 'salaireBase', libelle: 'Salaire de base (FCFA)', type: TypeChamp.nombre, requis: true),
-        ChampDef(nom: 'telephone', libelle: 'Téléphone'),
+  static List<ChampDef> _champsAgent({bool salaire = true}) => [
+        const ChampDef(nom: 'nomComplet', libelle: 'Nom et prénoms', requis: true, col: ColChamp.plein),
+        const ChampDef(nom: 'fonction', libelle: 'Fonction', type: TypeChamp.select, requis: true, sansPreselection: true, options: [OptionChamp('securite', 'Agent de sécurité'), OptionChamp('entretien', 'Agent d’entretien')]),
+        const ChampDef(nom: 'poste', libelle: 'Poste occupé'),
+        const ChampDef(nom: 'dateEmbauche', libelle: 'Date d’embauche', type: TypeChamp.date, requis: true),
+        if (salaire) const ChampDef(nom: 'salaireBase', libelle: 'Salaire de base (FCFA)', type: TypeChamp.nombre, requis: true),
+        const ChampDef(nom: 'telephone', libelle: 'Téléphone'),
       ];
 
   static num _nombre(Object? v) {
@@ -253,8 +262,13 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
   Widget _agents(BuildContext ctx, ContexteEcran c) {
     final col = c.magasin.collection('personnel');
     return TableauSigh(
+      archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'agent', archiver: (f, motif) {
+          final u = col.archiver(f['id']);
+          rhcMotifArchivage(c, 'Employé', '${f['matricule'] ?? f['id']}', motif);
+          return u;
+        }),
       titre: 'Agents de sécurité et d’entretien',
-      lignes: rhcAgentsRotation(rhcPersonnel(c)),
+      lignes: rhcAgentsRotation(rhcPersonnelProposable(c)),
       taillePage: 15,
       nomExport: 'securite-entretien',
       actions: [
@@ -270,7 +284,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
             rendu: (_, e) => BadgeSigh(rhbFonctionLabel(e['fonction']), ton: e['fonction'] == 'securite' ? TonSigh.navy : TonSigh.info)),
         const ColonneTableau(cle: 'poste', libelle: 'Poste'),
         ColonneTableau(cle: 'dateEmbauche', libelle: 'Embauche', sansCoupure: true, texte: (e) => rhcDate(e['dateEmbauche'])),
-        ColonneTableau(cle: 'salaireBase', libelle: 'Salaire', droite: true, texte: (e) => rhcMontant(e['salaireBase'])),
+        ColonneTableau(cle: 'salaireBase', libelle: 'Salaire', droite: true, texte: (e) => voitRemunerationAgent(c) ? rhcMontant(e['salaireBase']) : 'Masqué'),
       ],
       actionsLigne: (_, e) => [
         if (c.droit.editer) BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(ctx, c, e)),
@@ -281,7 +295,8 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
 
   void _saisir(BuildContext ctx, ContexteEcran c, Fiche? existant) {
     final col = c.magasin.collection('personnel');
-    final ctl = ControleurFormulaire(_champsAgent(), existant != null ? rhcEnTexte(existant) : const <String, Object?>{}); // RIEN EN DUR : ni fonction, ni date d'embauche, ni salaire pré-remplis
+    final salaire = voitRemunerationAgent(c);
+    final ctl = ControleurFormulaire(_champsAgent(salaire: salaire), existant != null ? rhcEnTexte(existant) : const <String, Object?>{}); // RIEN EN DUR : ni fonction, ni date d'embauche, ni salaire pré-remplis
     afficherModale<void>(ctx,
         titre: existant == null ? 'Nouvel agent de sécurité ou d’entretien' : 'Modifier l’enregistrement',
         sousTitre: existant == null ? 'Les champs marqués d’un astérisque sont obligatoires.' : '${existant['matricule'] ?? existant['id']}',
@@ -298,7 +313,7 @@ class EcranSecuriteEntretien extends StatelessWidget with EcranMaquette {
                       ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                       return;
                     }
-                    final fiche = <String, Object?>{...v, 'salaireBase': _nombre(v['salaireBase'])};
+                    final fiche = <String, Object?>{...v, if (salaire) 'salaireBase': _nombre(v['salaireBase'])};
                     fermer();
                     if (existant == null) {
                       // Sécurité, entretien et chauffeurs sont rattachés à la Direction : un seul intitulé de service. Le matricule SUIT la série du registre,

@@ -7,7 +7,8 @@
  * mère (non secret), la clé PUBLIQUE de la clinique, des enveloppes chiffrées dans le navigateur, des jours de réception et des compteurs.
  *   PUBLIC  GET  /satisfaction/:jeton          page du questionnaire (HTML) ; jeton inconnu, expiré, révoqué, mal formé : LA MÊME page neutre (404)
  *           GET  /satisfaction/:jeton/modele   le modèle publié (JSON) ou la réponse neutre (404)
- *           POST /satisfaction/:jeton/reponse  dépôt d'une enveloppe { enveloppe: {v,kid,epk,iv,ct} } → 202 ; débit par adresse, plafond par lien et par jour
+ *           POST /satisfaction/:jeton/reponse  dépôt d'une enveloppe { enveloppe: {v,kid,epk,iv,ct} } → 202 ; débit par adresse, plafond par lien et par jour ;
+ *                                              lien révoqué : accepté le jour même, 410 `lien_revoque` à compter du lendemain (décision AV)
  *   MÈRE    POST /mere/satisfaction/{publier,revoquer,relever,acquitter}   secret `x-mere` PUIS signature `x-signature: sha256=<HMAC du corps exact>`
  * ========================================================================== */
 const nodeCrypto = require('node:crypto');
@@ -92,7 +93,8 @@ function page(d) {
 }
 
 module.exports = function installer({ db, Err, secretMere, maintenant = () => Date.now(), reglages = {} }) {
-  const R = { plafondJour: 500, debitDepot: 10, debitPage: 60, enveloppeMax: 16384, publicationMax: 65536, conservationJours: 30, ...reglages };
+  /* Décision AV (Direction, 23/11/2026), contrat de apps/web (config/satisfaction.php) : 10 dépôts par adresse par FENÊTRE de 10 minutes (la fenêtre était d'une minute). */
+  const R = { plafondJour: 500, debitDepot: 10, fenetreDepotMinutes: 10, debitPage: 60, enveloppeMax: 16384, publicationMax: 65536, conservationJours: 30, ...reglages };
   db.exec(`CREATE TABLE IF NOT EXISTS sat_liens (id INTEGER PRIMARY KEY AUTOINCREMENT, jeton_hash TEXT UNIQUE, ref TEXT, clinique TEXT, titre TEXT, description TEXT, champs TEXT,
       cle_publique TEXT, kid TEXT, expire_le TEXT, revoque_le INTEGER, publie_le INTEGER, jour_compte TEXT DEFAULT '', n_jour INTEGER DEFAULT 0);
     CREATE TABLE IF NOT EXISTS sat_enveloppes (rid INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, lien_id INTEGER, enveloppe TEXT, taille INTEGER, recue_le TEXT);
@@ -100,18 +102,26 @@ module.exports = function installer({ db, Err, secretMere, maintenant = () => Da
   const aujourdhui = () => jourDe(maintenant());
   const journal = (action, detail) => db.prepare('INSERT INTO sat_audit(quand,action,detail) VALUES(?,?,?)').run(maintenant(), action, String(detail).slice(0, 120));
   const debits = new Map(); // limite de débit par adresse ET famille de route, en mémoire (comme la table cache de Laravel) : jamais rattachée à une réponse
-  function limiter(req, famille, max) {
+  function limiter(req, famille, max, fenetreMinutes = 1) {
     const cle = famille + '|' + (req.socket.remoteAddress || '');
-    const minute = Math.floor(maintenant() / 60000);
+    const minute = Math.floor(maintenant() / (fenetreMinutes * 60000));
     const x = debits.get(cle);
     const n = x && x.minute === minute ? x.n + 1 : 1;
     debits.set(cle, { minute, n });
     if (n > max) throw new Err(429, 'trop_de_requetes', 'Trop de requêtes : réessayez dans une minute.');
   }
-  function lienOuvert(jeton) {
+  /* Le lien OUVERT d'un jeton, ou null (inconnu, mal formé, expiré, révoqué : sans distinction).
+     Décision AV (Direction, 23/11/2026), contrat de apps/web (`lienOuvert($jeton, $toleraRevocationDuJour)`) : au DÉPÔT seulement, un lien révoqué
+     LE JOUR MÊME (au fuseau de la clinique) accepte encore la réponse d'un patient qui avait la page ouverte ; à compter du lendemain, le dépôt est
+     refusé sous le code nommé `lien_revoque` (410). La page et le modèle restent neutres dès la révocation. */
+  function lienOuvert(jeton, toleraRevocationDuJour = false) {
     if (!/^[a-z0-9]{16,64}$/.test(jeton)) return null;
     const l = db.prepare('SELECT * FROM sat_liens WHERE jeton_hash=?').get(sha(jeton));
-    if (!l || l.revoque_le !== null || l.expire_le < aujourdhui()) return null;
+    if (!l || l.expire_le < aujourdhui()) return null;
+    if (l.revoque_le !== null) {
+      if (!toleraRevocationDuJour) return null;
+      if (jourDe(Number(l.revoque_le)) !== aujourdhui()) throw new Err(410, 'lien_revoque', 'Ce questionnaire a été fermé : votre réponse n’a pas été reçue.');
+    }
     return l;
   }
   const donnees = (l, jeton) => ({ clinique: l.clinique, titre: l.titre, description: l.description, champs: JSON.parse(l.champs), jeton, kid: l.kid, cle_publique: l.cle_publique, depot: `/satisfaction/${jeton}/reponse` });
@@ -149,8 +159,8 @@ module.exports = function installer({ db, Err, secretMere, maintenant = () => Da
         return donnees(l, jeton);
       }
       if (req.method === 'POST' && m[2] === '/reponse') {
-        limiter(req, 'depot', R.debitDepot);
-        const l = lienOuvert(jeton); /* le lien d'abord : la réponse neutre quelle que soit la forme du corps */
+        limiter(req, 'depot', R.debitDepot, R.fenetreDepotMinutes);
+        const l = lienOuvert(jeton, true); /* le lien d'abord : la réponse neutre quelle que soit la forme du corps */
         if (!l) throw new Err(404, NEUTRE.code, NEUTRE.motif);
         if (brut.length > R.enveloppeMax) throw new Err(413, 'enveloppe_trop_grosse', 'Votre réponse est trop longue : raccourcissez le commentaire.');
         let j; try { j = JSON.parse(brut.toString('utf8')); } catch (e) { j = null; }
@@ -205,7 +215,12 @@ module.exports = function installer({ db, Err, secretMere, maintenant = () => Da
   /* Crochets du banc (jamais en production) : tout lire, reculer l'expiration d'un lien. */
   const banc = {
     'GET /banc/satisfaction/tout': () => ({ liens: db.prepare('SELECT * FROM sat_liens').all(), enveloppes: db.prepare('SELECT * FROM sat_enveloppes').all(), audit: db.prepare('SELECT * FROM sat_audit').all() }),
-    'POST /banc/satisfaction/vieillir': (req, b) => { db.prepare('UPDATE sat_liens SET expire_le=? WHERE ref=?').run(String(b.expire_le), String(b.ref)); return { ok: true }; },
+    'POST /banc/satisfaction/vieillir': (req, b) => {
+      if (b.expire_le !== undefined) db.prepare('UPDATE sat_liens SET expire_le=? WHERE ref=?').run(String(b.expire_le), String(b.ref));
+      /* Recule la date de RÉVOCATION (décision AV : essai du refus `lien_revoque` du lendemain sans attendre un jour). */
+      if (b.revoque_le !== undefined) db.prepare('UPDATE sat_liens SET revoque_le=? WHERE ref=?').run(Number(b.revoque_le), String(b.ref));
+      return { ok: true };
+    },
   };
   return { traiter, banc, defautsPublication, defautsEnveloppe };
 };

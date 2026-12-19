@@ -88,7 +88,7 @@ class ServiceCircuitAchats {
             'poste': 'tous',
             'destinataire': b['demandeur'],
             'libelle': libelle,
-            'detail': '${b['arbitrePar'] ?? 'La DAF'}${motif.isEmpty ? '' : ' : $motif'}',
+            'detail': '${b['arbitrePar'] ?? 'La Direction'}${motif.isEmpty ? '' : ' : $motif'}',
             'priorite': priorite,
             'reference': ref,
           });

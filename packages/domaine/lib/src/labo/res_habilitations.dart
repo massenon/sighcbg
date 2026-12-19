@@ -90,13 +90,13 @@ const Map<String, CapaciteLabo> capacitesLabo = {
   'infirmier': CapaciteLabo(
       fonction: 'infirmier',
       label: 'Infirmier(ère)',
-      voirResultats: 'aucun',
-      note: 'Exécute les soins prescrits ; ne consulte pas les résultats d’analyses.'),
+      voirResultats: 'tous',
+      note: 'Exécute les soins prescrits et consulte l’état et les résultats des analyses de ses patients.'),
   'aide_soignant': CapaciteLabo(
       fonction: 'aide_soignant',
       label: 'Aide-soignant(e)',
-      voirResultats: 'aucun',
-      note: 'N’exécute pas les soins prescrits et ne consulte aucun résultat.'),
+      voirResultats: 'tous',
+      note: 'N’exécute pas les soins prescrits ; consulte l’état et les résultats des analyses.'),
   'tsl': CapaciteLabo(
       fonction: 'tsl',
       label: 'Technicien de laboratoire',
@@ -118,8 +118,8 @@ const Map<String, CapaciteLabo> capacitesLabo = {
   'accueil': CapaciteLabo(
       fonction: 'accueil',
       label: 'Accueil / Secrétaire médical',
-      voirResultats: 'aucun',
-      note: 'Aucun accès aux résultats ni aux prescriptions.'),
+      voirResultats: 'tous',
+      note: 'Renseigne les patients, internes comme externes, sur l’état de leur analyse.'),
   'caissiere': CapaciteLabo(
       fonction: 'caissiere',
       label: 'Caissière',

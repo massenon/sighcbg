@@ -6,6 +6,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../shell/contexte_ecran.dart';
+import '../cfg/cfa_commun.dart' show cfaNavigationChargee;
 
 /// Aides communes aux sept écrans de M14 (sécurité). Les règles sont dans `packages/domaine/lib/src/securite/` ; ce fichier ne porte que ce qui
 /// lit le magasin du poste.
@@ -28,7 +29,25 @@ String libelleRole(Magasin m, Object? id) {
 }
 
 /// Les rangées du manifeste (`tousModules()` : une entrée PAR RANGÉE, des codes répétés quand un module a une rangée secondaire).
-List<Fiche> rangeesManifeste(Magasin m) => m.collection('modulesManifeste').toutes;
+///
+/// Le DOMAINE affiché est celui du manifeste ADAPTÉ de la Direction (`DonneesNavigation`) : la fiche semée du jeu garde le domaine de la maquette (« Soins » pour M3, M4, M5), le ruban les montre
+/// sous le nouveau ruban de la Direction (23/11/2026, `DonneesNavigation.nomRubanServicesCliniquesParDefaut`). Sans navigation chargée, la fiche est rendue telle quelle. Les identifiants (code, label) ne changent jamais.
+List<Fiche> rangeesManifeste(Magasin m) {
+  final nav = cfaNavigationChargee;
+  final fiches = m.collection('modulesManifeste').toutes;
+  if (nav == null) return fiches;
+  final domaineDe = {
+    for (final r in nav.manifeste.rangees)
+      if (!r.alias) '${r.code}|${r.label}': r.domaine
+  };
+  return [
+    for (final f in fiches)
+      () {
+        final d = domaineDe['${f['code']}|${f['label']}'];
+        return d == null || d == f['domaine'] ? f : <String, Object?>{...f, 'domaine': d};
+      }()
+  ];
+}
 
 /// Les droits effectifs d'un rôle sur un module, surcharges comprises (`N.droits`).
 DroitSec droitModule(Magasin m, String role, String code) => secDroitModule(
@@ -61,8 +80,12 @@ String initiales(String s) => s
     .toUpperCase();
 
 /// `C.daysBetween(a, b)` : jours entiers arrondis.
+/// Nombre de JOURS CALENDAIRES de [a] à [b] (24/11/2026 : un accès du jour se dit « il y a 0 j » ; l'arrondi d'une différence en heures disait « il y a 1 j » le soir).
 int nbJoursEntre(DateTime a, DateTime b) =>
-    (b.difference(a).inMilliseconds / 86400000).round();
+    DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
+/// Ce que dit un compte qui ne s'est jamais connecté (pas de « dernier accès » inventé).
+const String jamaisConnecte = 'Jamais connecté';
 
 DateTime? dateIso(Object? v) => DateTime.tryParse('${v ?? ''}');
 

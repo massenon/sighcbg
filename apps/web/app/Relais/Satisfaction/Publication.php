@@ -158,6 +158,7 @@ class Publication
             return false;
         }
         $n = mb_strlen($v);
+
         // Aucun caractère de contrôle : le relais sert ce texte tel quel (échappé) à des inconnus.
         return $n >= $min && $n <= $max && ! preg_match('/[\x00-\x08\x0B-\x1F\x7F]/u', $v) && mb_check_encoding($v, 'UTF-8');
     }

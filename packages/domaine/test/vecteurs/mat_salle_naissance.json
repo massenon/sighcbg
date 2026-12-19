@@ -1,0 +1,55 @@
+{
+  "_source": "Tableau de la salle de naissance et vaccination du nouveau-né (Direction, 08/12/2026, nuit : registre RD-A3-1, RD-A3-2). Vecteurs écrits à la main ; données d'ESSAI fictives, aucun nom réel. Les instants sont locaux (sans fuseau). Bornes du RCF : celles du partogramme passées par l'appelant ; délai de contrôle en retard : 60 min (graine, proposition à valider).",
+  "maintenant": "2026-12-08T09:30:00",
+  "bcfMin": 110,
+  "bcfMax": 160,
+  "controleRetardMinutes": 60,
+  "partogrammes": [
+    {"id": "P1", "reference": "PAR-1", "patientId": "PAT1", "patient": "Patiente essai 1", "patientCode": "ESSAI/1/26", "lit": "B1 LIT1", "debut": "2026-12-08T06:00:00", "clos": false,
+      "mesures": [{"heure": 2, "dilatation": 5, "bdf": 140}, {"heure": 0, "dilatation": 4, "bdf": 140}]},
+    {"id": "P2", "reference": "PAR-2", "patientId": "PAT2", "patient": "Patiente essai 2", "patientCode": "ESSAI/2/26", "debut": "2026-12-08T03:00:00", "clos": false,
+      "mesures": [{"heure": 0, "dilatation": 4, "bdf": 140}, {"heure": 5, "dilatation": 4, "bdf": 100}]},
+    {"id": "P3", "reference": "PAR-3", "patientId": "PAT3", "debut": "2026-12-08T01:00:00", "clos": true, "mesures": []},
+    {"id": "P4", "reference": "PAR-4", "patientId": "PAT4", "lit": "B3 LIT2", "debut": "2026-12-08T09:00:00", "mesures": [{"heure": 0, "dilatation": 5, "bdf": 150}]},
+    {"id": "P5", "reference": "PAR-5", "patientId": "PAT5", "statut": "archive", "debut": "2026-12-08T02:00:00", "mesures": []},
+    {"id": "P6", "reference": "PAR-6", "patientId": "PAT6", "accouchementId": "ACC6", "debut": "2026-12-08T02:00:00", "mesures": []},
+    {"id": "P7", "reference": "PAR-7", "patientId": "PAT7", "debut": "illisible", "mesures": []}
+  ],
+  "admissions": [
+    {"id": "ADM2", "patientId": "PAT2", "statut": "en_cours", "lit": "B2 LIT1"},
+    {"id": "ADM2b", "patientId": "PAT2", "statut": "sortie", "lit": "A1 LIT1"}
+  ],
+  "tableau": [
+    {"partogrammeId": "P2", "lit": "B2 LIT1", "dilatation": 4, "rcf": 100, "minutesEcoulees": 390, "minutesDepuisControle": 90, "alertes": ["ligne_action", "rcf_anormal", "controle_retard"]},
+    {"partogrammeId": "P1", "lit": "B1 LIT1", "dilatation": 5, "rcf": 140, "minutesEcoulees": 210, "minutesDepuisControle": 90, "alertes": ["ligne_alerte", "controle_retard"]},
+    {"partogrammeId": "P4", "lit": "B3 LIT2", "dilatation": 5, "rcf": 150, "minutesEcoulees": 30, "minutesDepuisControle": 30, "alertes": []},
+    {"partogrammeId": "P7", "lit": "", "dilatation": null, "rcf": null, "minutesEcoulees": null, "minutesDepuisControle": null, "alertes": []}
+  ],
+  "durees": [[null, "—"], [45, "45 min"], [125, "2 h 05"], [-3, "—"]],
+  "listeVaccins": {"entrees": ["vitK1=Vitamine K1", " bcg = BCG ", "x", "vitK1=Doublon", ""], "attendu": [["vitK1", "Vitamine K1"], ["bcg", "BCG"], ["x", "x"]]},
+  "naissance": {"id": "N1", "dateHeure": "2026-12-07T10:00:00", "vivant": true, "vitK1": true, "bcg": false, "collyre": true},
+  "saisies": [
+    {"naissanceId": "N1", "vaccin": "bcg", "statut": "reporte", "motif": "Rupture de stock", "saisieLe": "2026-12-07T11:00:00"},
+    {"naissanceId": "N1", "vaccin": "bcg", "statut": "fait", "date": "2026-12-08", "lot": "LOT-ESSAI-1", "agent": "Agent essai", "saisieLe": "2026-12-08T09:00:00"},
+    {"naissanceId": "N2", "vaccin": "vpo0", "statut": "fait", "date": "2026-12-08", "lot": "L2", "saisieLe": "2026-12-08T09:00:00"},
+    {"naissanceId": "N1", "vaccin": "vpo0", "statut": "fait", "date": "2026-12-08", "lot": "L3", "saisieLe": "2026-12-08T09:10:00", "archive": true}
+  ],
+  "etatVaccins": [
+    {"code": "vitK1", "statut": "fait", "date": "2026-12-07", "lot": "", "agent": "", "source": "naissance"},
+    {"code": "vpo0", "statut": "a_renseigner", "date": "", "lot": "", "agent": "", "source": ""},
+    {"code": "bcg", "statut": "fait", "date": "2026-12-08", "lot": "LOT-ESSAI-1", "agent": "Agent essai", "source": "saisie"},
+    {"code": "hepB0", "statut": "a_renseigner", "date": "", "lot": "", "agent": "", "source": ""},
+    {"code": "collyre", "statut": "fait", "date": "2026-12-07", "lot": "", "agent": "", "source": "naissance"}
+  ],
+  "refusSaisie": [
+    {"nom": "statut inconnu", "statut": "peut-etre", "date": "", "lot": "", "motif": "", "code": "VACCIN_STATUT_INCONNU"},
+    {"nom": "fait sans date", "statut": "fait", "date": "", "lot": "L1", "motif": "", "code": "VACCIN_DATE_REQUISE"},
+    {"nom": "fait dans le futur", "statut": "fait", "date": "2026-12-09", "lot": "L1", "motif": "", "code": "VACCIN_DATE_FUTURE"},
+    {"nom": "fait avant la naissance", "statut": "fait", "date": "2026-12-06", "lot": "L1", "motif": "", "code": "VACCIN_AVANT_NAISSANCE"},
+    {"nom": "fait sans lot", "statut": "fait", "date": "2026-12-08", "lot": " ", "motif": "", "code": "VACCIN_LOT_REQUIS"},
+    {"nom": "reporté sans motif", "statut": "reporte", "date": "", "lot": "", "motif": "", "code": "VACCIN_MOTIF_REQUIS"},
+    {"nom": "non fait sans motif", "statut": "non_fait", "date": "", "lot": "", "motif": "  ", "code": "VACCIN_MOTIF_REQUIS"},
+    {"nom": "fait complet", "statut": "fait", "date": "2026-12-08", "lot": "L1", "motif": "", "code": null},
+    {"nom": "reporté motivé", "statut": "reporte", "date": "", "lot": "", "motif": "Enfant fébrile", "code": null}
+  ]
+}

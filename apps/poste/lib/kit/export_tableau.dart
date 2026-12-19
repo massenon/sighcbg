@@ -7,6 +7,7 @@ library;
 
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart' as fs;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
@@ -28,14 +29,30 @@ import 'toast.dart';
 class ExportPoste {
   ExportPoste._();
 
-  /// Écrit [octets] sous [nom] et rend le chemin. Par défaut : `$SIGH_EXPORTS`, sinon « Téléchargements » de l'utilisateur, sinon le dossier temporaire.
+  /// Écrit [octets] sous [nom] et rend le chemin. Par défaut (décision de l'utilisateur du 10/12/2026, comme les états du 06/12/2026) : la fenêtre « Enregistrer sous » s'ouvre
+  /// sur « Téléchargements », le nom proposé reste modifiable ; l'agent qui annule ne fait rien écrire ([ExportAnnule]). Sous `flutter test` (aucune fenêtre système), ou
+  /// quand `$SIGH_EXPORTS` est posé : écriture directe dans le dossier des exports, comme avant.
   static Future<String> Function(List<int> octets, String nom) enregistrer = (octets, nom) async {
+    final env = Platform.environment;
+    if (!env.containsKey('FLUTTER_TEST') && (env['SIGH_EXPORTS'] ?? '').isEmpty) {
+      final i = nom.lastIndexOf('.');
+      final ext = i > 0 ? nom.substring(i + 1) : 'xlsx';
+      final f = await choisirFichierTelechargement(i > 0 ? nom.substring(0, i) : nom, extension: ext, libelle: ext == 'csv' ? 'Fichier CSV' : 'Classeur Excel');
+      if (f == null) throw const ExportAnnule();
+      await f.writeAsBytes(octets);
+      return f.path;
+    }
     final dossier = dossierDesExports();
     await dossier.create(recursive: true);
     final f = File('${dossier.path}${Platform.pathSeparator}$nom');
     await f.writeAsBytes(octets);
     return f.path;
   };
+}
+
+/// L'agent a fermé « Enregistrer sous » sans choisir : rien n'est écrit (ce n'est pas une erreur).
+class ExportAnnule implements Exception {
+  const ExportAnnule();
 }
 
 /// Le dossier des exports : `$SIGH_EXPORTS`, sinon « Downloads » / « Téléchargements » de l'utilisateur, sinon le dossier temporaire du système.
@@ -52,6 +69,23 @@ Directory dossierDesExports() {
   }
   return Directory.systemTemp;
 }
+
+/// TÉLÉCHARGER un état ou un rapport (Direction, 06/12/2026) : la fenêtre Windows « Enregistrer sous » s'ouvre SUR « Téléchargements » ([dossierDesExports]) avec le nom
+/// proposé ; l'agent garde ce dossier ou en choisit un autre, et garde ou change le nom. Rend le fichier choisi (l'extension est remise si l'agent l'a effacée),
+/// `null` s'il annule (rien n'est écrit). Le nom proposé est nettoyé : une référence « CBG/12/26 » ne devient pas un chemin.
+Future<File?> choisirFichierTelechargement(String nom, {required String extension, required String libelle}) async {
+  final propre = nomFichierPropre('$nom.$extension');
+  final lieu = await fs.getSaveLocation(
+      initialDirectory: dossierDesExports().path,
+      suggestedName: propre,
+      acceptedTypeGroups: [fs.XTypeGroup(label: libelle, extensions: [extension])]);
+  if (lieu == null) return null;
+  final chemin = lieu.path.toLowerCase().endsWith('.$extension') ? lieu.path : '${lieu.path}.$extension';
+  return File(chemin);
+}
+
+/// Un nom de fichier sans caractère interdit par Windows.
+String nomFichierPropre(String nom) => nom.replaceAll(RegExp(r'[\\/:*?"<>|]'), '-').trim();
 
 /// Le profil de l'écran peut-il exporter ? Le geste réservé [gesteExporter], relu des fiches `rbac` à CHAQUE appel : une décision prise à l'instant vaut à
 /// l'appel suivant. Sans décision, il suit la LECTURE de l'écran. Hors coque (un test de widget nu, [c] nul) : permis, rien ne dit de qui l'on parle.
@@ -350,6 +384,8 @@ Future<void> executerExport(BuildContext context, SourceExport s, PorteeExport p
     if (context.mounted && !(format == FormatExport.csv && s.alCsv != null)) {
       ToastsSigh.afficher(context, 'Export enregistré : ${nombre(r.lignes)} ligne${r.lignes > 1 ? 's' : ''}.', type: TypeToast.succes, detail: chemin);
     }
+  } on ExportAnnule {
+    if (context.mounted) ToastsSigh.afficher(context, 'Export annulé : aucun fichier n’a été écrit.', type: TypeToast.info);
   } catch (e) {
     if (context.mounted) ToastsSigh.afficher(context, 'Export impossible : $e', type: TypeToast.erreur);
   }

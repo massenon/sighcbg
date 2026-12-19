@@ -18,6 +18,48 @@ void main() {
 
   for (final c in cas) {
     final role = '${c['role']}';
+    // Un rôle que la maquette a extrait ARCHIVÉ et que la matrice porte désormais ACTIF (rôle RH, décision de la Direction du 24/11/2026, reporté de sa fiche de rôle par
+    // `tools/baguidi/reporter-role-rouvert.mjs`) : le vecteur (ruban vide) ne vaut plus. Son ruban est mesuré sur la matrice : les écrans qu'elle lui ouvre, rien d'autre.
+    if (c['archive'] == true && matrice.roleConnu(role) && !matrice.estArchive(role)) {
+      test('ruban du rôle « $role » (archivé à la maquette, rouvert dans la matrice) = les écrans que la matrice lui ouvre', () {
+        final ruban = manifeste.ruban(matrice, role, estMere: true);
+        final ids = [for (final d in ruban) for (final r in d.rangees) ...r.ecrans.map((e) => e.id)];
+        expect(ids, isNotEmpty, reason: 'un rôle actif sans ruban');
+        for (final id in ids) {
+          expect(matrice.peutVoir(role, id), isTrue, reason: id);
+        }
+        if (role == 'rh') {
+          expect(ids, containsAll(['m10-personnel', 'm10-employe-profil', 'm11-calcul', 'dash-rh']));
+          expect(ruban.map((d) => d.nom).toSet().difference({'RH', 'Administration', 'Pilotage', 'Logistique'}), isEmpty);
+          expect(ids.where((id) => RegExp(r'^(m[1-689]|m12|m13|m14|cfg|mecef|mere|rls)-').hasMatch(id) && id != 'm7-besoins'), isEmpty);
+        }
+      });
+      continue;
+    }
+    // ÉCART VOULU (Direction, 07/12/2026) : le rôle comptable est RÉGLÉ par décision (fiche `RBAC22`, reportée dans la matrice par `reporter-role-rouvert.mjs`) : son ruban
+    // n'est plus celui de la maquette ; il est mesuré sur la matrice, sans les tableaux de la Direction, le coût par agent ni la rentabilité des groupes.
+    if (role == 'comptable') {
+      test('ruban du rôle « comptable » (réglé le 07/12/2026) = les écrans que la matrice lui ouvre, sans les quatre écrans retirés', () {
+        final ids = [for (final d in manifeste.ruban(matrice, role, estMere: true)) for (final r in d.rangees) ...r.ecrans.map((e) => e.id)];
+        expect(ids, isNotEmpty);
+        for (final id in ids) {
+          expect(matrice.peutVoir(role, id), isTrue, reason: id);
+        }
+        for (final id in const ['dash-da', 'dash-croise', 'm10-cout-agent', 'm12-rentabilite-groupes']) {
+          expect(ids, isNot(contains(id)), reason: id);
+        }
+      });
+      continue;
+    }
+    // ÉCART VOULU (Direction, 08/12/2026) : l'accueil gère les couvertures à « Assurés et cartes » (m9-assures, fiche RBAC16) : son ruban est celui de la maquette PLUS cet écran.
+    if (role == 'reception') {
+      test('ruban du rôle « reception » (08/12/2026) = N.tree(reception) de la maquette, plus « Assurés et cartes »', () {
+        final attendu = [for (final d in (c['domaines'] as List)) for (final r in (d as Map)['rangees'] as List) ...((r as Map)['ecrans'] as List).cast<String>()];
+        final ids = [for (final d in manifeste.ruban(matrice, role, estMere: true)) for (final r in d.rangees) ...r.ecrans.map((e) => e.id)];
+        expect(ids.toSet(), {...attendu, 'm9-assures'});
+      });
+      continue;
+    }
     test('ruban du rôle « $role » = N.tree($role) de la maquette', () {
       final attendu = [
         for (final d in (c['domaines'] as List))
@@ -73,7 +115,7 @@ void main() {
     expect(mere.length, 26);
   });
 
-  test('un rôle archivé n\'a aucun ruban (RG-14)', () {
+  test('un rôle archivé n\'a aucun ruban', () {
     expect(manifeste.ruban(matrice, 'pharmacien', estMere: true), isEmpty);
   });
 }

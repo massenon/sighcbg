@@ -44,7 +44,7 @@
  "champs": [],
  "nbTableaux": 1,
  "nbKpis": 6,
- "ptaLot": "Lot PTA (Direction de Baguidi, 17/11/2026) : écran refait, la description n’est plus celle de la maquette (écarts E3790 à E3829). Le jeu livré ne porte aucun plan : la clinique saisit le sien. Les colonnes du tableau des actions (`colonnesActions`) ne paraissent qu’avec un plan : elles ne sont pas comptées à la parité sur le jeu livré, qui n’en a pas.",
+ "ptaLot": "Lot PTA : écran refait, la description n’est plus celle de la maquette (écarts E3790 à E3829). Le jeu livré ne porte aucun plan : la clinique saisit le sien. Les colonnes du tableau des actions (`colonnesActions`) ne paraissent qu’avec un plan : elles ne sont pas comptées à la parité sur le jeu livré, qui n’en a pas.",
  "colonnesActions": [
   "N°",
   "Activité",

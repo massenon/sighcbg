@@ -85,6 +85,19 @@ class _EtatOrtb extends State<EcranOrtb> {
   static PaiLigneOrtbAgent _r(Map<String, Object?> l) => l['_r'] as PaiLigneOrtbAgent;
   static String _mf(num v) => money(v, avecDevise: false);
 
+  Future<void> _basculerExoneration(BuildContext ctx, ContexteEcran c, Map<String, Object?> l) async {
+    final exonere = l['categorie'] == 'exonere';
+    final motif = await confirmerAvecMotif(ctx,
+        titre: exonere ? 'Rendre ${l['agent']} assujetti à la redevance ORTB ?' : 'Exonérer ${l['agent']} de la redevance ORTB ?',
+        message: 'Le calcul des bulletins non encore générés suit ce choix ; un bulletin déjà généré garde ses montants.',
+        libelleOk: exonere ? 'Rendre assujetti' : 'Exonérer');
+    if (motif == null || !ctx.mounted) return;
+    final champs = {'exonereOrtb': !exonere, 'motifExonerationOrtb': exonere ? null : motif};
+    final annuler = c.magasin.collection('personnel').mettreAJour(l['id'], champs);
+    c.magasin.journaliser(exonere ? 'Agent assujetti à l’ORTB' : 'Agent exonéré de l’ORTB', 'M11', 'Personnel', '${l['matricule']}', null, {'motif': motif});
+    ToastsSigh.afficher(ctx, exonere ? '${l['agent']} est assujetti.' : '${l['agent']} est exonéré.', type: TypeToast.succes, annuler: annuler);
+  }
+
   void _imprimer(BuildContext ctx, ContexteEcran c) {
     final p = _parametres(c);
     final radio = _red(p, 'radio'), tele = _red(p, 'tele');
@@ -143,7 +156,7 @@ class _EtatOrtb extends State<EcranOrtb> {
           const SizedBox(height: 16),
           ...avisPaie(c),
           if (rows.isEmpty)
-            const VideSigh('Redevances ORTB non calculables : aucun agent n’a de salaire de base renseigné.', icone: LucideIcons.radioTower)
+            const CorpsVideSigh('Redevances ORTB non calculables : aucun agent n’a de salaire de base renseigné.', icone: LucideIcons.radioTower)
           else ...[
           KpiGrilleSigh(kpis: [
             KpiSigh(
@@ -191,6 +204,7 @@ class _EtatOrtb extends State<EcranOrtb> {
                 OptionChamp('les_deux', 'Radio + Télé'),
                 OptionChamp('radio', 'Radio seule'),
                 OptionChamp('aucune', 'Non redevable'),
+                OptionChamp('exonere', 'Exonéré'),
               ]),
               FiltreTableau(
                   nom: 'etat',
@@ -201,6 +215,14 @@ class _EtatOrtb extends State<EcranOrtb> {
                         'prelevee' => n(r['prelevee']) > 0,
                         _ => n(r['aPrelever']) > 0,
                       }),
+            ],
+            // ASSUJETTI OU EXONÉRÉ (Direction, 06/12/2026) : l'exonération se porte à la fiche de l'agent, avec son motif, journalisée ; le calcul n'en retient plus aucune ligne.
+            actionsLigne: (ctx, l) => [
+              if (c.droit.editer)
+                BoutonIcone(
+                    icone: l['categorie'] == 'exonere' ? LucideIcons.circleCheck : LucideIcons.circleSlash,
+                    libelle: l['categorie'] == 'exonere' ? 'Rendre assujetti' : 'Exonérer',
+                    onPressed: () => _basculerExoneration(context, c, l)),
             ],
             colonnes: [
               ColonneTableau(cle: 'matricule', libelle: 'Matricule', sansCoupure: true, rendu: (_, l) => monoTexte(l['matricule'])),
@@ -222,8 +244,8 @@ class _EtatOrtb extends State<EcranOrtb> {
                   cle: 'categorie',
                   libelle: 'Catégories',
                   texte: (l) => _r(l).categorieLabel,
-                  rendu: (_, l) => l['categorie'] == 'aucune'
-                      ? cellSecondaire('Non redevable')
+                  rendu: (_, l) => l['categorie'] == 'aucune' || l['categorie'] == 'exonere'
+                      ? cellSecondaire(_r(l).categorieLabel)
                       : BadgeSigh(_r(l).categorieLabel, ton: l['categorie'] == 'les_deux' ? TonSigh.navy : TonSigh.info)),
               ColonneTableau(cle: 'totalAnnuel', libelle: 'Total annuel', droite: true, texte: (l) => '${l['totalAnnuel']}', rendu: (_, l) => cellMontant(n(l['totalAnnuel']), fort: true)),
               ColonneTableau(

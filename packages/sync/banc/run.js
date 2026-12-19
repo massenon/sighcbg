@@ -21,6 +21,11 @@ const os = require('node:os');
 const net = require('node:net');
 const path = require('node:path');
 const { Commutateur } = require('./proxy');
+/* LE CANAL LOCAL CHIFFRÉ (10/12/2026) : avec la mère Dart, un appareil « brut » du banc parle dans l'enveloppe (`canal-local.js`) ; la mère Node reste en clair. */
+const { appelCanal, cleDuJeton } = require('./canal-local');
+const versMere = (m, uuid, methode, chemin, corps, { jeton, code } = {}) => process.env.SIGH_MERE === 'dart'
+  ? appelCanal(`http://127.0.0.1:${m.mere.port}`, uuid, methode, chemin, { corps, jeton, code })
+  : m.mere.direct(methode, chemin, corps, jeton ? { Authorization: 'Bearer ' + jeton } : undefined);
 
 const ADMIN = 'admin-banc';
 /* SIGH_MERE_DB=pg + SIGH_PG_URL=postgres://utilisateur:motdepasse@hôte:port : la mère (Dart) travaille sur UNE BASE POSTGRESQL
@@ -41,7 +46,14 @@ async function attendre(cond, ms = 10000) {
     await dormir(60);
   }
 }
-function portLibre() { return new Promise((ok) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); }); }
+/* STABILITÉ EN PARALLÈLE (24/11/2026) : plus aucun port « deviné » d'avance. Chaque processus (mère, poste, mobile,
+   relais, commutateur) écoute sur le port 0 et le SYSTÈME lui en donne un libre ; il l'annonce (IPC `{port}` ou
+   `PRET <port>`) et le banc l'adopte. Un processus relancé reçoit un nouveau port et les commutateurs sont redirigés :
+   l'ancien schéma (port tiré puis fermé, réutilisé à la relance) laissait une fenêtre où un autre banc lancé en
+   même temps prenait le port (cause prouvée et décrite dans docs/modifications/relais-limites-corrigees-24-11.md). */
+/* Le serveur PHP lancé par relais-laravel.js (pid annoncé par IPC) : tué AVEC l'adaptateur. Un SIGKILL de l'adaptateur
+   ne lui laisse pas la main : le serveur PHP survivait, orphelin, et gardait son port (sous Windows, `pkill` n'existe pas). */
+function tuerPhp(proc) { if (proc && proc.pidPhp) { try { process.kill(proc.pidPhp, 'SIGKILL'); } catch (e) { /* déjà arrêté */ } } }
 async function appel(base, methode, chemin, corps, entetes) {
   const r = await fetch(base + chemin, { method: methode, headers: Object.assign({ 'Content-Type': 'application/json' }, entetes || {}), body: corps ? JSON.stringify(corps) : undefined });
   let j = {}; try { j = await r.json(); } catch (e) { /* vide */ }
@@ -52,42 +64,62 @@ const ouverts = [];
 /* --- le monde d'un scénario ------------------------------------------------------ */
 async function monde(opts = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sigh-banc-'));
-  const m = { dir, fileuls: {}, nbFileuls: 0 };
+  const m = { dir, fileuls: {}, nbFileuls: 0, mobiles: {}, pairs: {}, basesPg: [] };
+  /* `fermer` existe dès la création : un monde qui échoue à moitié (relais qui ne démarre pas) se ferme quand même. */
+  m.fermer = async () => {
+    for (const f of Object.values(m.fileuls)) if (f.proc) f.proc.kill('SIGKILL');
+    for (const x of Object.values(m.mobiles)) if (x.proc) x.proc.kill('SIGKILL');
+    for (const x of Object.values(m.pairs)) { if (x.proc) x.proc.kill('SIGKILL'); x.reseau.arreter(); }
+    if (m.mere && m.mere.proc) m.mere.proc.kill('SIGKILL');
+    if (m.relais && m.relais.proc) { tuerPhp(m.relais.proc); m.relais.proc.kill('SIGKILL'); }
+    if (m.internet) { m.internet.arreter(); m.reseauMobile.arreter(); }
+    if (m.reseau) m.reseau.arreter();
+    await dormir(100);
+    for (const bd of m.basesPg) { try { psql(`DROP DATABASE IF EXISTS ${bd} WITH (FORCE)`); } catch (e) { /* tant pis */ } }
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* tant pis */ }
+  };
   ouverts.push(m);
-  const portMere = await portLibre();
   const lancer = (script, args) => new Promise((ok, ko) => {
     /* SIGH_MERE / SIGH_FILEUL / SIGH_MOBILE = dart : le MÊME banc pilote l'exécutable Dart (packages/sync_dart/build/) ;
        l'exécutable annonce « PRET <port> » sur sa sortie standard. On peut MÉLANGER (mère Dart, postes Node…). */
     const exe = { 'mere.js': 'mere', 'fileul.js': 'fileul', 'mobile.js': 'mobile', 'pair-fileul.js': 'pair' }[script];
-    if (exe && process.env['SIGH_' + exe.toUpperCase()] === 'dart') {
+    /* `opts.dart` (scénario FILEUL-RELAIS) : la mère et les postes sont TOUJOURS les exécutables Dart (le protocole des postes par le relais n'existe qu'en Dart). */
+    if (exe && (process.env['SIGH_' + exe.toUpperCase()] === 'dart' || (opts.dart && (exe === 'mere' || exe === 'fileul')))) {
       const bin = path.join(__dirname, '..', '..', 'sync_dart', 'build', exe + '_bundle', 'bundle', 'bin', exe);
       const proc = require('node:child_process').spawn(bin, args, { stdio: ['ignore', 'pipe', 'inherit'] });
       let tampon = '';
-      proc.stdout.on('data', (d) => { tampon += d; if (/PRET \d+/.test(tampon)) { proc.stdout.removeAllListeners('data'); proc.stdout.resume(); ok(proc); } });
+      proc.stdout.on('data', (d) => { tampon += d; const p = /PRET (\d+)/.exec(tampon); if (p) { proc.port = +p[1]; proc.stdout.removeAllListeners('data'); proc.stdout.resume(); ok(proc); } });
       proc.once('error', ko); proc.once('exit', (c) => ko(new Error(exe + ' (dart) sorti : ' + c)));
       return;
     }
     const p = fork(path.join(__dirname, script), args, { stdio: ['ignore', 'ignore', 'inherit', 'ipc'], execArgv: ['--no-warnings'] });
-    p.once('message', () => ok(p)); p.once('error', ko);
+    /* Le port RÉEL est celui que l'enfant annonce ; un enfant qui meurt avant d'être prêt échoue tout de suite (nommé), au lieu de bloquer le scénario 150 s. */
+    p.once('message', (msg) => { p.port = msg && msg.port; p.pidPhp = msg && msg.pid_php; ok(p); }); p.once('error', ko);
+    p.once('exit', (c) => ko(new Error(script + ' sorti avant d’être prêt (code ' + c + ')')));
   });
-  m.mobiles = {};
   if (opts.relais) {
-    const portRel = await portLibre();
+    /* Les commutateurs qui visent le relais : redirigés quand le relais relancé reçoit un nouveau port. */
+    const versRelais = [];
     m.relais = {
-      port: portRel, proc: null,
-      async demarrer() { m.relais.proc = await lancer(process.env.SIGH_RELAIS === 'laravel' ? 'relais-laravel.js' : 'relais.js', [`--port=${portRel}`, `--db=${path.join(dir, 'relais.sqlite')}`, '--banc=1', `--sauvegardes=${path.join(dir, 'sauvegardes-relais')}`, `--seuil-battement=${opts.seuilBattement || 300000}`]); },
-      tuer() { if (m.relais.proc) { m.relais.proc.kill('SIGKILL'); m.relais.proc = null; } return dormir(80); },
-      direct: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${portRel}`, methode, chemin, corps, Object.assign({ 'x-mere': 'secret-mere' }, ent || {})),
-      brut: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${portRel}`, methode, chemin, corps, ent),
+      port: 0, proc: null, versRelais,
+      async demarrer() {
+        m.relais.proc = await lancer(process.env.SIGH_RELAIS === 'laravel' ? 'relais-laravel.js' : 'relais.js', [`--port=${m.relais.port || 0}`, `--db=${path.join(dir, 'relais.sqlite')}`, '--banc=1', `--sauvegardes=${path.join(dir, 'sauvegardes-relais')}`, `--seuil-battement=${opts.seuilBattement || 300000}`]);
+        m.relais.port = m.relais.proc.port;
+        for (const c of versRelais) c.portMere = m.relais.port;
+      },
+      tuer() { if (m.relais.proc) { tuerPhp(m.relais.proc); m.relais.proc.kill('SIGKILL'); m.relais.proc = null; } return dormir(80); },
+      direct: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${m.relais.port}`, methode, chemin, corps, Object.assign({ 'x-mere': 'secret-mere' }, ent || {})),
+      brut: (methode, chemin, corps, ent) => appel(`http://127.0.0.1:${m.relais.port}`, methode, chemin, corps, ent),
     };
     await m.relais.demarrer();
-    m.internet = new Commutateur(portRel); m.portInternet = await m.internet.demarrer();
-    m.reseauMobile = new Commutateur(portRel); m.portMobile = await m.reseauMobile.demarrer();
+    m.internet = new Commutateur(m.relais.port); m.portInternet = await m.internet.demarrer();
+    m.reseauMobile = new Commutateur(m.relais.port); m.portMobile = await m.reseauMobile.demarrer();
+    versRelais.push(m.internet, m.reseauMobile);
   }
   m.mere = {
-    port: portMere, proc: null, db: path.join(dir, 'mere.sqlite'), opts: {},
+    port: 0, proc: null, db: path.join(dir, 'mere.sqlite'), opts: {},
     async demarrer() {
-      const a = [`--port=${portMere}`, `--db=${m.mere.db}`, `--admin=${ADMIN}`, ...(opts.codeTtl ? [`--code-ttl=${opts.codeTtl}`] : []), `--jeton-ttl=${opts.jetonTtl || 86400000}`];
+      const a = ['--port=0', `--db=${m.mere.db}`, `--admin=${ADMIN}`, `--jeton-ttl=${opts.jetonTtl || 86400000}`];
       if (opts.relais) a.push(`--relais=http://127.0.0.1:${m.portInternet}`, '--secret-relais=secret-mere');
       if (m.mere.opts.cle) a.push(`--cle=${m.mere.opts.cle}`);
       if (m.mere.opts.restaurer) a.push('--restaurer=1');
@@ -95,13 +127,14 @@ async function monde(opts = {}) {
       if (m.mere.opts.fichiers) a.push(`--fichiers=${m.mere.opts.fichiers}`); // le dossier des SCANS de la mère (jamais le relais)
       a.push('--droits=' + (m.mere.opts.droits || process.env.SIGH_DROITS || 'banc'), '--droits-banc=' + path.join(__dirname, 'droits-banc.json')); // la mère Dart : droits du banc par défaut ici, la matrice RBAC en production
       m.mere.proc = await lancer('mere.js', a);
+      m.mere.port = m.mere.proc.port;
+      if (m.reseau) m.reseau.portMere = m.mere.port; // les postes passent par le commutateur : il suit la mère relancée
     },
     tuer() { if (m.mere.proc) { m.mere.proc.kill('SIGKILL'); m.mere.proc = null; } return dormir(80); },
-    admin: (methode, chemin, corps) => appel(`http://127.0.0.1:${portMere}`, methode, chemin, corps, { 'x-admin': ADMIN }),
-    direct: (methode, chemin, corps, entetes) => appel(`http://127.0.0.1:${portMere}`, methode, chemin, corps, entetes),
+    admin: (methode, chemin, corps) => appel(`http://127.0.0.1:${m.mere.port}`, methode, chemin, corps, { 'x-admin': ADMIN }),
+    direct: (methode, chemin, corps, entetes) => appel(`http://127.0.0.1:${m.mere.port}`, methode, chemin, corps, entetes),
   };
   /* Une base pour la mère : un fichier SQLite, ou — avec SIGH_MERE_DB=pg — une base PostgreSQL jetable. */
-  m.basesPg = [];
   m.baseMere = async (nom) => {
     if (!PG_URL) return path.join(dir, `mere-${nom}.sqlite`);
     if (process.env.SIGH_MERE !== 'dart') throw new Error('SIGH_MERE_DB=pg exige SIGH_MERE=dart (la mère Node reste sur SQLite)');
@@ -111,16 +144,16 @@ async function monde(opts = {}) {
   };
   m.mere.db = await m.baseMere('principale');
   await m.mere.demarrer();
-  m.reseau = new Commutateur(portMere);
+  m.reseau = new Commutateur(m.mere.port);
   m.portReseau = await m.reseau.demarrer();
 
   m.fileul = async (nom, o = {}) => {
-    const port = await portLibre();
     const fil = {
-      nom, port, proc: null, base: `http://127.0.0.1:${port}`,
+      nom, port: 0, proc: null, get base() { return `http://127.0.0.1:${fil.port}`; },
       async demarrer() {
-        fil.proc = await lancer('fileul.js', [`--port=${port}`, `--mere=http://127.0.0.1:${m.portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`,
+        fil.proc = await lancer('fileul.js', ['--port=0', `--mere=http://127.0.0.1:${m.portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`,
           `--nom=${nom}`, `--horloge-decalage-ms=${o.decalage || 0}`, ...(o.cleClinique ? [`--cle-clinique=${o.cleClinique}`] : [])]);
+        fil.port = fil.proc.port;
       },
       tuer() { if (fil.proc) { fil.proc.kill('SIGKILL'); fil.proc = null; } return dormir(80); },
       get: (chemin) => appel(fil.base, 'GET', chemin).then((r) => r.json),
@@ -143,11 +176,13 @@ async function monde(opts = {}) {
     m.fileuls[nom] = fil; m.nbFileuls++;
     return fil;
   };
+  // Les fonctions qui ouvrent « Mon service » sur le téléphone (domaine : `mobServiceRequis`) et le premier service du plan des chambres du jeu.
+  const FONCTIONS_AVEC_SERVICE = ['infirmier', 'aide_soignant', 'sage_femme'];
+  const SERVICE_BANC = 'Aile A — Médecine';
   m.mobile = async (nom, o = {}) => {
-    const port = await portLibre();
     const mob = {
-      nom, port, proc: null, base: `http://127.0.0.1:${port}`,
-      async demarrer() { mob.proc = await lancer('mobile.js', [`--port=${port}`, `--relais=http://127.0.0.1:${m.portMobile}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`]); },
+      nom, port: 0, proc: null, get base() { return `http://127.0.0.1:${mob.port}`; },
+      async demarrer() { mob.proc = await lancer('mobile.js', ['--port=0', `--relais=http://127.0.0.1:${m.portMobile}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`]); mob.port = mob.proc.port; },
       tuer() { if (mob.proc) { mob.proc.kill('SIGKILL'); mob.proc = null; } return dormir(80); },
       get: (chemin) => appel(mob.base, 'GET', chemin).then((r) => r.json),
       post: (chemin, corps) => appel(mob.base, 'POST', chemin, corps),
@@ -161,7 +196,10 @@ async function monde(opts = {}) {
     if (!o.sansAppairage) {
       // E1600 : le profil et la FONCTION sont portés par le code émis par la mère ; le téléphone ne les déclare plus.
       const profil = o.profil || 'soignant';
-      const { json: c, status: sc } = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: nom, profil, fonction: profil === 'soignant' ? (o.fonction || 'medecin') : undefined });
+      // Essai piloté du 25/11/2026 : un soignant dont la fonction ouvre « Mon service » (infirmier, aide-soignant, sage-femme) nomme son service, sinon la mère refuse le code (SERVICE_REQUIS).
+      const fonction = profil === 'soignant' ? (o.fonction || 'medecin') : undefined;
+      const service = o.service || (FONCTIONS_AVEC_SERVICE.includes(fonction) ? SERVICE_BANC : undefined);
+      const { json: c, status: sc } = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: nom, profil, fonction, service });
       if (sc !== 200) throw new Error('code mobile refusé : ' + JSON.stringify(c));
       m.cle = c.cle;
       const r = await mob.post('/appairer', { code: c.code, cle: c.cle });
@@ -173,14 +211,13 @@ async function monde(opts = {}) {
     return mob;
   };
   /* ADR-0006 : un fileul en MODE PAIR (pair-fileul.js) : il ne parle QU'au relais (par son propre commutateur, pour couper son réseau seul). */
-  m.pairs = {};
   m.clePair = require('node:crypto').randomBytes(32).toString('hex');
   m.pair = async (nom, o = {}) => {
-    const port = await portLibre();
     const reseau = new Commutateur(m.relais.port); const portReseau = await reseau.demarrer();
+    m.relais.versRelais.push(reseau);
     const p = {
-      nom, port, proc: null, reseau, base: `http://127.0.0.1:${port}`,
-      async demarrer() { p.proc = await lancer('pair-fileul.js', [`--port=${port}`, `--relais=http://127.0.0.1:${portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`, `--cle=${m.clePair}`, '--intervalle-ms=100', '--droits-banc=' + path.join(__dirname, 'droits-banc.json'), ...(o.copie ? [`--copie=${o.copie}`] : [])]); },
+      nom, port: 0, proc: null, reseau, get base() { return `http://127.0.0.1:${p.port}`; },
+      async demarrer() { p.proc = await lancer('pair-fileul.js', ['--port=0',`--relais=http://127.0.0.1:${portReseau}`, `--db=${path.join(dir, nom + '.sqlite')}`, `--nom=${nom}`, `--cle=${m.clePair}`, '--intervalle-ms=100', '--droits-banc=' + path.join(__dirname, 'droits-banc.json'), ...(o.copie ? [`--copie=${o.copie}`] : [])]); p.port = p.proc.port; },
       tuer() { if (p.proc) { p.proc.kill('SIGKILL'); p.proc = null; } return dormir(80); },
       get: (chemin) => appel(p.base, 'GET', chemin).then((r) => r.json),
       post: (chemin, corps) => appel(p.base, 'POST', chemin, corps),
@@ -195,18 +232,6 @@ async function monde(opts = {}) {
     if (r.status !== 200) throw new Error('appairage pair refusé : ' + JSON.stringify(r.json));
     p.uuid = r.json.uuid; m.pairs[nom] = p;
     return p;
-  };
-  m.fermer = async () => {
-    for (const f of Object.values(m.fileuls)) if (f.proc) f.proc.kill('SIGKILL');
-    for (const x of Object.values(m.mobiles)) if (x.proc) x.proc.kill('SIGKILL');
-    for (const x of Object.values(m.pairs)) { if (x.proc) x.proc.kill('SIGKILL'); x.reseau.arreter(); }
-    if (m.mere.proc) m.mere.proc.kill('SIGKILL');
-    if (m.relais && m.relais.proc) m.relais.proc.kill('SIGKILL');
-    if (m.relais && process.env.SIGH_RELAIS === 'laravel') require('node:child_process').spawnSync('pkill', ['-f', `php -S 127.0.0.1:${m.relais.port}`]);
-    if (m.internet) { m.internet.arreter(); m.reseauMobile.arreter(); }
-    m.reseau.arreter(); await dormir(100);
-    for (const bd of m.basesPg) { try { psql(`DROP DATABASE IF EXISTS ${bd} WITH (FORCE)`); } catch (e) { /* tant pis */ } }
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* tant pis */ }
   };
   return m;
 }
@@ -264,7 +289,7 @@ const scenarios = {
     const veille = await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'VEILLE', dateCreation: '2026-12-31' } });
     const lendemain = await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'LENDEMAIN', dateCreation: '2027-01-01' } });
     const provisoire = await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'VEILLE-PROV', dateCreation: '2026-12-31', code: 'PROV-R1C' } });
-    verifier('le dossier du 31/12/2026 prend le rang suivant de la plage 2026, en « /26 »', veille.champs.code === `CBG/${p.debut}/26`, veille.champs);
+    verifier('le dossier du 31/12/2026 prend le rang suivant de la plage 2026, en « /26 »', [`CBG/${p.debut}/26`, `CBG/${String(p.debut).padStart(3, '0')}/26`].includes(veille.champs.code), veille.champs); // format du 09/12/2026 : rang sur 3 chiffres au moins
     verifier('le dossier du 01/01/2027 ne puise PAS dans la plage 2026 : numéro provisoire', String(lendemain.champs.code).startsWith('PROV-'), lendemain.champs);
     /* Un rang de la plage 2026 porté sur un code « /27 » : la plage n'est pas de cette année, la mère refuse. */
     const forge = await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'FORGE', dateCreation: '2027-01-01', code: `CBG/${p.fin}/27` } });
@@ -328,6 +353,8 @@ const scenarios = {
   async R2() {
     courant = 'SYNC-R2 · la réponse se perd APRÈS traitement : le rejeu ne crée aucun doublon';
     const m = await monde(); const f1 = await m.fileul('F1');
+    /* Canal local chiffré (10/12/2026) : avec la mère Dart, le commutateur ouvre les enveloppes de CE poste (clé dérivée de son jeton) pour reconnaître l'envoi d'un lot ou un tirage. */
+    if (process.env.SIGH_MERE === 'dart') m.reseau.cleCanal = cleDuJeton((await f1.get('/renouv')).jeton);
     m.reseau.regler('perd_reponse');
     for (let i = 0; i < 3; i++) await f1.ecrire({ type: 'creer', collection: 'constantes', champs: { pouls: 70 + i } });
     verifier('la mère TRAITE le lot dont la réponse est perdue', await attendre(async () => (await m.mere.admin('GET', '/admin/etat')).json.nb_operations === 3));
@@ -401,13 +428,14 @@ const scenarios = {
     courant = 'SYNC-R5 · champs DIFFÉRENTS de la même fiche : les deux modifications sont conservées';
     const m = await monde(); const f1 = await m.fileul('F1'); const f2 = await m.fileul('F2');
     const p = await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'Gidji', telephone: '111', quartier: 'Nord' } });
-    await attendre(async () => (await f2.vue('patients', p.fiche)).existe);
+    await attendre(async () => (await f2.vue('patients', p.fiche)).existe, 30000);
     m.reseau.regler('ferme');
     await f1.ecrire({ type: 'modifier', collection: 'patients', fiche: p.fiche, champs: { telephone: '222' } });
     await f2.ecrire({ type: 'modifier', collection: 'patients', fiche: p.fiche, champs: { quartier: 'Sud' } });
     m.reseau.regler('ouvert');
-    await attendre(async () => (await f1.vide()) && (await f2.vide()), 15000);
-    const ok = await attendre(async () => { const a = (await f1.vue('patients', p.fiche)).data; const b = (await f2.vue('patients', p.fiche)).data; return a.telephone === '222' && a.quartier === 'Sud' && b.telephone === '222' && b.quartier === 'Sud'; });
+    /* Attentes conditionnelles et larges : sous charge, la convergence de deux fileuls apres reseau retabli depasse les 10 s par defaut ; on sort des que la condition est vraie. */
+    await attendre(async () => (await f1.vide()) && (await f2.vide()), 45000);
+    const ok = await attendre(async () => { const a = (await f1.vue('patients', p.fiche)).data; const b = (await f2.vue('patients', p.fiche)).data; return a.telephone === '222' && a.quartier === 'Sud' && b.telephone === '222' && b.quartier === 'Sud'; }, 45000);
     verifier('téléphone ET quartier modifiés sont présents sur les deux postes', ok);
     verifier('aucun conflit', (await m.mere.admin('GET', '/admin/etat')).json.conflits_ouverts === 0);
     await m.fermer();
@@ -434,7 +462,7 @@ const scenarios = {
     /* Un appareil ancien, qui n'a pas tiré avant d'envoyer, ne doit pas pouvoir ressusciter des données. */
     const brut = '00000000-0000-7000-8000-000000000001';
     const { json: cb } = await m.mere.admin('POST', '/admin/code', { etiquette: 'brut' });
-    const jb = (await m.mere.direct('POST', '/appairage', { code: cb.code, uuid: brut })).json;
+    const jb = (await versMere(m, brut, 'POST', '/appairage', { code: cb.code, uuid: brut }, { code: cb.code })).json;
     const ferme = await m.mere.admin('POST', '/admin/reinitialiser', { confirmation: 'BAGUIDI', second: 'daf' });
     verifier('fenêtre fermée : réinitialisation refusée, nommée', ferme.status === 403 && ferme.json.code === 'reinit_fermee', ferme);
     await m.mere.admin('POST', '/admin/reinit-fenetre', { ouvrir: true });
@@ -447,8 +475,8 @@ const scenarios = {
     const ok = await m.mere.admin('POST', '/admin/reinitialiser', { confirmation: 'BAGUIDI', second: 'daf', mode: 'supprimer', suppression_physique: true });
     verifier('suppression physique acceptée, époque + 1', ok.status === 200 && ok.json.epoch === 2, ok);
     verifier('une SAUVEGARDE préalable existe', ok.json.sauvegarde && fs.existsSync(ok.json.sauvegarde), ok.json.sauvegarde);
-    const perime = await m.mere.direct('POST', '/sync/push', { epoch: 1, horloge: Date.now(), ops: [{ id: 'ancien-1', appareil: brut, epoch: 1, collection: 'patients', fiche: 'zombie', type: 'creer', champs: { nom: 'Zombie', code: 'PROV-x' } }] },
-      { Authorization: 'Bearer ' + jb.jeton });
+    const perime = await versMere(m, brut, 'POST', '/sync/push', { epoch: 1, horloge: Date.now(), ops: [{ id: 'ancien-1', appareil: brut, epoch: 1, collection: 'patients', fiche: 'zombie', type: 'creer', champs: { nom: 'Zombie', code: 'PROV-x' } }] },
+      { jeton: jb.jeton });
     verifier('un envoi d\'une ANCIENNE époque est refusé (409), sans rien écrire', perime.status === 409 && perime.json.code === 'epoch_inconnue'
       && (await m.mere.admin('GET', '/admin/compte?collection=patients')).json.n === 0, perime);
     m.reseau.regler('ouvert');
@@ -510,6 +538,8 @@ const scenarios = {
   async R21() {
     courant = 'SYNC-R21 · un dossier qu\'on vient de créer ne DISPARAÎT pas de l\'écran entre l\'accusé et le tirage';
     const m = await monde(); const f1 = await m.fileul('F1');
+    /* Canal local chiffré (10/12/2026) : avec la mère Dart, le commutateur ouvre les enveloppes de CE poste (clé dérivée de son jeton) pour reconnaître l'envoi d'un lot ou un tirage. */
+    if (process.env.SIGH_MERE === 'dart') m.reseau.cleCanal = cleDuJeton((await f1.get('/renouv')).jeton);
     m.reseau.retardPull = 500;
     await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'Clignote' } });
     let min = 99; const t0 = Date.now();
@@ -775,6 +805,8 @@ const scenarios = {
     verifier('un soignant sans fonction est refusé', soignantSans.status === 422 && soignantSans.json.code === 'fonction_inconnue', soignantSans.json);
     const recFonction = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: 'X', profil: 'reception', fonction: 'medecin' });
     verifier('la réception de secours n\'a pas de fonction : refusé', recFonction.status === 422 && recFonction.json.code === 'fonction_non_applicable', recFonction.json);
+    const infSansService = await m.mere.admin('POST', '/admin/code-mobile', { etiquette: 'X', profil: 'soignant', fonction: 'infirmier' });
+    verifier('un infirmier sans service est refusé, nommé avec son geste (essai du 25/11/2026)', infSansService.status === 422 && infSansService.json.code === 'SERVICE_REQUIS' && !!infSansService.json.geste, infSansService.json);
     // 2. l'infirmier est appairé comme tel ; il REÇOIT sa fonction (bienvenue chiffrée), il ne la déclare pas
     const inf = await m.mobile('INF', { profil: 'soignant', fonction: 'infirmier' });
     const ei = await inf.etat();
@@ -870,7 +902,7 @@ const scenarios = {
     await f1.ecrire({ type: 'sortie', collection: 'stock', fiche: 'GANTS', champs: { qte: 4 } });
     await f1.ecrire({ type: 'modifier', collection: 'patients', fiche: p1.fiche, champs: { telephone: '2' } });
     await f1.ecrire({ type: 'archiver', collection: 'patients', fiche: p3.fiche });
-    await attendre(async () => { const e = (await m.mere.admin('GET', '/admin/etat')).json; return (await f1.vide()) && e.rep_seq === e.seq_max && e.seq_max > 0; }, 15000);
+    await attendre(async () => { if (!(await f1.vide())) return false; const e = (await m.mere.admin('GET', '/admin/etat')).json; return e.rep_seq === e.seq_max && e.seq_max > 0; }, 15000);
     const avant = (await m.mere.admin('GET', '/admin/empreinte')).json; const ea = (await m.mere.admin('GET', '/admin/etat')).json;
     await m.mere.tuer(); await f1.tuer();
     m.mere.db = await m.baseMere('neuve'); m.mere.opts = { cle, restaurer: true };
@@ -896,12 +928,12 @@ const scenarios = {
     await m.mobile('M0'); const cle = m.cle;
     await m.mere.admin('POST', '/admin/referentiel', { collection: 'tarifs', fiche: 'CONSULT', champs: { prix: 5000 } });
     await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'Avant reinit' } });
-    await attendre(async () => { const e = (await m.mere.admin('GET', '/admin/etat')).json; return (await f1.vide()) && e.rep_seq === e.seq_max; }, 15000);
+    await attendre(async () => { if (!(await f1.vide())) return false; const e = (await m.mere.admin('GET', '/admin/etat')).json; return e.rep_seq === e.seq_max; }, 15000);
     await m.mere.admin('POST', '/admin/reinit-fenetre', { ouvrir: true });
     verifier('suppression physique acceptée', (await m.mere.admin('POST', '/admin/reinitialiser', { confirmation: 'BAGUIDI', second: 'daf', mode: 'supprimer', suppression_physique: true })).status === 200);
     await attendre(async () => (await f1.liste('patients')).length === 0, 10000);
     await f1.ecrire({ type: 'creer', collection: 'patients', champs: { nom: 'Apres reinit' } });
-    await attendre(async () => { const e = (await m.mere.admin('GET', '/admin/etat')).json; return (await f1.vide()) && e.rep_seq === e.seq_max && e.seq_max > 0; }, 15000);
+    await attendre(async () => { if (!(await f1.vide())) return false; const e = (await m.mere.admin('GET', '/admin/etat')).json; return e.rep_seq === e.seq_max && e.seq_max > 0; }, 15000);
     await m.mere.tuer();
     m.mere.db = await m.baseMere('neuve'); m.mere.opts = { cle, restaurer: true };
     await m.mere.demarrer();
@@ -948,13 +980,15 @@ const scenarios = {
     await m.fermer();
   },
   async R18() {
-    courant = 'SYNC-R18 · appairage : code à usage unique, expiration, jeton qui expire, renouvellement rejoué';
-    let m = await monde({ codeTtl: 300 });
+    courant = 'SYNC-R18 · appairage : code à usage unique, sans durée de validité, jeton qui expire, renouvellement rejoué';
+    /* Un code d'appairage n'a PAS de durée de validité (décision de la Direction) : il reste valable jusqu'à son utilisation ou son annulation. */
+    let m = await monde();
     const f1 = await m.fileul('F1', { sansAppairage: true });
     const { json: c } = await m.mere.admin('POST', '/admin/code', { etiquette: 'F1' });
+    verifier('le code est rendu sans échéance ni durée de validité', typeof c.code === 'string' && c.expire === undefined && c.validite_s === undefined, c);
     await dormir(500);
-    const exp = await f1.post('/appairer', { code: c.code });
-    verifier('un code expiré est refusé', exp.status === 403 && exp.json.code === 'code_expire', exp.json);
+    const tard = await f1.post('/appairer', { code: c.code });
+    verifier('un code utilisé plus tard n\'expire pas : il appaire encore', tard.status === 200, tard.json);
     await m.fermer();
 
     m = await monde();
@@ -971,7 +1005,8 @@ const scenarios = {
     verifier('un jeton expiré est renouvelé SANS que l\'agent le voie', await attendre(async () => h.vide(), 10000) && !(await h.etat()).suspendu);
     const ancien = (await h.get('/renouv')).renouvellement;
     await h.post('/renouveler-force');
-    const rejeu = await m.mere.direct('POST', '/renouveler', { renouvellement: ancien });
+    const apres = await h.get('/renouv');
+    const rejeu = await versMere(m, String(apres.jeton || '').split('.')[0], 'POST', '/renouveler', { renouvellement: ancien }, { jeton: apres.jeton });
     verifier('un renouvellement REJOUÉ révoque l\'appareil', rejeu.status === 401 && rejeu.json.code === 'appareil_revoque', rejeu);
     verifier('l\'appareil se suspend ensuite', await attendre(async () => { await h.ecrire({ type: 'creer', collection: 'notes', champs: { t: 1 } }); return (await h.etat()).suspendu; }, 10000));
     await m.fermer();
@@ -1172,12 +1207,21 @@ Object.assign(scenarios, require('./scenarios-versements.js')({ monde, verifier:
 Object.assign(scenarios, require('./scenarios-satisfaction.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-pta.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-planning.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+Object.assign(scenarios, require('./scenarios-planning-perso.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-facture-tiers.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+Object.assign(scenarios, require('./scenarios-bloc.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+Object.assign(scenarios, require('./scenarios-hospitalisation.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+Object.assign(scenarios, require('./scenarios-rh-affectation.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-appairage.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-fiches-aide.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-aide-liasse.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-base-portable.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+Object.assign(scenarios, require('./scenarios-fileul-relais.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 Object.assign(scenarios, require('./scenarios-sms.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+/* TOUT SYNCHRONISER (10/12/2026) : les collections de la passe, deux fileuls coupés puis reconnectés (TOUT1). */
+Object.assign(scenarios, require('./scenarios-tout-sync.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
+/* LES REGISTRES HORS LIGNE (10/12/2026) : plages de secours, aucun doublon, trous justifiés (REG1). */
+Object.assign(scenarios, require('./scenarios-registres-secours.js')({ monde, verifier: (...a) => verifier(...a), attendre, dormir, titre: (t) => { courant = t; } }));
 
 /* --- exécution ------------------------------------------------------------------------------ */
 (async () => {

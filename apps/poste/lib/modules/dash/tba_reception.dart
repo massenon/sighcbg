@@ -23,14 +23,43 @@ class EcranDashReception extends StatelessWidget with EcranMaquette {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: tbaEcoute(c, ['fileAttente', 'patients', 'consultations']),
+      listenable: tbaEcoute(c, ['fileAttente', 'patients', 'consultations', 'factures']),
       builder: (context, _) {
         final d = tbaReception(
             fileAttente: tbaActives(c, 'fileAttente'),
             patients: tbaActives(c, 'patients'),
             consultations: tbaActives(c, 'consultations'),
             auj: c.aujourdhui);
+        // Relevé du 07/12/2026 : l'alerte « Débiteur » de l'accueil — les patients attendus ou reçus aujourd'hui qui portent une facture de régularisation non
+        // soldée (rejet de leur compagnie reporté sur eux, `assAlerteDebiteur`). Seulement pour qui voit la couverture et les finances du patient.
+        final factures = tbaActives(c, 'factures');
+        final debiteurs = AccesSensible.de(c).peut('couverture_assurance')
+            ? [
+                for (final id in {for (final x in [...d.rendezVousDuJour, ...tbaActives(c, 'fileAttente')]) if (x['patientId'] != null) x['patientId']})
+                  if (assAlerteDebiteur(id, factures) case final texte?) (id, texte)
+              ]
+            : const <(Object?, String)>[];
+        String nom(Object? id) {
+          final p = c.magasin.collection('patients').parId(id);
+          return p == null ? '$id' : '${p['nom'] ?? ''} ${p['prenom'] ?? ''}'.trim();
+        }
+
         return TbaDash(
+          alerte: debiteurs.isEmpty
+              ? null
+              : tbaCarte(
+                  'Patients débiteurs attendus aujourd’hui',
+                  Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final x in debiteurs)
+                      Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            BadgeSigh('Débiteur', key: Key('dash-reception:debiteur:${x.$1}'), ton: TonSigh.danger),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text('${nom(x.$1)} — ${x.$2}', style: const TextStyle(fontSize: 12, height: 16 / 12))),
+                          ])),
+                  ]),
+                  actions: [tbaLien(c, 'm8-reliquats', 'Reliquats', 'arrow-right')]),
           premier: d.premier,
           rapides: [
             // Les six boutons du Bug 2 des Instructions, posés AVANT les parcours : l'ordre demandé est structurel.
@@ -71,7 +100,7 @@ class EcranDashReception extends StatelessWidget with EcranMaquette {
 List<ParcoursTba> get _parcours => [
   ParcoursTba('Nouveau patient', 'user-plus', 'Ouvrir un dossier', 'Le patient n’a jamais été reçu à la clinique.', [
     EtapeTba('Créer le dossier patient',
-        ecran: 'm1-patients', detail: 'Code ${IdentiteClinique.sigle}/[n°]/[année] attribué automatiquement — RG-01, non modifiable ensuite.'),
+        ecran: 'm1-patients', detail: 'Code ${IdentiteClinique.sigle}/[n°]/[année] attribué automatiquement ; il n’est plus modifiable ensuite.'),
     EtapeTba('Relever les constantes',
         ecran: 'm1-constantes', detail: 'Température, TA, pouls, SpO₂, poids, taille. Elles alimentent la feuille de surveillance.'),
     EtapeTba('Inscrire à la file d’attente', ecran: 'm2-file-attente'),
@@ -109,14 +138,14 @@ List<ParcoursTba> get _parcours => [
     EtapeTba('Afficher l’écran d’appel en salle d’attente', ecran: 'm2-affichage', detail: 'Numéros seuls — jamais le nom ni le motif du patient.'),
   ]),
   ParcoursTba('Sortie d’hospitalisation', 'log-out', 'Préparer la sortie', 'Le séjour est terminé, le patient rentre chez lui.', [
-    EtapeTba('Vérifier que le solde est apuré', ecran: 'm8-reliquats', detail: 'RG-06 — aucune sortie tant qu’un reliquat subsiste.'),
-    EtapeTba('Établir la fiche de sortie', ecran: 'm3-sorties', detail: 'RG-07 — signature du patient, de l’infirmier et constat du gardien.'),
+    EtapeTba('Vérifier que le solde est apuré', ecran: 'm8-reliquats', detail: 'Aucune sortie tant qu’un reliquat subsiste.'),
+    EtapeTba('Établir la fiche de sortie', ecran: 'm3-sorties', detail: 'Signature du patient, de l’infirmier et constat du gardien.'),
     EtapeTba('Remettre le traitement de sortie', poste: 'Pharmacie'),
     EtapeTba('Programmer le contrôle', ecran: 'm2-rendezvous'),
   ]),
   ParcoursTba('Sortie contre avis médical', 'triangle-alert', 'Enregistrer la sortie', 'Le patient part malgré l’avis du médecin.', [
     EtapeTba('Recueillir la décharge de responsabilité',
-        ecran: 'm3-sortie-avis-medical', detail: 'RG-08 — le motif est obligatoire, l’avis du Procureur consigné le cas échéant.'),
+        ecran: 'm3-sortie-avis-medical', detail: 'Le motif est obligatoire, l’avis du Procureur consigné le cas échéant.'),
     EtapeTba('Faire signer le patient ou son accompagnant', ecran: 'm3-sortie-avis-medical'),
     EtapeTba('Régulariser le solde', ecran: 'm8-reliquats', detail: 'La sortie contre avis n’efface pas la dette.'),
   ]),

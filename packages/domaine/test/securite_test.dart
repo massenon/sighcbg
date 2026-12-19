@@ -72,7 +72,10 @@ void main() {
         expect(obtenu.containsKey('motDePasseConfirmation'), isFalse);
         expect(creees.single['aMotDePasse'], isFalse);
         expect(obtenu['motDePasseDefiniLe'], isNotNull);
-        memes(obtenu, net(attendu), c['nom'] as String, ignorer: {'motDePasseDefiniLe'});
+        // Écarts voulus (24/11/2026) : un compte neuf n'a pas de dernier accès, et son double facteur reste celui qui est saisi (jamais « activé » d'office).
+        expect(obtenu.containsKey('dernierAcces'), isFalse, reason: 'jamais connecté');
+        expect(obtenu['mfa'], form['mfa']);
+        memes(obtenu, net(attendu), c['nom'] as String, ignorer: {'motDePasseDefiniLe', 'dernierAcces', 'mfa'});
       });
     }
 
@@ -118,23 +121,29 @@ void main() {
             record: record, agent: agent, utilisateur: 'U', maintenant: maintenant, jour: jour);
         // `col.update` fusionne : ce qui n'est pas dans le formulaire reste (dernier accès, échecs — E591).
         final apres = {...avant, ...ecrit};
-        memes(apres, apresAttendu, c['nom'] as String);
+        // Écart voulu (24/11/2026) : changer de rôle vers un rôle qui EXIGE le double facteur ne le déclare pas « activé » (la maquette le cochait) ; l'écran dit « À activer ».
+        final attendu = {...apresAttendu, if (apresAttendu['mfa'] == true && form['mfa'] != true) 'mfa': form['mfa']};
+        memes(apres, attendu, c['nom'] as String);
         avantEdition.add(avant);
       });
     }
 
-    test('les services proposés sont ceux de D.SERVICES', () {
-      expect(secServices, v['services']);
+    test('les services proposés sont ceux de l’organisation (écart voulu, 24/11/2026 : plus la liste D.SERVICES de la maquette)', () {
+      ServicesClinique.brancher(() => [{'libelle': 'LABORATOIRE'}], () => const []);
+      addTearDown(ServicesClinique.debrancher);
+      expect(secServices, ['Laboratoire']);
     });
 
-    test('les rôles à privilèges imposent le double facteur, les autres le laissent au choix', () {
+    test('les rôles à privilèges EXIGENT le double facteur, mais un compte créé ne le dit jamais « activé » (24/11/2026) ; pas de dernier accès inventé', () {
       expect(secRolesDoubleFacteur, ['dm', 'da', 'direction', 'admin']);
       final a = secTransformerCompte({'role': 'reception', 'mfa': false},
           utilisateur: 'U', maintenant: maintenant, jour: jour);
       expect(a['mfa'], false);
       final b = secTransformerCompte({'role': 'admin', 'mfa': false},
           utilisateur: 'U', maintenant: maintenant, jour: jour);
-      expect(b['mfa'], true);
+      expect(b['mfa'], false, reason: 'exigé (« À activer »), pas activé');
+      expect(secDoubleFacteurExige('admin'), isTrue);
+      expect(b.containsKey('dernierAcces'), isFalse, reason: 'un compte neuf n’a jamais été connecté');
     });
   });
 
@@ -412,7 +421,9 @@ void main() {
       final lignes = (f(c['tableau'])['lignes'] as List).map((x) => (x as List).cast<String>()).toList();
       for (var i = 0; i < tri.length; i++) {
         final d = secHorodatage(tri[i]['dateHeure'])!;
-        expect(lignes[i][0], '${dateHeure(d)}${secIlYA(d, maintenant)}');
+        // La cellule du vecteur est l'heure du MUR de la maquette, qui tournait en UTC : l'instant y est donc rendu en UTC. Sur un poste en UTC+1,
+        // `secHorodatage` le relit (à juste titre) à l'heure locale, une heure plus tard ; c'est le même instant.
+        expect(lignes[i][0], '${dateHeure(d.toUtc())}${secIlYA(d, maintenant)}');
         expect(lignes[i][1], tri[i]['utilisateur']);
         expect(lignes[i][7], tri[i]['succes'] == false ? 'Échec' : 'Succès');
       }
@@ -543,6 +554,18 @@ void main() {
       expect([c.total, c.prescripteurs, c.executants, c.cumul], [4, 2, 2, 1]);
       expect(secSecteursEnTexte(['salle_soins', 'maternite']), 'Salle de soins · Maternité');
       expect(secSecteursEnTexte(const []), '—');
+    });
+
+    test('secteurs d’exercice : les trois secteurs de soins PLUS les spécialités actives de la clinique (02/12/2026)', () {
+      final sp = <Map<String, Object?>>[
+        {'code': 'cardiologie', 'libelle': 'Cardiologie', 'statut': 'actif'},
+        {'code': 'maternite', 'libelle': 'Maternité (doublon)', 'statut': 'actif'},
+        {'code': 'ancienne', 'libelle': 'Ancienne', 'statut': 'archive'},
+      ];
+      final l = secSecteursExercice(sp);
+      expect([for (final x in l) x['code']], ['salle_soins', 'hospitalisation', 'maternite', 'cardiologie']);
+      expect(secSecteursSoins.length, 3, reason: 'la liste des secteurs de soins (destinataires des prescriptions) ne bouge pas');
+      expect(secSecteursEnTexte(['cardiologie', 'ancienne'], specialites: sp), 'Cardiologie · Ancienne');
     });
   });
 

@@ -100,7 +100,7 @@ void main() {
       expect(r[0]['tensionDia'], 8);
       expect(r[0].containsKey('tension'), isFalse);
       expect(r[0]['diurese'], 1200, reason: 'la diurèse du lit est déjà en mL');
-      expect(r[1]['statut'], 'archive', reason: 'RG-14 : une fiche archivée est migrée et reste archivée');
+      expect(r[1]['statut'], 'archive', reason: 'Une fiche archivée est migrée et reste archivée');
       expect(r[1]['tensionSys'], 11);
       expect(r[2]['tension'], 'à reprendre', reason: 'jamais inventé');
       expect(r[2].containsKey('tensionSys'), isFalse);
@@ -113,7 +113,9 @@ void main() {
       final rap = m.migrationConstantes!;
       expect([rap.tensionsScindees, rap.tensionsIllisibles, rap.diuresesConverties], [3, 1, 1]);
       expect(p.meta['formeConstantes'], Magasin.formeConstantes);
-      final trace = (p.meta['migrations'] as List).single as Map;
+      // Toute la chaîne est jouée sur un poste de schéma 0 : M001 (constantes), M002 (champs nuls), puis M003 (reprise RH, lot RH 3 du 24/11/2026) ; le nombre se lit de la chaîne.
+      expect((p.meta['migrations'] as List).length, migrationsDonnees.length, reason: 'schéma 0 → $schemaDonneesCourant : toute la chaîne, une fois');
+      final trace = (p.meta['migrations'] as List).first as Map;
       expect(trace['nom'], 'constantes-lot-b');
       expect(trace['tensionsIllisibles'], 1);
       // Le disque porte la forme migrée.
@@ -131,7 +133,7 @@ void main() {
       final m3 = poste();
       await m3.brancherPersistance(p, delai: Duration.zero);
       expect(m3.collection('constantes').toutes[0]['diurese'], 1500);
-      expect((p.meta['migrations'] as List).length, 1);
+      expect((p.meta['migrations'] as List).length, migrationsDonnees.length, reason: 'rejouer au redémarrage n’ajoute rien');
     });
 
     test('un poste NEUF (rien d’écrit) n’a rien à convertir : la marque est posée, aucune migration consignée', () async {

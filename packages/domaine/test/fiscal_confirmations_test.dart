@@ -77,10 +77,14 @@ void main() {
 
   group('confirmer une version du barème de l’AIB', () {
     final situations = _jeu('situationsAib');
-    final versions = _jeu('baremeAib');
+    // Le jeu livré ne sème plus aucun taux (01/12/2026) : la règle héritée se vérifie sur une version posée ici.
+    final versions = <Map<String, Object?>>[
+      {'id': 'BAI01', 'statut': 'actif', 'situation': 'ifu_inactif_ou_absent', 'taux': 5, 'dateEffet': '2026-09-07', 'statutArret': 'arrete', 'arrete': true, 'aValider': false, 'dateArret': '2026-09-07', 'decideurArret': 'Direction', 'source': 's', 'motif': 'm'},
+    ];
 
     test('une version NON ARRÊTÉE : la confirmation l’ARRÊTE à la date d’effet choisie (décidée par l’auteur, aujourd’hui) ; la valeur ne change pas', () {
-      final v = versions.firstWhere((x) => x['id'] == 'BAI04');
+      // Le jeu livré ne sème plus de version « à valider » (le taux se saisit, 01/12/2026) : la règle reste vraie pour une version HÉRITÉE d'un poste plus ancien.
+      final v = <String, Object?>{'id': 'BAI04', 'statut': 'actif', 'situation': 'tiers_personne_physique', 'taux': 3, 'statutArret': cpdStatutNonArrete, 'arrete': false, 'aValider': true, 'source': 'héritée', 'motif': 'héritée'};
       final r = fcoConfirmerVersionAib(
           version: v, versions: versions, situations: situations, dateEffet: '2026-12-01', motif: 'Texte reçu', role: 'comptable', auteur: 'Agent', maintenant: maintenant, existantes: const []);
       expect(r.refus, isNull);
@@ -120,22 +124,14 @@ void main() {
     final situations = _jeu('situationsAib');
     final versions = _jeu('baremeAib');
 
-    test('les valeurs SEMÉES : retenue sur la facture d’un tiers 3 % (personne physique) et 5 % (personne morale), barème par situation 1 % / 5 % / 3 % ; celles qui ne viennent que de la décision sont « à valider »', () {
+    test('le jeu livré ne SÈME AUCUN taux à valider (décision du 01/12/2026 : l’administrateur saisit le taux) : aucun taux, pas même le 5 % ; les situations gardent leur barème', () {
       String bar(String code) => cpdBaremeDeSituation(situations.firstWhere((s) => s['code'] == code));
-      num taux(String sit) => versions.firstWhere((v) => v['situation'] == sit)['taux'] as num;
       expect(bar('tiers_personne_physique'), cpdBaremeRetenueTiers);
       expect(bar('tiers_personne_morale'), cpdBaremeRetenueTiers);
-      expect(taux('tiers_personne_physique'), 3);
-      expect(taux('tiers_personne_morale'), 5);
       for (final s in ['ifu_actif', 'ifu_inactif_ou_absent', 'prestation_service']) {
         expect(bar(s), cpdBaremeSituationAcheteur, reason: s);
       }
-      expect([taux('ifu_actif'), taux('ifu_inactif_ou_absent'), taux('prestation_service')], [1, 5, 3]);
-      for (final id in ['BAI04', 'BAI05']) {
-        final v = versions.firstWhere((x) => x['id'] == id);
-        expect(v['aValider'], isTrue, reason: id);
-        expect(cpdEstArretee(v), isFalse, reason: '$id : un taux qui ne vient que de la décision ne s’applique qu’une fois confirmé');
-      }
+      expect(versions, isEmpty, reason: 'plus aucun taux semé, pas même le 5 % : le taux se saisit (01/12/2026)');
       expect(cpdBaremeDeSituation(const {'code': 'ancienne'}), cpdBaremeSituationAcheteur, reason: 'une situation sans barème garde son sens d’avant');
     });
 

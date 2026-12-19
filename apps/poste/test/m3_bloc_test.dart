@@ -13,6 +13,8 @@ import 'package:sigh_poste/main.dart';
 import 'package:sigh_poste/modules/m3/bloc_cro.dart';
 
 import 'aide_polices.dart';
+import 'aide_texte_riche.dart';
+import 'fuseau_aide.dart';
 import 'parite/extracteur.dart';
 
 /// Le bloc, l'anesthésie, la fiche de demande d'examen du service, les bons de pansement et les sorties (M3) : huit écrans. Les règles sont rejouées
@@ -23,7 +25,7 @@ final vecteurs = (jsonDecode(File('../../packages/domaine/test/vecteurs/bloc.jso
 Map<String, Object?> m_(Object? x) => (x as Map).cast<String, Object?>();
 List<Fiche> liste(Object? v) => [for (final x in (v as List)) (x as Map).cast<String, Object?>()];
 String _s(Object? v) => '${v ?? ''}'.replaceAll(RegExp(r'[\s  ]'), '');
-final aujourdhui = DateTime(2026, 8, 16, 10);
+final aujourdhui = instantMaquette(2026, 8, 16, 10);
 
 List<Fiche> jeuJson(String nom) => liste(jsonDecode(File('test/fixtures/jeu_reference/$nom.json').readAsStringSync()));
 
@@ -88,6 +90,7 @@ Future<void> toucher(WidgetTester t, Finder f) async {
 }
 
 Future<void> saisir(WidgetTester t, String champ, String valeur) async {
+  if (await poserSiRiche(t, champ, valeur)) return;
   await t.enterText(find.descendant(of: find.byKey(Key('kit:champ:$champ')), matching: find.byType(TextField)), valeur);
   await t.pump();
 }
@@ -134,13 +137,14 @@ void comparerKpis(WidgetTester t, Object? attendus) {
   }
 }
 
-void comparerTableau(WidgetTester t, Object? attendu, {int colonnes = -1}) {
+/// [instants] : les « jj/mm/aaaa à HHhMM » attendus rendent des instants, dits à l'heure locale du poste (fuseau_aide.dart).
+void comparerTableau(WidgetTester t, Object? attendu, {int colonnes = -1, bool instants = false}) {
   final tab = t.widget<TableauSigh>(find.byType(TableauSigh).first);
   final vue = t.state<TableauSighState>(find.byType(TableauSigh).first).lignesFiltrees;
   final lignes = m_((attendu as List).single)['lignes'] as List;
   expect(vue.length, lignes.length);
   for (var i = 0; i < lignes.length; i++) {
-    final l = (lignes[i] as List).cast<String>();
+    final l = [for (final x in (lignes[i] as List).cast<String>()) instants ? murLocal(x) : x];
     final obtenu = cellules(tab, vue[i]);
 
     final n = colonnes < 0 ? obtenu.length : colonnes;
@@ -496,12 +500,12 @@ void main() {
       await ouvrir(t, base(), 'm3-bloc-checklist');
       final e = m_(c['ecran']);
       comparerKpis(t, e['kpis']);
-      comparerTableau(t, e['tableaux'], colonnes: 4);
+      comparerTableau(t, e['tableaux'], colonnes: 4, instants: true);
       expect(find.textContaining('arrêtées par les praticiens du bloc, validées'), findsOneWidget);
       expect(find.textContaining('le 01/09/2026'), findsWidgets);
       await parite(t, 'm3-bloc-checklist');
       await toucher(t, onglet('Check-liste de sortie'));
-      comparerTableau(t, m_(c['sortieOnglet'])['tableaux'], colonnes: 4);
+      comparerTableau(t, m_(c['sortieOnglet'])['tableaux'], colonnes: 4, instants: true);
     });
 
     cas('la liste de sortie est une AUTRE liste : neuf points, non les douze de l\'entrée', (t) async {
@@ -869,33 +873,33 @@ void main() {
       await parite(t, 'm3-sorties');
     });
 
-    cas('la fiche de sortie annonce le solde dû (RG-06) et propose les cinq états', (t) async {
+    cas('la fiche de sortie annonce le solde dû et propose les cinq états', (t) async {
       await ouvrir(t, base(), 'm3-sorties');
       await preparer(t, 0);
       expect(find.text('Sortie d’hospitalisation'), findsWidgets);
-      expect(find.textContaining('RG-06 — vérification financière non satisfaite'), findsOneWidget);
+      expect(find.textContaining('Vérification financière non satisfaite'), findsOneWidget);
       expect(find.textContaining('Solde restant dû'), findsWidgets);
-      expect(find.text('Signatures et constat (RG-07)'.toUpperCase()), findsOneWidget);
+      expect(find.text('Signatures et constat'.toUpperCase()), findsOneWidget);
     });
 
-    cas('RG-07 d\'abord, puis RG-06 : chaque refus est NOMMÉ et rien n\'est écrit', (t) async {
+    cas('RG-07 d\'abord, puis chaque refus est NOMMÉ et rien n\'est écrit', (t) async {
       final m = base();
       await ouvrir(t, m, 'm3-sorties');
       await preparer(t, 0);
       Future<void> finaliser() => toucher(t, find.widgetWithText(BoutonSigh, 'Finaliser la sortie'));
       await finaliser();
-      expect(find.text('RG-07 — les trois signatures sont obligatoires.'), findsOneWidget);
+      expect(find.text('Les trois signatures sont obligatoires.'), findsOneWidget);
       expect(find.text('Patient, infirmier traitant et constat du gardien.'), findsOneWidget);
       await cocher(t, 'sigPatient');
       await cocher(t, 'sigInfirmier');
       await finaliser();
-      expect(find.text('RG-07 — les trois signatures sont obligatoires.'), findsWidgets, reason: 'deux signatures ne suffisent pas');
+      expect(find.text('Les trois signatures sont obligatoires.'), findsWidgets, reason: 'deux signatures ne suffisent pas');
       await cocher(t, 'constatGardien');
       await finaliser();
-      expect(find.text('RG-06 — solde non apuré : une dérogation motivée est requise.'), findsOneWidget);
+      expect(find.text('Solde non apuré : une dérogation motivée est requise.'), findsOneWidget);
       await saisir(t, 'derogation', '   ');
       await finaliser();
-      expect(find.text('RG-06 — solde non apuré : une dérogation motivée est requise.'), findsWidgets, reason: 'une dérogation blanche ne vaut rien');
+      expect(find.text('Solde non apuré : une dérogation motivée est requise.'), findsWidgets, reason: 'une dérogation blanche ne vaut rien');
       expect(adm(m, 'ADM1')['statut'], 'en_cours');
       expect(adm(m, 'ADM1').containsKey('etatSortie'), isFalse);
     });
@@ -926,7 +930,7 @@ void main() {
       final m = base();
       await ouvrir(t, m, 'm3-sorties');
       await preparer(t, 1);
-      expect(find.text('RG-06 — Vérification financière satisfaite : le solde du patient est apuré.'), findsOneWidget);
+      expect(find.text('Vérification financière satisfaite : le solde du patient est apuré.'), findsOneWidget);
       for (final n in ['sigPatient', 'sigInfirmier', 'constatGardien']) {
         await cocher(t, n);
       }

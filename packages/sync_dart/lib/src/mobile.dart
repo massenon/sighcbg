@@ -9,19 +9,22 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show anneeCreationDossier, codePatient;
+import 'package:sigh_domaine/sigh_domaine.dart' show anneeCreationDossier, codePatient, mobValiderMonService, mobValiderTableauDirection;
 
 import 'commun.dart';
 import 'mere.dart' show collectionsConfigurationPoste, familles;
 import 'pont.dart' show Enveloppes;
 
 class ConfigMobile {
-  ConfigMobile({required this.port, required this.relais, required this.dbChemin, this.nom = 'mobile', this.intervalleMs = 150});
+  ConfigMobile({required this.port, required this.relais, required this.dbChemin, this.nom = 'mobile', this.intervalleMs = 150, this.delaiReponseRelaisMs});
   final int port;
   final String relais;
   final String dbChemin;
   final String nom;
   final int intervalleMs;
+
+  /// Le délai d'attente d'une réponse du relais (réglage `relais.delaiReponseMs` injecté par l'application) ; `null` : la valeur d'attente de la définition du domaine.
+  final int? delaiReponseRelaisMs;
 }
 
 class _Suspendu implements Exception {}
@@ -49,6 +52,9 @@ class _S {
 Set<String> get collectionsReglees => {...collectionsConfigurationPoste, ...familles.entries.where((e) => e.value == 'R').map((e) => e.key)};
 
 class Mobile {
+  /// Le délai d'attente d'une réponse du relais : le réglage injecté, sinon la valeur d'attente de la définition du domaine (jamais un nombre écrit ici).
+  Duration get _delaiRelais => Duration(milliseconds: cfg.delaiReponseRelaisMs ?? delaiReponseRelaisDefautMs());
+
   Mobile(this.cfg) : base = Base(cfg.dbChemin) {
     base.exec('''
       CREATE TABLE IF NOT EXISTS confirme (collection TEXT, id TEXT, data TEXT, fieldseq TEXT, archive INTEGER, dulot INTEGER DEFAULT 0, PRIMARY KEY (collection, id));
@@ -71,8 +77,17 @@ class Mobile {
   int? lotPurgeLe;
   HttpServer? _serveur;
 
+  /// La dernière erreur de synchronisation, par son CODE nommé (`reseau`, `jeton_expire`, `trou`…) ; `null` après un tour réussi. L'écran « Synchronisation » du téléphone la traduit sans jargon.
+  String? derniereErreur;
+
   String get uuid => base.meta('uuid')!;
   Enveloppes get _env => Enveloppes(base64.decode(base.meta('cle')!));
+
+  /// Les clés qui ouvrent la boîte : la clé en vigueur puis la précédente (après une rotation, les enveloppes déjà en route restent lisibles).
+  List<Enveloppes> _cles() => [
+        for (final k in const ['cle', 'cle_prec'])
+          if ((base.meta(k) ?? '').isNotEmpty) Enveloppes(base64.decode(base.meta(k)!))
+      ];
 
   // --- état local --------------------------------------------------------------------------------------------
   void appliquer(_S s, Map op, int seq) {
@@ -174,14 +189,20 @@ class Mobile {
   }
 
   // --- relais ---------------------------------------------------------------------------------------------------------
+  /// L'adresse du relais en service : celle que l'utilisateur a saisie à l'appairage (rangée dans la base du téléphone), sinon celle de la construction.
+  String get adresseRelais {
+    final saisie = base.meta('relais') ?? '';
+    return saisie.isNotEmpty ? saisie : cfg.relais;
+  }
+
   Future<Map<String, Object?>> rel(String methode, String chemin, [Map<String, Object?>? corps]) async {
-    final req = await _http.openUrl(methode, Uri.parse('${cfg.relais}$chemin')).timeout(const Duration(milliseconds: 1500));
+    final req = await _http.openUrl(methode, Uri.parse('$adresseRelais$chemin')).timeout(_delaiRelais);
     req.headers.contentType = ContentType.json;
     final jeton = base.meta('jeton');
     if (jeton != null && jeton.isNotEmpty) req.headers.set('Authorization', 'Bearer $jeton');
     if (corps != null) req.add(utf8.encode(enJson(corps)));
-    final rep = await req.close().timeout(const Duration(milliseconds: 1500));
-    final texte = await utf8.decoder.bind(rep).join().timeout(const Duration(milliseconds: 1500));
+    final rep = await req.close().timeout(_delaiRelais);
+    final texte = await utf8.decoder.bind(rep).join().timeout(_delaiRelais);
     final j = texte.isEmpty ? <String, Object?>{} : (jsonDecode(texte) as Map).cast<String, Object?>();
     if (rep.statusCode == 401 && j['code'] == 'appareil_revoque') {
       revoque();
@@ -202,6 +223,13 @@ class Mobile {
     for (final t in ['confirme', 'file', 'envois']) {
       base.exec('DELETE FROM $t');
     }
+    // Message dédié (24/11/2026) : le téléphone dit qu'il est RÉVOQUÉ, pas « hors ligne ».
+    derniereErreur = 'appareil_revoque';
+    // Le tableau de bord de la Direction s'efface avec l'appairage révoqué (donnée de la clinique).
+    for (final k in ['tableau_direction', 'tableau_direction_avant', 'mon_service']) {
+      base.poserMeta(k, '');
+    }
+    base.poserMeta('publication_suspendue_le', 0);
     base.poserMeta('suspendu', 1);
     suspendu = true;
   }
@@ -248,6 +276,9 @@ class Mobile {
         base.poserMeta('plage_annee', plage['annee'] ?? 0);
         base.poserMeta('profil', p['profil'] ?? '');
         base.poserMeta('fonction', p['fonction'] ?? '');
+        base.poserMeta('service', p['service'] ?? '');
+        // L'UTILISATEUR ATTRIBUÉ (24/11/2026) : l'identité que la mère a attribuée au téléphone (nom, rôle, agent, fonction ; jamais une empreinte). Vide : téléphone non attribué.
+        base.poserMeta('utilisateur', p['utilisateur'] is Map ? enJson(p['utilisateur']) : '');
         base.poserMeta('bienvenu', 1);
       case 'lot':
         base.poserMeta('lot_expire', p['expire']);
@@ -256,6 +287,9 @@ class Mobile {
           ecrireConfirme(x['collection'] as String, x['id'] as String,
               _S((x['data'] as Map).cast<String, Object?>(), (x['fieldseq'] as Map).cast<String, Object?>(), x['archive'] == true, true, true));
         }
+      case 'attribution':
+        // L'utilisateur attribué a changé à la console de la mère : la nouvelle identité remplace l'ancienne (le téléphone signe désormais en son nom).
+        base.poserMeta('utilisateur', p['utilisateur'] is Map ? enJson(p['utilisateur']) : '');
       case 'droits':
         // L'instantané de configuration de la mère : les droits (`rbac`, `modulesActifs`) et les réglages de la liste blanche mobile (`parametres`). Jamais du lot, donc jamais purgé
         // à l'expiration de la tournée. Une fiche déjà connue se fusionne champ par champ (le plus récent l'emporte) : une opération reçue avant l'instantané ne régresse pas.
@@ -271,6 +305,69 @@ class Mobile {
           if ((op['seq'] as num) > cs) base.poserMeta('curseur_seq', op['seq']);
           if (op['collection'] == 'rbac' || op['collection'] == 'modulesActifs') base.poserMeta('droits_maj_le', maintenantMs());
         }
+      case 'tableau_direction':
+        // Le tableau de bord de la Direction (23/11/2026) : un instantané d'agrégats non nominatifs et les éléments à valider. Il est RE-VÉRIFIÉ ici (schéma fermé) : un message non
+        // conforme n'est jamais rangé. L'instantané précédent est gardé pour la comparaison du pilotage ; un message plus ancien que celui que le téléphone détient est ignoré.
+        final tableau = p['tableau'];
+        if (mobValiderTableauDirection(tableau).isNotEmpty) {
+          alertes.add({'type': 'tableau_non_conforme'});
+          break;
+        }
+        // Un tableau postérieur à la notice « publication suspendue » est la REPRISE de la publication ; un tableau antérieur à la notice ne revient pas à l'écran.
+        final suspendueLe = base.metaInt('publication_suspendue_le');
+        if (suspendueLe > 0) {
+          if (((tableau as Map)['genere_le'] as int) <= suspendueLe) break;
+          base.poserMeta('publication_suspendue_le', 0);
+        }
+        final actuel = base.meta('tableau_direction') ?? '';
+        if (actuel.isNotEmpty) {
+          final avant = (jsonDecode(actuel) as Map).cast<String, Object?>();
+          if ((avant['genere_le'] as int) > ((tableau as Map)['genere_le'] as int)) break;
+          base.poserMeta('tableau_direction_avant', actuel);
+        }
+        base.poserMeta('tableau_direction', enJson(tableau));
+        base.poserMeta('tableau_direction_recu_le', maintenantMs());
+      case 'mon_service':
+        // « Mon service » (23/11/2026) : la vue des seuls patients du service du soignant, établie par la mère. RE-VÉRIFIÉE ici (schéma fermé) : un message non conforme n'est jamais rangé. Un message
+        // plus ancien que celui que le téléphone détient est ignoré ; un message antérieur à la notice « publication suspendue » ne revient pas à l'écran.
+        final vue = p['vue'];
+        if (mobValiderMonService(vue).isNotEmpty) {
+          alertes.add({'type': 'mon_service_non_conforme'});
+          break;
+        }
+        final suspendueService = base.metaInt('publication_suspendue_le');
+        if (suspendueService > 0) {
+          if (((vue as Map)['genere_le'] as int) <= suspendueService) break;
+          base.poserMeta('publication_suspendue_le', 0);
+        }
+        final actuelleVue = base.meta('mon_service') ?? '';
+        if (actuelleVue.isNotEmpty && ((jsonDecode(actuelleVue) as Map)['genere_le'] as int) > ((vue as Map)['genere_le'] as int)) break;
+        base.poserMeta('mon_service', enJson(vue));
+        base.poserMeta('mon_service_recu_le', maintenantMs());
+      case 'publication_suspendue':
+        // La clinique a coupé la publication (23/11/2026) : le téléphone retire ce qu'il détenait (instantané, ventilations, éléments à valider) et le dit à l'écran. La reprise est le prochain tableau.
+        final le = p['genere_le'];
+        if (le is! int || le <= 0) {
+          alertes.add({'type': 'publication_suspendue_non_conforme'});
+          break;
+        }
+        base.poserMeta('publication_suspendue_le', le);
+        for (final k in ['tableau_direction', 'tableau_direction_avant', 'mon_service']) {
+          base.poserMeta(k, '');
+        }
+        base.poserMeta('tableau_direction_recu_le', maintenantMs());
+        base.poserMeta('mon_service_recu_le', maintenantMs());
+      case 'cle':
+        // ROTATION DE LA CLÉ du téléphone (« Tourner la clé » à la mère, 24/11/2026) : la clé neuve, reçue chiffrée sous l'ancienne, chiffre tout ce qui suit ; l'ancienne reste lisible
+        // pour les enveloppes déjà en route. Le téléphone suit SEUL : rien à faire pour la personne (l'écran le dit, sans alarme).
+        base.poserMeta('cle_prec', base.meta('cle') ?? '');
+        base.poserMeta('cle', '${p['cle']}');
+        base.poserMeta('cle_tournee_le', maintenantMs());
+      case 'a_reappairer':
+        // « Changer de relais » à la mère (24/11/2026) : la mère l'annonce dans la boîte de l'ANCIEN relais avant de partir ; le téléphone le dit (message dédié) et garde l'adresse
+        // du nouveau relais pour la saisie du nouveau code. Rien n'est effacé.
+        base.poserMeta('a_reappairer', 1);
+        base.poserMeta('nouveau_relais', '${p['adresse'] ?? ''}');
       case 'accuse':
         if (p['erreur'] == 'epoch_inconnue') {
           revoque();
@@ -287,12 +384,20 @@ class Mobile {
     }
   }
 
-  Future<void> cycle() async {
+  Future<void>? _cycleEnCours;
+
+  /// Un tour de synchronisation. Jamais deux à la fois : le bouton « Synchroniser maintenant » du téléphone et la boucle rejoignent le même tour (un rang n'est alloué qu'une fois).
+  Future<void> cycle() => _cycleEnCours ??= _cycleReel().whenComplete(() => _cycleEnCours = null);
+
+  Future<void> _cycleReel() async {
     if (suspendu || (base.meta('jeton') ?? '').isEmpty) return;
     try {
       purgerLotExpire();
       // 1. ma boîte
-      final maxN = (await rel('GET', '/compteur'))['max_n'] as int;
+      final compteur = await rel('GET', '/compteur');
+      final maxN = compteur['max_n'] as int;
+      // Le relais dit, sans rien d'autre, si la MÈRE ne donne plus signe au-delà de SON seuil réglé (24/11/2026) : message dédié « mère coupée ».
+      final mereSilencieuse = compteur['mere_silencieuse'] == true;
       var dernier = base.metaInt('curseur_n');
       while (maxN > dernier) {
         final envs = (await rel('GET', '/releve?dir=vers_mobile&appareil=$uuid&depuis_n=$dernier&limite=50'))['env'] as List;
@@ -302,17 +407,25 @@ class Mobile {
           final n = enveloppe['n'] as int;
           if (n != dernier + 1) {
             alertes.add({'type': 'trou', 'attendu': dernier + 1, 'recu': n});
+            derniereErreur = 'trou';
             return;
           }
-          Map<String, Object?> p;
-          try {
-            p = await _env.dechiffrer(enveloppe);
-          } catch (_) {
+          Map<String, Object?>? p;
+          for (final c in _cles()) {
+            try {
+              p = await c.dechiffrer(enveloppe);
+              break;
+            } catch (_) {/* clé suivante */}
+          }
+          if (p == null) {
+            // Aucune des clés du téléphone n'ouvre l'enveloppe : clé changée sans qu'il la reçoive, ou message altéré. Message dédié, le téléphone s'arrête sur ce rang.
             alertes.add({'type': 'authentification', 'n': n});
+            derniereErreur = 'cle_tournee';
             return;
           }
+          final charge = p;
           base.tx(() {
-            recevoir(p);
+            recevoir(charge);
             base.poserMeta('curseur_n', n);
           });
           dernier = n;
@@ -338,11 +451,16 @@ class Mobile {
       }
       horsLigne = false;
       tentatives = 0;
+      // Le relais répond : restent deux cas DÉDIÉS (24/11/2026) que l'écran dit avec leur geste : la mère annonce un changement de relais, ou elle ne donne plus signe.
+      derniereErreur = base.meta('a_reappairer') == '1' ? 'a_reappairer' : (mereSilencieuse ? 'mere_silencieuse' : null);
+      base.poserMeta('sync_ok_le', maintenantMs());
     } on _Suspendu {
       return;
-    } catch (_) {
+    } catch (e) {
       horsLigne = true;
       tentatives++;
+      // Le relais ne répond pas (réseau du téléphone, relais en panne) : `relais_injoignable`, distinct d'un refus nommé du relais.
+      derniereErreur = e is _ErrRelais ? (e.code ?? 'http_${e.statut}') : 'relais_injoignable';
     }
   }
 
@@ -358,23 +476,60 @@ class Mobile {
     switch (cle) {
       case 'POST /appairer':
         // E1600 : le profil et la fonction ne sont PAS déclarés ici, ils arrivent par la bienvenue de la mère (ils viennent du code qu'elle a émis).
+        // L'adresse du relais peut être saisie sur le téléphone (essai en réseau local : `http://10.0.2.2:8100`) ; sinon celle de la construction.
+        final saisie = normaliserAdresseRelais('${b['relais'] ?? ''}');
+        final adresse = saisie.isNotEmpty ? saisie : adresseRelais;
+        if (!adresseRelaisValide(adresse)) {
+          return (422, {'code': 'adresse_relais_invalide', 'motif': 'L’adresse du relais « $adresse » n’est pas valide.', 'geste': 'Saisir l’adresse du relais, par exemple https://relais.exemple.bj ou http://192.168.1.10:8100'});
+        }
         base.poserMeta('cle', b['cle']);
-        final req = await _http.postUrl(Uri.parse('${cfg.relais}/appairage'));
-        req.headers.contentType = ContentType.json;
-        req.add(utf8.encode(enJson({'code': b['code'], 'uuid': uuid})));
-        final rep = await req.close();
-        final j = (jsonDecode(await utf8.decoder.bind(rep).join()) as Map).cast<String, Object?>();
-        if (rep.statusCode >= 400) return (rep.statusCode, j);
+        final Map<String, Object?> j;
+        final int statut;
+        try {
+          final req = await _http.postUrl(Uri.parse('$adresse/appairage')).timeout(_delaiRelais);
+          req.headers.contentType = ContentType.json;
+          req.add(utf8.encode(enJson({'code': b['code'], 'uuid': uuid})));
+          final rep = await req.close().timeout(_delaiRelais);
+          final texte = await utf8.decoder.bind(rep).join().timeout(_delaiRelais);
+          statut = rep.statusCode;
+          try {
+            j = texte.trim().startsWith('{') ? (jsonDecode(texte) as Map).cast<String, Object?>() : <String, Object?>{};
+          } catch (_) {
+            return (502, {'code': 'relais_reponse_invalide', 'motif': 'Le relais à $adresse a répondu autre chose qu’un relais SIGH.', 'geste': 'Vérifier l’adresse du relais'});
+          }
+        } catch (_) {
+          return (503, {'code': 'relais_injoignable', 'motif': 'Le relais à $adresse ne répond pas.', 'geste': 'Vérifier l’adresse du relais et la connexion Internet du téléphone'});
+        }
+        if (statut >= 400) return (statut, j.isEmpty ? {'code': 'relais_reponse_invalide', 'motif': 'Le relais à $adresse a répondu une erreur $statut sans la nommer.', 'geste': 'Vérifier l’adresse du relais'} : j);
+        base.poserMeta('relais', adresse);
         base.poserMeta('jeton', j['jeton']);
         base.poserMeta('epoch', 1);
         base.poserMeta('suspendu', 0);
         suspendu = false;
         base.poserMeta('sortie_n', 1);
+        base.poserMeta('premiere_connexion_signalee', 0);
         final env = await _env.chiffrer({'type': 'hello', 'code': b['code'], 'plateforme': 'banc'}, id: '$uuid-1', appareil: uuid, dir: 'vers_mere', n: 1);
         base.exec('INSERT INTO envois(n,enveloppe,ops) VALUES(?,?,?)', [1, enJson(env), '[]']);
         return (200, {'uuid': uuid});
+      case 'POST /premiere-connexion':
+        // La PREMIÈRE CONNEXION de l'utilisateur attribué (code d'appairage consommé, mot de passe local défini) : un message chiffré à la mère, qui la date et la notifie. Il ne porte
+        // AUCUN secret (ni le code, ni le mot de passe, ni son empreinte) : sa date seule. Envoyé une fois.
+        if ((base.meta('utilisateur') ?? '').isEmpty) return (409, {'code': 'telephone_non_attribue', 'motif': 'Ce téléphone n’est attribué à aucun utilisateur.', 'geste': 'Utiliser le code PIN'});
+        if (base.meta('premiere_connexion_signalee') == '1') return (200, {'deja': true});
+        final np = base.metaInt('sortie_n') + 1;
+        base.poserMeta('sortie_n', np);
+        final envp = await _env.chiffrer({'type': 'premiere_connexion', 'le': maintenantMs()}, id: '$uuid-$np', appareil: uuid, dir: 'vers_mere', n: np);
+        base.exec('INSERT INTO envois(n,enveloppe,ops) VALUES(?,?,?)', [np, enJson(envp), '[]']);
+        base.poserMeta('premiere_connexion_signalee', 1);
+        return (200, {'ok': true});
       case 'GET /secret':
         return (200, {'jeton': base.meta('jeton')});
+      case 'POST /synchroniser':
+        // « Synchroniser maintenant » (23/11/2026) : un tour, tout de suite (ou celui qui est déjà en cours). Le résultat se lit dans l'état : date de la dernière réussite, erreur nommée.
+        await cycle();
+        return (200, {'hors_ligne': horsLigne, 'derniere_erreur': derniereErreur, 'derniere_sync_le': base.metaInt('sync_ok_le') == 0 ? null : base.metaInt('sync_ok_le')});
+      case 'POST /reappairer':
+        return reappairer(b);
       case 'POST /ecrire':
         // Famille R : la configuration (droits, activités fermées, référentiels) est RÉGLÉE SUR LA MÈRE. Le téléphone la reçoit, il ne l'écrit pas : refus nommé,
         // rien n'est mis en file (la mère le refuserait aussi, `droit_refuse`).
@@ -386,11 +541,34 @@ class Mobile {
         return (200, vue(q['collection'] ?? '', q['id'] ?? '').json());
       case 'GET /liste':
         return (200, liste(q['collection'] ?? ''));
+      case 'GET /tableau':
+        // Le tableau de bord de la Direction : ce que la mère a diffusé (jamais recalculé ici), l'instantané précédent et l'heure de réception. `null` : rien reçu.
+        final t = base.meta('tableau_direction') ?? '', a = base.meta('tableau_direction_avant') ?? '';
+        return (200, {
+          'tableau': t.isEmpty ? null : jsonDecode(t),
+          'avant': a.isEmpty ? null : jsonDecode(a),
+          'recu_le': base.metaInt('tableau_direction_recu_le'),
+          'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
+        });
+      case 'GET /mon-service':
+        // « Mon service » : ce que la mère a diffusé (jamais recalculé ici) et l'heure de réception. `null` : rien reçu.
+        final v = base.meta('mon_service') ?? '';
+        return (200, {
+          'vue': v.isEmpty ? null : jsonDecode(v),
+          'recu_le': base.metaInt('mon_service_recu_le'),
+          'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
+        });
       case 'GET /etat':
         return (200, {
           'hors_ligne': horsLigne, 'tentatives': tentatives, 'suspendu': suspendu, 'exports': exports, 'alertes': alertes,
-          'uuid': uuid, 'bienvenu': base.meta('bienvenu') == '1', 'profil': (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil'), 'fonction': (base.meta('fonction') ?? '').isEmpty ? null : base.meta('fonction'), 'epoch': base.metaInt('epoch', 1), 'curseur_n': base.metaInt('curseur_n'),
+          'uuid': uuid, 'bienvenu': base.meta('bienvenu') == '1', 'profil': (base.meta('profil') ?? '').isEmpty ? null : base.meta('profil'), 'fonction': (base.meta('fonction') ?? '').isEmpty ? null : base.meta('fonction'), 'service': (base.meta('service') ?? '').isEmpty ? null : base.meta('service'), 'epoch': base.metaInt('epoch', 1), 'curseur_n': base.metaInt('curseur_n'),
+          'utilisateur': (base.meta('utilisateur') ?? '').isEmpty ? null : jsonDecode(base.meta('utilisateur')!),
           'lot_expire': base.metaInt('lot_expire'), 'droits_maj_le': base.metaInt('droits_maj_le'),
+          'derniere_sync_le': base.metaInt('sync_ok_le') == 0 ? null : base.metaInt('sync_ok_le'), 'derniere_erreur': derniereErreur, 'protocole': versionProtocole,
+          'suspendue_le': base.metaInt('publication_suspendue_le') == 0 ? null : base.metaInt('publication_suspendue_le'),
+          // 24/11/2026 : l'annonce d'un changement de relais (et la nouvelle adresse, pour la saisie du nouveau code) et la date de la dernière rotation de clé suivie.
+          'a_reappairer': base.meta('a_reappairer') == '1', 'nouveau_relais': (base.meta('nouveau_relais') ?? '').isEmpty ? null : base.meta('nouveau_relais'),
+          'cle_tournee_le': base.metaInt('cle_tournee_le') == 0 ? null : base.metaInt('cle_tournee_le'),
           'en_attente': base.select("SELECT COUNT(*) AS n FROM file WHERE etat IN ('en_attente','envoyee')").first['n'],
           'a_traiter': base.select("SELECT resultat FROM file WHERE etat='refusee'").map((r) => jsonDecode(r['resultat'] as String)).toList(),
           'resultats': base.select('SELECT id,etat,resultat FROM file ORDER BY ordre').map((r) => {
@@ -403,15 +581,74 @@ class Mobile {
     return (404, {'code': 'commande_inconnue'});
   }
 
+  /// Les réglages de session que le RÉAPPAIRAGE remplace (identité de l'appareil comprise) : sauvegardés avant, rendus si le nouveau code est refusé.
+  static const List<String> _metaSession = [
+    'uuid', 'cle', 'jeton', 'epoch', 'suspendu', 'sortie_n', 'curseur_n', 'profil', 'fonction', 'service', 'utilisateur', 'premiere_connexion_signalee', 'bienvenu', 'plage_prochain', 'plage_fin', 'plage_annee', 'droits_maj_le', 'lot_expire',
+    'mon_service', 'mon_service_recu_le', 'tableau_direction', 'tableau_direction_avant', 'tableau_direction_recu_le', 'publication_suspendue_le', 'sync_ok_le',
+    // 24/11/2026 : la clé précédente (rotation) et l'annonce d'un changement de relais appartiennent à la session : un réappairage réussi les efface.
+    'cle_prec', 'cle_tournee_le', 'a_reappairer', 'nouveau_relais',
+  ];
+
+  /// RÉAPPAIRAGE (Direction, 23/11/2026) : un téléphone déjà appairé sans service reprend un NOUVEAU code qui nomme son service. Le relais refuse qu'un appareil déjà appairé reprenne un code (il faut un
+  /// nouvel appareil) : le téléphone prend donc une NOUVELLE identité, garde ses saisies non envoyées (elles repartent sous la nouvelle identité, rejouables) et abandonne l'ancienne session. Si le nouveau
+  /// code est refusé, RIEN ne change : l'ancienne session est rendue telle quelle (jamais un téléphone laissé sans appairage par une faute de frappe).
+  Future<(int, Object?)> reappairer(Map<String, Object?> b) async {
+    final avant = {for (final k in _metaSession) k: base.meta(k)};
+    final enveloppes = base.select('SELECT n, enveloppe, depose, ops FROM envois').map((r) => {...r}).toList();
+    void rendre() {
+      for (final e in avant.entries) {
+        if (e.value == null) {
+          base.exec('DELETE FROM meta WHERE k=?', [e.key]);
+        } else {
+          base.poserMeta(e.key, e.value);
+        }
+      }
+      base.exec('DELETE FROM envois');
+      for (final r in enveloppes) {
+        base.exec('INSERT INTO envois(n,enveloppe,depose,ops) VALUES(?,?,?,?)', [r['n'], r['enveloppe'], r['depose'], r['ops']]);
+      }
+      suspendu = base.meta('suspendu') == '1';
+    }
+
+    for (final k in _metaSession) {
+      base.exec('DELETE FROM meta WHERE k=?', [k]);
+    }
+    base.exec('DELETE FROM envois');
+    base.poserMeta('uuid', uuid7());
+    try {
+      final r = await commande('POST /appairer', b, const {});
+      if (r.$1 >= 400) {
+        rendre();
+        return r;
+      }
+      // La session précédente est abandonnée : les envois déjà partis sous l'ancienne identité mais pas acquittés repartent sous la nouvelle.
+      base.exec("UPDATE file SET etat='en_attente' WHERE etat='envoyee'");
+      for (final k in const ['mon_service', 'tableau_direction', 'tableau_direction_avant']) {
+        base.exec('DELETE FROM meta WHERE k=?', [k]);
+      }
+      derniereErreur = null;
+      horsLigne = false;
+      tentatives = 0;
+      return r;
+    } catch (_) {
+      rendre();
+      rethrow;
+    }
+  }
+
   Future<void> demarrer() async {
     _serveur = await HttpServer.bind(InternetAddress.loopbackIPv4, cfg.port);
     unawaited(boucle());
+    // ROBUSTESSE (10/12/2026) : le corps se lit DANS le `try` : un client qui coupe pendant l'envoi reçoit un refus nommé, le processus continue.
     _serveur!.listen((req) async {
-      final b = await corpsJson(req);
       int st;
       Object? out;
       try {
+        final b = await corpsJson(req);
         (st, out) = await commande('${req.method} ${req.uri.path}', b, req.uri.queryParameters);
+      } on Err catch (e) {
+        st = e.statut;
+        out = e.corps;
       } catch (e) {
         st = 500;
         out = {'code': e is _ErrRelais ? e.code : 'erreur', 'motif': '$e'};

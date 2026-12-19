@@ -1,0 +1,76 @@
+{
+  "_source": "Direction, 09/12/2026 (remplace VD-14) : accouchements A/001/26 (3 chiffres au moins), naissances N/0001/26 (4 chiffres au moins), dossiers patients <sigle>/001/27 (3 chiffres au moins). Année sur 2 chiffres APRÈS le rang ; remise à 1 le 1er janvier ; largeur MINIMALE (999 puis 1000, jamais tronqué) ; préfixe, largeur, année et séparateur réglables par version datée. RG-01 : un code déjà attribué n'est jamais réécrit ; l'ancienne forme (…/7/26) et la nouvelle (…/007/26) se lisent ensemble. Sigle d'essai neutre : CLI.",
+  "sigle": "CLI",
+  "codePatient": [
+    {"nom": "premier dossier de l'année", "ordre": 1, "annee": 2026, "attendu": "CLI/001/26"},
+    {"nom": "rang à 3 chiffres", "ordre": 999, "annee": 2026, "attendu": "CLI/999/26"},
+    {"nom": "999 puis 1000 : jamais tronqué", "ordre": 1000, "annee": 2026, "attendu": "CLI/1000/26"},
+    {"nom": "rang à 5 chiffres", "ordre": 12345, "annee": 2027, "attendu": "CLI/12345/27"},
+    {"nom": "année donnée en texte", "ordre": 5, "annee": "2026", "attendu": "CLI/005/26"},
+    {"nom": "année donnée sur 2 chiffres", "ordre": 12, "annee": 27, "attendu": "CLI/012/27"}
+  ],
+  "lecture": [
+    {"code": "CLI/7/26", "rang": 7, "annee": "26"},
+    {"code": "CLI/007/26", "rang": 7, "annee": "26"},
+    {"code": "CLI/1000/26", "rang": 1000, "annee": "26"},
+    {"code": "CLI7/25", "rang": 7, "annee": "25"},
+    {"code": "CLI-7-26", "rang": null},
+    {"code": "", "rang": null}
+  ],
+  "prochainCode": [
+    {"nom": "registre vide", "maintenant": "2026-12-09", "codes": [], "attendu": "CLI/001/26"},
+    {"nom": "ancienne forme …/7/26 puis nouvelle : …/008/26 (le code ancien n'est pas réécrit)", "maintenant": "2026-12-09", "codes": [["CLI/7/26", "actif"]], "attendu": "CLI/008/26"},
+    {"nom": "les deux formes se lisent ensemble", "maintenant": "2026-12-09", "codes": [["CLI/7/26", "actif"], ["CLI/008/26", "actif"], ["CLI530/26", "archive"]], "attendu": "CLI/531/26"},
+    {"nom": "999 puis 1000", "maintenant": "2026-12-09", "codes": [["CLI/999/26", "actif"]], "attendu": "CLI/1000/26"},
+    {"nom": "31/12 : le rang continue dans l'année", "maintenant": "2026-12-31", "codes": [["CLI/041/26", "actif"]], "attendu": "CLI/042/26"},
+    {"nom": "01/01 : remise à 1 sous la nouvelle année", "maintenant": "2027-01-01", "codes": [["CLI/041/26", "actif"], ["CLI/7/26", "archive"]], "attendu": "CLI/001/27"},
+    {"nom": "un dossier archivé garde son rang", "maintenant": "2026-12-09", "codes": [["CLI/040/26", "archive"], ["CLI/3/26", "actif"]], "attendu": "CLI/041/26"}
+  ],
+  "doublons": [
+    {"nom": "CLI/007/26 saisi alors que CLI/7/26 existe : même dossier, refusé", "existants": ["CLI/7/26"], "saisi": "CLI/007/26", "attendu": "PATIENT_CODE_DEJA_ATTRIBUE"},
+    {"nom": "CLI/7/26 saisi alors que CLI/007/26 existe : refusé", "existants": ["CLI/007/26"], "saisi": "cli/7/26", "attendu": "PATIENT_CODE_DEJA_ATTRIBUE"},
+    {"nom": "même rang, autre année : admis", "existants": ["CLI/7/26"], "saisi": "CLI/007/27", "attendu": null},
+    {"nom": "même rang, autre sigle : admis", "existants": ["XYZ/7/26"], "saisi": "CLI/007/26", "attendu": null}
+  ],
+  "series": [
+    {"nom": "accouchements : premier de l'année", "serie": "maternite.accouchements", "date": "2026-12-09", "existants": [], "attendu": "A/001/26"},
+    {"nom": "accouchements : plus grand rang + 1", "serie": "maternite.accouchements", "date": "2026-12-09", "existants": ["A/009/26", "A/3/26"], "attendu": "A/010/26"},
+    {"nom": "accouchements : 999 puis 1000", "serie": "maternite.accouchements", "date": "2026-12-09", "existants": ["A/999/26"], "attendu": "A/1000/26"},
+    {"nom": "accouchements : 31/12", "serie": "maternite.accouchements", "date": "2026-12-31", "existants": ["A/041/26"], "attendu": "A/042/26"},
+    {"nom": "accouchements : 01/01, remise à 1", "serie": "maternite.accouchements", "date": "2027-01-01", "existants": ["A/041/26"], "attendu": "A/001/27"},
+    {"nom": "accouchements : un numéro de l'ancien format (ACC-0012) reste tel quel et ne compte pas dans la série annuelle", "serie": "maternite.accouchements", "date": "2026-12-09", "existants": ["ACC-0012"], "attendu": "A/001/26"},
+    {"nom": "naissances : premier de l'année", "serie": "maternite.naissances", "date": "2026-12-09", "existants": [], "attendu": "N/0001/26"},
+    {"nom": "naissances : 9999 puis 10000", "serie": "maternite.naissances", "date": "2026-12-09", "existants": ["N/9999/26"], "attendu": "N/10000/26"},
+    {"nom": "naissances : 01/01, remise à 1", "serie": "maternite.naissances", "date": "2027-01-01", "existants": ["N/0041/26"], "attendu": "N/0001/27"},
+    {"nom": "naissances : un accouchement ne compte pas", "serie": "maternite.naissances", "date": "2026-12-09", "existants": ["A/050/26"], "attendu": "N/0001/26"}
+  ],
+  "versionsDatees": [
+    {"nom": "séparateur et largeur réglés par une version datée", "version": {"code": "patients.dossiers", "dateEffet": "2026-01-01", "separateur": "-", "largeur": 4}, "ordre": 7, "annee": 2026, "attendu": "CLI-0007-26", "relu": 7},
+    {"nom": "préfixe saisi : il remplace le sigle", "version": {"code": "patients.dossiers", "dateEffet": "2026-01-01", "prefixe": "DOS"}, "ordre": 7, "annee": 2026, "attendu": "DOS/007/26", "relu": 7},
+    {"nom": "accouchements sur 4 chiffres", "version": {"code": "maternite.accouchements", "dateEffet": "2026-01-01", "largeur": 4}, "serie": "maternite.accouchements", "date": "2026-12-09", "existants": ["A/012/26"], "attendu": "A/0013/26"}
+  ],
+  "continuiteAncienFormat": [
+    {"nom": "J1 : 37 accouchements ACC-… en 2026 → A/038/26", "serie": "maternite.accouchements", "date": "2026-12-09T10:00:00", "anciens": {"prefixe": "ACC-", "annee": 2026, "nombre": 37, "rangDepart": 1}, "nouveaux": [], "attendu": "A/038/26"},
+    {"nom": "J1 : ancien rang global (ACC-0120…) : c'est le NOMBRE de l'année qui compte", "serie": "maternite.accouchements", "date": "2026-12-09T10:00:00", "anciens": {"prefixe": "ACC-", "annee": 2026, "nombre": 37, "rangDepart": 84}, "nouveaux": [], "attendu": "A/038/26"},
+    {"nom": "J1 : les numéros ACC-… de 2025 ne comptent pas pour 2026", "serie": "maternite.accouchements", "date": "2026-12-09T10:00:00", "anciens": {"prefixe": "ACC-", "annee": 2025, "nombre": 12, "rangDepart": 1}, "nouveaux": [], "attendu": "A/001/26"},
+    {"nom": "J1 : après A/038/26 et A/039/26, le nouveau format suit son propre rang", "serie": "maternite.accouchements", "date": "2026-12-09T10:00:00", "anciens": {"prefixe": "ACC-", "annee": 2026, "nombre": 37, "rangDepart": 1}, "nouveaux": ["A/038/26", "A/039/26"], "attendu": "A/040/26"},
+    {"nom": "J1 : 12 naissances NAI-… en 2026 → N/0013/26", "serie": "maternite.naissances", "date": "2026-12-09T10:00:00", "anciens": {"prefixe": "NAI-", "annee": 2026, "nombre": 12, "rangDepart": 1}, "nouveaux": [], "attendu": "N/0013/26"},
+    {"nom": "J1 : au 1er janvier 2027, la série repart à 1", "serie": "maternite.naissances", "date": "2027-01-01T08:00:00", "anciens": {"prefixe": "NAI-", "annee": 2026, "nombre": 12, "rangDepart": 1}, "nouveaux": ["N/0013/26"], "attendu": "N/0001/27"}
+  ],
+  "deuxPostes": {
+    "_doc": "Ce qui existe déjà (plages.dart, 17/11/2026) : la mère attribue à chaque poste des plages de rangs par série et par année, jamais chevauchantes ; un poste tire dans la sienne. Le format du 09/12 ne change que l'écriture du rang.",
+    "annee": 2026,
+    "plages": [
+      {"nom": "patients", "annee": 2026, "debut": 1, "fin": 50, "appareil": "F1"},
+      {"nom": "patients", "annee": 2026, "debut": 51, "fin": 100, "appareil": "F2"}
+    ],
+    "tirages": [
+      {"appareil": "F1", "rang": 1, "attendu": "CLI/001/26"},
+      {"appareil": "F2", "rang": 51, "attendu": "CLI/051/26"},
+      {"appareil": "F1", "rang": 50, "attendu": "CLI/050/26"}
+    ],
+    "demandeChevauchante": {"debut": 40, "fin": 60, "refus": "plage_chevauchement"},
+    "prochainDebut": 101,
+    "anneeSuivante": {"annee": 2027, "debut": 1, "fin": 50, "refus": null}
+  }
+}

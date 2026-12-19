@@ -77,7 +77,7 @@ void main() {
     List<Map<String, Object?>> piece(DateTime d) => cpdEcrituresRetenueAib(
         retenue: r, numero: 'N', date: isoJour(d), reference: 'FF-1', fournisseur: 'GPB', pieceId: 'FF0001', comptes: cpaComptesALaDate(fiches, d));
     final avant = piece(DateTime(2026, 10, 15));
-    expect([avant[0]['compte'], avant[1]['compte']], ['401000', '4478'], reason: 'avant la version 2 : les comptes d’origine');
+    expect([avant[0]['compte'], avant[1]['compte']], ['401000', '447000'], reason: 'avant la version 2 : les comptes d’origine');
     final apres = piece(DateTime(2026, 11, 15));
     expect([apres[0]['compte'], apres[1]['compte']], ['401100', '4479']);
     expect(apres.fold<num>(0, (s, l) => s + (l['debit'] as num)), apres.fold<num>(0, (s, l) => s + (l['credit'] as num)));

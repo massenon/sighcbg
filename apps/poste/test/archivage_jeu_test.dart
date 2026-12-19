@@ -5,17 +5,18 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/modules/cfg/cfb_commun.dart' show cfbPoserReglage;
 import 'package:sigh_poste/modules/cfg/cfb_systeme.dart';
+import 'aide_admin.dart';
 
 /// D6 (Direction, 09/11/2026) : la mise en production ARCHIVE le jeu de démonstration (RG-14). Banc au GESTE, sur le magasin du jeu LIVRÉ
 /// (`assets/donnees/jeu`) : aucune fiche d'activité active après, brouillons compris et jamais validés, essentielles intactes, journal conservé et enrichi, bilan
 /// exact, restauration depuis la Corbeille, refus sans bascule ni motif, compteurs de numérotation qui ne reculent pas (RG-01).
-Magasin livre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin livre() => avecAdminInstallation(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'));
 
 String instantane(Magasin m, Iterable<String> noms) => jsonEncode({for (final n in noms) n: m.collection(n).toutes});
 
 List<String> activite(Magasin m) => [
       for (final n in cfbNomsCollections())
-        if (!{...cfbEssentielles, ...cfbCollectionsTechniques}.contains(n)) n
+        if (!cfbCollectionsConservees().contains(n)) n
     ];
 
 void main() {
@@ -39,7 +40,8 @@ void main() {
     late String essentiellesAvant;
     late String codePatient, rangFacture, numeroEcriture;
     late int paiementsAvant;
-    final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+    late Map<String, int> fictifsAvant;
+    final conservees = cfbCollectionsConservees();
     final auj = DateTime(2026, 11, 9);
 
     setUpAll(() {
@@ -49,9 +51,10 @@ void main() {
       auditAvant = m.collection('audit').toutes.length;
       activesAvant = {for (final n in activite(m)) n: m.collection(n).actives.length};
       brouillonsAvant = [for (final n in activite(m)) if (n != 'echeancesFiscales') ...m.collection(n).actives.where(cfbEstBrouillon)].length;
+      fictifsAvant = {for (final n in cfbFichesDuJeuConservees.keys) n: m.collection(n).actives.where((f) => cfbEstFicheDuJeuConservee(n, f)).length};
       paiementsAvant = m.collection('echeancesFiscales').toutes.where(cfbEcheanceAPaiement).length;
       archiveesAvant = [for (final n in cfbNomsCollections()) m.collection(n).archivees.length].fold(0, (a, b) => a + b);
-      essentiellesAvant = instantane(m, [for (final n in cfbNomsCollections()) if (conservees.contains(n) && n != 'audit' && n != 'reglages') n]);
+      essentiellesAvant = instantane(m, [for (final n in cfbNomsCollections()) if (conservees.contains(n) && !{'audit', 'reglages', ...cfbFichesDuJeuConservees.keys}.contains(n)) n]);
       codePatient = patProchainCode(m.collection('patients').toutes, auj);
       rangFacture = '${rangSerieFactures('FN-2026-', m.collection('factures').toutes)}';
       numeroEcriture = cpaNumeroPiece('CAI', 2026, m.collection('ecritures').toutes);
@@ -86,17 +89,23 @@ void main() {
     test('les BROUILLONS sont archivés comme les autres, jamais validés au passage', () {
       final ecr = m.collection('ecritures').toutes;
       final brouillons = ecr.where((e) => e['statutAvantArchivage'] == 'brouillon');
-      expect(brouillons.length, 642);
+      // 644 depuis le 07/12/2026 : l'avoir d'une facture d'assuré réduit DEUX créances (compagnie 411120 et patient), une ligne de plus par avoir du jeu (deux avoirs).
+      expect(brouillons.length, 644);
       expect(brouillons.every((e) => e['statut'] == 'archive' && e['validePar'] == null && e['valideLe'] == null), isTrue);
       expect(ecr.where((e) => e['statut'] == 'validee'), isEmpty, reason: 'rien n\'est (re)validé');
       expect(bilan.totalBrouillons, brouillonsAvant);
-      expect(bilan.brouillons['ecritures'], 642);
+      expect(bilan.brouillons['ecritures'], 644);
       expect(bilan.brouillons['resultatsImagerie'], 6);
     });
 
     test('les collections ESSENTIELLES sont intactes — personnel et salaires compris', () {
-      final noms = [for (final n in cfbNomsCollections()) if (conservees.contains(n) && n != 'audit' && n != 'reglages') n];
+      final noms = [for (final n in cfbNomsCollections()) if (conservees.contains(n) && !{'audit', 'reglages', ...cfbFichesDuJeuConservees.keys}.contains(n)) n];
       expect(instantane(m, noms), essentiellesAvant);
+      // Les référentiels conservés qui portent des fiches fictives (prestataires, produits, fournisseurs, souscripteurs, ambulances) les perdent (Direction, 21/11/2026) : archivées, jamais supprimées.
+      fictifsAvant.forEach((n, nb) {
+        expect(nb, greaterThan(0), reason: n);
+        expect(m.collection(n).actives.where((f) => cfbEstFicheDuJeuConservee(n, f)), isEmpty, reason: n);
+      });
       expect(m.collection('personnel').toutes.every((p) => p['salaireBase'] != null), isTrue);
     });
 
@@ -120,7 +129,10 @@ void main() {
       // « Migration » au journal, qui n'est pas un geste d'archivage. On la compte à part au lieu d'assouplir le compte.
       final migrations = a.where((l) => l['action'] == 'Migration').length;
       expect(migrations, lessThanOrEqualTo(1), reason: 'au plus une ligne de migration des garanties');
-      expect(a.length - migrations, auditAvant + bilan.tables + 2, reason: 'les entrées antérieures restent ; + une par collection ; + échéances ; + synthèse (hors migration)');
+      // + 1 depuis le 21/11/2026 : la mise en production enregistre la date d'installation (« Date d'installation enregistrée »), ce qui réinitialise les échéances (Direction).
+      final installation = a.where((l) => l['action'] == 'Date d’installation enregistrée').length;
+      expect(installation, 1);
+      expect(a.length - migrations - installation, auditAvant + bilan.tables + 2, reason: 'les entrées antérieures restent ; + une par collection ; + échéances ; + synthèse (hors migration et installation)');
       expect(a.any((l) => l['action'] == 'Geste antérieur à l’archivage'), isTrue);
       final parTable = a.where((l) => l['action'] == 'Archivage du jeu de démonstration').toList();
       expect(parTable.length, bilan.tables);
@@ -134,7 +146,7 @@ void main() {
     });
 
     test('le bilan dit combien de fiches par collection et combien de brouillons', () {
-      final attendu = {for (final e in activesAvant.entries) if (e.key != 'echeancesFiscales' && e.value > 0) e.key: e.value};
+      final attendu = {for (final e in activesAvant.entries) if (e.key != 'echeancesFiscales' && e.value > 0) e.key: e.value, ...fictifsAvant};
       expect(bilan.parCollection, attendu);
       expect(bilan.total, attendu.values.fold(0, (a, b) => a + b));
       expect(cfbToastArchivage(bilan), contains('${bilan.tables} table(s) archivée(s)'));
@@ -158,7 +170,7 @@ void main() {
       m.collection('patients').archiver(p['id']);
     });
 
-    test('les compteurs de numérotation ne reculent pas : un code archivé n\'est jamais réattribué (RG-01)', () {
+    test('les compteurs de numérotation ne reculent pas : un code archivé n\'est jamais réattribué', () {
       expect(patProchainCode(m.collection('patients').toutes, auj), codePatient);
       expect(codePatient, isNot('CBG/1/26'));
       final codes = m.collection('patients').toutes.map((p) => p['code']).toSet();

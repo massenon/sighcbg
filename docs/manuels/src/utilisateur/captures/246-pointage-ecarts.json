@@ -1,0 +1,680 @@
+{
+ "nom": "246-pointage-ecarts",
+ "ecran": "m10-stats-presence",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1500.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Registre des présences",
+   "rect": [
+    738.9,
+    35.0,
+    216.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Assurance du personnel",
+   "rect": [
+    963.3,
+    35.0,
+    222.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Assurance du personnel",
+   "rect": [
+    1193.7,
+    35.0,
+    222.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Trente derniers jours",
+   "rect": [
+    499.0,
+    431.0,
+    170.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Masquer les écarts de pointage",
+   "rect": [
+    677.7,
+    431.0,
+    234.4,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer l’état",
+   "rect": [
+    920.1,
+    431.0,
+    151.9,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Proposer les heures du mois à la paie",
+   "rect": [
+    337.0,
+    794.0,
+    266.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    1008.0,
+    1047.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1118.3,
+    1047.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1143.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1184.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1225.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1266.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1317.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1368.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1409.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1450.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    58.0,
+    1491.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   582.8,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   849.9,
+   60.0,
+   55.0,
+   36.0
+  ],
+  "domaine-Administration": [
+   904.9,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.2,
+   60.0,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1122.8,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1255.9,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1360.3,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m10-stats-presence|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1371.0
+  ],
+  "fil-ariane": [
+   24.0,
+   10.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   10.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   132.8,
+   10.0,
+   109.4,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   35.0,
+   305.5,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   125.0,
+   1392.0,
+   50.0
+  ],
+  "rhf:heures-prevues-realisees": [
+   24.0,
+   191.0,
+   1392.0,
+   179.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   192.0,
+   1390.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   206.0,
+   1350.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   241.0,
+   1390.0,
+   128.0
+  ],
+  "rhb:filtre:du": [
+   45.0,
+   407.0,
+   215.0,
+   60.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   407.0,
+   215.0,
+   60.0
+  ],
+  "kit:champ:du": [
+   45.0,
+   407.0,
+   215.0,
+   60.0
+  ],
+  "rhb:filtre:au": [
+   272.0,
+   407.0,
+   215.0,
+   60.0
+  ],
+  "kit:champ:au": [
+   272.0,
+   407.0,
+   215.0,
+   60.0
+  ],
+  "kit:kpi": [
+   24.0,
+   570.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   587.0,
+   146.2,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   607.0,
+   94.9,
+   32.0
+  ],
+  "kit:kpi-indice": [
+   41.0,
+   643.0,
+   156.6,
+   16.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   587.0,
+   36.0,
+   36.0
+  ],
+  "rhb:filtre:ec_f_service": [
+   45.0,
+   762.0,
+   280.0,
+   60.0
+  ],
+  "kit:champ:ec_f_service": [
+   45.0,
+   762.0,
+   280.0,
+   60.0
+  ],
+  "kit:tableau": [
+   45.0,
+   1030.0,
+   1350.0,
+   587.0
+  ],
+  "kit:tableau-barre": [
+   46.0,
+   1031.0,
+   1348.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   197.4,
+   1043.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   46.0,
+   1094.0,
+   1348.0,
+   467.0
+  ],
+  "kit:tableau-entete": [
+   86.0,
+   1094.0,
+   185.2,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   86.0,
+   1131.0,
+   185.2,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   1471.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1478.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}

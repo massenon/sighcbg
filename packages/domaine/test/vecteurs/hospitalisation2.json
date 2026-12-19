@@ -1159,7 +1159,7 @@
    }
   },
   "archivage": {
-   "dialogue": "Archiver cet enregistrement ? Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
+   "dialogue": "Archiver cet enregistrement ? Archivage logique : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver",
    "fait": {
     "toasts": [
      [

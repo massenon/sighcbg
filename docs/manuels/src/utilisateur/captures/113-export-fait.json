@@ -11,18 +11,18 @@
   {
    "libelle": "Tarifs et prix",
    "rect": [
-    715.6,
+    768.5,
     141.0,
     141.3,
     38.0
    ]
   },
   {
-   "libelle": "Catalogue tarifaire (deux prix)",
+   "libelle": "Fiche acte / prestation",
    "rect": [
-    864.9,
+    917.8,
     141.0,
-    261.9,
+    209.0,
     38.0
    ]
   },
@@ -84,7 +84,7 @@
    "libelle": "Préparer la mise à jour",
    "rect": [
     45.0,
-    1163.0,
+    1195.0,
     207.5,
     36.0
    ]
@@ -93,7 +93,7 @@
    "libelle": "Lever le blocage (force majeure)",
    "rect": [
     45.0,
-    1278.0,
+    1310.0,
     278.6,
     38.0
    ]
@@ -101,6 +101,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   2300.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -121,7 +127,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -143,22 +149,52 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   310.6,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   917.2,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   1020.6,
+   781.2,
    10.0,
    36.0,
    36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
   ],
   "barre-cloche": [
    1170.0,
@@ -199,73 +235,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Financier": [
-   331.9,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   118.1,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   449.9,
+   849.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.9,
+   904.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   678.6,
+   1032.1,
    60.0,
-   114.8,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1122.8,
+   60.0,
+   133.8,
    36.0
   ],
   "domaine-Pilotage": [
-   793.3,
+   1256.6,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   920.5,
+  "raccourci-Assistant": [
+   1360.9,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1021.6,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1160.9,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1278.7,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -305,9 +359,9 @@
    17.0
   ],
   "fil-lien:2": [
-   166.5,
+   207.4,
    116.0,
-   132.1,
+   52.8,
    17.0
   ],
   "titre-page": [
@@ -386,23 +440,23 @@
    45.0,
    1117.0,
    1350.0,
-   34.0
+   66.0
   ],
   "maj:preparer": [
    45.0,
-   1163.0,
+   1195.0,
    207.5,
    36.0
   ],
   "maj:motif": [
    45.0,
-   1232.0,
+   1264.0,
    1350.0,
    38.0
   ],
   "maj:lever": [
    45.0,
-   1278.0,
+   1310.0,
    278.6,
    38.0
   ],
@@ -423,16 +477,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    917.2,
+    781.2,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    1020.6,
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
     10.0,
     36.0,
     36.0

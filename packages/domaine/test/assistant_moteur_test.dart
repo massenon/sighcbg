@@ -95,6 +95,14 @@ Map<String, List<Map<String, Object?>>> magasin() => {
       'crOperatoires': [],
       'crAnesthesie': [],
       'cpa': [],
+      // M (23/11/2026) : la vue unifiée du dossier ajoute les comptes rendus de maternité et les fiches (dossiers) de consultation.
+      'crMaternite': [
+        {'id': 'CRM1', 'statut': 'actif', 'reference': 'CRM-2026-0001', 'typeCr': 'accouchement', 'patientId': 'P1', 'patientCode': 'CBG/101/26', 'dateHeure': '2026-11-09T07:30:00.000Z'},
+        {'id': 'CRM2', 'statut': 'archive', 'reference': 'CRM-2026-0002', 'typeCr': 'accouchement', 'patientId': 'P1', 'patientCode': 'CBG/101/26', 'dateHeure': '2026-11-09T07:30:00.000Z'},
+      ],
+      'dossiersConsultation': [
+        {'id': 'DC1', 'statut': 'actif', 'reference': 'DC-2026-0001', 'patientId': 'P1', 'patientCode': 'CBG/101/26', 'dateArrivee': '2026-11-11'},
+      ],
       'demandesImagerie': [],
       'examensImagerie': [],
     };
@@ -215,10 +223,10 @@ void main() {
       expect(texte, contains('valeurs ne sont pas recopiées'));
     });
     test('le prescripteur sans habilitation sur le secteur ne voit pas le résultat rendu, et le motif est dit', () {
-      final r = q('Où en sont les analyses de CBG/101/26 ?', 'infirmier', session: const SessionLabo(role: 'infirmier', fonction: 'infirmier'));
+      final r = q('Où en sont les analyses de CBG/101/26 ?', 'caissier', session: const SessionLabo(role: 'caissier', fonction: 'caissier'));
       if (r.statut == 'reponse') {
         expect(tout(r), anyOf(contains('non montré'), contains('pas encore rendu')));
-        expect(tout(r), isNot(contains('valeurs ne sont pas recopiées')), reason: 'le résultat rendu n’est pas montré à un infirmier');
+        expect(tout(r), isNot(contains('valeurs ne sont pas recopiées')), reason: 'le résultat rendu n’est pas montré à un profil sans habilitation');
       } else {
         expect(r.code, 'LECTURE_NON_AUTORISEE');
       }
@@ -226,6 +234,23 @@ void main() {
   });
 
   group('jamais d’invention : vide, manquant, homonymes, historique, futur', () {
+    test('M : la vue unifiée du dossier ajoute le compte rendu de maternité et la fiche de consultation, chacun sous le droit de SON écran', () {
+      final r = q('Les documents de CBG/101/26', 'medecin');
+      final t = tout(r);
+      expect(t, contains('Compte rendu de maternité'));
+      expect(t, contains('CRM-2026-0001'));
+      expect(t, isNot(contains('CRM-2026-0002')), reason: 'une fiche archivée ne se lit pas (RG-14)');
+      expect(t, contains('Fiche de consultation'));
+      expect(t, contains('DC-2026-0001'));
+      final cr = q('Le compte rendu de maternité de CBG/101/26', 'medecin');
+      expect(tout(cr), contains('CRM-2026-0001'));
+      expect(tout(cr), isNot(contains('DC-2026-0001')), reason: 'la nature demandée restreint la liste');
+      // Un profil qui ne voit pas l’écran des comptes rendus de maternité ne les lit pas ; il ne voit pas non plus la fiche de consultation.
+      final sans = tout(q('Les documents de CBG/101/26', 'reception'));
+      expect(sans, isNot(contains('CRM-2026-0001')));
+      expect(sans, isNot(contains('DC-2026-0001')));
+    });
+
     test('un homonyme n’est jamais tranché : la liste est rendue, par code', () {
       final r = q('Retrouve Mme EXEMPLE', 'reception');
       expect([r.statut, r.code], ['ambigue', 'HOMONYMES']);
@@ -247,11 +272,11 @@ void main() {
     });
     test('un seuil non fixé se dit ; un lot FEFO se classe par péremption', () {
       final r = q('Combien reste-t-il de EXEMPLE/Article ?', 'stock');
-      expect(r.tableau!.lignes.first[1], 'LOT-A', reason: 'le lot qui périme le plus tôt sort en premier (RG-05)');
+      expect(r.tableau!.lignes.first[1], 'LOT-A', reason: 'le lot qui périme le plus tôt sort en premier');
       final g = q('Stock de gants chirurgicaux', 'stock');
       expect(tout(g), contains('non fixé'));
     });
-    test('le stock à une date passée se RECONSTITUE (16/11/2026), l’historique non conservé reste « non calculable », la date future est refusée', () {
+    test('le stock à une date passée se RECONSTITUE (16/11/2026), l’historique non conservé reste « _____ », la date future est refusée', () {
       // M1 : sortie de 12 le 05/11, sans magasin — le total se rejoue (40 + 12), la répartition gros / détail non.
       final h = q('Quel était le stock de EXEMPLE/Article le 12 octobre ?', 'stock');
       expect([h.statut, h.intention], ['reponse', 'I07']);
@@ -276,7 +301,7 @@ void main() {
     test('plusieurs actes proches : on ne choisit pas', () {
       expect(q('Prix de la consultation de spécialiste', 'reception').code, 'HOMONYMES');
     });
-    test('lits libres : le plan de RÉFÉRENCE du domaine tient lieu de plan quand la collection est vide ; un service que le plan ne distingue pas est « non calculable », jamais zéro', () {
+    test('lits libres : le plan de RÉFÉRENCE du domaine tient lieu de plan quand la collection est vide ; un service que le plan ne distingue pas est « _____ », jamais zéro', () {
       final r = q('Quels lits sont libres ?', 'medecin');
       expect(tout(r), contains('19 lit(s) au plan'));
       expect(tout(r), contains('lits libres = 19'));
@@ -354,7 +379,8 @@ void main() {
       // `parametres` est LUE (jamais écrite) : le préavis de péremption et les bornes de la balance âgée sont des réglages de clinique (Q10, Q14).
       expect(lues.contains('parametres'), isTrue);
       // `actes` (secteur des actes, pour la ventilation des recettes par secteur) et `courriers` (registre du courrier) sont lues sans jamais écrire : une collection absente est VIDE.
-      expect(lues.difference({...magasin().keys, 'actes', 'courriers'}), isEmpty, reason: 'une collection lue que le jeu de test ne connaît pas');
+      // `instantanesStock` (23/11/2026, décision AC) : les instantanés datés du stock, lus pour « le stock à une date » ; absente du jeu d'essai, elle est vide.
+      expect(lues.difference({...magasin().keys, 'actes', 'courriers', 'instantanesStock'}), isEmpty, reason: 'une collection lue que le jeu de test ne connaît pas');
     });
     test('diagnostic, envoi hors clinique, injonction : refusés sans lire une seule donnée', () {
       final lectures = <String>[];

@@ -29,3 +29,6 @@ Future<int> seuilMere(Depot base, String cle, DateTime maintenant) async => seui
 /// Les seuils de supervision EN VIGUEUR.
 Future<MereSeuilsSupervision> seuilsSupervisionMere(Depot base, DateTime maintenant) async =>
     mereSeuilsSupervisionA(await fichesParametresMere(base), parametreDateIso(maintenant));
+
+/// Les seuils de l'écran « Synchronisation » EN VIGUEUR (décision U) : réglages de la mère, valeurs d'attente si rien n'est réglé.
+Future<SeuilsSynchro> seuilsSynchroMere(Depot base, DateTime maintenant) async => seuilsSynchroA(await fichesParametresMere(base), parametreDateIso(maintenant));

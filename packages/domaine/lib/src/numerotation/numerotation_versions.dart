@@ -77,7 +77,7 @@ SerieNumerotation serieALaDate(String code, Iterable<Map<String, Object?>> fiche
   if (jour.compareTo(aujourdhui) < 0) {
     return (
       refus: RefusValidation('NUMEROTATION_RETROACTIVE',
-          'Une série ne change que pour les pièces À VENIR : la date d’effet ($jour) est passée. Les pièces déjà émises gardent leur numéro (RG-01).', 'Choisir une date d’effet à partir du $aujourdhui'),
+          'Une série ne change que pour les pièces À VENIR : la date d’effet ($jour) est passée. Les pièces déjà émises gardent leur numéro.', 'Choisir une date d’effet à partir du $aujourdhui'),
       sansEffet: false,
       version: null
     );

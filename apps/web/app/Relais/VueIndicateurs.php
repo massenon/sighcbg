@@ -109,5 +109,4 @@ class VueIndicateurs
 
         return ['points' => $pts, 'min' => $min, 'max' => $max, 'n' => count($serie), 'debut' => $t0, 'fin' => $t1];
     }
-
 }

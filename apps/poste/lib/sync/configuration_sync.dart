@@ -27,12 +27,21 @@ import 'transcription_mobile.dart' show PieceSync;
 /// Les PARAMÈTRES (lot L0) en font partie : une fiche par version datée, famille R. Ils partent de la mère par le même canal, chiffrés de bout en bout vers le relais
 /// (qui n'en lit rien), et un fileul les reçoit sans pouvoir les écrire (garde « réglé sur la mère »). La liste blanche du téléphone est tenue par la mère
 /// (`Pont.diffuser`), pas ici.
+///
+/// MODULE RH, lot 6 (24/11/2026) : les AFFECTATIONS quittent la configuration (`rhCollectionsActivite`) : elles suivent le dossier du personnel vers la mère par le pont d'activité, et un fileul
+/// qui détient le geste les écrit. Lignes de rémunération et grille restent ici (la mère seule les écrit ; un fileul les dépose).
 Set<String> collectionsConfiguration() =>
-    {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres, 'reglagesOcr', colSeriesNumerotation, colDocumentsFiscaux, ...tarCollectionsReferentiel}.difference({'rolesBase', 'modulesManifeste', 'reglages', 'audit'});
+    // `secretsRh` (Direction, 06/12/2026) : la clé de signature des badges, tirée par la mère, diffusée aux postes desktop ; jamais vers un téléphone (`collectionsPosteSeulement` de la mère).
+    // TOUT SYNCHRONISER (10/12/2026) : les référentiels de configuration qu'aucune table ne déclarait (spécialités, fonctions, rappels) et les chambres (déjà R à la mère, jamais publiées).
+    {...cfbEssentielles, 'utilisateurs', valCollectionValidations, parCollectionParametres, 'reglagesOcr', colSeriesNumerotation, colDocumentsFiscaux, ...tarCollectionsReferentiel, rhColSecretsBadges, ...cfbConfigurationMereVague2, ...syncV3ConfigurationMere}
+        .difference({'rolesBase', 'modulesManifeste', 'reglages', 'audit', ...rhCollectionsActivite});
 
 /// Les collections qu'un fileul continue d'ÉCRIRE lui-même : un agent s'y connecte, change son mot de passe, voit son compteur d'échecs monter. Elles ne sont
 /// pas protégées par la garde « réglé sur la mère ».
 const Set<String> collectionsLocalesDuFileul = {'utilisateurs'};
+
+/// Les champs d'un compte que le FILEUL tient lui-même (ils changent à chaque connexion) : une fiche de compte reçue de la mère ne les remplace pas.
+const Set<String> champsLocauxDuCompte = {'echecs', 'dernierAcces', 'reinitialisationDemandeeLe'};
 
 String _empreinte(Fiche f) => jsonEncode(f);
 
@@ -84,7 +93,7 @@ class PublicateurConfiguration {
     var n = 0;
     try {
       for (final nom in collections) {
-        for (final f in magasin.collection(nom).toutes) {
+        for (final f in magasin.collection(nom).toutesAvecSupprimees) {
           final id = '${f['id'] ?? ''}';
           if (id.isEmpty) continue;
           final cle = '$nom/$id';
@@ -185,7 +194,13 @@ class ApplicateurConfiguration {
         for (final p in await liste(nom)) {
           final f = <String, Object?>{...p.data, 'id': p.data['id'] ?? p.id, if (p.archive) 'statut': 'archive'};
           final local = col.parId(f['id']);
-          if (nom == 'utilisateurs' && local != null) continue;
+          // UN COMPTE MODIFIÉ PAR LA MÈRE SE SYNCHRONISE (Direction, 24/11/2026) : la fiche reçue remplace la locale, sauf les champs que ce poste tient lui-même (compteur
+          // d'échecs, dernier accès, demande de réinitialisation). Avant ce lot, un compte n'était jamais écrasé : un rôle ou un nom changé à la mère n'arrivait pas.
+          if (nom == 'utilisateurs' && local != null) {
+            final fusion = <String, Object?>{...f, for (final k in champsLocauxDuCompte) if (local.containsKey(k)) k: local[k]};
+            if (col.appliquerDistante(fusion)) n++;
+            continue;
+          }
           if (nom == 'identifiants' && local != null) {
             final distant = DateTime.tryParse('${f['definiLe'] ?? ''}');
             final ici = DateTime.tryParse('${local['definiLe'] ?? ''}');
@@ -206,6 +221,8 @@ class ApplicateurConfiguration {
           final compteurs = champsCompteurs[nom];
           if (compteurs != null) {
             final depart = f[champDepartCompteurs];
+            // AB / R 1 : la cause d'un stock initial pas encore publié est un marqueur LOCAL au poste : la fiche de la mère ne l'efface pas.
+            if (local != null && local[champCauseCompteur] != null) f[champCauseCompteur] = local[champCauseCompteur];
             for (final k in compteurs) {
               if (local != null && local.containsKey(k)) {
                 f[k] = local[k];

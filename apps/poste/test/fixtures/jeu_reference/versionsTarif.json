@@ -71,7 +71,7 @@
 {"id":"HO01@origine@1","code":"HO01","version":1,"prixNonAssure":5000,"etatAssure":"unique","origine":"migration","statut":"valide"},
 {"id":"HO02@origine@1","code":"HO02","version":1,"prixNonAssure":15000,"etatAssure":"unique","origine":"migration","statut":"valide"},
 {"id":"HO03@origine@1","code":"HO03","version":1,"prixNonAssure":25000,"etatAssure":"unique","origine":"migration","statut":"valide"},
-{"id":"GY-SAA@origine@1","code":"GY-SAA","version":1,"prixNonAssure":20000,"prixAssure":15000,"etatAssure":"montant","origine":"migration","statut":"valide","motif":"Tarif aligné sur l’AMIU (la SAA se pratique par AMIU), arrêté par la Direction le 01/09/2026.","arreteLe":"2026-09-01"},
+{"id":"GY-SAA@origine@1","code":"GY-SAA","version":1,"prixNonAssure":20000,"prixAssure":15000,"etatAssure":"montant","origine":"migration","statut":"valide","motif":"Tarif aligné sur l’AMIU (la SAA se pratique par AMIU), arrêté par la Direction.","arreteLe":"2026-09-01"},
 {"id":"L01@origine@1","code":"L01","version":1,"prixNonAssure":2000,"prixAssure":2000,"etatAssure":"unique","origine":"migration","statut":"valide","provisoire":true},
 {"id":"L02@origine@1","code":"L02","version":1,"prixNonAssure":4000,"prixAssure":4000,"etatAssure":"unique","origine":"migration","statut":"valide","provisoire":true},
 {"id":"L03@origine@1","code":"L03","version":1,"prixNonAssure":2500,"prixAssure":2500,"etatAssure":"unique","origine":"migration","statut":"valide","provisoire":true},

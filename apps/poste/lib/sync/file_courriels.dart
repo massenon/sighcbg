@@ -40,6 +40,7 @@ class MessageCourriel {
     this.detailEchec,
     this.partiLe,
     this.repris = false,
+    this.piece,
   });
 
   final String id, destinataire, sujet, corps;
@@ -57,6 +58,10 @@ class MessageCourriel {
   /// Vrai si le message a été REPRIS après une interruption (il a pu partir deux fois : voir la garantie ci-dessus).
   bool repris;
 
+  /// La PIÈCE JOINTE d'une demande de contact de l'éditeur (11/12/2026) : `{nom, mime, taille, b64}`. Une fois le message parti, le contenu (`b64`) est retiré de la file
+  /// (copie de transit, déjà remise) ; le nom et la taille restent.
+  Map<String, Object?>? piece;
+
   Map<String, Object?> versJson() => {
         'id': id,
         'destinataire': destinataire,
@@ -72,6 +77,7 @@ class MessageCourriel {
         'detailEchec': detailEchec,
         'partiLe': partiLe?.toIso8601String(),
         'repris': repris,
+        if (piece != null) 'piece': piece,
       };
 
   static MessageCourriel depuisJson(Map<String, Object?> j) => MessageCourriel(
@@ -89,6 +95,7 @@ class MessageCourriel {
         detailEchec: j['detailEchec'] as String?,
         partiLe: j['partiLe'] == null ? null : DateTime.parse('${j['partiLe']}'),
         repris: j['repris'] == true,
+        piece: j['piece'] is Map ? (j['piece'] as Map).cast<String, Object?>() : null,
       );
 }
 
@@ -97,16 +104,25 @@ class IssueEnvoi {
   const IssueEnvoi.parti()
       : ok = true,
         etape = null,
-        detail = null;
-  const IssueEnvoi.echec(String this.etape, String this.detail) : ok = false;
+        detail = null,
+        definitif = false;
+  const IssueEnvoi.echec(String this.etape, String this.detail)
+      : ok = false,
+        definitif = false;
+
+  /// Un refus DÉFINITIF (la demande ne repartira pas telle quelle : forme refusée) : le message passe tout de suite en échec définitif, sans reprise.
+  const IssueEnvoi.refus(String this.etape, String this.detail)
+      : ok = false,
+        definitif = true;
   final bool ok;
+  final bool definitif;
   final String? etape, detail;
 }
 
 typedef Envoyeur = Future<IssueEnvoi> Function(MessageCourriel m);
 
 class FileCourriels extends ChangeNotifier {
-  FileCourriels(this.dossier, {required this.envoyer, DateTime Function()? maintenant, List<Duration>? delais, this.maxEssais = 8})
+  FileCourriels(this.dossier, {required this.envoyer, DateTime Function()? maintenant, List<Duration>? delais, this.maxEssais = 8, this.nomFichier = 'courriels.json'})
       : _maintenant = maintenant ?? DateTime.now,
         delais = delais ?? const [Duration(minutes: 1), Duration(minutes: 5), Duration(minutes: 30), Duration(hours: 2), Duration(hours: 12)] {
     _charger();
@@ -118,16 +134,19 @@ class FileCourriels extends ChangeNotifier {
   final List<Duration> delais;
   final int maxEssais;
 
+  /// Le fichier de la file dans le dossier de données : `courriels.json` (messagerie du poste) ; `contacts-editeur.json` pour les demandes à l'éditeur par le relais.
+  final String nomFichier;
+
   final List<MessageCourriel> _messages = [];
   Timer? _minuterie;
 
   /// Non nul si `courriels.json` n'a pas pu être lu : la file refuse alors toute écriture plutôt que d'écraser ce qu'elle ne comprend pas.
   String? erreur;
 
-  static const _aad = 'courriels.json';
+  String get _aad => nomFichier;
   static final _aes = AesGcm.with256bits().toSync();
 
-  File get _fichier => File('$dossier/courriels.json');
+  File get _fichier => File('$dossier/$nomFichier');
 
   List<MessageCourriel> get messages => List.unmodifiable(_messages);
   MessageCourriel? message(String id) => _messages.where((m) => m.id == id).firstOrNull;
@@ -149,7 +168,7 @@ class FileCourriels extends ChangeNotifier {
       }
       _messages.addAll(liste.map((m) => MessageCourriel.depuisJson((m as Map).cast<String, Object?>())));
     } catch (e) {
-      erreur = 'courriels.json illisible : ${e is FormatException ? e.message : e}. Le fichier n’est pas modifié.';
+      erreur = '$nomFichier illisible : ${e is FormatException ? e.message : e}. Le fichier n’est pas modifié.';
       _messages.clear();
     }
   }
@@ -171,7 +190,7 @@ class FileCourriels extends ChangeNotifier {
   /// Met un courriel en file : il est ÉCRIT sur disque avant que cette méthode rende la main (rien à perdre ensuite), puis, par défaut, l'essai d'envoi part
   /// TOUT DE SUITE en arrière-plan ([immediat] ; `false` pour laisser la minuterie faire, ou pour attendre soi-même l'issue par [essayer]). Lève [StateError] si la
   /// file est illisible.
-  MessageCourriel ajouter({required String destinataire, required String sujet, required String corps, String? reference, bool immediat = true}) {
+  MessageCourriel ajouter({required String destinataire, required String sujet, required String corps, String? reference, bool immediat = true, Map<String, Object?>? piece}) {
     final m = MessageCourriel(
       id: _identifiant(),
       destinataire: destinataire,
@@ -180,6 +199,7 @@ class FileCourriels extends ChangeNotifier {
       creeLe: _maintenant(),
       reference: reference,
       prochainEssaiLe: _maintenant(),
+      piece: piece,
     );
     _messages.add(m);
     try {
@@ -250,11 +270,12 @@ class FileCourriels extends ChangeNotifier {
         ..prochainEssaiLe = null
         ..etapeEchec = null
         ..detailEchec = null;
+      if (m.piece != null) m.piece = {...m.piece!}..remove('b64');
     } else {
       m
         ..etapeEchec = issue.etape
         ..detailEchec = issue.detail;
-      if (m.essais >= maxEssais) {
+      if (issue.definitif || m.essais >= maxEssais) {
         m
           ..etat = 'echec_definitif'
           ..prochainEssaiLe = null;

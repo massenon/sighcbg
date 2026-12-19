@@ -1,0 +1,78 @@
+{
+  "_source": "Vecteurs écrits pour le domaine le 06/12/2026 (compléments de comptabilité) : la maquette ne porte pas ces règles. Données fictives.",
+  "comptes": [
+    {"num": "401000", "libelle": "Fournisseurs", "classe": 4},
+    {"num": "401110", "libelle": "Fournisseurs — Grossiste A", "classe": 4},
+    {"num": "411000", "libelle": "Clients — Patients", "classe": 4},
+    {"num": "411110", "libelle": "Clients compagnie d'assurance", "classe": 4},
+    {"num": "521000", "libelle": "Banque", "classe": 5},
+    {"num": "571000", "libelle": "Caisse", "classe": 5},
+    {"num": "601100", "libelle": "Achats", "classe": 6},
+    {"num": "658000", "libelle": "Charges diverses", "classe": 6},
+    {"num": "706000", "libelle": "Prestations de services", "classe": 7},
+    {"num": "101000", "libelle": "Capital", "classe": 1}
+  ],
+  "ecritures": [
+    {"id": "E1", "numero": "VTE-2026-00001", "date": "2026-01-05", "journal": "VTE", "compte": "411000", "libelle": "Facture FN-1", "debit": 2000, "credit": 0, "statut": "validee", "pieceId": "FAC1", "pieceNumero": "FN-1", "lettrage": "A"},
+    {"id": "E2", "numero": "VTE-2026-00001", "date": "2026-01-05", "journal": "VTE", "compte": "411110", "libelle": "Facture FN-1 — part assureur", "debit": 8000, "credit": 0, "statut": "validee", "pieceId": "FAC1", "pieceNumero": "FN-1"},
+    {"id": "E3", "numero": "VTE-2026-00001", "date": "2026-01-05", "journal": "VTE", "compte": "706000", "libelle": "Facture FN-1", "debit": 0, "credit": 10000, "statut": "validee", "pieceId": "FAC1X", "pieceNumero": "FN-1X"},
+    {"id": "E4", "numero": "CAI-2026-00001", "date": "2026-01-06", "journal": "CAI", "compte": "571000", "libelle": "Encaissement FN-1", "debit": 2000, "credit": 0, "statut": "validee"},
+    {"id": "E5", "numero": "CAI-2026-00001", "date": "2026-01-06", "journal": "CAI", "compte": "411000", "libelle": "Encaissement FN-1", "debit": 0, "credit": 2000, "statut": "validee", "pieceId": "FAC1", "lettrage": "A"},
+    {"id": "E6", "numero": "ACH-2026-00001", "date": "2026-01-10", "journal": "ACH", "compte": "601100", "libelle": "Achat FF-1", "debit": 6000, "credit": 0, "statut": "validee"},
+    {"id": "E7", "numero": "ACH-2026-00001", "date": "2026-01-10", "journal": "ACH", "compte": "401110", "libelle": "Achat FF-1", "debit": 0, "credit": 6000, "statut": "validee", "pieceId": "FF1"},
+    {"id": "E8", "numero": "AN-2026-00001", "date": "2026-01-01", "journal": "AN", "compte": "571000", "libelle": "À-nouveaux", "debit": 10000, "credit": 0, "statut": "validee"},
+    {"id": "E9", "numero": "AN-2026-00001", "date": "2026-01-01", "journal": "AN", "compte": "101000", "libelle": "À-nouveaux", "debit": 0, "credit": 10000, "statut": "validee"},
+    {"id": "E10", "numero": "CAI-2026-00002", "date": "2026-02-03", "journal": "CAI", "compte": "401000", "libelle": "Règlement fournisseur", "debit": 3000, "credit": 0, "statut": "validee"},
+    {"id": "E11", "numero": "CAI-2026-00002", "date": "2026-02-03", "journal": "CAI", "compte": "571000", "libelle": "Règlement fournisseur", "debit": 0, "credit": 3000, "statut": "validee"},
+    {"id": "E12", "numero": "OD-2026-00009", "date": "2026-02-04", "journal": "OD", "compte": "658000", "libelle": "Brouillon à corriger", "debit": 1500, "credit": 0, "statut": "brouillon"},
+    {"id": "E13", "numero": "OD-2026-00009", "date": "2026-02-04", "journal": "OD", "compte": "521000", "libelle": "Brouillon à corriger", "debit": 0, "credit": 1000, "statut": "brouillon"}
+  ],
+  "factures": [
+    {"id": "FAC1", "numero": "FN-1", "date": "2026-01-05", "statut": "actif", "patient": "DUPONT Awa", "assureur": "NSIA", "numeroMecef": "MECEF-ABC",
+      "lignes": [{"service": "Laboratoire", "montant": 1000}, {"service": "Bloc", "montant": 2000}, {"service": "Laboratoire", "montant": 2000}]},
+    {"id": "FAC2", "numero": "FN-2", "date": "2026-01-07", "statut": "actif", "patient": "X", "lignes": [{"service": "Kinésithérapie", "montant": 400}]},
+    {"id": "FAC3", "numero": "PF-1", "date": "2026-01-08", "statut": "actif", "proforma": true, "patient": "Y", "lignes": [{"service": "Bloc", "montant": 9999}]},
+    {"id": "FAC4", "numero": "FN-4", "date": "2026-01-09", "statut": "archive", "patient": "Z", "lignes": [{"service": "Bloc", "montant": 7777}]},
+    {"id": "FAC5", "numero": "FN-5", "date": "2025-12-30", "statut": "actif", "patient": "W", "lignes": [{"service": "Bloc", "montant": 5555}]}
+  ],
+  "facturesFournisseurs": [
+    {"id": "FF1", "reference": "FF-1", "date": "2026-01-10", "statut": "actif", "fournisseurNom": "Grossiste A", "fournisseurIfu": "3202600000001", "montantFacture": 6000, "montantPaye": 1000, "echeance": "2026-03-15",
+      "retenueAib": {"montant": 150, "taux": 1.5, "base": 10000, "date": "2026-01-12"}, "aibSubi": {"montant": 500, "taux": 5, "base": 10000, "date": "2026-01-15"}},
+    {"id": "FF2", "reference": "FF-2", "date": "2026-01-20", "statut": "actif", "fournisseurNom": "Grossiste B", "montantFacture": 3000, "echeance": "2026-02-20"},
+    {"id": "FF3", "reference": "FF-3", "date": "2025-10-01", "statut": "actif", "fournisseurNom": "Grossiste B", "montantFacture": 700, "echeance": "2025-11-01"},
+    {"id": "FF4", "reference": "FF-4", "date": "2026-01-25", "statut": "actif", "fournisseurNom": "Grossiste C", "montantFacture": 900},
+    {"id": "FF5", "reference": "FF-5", "date": "2025-09-01", "statut": "actif", "fournisseurNom": "Grossiste C", "montantFacture": 4000, "statutPaiement": "payee", "echeance": "2025-10-01"}
+  ],
+  "facturesTiers": [
+    {"id": "FT1", "numero": "FT-1", "date": "2026-02-05", "statut": "actif", "tiersNom": "Assureur R", "acheteurIfu": "3202600000002", "montantHT": 100000, "aibTaux": 3, "aibMontant": 3000, "modeMontantDu": "aib_soustrait"},
+    {"id": "FT2", "numero": "FT-2", "date": "2026-02-08", "statut": "actif", "tiersNom": "Entreprise S", "montantHT": 100000, "aibTaux": 1, "aibMontant": 1000, "modeMontantDu": "base_plus_aib"},
+    {"id": "FT3", "numero": "FT-3", "date": "2026-02-09", "statut": "brouillon", "tiersNom": "Assureur R", "montantHT": 50000, "aibTaux": 3, "aibMontant": 1500, "modeMontantDu": "aib_soustrait"},
+    {"id": "FT4", "numero": "FT-4", "date": "2026-02-09", "statut": "actif", "tiersNom": "Assureur T", "montantHT": 50000, "aibTaux": 0, "aibMontant": 0}
+  ],
+  "bulletins": [
+    {"id": "B1", "statut": "actif", "reference": "BP-1", "annee": 2026, "mois": 2, "employe": "AGENT Un", "brut": 250000, "sanction": 0, "aibTaux": 2.5, "aib": 6250, "datePaiement": "2026-02-28"},
+    {"id": "B2", "statut": "actif", "reference": "BP-2", "annee": 2026, "mois": 2, "employe": "AGENT Deux", "brut": 100000}
+  ],
+  "centres": [
+    {"code": "labo", "libelle": "Laboratoire", "type": "exploitation"},
+    {"code": "bloc", "libelle": "Bloc opératoire", "type": "exploitation", "services": "Bloc"},
+    {"code": "direction", "libelle": "Direction", "type": "support", "cleRepartition": {"labo": 60, "bloc": 40}},
+    {"code": "entretien", "libelle": "Entretien", "type": "support"}
+  ],
+  "ecrituresAnalytiques": [
+    {"compte": "601100", "debit": 1000, "credit": 0, "centreCout": "labo", "statut": "validee"},
+    {"compte": "601100", "debit": 500, "credit": 0, "centreCout": "bloc", "statut": "validee"},
+    {"compte": "658000", "debit": 1000, "credit": 0, "centreCout": "direction", "statut": "validee"},
+    {"compte": "658000", "debit": 250, "credit": 0, "centreCout": "entretien", "statut": "validee"},
+    {"compte": "658000", "debit": 80, "credit": 0, "centreCout": "", "statut": "validee"},
+    {"compte": "658000", "debit": 9999, "credit": 0, "centreCout": "labo", "statut": "brouillon"},
+    {"compte": "706000", "debit": 0, "credit": 5000, "centreCout": "labo", "statut": "validee"}
+  ],
+  "attendu": {
+    "tableauDeBord": {"tresorerie": 9000, "chiffreAffaires": 10000, "charges": 6000, "clientsPatients": 0, "clientsAssurances": 8000, "fournisseurs": 3000, "nbEcritures": 11, "brouillons": 2},
+    "nbMontantMin10000": 3,
+    "nbMontant1000a3000": 7,
+    "auxiliaireTiers": ["DUPONT Awa", "Grossiste A", "NSIA", "Tiers non renseigné"],
+    "soldesProgressifs571": [10000, 12000, 9000]
+  }
+}

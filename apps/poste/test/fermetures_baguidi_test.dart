@@ -71,8 +71,10 @@ void main() {
       final jeuRbac = jeu().collection('rbac').toutes;
       for (final r in rolesRouverts) {
         expect(jeuRbac.firstWhere((f) => f['role'] == r)['statut'], 'actif', reason: r);
-        expect(donnees.referenceRbac!.firstWhere((f) => f['role'] == r)['statut'], 'archive', reason: 'référence : $r');
-        expect(donnees.matrice.estArchive(r), isTrue, reason: 'rbac.json (engendré) les a extraits archivés');
+        // Décision du 24/11/2026 : le rôle RH est rouvert DANS la matrice et dans la référence (fiche RBAC05, outil `reporter-role-rouvert`) ; le pharmacien reste archivé à l'extraction.
+        final rouvertALaMatrice = r == 'rh';
+        expect(donnees.referenceRbac!.firstWhere((f) => f['role'] == r)['statut'], rouvertALaMatrice ? 'actif' : 'archive', reason: 'référence : $r');
+        expect(donnees.matrice.estArchive(r), !rouvertALaMatrice, reason: rouvertALaMatrice ? 'rbac.json : le RH est rouvert (24/11/2026)' : 'rbac.json (engendré) les a extraits archivés');
       }
       expect({for (final f in jeuRbac) if (f['statut'] == 'archive') f['role']}, isEmpty, reason: 'plus aucun rôle archivé au jeu livré');
     });
@@ -91,7 +93,30 @@ void main() {
       expect(roles.length, greaterThanOrEqualTo(16));
       for (final role in roles) {
         expect(nav.matrice.estArchive(role), isFalse, reason: '$role n\'est plus archivé');
-        for (final e in manifeste.tousLesEcrans.where((e) => !e.hub)) {
+        // « Tarifs de consultation » (écran ajouté, 21/11/2026) : ses droits sont DÉRIVÉS de la matrice (lecture de « Consultations » et de « Tarifs et prix »), non calculés du manifeste. Idem pour les écrans ajoutés par le logiciel ([DonneesNavigation.ecransAjoutes] : opérateurs GSM, état de caisse, rapprochement Mobile Money) : droits dérivés de leur écran modèle.
+        // Écrans FUSIONNÉS (08/12/2026, [DonneesNavigation.ecransFusionnes]) : l'écran qui en remplace un autre porte l'UNION des rôles des deux (« Responsable Maternité »), dérivée à chaud.
+        for (final e in manifeste.tousLesEcrans.where((e) =>
+            !e.hub &&
+            e.id != DonneesNavigation.idEcranTarifsConsultation &&
+            !DonneesNavigation.ecransAjoutes.containsKey(e.id) &&
+            !DonneesNavigation.ecransAjoutesDroitsComposes.containsKey(e.id) &&
+            !DonneesNavigation.ecransFusionnes.containsValue(e.id))) {
+          // ADAPTÉ (décision du 10/12/2026) : un écran du manifeste OUVERT EN LECTURE PAR UN GESTE (« Types de pièces certifiantes » au détenteur de la contresignature des textes) :
+          // la lecture accordée s'ajoute à l'origine, rien d'autre ne change (ni écriture, ni annulation).
+          if (DonneesNavigation.ecransOuvertsParGeste.containsKey(e.id) && !o.peutVoir(role, e.id) && nav.matrice.peutVoir(role, e.id)) {
+            expect(nav.matrice.peutEditer(role, e.id), isFalse, reason: '$role / ${e.id} : la surcouche n’ouvre qu’en lecture');
+            continue;
+          }
+          // ADAPTÉ (décision de la Direction du 08/12/2026 au soir, étape 10 ter) : « Courriers » et « Répertoire des ambulances » passent à l'Accueil, droits d'écran
+          // INCHANGÉS. Le recalcul complet depuis le manifeste adapté ne les relit plus comme la maquette ; leur référence est la matrice engendrée (`rbac.json`).
+          // Même cause pour la fiche d'enquête publique (page autonome du module M13, ouverte à tout rôle qui voit le module) : le module M13 n'est plus atteint par
+          // le recalcul pour les rôles qui n'y avaient que « Courriers » ou le répertoire des ambulances ; sa référence est aussi la matrice engendrée.
+          if (DonneesNavigation.ecransCourriersAccueil.contains(e.id) || e.id == 'enquete-publique') {
+            if (!rolesRouverts.contains(role)) {
+              expect(nav.matrice.droit(role, e.id), donnees.matrice.droit(role, e.id), reason: '$role / ${e.id} : droits d’écran inchangés (10 ter)');
+            }
+            continue;
+          }
           expect(nav.matrice.droit(role, e.id), o.droit(role, e.id), reason: '$role / ${e.id} : inventaire différent de la matrice d\'origine');
           if (rolesRouverts.contains(role) || ecransRouverts.contains(e.id)) continue;
           expect(nav.matrice.droit(role, e.id), donnees.matrice.droit(role, e.id), reason: '$role / ${e.id} : l\'ouverture ne change aucune autre case');
@@ -134,7 +159,14 @@ void main() {
         for (final code in modulesOuverts) {
           final hub = manifeste.ecran('hub-${code.toLowerCase()}');
           if (hub == null) continue;
-          final attendu = manifeste.tousLesEcrans.any((e) => !e.hub && e.module == code && o.peutVoir(role, e.id));
+          // + 23/11/2026 : un écran ouvert PAR UN GESTE RÉSERVÉ (le détenteur du geste de validation des bons de retour lit l'écran des bons) ouvre aussi la page d'accueil de son module.
+          // ADAPTÉ (décision de la Direction, nuit du 08 au 09/12/2026) : « Bons de retour et remboursements » (ouvert par geste) est FUSIONNÉ dans « Remboursements & annulations »
+          // (`ecransFusionnesEnOnglets`) : l'écran qui reste, ouvert au détenteur du geste par l'union des droits, ouvre aussi la page d'accueil de son module.
+          final parGeste = DonneesNavigation.ecransOuvertsParGeste.keys.any((id) {
+            final cible = DonneesNavigation.ecransFusionnes[id] ?? id;
+            return (manifeste.ecran(id)?.module == code || manifeste.ecran(cible)?.module == code) && (nav.matrice.peutVoir(role, id) || nav.matrice.peutVoir(role, cible));
+          });
+          final attendu = parGeste || manifeste.tousLesEcrans.any((e) => !e.hub && e.module == code && o.peutVoir(role, e.id));
           // Une page d'accueil de module ne s'ouvre jamais hors de la matrice d'origine (celle d'un module décidé à chaud n'est pas relue : choix existant).
           if (ecranOuvertAuRole(nav, role, hub.id)) expect(attendu, isTrue, reason: '$role : hub-$code ouvert sans écran visible');
         }
@@ -156,13 +188,17 @@ void main() {
 
   testWidgets('RUBAN : l\'administrateur retrouve le domaine Soins avec la banque de sang et les donneurs', (t) async {
     await monter(t, jeu());
-    for (final d in ['Accueil', 'Soins', 'Logistique', 'Financier', 'RH', 'Administration', 'Système', 'Pilotage']) {
+    for (final d in ['Accueil', 'Soins', DonneesNavigation.nomRubanServicesCliniquesParDefaut, 'Logistique', 'Caisse', 'Compta', 'Assurance', 'RH', 'Administration', 'Système', 'Pilotage']) {
       expect(find.byKey(Key('domaine-$d')), findsOneWidget, reason: d);
     }
-    await t.tap(find.byKey(const Key('domaine-Soins')));
+    // ADAPTÉ (décision de la Direction du 08/12/2026, nuit, A bis) : le laboratoire (banque de sang, donneurs) quitte « Soins » pour le nouveau ruban « Examens »
+    // (« Laboratoire ») ; le ruban « Hospitalisation » existe à côté.
+    expect(find.byKey(const Key('domaine-Examens')), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('domaine-Examens')));
+    await t.tap(find.byKey(const Key('domaine-Examens')));
     await t.pump();
     if (find.byKey(const Key('panneau-ruban')).evaluate().isEmpty) {
-      await t.tap(find.byKey(const Key('domaine-Soins')));
+      await t.tap(find.byKey(const Key('domaine-Examens')));
       await t.pump();
     }
     expect(find.byKey(const Key('pastille-m5-banque-sang')), findsOneWidget);
@@ -198,7 +234,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.widgetWithText(BoutonSigh, 'Rouvrir l’activité').last);
     await t.pump(const Duration(milliseconds: 400));
-    expect(m.collection('modulesActifs').toutes.firstWhere((x) => x['module'] == 'M1')['actif'], true, reason: 'rouverte, la fiche reste (RG-14)');
+    expect(m.collection('modulesActifs').toutes.firstWhere((x) => x['module'] == 'M1')['actif'], true, reason: 'rouverte, la fiche reste');
     expect(m.collection('audit').toutes.any((a) => '${a['action']}'.contains('Réouverture')), isTrue, reason: 'RG-12');
     final nav = donnees.aChaud(m);
     expect(nav.matrice.peutVoir('admin', 'm1-patients'), isTrue);
@@ -206,7 +242,7 @@ void main() {
     await t.pump(const Duration(seconds: 10));
   });
 
-  test('LE MÉCANISME, au moteur : une fiche fermant la banque de sang la ferme pour tous, la fiche archivée ne ferme plus rien (RG-14)', () {
+  test('LE MÉCANISME, au moteur : une fiche fermant la banque de sang la ferme pour tous, la fiche archivée ne ferme plus rien', () {
     final m = jeu();
     final col = m.collection('modulesActifs');
     col.inserer({'id': 'MODT', 'module': 'M5', 'ecrans': ['m5-banque-sang'], 'libelle': 'Banque de sang', 'actif': false});

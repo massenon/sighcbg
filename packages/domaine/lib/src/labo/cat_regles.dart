@@ -471,7 +471,7 @@ FicheCat catTransformReactif(Map<String, Object?> saisie) {
 ({String message, String detail})? catRefuserReactif(Map<String, Object?> saisie) {
   final stock = double.tryParse('${saisie['stock'] ?? ''}'.trim());
   return stock != null && stock < 0
-      ? (message: 'Le stock ne peut pas être négatif.', detail: 'RG-03 — corriger la quantité saisie.')
+      ? (message: 'Le stock ne peut pas être négatif.', detail: 'Corriger la quantité saisie.')
       : null;
 }
 

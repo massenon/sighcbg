@@ -42,7 +42,7 @@ void main() {
     expect(p.ecritures, isEmpty, reason: 'rien n’a changé depuis');
   });
 
-  test('le journal d’audit est écrit lui aussi (RG-12), et l’archivage survit (RG-14)', () async {
+  test('le journal d’audit est écrit lui aussi, et l’archivage survit', () async {
     final p = PersistanceMemoire();
     final a = neuf();
     await a.brancherPersistance(p, delai: Duration.zero);

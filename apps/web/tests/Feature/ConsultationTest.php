@@ -61,7 +61,8 @@ class ConsultationTest extends TestCase
 
     private function exigerNode(): void
     {
-        if (trim((string) shell_exec('command -v node')) === '') {
+        $sonde = PHP_OS_FAMILY === 'Windows' ? 'where node 2>NUL' : 'command -v node';
+        if (trim((string) shell_exec($sonde)) === '') {
             $this->markTestSkipped('Node absent : l\'interopérabilité du script du navigateur n\'est pas mesurable ici.');
         }
     }

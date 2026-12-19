@@ -38,6 +38,39 @@ void main() {
       }
     });
 
+    test('L’ÉTAPE 2 RESTE VERROUILLÉE tant que la mère n’est pas activée (décision de l’utilisateur du 10/12/2026) ; le motif dit qu’après l’activation et la validation, la configuration part au relais', () {
+      final e = EtatInstallation.vide.creer(maintenant: t0, par: 'a');
+      final motif = e.motifVerrou('configurations');
+      expect(motif, isNotNull, reason: 'mère non activée : l’étape 2 est verrouillée');
+      expect(motif, contains('Activer d’abord la mère'));
+      expect(motif, contains('Après l’activation de la mère et la validation, la configuration part au relais pour la synchronisation'));
+      // Le geste de l'étape 2 (marquer « faite ») ne lève pas le verrou : seule la mère le lève.
+      expect(e.marquer('configurations', EtapeEtat.faite).motifVerrou('configurations'), isNotNull);
+      expect(e.marquer('mere', EtapeEtat.faite).motifVerrou('configurations'), isNull, reason: 'mère activée : l’étape 2 s’ouvre');
+      // Le motif du relais n'appartient qu'à l'étape 2 ; les étapes 3 et 4 gardent le leur.
+      expect(e.motifVerrou('comptes'), EtatInstallation.motifVerrouMere);
+    });
+
+    test('mère REPORTÉE : l’étape 2 s’ouvre (comportement gardé) avec l’avertissement que rien n’est diffusé avant l’activation ; mère activée ou à faire : aucun avertissement', () {
+      final e = EtatInstallation.vide.creer(maintenant: t0, par: 'a');
+      final r = e.marquer('mere', EtapeEtat.reportee);
+      expect(r.motifVerrou('configurations'), isNull, reason: 'reportée : l’étape 2 est ouverte');
+      expect(r.avertissement('configurations'), 'La mère n’est pas encore activée : ces réglages ne seront diffusés aux autres postes et au relais qu’à son activation.');
+      expect(r.avertissement('comptes'), isNull);
+      expect(e.avertissement('configurations'), isNull, reason: 'à faire : l’étape est verrouillée, son motif suffit');
+      expect(r.marquer('mere', EtapeEtat.faite).avertissement('configurations'), isNull, reason: 'activée : plus d’avertissement');
+    });
+
+    test('le choix replié / déplié du bloc « Validations » est une préférence locale : rangé avec l’état du poste, relu, absent tant qu’aucun choix n’est fait', () {
+      final e = EtatInstallation.vide.creer(maintenant: t0, par: 'a');
+      expect(e.validationsDepliees, isNull);
+      expect(e.toJson().containsKey('validations_depliees'), isFalse);
+      final d = e.avecValidationsDepliees(true);
+      expect(EtatInstallation.depuisJson(d.toJson()).validationsDepliees, isTrue);
+      expect(d.marquer('mere', EtapeEtat.faite).validationsDepliees, isTrue, reason: 'marquer une étape garde le choix');
+      expect(EtatInstallation.depuisJson(d.avecValidationsDepliees(false).toJson()).validationsDepliees, isFalse);
+    });
+
     test('la mère reportée (relais injoignable) déverrouille les autres étapes ; elle n’est pas « faite »', () {
       final e = EtatInstallation.vide.creer(maintenant: t0, par: 'a').marquer('mere', EtapeEtat.reportee);
       expect(e.mereReglee, isTrue);

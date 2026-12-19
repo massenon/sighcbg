@@ -1,0 +1,21 @@
+{
+  "_note": "MODÈLE VERSIONNÉ de la page de garde (valeurs FICTIVES). Copier ce fichier HORS DU DÉPÔT, dans ~/.sigh-cbg/couverture.json (ou n'importe où et le désigner par SIGH_COUVERTURE), et y mettre les vraies valeurs : le fichier réel n'est lu que par le mode --livraison des générateurs de manuels. Voir docs/modifications/manuels-couverture-livraison-24-11.md.",
+  "editeur": {
+    "titre": "ÉDITEUR",
+    "nom": "Prénom NOM",
+    "fonction": "Fonction de l'éditeur",
+    "telephones": ["+000 00 00 00 00", "+000 00 00 00 01"],
+    "courriels": ["exemple@exemple.invalid", "exemple2@exemple.invalid"]
+  },
+  "editeurAdditionnel": {
+    "titre": "ÉDITEUR (avec)",
+    "nom": "Prénom NOM"
+  },
+  "maitriseOeuvre": {
+    "titre": "MAÎTRISE D'ŒUVRE",
+    "nom": "Nom de la structure",
+    "description": "Description de la structure de maîtrise d'œuvre.",
+    "projet": "Nom du projet d'accompagnement."
+  },
+  "version": "Version 1.0.0 — Novembre 2026"
+}

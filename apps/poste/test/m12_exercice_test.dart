@@ -59,7 +59,7 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Pré-clôture'), findsOneWidget, reason: 'seul 2026 est ouvert');
     });
 
-    casM14('la pré-clôture NOMME le contrôle en échec et l\'écran où corriger ; elle propose le démarrage — au détenteur du droit du circuit (DAF), pas au comptable seul', (t) async {
+    casM14('la pré-clôture NOMME le contrôle en échec et l\'écran où corriger ; elle propose le démarrage — au détenteur du droit du circuit (DAF), aussi au comptable (AG)', (t) async {
       final m = magasinComplet();
       await ouvrirM14(t, m, 'm12-cloture', role: 'da');
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Pré-clôture'));
@@ -70,13 +70,13 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Démarrer la clôture'), findsOneWidget, reason: 'démarrer ne dépend pas des contrôles : ils bloquent la clôture définitive, et les rôles d\'inventaire passent leurs écritures entre-temps');
     });
 
-    casM14('un rôle sans le droit du circuit (le comptable seul, Q2) ne voit jamais « Démarrer la clôture », même sans blocage', (t) async {
+    casM14('AG (23/11/2026, remplace Q2) : le comptable détient le droit du circuit et voit « Démarrer la clôture » ; sans le droit il ne le verrait pas', (t) async {
       final m = magasinComplet();
       validerBrouillons(m);
       await ouvrirM14(t, m, 'm12-cloture', role: 'comptable');
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Pré-clôture'));
       expect(find.text('Conforme'), findsNWidgets(9));
-      expect(find.widgetWithText(BoutonSigh, 'Démarrer la clôture'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Démarrer la clôture'), findsOneWidget);
     });
 
     casM14('LES GESTES : la DAF DÉMARRE (notification à la Direction, journal), une AUTRE personne clôture, l\'exercice se FIGE, CL et AN sont écrites', (t) async {
@@ -119,8 +119,8 @@ void main() {
       expect(an, isNotEmpty);
       expect(an.every((e) => '12345'.contains('${e['compte']}'[0])), true, reason: 'seules les classes 1 à 5 se reportent');
       double s(List<Fiche> l, String k) => l.fold(0.0, (a, e) => a + (e[k] as num));
-      expect(s(cl, 'debit'), s(cl, 'credit'), reason: 'RG-10 : la pièce de clôture est équilibrée');
-      expect(s(an, 'debit'), s(an, 'credit'), reason: 'RG-10 : les à-nouveaux sont équilibrés');
+      expect(s(cl, 'debit'), s(cl, 'credit'), reason: 'La pièce de clôture est équilibrée');
+      expect(s(an, 'debit'), s(an, 'credit'), reason: 'Les à-nouveaux sont équilibrés');
       expect(m.collection('archivesExercice').actives.any((a) => a['reference'] == 'ARC-2026-01'), true, reason: 'l\'archive naît avec la clôture');
       expect(m.collection('clotures').actives.any((c) => c['type'] == 'cloture' && c['annee'] == 2026), true);
       expect(m.collection('audit').actives.any((a) => a['action'] == 'Clôture d’exercice'), true);
@@ -130,7 +130,7 @@ void main() {
       expect(
           () => m.collection('ecritures').inserer({'numero': 'T-9', 'date': '2026-07-01', 'journal': 'OD', 'compte': '411100', 'debit': 10, 'credit': 0, 'statut': 'brouillon'}),
           throwsA(isA<EcritureRefusee>().having((e) => e.motif, 'motif', startsWith('Exercice 2026 clôturé le '))));
-      expect(m.collection('audit').toutes.first['action'], 'Écriture refusée', reason: 'le refus est journalisé (RG-12), en tête du journal');
+      expect(m.collection('audit').toutes.first['action'], 'Écriture refusée', reason: 'le refus est journalisé, en tête du journal');
       expect(() => m.collection('ecritures').mettreAJour(cl.first['id'], {'libelle': 'Retouche'}), throwsA(isA<EcritureRefusee>()));
       expect(() => m.collection('ecritures').archiver(cl.first['id']), throwsA(isA<EcritureRefusee>()));
       await t.pump(const Duration(seconds: 10));
@@ -306,7 +306,7 @@ void main() {
       expect(m.collection('ecritures').actives.length, avant + 9);
     });
 
-    casM14('un report qui ne s\'équilibre pas est REFUSÉ (RG-10) : la note le dit, le toast chiffre l\'écart, rien n\'est écrit', (t) async {
+    casM14('un report qui ne s\'équilibre pas est REFUSÉ : la note le dit, le toast chiffre l\'écart, rien n\'est écrit', (t) async {
       final m = magasinComplet();
       m.collection('ecritures').inserer({
         'id': 'X-DESEQ', 'numero': 'ODX', 'date': '2026-05-05', 'journal': 'OD', 'compte': '571000', 'compteLibelle': 'Caisse', 'debit': 5000, 'credit': 0, 'statut': 'validee'
@@ -315,7 +315,7 @@ void main() {
       final avant = m.collection('ecritures').actives.length;
       expect(find.textContaining('Le report NE S’ÉQUILIBRE PAS — écart de ${money(5000)}'), findsOneWidget);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Écrire les à-nouveaux'));
-      expect(find.text('Report refusé — écart de ${money(5000)} (RG-10).'), findsOneWidget);
+      expect(find.text('Report refusé — écart de ${money(5000)}.'), findsOneWidget);
       expect(m.collection('ecritures').actives.length, avant);
     });
 

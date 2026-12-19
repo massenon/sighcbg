@@ -10,9 +10,14 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
 import 'commun.dart';
+import 'recouvrement.dart';
+import 'suivi.dart';
 
 /// `m9-creances` — « Créances assureurs » : la balance âgée, en lecture seule. Les créances sont le reliquat des factures prises en charge ;
 /// elles évoluent avec les règlements des compagnies, jamais par saisie directe.
+///
+/// Direction, 06/12/2026 : la balance se calcule sur les LIGNES NON LETTRÉES (`assLignesOuvertes` : hors lignes encaissées, hors pertes et reports sur le patient ; un recours reste dû), avec
+/// une tranche « non échu » tant que court le délai de paiement contractuel de la compagnie ; un virement se répartit sur plusieurs relevés (« Règlement global »).
 ///
 /// Les bornes portent sur la DATE DE LA FACTURE, l'ancienneté se compte TOUJOURS par rapport à aujourd'hui (les confondre ferait vieillir une
 /// créance parce qu'on a rétréci la fenêtre). Les filtres en force sont portés sur l'état imprimé.
@@ -28,7 +33,7 @@ class EcranCreances extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Écran en lecture seule. Les créances sont le reliquat des factures prises en charge : elles évoluent avec les règlements des compagnies, jamais par saisie directe.';
+      'Les créances sont ce que les compagnies doivent encore, ligne par ligne : ni les lignes déjà encaissées, ni les rejets reportés sur le patient ou passés en perte n’y figurent ; un rejet en recours reste dû. « Non échu » : le délai de paiement contractuel de la compagnie court encore. Elles évoluent avec les règlements et le lettrage, jamais par saisie directe.';
 
   @override
   State<EcranCreances> createState() => _EtatCreances();
@@ -73,6 +78,7 @@ class _EtatCreances extends State<EcranCreances> {
     _anciennete = champUnique(
         def('anciennete', 'Ancienneté retenue', TypeChamp.select, options: [
           const OptionChamp('', 'Toutes anciennetés'),
+          const OptionChamp(assTrancheNonEchu, 'Non échu'),
           // Les libellés se calculent des bornes RÉGLÉES (assurances.balanceAgeeAssureurBorne1Jours et 2) : plus de « 30 » ni de « 90 » écrits ici.
           for (final t in assTranchesDef(bornesBalanceAgeeAssureur(c.magasin, c.aujourdhui))) OptionChamp(t.id, t.libelle),
         ]),
@@ -103,15 +109,12 @@ class _EtatCreances extends State<EcranCreances> {
 
   String _txt(ControleurFormulaire k, String nom) => '${k[nom] ?? ''}';
 
-  List<AssLigneCreance> _lignes(ContexteEcran c) => assBalanceAgee(
-      assureurs: actives(c, 'assureurs'),
-      facturesAssurance: assFacturesAssurance(actives(c, 'factures')),
-      auj: c.aujourdhui,
+  List<AssLigneCreanceOuverte> _lignes(ContexteEcran c) => assBalanceAgeeOuverte(
+      lignes: lignesOuvertes(c),
       du: _txt(_du!, 'du'),
       au: _txt(_au!, 'au'),
       compagnie: _txt(_compagnie!, 'compagnie'),
       anciennete: _txt(_anciennete!, 'anciennete'),
-      bornes: bornesBalanceAgeeAssureur(c.magasin, c.aujourdhui),
       seuil: num.tryParse(_txt(_seuil!, 'seuil')) ?? 0);
 
   /// Les filtres EN FORCE, relevés comme `P.etat` les relève sur la page.
@@ -132,8 +135,8 @@ class _EtatCreances extends State<EcranCreances> {
     ];
   }
 
-  void _imprimer(BuildContext ctx, ContexteEcran c, List<AssLigneCreance> rows) {
-    final tri = trierPar<AssLigneCreance>(rows, (r) => r.total, descendant: true);
+  void _imprimer(BuildContext ctx, ContexteEcran c, List<AssLigneCreanceOuverte> rows) {
+    final tri = trierPar<AssLigneCreanceOuverte>(rows, (r) => r.total, descendant: true);
     final tr = assTranchesDef(bornesBalanceAgeeAssureur(c.magasin, c.aujourdhui));
     afficherApercu(
         ctx,
@@ -158,7 +161,12 @@ class _EtatCreances extends State<EcranCreances> {
                 ColonneEtat(libelle: 'Code', valeur: (r) => r['code']),
                 ColonneEtat(libelle: 'Compagnie', valeur: (r) => r['nom']),
                 ColonneEtat(
-                    libelle: 'Factures', droite: true, valeur: (r) => r['nb']),
+                    libelle: 'Lignes', droite: true, valeur: (r) => r['nb']),
+                ColonneEtat(
+                    libelle: 'Non échu',
+                    droite: true,
+                    valeur: (r) => m(r['nonEchu']),
+                    somme: (r) => n(r['nonEchu'])),
                 ColonneEtat(
                     libelle: tr[0].libelleCourt,
                     droite: true,
@@ -184,7 +192,8 @@ class _EtatCreances extends State<EcranCreances> {
                   {
                     'code': r.code,
                     'nom': r.nom,
-                    'nb': r.nbFactures,
+                    'nb': r.nbLignes,
+                    'nonEchu': r.nonEchu,
                     'tranche1': r.tranche1,
                     'tranche2': r.tranche2,
                     'tranche3': r.tranche3,
@@ -202,13 +211,13 @@ class _EtatCreances extends State<EcranCreances> {
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-      listenable: ecoute(c, ['assureurs', 'factures', 'parametres']),
+      listenable: ecoute(c, ['assureurs', 'factures', 'facturesMere', 'parametres']),
       builder: (context, _) {
         final rows = _lignes(c);
         final tr = assTranchesDef(bornesBalanceAgeeAssureur(c.magasin, c.aujourdhui));
-        double som(double Function(AssLigneCreance) f) =>
+        double som(double Function(AssLigneCreanceOuverte) f) =>
             rows.fold(0.0, (a, r) => a + f(r));
-        final tri = trierPar<AssLigneCreance>(rows, (r) => r.total, descendant: true);
+        final tri = trierPar<AssLigneCreanceOuverte>(rows, (r) => r.total, descendant: true);
         void reinitialiser() {
           for (final k in _tous) {
             k.poser(k.champs.first.nom, '');
@@ -243,10 +252,11 @@ class _EtatCreances extends State<EcranCreances> {
                     icone: LucideIcons.handCoins,
                     ton: TonSigh.attention),
                 KpiSigh(
-                    libelle: tr[0].libelleKpi,
-                    valeur: money(som((r) => r.tranche1)),
-                    icone: LucideIcons.clock,
-                    ton: TonSigh.succes),
+                    libelle: 'Non échu',
+                    valeur: money(som((r) => r.nonEchu)),
+                    indice: 'délai contractuel en cours',
+                    icone: LucideIcons.calendarClock,
+                    ton: TonSigh.info),
                 KpiSigh(
                     libelle: tr[1].libelleKpi,
                     valeur: money(som((r) => r.tranche2)),
@@ -259,6 +269,8 @@ class _EtatCreances extends State<EcranCreances> {
                     icone: LucideIcons.octagonAlert,
                     ton: TonSigh.danger),
               ]),
+              // Quatre cartes au plus (Direction, 07/12/2026) : la première tranche échue se lit ici et dans sa colonne de la balance âgée.
+              SyntheseSigh(elements: [(tr[0].libelleKpi, money(som((r) => r.tranche1)))]),
               const SizedBox(height: 16),
               TableauSigh(
                 titre: 'Balance âgée des créances par compagnie',
@@ -268,7 +280,8 @@ class _EtatCreances extends State<EcranCreances> {
                       'id': r.code,
                       'code': r.code,
                       'nom': r.nom,
-                      'nbFactures': r.nbFactures,
+                      'nbFactures': r.nbLignes,
+                      'nonEchu': r.nonEchu,
                       'tranche1': r.tranche1,
                       'tranche2': r.tranche2,
                       'tranche3': r.tranche3,
@@ -286,6 +299,15 @@ class _EtatCreances extends State<EcranCreances> {
                       taille: TailleBouton.sm,
                       onPressed: () => _imprimer(context, c, rows)),
                 ],
+                // LE RÈGLEMENT GLOBAL : un virement de la compagnie, réparti sur plusieurs de ses relevés. Commande d'écriture : absente sans le droit.
+                actionsLigne: (ctx, r) => [
+                  if (c.droit.editer && assRelevesARegler(actives(c, 'facturesMere'), '${r['code']}').isNotEmpty)
+                    BoutonIcone(
+                        key: Key('creances:reglement-global:${r['code']}'),
+                        icone: LucideIcons.landmark,
+                        libelle: 'Règlement global (virement réparti sur plusieurs relevés)',
+                        onPressed: () => ouvrirReglementGlobal(ctx, c, '${r['code']}')),
+                ],
                 colonnes: [
                   ColonneTableau(
                       cle: 'code',
@@ -296,7 +318,12 @@ class _EtatCreances extends State<EcranCreances> {
                           poids: FontWeight.w600)),
                   const ColonneTableau(cle: 'nom', libelle: 'Compagnie'),
                   const ColonneTableau(
-                      cle: 'nbFactures', libelle: 'Factures', droite: true),
+                      cle: 'nbFactures', libelle: 'Lignes ouvertes', droite: true),
+                  ColonneTableau(
+                      cle: 'nonEchu',
+                      libelle: 'Non échu',
+                      droite: true,
+                      texte: (r) => m(r['nonEchu'])),
                   ColonneTableau(
                       cle: 'tranche1',
                       libelle: tr[0].libelleColonne,
@@ -352,13 +379,15 @@ class _EtatCreances extends State<EcranCreances> {
                 CarteSigh(
                     titre: 'Répartition par ancienneté',
                     child: GraphiqueAnneau(
-                        etiquettes: [for (final t in tr) t.libelleKpi],
+                        etiquettes: ['Non échu', for (final t in tr) t.libelleKpi],
                         valeurs: [
+                          som((r) => r.nonEchu),
                           som((r) => r.tranche1),
                           som((r) => r.tranche2),
                           som((r) => r.tranche3)
                         ],
                         couleurs: const [
+                          JetonsShell.info600,
                           JetonsShell.success500,
                           JetonsShell.warning500,
                           JetonsShell.danger600
@@ -370,6 +399,9 @@ class _EtatCreances extends State<EcranCreances> {
                     'Aucune créance ne répond à cette sélection. Les filtres portent sur la date des factures ; l’ancienneté, elle, se compte toujours par rapport à aujourd’hui.',
                     icone: LucideIcons.filter),
               ],
+              // Le recouvrement des factures aux compagnies (Direction, 06/12/2026) : filtres avancés, encours réel, taux de rejet, délais, file à re-soumettre.
+              const SizedBox(height: 24),
+              const SectionRecouvrement(),
             ]);
       },
     );

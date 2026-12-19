@@ -1,0 +1,40 @@
+{
+  "_source": "Demandes de la Direction du 08/12/2026 (écrans « Rejets & contestations » et « Encaissements & ventilation des paiements assureurs », spécification « Compagnies partenaires » et « Fiche compagnie »). Vecteurs écrits à la main depuis l'exemple de la demande (règlement à 85 %, rejets dossier par dossier) : la maquette n'est pas dans ce dépôt. Comptes : tableau des comptes validés du 07/12/2026 (411110, 411120, 416100, 651100, 449200, 521100) ; frais bancaires 631800 et compte d'attente 471000 PROPOSÉS, à valider par le comptable. Données fictives.",
+  "mereRejets": {
+    "id": "FMV1", "numero": "FM-2026-0101", "compagnieCode": "ASSUR", "compagnie": "COMPAGNIE D'ESSAI",
+    "dateEmission": "2026-11-02", "deposeeLe": "2026-12-01", "montantReclame": 100000, "etat": "transmise", "statut": "actif",
+    "lettrage": {"totalAccorde": 85000, "totalRejete": 15000, "le": "2026-12-05", "par": "Le comptable", "lignes": [
+      {"cle": "FN-2026-00201", "factureNumero": "FN-2026-00201", "patientId": "PAT1", "patientNom": "PATIENT Un", "net": 6000, "accorde": 0, "rejete": 6000, "motifCode": "carte_expiree", "motifLibelle": "Carte expirée à la date des soins"},
+      {"cle": "FN-2026-00202", "factureNumero": "FN-2026-00202", "patientId": "PAT2", "patientNom": "PATIENT Deux", "net": 5000, "accorde": 0, "rejete": 5000, "motifCode": "signature_absente", "motifLibelle": "Absence de signature"},
+      {"cle": "FN-2026-00203", "factureNumero": "FN-2026-00203", "patientId": "PAT3", "patientNom": "PATIENT Trois", "net": 4000, "accorde": 0, "rejete": 4000, "motifCode": "acte_non_couvert", "motifLibelle": "Acte non couvert / hors nomenclature"}
+    ]}
+  },
+  "issues": {
+    "recours": {"cle": "FN-2026-00201", "debit": "416100", "credit": "411120", "montant": 6000},
+    "patient": {"cle": "FN-2026-00202", "debit": "411110", "credit": "411120", "montant": 5000},
+    "perte": {"cle": "FN-2026-00203", "debit": "651100", "credit": "411120", "montant": 4000, "seuil": 10000},
+    "recoursAccepte": {"cle": "FN-2026-00201", "debit": "411120", "credit": "416100", "montant": 6000}
+  },
+  "ventilation": {
+    "meres": [
+      {"id": "FMA", "numero": "FM-2026-0201", "compagnieCode": "ASSUR", "compagnie": "COMPAGNIE D'ESSAI", "dateEmission": "2026-11-02", "montantReclame": 60000, "etat": "transmise", "statut": "actif"},
+      {"id": "FMB", "numero": "FM-2026-0202", "compagnieCode": "ASSUR", "compagnie": "COMPAGNIE D'ESSAI", "dateEmission": "2026-11-03", "montantReclame": 50000, "etat": "transmise", "statut": "actif"},
+      {"id": "FMC", "numero": "FM-2026-0203", "compagnieCode": "ASSUR", "compagnie": "COMPAGNIE D'ESSAI", "dateEmission": "2026-11-04", "montantReclame": 30000, "etat": "transmise", "statut": "actif"},
+      {"id": "FMX", "numero": "FM-2026-0204", "compagnieCode": "AUTRE", "compagnie": "AUTRE COMPAGNIE", "dateEmission": "2026-11-04", "montantReclame": 10000, "etat": "transmise", "statut": "actif"}
+    ],
+    "saisie": {"compagnieCode": "ASSUR", "date": "2026-12-08", "mode": "virement", "reference": "VIR-0001", "montantRecu": 110000, "fraisBancaires": 2000,
+      "parts": [{"mereId": "FMA", "montant": 60000, "aibTaux": "5", "aibSens": "retenu"}, {"mereId": "FMB", "montant": 50000}]},
+    "attendu": {
+      "montantVerse": 112000, "tresorerieParts": 107000, "resteInitial": 5000, "totalImpute": 110000,
+      "soldes": {"521100": 110000, "449200": 3000, "631800": 2000, "411120": -110000, "471000": -5000},
+      "aibRetenuA": 3000
+    },
+    "reste": {"mereId": "FMC", "montant": 5000, "soldes": {"471000": 5000, "411120": -5000}, "depasse": 6000}
+  },
+  "echeance": {"deposeeLe": "2026-12-01", "delaiPaiementJours": 45, "attendu": "2027-01-15"},
+  "tiersPayant": {"compagnie": {"code": "ASSUR", "nom": "COMPAGNIE D'ESSAI", "statutContrat": "suspendu", "statutContratLe": "2026-12-08"},
+    "motif": "Tiers payant suspendu pour cet organisme — encaissement comptant requis", "code": "TIERS_PAYANT_SUSPENDU"},
+  "pieces": {"compagnie": {"code": "ASSUR", "piecesExigees": ["feuille_soins"], "bonPecSeuil": 50000},
+    "facture": {"id": "F1", "numero": "FN-2026-00301", "patient": "PATIENT Quatre", "assureur": "ASSUR", "partAssurance": 60000},
+    "manquantes": ["feuille_soins", "bon_pec"]}
+}

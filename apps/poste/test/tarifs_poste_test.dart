@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'aide_prix.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/donnees/tarifs_poste.dart';
+import 'aide_nettoyage.dart';
 
 /// LE RÉFÉRENTIEL DE PRIX AU POSTE (lot T6, étape 2) : les deux collections du jeu, les gardes du magasin (une version est IMMUABLE, les listes de lecture ne
 /// s'éditent plus pour un prix), la projection de lecture et sa garde de parité, la reprise d'un magasin d'AVANT le référentiel, et le circuit tenu sur le magasin
@@ -12,7 +14,7 @@ import 'package:sigh_poste/donnees/tarifs_poste.dart';
 final auj = DateTime(2026, 10, 30, 10);
 String plus(int n) => tarIso(auj.add(Duration(days: n)));
 
-Magasin jeu() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+Magasin jeu() => jeuLivreAvecGrille();
 
 TarifsPoste poste(Magasin m, String role, {String nom = 'Agent', bool fileul = false, bool editer = true, String etiquette = 'P', DroitsGestes Function()? gestes}) => TarifsPoste(m,
     gestes: gestes,
@@ -21,7 +23,7 @@ TarifsPoste poste(Magasin m, String role, {String nom = 'Agent', bool fileul = f
     fileul: fileul,
     peutEditerEcran: editer,
     // Décider et dater dans le passé sont des GESTES de la matrice (`DroitsGestes`, origine sans fiche) : aucun nom de rôle ici ni dans le moteur.
-    libelles: const {'da': 'Directrice de l’Administration et des Finances (DAF)', 'direction': 'Direction / Gérance', 'admin': 'Administrateur système'},
+    libelles: const {'da': 'Direction Administrative', 'direction': 'Direction / Gérance', 'admin': 'Administrateur système'},
     horloge: () => auj,
     etiquette: etiquette);
 
@@ -119,7 +121,7 @@ void main() {
       final id = prop1.version!['id'];
       expect(() => col.mettreAJour(id, {'statut': 'refuse', 'motifDecision': 'x'}), returnsNormally, reason: 'seule une proposition se décide');
       expect(() => col.mettreAJour(id, {'statut': 'valide'}), throwsA(isA<EcritureRefusee>()), reason: 'une version refusée ne redevient pas valide');
-      expect(m.collection('audit').toutes.where((a) => a['action'] == 'Écriture refusée').length, greaterThanOrEqualTo(5), reason: 'RG-12 : chaque refus est journalisé');
+      expect(m.collection('audit').toutes.where((a) => a['action'] == 'Écriture refusée').length, greaterThanOrEqualTo(5), reason: 'Chaque refus est journalisé');
     });
 
     test('`actes`, `analyses` et `catalogueTarifs` ne s\'éditent plus pour un prix ; le libellé reste libre', () {
@@ -213,13 +215,19 @@ void main() {
       final v = mere.collection('versionsTarif').toutes.firstWhere((x) => x['id'] == traitee['versionId']);
       expect([v['statut'], v['proposePar'], v['proposeRole']], ['propose', 'La Direction', 'direction']);
       expect(m.appliquerDemandes(), 0, reason: 'une demande n\'est appliquée qu\'une fois');
-      // La décision de la Direction (fileul) est elle aussi une demande, appliquée par la mère sous le rôle `direction`.
+      // Décision AD du 23/11/2026 : le « Oui » de la Direction sur un fileul est une PROPOSITION (la mère l'enregistre, ne décide rien) ; la décision signée, elle, est appliquée par la mère sous le rôle `direction`.
       mere.collection('versionsTarif').toutes; // la mère porte la version ; le fileul la reçoit par la configuration
       fileul.collection('versionsTarif').appliquerDistante({...v});
       final d = f.decider('${v['id']}', 'oui');
-      expect(d.ok && d.depose, isTrue, reason: '${d.refus}');
+      expect(d.ok && d.depose && d.proposition, isTrue, reason: '${d.refus}');
       expect(fileul.collection('versionsTarif').parId(v['id'])!['statut'], 'propose', reason: 'rien n\'est décidé localement');
-      final demD = fileul.collection('propositionsTarif').toutes.firstWhere((x) => x['genre'] == 'decision');
+      final demOui = fileul.collection('propositionsTarif').toutes.firstWhere((x) => x['genre'] == 'avisOui');
+      mere.collection('propositionsTarif').appliquerDistante({...demOui});
+      expect(m.appliquerDemandes(), 1);
+      expect(mere.collection('versionsTarif').parId(v['id'])!['statut'], 'propose', reason: 'un Oui de fileul vaut proposition : la mère ne décide pas');
+      final signee = f.validerADistance('${v['id']}', decision: 'oui', motif: 'Validation à distance');
+      expect(signee.ok && signee.depose, isTrue, reason: '${signee.refus?.motif}');
+      final demD = fileul.collection('propositionsTarif').toutes.firstWhere((x) => x['genre'] == 'decisionSignee');
       mere.collection('propositionsTarif').appliquerDistante({...demD});
       expect(m.appliquerDemandes(), 1);
       expect(mere.collection('versionsTarif').parId(v['id'])!['statut'], 'valide');
@@ -284,7 +292,7 @@ void main() {
     test('l\'info-bulle de la date passée nomme les rôles que la MATRICE désigne (la DAF et la Direction d\'origine, pas l\'administrateur) et suit une fiche', () {
       final m = jeu();
       final t = poste(m, 'caissier', gestes: () => avecFiches(m));
-      expect(t.profilsDatePassee, ['Directrice de l’Administration et des Finances (DAF)', 'Direction / Gérance']);
+      expect(t.profilsDatePassee, ['Direction Administrative', 'Direction / Gérance']);
       m.collection('rbac').inserer({'id': 'RBAC-A', 'role': 'admin', 'statut': 'actif', 'droitsGestes': {gesteDaterPrixPasse: true}});
       expect(t.profilsDatePassee, contains('Administrateur système'));
       expect(t.profilsDecider, contains('Administrateur système'));
@@ -334,7 +342,7 @@ void main() {
   group('la reprise d\'un magasin d\'AVANT le référentiel', () {
     test('le prix facturé hier (collection `actes` relue du disque) devient la version 1 ; les éditions du catalogue sont listées, jamais appliquées', () async {
       final dossier = Directory.systemTemp.createTempSync('tarifs-reprise');
-      addTearDown(() => dossier.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(dossier));
       final disque = PersistanceFichiers(dossier.path);
       final m0 = jeu();
       // Le poste d'avant : un acte dont la clinique avait corrigé le prix (la caisse le lisait), une ligne du catalogue éditée (que personne ne lisait).
@@ -342,7 +350,8 @@ void main() {
       await disque.ecrire('actes', actes);
       final cat = [for (final a in m0.collection('catalogueTarifs').toutes) {...a, if (a['code'] == 'IMG-ECHO-PEL') 'prixNonAssure': 9100}];
       await disque.ecrire('catalogueTarifs', cat);
-      final m = jeu();
+      // Le magasin d'avant le référentiel démarre du jeu de référence (la grille d'origine que `reprendre` relit) : le jeu livré n'a plus aucun prix (21/11/2026).
+      final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
       await m.brancherPersistance(disque);
       expect(m.collectionsLuesDuDisque, containsAll(['actes', 'catalogueTarifs']));
       expect(m.collectionsLuesDuDisque.contains('tarifs'), isFalse);
@@ -356,7 +365,7 @@ void main() {
       expect(TarifsPoste.parites(m, auj), isEmpty);
       // Une seconde reprise (les collections viennent maintenant du disque) ne refait rien.
       await m.ecrireMaintenant();
-      final m2 = jeu();
+      final m2 = Magasin.depuisDossier(Magasin.collectionsDuJeu);
       await m2.brancherPersistance(PersistanceFichiers(dossier.path));
       expect(TarifsPoste.reprendre(m2, horloge: () => auj), isNull);
       expect(TarifsPoste.prixActe(m2, 'MG01', aujourdhui: auj), 5700);

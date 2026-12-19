@@ -162,7 +162,8 @@ void main() {
           ocrNouvelleCorrection(sha: sha, texte: texte, versions: v ?? [m], natif: natif, auteur: auteur, corrigeLe: t1, corrigeDe: de).refus?.code;
       expect(code(texteMachine), CodeOcr.aucunChangement);
       expect(code('   '), CodeOcr.texteVide);
-      expect(code('x' * (ocrCorrectionMax + 1)), CodeOcr.texteTropLong);
+      // décision T du 23/11/2026 : le texte se conserve sans limite (plus de refus TEXTE_TROP_LONG)
+      expect(code('x' * (ocrCorrectionMax + 1)), isNull);
       expect(code('Nouveau', v: const []), CodeOcr.sansLecture);
       expect(code('Nouveau', natif: true), CodeOcr.texteNatif);
       expect(code('Nouveau', auteur: ' '), CodeOcr.auteurRequis);

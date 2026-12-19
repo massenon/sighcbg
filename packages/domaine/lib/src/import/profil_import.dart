@@ -9,6 +9,7 @@
 /// (`refusDroitImport` dans `moteur_import.dart`) : masquer un bouton ne protège rien.
 library;
 
+import '../droits/gestes_reserves.dart' show gesteRhImporterGrille;
 import '../droits/matrice.dart' show Droit;
 
 /// L'écran dont le droit d'ANNULER vaut « arbitrer les lots » de tout le monde (DAF, administrateur dans la matrice d'origine).
@@ -16,6 +17,10 @@ const String ecranLotsImport = 'imp-accueil';
 
 /// L'écran dont le droit d'ÉDITER vaut « avoir le droit paie » : la colonne « Salaire de base » du personnel est une donnée de paie.
 const String ecranDroitPaieImport = 'm11-calcul';
+
+/// Les écrans d'import RÉSERVÉS À UN GESTE (écran → geste) : importer ce jeu exige, en plus de voir et d'éditer son écran, le geste réservé (lu de la matrice en force, fiches de rôle comprises).
+/// La grille salariale (validation de la Direction du 25/11/2026) : la RH l'importe, elle seule ; le geste de régler la grille ne suffit pas.
+const Map<String, String> ecransImportReservesAGeste = {'imp-grille-salariale': gesteRhImporterGrille};
 
 class ProfilImport {
   const ProfilImport({required this.role, required this.droitEcran, this.libelleRole = '', this.gesteDroit = _aucunGeste});
@@ -45,10 +50,11 @@ class ProfilImport {
   static Droit _tout(String ecran) => const Droit(voir: true, editer: true, annuler: true);
   static Droit _rien(String ecran) => Droit.aucun;
 
-  /// Importer le jeu dont l'écran est [ecran] : VOIR et ÉDITER cet écran.
+  /// Importer le jeu dont l'écran est [ecran] : VOIR et ÉDITER cet écran, et, pour un écran réservé à un geste ([ecransImportReservesAGeste]), détenir ce geste.
   bool peutImporterEcran(String ecran) {
     final d = droitEcran(ecran);
-    return d.voir && d.editer;
+    final g = ecransImportReservesAGeste[ecran];
+    return d.voir && d.editer && (g == null || geste(g));
   }
 
   /// Arbitrer les lots de tout le monde (les voir tous, annuler celui d'un autre).

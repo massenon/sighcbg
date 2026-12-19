@@ -79,7 +79,14 @@ class PublicationIndicateurs {
   }
 
   /// Calcule l'instantané à partir des fiches que la mère détient. Rien n'est envoyé.
-  Future<Map<String, Object?>> instantane() async {
+  Future<Map<String, Object?>> instantane() async => ikCalculer(await _entree());
+
+  /// L'interrupteur « publier les indicateurs » est-il ouvert ? Il gouverne le flux EN CLAIR vers le relais ET le canal chiffré des téléphones de la Direction (23/11/2026) : coupé, plus d'instantané
+  /// ni de validation n'est diffusé à un téléphone.
+  Future<bool> publicationOuverte() async => await mere.base.metaInt(cleActif, ikPublierDefaut ? 1 : 0) == 1;
+
+  /// Ce que le calculateur lit : les fiches actives reçues par la mère et les postes connus.
+  Future<IkEntree> _entree() async {
     final jours = await joursPeremptionEnVigueur();
     final collections = <String, List<Map<String, Object?>>>{};
     List<IkAppareil> postes = [];
@@ -92,17 +99,20 @@ class PublicationIndicateurs {
         ];
       }
       postes = [
-        for (final r in await mere.base.select("SELECT uuid, dernier_contact FROM appareils WHERE etat <> 'revoque' ORDER BY uuid"))
-          IkAppareil(identifiant: '${r['uuid']}', dernierContactMs: r['dernier_contact'] is num ? (r['dernier_contact'] as num).toInt() : 0)
+        // Le dernier signe de vie : contact direct ou dépôt relevé au relais (un téléphone n'a que le second), le plus récent des deux.
+        for (final r in await mere.base.select("SELECT uuid, dernier_contact, dernier_releve FROM appareils WHERE etat <> 'revoque' ORDER BY uuid"))
+          IkAppareil(
+              identifiant: '${r['uuid']}',
+              dernierContactMs: [r['dernier_contact'], r['dernier_releve']].whereType<num>().fold<int>(0, (a, b) => b.toInt() > a ? b.toInt() : a))
       ];
     });
-    return ikCalculer(IkEntree(
+    return IkEntree(
       collections: collections,
       maintenant: DateTime.now(),
       appareils: postes,
       versionApplication: mere.cfg.versionApplication,
       joursPeremption: jours,
-    ));
+    );
   }
 
   /// Ce que la Direction voit aux Paramètres : réglages, dernier instantané réellement envoyé (contenu exact), dernière tentative et son erreur.
@@ -148,6 +158,151 @@ class PublicationIndicateurs {
     } finally {
       _enCours = false;
     }
+  }
+
+  /// LE TÉLÉPHONE DE LA DIRECTION (23/11/2026) : la mère diffuse, par le canal des téléphones (enveloppe CHIFFRÉE de bout en bout, jamais en clair), le MÊME instantané d'agrégats non
+  /// nominatifs que celui du relais, plus les éléments de référentiel à valider que le RÔLE du téléphone peut voir (`valReferentielsVisiblesPar`, lu dans les fiches `rbac` de la mère).
+  /// Seuls les appareils de profil `direction` actifs, de fonction `direction` ou `da`, le reçoivent : le profil vient du code d'appairage, jamais du téléphone (RG-13).
+  /// L'interrupteur « publier » gouverne aussi ce canal (23/11/2026, Direction) : fermé, rien ne part (voir plus bas). Même intervalle que la publication. Un message non conforme ne part jamais.
+  Future<int> diffuserTableauDirection({bool forcer = false}) async {
+    // Les droits de la clinique (fiches `rbac` de la mère) : relus à CHAQUE diffusion. Un rôle qui perd le geste de consultation cesse de recevoir, sans réappairage.
+    var rbac = <Map<String, Object?>>[];
+    var candidats = <({String uuid, String fonction})>[];
+    await mere.verrou.executer(() async {
+      rbac = [for (final r in await mere.base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      candidats = [
+        for (final r in await mere.base.select("SELECT uuid, fonction FROM appareils WHERE role='mobile' AND etat='actif' AND profil=?", [mobProfilDirection]))
+          (uuid: '${r['uuid']}', fonction: '${r['fonction'] ?? ''}')
+      ];
+    });
+    final gestes = DroitsGestes(fiches: rbac);
+    final cibles = [for (final c in candidats) if (gestes.peut(c.fonction, gesteConsulterTableauMobile)) c];
+    if (cibles.isEmpty) return 0;
+    // LE CANAL SUIT L'INTERRUPTEUR (23/11/2026) : publication coupée, plus aucun instantané ni validation n'est diffusé. Chaque téléphone reçoit UNE FOIS la notice « publication suspendue » (il retire alors
+    // ce qu'il détenait et le dit à l'écran) ; à la réouverture le tableau repart au tour suivant. Rend le nombre de notices envoyées.
+    if (!await publicationOuverte()) {
+      var k = 0;
+      for (final c in cibles) {
+        if (await mere.base.metaInt('tableau_suspendu:${c.uuid}') == 1) continue;
+        await mere.verrou.executer(() async {
+          await mere.pont.publier(c.uuid, {'type': 'publication_suspendue', 'genere_le': maintenantMs()});
+          await mere.base.poserMeta('tableau_suspendu:${c.uuid}', 1);
+          await mere.base.poserMeta('tableau_direction:${c.uuid}', 0);
+        });
+        k++;
+      }
+      return k;
+    }
+    final iv = await mere.base.metaInt(cleIntervalle, ikIntervalleDefautSecondes);
+    final dues = <({String uuid, String fonction})>[];
+    for (final c in cibles) {
+      if (forcer || maintenantMs() - await mere.base.metaInt('tableau_direction:${c.uuid}') >= iv * 1000) dues.add(c);
+    }
+    if (dues.isEmpty) return 0;
+    final entree = await _entree();
+    final inst = ikCalculer(entree);
+    // Les ventilations non nominatives (ADR-0007, amendement du 23/11/2026) : petits effectifs masqués (RG13_PETIT_EFFECTIF) ; non conformes, elles ne partent pas (le reste du message part).
+    var vent = ventCalculer(entree);
+    final defautsVent = ventValider(vent);
+    if (defautsVent.isNotEmpty) {
+      await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Ventilations non conformes, non envoyées : ${defautsVent.take(3).join(' ; ')}'));
+      vent = const {};
+    }
+    final defautsInst = ikValider(inst);
+    if (defautsInst.isNotEmpty) {
+      await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Tableau de la Direction non conforme, rien envoyé : ${defautsInst.take(3).join(' ; ')}'));
+      return 0;
+    }
+    // Les collections des familles de validation et les droits : lus d'un coup, sous le verrou (aucun réseau).
+    final lues = <String, List<Map<String, Object?>>>{};
+    await mere.verrou.executer(() async {
+      for (final nom in valCollectionsLues()) {
+        lues[nom] = [for (final r in await mere.base.select('SELECT data FROM fiches WHERE collection=? AND archive=0', [nom])) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      }
+    });
+    List<Map<String, Object?>> lire(String nom) => lues[nom] ?? const [];
+    final maintenant = DateTime.now();
+    var n = 0;
+    for (final c in dues) {
+      final comptes = valReferentielsVisiblesPar(c.fonction, lire, const {}, gestes: gestes);
+      final libelles = <String, String>{};
+      for (final cf in comptes.where((x) => (x.enAttente ?? 0) > 0)) {
+        final f = valFamille(cf.famille);
+        if (f == null) continue;
+        for (final a in valArtefactsDe(f, lire)) {
+          if (a.enAttente) libelles['${cf.famille}|${a.id}'] = a.libelle;
+        }
+      }
+      final msg = mobConstruireTableauDirection(instantane: inst, comptes: comptes, libellesElements: libelles, maintenant: maintenant, ventilations: vent.isEmpty ? null : vent);
+      final defauts = mobValiderTableauDirection(msg);
+      if (defauts.isNotEmpty) {
+        await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Tableau de la Direction non conforme, rien envoyé : ${defauts.take(3).join(' ; ')}'));
+        continue;
+      }
+      await mere.verrou.executer(() async {
+        await mere.pont.publier(c.uuid, {'type': 'tableau_direction', 'tableau': msg});
+        await mere.base.poserMeta('tableau_direction:${c.uuid}', maintenantMs());
+        await mere.base.poserMeta('tableau_suspendu:${c.uuid}', 0);
+      });
+      n++;
+    }
+    return n;
+  }
+
+  /// « MON SERVICE » SUR LE TÉLÉPHONE DU SOIGNANT (23/11/2026) : le poste de la mère établit, par service (aile), la vue des seuls patients de ce service ([parService] : nom du service → message
+  /// `mobConstruireMonService`) ; la mère la LIVRE, par le canal des téléphones (enveloppe CHIFFRÉE de bout en bout, jamais en clair), aux seuls appareils de profil `soignant` actifs dont le rôle
+  /// détient le geste réservé `consulter_service_mobile` (fiches `rbac` de la mère, relues à CHAQUE diffusion) ET dont le service, FIXÉ à l'appairage, est celui du message : un téléphone ne reçoit jamais
+  /// la vue d'un autre service (RG-13). Le message est re-vérifié (schéma fermé) ; non conforme, il ne part pas. Le canal SUIT l'interrupteur de publication : fermé, chaque téléphone reçoit UNE FOIS la notice
+  /// « publication suspendue » (il retire alors sa vue) et rien ne part jusqu'à la reprise. Rend le nombre de messages (ou de notices) envoyés.
+  Future<int> diffuserMonService(Map<String, Object?> parService, {bool forcer = false}) async {
+    var rbac = <Map<String, Object?>>[];
+    var candidats = <({String uuid, String fonction, String service})>[];
+    await mere.verrou.executer(() async {
+      rbac = [for (final r in await mere.base.select("SELECT data FROM fiches WHERE collection='rbac' AND archive=0")) (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()];
+      candidats = [
+        for (final r in await mere.base.select("SELECT uuid, fonction, service FROM appareils WHERE role='mobile' AND etat='actif' AND profil='soignant'"))
+          (uuid: '${r['uuid']}', fonction: '${r['fonction'] ?? ''}', service: '${r['service'] ?? ''}')
+      ];
+    });
+    final gestes = DroitsGestes(fiches: rbac);
+    // Un téléphone sans service affecté ne reçoit rien (il le dit : SERVICE_NON_AFFECTE) ; un rôle qui perd le geste cesse de recevoir, sans réappairage.
+    final cibles = [for (final c in candidats) if (c.service.isNotEmpty && gestes.peut(c.fonction, gesteConsulterServiceMobile)) c];
+    if (cibles.isEmpty) return 0;
+    if (!await publicationOuverte()) {
+      var k = 0;
+      for (final c in cibles) {
+        if (await mere.base.metaInt('service_suspendu:${c.uuid}') == 1) continue;
+        await mere.verrou.executer(() async {
+          await mere.pont.publier(c.uuid, {'type': 'publication_suspendue', 'genere_le': maintenantMs()});
+          await mere.base.poserMeta('service_suspendu:${c.uuid}', 1);
+          await mere.base.poserMeta('mon_service:${c.uuid}', 0);
+        });
+        k++;
+      }
+      return k;
+    }
+    final iv = await mere.base.metaInt(cleIntervalle, ikIntervalleDefautSecondes);
+    var n = 0;
+    for (final c in cibles) {
+      if (!forcer && maintenantMs() - await mere.base.metaInt('mon_service:${c.uuid}') < iv * 1000) continue;
+      final vue = parService[c.service];
+      if (vue is! Map) continue;
+      final msg = vue.cast<String, Object?>();
+      // Cloisonnement (RG-13) : le message d'un service ne part qu'à un téléphone de CE service.
+      if (msg['service'] != c.service) continue;
+      final defauts = mobValiderMonService(msg);
+      if (defauts.isNotEmpty) {
+        await mere.verrou.executer(() => mere.base.poserMeta(cleErreur, 'Vue « Mon service » non conforme, rien envoyé : ${defauts.take(3).join(' ; ')}'));
+        continue;
+      }
+      await mere.verrou.executer(() async {
+        await mere.pont.publier(c.uuid, {'type': 'mon_service', 'vue': msg});
+        await mere.base.poserMeta('mon_service:${c.uuid}', maintenantMs());
+        await mere.base.poserMeta('service_suspendu:${c.uuid}', 0);
+      });
+      n++;
+    }
+    return n;
   }
 
   /// Un tour de boucle (toutes les quelques secondes) : publie si l'interrupteur est ouvert ET que l'intervalle est écoulé.

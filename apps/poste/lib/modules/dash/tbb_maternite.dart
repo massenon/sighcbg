@@ -10,11 +10,15 @@ import 'tbb_commun.dart';
 /// `dash-maternite` — le poste, pas la spécialité. La sage-femme de garde arrive avec trois questions : QUI est en travail, QUELS termes tombent cette
 /// semaine, QUELLES grossesses sont à risque. Le premier regard est le travail en cours (un partogramme non clos est une femme dans la salle) ;
 /// un terme DÉPASSÉ n'est pas une erreur de saisie, c'est la femme qu'il faut rappeler. Tout est CALCULÉ depuis les registres.
+///
+/// FUSION (Direction, 08/12/2026) : « Maternité » et « Responsable Maternité » ne font qu'un tableau de bord, « Responsable Maternité » (`dash-sage-femme`, l'ancien
+/// `dash-maternite` en est un alias). Le relevé et ses quatre cartes sont communs ; s'y ajoutent l'accès rapide aux CPN et, pour un profil sans accès financier, la note
+/// « Ce que votre profil ne voit pas » de l'ancien tableau du Responsable Maternité.
 class EcranDashMaternite extends StatelessWidget with EcranMaquette {
   const EcranDashMaternite({super.key});
 
   @override
-  String get titre => 'Tableau de bord — Maternité';
+  String get titre => 'Tableau de bord — Responsable Maternité';
 
   @override
   String get description =>
@@ -48,6 +52,8 @@ class EcranDashMaternite extends StatelessWidget with EcranMaquette {
               raccourci('m4-partogramme', 'activity', 'Partogramme', 'Salle de travail'),
               raccourci('m4-accouchements', 'baby', 'Accouchement', 'Délivrance et issue'),
               raccourci('m4-cpon', 'stethoscope', 'CPoN', 'Suites de couches'),
+              // Repris du tableau du Responsable Maternité (fusion du 08/12/2026).
+              raccourci('m4-cpn', 'stethoscope', 'Consultations prénatales', 'Grille CPN'),
             ],
             parcours: const [
               ParcoursDef('Ouvrir un dossier obstétrical', 'folder-open',
@@ -171,6 +177,15 @@ class EcranDashMaternite extends StatelessWidget with EcranMaquette {
                           : ClassementSigh(facteurs)),
                 ]),
               ),
+              // Repris du tableau du Responsable Maternité (fusion du 08/12/2026) : dit seulement à un profil qui n'ouvre aucun écran financier.
+              if (!(c.ouvre?.call('m8-caisse') ?? false) && !(c.ouvre?.call('m12-dashboard') ?? false) && !(c.ouvre?.call('m9-dashboard') ?? false))
+                const CarteSigh(
+                    titre: 'Ce que votre profil ne voit pas',
+                    child: NoteSigh(
+                        'La maternité (M4) est votre module : vous y écrivez. Les dossiers patients et les consultations se lisent sans se modifier, et vous ne lisez '
+                        'que les résultats d’analyses de votre secteur — pas ceux demandés par la chirurgie. Aucun accès financier : ni caisse, ni assurances, ni '
+                        'comptabilité.',
+                        icone: LucideIcons.shield)),
             ],
           );
         },

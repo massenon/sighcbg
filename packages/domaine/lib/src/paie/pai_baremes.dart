@@ -21,6 +21,7 @@ import '../format/js.dart' show arrondiJs;
 import '../parametres/definitions.dart' show definitionDeParametre;
 import '../parametres/parametres.dart';
 import '../referentiels/versions_datees.dart' show isoJour;
+import '../comptabilite/aib_taux.dart' show aibCleTauxSalaires;
 
 /// La famille des taux et barèmes fiscaux et sociaux dans le registre des paramètres (CNSS, VPS, ITS, prime d'ancienneté, TVA du régime normal) : RÉSERVÉE (jamais vers
 /// un téléphone : rémunération et fiscal, RG-13) et à réglage DÉDIÉ (la confirmation fiscale, sous le geste `fiscal_confirmer`).
@@ -44,7 +45,7 @@ const double paiCnssPatronaleSemence = 16.4;
 /// VPS : 4 % du salaire brut (versement patronal de solidarité), `D.PARAM_PAIE.vps`.
 const double paiVpsTauxSemence = 4;
 
-/// La prime d'ancienneté (`m11-paie.js`) : 2 % du salaire de base PAR ANNÉE d'ancienneté, à partir de 2 ans. Le moteur de paie et la fiche d'évaluation NS 131
+/// La prime d'ancienneté (`m11-paie.js`) : 2 % du salaire de base PAR ANNÉE d'ancienneté, à partir de 2 ans. Le moteur de paie et la fiche d'évaluation
 /// la lisaient chacun en dur (deux copies) ; ils lisent désormais ces paramètres, par [paiPrimeAnciennete].
 const double paiAncienneteTauxSemence = 2;
 const int paiAncienneteSeuilAnsSemence = 2;
@@ -193,7 +194,11 @@ class PaiTauxPaie {
       required this.ancienneteTaux,
       required this.ancienneteSeuilAns,
       required this.tvaNormal,
+      this.aibSalaires = 0,
       this.versions = const {}});
+
+  /// LE TAUX GÉNÉRAL DE L'AIB SUR LES SALAIRES (décision du 01/12/2026, `aib.tauxSalaires`) : retenu sur le brut après sanction de chaque bulletin ; 0 sans réglage.
+  final num aibSalaires;
 
   final num cnssOuvriere, cnssPatronale, vps;
 
@@ -225,7 +230,7 @@ class PaiTauxPaie {
     final iso = isoJour(date is DateTime ? date : '${date ?? ''}');
     final versions = <Parametre>[
       for (final f in parametres)
-        if (f['statut'] != 'archive' && paiClesBaremes.contains(f['cle'])) Parametre.fromJson(f)
+        if (f['statut'] != 'archive' && (paiClesBaremes.contains(f['cle']) || f['cle'] == aibCleTauxSalaires)) Parametre.fromJson(f)
     ];
     final vus = <String, PaiVersionTaux>{};
     Object? lire(String cle) {
@@ -244,7 +249,9 @@ class PaiTauxPaie {
     final its = paiBaremeItsDepuisJson(lire(paiCleBaremeIts));
     final seuil = lire(paiCleAncienneteSeuil);
     final tva = lire(paiCleTvaNormal);
+    final aib = lire(aibCleTauxSalaires);
     return PaiTauxPaie(
+        aibSalaires: aib is num && aib.isFinite && aib >= 0 && aib <= 100 ? aib : 0,
         cnssOuvriere: taux(paiCleCnssOuvriere, s.cnssOuvriere),
         cnssPatronale: taux(paiCleCnssPatronale, s.cnssPatronale),
         vps: taux(paiCleVps, s.vps),
@@ -269,6 +276,7 @@ class PaiTauxPaie {
         ancienneteTaux: n(f['ancienneteTaux'], s.ancienneteTaux),
         ancienneteSeuilAns: n(f['ancienneteSeuilAns'], s.ancienneteSeuilAns).toInt(),
         tvaNormal: s.tvaNormal,
+        aibSalaires: n(f['aibSalaires'], 0),
         versions: vs is Map ? {for (final e in vs.entries) '${e.key}': PaiVersionTaux.depuis(e.value)} : const {});
   }
 
@@ -283,6 +291,7 @@ class PaiTauxPaie {
         'baremeIts': jsonDecode(paiBaremeItsVersJson(baremeIts)),
         'ancienneteTaux': ancienneteTaux,
         'ancienneteSeuilAns': ancienneteSeuilAns,
+        if (aibSalaires != 0) 'aibSalaires': aibSalaires,
         'versions': {for (final c in paiClesBaremes) if (c != paiCleTvaNormal) c: version(c).fiche},
       };
 }

@@ -7,11 +7,13 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/parcours_caisse.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/cfg/cfb_livraison.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_session_caisse.dart';
 
-/// Les écrans de FLUX de M6 (pharmacies, dispensation, étiquetage, reprise SAGE) : le moteur est rejoué sur les vecteurs de la maquette (packages/domaine) ; ici,
+/// Les écrans de FLUX de M6 (pharmacies, dispensation, étiquetage, reprise du stock) : le moteur est rejoué sur les vecteurs de la maquette (packages/domaine) ; ici,
 /// l'ÉCRAN — ce qui est écrit, refusé, annulable, et ce que chaque rôle voit.
 final donnees = DonneesNavigation.depuisDossier();
 final aujourdhui = DateTime(2026, 10, 30);
@@ -56,6 +58,7 @@ Magasin magasin({
   List<Fiche> factures = const [],
 }) =>
     Magasin({
+      'sessionsCaisse': [sessionEssai()],
       'factures': factures,
       'produits': produits,
       'ordonnances': ordonnances,
@@ -140,7 +143,7 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Délivrer').last);
       expect(m.collection('produits').parId('CP')!['stock'], 30);
       final mv = m.collection('mouvements').actives.single;
-      expect(mv['justificatif'], 'Ordonnance ORD-1', reason: 'RG-03 : le justificatif est le numéro d\'ordonnance');
+      expect(mv['justificatif'], 'Ordonnance ORD-1', reason: 'Le justificatif est le numéro d\'ordonnance');
       // Délivrance ligne par ligne (16/11/2026) : un mouvement de SORTIE (le type que lisent stocks, BFR et tableaux), le circuit de la pharmacie à côté.
       expect(mv['type'], 'sortie');
       expect(mv['circuit'], 'delivrance_externe');
@@ -169,7 +172,7 @@ void main() {
       expect(m.collection('produits').parId('CP')!['stock'], 40);
     });
 
-    cas('stock insuffisant : refus NOMMÉ (RG-03), aucun mouvement, aucune modale', (t) async {
+    cas('stock insuffisant : refus NOMMÉ, aucun mouvement, aucune modale', (t) async {
       final rare = prod('RARE', 'AMOXICILLINE 500 MG', 1);
       final m = magasin(produits: [rare], ordonnances: [
         ordo('ORD-3', 'soldee', [ligne(rare, 4)])
@@ -243,11 +246,11 @@ void main() {
       expect(find.text('PARACETAMOL 500 MG CP'), findsOneWidget);
     });
 
-    cas('un profil qui consulte sans écrire (médecin) voit les lignes, aucune commande : « Délivrer » est ABSENT, pas grisé', (t) async {
+    cas('un profil qui consulte sans écrire (comptable) voit les lignes, aucune commande : « Délivrer » est ABSENT, pas grisé', (t) async {
       final m = magasin(produits: [inj], ordonnances: [
         ordo('ORD-8', 'soldee', [ligne(inj, 2)])
       ]);
-      await ouvrir(t, m, 'm6-pharmacie-interne', role: 'medecin');
+      await ouvrir(t, m, 'm6-pharmacie-interne', role: 'comptable');
       expect(find.text('ADRENALINE 1 MG INJ'), findsOneWidget);
       expect(find.text('Délivrable'), findsOneWidget);
       expect(find.widgetWithText(BoutonSigh, 'Délivrer'), findsNothing);
@@ -288,7 +291,7 @@ void main() {
       await ouvrir(t, m, 'm6-dispensation');
       await toucher(t, find.byTooltip('Délivrer'));
       expect(find.text('Délivrer ORD-D1'), findsOneWidget);
-      expect(find.text('La sortie portera le numéro d’ordonnance comme justificatif (RG-03) et sera valorisée au prix d’achat (RG-02).'), findsOneWidget);
+      expect(find.text('La sortie portera le numéro d’ordonnance comme justificatif et sera valorisée au prix d’achat.'), findsOneWidget);
       await toucher(t, find.widgetWithText(BoutonSigh, 'Confirmer la délivrance'));
       final mvs = m.collection('mouvements').actives;
       expect(mvs.length, 2);
@@ -301,7 +304,7 @@ void main() {
       expect(m.collection('audit').toutes.any((e) => e['action'] == 'Dispensation' && e['reference'] == 'ORD-D1'), isTrue);
     });
 
-    cas('une ligne non couverte : la modale refuse de confirmer et renvoie aux transferts (RG-03)', (t) async {
+    cas('une ligne non couverte : la modale refuse de confirmer et renvoie aux transferts', (t) async {
       final o = ordo('ORD-D2', 'soldee', [ligne(b, 4), ligne(rare, 6)]);
       final m = magasin(produits: [b, rare], ordonnances: [o], taches: [tache(o, 'en_attente')]);
       await ouvrir(t, m, 'm6-dispensation');
@@ -309,7 +312,7 @@ void main() {
       expect(find.text('Stock insuffisant'), findsWidgets);
       expect(find.widgetWithText(BoutonSigh, 'Confirmer la délivrance'), findsNothing);
       expect(find.widgetWithText(BoutonSigh, 'Aller aux transferts'), findsOneWidget);
-      expect(find.textContaining('RG-03 — le stock ne peut pas devenir négatif.'), findsOneWidget);
+      expect(find.textContaining('Le stock ne peut pas devenir négatif.'), findsOneWidget);
       expect(m.collection('mouvements').actives, isEmpty);
     });
 
@@ -322,10 +325,10 @@ void main() {
       expect(m.collection('produits').parId('B')!['stockDetail'], 5);
     });
 
-    cas('un profil qui consulte la file sans l\'exécuter (médecin) : le bouton est verrouillé et le dit', (t) async {
+    cas('un profil qui consulte la file sans l\'exécuter (comptable) : le bouton est verrouillé et le dit', (t) async {
       final o = ordo('ORD-D5', 'soldee', [ligne(a, 1)]);
       final m = magasin(produits: [a], ordonnances: [o], taches: [tache(o, 'en_attente')]);
-      await ouvrir(t, m, 'm6-dispensation', role: 'medecin');
+      await ouvrir(t, m, 'm6-dispensation', role: 'comptable');
       expect(find.byTooltip('Délivrer'), findsNothing);
       await toucher(t, find.byTooltip('Votre profil consulte cette file sans l’exécuter'));
       expect(find.text('Votre profil consulte cette file sans pouvoir la traiter.'), findsOneWidget);
@@ -515,8 +518,8 @@ void main() {
       expect(find.text('2 / 2'), findsOneWidget, reason: 'casier à sa capacité');
     });
 
-    cas('lecture seule (médecin) : ni création, ni modification, ni archivage — les commandes sont absentes', (t) async {
-      await ouvrir(t, magasin(produits: produits, emplacements: [casier('E1', 'A1')]), 'm6-etiquetage', role: 'medecin');
+    cas('lecture seule (comptable) : ni création, ni modification, ni archivage — les commandes sont absentes', (t) async {
+      await ouvrir(t, magasin(produits: produits, emplacements: [casier('E1', 'A1')]), 'm6-etiquetage', role: 'comptable');
       expect(find.text('Casier A1'), findsOneWidget);
       expect(find.widgetWithText(BoutonSigh, 'Nouvel emplacement'), findsNothing);
       expect(find.byTooltip('Modifier'), findsNothing);
@@ -543,7 +546,7 @@ void main() {
       expect(e['source'], 'Créé dans l’application le 30/10/2026');
       expect(find.text('Emplacement créé.'), findsOneWidget);
       await toucher(t, find.text('Annuler').last);
-      expect(m.collection('emplacements').actives.length, 1, reason: 'annuler archive la fiche (RG-14), ne la supprime pas');
+      expect(m.collection('emplacements').actives.length, 1, reason: 'annuler archive la fiche, ne la supprime pas');
       expect(m.collection('emplacements').toutes.length, 2);
     });
 
@@ -600,7 +603,8 @@ void main() {
       await ouvrir(t, m, 'm6-import-grand-stock');
       expect(find.text('184'), findsWidgets);
       await toucher(t, find.textContaining('Points à traiter'));
-      expect(find.textContaining('32 article(s) figurent à l’inventaire SAGE sans prix de revient unitaire'), findsOneWidget);
+      expect(find.textContaining('32 article(s) figurent'), findsNothing, reason: 'le bandeau des articles sans prix de revient est retiré (24/11/2026)');
+      expect(find.textContaining('SAGE'), findsNothing);
       await toucher(t, find.byTooltip('Valoriser').first);
       expect(find.textContaining('Valoriser — '), findsWidgets);
       await saisir(t, 'prixRevient', '850');
@@ -625,14 +629,14 @@ void main() {
       expect(find.byTooltip('Valoriser'), findsNothing);
     });
 
-    cas('valider la reprise : confirmée, journalisée (RG-12), le document n\'est pas modifié', (t) async {
+    cas('valider la reprise : confirmée, journalisée, le document n\'est pas modifié', (t) async {
       final m = magasin();
       await ouvrir(t, m, 'm6-import-grand-stock');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Valider la reprise'));
       expect(find.text('Valider la reprise du stock initial ?'), findsOneWidget);
       await toucher(t, find.widgetWithText(BoutonSigh, 'Valider la reprise').last);
       expect(find.text('Reprise validée.'), findsOneWidget);
-      expect(m.collection('audit').toutes.any((e) => e['action'] == 'Validation' && e['reference'] == 'IMPORT-SAGE-20260715'), isTrue);
+      expect(m.collection('audit').toutes.any((e) => e['action'] == 'Validation' && e['reference'] == 'IMPORT-DEMO-20260715'), isTrue);
     });
 
     cas('le bordereau : les totaux sont refaits depuis les lignes (TOTAL GRAND STOCK)', (t) async {
@@ -640,6 +644,41 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Éditer le bordereau'));
       expect(find.text('Bordereau de reprise du stock initial'), findsWidgets);
       expect(find.textContaining('TOTAL GRAND STOCK'), findsWidgets);
+    });
+
+    // 24/11/2026 (Direction) : la livraison SANS JEU ne porte aucun article repris ; plus de carte « Lot de migration », plus de mot SAGE, l'import reste proposé au-dessus.
+    cas('build sans jeu : « Articles repris », « Points à traiter » et le rapprochement sont VIDES, l\'import reste proposé', (t) async {
+      LivraisonJeu.sansJeu = true;
+      addTearDown(() => LivraisonJeu.sansJeu = false);
+      await ouvrir(t, magasin(), 'm6-import-grand-stock');
+      expect(find.text('1. Télécharger le modèle'), findsOneWidget);
+      expect(find.text('Aucun article repris.'), findsOneWidget);
+      // 25/11/2026 (image 178) : l'état vide est le composant du kit DANS UNE CARTE (comme un tableau), son indice une phrase d'état courte.
+      for (final m in ['Aucun article repris.']) {
+        expect(find.ancestor(of: find.text(m), matching: find.byType(CarteSigh)), findsOneWidget, reason: '« $m » est posé dans une carte');
+        expect(find.ancestor(of: find.text(m), matching: find.byType(VideSigh)), findsOneWidget, reason: 'même composant d’état vide');
+      }
+      expect(find.text('Le fichier d’inventaire n’a pas encore été importé.'), findsOneWidget);
+      expect(find.textContaining('il est analysé en entier avant toute écriture'), findsNothing);
+      expect(find.text('Lot de migration'), findsNothing);
+      expect(find.textContaining('SAGE'), findsNothing);
+      expect(find.textContaining('IMPORT-SAGE'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Valider la reprise'), findsNothing);
+      await toucher(t, find.textContaining('Points à traiter'));
+      expect(find.text('Aucun point à traiter.'), findsOneWidget);
+      expect(find.ancestor(of: find.text('Aucun point à traiter.'), matching: find.byType(CarteSigh)), findsOneWidget);
+      await toucher(t, find.textContaining('Rapprochement au catalogue tarifaire'));
+      expect(find.text('Aucun rapprochement.'), findsOneWidget);
+      expect(find.ancestor(of: find.text('Aucun rapprochement.'), matching: find.byType(CarteSigh)), findsOneWidget);
+    });
+
+    cas('build avec jeu : plus de carte « Lot de migration », ni de mot SAGE, ni de colonne « Référence SAGE »', (t) async {
+      await ouvrir(t, magasin(), 'm6-import-grand-stock');
+      expect(find.text('Lot de migration'), findsNothing);
+      expect(find.text('Validation de la reprise'), findsOneWidget);
+      expect(find.textContaining('IMPORT-DEMO-20260715'), findsWidgets);
+      expect(find.textContaining('SAGE'), findsNothing);
+      expect(find.text('Référence SAGE'), findsNothing);
     });
   });
 }

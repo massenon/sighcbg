@@ -8,6 +8,8 @@ import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'aide_kpis.dart';
+
 /// Aides communes des tests de M9. L'horloge du poste est posée au 16/08/2026 midi — celle du pilote des vecteurs (`vecteurs-m9.js`) : le jeu est
 /// daté de l'été 2026, et les valeurs lues sur l'écran réel de la maquette (27 cartes valides, 1 733 134 F de créances…) en dépendent.
 final donnees = DonneesNavigation.depuisDossier();
@@ -85,9 +87,11 @@ void cas(String nom, Future<void> Function(WidgetTester) corps) =>
       await t.pump(const Duration(seconds: 10));
     });
 
+/// Les valeurs des cartes, puis celles des lignes de synthèse, dans l'ordre de l'écran (quatre cartes au plus par écran, Direction, 07/12/2026).
 List<String> kpis(WidgetTester t) => [
       for (final w in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur'))))
-        sp(w.data ?? '')
+        sp(w.data ?? ''),
+      for (final (_, v) in syntheseAffichee(t)) sp(v),
     ];
 
 /// Tous les textes affichés (Text.data), espaces normalisées.

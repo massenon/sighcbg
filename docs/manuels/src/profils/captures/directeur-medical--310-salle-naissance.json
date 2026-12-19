@@ -1,0 +1,639 @@
+{
+ "nom": "directeur-medical--310-salle-naissance",
+ "ecran": "m4-salle-naissance",
+ "role": "dm",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Dossier obstétrical",
+   "rect": [
+    916.0,
+    141.0,
+    184.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Suivi maternité",
+   "rect": [
+    1108.4,
+    141.0,
+    157.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Suivi & soins",
+   "rect": [
+    1274.1,
+    141.0,
+    141.9,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Réinitialiser les filtres",
+   "rect": [
+    726.0,
+    420.0,
+    174.0,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    912.0,
+    420.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer",
+   "rect": [
+    1021.1,
+    420.0,
+    99.5,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    644.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    644.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir le partogramme",
+   "icone": true,
+   "rect": [
+    1367.0,
+    758.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ouvrir le partogramme",
+   "icone": true,
+   "rect": [
+    1367.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    768.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    831.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   818.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   858.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   902.3,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1061.7,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1167.1,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1192.1,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1207.1,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-profil": [
+   1253.1,
+   0.0,
+   174.9,
+   56.0
+  ],
+  "nom-courant": [
+   1299.1,
+   14.5,
+   106.9,
+   14.0
+  ],
+  "role-courant": [
+   1299.1,
+   28.5,
+   92.0,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   97.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   482.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   583.7,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   662.4,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   765.4,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   820.3,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   947.6,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1052.0,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m4-salle-naissance|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   171.8,
+   116.0,
+   74.9,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   335.3,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   50.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   298.0,
+   1390.0,
+   172.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:periode": [
+   45.0,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:du": [
+   385.5,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:au": [
+   726.0,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:alerte": [
+   1066.5,
+   318.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:enAlerte": [
+   45.0,
+   390.0,
+   328.5,
+   60.0
+  ],
+  "kit:champ:lit": [
+   385.5,
+   390.0,
+   328.5,
+   60.0
+  ],
+  "pil:toute-periode": [
+   726.0,
+   420.0,
+   174.0,
+   30.0
+  ],
+  "tb:exporter:salle-naissance": [
+   912.0,
+   420.0,
+   97.1,
+   30.0
+  ],
+  "tb:imprimer:salle-naissance": [
+   1021.1,
+   420.0,
+   99.5,
+   30.0
+  ],
+  "kit:kpi": [
+   24.0,
+   487.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   504.0,
+   108.4,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   524.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   504.0,
+   36.0,
+   36.0
+  ],
+  "mention:a-valider": [
+   24.0,
+   595.0,
+   1392.0,
+   16.0
+  ],
+  "liste:salle-naissance": [
+   24.0,
+   627.0,
+   1392.0,
+   285.0
+  ],
+  "kit:tableau": [
+   24.0,
+   627.0,
+   1392.0,
+   285.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   628.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   640.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   691.0,
+   1390.0,
+   179.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   699.0,
+   124.5,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1332.3,
+   748.0,
+   82.7,
+   57.0
+  ],
+  "salle:partogramme:PAR-DEMO-1": [
+   1367.0,
+   758.0,
+   36.0,
+   36.0
+  ],
+  "salle:partogramme:PAR-DEMO-2": [
+   1367.0,
+   821.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   870.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    818.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    858.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    902.3,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1061.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1167.1,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
+   "rect": [
+    1207.1,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1253.1,
+    0.0,
+    174.9,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Ouvrir le partogramme",
+   "rect": [
+    1367.0,
+    758.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir le partogramme",
+   "rect": [
+    1367.0,
+    821.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

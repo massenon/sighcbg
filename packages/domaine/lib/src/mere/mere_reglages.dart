@@ -11,6 +11,8 @@ library;
 import '../parametres/parametres_clinique.dart' show seuilEntierA, seuilSeme;
 
 const String mereCleDelaiSauvegardeQuotidienne = 'mere.delaiSauvegardeQuotidienneHeures';
+/// La période (minutes) de la copie locale INCRÉMENTALE et vérifiée des scans de la mère (famille `fichiers`).
+const String mereCleSauvegardeScansMinutes = 'fichiers.periodeSauvegardeMinutes';
 const String mereCleAgeLimiteCopieMagasin = 'mere.ageLimiteCopieMagasinHeures';
 const String mereCleCyclesCopieFichiers = 'mere.copieFichiersCyclesTolerables';
 const String mereCleToleranceCopieFichiersMin = 'mere.toleranceRetardCopieFichiersMinutes';

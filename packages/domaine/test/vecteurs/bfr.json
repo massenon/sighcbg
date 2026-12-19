@@ -778,7 +778,7 @@
    "sens": "bas",
    "aValider": true,
    "source": "BFR_TABLEAU.txt — « facture d’assurance impayée > 60 jours »",
-   "aide": "Au-delà, la compagnie est relancée et le DAF alerté."
+   "aide": "Au-delà, la compagnie est relancée et la Direction alertée."
   }
  },
  "ecranBfr": {

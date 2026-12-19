@@ -1,0 +1,54 @@
+{
+  "_doc": "Vecteurs des achats & fournisseurs du 06/12/2026 (spécification de la Direction, onze écrans). Écrits à la main depuis le cas de recette de la Direction (100 commandés, 90 conformes, 10 endommagés) : aucune maquette n'existe pour cette vague. Données fictives.",
+  "pamp": [
+    {"stock": 100, "pamp": 200, "quantite": 50, "prix": 260, "attendu": 220},
+    {"stock": 0, "pamp": 0, "quantite": 40, "prix": 175, "attendu": 175},
+    {"stock": 50, "pamp": 800, "quantite": 90, "prix": 1000, "attendu": 929},
+    {"stock": 140, "pamp": 929, "quantite": 10, "prix": 1000, "attendu": 934}
+  ],
+  "totauxCommande": [
+    {"commande": {"lignes": [{"montant": 60000}, {"montant": 40000}], "tauxTva": 18}, "ht": 100000, "tva": 18000, "ttc": 118000},
+    {"commande": {"lignes": [{"montant": 60000}, {"montant": 40000}]}, "ht": 100000, "tva": 0, "ttc": 100000},
+    {"commande": {"lignes": [{"montant": 333}], "tauxTva": "2,5"}, "ht": 333, "tva": 8, "ttc": 341}
+  ],
+  "recette": {
+    "jour": "2026-12-06",
+    "produits": [{"id": "PRD-A", "designation": "Article de recette", "unite": "Boîte", "categorie": "medicament", "stock": 50, "stockGros": 30, "stockDetail": 20, "cump": 800, "prixAchat": 800, "emplacement": "A1", "fournisseur": "FRN-A", "statut": "actif"}],
+    "commande": {"id": "COM-A", "reference": "BC-2026-0900", "date": "2026-12-01", "fournisseur": "FRN-A", "fournisseurNom": "Fournisseur de recette", "statutCommande": "transmise", "statut": "actif",
+      "lignes": [{"produitId": "PRD-A", "produit": "Article de recette", "unite": "Boîte", "quantite": 100, "prixUnitaire": 1000, "montant": 100000}], "montant": 100000},
+    "entete": {"numeroBLFournisseur": "BLF-7781", "date": "2026-12-06", "depot": "gros", "controleur1": "Contrôleur Un", "controleur2": "Contrôleur Deux"},
+    "saisies": [{"conforme": 90, "refusee": 10, "typeEcart": "endommage", "lot": "LOT-R1", "peremption": "2028-01-31", "prixAchat": 1000}],
+    "attendu": {
+      "stock": 140, "stockGros": 120, "pamp": 929,
+      "accepte": 90, "montantBL": 90000,
+      "ecart": {"type": "endommage", "quantite": 10, "valeur": 10000, "statutEcart": "ouvert"},
+      "resultat": "avec_reserves", "statutBL": "litige", "statutCommande": "partielle",
+      "lot": {"numeroLot": "LOT-R1", "datePeremption": "2028-01-31", "quantiteRestante": 90, "quantiteInitiale": 90},
+      "resteALivrer": 10
+    },
+    "facture": {"numeroFournisseur": "FA-7781", "date": "2026-12-07", "lignes": [{"produitId": "PRD-A", "produit": "Article de recette", "unite": "Boîte", "quantite": 100, "prixUnitaire": 1000}]},
+    "attenduFacture": {"montantFacture": 100000, "montantLivraison": 90000, "ecart": 10000, "statutRappro": "anomalie", "payable": 90000, "retenuEcarts": 10000,
+      "apresReglement90000": {"statutPaiement": "partielle", "reste": 10000, "payable": 0},
+      "apresAvoir10000": {"statutPaiement": "payee", "netAPayer": 90000, "reste": 0, "statutCommande": "livree"},
+      "apresRelivraison": {"statutCommande": "livree", "stock": 150, "pamp": 934, "payable": 10000, "statutEcart": "cloture"}}
+  },
+  "totauxFacture": [
+    {"facture": {"montantFacture": 118000, "montantHT": 100000, "montantTVA": 18000, "retenueAib": {"montant": 2500, "taux": 2.5, "base": 100000}, "avoirs": [{"montant": 5000}], "reglements": [{"montant": 60000}]},
+      "ht": 100000, "tva": 18000, "ttc": 118000, "aibRetenu": 2500, "avoirs": 5000, "netAPayer": 110500, "regle": 60000, "reste": 50500, "statut": "partielle"},
+    {"facture": {"montantFacture": 246450, "statutPaiement": "payee"}, "ht": 246450, "tva": 0, "ttc": 246450, "aibRetenu": 0, "avoirs": 0, "netAPayer": 246450, "regle": 246450, "reste": 0, "statut": "payee"},
+    {"facture": {"montantFacture": 50000, "statutPaiement": "impayee"}, "ht": 50000, "tva": 0, "ttc": 50000, "aibRetenu": 0, "avoirs": 0, "netAPayer": 50000, "regle": 0, "reste": 50000, "statut": "impayee"}
+  ],
+  "extrait": {
+    "code": "FRN-A", "du": "2026-11-01", "au": "2026-11-30",
+    "factures": [
+      {"reference": "FF-1", "numeroFournisseur": "FA-1", "fournisseur": "FRN-A", "date": "2026-10-10", "montantFacture": 40000, "statutPaiement": "impayee", "statut": "actif"},
+      {"reference": "FF-2", "numeroFournisseur": "FA-2", "fournisseur": "FRN-A", "date": "2026-11-05", "montantFacture": 100000, "statut": "actif",
+        "retenueAib": {"montant": 2000, "taux": 2, "date": "2026-11-06"}, "avoirs": [{"numero": "AV-1", "date": "2026-11-12", "montant": 10000}], "reglements": [{"date": "2026-11-20", "mode": "virement", "montant": 50000, "reference": "VIR-9"}]},
+      {"reference": "FF-3", "numeroFournisseur": "FA-3", "fournisseur": "FRN-B", "date": "2026-11-07", "montantFacture": 7000, "statut": "actif"},
+      {"reference": "FF-4", "numeroFournisseur": "FA-4", "fournisseur": "FRN-A", "date": "2026-11-08", "montantFacture": 9999, "statut": "archive"}
+    ],
+    "attendu": {"ouverture": 40000, "debit": 62000, "credit": 100000, "solde": 78000,
+      "lignes": [["2026-11-05", "Facture", 0, 100000, 140000], ["2026-11-06", "Retenue AIB", 2000, 0, 138000], ["2026-11-12", "Avoir", 10000, 0, 128000], ["2026-11-20", "Règlement", 50000, 0, 78000]]},
+    "soldes": {"FRN-A": {"nbFactures": 1, "achats": 100000, "paye": 50000, "encours": 78000}, "FRN-B": {"nbFactures": 1, "achats": 7000, "paye": 0, "encours": 7000}}
+  }
+}

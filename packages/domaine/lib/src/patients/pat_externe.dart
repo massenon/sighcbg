@@ -150,6 +150,8 @@ PatDemandeExterne patOuvrirDemandeExterne({
       'secteurDemandeur': patVrai(v['secteurDemandeur']) ? v['secteurDemandeur'] : null,
       'indication': patVrai(v['indication']) ? v['indication'] : null,
       'hospitalise': patVrai(v['hospitalise']),
+      // La FACTURE DE SORTIE (02/12/2026) : le séjour de la demande, facultatif.
+      if (patVrai(v['admissionId'])) 'admissionId': v['admissionId'],
       'bloqueParPaiement': true,
       'statut': 'actif',
     };
@@ -350,3 +352,20 @@ PatKpisExterne patKpisExterne(List<FichePat> dem) => PatKpisExterne(
     dem.where((d) => patVrai(d['bloqueParPaiement'])).length,
     dem.where((d) => d['etatAnalyse'] == 'valide').length,
     {for (final d in dem) '${d['patientId']}'}.length);
+
+/// LE STATUT D'UNE DEMANDE EXTERNE (Direction, 06/12/2026), LU : `enregistre` (la demande existe, pas encore réglée), `facture` (la pièce de caisse est réglée ou
+/// l'examen débloqué), `resultat_remis` (le résultat validé a été REMIS au patient : `remisLe`). Un résultat validé non remis reste « facturé » et le dit (`resultatPret`).
+({String code, String label, String ton, bool resultatPret}) patStatutExterne(FichePat d) {
+  final pret = patResultatRendu(d);
+  if (patVrai(d['remisLe'])) return (code: 'resultat_remis', label: 'Résultat remis', ton: 'success', resultatPret: pret);
+  final facture = d['bloqueParPaiement'] == false || d['statut'] == 'payee' || d['statut'] == 'executee' || pret;
+  if (facture) return (code: 'facture', label: pret ? 'Facturé — résultat prêt' : 'Facturé', ton: pret ? 'warning' : 'info', resultatPret: pret);
+  return (code: 'enregistre', label: 'Enregistré', ton: 'neutral', resultatPret: false);
+}
+
+/// « Remettre le résultat » : refusé tant que le résultat n'est pas validé, ou s'il est déjà remis ; sinon qui l'a remis et quand.
+({String? refus, FichePat? patch}) patRemettreResultat(FichePat d, String agent, DateTime maintenant) {
+  if (patVrai(d['remisLe'])) return (refus: 'RESULTAT_DEJA_REMIS : le résultat a été remis le ${d['remisLe']}.', patch: null);
+  if (!patResultatRendu(d)) return (refus: 'RESULTAT_NON_VALIDE : le résultat n’est pas encore validé ; il se remet une fois validé.', patch: null);
+  return (refus: null, patch: {'remisLe': maintenant.toUtc().toIso8601String(), 'remisPar': agent});
+}

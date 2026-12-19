@@ -1,0 +1,17 @@
+{
+ "id": "cfg-acte-fiche",
+ "titre": "Fiche acte / prestation",
+ "libelle": "Fiche acte / prestation",
+ "domaine": "Accueil",
+ "module": "CFG",
+ "moduleLibelle": "Tarification & information patient",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "cfg-acte-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 954
+}

@@ -1,0 +1,103 @@
+{
+  "_source": "Caisse › Encaissements & caisse : Cautions & avances, File d'encaissement, Recettes par caissier (Direction, 08/12/2026, nuit : registre RD-A4-1 à 3). Vecteurs écrits à la main ; données d'ESSAI fictives, aucun nom réel. Le solde d'une caution se calcule (versé − imputé − rendu) ; la file ne reprend jamais une ligne libre ni une pièce soldée.",
+  "cautions": {
+    "mouvements": [
+      {"id": "M1", "categorie": "caution_hospitalisation", "patientOperationId": "PAT1", "montant": 50000, "date": "2026-12-01"},
+      {"id": "M2", "categorie": "caution_hospitalisation", "patientOperationId": "PAT2", "montant": 30000, "date": "2026-12-02"},
+      {"id": "M3", "categorie": "restitution_caution", "patientOperationId": "PAT2", "montant": 10000, "date": "2026-12-05"},
+      {"id": "M4", "categorie": "caution_hospitalisation", "patientOperationId": "PAT3", "montant": 20000, "date": "2026-12-03"},
+      {"id": "M5", "categorie": "caution_hospitalisation", "patientOperationId": "PAT4", "montant": 40000, "date": "2026-12-04"},
+      {"id": "M6", "categorie": "caution_hospitalisation", "patientOperationId": "PAT4", "montant": 15000, "date": "2026-12-07"},
+      {"id": "M7", "categorie": "caution_hospitalisation", "patientOperationId": "PAT5", "montant": 99999, "date": "2026-12-07", "statut": "archive"},
+      {"id": "M8", "categorie": "approvisionnement", "patientOperationId": "PAT5", "montant": 1000, "date": "2026-12-07"},
+      {"id": "M9", "categorie": "caution_hospitalisation", "patientOperationId": "PAT6", "montant": 25000, "date": "2026-12-06"}
+    ],
+    "versements": [
+      {"id": "V1", "type": "caution_hospitalisation", "patientId": "PAT2", "montant": 20000},
+      {"id": "V2", "type": "caution_hospitalisation", "patientId": "PAT3", "montant": 20000},
+      {"id": "V3", "type": "caution_hospitalisation", "patientId": "PAT6", "montant": 5000},
+      {"id": "V4", "type": "caution_hospitalisation", "patientId": "PAT6", "sens": "contrepassation", "annule": "V3", "montant": -5000}
+    ],
+    "admissions": [
+      {"id": "A1", "patientId": "PAT1", "statut": "en_cours"},
+      {"id": "A4", "patientId": "PAT4", "statut": "en_cours", "cautionComplementDemande": 30000, "cautionComplementLe": "2026-12-05"},
+      {"id": "A6", "patientId": "PAT6", "statut": "sortie"}
+    ],
+    "attendu": [
+      {"patientId": "PAT4", "versee": 55000, "consommee": 0, "rendue": 0, "solde": 55000, "complementDemande": 15000, "etat": "complement_demande"},
+      {"patientId": "PAT6", "versee": 25000, "consommee": 0, "rendue": 0, "solde": 25000, "complementDemande": 0, "etat": "a_rendre"},
+      {"patientId": "PAT2", "versee": 30000, "consommee": 20000, "rendue": 10000, "solde": 0, "complementDemande": 0, "etat": "rendue"},
+      {"patientId": "PAT3", "versee": 20000, "consommee": 20000, "rendue": 0, "solde": 0, "complementDemande": 0, "etat": "deduite_sortie"},
+      {"patientId": "PAT1", "versee": 50000, "consommee": 0, "rendue": 0, "solde": 50000, "complementDemande": 0, "etat": "versee"}
+    ],
+    "disponibleHos": {"PAT2": 0, "PAT6": 25000, "PAT1": 50000}
+  },
+  "refusRestitution": [
+    {"nom": "séjour en cours", "patientId": "PAT1", "montant": 1000, "code": "CAUTION_SEJOUR_EN_COURS"},
+    {"nom": "montant nul", "patientId": "PAT6", "montant": 0, "code": "CAUTION_RESTITUTION_MONTANT"},
+    {"nom": "au-delà du solde", "patientId": "PAT6", "montant": 25001, "code": "CAUTION_RESTITUTION_SUPERIEURE_AU_SOLDE"},
+    {"nom": "le solde exact", "patientId": "PAT6", "montant": 25000, "code": null}
+  ],
+  "refusComplement": [
+    {"nom": "sans séjour", "sejour": false, "montant": 1000, "code": "CAUTION_SANS_SEJOUR"},
+    {"nom": "montant décimal", "sejour": true, "montant": 10.5, "code": "CAUTION_COMPLEMENT_MONTANT"},
+    {"nom": "demande valable", "sejour": true, "montant": 10000, "code": null}
+  ],
+  "file": {
+    "maintenant": "2026-12-08T10:00:00",
+    "factures": [
+      {"id": "F1", "numero": "FC-1", "type": "Pharmacie", "reliquat": 3000, "lignes": [{"id": "L1", "partPatient": 3000}, {"id": "L2", "partPatient": 0, "ligneLibre": true}]},
+      {"id": "F2", "numero": "FC-2", "type": "Consultation", "reliquat": 0, "lignes": [{"id": "L1", "partPatient": 5000, "statutPaiement": "paye"}]},
+      {"id": "F3", "numero": "FC-3", "type": "Laboratoire", "reliquat": 7000, "lignes": [{"id": "L1", "partPatient": 4000, "categorie": "analyse"}, {"id": "L2", "partPatient": 3000, "statutPaiement": "paye"}]},
+      {"id": "F4", "numero": "FC-4", "type": "Hospitalisation", "admissionId": "A1", "reliquat": 90000, "lignes": []},
+      {"id": "F5", "numero": "FC-5", "type": "Consultation", "reliquat": 6000, "lignes": [{"id": "L1", "partPatient": 6000}]},
+      {"id": "F6", "numero": "FC-6", "type": "Pharmacie", "reliquat": 0, "lignes": [{"id": "L1", "partPatient": 2000, "ligneLibre": true}]}
+    ],
+    "taches": [
+      {"id": "T1", "type": "encaissement", "statut": "en_attente", "factureId": "F1", "ordonnanceId": "ORD1", "creeLe": "2026-12-08T08:00:00", "patient": "Patient essai 1"},
+      {"id": "T2", "type": "encaissement", "statut": "en_attente", "factureId": "F2", "creeLe": "2026-12-08T07:00:00"},
+      {"id": "T3", "type": "encaissement", "statut": "en_attente", "factureId": "F3", "creeLe": "2026-12-08T09:00:00"},
+      {"id": "T4", "type": "encaissement", "statut": "en_attente", "factureId": "F4", "creeLe": "2026-12-08T09:30:00", "urgent": true},
+      {"id": "T5", "type": "encaissement", "statut": "fait", "factureId": "F5", "creeLe": "2026-12-08T06:00:00"},
+      {"id": "T6", "type": "encaissement", "statut": "bloque", "factureId": "F5", "creeLe": "2026-12-08T06:30:00"},
+      {"id": "T7", "type": "prelevement", "statut": "en_attente", "factureId": "F5", "creeLe": "2026-12-08T06:30:00"},
+      {"id": "T8", "type": "encaissement", "statut": "en_attente", "factureId": "F6", "creeLe": "2026-12-08T06:30:00"},
+      {"id": "T9", "type": "encaissement", "statut": "en_attente", "factureId": "INCONNUE", "creeLe": "2026-12-08T06:30:00"},
+      {"id": "T10", "type": "encaissement", "statut": "en_attente", "factureId": "F5", "creeLe": "2026-12-08T05:00:00", "statut_": "x", "archive": true}
+    ],
+    "attendu": [
+      {"tacheId": "T4", "factureId": "F4", "origine": "sortie", "montant": 90000, "minutesAttente": 30, "urgent": true},
+      {"tacheId": "T6", "factureId": "F5", "origine": "acte", "montant": 6000, "minutesAttente": 210, "urgent": false},
+      {"tacheId": "T1", "factureId": "F1", "origine": "ordonnance", "montant": 3000, "minutesAttente": 120, "urgent": false},
+      {"tacheId": "T3", "factureId": "F3", "origine": "examen", "montant": 4000, "minutesAttente": 60, "urgent": false}
+    ]
+  },
+  "recettes": {
+    "du": "2026-12-01",
+    "au": "2026-12-07",
+    "factures": [
+      {"id": "F1", "lignes": [{"service": "Consultation", "partPatient": 6000}, {"service": "Laboratoire", "partPatient": 4000}]},
+      {"id": "F2", "lignes": [{"service": "Pharmacie", "partPatient": 5000}]}
+    ],
+    "transactions": [
+      {"id": "X1", "date": "2026-12-02", "factureId": "F1", "montant": 10000, "encaissePar": "Caissier A"},
+      {"id": "X2", "date": "2026-12-03", "factureId": "F2", "montant": 5000, "encaissePar": "Caissier B"},
+      {"id": "X3", "date": "2026-12-04", "factureId": "F2", "montant": 2000, "encaissePar": "Caissier A"},
+      {"id": "X4", "date": "2026-11-30", "factureId": "F2", "montant": 9999, "encaissePar": "Caissier A"},
+      {"id": "X5", "date": "2026-12-05", "factureId": "F2", "montant": -2000, "encaissePar": "Caissier A", "contrepassation": true}
+    ],
+    "sessions": [
+      {"id": "S1", "nomUtilisateur": "Caissier A", "fermeLe": "2026-12-02T18:00:00", "ecart": -500},
+      {"id": "S2", "utilisateurNom": "Caissier A", "fermeLe": "2026-12-04T18:00:00", "ecart": 0},
+      {"id": "S3", "nomUtilisateur": "Caissier B", "fermeLe": "2026-12-03T18:00:00", "ecart": 200},
+      {"id": "S4", "nomUtilisateur": "Caissier C", "fermeLe": "2026-12-06T18:00:00", "ecart": -100},
+      {"id": "S5", "nomUtilisateur": "Caissier A", "fermeLe": "2026-12-09T18:00:00", "ecart": -9999},
+      {"id": "S6", "nomUtilisateur": "Caissier A", "ecart": -7777}
+    ],
+    "attendu": [
+      {"caissier": "Caissier A", "nombre": 2, "montant": 10000, "parService": [["Consultation", 6000], ["Laboratoire", 4000], ["Pharmacie", 0]], "sessions": 2, "ecart": -500, "sessionsAvecEcart": 1},
+      {"caissier": "Caissier B", "nombre": 1, "montant": 5000, "parService": [["Pharmacie", 5000]], "sessions": 1, "ecart": 200, "sessionsAvecEcart": 1},
+      {"caissier": "Caissier C", "nombre": 0, "montant": 0, "parService": [], "sessions": 1, "ecart": -100, "sessionsAvecEcart": 1}
+    ]
+  }
+}

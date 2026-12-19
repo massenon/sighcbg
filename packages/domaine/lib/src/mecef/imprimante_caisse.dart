@@ -60,9 +60,6 @@ class ImprimanteCaisse {
   /// Vrai tant que le modèle ou l'interface reste à renseigner : l'écran le marque « à valider ».
   bool get aRenseigner => modele == null || interface == null;
 
-  /// La phrase que l'écran et l'aide disent d'une imprimante intégrée : une seule machine, deux fonctions.
-  String get mentionIntegree => 'Le boîtier ${modele ?? 'MECeF'} est à la fois le MECeF et l’imprimante de caisse (ticket ${largeurMm} mm) : une machine, deux fonctions.';
-
   /// La largeur réglée n'a pas pu être appliquée : l'écran le dit.
   bool get largeurIgnoree => largeurReglee != null;
 
@@ -109,7 +106,7 @@ class EtatModeMecef {
 List<EtatModeMecef> mecefEtatsDesModes({String? modeleBoitier}) {
   const communs = [
     'Point d’extension de l’adaptateur (interface AdaptateurMecef) : l’adaptateur réel s’y branchera.',
-    'Vente encaissée puis tenue « en attente de certification » (refus nommé MECEF_NON_CONFIGURE), sans aucun numéro simulé.',
+    'Vente encaissée puis tenue « pro-forma » (refus nommé MECEF_NON_CONFIGURE), sans aucun numéro simulé.',
     'Retransmission d’une vente en attente, sans consommer l’unique essai du caissier.',
   ];
   return [

@@ -34,7 +34,7 @@ void main() {
 
   group('référentiels', () {
     test('douze types de vacation, les repos et congés ne comptent pas comme du travail', () {
-      expect(rhbTypesPlanning.length, 12);
+      expect(rhbTypesPlanning.length, 16);
       for (final id in ['repos24', 'repos48', 'conge', 'absence']) {
         expect(rhbVacationsTravaillees.contains(id), isFalse, reason: id);
       }
@@ -659,5 +659,15 @@ void main() {
       final lignes = (f(pl['registre'])['lignes'] as List).cast<List>();
       expect(lignes.first.length, greaterThan(6));
     });
+  });
+
+  test('primes : toute fonction de la clinique peut porter une prime, y compris une fonction créée après coup (26/11/2026)', () {
+    FonctionsClinique.brancher(() => [{'code': 'technicien_biomedical', 'libelle': 'Technicien biomédical', 'statut': 'actif'}]);
+    addTearDown(FonctionsClinique.debrancher);
+    final f = rhbFonctionsDePrime(const []);
+    expect(f, contains('technicien_biomedical'));
+    expect(f, containsAll(rhbColonnesPrimes), reason: 'les fonctions de départ restent offertes');
+    final grille = [{'montants': {'technicien_biomedical': 5000, 'infirmier': 0}}];
+    expect(rhbColonnesDeGrille(grille), ['technicien_biomedical'], reason: 'la grille ne montre que les fonctions qui portent un montant');
   });
 }

@@ -3,13 +3,14 @@
 /// (engendrés par `prototype_html/build/vecteurs-rh-b.js`, écrans montés dans Chrome).
 library;
 
-import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/fonctions_clinique.dart' show FonctionsClinique;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../paie/pai_baremes.dart' show PaiTauxPaie, paiPrimeAnciennete;
 import '../format/format_fr.dart';
+import 'anciennete.dart' show ancienneteClinique;
 import '../format/js.dart';
 import '../format/recherche.dart' show trierPar;
 import '../referentiels/periodes.dart';
-import '../referentiels/regles.dart' show joursEntre;
 import '../stock/points.dart' show dansBornesTexte;
 
 typedef FicheRhb = Map<String, Object?>;
@@ -19,14 +20,116 @@ typedef FicheRhb = Map<String, Object?>;
 // ---------------------------------------------------------------------------------------------------------------------
 
 class RhbTypePlanning {
-  const RhbTypePlanning(this.id, this.label, this.court, this.debut, this.fin, this.couleur, this.duree);
+  const RhbTypePlanning(this.id, this.label, this.court, this.debut, this.fin, this.couleur, this.duree, {this.horairesARenseigner = false});
   final String id, label, court, couleur;
   final String? debut, fin;
   final double duree;
+
+  /// Créneau semé SANS horaires (aucun document ne les fixe) : il se dit « horaires à renseigner » tant que le référentiel ne les porte pas.
+  final bool horairesARenseigner;
 }
 
-/// `D.TYPES_PLANNING` — transcrits des plannings réels de la clinique.
-const rhbTypesPlanning = <RhbTypePlanning>[
+/// La durée d'une vacation, en heures, d'après ses bornes « HH:MM » : une fin qui ne dépasse pas le début passe au lendemain (08:00 → 08:00 = 24 h). Bornes absentes ou illisibles : 0.
+double rhbDureeVacation(Object? debut, Object? fin) {
+  int? minutes(Object? v) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch('${v ?? ''}'.trim());
+    if (m == null) return null;
+    final h = int.parse(m.group(1)!), mn = int.parse(m.group(2)!);
+    return h > 23 || mn > 59 ? null : h * 60 + mn;
+  }
+
+  final d = minutes(debut), f = minutes(fin);
+  if (d == null || f == null) return 0;
+  final ecart = f > d ? f - d : f - d + 24 * 60;
+  return ecart / 60;
+}
+
+/// LE RÉFÉRENTIEL DES TYPES DE VACATION (Direction, 06/12/2026) : paramétrable. La graine [rhbTypesPlanningSemence] reprend l'existant ; la collection `typesVacation` du magasin
+/// ajoute un type, en remplace un (même `code`) ou l'archive (il sort des listes de saisie, les vacations déjà posées gardent leur libellé). Même mécanique que les fonctions.
+class TypesVacation {
+  TypesVacation._();
+
+  static const String collection = 'typesVacation';
+  static const List<String> tons = ['danger', 'warning', 'info', 'navy', 'success', 'neutral'];
+
+  static Iterable<Map<String, Object?>> Function()? _fiches;
+
+  static void brancher(Iterable<Map<String, Object?>> Function() fiches) => _fiches = fiches;
+  static void debrancher() => _fiches = null;
+
+  static String _txt(Object? v) => '${v ?? ''}'.trim();
+
+  static RhbTypePlanning? _depuis(Map<String, Object?> f) {
+    final code = _txt(f['code']), libelle = _txt(f['libelle']);
+    if (code.isEmpty || libelle.isEmpty) return null;
+    final debut = _txt(f['debut']), fin = _txt(f['fin']);
+    final ton = _txt(f['ton']);
+    final sigle = _txt(f['sigle']);
+    return RhbTypePlanning(code, libelle, sigle.isEmpty ? code : sigle, debut.isEmpty ? null : debut, fin.isEmpty ? null : fin, tons.contains(ton) ? ton : 'neutral',
+        rhbDureeVacation(debut, fin));
+  }
+
+  /// Les types EN VIGUEUR : la graine dans son ordre, puis les ajouts dans l'ordre de la collection ; un type archivé n'y figure pas.
+  static List<RhbTypePlanning> en() {
+    final fiches = _fiches?.call() ?? const <Map<String, Object?>>[];
+    if (fiches.isEmpty) return rhbTypesPlanningSemence;
+    final m = <String, RhbTypePlanning>{for (final t in rhbTypesPlanningSemence) t.id: t};
+    for (final f in fiches.toList().reversed) {
+      final code = _txt(f['code']);
+      if (code.isEmpty) continue;
+      if (f['statut'] == 'archive') {
+        m.remove(code);
+        continue;
+      }
+      final t = _depuis(f);
+      if (t != null) m[code] = t;
+    }
+    return m.values.toList();
+  }
+
+  /// Un type par son code, ARCHIVÉ COMPRIS (une vacation déjà posée garde son libellé) : la collection, sinon la graine.
+  static RhbTypePlanning? parCode(Object? id) {
+    for (final f in _fiches?.call() ?? const <Map<String, Object?>>[]) {
+      if (_txt(f['code']) == '$id') {
+        final t = _depuis(f);
+        if (t != null) return t;
+      }
+    }
+    for (final t in rhbTypesPlanningSemence) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
+  /// Le contrôle d'une saisie du référentiel : un refus se nomme (`code`, `motif`, `geste`) ; `null` si la fiche est recevable.
+  static ({String code, String motif, String geste})? controler(Map<String, Object?> saisie, {Iterable<Map<String, Object?>> existantes = const [], Object? idCourant}) {
+    final code = _txt(saisie['code']), libelle = _txt(saisie['libelle']);
+    if (!RegExp(r'^[a-z0-9_]{2,30}$').hasMatch(code)) {
+      return (code: 'TYPE_VACATION_CODE', motif: 'Le code d’un type de vacation s’écrit en minuscules, chiffres et « _ » (2 à 30 caractères).', geste: 'Corriger le code.');
+    }
+    if (libelle.isEmpty) return (code: 'TYPE_VACATION_LIBELLE', motif: 'Le libellé du type de vacation est obligatoire.', geste: 'Saisir un libellé.');
+    for (final f in existantes) {
+      if (f['statut'] != 'archive' && f['id'] != idCourant && _txt(f['code']) == code) {
+        return (code: 'TYPE_VACATION_DOUBLON', motif: 'Le code « $code » est déjà porté par un autre type de vacation.', geste: 'Modifier le type existant, ou choisir un autre code.');
+      }
+    }
+    final debut = _txt(saisie['debut']), fin = _txt(saisie['fin']);
+    if (debut.isEmpty != fin.isEmpty) {
+      return (code: 'TYPE_VACATION_HORAIRES', motif: 'Une vacation porte ses deux horaires, ou aucun (repos, congé, absence).', geste: 'Saisir le début ET la fin, ou vider les deux.');
+    }
+    if (debut.isNotEmpty && rhbDureeVacation(debut, fin) == 0) {
+      return (code: 'TYPE_VACATION_HORAIRES', motif: 'Les horaires s’écrivent « HH:MM » (08:00, 18:30).', geste: 'Corriger les horaires.');
+    }
+    return null;
+  }
+}
+
+/// Les types de vacation EN VIGUEUR (graine + référentiel `typesVacation` du magasin).
+List<RhbTypePlanning> get rhbTypesPlanning => TypesVacation.en();
+
+/// LA GRAINE du référentiel (`D.TYPES_PLANNING` de la maquette) : modifiable au référentiel. Les créneaux matin, après-midi, nuit et astreinte (Direction, 06/12/2026) sont semés SANS
+/// horaires : aucun document ne les fixe, ils se disent « horaires à renseigner » et ne comptent aucune heure tant que le référentiel ne les porte pas.
+const rhbTypesPlanningSemence = <RhbTypePlanning>[
   RhbTypePlanning('garde', 'Garde 24h', 'G', '08:00', '08:00', 'danger', 24),
   RhbTypePlanning('garde_hospi', 'Garde hospitalisation', 'GH', '08:00', '08:00', 'danger', 24),
   RhbTypePlanning('garde_soins', 'Garde soins', 'GS', '08:00', '18:30', 'warning', 10.5),
@@ -39,14 +142,13 @@ const rhbTypesPlanning = <RhbTypePlanning>[
   RhbTypePlanning('absence', 'Absence', 'A', null, null, 'warning', 0),
   RhbTypePlanning('remplacement', 'Remplacement', 'Rp', null, null, 'navy', 0),
   RhbTypePlanning('incineration', 'Incinération des déchets', 'INC', '16:00', '18:00', 'warning', 2),
+  RhbTypePlanning('matin', 'Matin', 'M', null, null, 'info', 0, horairesARenseigner: true),
+  RhbTypePlanning('apres_midi', 'Après-midi', 'AM', null, null, 'info', 0, horairesARenseigner: true),
+  RhbTypePlanning('nuit', 'Nuit', 'N', null, null, 'navy', 0, horairesARenseigner: true),
+  RhbTypePlanning('astreinte', 'Astreinte', 'AST', null, null, 'warning', 0, horairesARenseigner: true),
 ];
 
-RhbTypePlanning? rhbTypePlanning(Object? id) {
-  for (final t in rhbTypesPlanning) {
-    if (t.id == id) return t;
-  }
-  return null;
-}
+RhbTypePlanning? rhbTypePlanning(Object? id) => TypesVacation.parCode(id);
 
 String rhbTypePlanningLabel(Object? id) => rhbTypePlanning(id)?.label ?? '$id';
 String rhbTypePlanningTon(Object? id) => rhbTypePlanning(id)?.couleur ?? 'neutral';
@@ -63,7 +165,7 @@ class RhbRegle {
   final int? honoraire;
 }
 
-/// L'honoraire mensuel de l'incinération : la prime d'incinération de la note NS 132 (aide-soignant, forfait mensuel). UN SEUL LITTÉRAL (lot 1 de l'inventaire des
+/// L'honoraire mensuel de l'incinération : la prime d'incinération de la note de service des primes (aide-soignant, forfait mensuel). UN SEUL LITTÉRAL (lot 1 de l'inventaire des
 /// valeurs en dur) : la graine de la grille NS 132 ([rhbPrimesOrigine]) et celle du régime « Incinération » ([rhbReglesPlanning]) le lisent ; les valeurs en vigueur
 /// vivent au magasin (`grillePrimes`, `regimesTravail`), versionnées.
 const int rhbIncinerationMensuelleSemence = 5000;
@@ -85,7 +187,7 @@ const rhbReglesPlanning = <RhbRegle>[
       'Rotation « G » (garde 24 h), « S » (soirée de 18h à 8h) et « R » (repos).'),
   RhbRegle(['aide_soignant', 'entretien'], 'Incinération des déchets de l’hôpital', ['incineration'], null, 7,
       'NS n° 132/07/DM/DA/CBG/2026 — prime d’incinération',
-      'Incinération des déchets hospitaliers, poste hebdomadaire rémunéré 5 000 FCFA par mois au titre de la prime d’incinération (NS 132).',
+      'Incinération des déchets hospitaliers, poste hebdomadaire rémunéré 5 000 FCFA par mois au titre de la prime d’incinération.',
       honoraire: rhbIncinerationMensuelleSemence, honorairePeriodicite: 'mensuelle'),
 ];
 
@@ -117,7 +219,7 @@ RhbRegimeVu? rhbRegimeDe(List<FicheRhb> regimesActifs, String? fonction) {
   return d == null ? null : RhbRegimeVu(d.libelle, d.vacations, d.repos, d.mention);
 }
 
-List<String> get rhbServices => ListesReference.valeurs('listes.socle.services');
+List<String> get rhbServices => ServicesClinique.libelles();
 
 class RhbFonction {
   const RhbFonction(this.id, this.label, this.categorie);
@@ -155,6 +257,25 @@ String rhbFonctionLabel(Object? id) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const rhbNs131Reference = 'NS 131/07/DM/DA/CBG/2026';
+
+/// Un texte TEL QU'UN ÉCRAN LE MONTRE, sans mention de note de service (Direction, 25/11/2026, images 179 et 181) : aucune « (NS 131) », « — NS 131/07/… » ni
+/// « NS n° 132/… » ne s'affiche sur un écran. La donnée de base (référence de la note, source d'un barème, journal, pièces imprimées) reste entière ; seul l'affichage
+/// passe par cette fonction. Une référence seule devient [siVide].
+String sansMentionNoteService(String texte, {String siVide = ''}) {
+  // Un texte SANS mention reste EXACTEMENT ce qu'il est (« — aperçu — » garde ses tirets) : le nettoyage ne s'applique qu'à ce qui contenait une référence.
+  if (!_mentionNoteService.hasMatch(texte)) return texte.trim().isEmpty ? siVide : texte;
+  final t = texte
+      .replaceAll(_mentionNoteService, '')
+      .replaceAll(RegExp(r' {2,}'), ' ')
+      .replaceAll(' ,', ',')
+      .replaceAll(' .', '.')
+      .trim()
+      .replaceFirst(RegExp(r'^[—:,]\s*'), '')
+      .replaceFirst(RegExp(r'\s*[—:]$'), '');
+  return t.isEmpty ? siVide : t;
+}
+final _mentionNoteService =
+    RegExp(r'\s*\((?:[^()]*?\s)?NS (?:n° )?\d+(?:/[A-Za-z0-9]+)*\)|\s*—\s*NS (?:n° )?\d+(?:/[A-Za-z0-9]+)*|\s*\bNS (?:n° )?\d+(?:/[A-Za-z0-9]+)*');
 const rhbNs131DateEffet = '2026-07-13';
 const rhbNs131DateSignature = '2026-07-13';
 const rhbNs131Version = 1;
@@ -300,6 +421,36 @@ const rhbPrimesOrigine = <RhbPrimeOrigine>[
 
 /// Les six colonnes de la grille imprimée (fonctions éligibles aux primes).
 const rhbColonnesPrimes = ['aide_soignant', 'caissiere', 'accueil', 'infirmier', 'sage_femme', 'tsl'];
+
+/// LES FONCTIONS QUI PEUVENT PORTER UNE PRIME (Direction, 26/11/2026) : toutes les fonctions actives de la clinique ([FonctionsClinique] : fonctions de départ et fonctions créées à l'écran « Fonctions »),
+/// plus celles qu'une prime de [grilles] porte déjà (même devenue archivée). Une fonction créée après coup peut donc recevoir une prime, sans qu'aucune liste ne soit écrite ici ;
+/// [rhbColonnesPrimes] reste la liste de la note de service d'origine, imprimée telle quelle.
+List<String> rhbFonctionsDePrime(Iterable<Map<String, Object?>> grilles) {
+  final codes = <String>[for (final e in FonctionsClinique.en()) e.key];
+  for (final g in grilles) {
+    final m = g['montants'];
+    if (m is Map) {
+      for (final k in m.keys) {
+        if (!codes.contains('$k')) codes.add('$k');
+      }
+    }
+  }
+  return codes;
+}
+
+/// Les fonctions à montrer en COLONNES de la grille : celles qu'une prime porte (un montant non nul), dans l'ordre des fonctions de la clinique ; la grille ne s'élargit pas de vingt colonnes vides.
+List<String> rhbColonnesDeGrille(Iterable<Map<String, Object?>> grilles) {
+  final portees = <String>{};
+  for (final g in grilles) {
+    final m = g['montants'];
+    if (m is Map) {
+      for (final e in m.entries) {
+        if (e.value is num && (e.value as num) != 0) portees.add('${e.key}');
+      }
+    }
+  }
+  return [for (final f in rhbFonctionsDePrime(grilles)) if (portees.contains(f)) f];
+}
 
 num _montantDe(Object? montants, String fonction) {
   final v = (montants as Map?)?[fonction];
@@ -526,7 +677,7 @@ List<FicheRhb> rhbLignesGardes(List<FicheRhb> planningActif,
           !(du.isNotEmpty && '${v['date']}'.compareTo(du) < 0) &&
           !(au.isNotEmpty && '${v['date']}'.compareTo(au) > 0) &&
           !(agent.isNotEmpty && v['employeId'] != agent) &&
-          !(service.isNotEmpty && v['service'] != service) &&
+          !(service.isNotEmpty && !ServicesClinique.memeService(v['service'], service)) &&
           !(type.isNotEmpty && v['type'] != type) &&
           !(fonction.isNotEmpty && v['fonction'] != fonction))
         v
@@ -638,7 +789,7 @@ List<RhbPermanenceAgent> rhbPermanencesParAgent(List<FicheRhb> planningActif, Li
     if (!rhbEstPermanence(v) || !vacationCompteRh(v)) continue;
     final a = agentDe(v['employeId'] ?? v['personnelId']);
     if (service.isNotEmpty && !service.contains('Tous')) {
-      if (a == null || a['service'] != service) continue;
+      if (a == null || !ServicesClinique.memeService(a['service'], service)) continue;
     }
     final cle = a != null ? '${a['id']}' : '${v['agent'] ?? 'inconnu'}';
     final x = par.putIfAbsent(
@@ -704,10 +855,8 @@ List<RhbServicePresence> rhbPresenceParService(List<FicheRhb> pointages) {
 
 /// `anciennete(e)` : années et mois pleins depuis l'embauche.
 ({int ans, int mois}) rhbAnciennete(Object? dateEmbauche, DateTime aujourdhui) {
-  final d = DateTime.tryParse('$dateEmbauche');
-  if (d == null) return (ans: 0, mois: 0);
-  final mois = (joursEntre(d, aujourdhui) / 30.44).floor();
-  return (ans: mois ~/ 12, mois: mois % 12);
+  final a = ancienneteClinique(dateEmbauche, aujourdhui);
+  return (ans: a?.ans ?? 0, mois: a?.mois ?? 0);
 }
 
 /// Le solde d'une fiche d'évaluation : base + primes du mois = brut ; le prélèvement s'applique au brut AINSI RECOMPOSÉ. La prime d'ancienneté

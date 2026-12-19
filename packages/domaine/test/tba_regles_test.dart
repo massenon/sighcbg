@@ -22,6 +22,7 @@ M carte(M e, String titre) => [
       for (final b in blocs(e)) for (final c in liste(b['cartes'] ?? const [])) if (c['titre'] == titre || '${c['titre']}'.startsWith(titre)) c
     ].first;
 
+/// Compare TOUS les indicateurs, valeur et indice, aux vecteurs (aucune exclusion) ; les vecteurs portent les valeurs corrigées (docs/modifications/vecteurs-rh-corriges-24-11.md).
 void kpis(List<TbaKpi> obtenus, M e) {
   final attendus = kpisDe(e);
   expect(obtenus.length, attendus.length);
@@ -213,7 +214,7 @@ void main() {
 
   test('dash-rh — compte fermé dit, effectif par fonction, gardes du jour', () {
     final v = obj(e['dash-rh']);
-    final d = tbaRh(personnel: jeu('personnel'), planning: jeu('planning'), auj: auj);
+    final d = tbaRh(personnel: jeu('personnel'), planning: jeu('planning'), auj: auj, evaluations: jeu('evaluations'));
     premier(d.premier, v);
     kpis(d.kpis, v);
     classement(d.parFonction, carte(v, 'Effectif par fonction'));
@@ -239,8 +240,9 @@ void main() {
     premier(d.premier, v);
     kpis(d.kpis, v);
     final lignes = liste(carte(v, 'Notes de service en vigueur')['tables'])[0]['lignes'] as List;
-    expect(d.notes.map((x) => x.reference).toList(), [for (final l in lignes) (l as List)[0]]);
-    expect(d.notes.map((x) => x.objet).toList(), [for (final l in lignes) (l as List)[1]]);
+    // La colonne « Référence » ne s'affiche plus (Direction, 25/11/2026, images 179 et 181) : le relevé corrigé commence à l'objet ; la donnée reste.
+    expect(d.notes.map((x) => x.reference).toList(), [admNs131.reference, admNs132.reference]);
+    expect(d.notes.map((x) => x.objet).toList(), [for (final l in lignes) (l as List)[0]]);
   });
 
   test('les briques communes : un seuil ABSENT ne déclenche rien, un seuil NUL compte', () {

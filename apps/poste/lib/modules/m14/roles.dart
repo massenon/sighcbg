@@ -34,7 +34,7 @@ class EcranRoles extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'RG-13 — l’accès aux données médicales est réservé au personnel soignant habilité ; l’accès aux données financières et RH aux profils comptables et RH. RG-14 — un rôle ne se supprime pas, il s’archive : ses comptes cessent alors d’ouvrir une session et chaque tentative est journalisée.';
+      'L’accès aux données médicales est réservé au personnel soignant habilité ; l’accès aux données financières et RH aux profils comptables et RH. Un rôle ne se supprime pas, il s’archive : ses comptes cessent alors d’ouvrir une session et chaque tentative est journalisée.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -311,7 +311,7 @@ class _VueRolesState extends State<_VueRoles> {
       ),
       const SizedBox(height: 16),
       const NoteSigh(
-          'Articulation avec le moteur de droits du poste : les décisions saisies ici sont consignées dans la collection « rbac » et journalisées (RG-12). Elles sont effectives aussitôt : le poste recalcule sa matrice à chaud en superposant ces fiches et les activités fermées à la matrice engendrée (rbac.json), de sorte que le ruban, les accès rapides et les adresses des écrans suivent.',
+          'Articulation avec le moteur de droits du poste : les décisions saisies ici sont consignées dans la collection « rbac » et journalisées. Elles sont effectives aussitôt : le poste recalcule sa matrice à chaud en superposant ces fiches et les activités fermées à la matrice engendrée (rbac.json), de sorte que le ruban, les accès rapides et les adresses des écrans suivent.',
           ton: TonSigh.info,
           icone: LucideIcons.info),
     ]);
@@ -484,10 +484,12 @@ class _OngletMatrice extends StatelessWidget {
                             icone: LucideIcons.listTree,
                             libelle: 'Régler écran par écran',
                             onPressed: () => _editerEcrans(context, x, r)),
-                        BoutonIcone(
-                            icone: LucideIcons.pencil,
-                            libelle: 'Renommer ce rôle',
-                            onPressed: () => _renommer(context, x, r)),
+                        // Rôle nommé par le réglage des libellés (point E, 09/12/2026) : il se renomme dans les Paramètres système, la commande d'ici est absente.
+                        if (LibellesRoles.de(r.id) == null)
+                          BoutonIcone(
+                              icone: LucideIcons.pencil,
+                              libelle: 'Renommer ce rôle',
+                              onPressed: () => _renommer(context, x, r)),
                         if (ServiceDroits.de(x.m).graineDuRole(r.id) != null)
                           BoutonIcone(
                               icone: LucideIcons.rotateCcw,
@@ -595,6 +597,9 @@ class _OngletDetail extends StatelessWidget {
                                   taille: TailleBouton.sm,
                                   variante: VarianteBouton.secondaire,
                                   onPressed: () => _editerRole(context, x, r)),
+                              // Un rôle nommé par le réglage « Libellés affichés des rôles » (Paramètres système, point E du 09/12/2026) se renomme par une version datée de ce réglage :
+                              // la commande d'ici est absente pour lui.
+                              if (LibellesRoles.de(r.id) == null) ...[
                               const SizedBox(width: 4),
                               BoutonSigh(
                                   libelle: 'Renommer',
@@ -602,6 +607,7 @@ class _OngletDetail extends StatelessWidget {
                                   taille: TailleBouton.sm,
                                   variante: VarianteBouton.secondaire,
                                   onPressed: () => _renommer(context, x, r)),
+                              ],
                             ]),
                           ],
                         ]));
@@ -747,13 +753,13 @@ class _OngletSensiblesState extends State<_OngletSensibles> {
     final x = widget.x;
     final c = x.c;
     final roles = x.actifs;
-    if (roles.isEmpty) return const VideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
+    if (roles.isEmpty) return const CorpsVideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
     final role = roles.where((r) => r.id == _role).firstOrNull ?? roles.first;
     final droits = DroitsSensibles(fiches: x.m.collection('rbac').actives, peutVoirEcran: c.donnees?.matrice.peutVoir);
     final modifiable = c.droit.editer;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const NoteSigh(
-          'Un droit par catégorie de données sensibles du patient, par rôle. Une catégorie masquée le dit (« Information réservée ») dans la fiche patient, le tiroir du répertoire, la consultation, les impressions, la recherche globale et l’application mobile. Sans décision, le droit suit celui de l’écran indiqué ; la décision de la clinique l’emporte, à tout moment, sans redémarrage.',
+          'Un droit par catégorie de données sensibles du patient, par rôle. Une catégorie masquée le dit (« Information restreinte ») dans la fiche patient, le tiroir du répertoire, la consultation, les impressions, la recherche globale et l’application mobile. Sans décision, le droit suit celui de l’écran indiqué ; la décision de la clinique l’emporte, à tout moment, sans redémarrage.',
           key: Key('m14:sensibles:note'),
           ton: TonSigh.info,
           icone: LucideIcons.eyeOff),
@@ -859,7 +865,7 @@ class _OngletGestesState extends State<_OngletGestes> {
     final x = widget.x;
     final c = x.c;
     final roles = x.actifs;
-    if (roles.isEmpty) return const VideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
+    if (roles.isEmpty) return const CorpsVideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
     final role = roles.where((r) => r.id == _role).firstOrNull ?? roles.first;
     final mat = c.donnees?.matrice;
     final droits = DroitsGestes(fiches: x.m.collection('rbac').actives, estArchive: mat?.estArchive, ecranActif: mat?.ecranActif);
@@ -967,7 +973,7 @@ class _OngletImportState extends State<_OngletImport> {
     final x = widget.x;
     final c = x.c;
     final roles = x.actifs;
-    if (roles.isEmpty) return const VideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
+    if (roles.isEmpty) return const CorpsVideSigh('Aucun rôle actif.', icone: LucideIcons.shield);
     final role = roles.where((r) => r.id == _role).firstOrNull ?? roles.first;
     final modifiable = c.droit.editer;
     final regime = ServiceDemandesImport.de(x.m).regime;
@@ -1031,7 +1037,7 @@ class _OngletImportState extends State<_OngletImport> {
                 final d = droitDe(j.ecran);
                 final peut = d.voir && d.editer;
                 final voie = j.restreint
-                    ? (regime.reserveALaMere(j) ? 'Restreint, réservé à la mère' : 'Restreint : jamais par une demande')
+                    ? (regime.reserveALaMere(j) ? 'Restreint, réservé à la mère' : (regime.exigeLaMere(j) ? 'Restreint : demande à la mère sous le droit paie' : 'Restreint : jamais par une demande'))
                     : (regime.exigeLaMere(j) ? 'Via la mère (demande)' : 'Local au poste');
                 return ligne(
                     cle: Key('m14:import:${j.id}'),
@@ -1195,7 +1201,7 @@ class _OngletArchives extends StatelessWidget {
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const NoteSigh(
-          'RG-14 — l’archivage est logique : le rôle n’est pas supprimé, ses habilitations sont conservées et la restauration rend immédiatement l’accès à ses comptes.',
+          'L’archivage est logique : le rôle n’est pas supprimé, ses habilitations sont conservées et la restauration rend immédiatement l’accès à ses comptes.',
           ton: TonSigh.attention),
       const SizedBox(height: 12),
       TableauSigh(
@@ -1302,7 +1308,7 @@ void _editerRole(BuildContext ctx, _Ctx x, RoleSec r) {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const NoteSigh(
-                  'RG-13 — le médical reste réservé au soignant habilité, le financier et le RH aux profils comptables et RH. Fermer un module le retire du méga-menu, de la recherche globale et de ses adresses : l’écran devient inatteignable, pas seulement invisible.',
+                  'Le médical reste réservé au soignant habilité, le financier et le RH aux profils comptables et RH. Fermer un module le retire du méga-menu, de la recherche globale et de ses adresses : l’écran devient inatteignable, pas seulement invisible.',
                   ton: TonSigh.attention,
                   icone: LucideIcons.shieldAlert),
               const SizedBox(height: 12),
@@ -2005,8 +2011,8 @@ Future<void> _archiver(BuildContext ctx, _Ctx x, RoleSec r) async {
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Archiver le rôle « ${r.label} » ?',
       message: comptes.isNotEmpty
-          ? '${nombre(comptes.length)} compte(s) sont rattachés à ce rôle. Ils ne pourront plus ouvrir de session : la connexion sera refusée par une modale d’échec et chaque tentative vous sera signalée sur cet écran.\n\nConformément à RG-14, le rôle n’est pas supprimé — il reste restaurable, avec ses habilitations.'
-          : 'Aucun compte n’est rattaché à ce rôle. L’archivage reste logique (RG-14) et se défait.',
+          ? '${nombre(comptes.length)} compte(s) sont rattachés à ce rôle. Ils ne pourront plus ouvrir de session : la connexion sera refusée par une modale d’échec et chaque tentative vous sera signalée sur cet écran.\n\nConformément aux règles de la clinique, le rôle n’est pas supprimé — il reste restaurable, avec ses habilitations.'
+          : 'Aucun compte n’est rattaché à ce rôle. L’archivage reste logique et se défait.',
       libelleOk: 'Archiver le rôle',
       dangereux: true);
   if (motif == null || !ctx.mounted) return;
@@ -2103,12 +2109,12 @@ void _imprimerMatrice(BuildContext ctx, _Ctx x) {
                 valeur: (r) => '${r['lecture']}'),
           ], lignes: lignes)),
           const BlocTexte(
-              'Conformément à la règle RG-13, l’accès aux données médicales est réservé au personnel soignant habilité, et l’accès aux données financières et de ressources humaines aux profils comptables et RH habilités. Conformément à RG-14, un rôle retiré est archivé et non supprimé. Toute dérogation doit être motivée et tracée.',
+              'L’accès aux données médicales est réservé au personnel soignant habilité, et l’accès aux données financières et de ressources humaines aux profils comptables et RH habilités. Conformément aux règles de la clinique, un rôle retiré est archivé et non supprimé. Toute dérogation doit être motivée et tracée.',
               italique: true),
         ],
         signatures: const [
           Signature('L’Administrateur système'),
-          Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+          Signature('La Direction', qualite: PaiQualite.daf),
           Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical),
         ],
       ));

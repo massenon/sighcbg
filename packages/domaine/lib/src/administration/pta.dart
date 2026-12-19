@@ -91,11 +91,12 @@ String ptaPrefixeDe(Object? valeur) {
   return '${definitionDeParametre(ptaClePrefixe)?.defaut}';
 }
 
-/// Le seuil de retard en vigueur (jours), son défaut au registre si la valeur est illisible ou négative.
+/// Le seuil de retard en vigueur (jours), son défaut au registre si la valeur est illisible ou hors des bornes du registre (décision AY, 23/11/2026 : 0 à 90 jours).
 int ptaSeuilDe(Object? valeur) {
+  final def = definitionDeParametre(ptaCleSeuilRetard);
   final n = valeur is num ? valeur.toInt() : int.tryParse('${valeur ?? ''}'.trim());
-  if (n != null && n >= 0) return n;
-  final d = definitionDeParametre(ptaCleSeuilRetard)?.defaut;
+  if (n != null && n >= (def?.min ?? 0) && (def?.max == null || n <= def!.max!)) return n;
+  final d = def?.defaut;
   return d is num ? d.toInt() : 0;
 }
 
@@ -431,7 +432,7 @@ class PtaTaux {
   /// `calcule` (réalisé ÷ cible) ou `saisi` (par l'agent).
   final String mode;
   final String explication;
-  String get texte => valeur == null ? 'Non calculable' : '$valeur %';
+  String get texte => valeur == null ? '_____' : '$valeur %';
 }
 
 /// Le mode d'avancement d'une action : celui qu'elle déclare ; à défaut, `saisi` si un pourcentage a été saisi, sinon `calcule`.
@@ -451,8 +452,8 @@ PtaTaux ptaTaux(PtaFiche a) {
   }
   final cible = _num(a['cibleValeur']), realise = _num(a['realiseValeur']);
   final unite = '${a['cibleUnite'] ?? ''}'.trim();
-  if (cible == null || cible <= 0) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : non calculable, la cible n’est pas fixée.');
-  if (realise == null) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : non calculable, aucune valeur réalisée n’est saisie.');
+  if (cible == null || cible <= 0) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : _____, la cible n’est pas fixée.');
+  if (realise == null) return const PtaTaux(null, 'calcule', 'Calculé (réalisé ÷ cible) : _____, aucune valeur réalisée n’est saisie.');
   final v = arrondiJs(realise / cible * 100).toInt();
   return PtaTaux(v, 'calcule', 'Calculé : réalisé ÷ cible = ${nombre(realise)} ÷ ${nombre(cible)}${unite.isEmpty ? '' : ' $unite'}.');
 }
@@ -584,7 +585,7 @@ List<AdmKpi> ptaKpis(PtaSynthese s) => [
       AdmKpi('Actions programmées', nombre(s.programmees), 'list-checks', 'navy'),
       AdmKpi('Réalisées', nombre(s.realisees), 'check-circle-2', 'success'),
       AdmKpi('En retard', nombre(s.enRetard), 'clock-alert', s.enRetard > 0 ? 'danger' : 'success', 'au-delà du seuil réglé'),
-      AdmKpi('Taux d’exécution', s.taux == null ? 'Non calculable' : '${s.taux} %', 'loader', 'info',
+      AdmKpi('Taux d’exécution', s.taux == null ? '_____' : '${s.taux} %', 'loader', 'info',
           s.abandonnees > 0 ? 'réalisées ÷ programmées, ${nombre(s.abandonnees)} exclue(s)' : 'réalisées ÷ programmées'),
       AdmKpi('Budget prévu', money(s.budgetPrevu), 'wallet', 'navy'),
       AdmKpi('Budget réalisé', s.budgetRealise == null ? 'Aucune ligne liée' : money(s.budgetRealise), 'wallet', 'info',
@@ -1128,7 +1129,7 @@ String? ptaGardeAction(String op, PtaFiche apres, PtaFiche? avant, Iterable<PtaF
   final ref = ptaReferencePlan(annee, v);
   if (!ptaEtatsPlanFiges.contains(etat)) return null;
   if (etat == ptaPlanCloture || etat == ptaPlanRemplace) {
-    return 'Le plan $ref est ${ptaLibelleEtatPlan(etat).toLowerCase()} : ses actions ne se modifient plus (RG-14, l’historique reste tel qu’il a été arrêté).';
+    return 'Le plan $ref est ${ptaLibelleEtatPlan(etat).toLowerCase()} : ses actions ne se modifient plus (l’historique reste tel qu’il a été arrêté).';
   }
   if (op == 'inserer') return 'Le plan $ref est adopté : une action ne s’y ajoute pas. Réviser le plan (nouvelle version) pour changer le programme.';
   if (op == 'archiver') return 'Le plan $ref est adopté : une action ne s’en retire pas. Réviser le plan, ou passer l’action à un état « abandonnée ».';
@@ -1148,7 +1149,7 @@ String? ptaGardePlan(String op, PtaFiche apres, PtaFiche? avant) {
   if (avant == null) return null;
   final ea = '${avant['etat']}', en = '${apres['etat']}';
   if (op == 'archiver' && ptaEtatsPlanFiges.contains(ea)) {
-    return 'Un plan adopté ne s’archive pas : il est l’historique de l’exercice (RG-14).';
+    return 'Un plan adopté ne s’archive pas : il est l’historique de l’exercice.';
   }
   if (op != 'modifier') return null;
   if ((ea == ptaPlanCloture || ea == ptaPlanRemplace) && en == ea) {

@@ -4,6 +4,9 @@ namespace App\Livewire\Panneau;
 
 use App\Relais\Format;
 use App\Relais\Surveillance;
+use App\Relais\Synchro\Boites;
+use App\Relais\Synchro\Etat;
+use App\Relais\Synchro\Reglages;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -19,11 +22,23 @@ class Tableau extends Component
     {
         Surveillance::evaluer();
         $age = Surveillance::ageBattement();
-        $seuil = (int) config('relais.seuil_battement_ms');
+        $seuil = Reglages::seuilBattementMs();
         $ind = json_decode((string) DB::table('relais_meta')->where('k', 'indicateurs')->value('v'), true) ?: [];
         $parSens = DB::table('relais_enveloppes')->selectRaw('dir, COUNT(*) as n, SUM(taille) as taille')->groupBy('dir')->get()->keyBy('dir');
 
+        // Lot I (ADR-0010) : postes fileuls et téléphones par le relais. « À réappairer » n'est connu que de la mère (après un changement de relais) : il n'est pas compté ici.
+        $boites = Boites::parAppareil();
+        $actifsB = array_filter($boites, fn ($b) => $b['actif']);
+        $jour = Boites::jour(Format::maintenant());
+
         return view('livewire.panneau.tableau', [
+            'postes' => count(array_filter($actifsB, fn ($b) => $b['type'] === 'poste')),
+            'telephones' => count(array_filter($actifsB, fn ($b) => $b['type'] === 'mobile')),
+            'enRetard' => count(array_filter($actifsB, fn ($b) => $b['etat'] === Etat::EN_RETARD)),
+            'silencieux' => count(array_filter($actifsB, fn ($b) => $b['etat'] === Etat::SILENCIEUX)),
+            'aRelever' => array_sum(array_column($actifsB, 'retard')),
+            'echecsJour' => (int) DB::table('relais_echecs_depot')->where('jour', $jour)->where('code', '!=', Boites::RENVOI)->sum('nombre'),
+            'renvoisJour' => (int) DB::table('relais_echecs_depot')->where('jour', $jour)->where('code', Boites::RENVOI)->sum('nombre'),
             'age' => $age,
             'alerte' => $age === null || $age > $seuil,
             'seuilMinutes' => round($seuil / 60000, 1),

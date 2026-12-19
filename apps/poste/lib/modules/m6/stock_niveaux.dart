@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'stock_commun.dart';
+import 'v2_commun.dart' show optionsDistinctes;
 
 /// `m6-stock-gros` et `m6-stock-detail` : la SITUATION d'un stock (magasin central, pharmacie d'urgence) — KPI, tableau des articles présents,
 /// fiche en tiroir, état imprimable — et, en dessous, les MOUVEMENTS d'une période. L'état se lit À UNE DATE, le flux SUR UNE PÉRIODE : les deux
@@ -23,7 +24,7 @@ class EcranNiveauStock extends StatefulWidget with EcranMaquette {
         descriptionEcran =
             'Situation du magasin central : réceptions fournisseurs et approvisionnement de la pharmacie de détail.',
         note =
-            'Le magasin central reçoit les livraisons fournisseurs. Les sorties s’effectuent par transfert vers le stock de détail, chaque transfert étant tracé (RG-03).';
+            'Le magasin central reçoit les livraisons fournisseurs. Les sorties s’effectuent par transfert vers le stock de détail, chaque transfert étant tracé.';
 
   const EcranNiveauStock.detail({super.key})
       : id = 'm6-stock-detail',
@@ -33,7 +34,7 @@ class EcranNiveauStock extends StatefulWidget with EcranMaquette {
         descriptionEcran =
             'Situation de la pharmacie d’urgence : dispensation aux patients et aux services de soins.',
         note =
-            'La pharmacie de détail dispense aux patients et aux services. Toute sortie est rattachée à une facture ou à un bon de service (RG-03).';
+            'La pharmacie de détail dispense aux patients et aux services. Toute sortie est rattachée à une facture ou à un bon de service.';
 
   final String id;
   final String champ;
@@ -138,7 +139,7 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
             ],
             signatures: const [
               Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock),
-              Signature('La Directrice Administrative',
+              Signature('La Direction',
                   qualite: PaiQualite.daf),
             ],
             reference:
@@ -178,10 +179,10 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
                     icone: LucideIcons.wallet,
                     ton: TonSigh.succes),
                 KpiSigh(
-                    libelle: 'Sous le seuil',
-                    valeur: nombre(rows
-                        .where((p) => sousSeuil(p[champ], p['seuilAlerte']))
-                        .length),
+                    libelle: widget.type == 'gros'
+                        ? 'Sous le seuil (stock gros, rupture comprise)'
+                        : 'Sous le seuil (stock détail, rupture comprise)',
+                    valeur: nombre(nombreSousSeuil(rows, champ: champ)),
                     icone: LucideIcons.trendingDown,
                     ton: TonSigh.danger),
               ]),
@@ -199,7 +200,18 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
                   FiltreTableau(
                       nom: 'categorie',
                       libelle: 'Catégorie',
-                      options: optionsCategories())
+                      options: optionsCategories()),
+                  // Filtres avancés (spécification du 08/12/2026) : niveau de stock de CE dépôt (seuils de la fiche) et emplacement, « sans emplacement » compris.
+                  FiltreTableau(
+                      nom: '_niveau',
+                      libelle: 'Niveau de stock',
+                      options: [for (final x in stkNiveauxStock) OptionChamp(x.$1, x.$2)],
+                      correspond: (p, v) => stkNiveauStock(p, champ) == v),
+                  FiltreTableau(
+                      nom: '_emplacement',
+                      libelle: 'Emplacement',
+                      options: [const OptionChamp('-', 'Sans emplacement'), ...optionsDistinctes(rows, 'emplacement')],
+                      correspond: (p, v) => v == '-' ? '${p['emplacement'] ?? ''}'.trim().isEmpty : '${p['emplacement'] ?? ''}' == v),
                 ],
                 colonnes: [
                   colCode(),
@@ -262,7 +274,7 @@ class _EtatNiveauStock extends State<EcranNiveauStock> {
                       droite: true,
                       texte: (m) => '${m['quantite'] ?? ''}'),
                   const ColonneTableau(
-                      cle: 'justificatif', libelle: 'Justificatif (RG-03)'),
+                      cle: 'justificatif', libelle: 'Justificatif'),
                 ],
               ),
             ]);

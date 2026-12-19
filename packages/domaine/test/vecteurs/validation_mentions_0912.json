@@ -1,0 +1,28 @@
+{
+  "_source": "I (Direction, 09/12/2026) : pour toute mention « à valider par X » ou « à contresigner par X », l'ADMINISTRATEUR peut aussi valider, en plus du professionnel nommé. Refus nommés : poste rattaché (fileul), rôle qui n'est ni l'administrateur ni le professionnel nommé. La mention validée dit le rôle et la date, jamais un nom. Libellés de rôles d'ESSAI.",
+  "professionnels": [
+    {"mention": "Adopté par la Direction le 09/12/2026, à contresigner par le médecin chef (aucun document de la clinique ne fixe cette valeur)", "attendu": ["médecin chef"]},
+    {"mention": "Adopté par la Direction le 09/12/2026, à contresigner par le médecin chef et la sage-femme (calendrier vaccinal national non fourni, registre VD-07)", "attendu": ["médecin chef", "sage-femme"]},
+    {"mention": "Adopté par la Direction le 09/12/2026, à contresigner par la sage-femme responsable (aucun document de la clinique ne fixe ce délai)", "attendu": ["sage-femme responsable"]},
+    {"mention": "Proposition à valider par le biologiste : bornes usuelles", "attendu": ["biologiste"]},
+    {"mention": "Décision de la Direction : 3 mois par défaut", "attendu": []}
+  ],
+  "contresigner": [
+    {"mention": "Adopté par la Direction le 09/12/2026, à contresigner par le médecin chef", "attendu": true},
+    {"mention": "Proposition à valider par le médecin chef", "attendu": false}
+  ],
+  "refus": [
+    {"nom": "l'administrateur valide une contresignature du médecin chef", "rattache": false, "role": "@administrateur", "libelleRole": "Administrateur système", "professionnels": ["médecin chef"], "attendu": null},
+    {"nom": "le médecin chef valide (casse et accents indifférents)", "rattache": false, "role": "role_essai_mc", "libelleRole": "Medecin Chef", "professionnels": ["médecin chef"], "attendu": null},
+    {"nom": "la sage-femme responsable valide une mention « médecin chef et sage-femme »", "rattache": false, "role": "role_essai_sf", "libelleRole": "Sage-femme responsable", "professionnels": ["médecin chef", "sage-femme"], "attendu": null},
+    {"nom": "un caissier n'est ni l'administrateur ni le professionnel nommé", "rattache": false, "role": "role_essai_cai", "libelleRole": "Caissier", "professionnels": ["médecin chef"], "attendu": "VALIDATION_ROLE_NON_HABILITE"},
+    {"nom": "sur un poste rattaché, même l'administrateur ne valide pas", "rattache": true, "role": "@administrateur", "libelleRole": "Administrateur système", "professionnels": ["médecin chef"], "attendu": "VALIDATION_POSTE_RATTACHE"}
+  ],
+  "_mention": "ADAPTÉ (décision du 09/12, K4) : la mention dit PARTOUT « Validé par <nom> (<rôle>) le JJ/MM/AAAA » (elle disait le rôle seul, point I) ; jamais de nom dans une NOTIFICATION (inchangé).",
+  "mention": [
+    {"validation": {"validePar": "Agent d'essai A", "valideRole": "@administrateur", "valideRoleLibelle": "Administrateur système", "valideLe": "2026-12-09T10:00:00Z"}, "attendu": "Validé par Agent d'essai A (Administrateur système) le 09/12/2026."},
+    {"validation": {"validePar": "Agent d'essai B", "valideRole": "role_essai_mc", "valideLe": "2026-12-10T08:00:00Z"}, "attendu": "Validé par Agent d'essai B (role_essai_mc) le 10/12/2026."},
+    {"validation": {"valideRole": "role_essai_mc", "valideRoleLibelle": "Médecin chef d'essai", "valideLe": "2026-12-10T08:00:00Z"}, "attendu": "Validé par Médecin chef d'essai le 10/12/2026."},
+    {"validation": {"validePar": "Agent d'essai C", "valideLe": "2026-12-11"}, "attendu": "Validé par Agent d'essai C le 11/12/2026."}
+  ]
+}

@@ -22,7 +22,7 @@ import 'ton.dart';
 
 /// `K.importer` : LA fabrique du bouton « Importer » et de sa fenêtre en trois étapes, partagée par TOUS les écrans qui importent un jeu de données
 /// (décision de la Direction du 11/11/2026). Un écran déclare le jeu (`actionsImporter(context, 'produits')` dans ses actions d'en-tête) et n'écrit rien
-/// d'autre : le modèle, la vérification, l'écriture, le journal (RG-12), l'historique des lots et les droits sont ICI, une seule fois.
+/// d'autre : le modèle, la vérification, l'écriture, le journal, l'historique des lots et les droits sont ICI, une seule fois.
 ///
 ///  1. MODÈLE : le modèle .xlsx ou .csv à télécharger (les colonnes réservées en sont absentes sans le droit) ;
 ///  2. VÉRIFICATION : le fichier est analysé EN ENTIER, ligne par ligne, rien n'est écrit ; les erreurs sont nommées (ligne, colonne, motif, geste) ;
@@ -36,17 +36,49 @@ List<Widget> actionsImporter(BuildContext context, String jeuId) {
   return [BoutonImporter(jeu)];
 }
 
+/// Le jeu d'import que l'écran courant déclare dans son en-tête (`actionsImporter`) : posé par la coque au-dessus de l'écran, lu par un tableau VIDE pour proposer
+/// l'importation sans quitter l'écran (la fenêtre d'import s'ouvre par-dessus). Absent : l'écran n'importe rien, ou le profil n'en a pas le droit.
+class JeuImportEcran extends InheritedWidget {
+  const JeuImportEcran({super.key, required this.jeu, required super.child});
+  final JeuImport? jeu;
+
+  static JeuImport? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<JeuImportEcran>()?.jeu;
+
+  @override
+  bool updateShouldNotify(JeuImportEcran o) => o.jeu?.id != jeu?.id;
+}
+
+/// Le bouton d'import d'un tableau vide : « Importer » (même fenêtre, mêmes droits) quand l'écran déclare un jeu ; `null` sinon.
+Widget? actionImporterTableauVide(BuildContext context) {
+  final jeu = JeuImportEcran.maybeOf(context);
+  final c = ContexteEcran.maybeOf(context);
+  if (jeu == null || c == null) return null;
+  // Seulement quand les données que le jeu alimente sont ABSENTES : un tableau secondaire vide d'un écran qui a déjà ses données ne propose pas d'importer.
+  final dejaDesDonnees = jeu.cibles.any((nom) {
+    try {
+      return c.magasin.collection(nom).actives.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  });
+  if (dejaDesDonnees) return null;
+  return BoutonImporter(jeu, cle: Key('vide-importer-${jeu.id}'));
+}
+
 /// Le bouton « Importer » d'un jeu ; rien du tout (et non un bouton grisé) quand le profil n'a pas le droit.
 class BoutonImporter extends StatelessWidget {
-  const BoutonImporter(this.jeu, {super.key});
+  const BoutonImporter(this.jeu, {super.key, this.cle});
   final JeuImport jeu;
+
+  /// Clé du bouton posé (l'en-tête : `importer-<jeu>` ; le tableau vide en donne une autre pour qu'un écran n'en ait pas deux de même clé).
+  final Key? cle;
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.maybeOf(context);
     if (c == null || !DroitsImport(c).peutImporter(jeu)) return const SizedBox.shrink();
     return BoutonSigh(
-        key: Key('importer-${jeu.id}'),
+        key: cle ?? Key('importer-${jeu.id}'),
         libelle: 'Importer',
         icone: LucideIcons.fileUp,
         variante: VarianteBouton.secondaire,
@@ -119,7 +151,7 @@ class _EtatAssistantImport extends State<AssistantImport> {
       _termine = true;
       _resultatOk = r.ok;
       _resultat = r.ok
-          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s)${a.ignorees.isEmpty ? '' : ', ${a.ignorees.length} ligne(s) ignorée(s)'}, journalisées (RG-12).'
+          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s)${a.ignorees.isEmpty ? '' : ', ${a.ignorees.length} ligne(s) ignorée(s)'}, journalisées.'
               '${ap.demande == null ? '' : ' Une demande est partie à la mère (${ap.demande}) : les fiches sont écrites chez vous, marquées « en attente de la mère » ; elle seule décide et vous serez notifié de sa réponse.'}'
           : 'Importation refusée. ${r.motif}. ${r.geste}';
     });
@@ -278,7 +310,7 @@ class _EtatAssistantImport extends State<AssistantImport> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!_termine)
         NoteSigh(
-            '$nb ligne(s) du fichier « ${a.fichier} » vont s’écrire en un seul geste (toutes ou aucune), au nom de ${c.agent.nom}, et journalisées (RG-12).'
+            '$nb ligne(s) du fichier « ${a.fichier} » vont s’écrire en un seul geste (toutes ou aucune), au nom de ${c.agent.nom}, et journalisées.'
             '${a.ignorees.isEmpty ? '' : ' ${a.ignorees.length} ligne(s) existante(s) seront ignorées.'} Le lot pourra être annulé par qui arbitre les lots, tant qu’aucun acte ne s’appuie dessus.',
             icone: LucideIcons.packageCheck),
       if (_resultat != null) ...[

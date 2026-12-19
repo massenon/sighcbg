@@ -89,4 +89,4 @@ String? accMessageRetour(String? libelle) => libelle == null ? null : 'Au déver
 const String accTitreRetour = 'Votre session est suspendue, pas fermée.';
 
 String accSousTitreVerrou(Duration delai) =>
-    'Verrouillage automatique après ${(delai.inSeconds / 60).round()} minutes d’inactivité, sur les postes partagés — accueil et caisse (CDCT §12.2).';
+    'Verrouillage automatique après ${(delai.inSeconds / 60).round()} minutes d’inactivité, sur les postes partagés — accueil et caisse.';

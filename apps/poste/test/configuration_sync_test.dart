@@ -42,7 +42,7 @@ void main() {
   tearDown(() => ServiceIdentifiants.parametres = AccParametresHachage.production);
 
   group('publication par la mère', () {
-    test('seules les collections de configuration partent ; la rémunération reste sur la mère (RG-13)', () async {
+    test('seules les collections de configuration partent ; la rémunération reste sur la mère', () async {
       final envoye = <String, M>{};
       final p = PublicateurConfiguration(mere(), (c, f, champs) async => envoye['$c/$f'] = champs, delai: Duration.zero);
       final n = await p.pousser();
@@ -144,7 +144,7 @@ void main() {
       expect(m.collection('utilisateurs').parId('USR001')!['echecs'], 1, reason: 'le compteur d’échecs est local au poste');
     });
 
-    test('une fiche archivée sur la mère l’est sur le fileul (RG-14)', () async {
+    test('une fiche archivée sur la mère l’est sur le fileul', () async {
       final m = fileul();
       final a = appl(m, {
         'actes': [
@@ -225,7 +225,7 @@ void main() {
     }
   }, timeout: const Timeout(Duration(seconds: 120)));
 
-  test('un MOBILE reçoit la configuration de la clinique mais JAMAIS les hachés des mots de passe (RG-13) ; un fileul reçoit tout', () async {
+  test('un MOBILE reçoit la configuration de la clinique mais JAMAIS les hachés des mots de passe ; un fileul reçoit tout', () async {
     const port = 19434;
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: ':memory:', admin: 'secret-test', dossierSauvegardes: '/tmp/sigh-test-sauvegardes-cfg2'));
     await mere0.demarrer();
@@ -251,8 +251,9 @@ void main() {
       Future<List<String>> collectionsRecues(String role, Map<String, Object?> extra) async {
         final code = (await appel('POST', '/admin/code', corps: {'etiquette': role, 'role': role, ...extra}, entetes: {'x-admin': 'secret-test'}))['code'];
         final uuid = 'dev-$role';
-        final jetons = await appel('POST', '/appairage', corps: {'code': code, 'uuid': uuid, 'plateforme': 'test'});
-        final pull = await appel('GET', '/sync/pull?depuis=0&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+        // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+        final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuid, 'POST', '/appairage', corps: {'code': code, 'uuid': uuid, 'plateforme': 'test'}, code: '$code');
+        final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuid, 'GET', '/sync/pull?depuis=0&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
         return [for (final o in (pull['ops'] as List)) '${(o as Map)['collection']}'];
       }
 
@@ -318,7 +319,7 @@ void main() {
       }
       final avantV2 = cpaComptesALaDate(mf.collection('parametresAib').actives, DateTime(2026, 10, 30));
       final apresV2 = cpaComptesALaDate(mf.collection('parametresAib').actives, DateTime(2026, 11, 15));
-      expect([avantV2.subi, avantV2.aConfirmer, apresV2.subi, apresV2.aConfirmer], ['4492', true, '4491', false],
+      expect([avantV2.subi, avantV2.aConfirmer, apresV2.subi, apresV2.aConfirmer], [cpdCompteAibSubi, true, '4491', false],
           reason: 'la graine reste « à confirmer » ; la version validée sur la mère lève le marquage à sa date, sur le fileul aussi');
       expect(mf.collection('audit').toutes, isEmpty, reason: 'la mère a déjà journalisé');
       // le fileul REFUSE d'écrire un paramètre (réglé sur la mère)
@@ -361,7 +362,7 @@ void main() {
       distant = {'parametresAib': {...decidee, 'statut': 'archive'}};
       final archive = ApplicateurConfiguration(mf, (c) async => [if (c == 'parametresAib') PieceSync('PAA-BASE-2', distant['parametresAib']!, archive: true)]);
       await archive.tirer();
-      expect(mf.collection('parametresAib').parId('PAA-BASE-2')!['statut'], 'archive', reason: 'l\'archivage (RG-14) passe');
+      expect(mf.collection('parametresAib').parId('PAA-BASE-2')!['statut'], 'archive', reason: 'l\'archivage passe');
       expect(mf.collection('parametresAib').parId('PAA-BASE-2')!['base'], 'facture');
     });
 

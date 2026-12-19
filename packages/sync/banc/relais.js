@@ -20,7 +20,8 @@ db.exec(`PRAGMA journal_mode=WAL;
   CREATE TABLE IF NOT EXISTS appareils (uuid TEXT PRIMARY KEY, jeton_hash TEXT, etat TEXT DEFAULT 'actif', profil TEXT, fonction TEXT);
   CREATE TABLE IF NOT EXISTS env (rid INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, appareil TEXT, dir TEXT, n INTEGER, nonce TEXT, ct TEXT, taille INTEGER, recu INTEGER,
     UNIQUE (appareil, dir, n));
-  CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`);
+  CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+  CREATE TABLE IF NOT EXISTS accuses (appareil TEXT, dir TEXT, n INTEGER DEFAULT 0, plancher_n INTEGER DEFAULT 0, PRIMARY KEY (appareil, dir));`);
 const setMeta = (k, v) => db.prepare('INSERT INTO meta(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, String(v));
 const getMeta = (k) => { const r = db.prepare('SELECT v FROM meta WHERE k=?').get(k); return r ? r.v : null; };
 class Err extends Error { constructor(s, code, motif) { super(code); this.s = s; this.b = { code, motif }; } }
@@ -36,16 +37,18 @@ function appareil(req) {
 }
 function lister(dir, appareilUuid, depuisN, limite) {
   const rows = db.prepare('SELECT rid,id,appareil,dir,n,nonce,ct FROM env WHERE dir=? AND appareil=? AND n>? ORDER BY n LIMIT ?').all(dir, appareilUuid, depuisN, limite);
-  return { env: rows, fin: rows.length < limite };
+  /* ADR-0010 (contrat du relais Laravel, lot D) : le PLANCHER d'une boîte nettoyée ; le banc ne nettoie jamais, il vaut donc 0 sauf crochet. */
+  const p = db.prepare('SELECT plancher_n FROM accuses WHERE appareil=? AND dir=?').get(appareilUuid, dir);
+  return { env: rows, fin: rows.length < limite, plancher_n: p ? p.plancher_n : 0 };
 }
 const routes = {
   /* Le profil et la fonction ne sont ici qu'une ÉTIQUETTE d'affichage déclarée par la mère (E1600) : le relais n'en tire aucun droit, la mère relit SA table. */
-  'POST /mere/code': (req, b) => { if (!mereOk(req)) throw new Err(403, 'mere_requise'); db.prepare('INSERT OR IGNORE INTO codes(hash,profil,fonction,expire_le) VALUES(?,?,?,?)').run(b.hash, b.profil ? String(b.profil).slice(0, 32) : null, b.fonction ? String(b.fonction).slice(0, 32) : null, Number(b.expire_le) > 0 ? Number(b.expire_le) : null); return { ok: true }; },
+  /* Un code d'appairage n'a PAS de durée de validité (miroir de RelaisController.php) : un `expire_le` envoyé par une mère plus ancienne est ignoré, jamais stocké ni contrôlé. */
+  'POST /mere/code': (req, b) => { if (!mereOk(req)) throw new Err(403, 'mere_requise'); db.prepare('INSERT OR IGNORE INTO codes(hash,profil,fonction) VALUES(?,?,?)').run(b.hash, b.profil ? String(b.profil).slice(0, 32) : null, b.fonction ? String(b.fonction).slice(0, 32) : null); return { ok: true }; },
   'POST /appairage': (req, b) => {
     const c = db.prepare('SELECT * FROM codes WHERE hash=?').get(sha(String(b.code || '')));
     if (!c) throw new Err(403, 'code_invalide', 'Code inconnu.');
     if (c.utilise) throw new Err(403, 'code_utilise', 'Code déjà utilisé.');
-    if (c.expire_le && Date.now() > c.expire_le) throw new Err(403, 'code_expire', 'Ce code a expiré : demander un nouveau code à la console de la mère.');
     if (db.prepare('SELECT 1 FROM appareils WHERE uuid=?').get(String(b.uuid || ''))) throw new Err(409, 'appareil_deja_appaire', 'Cet appareil est déjà appairé : pour changer sa fonction, le révoquer puis l’appairer avec un nouveau code.');
     db.prepare('UPDATE codes SET utilise=1 WHERE hash=?').run(c.hash);
     const secret = nodeCrypto.randomBytes(24).toString('hex');
@@ -91,7 +94,15 @@ const routes = {
   },
   /* ADR-0006 : les journaux pair existants (appareil, dernier rang), pour que chaque appareil sache quoi relever. Aucun contenu. */
   'GET /pair/appareils': (req) => { if (!mereOk(req)) appareil(req); return { appareils: db.prepare("SELECT appareil AS uuid, MAX(n) AS max_n FROM env WHERE dir='pair' GROUP BY appareil").all() }; },
-  'GET /compteur': (req, b, q) => { const a = appareil(req); return { max_n: db.prepare("SELECT COALESCE(MAX(n),0) AS m FROM env WHERE dir='vers_mobile' AND appareil=?").get(a.uuid).m }; },
+  /* 24/11/2026 : le relais dit aussi à l'appareil si la MÈRE ne donne plus signe au-delà de son seuil (message dédié « mère coupée » du téléphone) ; un booléen, rien d'autre. */
+  'GET /compteur': (req, b, q) => { const a = appareil(req); const bt = getMeta('battement'); return { max_n: db.prepare("SELECT COALESCE(MAX(n),0) AS m FROM env WHERE dir='vers_mobile' AND appareil=?").get(a.uuid).m, mere_silencieuse: bt ? Date.now() - +bt > SEUIL_BATTEMENT : true }; },
+  /* ADR-0010 : la mère ANNONCE jusqu'à quel rang une boîte d'appareil est relevée et appliquée (schéma fermé ; le rang ne recule jamais). */
+  'POST /mere/accuse': (req, b) => {
+    if (!mereOk(req)) throw new Err(403, 'mere_requise');
+    if (typeof b.appareil !== 'string' || !['vers_mere', 'vers_mobile'].includes(b.dir) || !Number.isInteger(b.n) || b.n < 0) throw new Err(422, 'accuse_invalide', 'Accusé invalide.');
+    db.prepare('INSERT INTO accuses(appareil,dir,n) VALUES(?,?,?) ON CONFLICT(appareil,dir) DO UPDATE SET n=MAX(n,excluded.n)').run(b.appareil, b.dir, b.n);
+    return { ok: true };
+  },
   'POST /mere/revoquer': (req, b) => { if (!mereOk(req)) throw new Err(403, 'mere_requise'); db.prepare("UPDATE appareils SET etat='revoque' WHERE uuid=?").run(b.uuid); return { ok: true }; },
   'POST /mere/battement': (req, b) => { if (!mereOk(req)) throw new Err(403, 'mere_requise'); setMeta('battement', Date.now()); return { ok: true }; },
   /* Lot RLS-SYNC : la liste blanche des fileuls (compteurs et horodatages, jamais un nom ni un libellé) est vérifiée AVANT tout enregistrement : un refus nommé, rien de stocké. */

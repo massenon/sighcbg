@@ -17,13 +17,11 @@
   "Identité & papier à en-tête",
   "Configuration Clinique"
  ],
- "regle": [
-  "Ce prototype fonctionne intégralement hors ligne : la feuille de style, les polices, la bibliothèque de graphiques et les icônes sont hébergées dans le dossier du projet. Aucune requête réseau n’est émise."
- ],
+ "regle": [],
  "onglets": [
   "Installation et données",
   "Corbeille",
-  "Barème NS",
+  "Barème d’évaluation",
   "Jeux de test"
  ],
  "kpis": [
@@ -47,7 +45,7 @@
  "commandes": [
   "Installation et données",
   "Corbeille2",
-  "Barème NS 131",
+  "Barème d’évaluation",
   "Jeux de test",
   "Colonnes",
   "Exporter",

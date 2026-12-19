@@ -35,6 +35,13 @@ const ecransMesures = [
   'cfg-smtp',
 ];
 
+/// LES ÉCARTS VOULUS, nommés avec leur motif (même règle que `parite_ecrans_test.dart`) : un texte de la maquette que l'écran ne dit plus PAR DÉCISION.
+const _ecarts = <String, Set<String>>{
+  // Configuration v2 (Direction, 07/12/2026) : « Règles métier versionnées » ne montre plus le tableau FIGÉ des deux notes de service (colonnes « Objet » et « Moteur piloté ») ;
+  // il lit les paramètres réels, avec leur statut « Validé » / « À valider » et leur historique.
+  'cfg-regles': {'objet', 'moteur piloté'},
+};
+
 void main() {
   setUpAll(chargerPolices);
   final donnees = DonneesNavigation.depuisDossier();
@@ -61,7 +68,7 @@ void main() {
       final p = comparerContenu(id, f, textesVisibles(t));
       // ignore: avoid_print
       print('N1 $id : ${p.presents}/${p.attendus} = ${(p.taux * 100).toStringAsFixed(1)} %');
-      expect(p.manquants, isEmpty, reason: '$id : il manque ${p.manquants}');
+      expect([for (final x in p.manquants) if (!(_ecarts[id] ?? const {}).contains(x)) x], isEmpty, reason: '$id : il manque ${p.manquants}');
       await t.pump(const Duration(seconds: 10));
     });
   }

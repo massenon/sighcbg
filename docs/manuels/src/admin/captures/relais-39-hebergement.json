@@ -1,0 +1,302 @@
+{
+ "nom": "relais-39-hebergement",
+ "ecran": "/panneau/hebergement",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.7,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.7,
+    246,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    250.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    286.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    569.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    605.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Double authentification",
+   "rect": [
+    12,
+    641.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    677.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    746.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    782.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    818.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    807,
+    238,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Hébergement": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:PHP": [
+   306,
+   253.5,
+   263.5,
+   179.3
+  ],
+  "carte:BASE": [
+   585.5,
+   253.5,
+   263.5,
+   179.3
+  ],
+  "carte:CRON": [
+   865,
+   253.5,
+   263.5,
+   179.3
+  ],
+  "carte:DISQUE": [
+   1144.5,
+   253.5,
+   263.5,
+   179.3
+  ],
+  "carte:CONTRÔLES": [
+   306,
+   448.8,
+   1102,
+   335.2
+  ],
+  "puce:OK": [
+   331,
+   350.3,
+   46.6,
+   27
+  ],
+  "puce:À surveiller": [
+   575.8,
+   615,
+   102.8,
+   27
+  ],
+  "col:Contrôle": [
+   332,
+   505,
+   227.8,
+   45.5
+  ],
+  "col:État": [
+   559.8,
+   505,
+   181.2,
+   45.5
+  ],
+  "col:Détail": [
+   741,
+   505,
+   641,
+   45.5
+  ],
+  "ligne:1:CONTRÔLES": [
+   332,
+   550.5,
+   1050,
+   52
+  ],
+  "ligne:2:CONTRÔLES": [
+   332,
+   602.5,
+   1050,
+   52
+  ],
+  "ligne:3:CONTRÔLES": [
+   332,
+   654.5,
+   1050,
+   52
+  ],
+  "ligne:4:CONTRÔLES": [
+   332,
+   706.5,
+   1050,
+   51.5
+  ],
+  "note:Contraintes connues : PHP 8.2 ou plus, PostgreSQL,": [
+   306,
+   158.5,
+   1102,
+   71
+  ],
+  "valeur:8.3.30": [
+   331,
+   308.7,
+   213.5,
+   33.6
+  ],
+  "valeur:SQLite 3.40.0": [
+   610.5,
+   308.7,
+   213.5,
+   33.6
+  ],
+  "valeur:il y a 1 min": [
+   890,
+   308.7,
+   213.5,
+   33.6
+  ],
+  "valeur:88 %": [
+   1169.5,
+   308.7,
+   213.5,
+   33.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   900
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   139.5
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

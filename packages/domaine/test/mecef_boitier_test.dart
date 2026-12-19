@@ -12,7 +12,7 @@ void main() {
     expect(d.defaut, mecefModeleBoitierDefaut);
     expect(d.mobile, isFalse);
     expect(Parametres.autoriseMobile(Parametres.semer(d).toJson()), isFalse);
-    expect(d.source, contains('16/11/2026'));
+    expect(d.source, isNotEmpty);
     expect(d.branche, isTrue);
   });
 

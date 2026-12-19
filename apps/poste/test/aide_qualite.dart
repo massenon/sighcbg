@@ -11,6 +11,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'aide_kpis.dart';
 import 'parite/extracteur.dart';
 
 final donnees = DonneesNavigation.depuisDossier();
@@ -73,8 +74,8 @@ Future<void> choisir(WidgetTester t, String champ, String cible) async {
   await t.pump(const Duration(milliseconds: 400));
 }
 
-String kpi(WidgetTester t, String libelle) =>
-    t.widget<KpiSigh>(find.byWidgetPredicate((w) => w is KpiSigh && w.libelle == libelle)).valeur;
+/// Carte ou ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
+String kpi(WidgetTester t, String libelle) => valeurIndicateur(t, libelle);
 
 void cas(String nom, Future<void> Function(WidgetTester) corps) => testWidgets(nom, (t) async {
       await corps(t);
@@ -85,10 +86,11 @@ void cas(String nom, Future<void> Function(WidgetTester) corps) => testWidgets(n
 List<String> cellules(TableauSigh tab, Fiche r) => [for (final c in tab.colonnes) c.enTexte(r)];
 
 /// Parité N1 (contenu) contre la fiche extraite de la maquette.
-Future<void> parite(WidgetTester t, String id) async {
+/// [retires] : libellés de la maquette retirés de l'écran par DÉCISION de la Direction (en minuscules, comme les rend le comparateur).
+Future<void> parite(WidgetTester t, String id, {Set<String> retires = const {}}) async {
   final f = m_(jsonDecode(File('../../docs/architecture/ecrans/$id.json').readAsStringSync()));
   final p = comparerContenu(id, f, textesVisibles(t));
-  expect(p.manquants, isEmpty, reason: '$id : N1 = ${(p.taux * 100).toStringAsFixed(1)} %');
+  expect([for (final x in p.manquants) if (!retires.contains(x)) x], isEmpty, reason: '$id : N1 = ${(p.taux * 100).toStringAsFixed(1)} %');
 }
 
 /// Un rôle qui VOIT l'écran sans pouvoir y écrire (ou l'inverse) : les droits sont ceux de la matrice, pas une supposition du test.

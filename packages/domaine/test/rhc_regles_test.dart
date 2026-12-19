@@ -206,8 +206,10 @@ void main() {
       expect(l.length, f(ev['selectionVide'])['participants']);
     });
     test('un montant vide OU nul retombe sur le montant standard (zéro n’est pas une participation)', () {
-      expect(rhcMontantParAgent('0'), 1000);
-      expect(rhcMontantParAgent(''), 1000);
+      // ÉCART VOULU (arbitrage de clôture du 07/12/2026) : plus de 1 000 F par défaut ; sans montant réglé, rien n'est supposé (l'écran exige un montant : COTISATION_NON_FIXEE).
+      expect(rhcMontantParAgent('0'), 0);
+      expect(rhcMontantParAgent(''), 0);
+      expect(rhcMontantParAgent('', null, 1000), 1000);
       expect(rhcMontantParAgent('1500'), 1500);
       expect(rhcMontantParAgent('0', 1200), 1200);
     });

@@ -14,4 +14,8 @@ return [
 
     // Version affichée au pied de la barre latérale (à changer à chaque livraison du relais).
     'version' => env('RELAIS_VERSION', '1.0'),
+
+    // Graine des coordonnées de l'éditeur et de la maîtrise d'œuvre (App\Relais\GraineEditeur) : déposée par le paquet de déploiement, JAMAIS versionnée.
+    // Fichier absent : rien ne s'affiche au pied du panneau.
+    'graine_editeur' => env('RELAIS_GRAINE_EDITEUR', storage_path('app/editeur.json')),
 ];

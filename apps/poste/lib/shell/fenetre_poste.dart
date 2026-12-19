@@ -17,6 +17,10 @@ abstract class FenetrePoste {
 
   /// Le motif du repli quand le plein écran du démarrage a été refusé ; `null` si tout va bien (ou si le démarrage n'a pas été tenté).
   String? get refusDemarrage;
+
+  /// Fixe le plein écran (sans basculer) : les écrans d'accès (installation, connexion, session verrouillée) s'affichent en plein écran, la session ouverte
+  /// retrouve la fenêtre maximisée. Ne lève jamais : une plateforme qui refuse laisse la fenêtre telle qu'elle est (F11 reste possible).
+  Future<void> definirPleinEcran(bool actif);
 }
 
 /// La fenêtre réelle (Windows, Linux, macOS) pilotée par `window_manager`. Le plugin est initialisé par `main` ; en dehors d'un poste (test), l'appel
@@ -37,6 +41,17 @@ class FenetreSysteme with WindowListener implements FenetrePoste {
     _etat.value = !actuel;
   }
 
+  @override
+  Future<void> definirPleinEcran(bool actif) async {
+    try {
+      if (await windowManager.isFullScreen() == actif) return;
+      await windowManager.setFullScreen(actif);
+      _etat.value = actif;
+    } catch (_) {
+      // Pas de fenêtre pilotable (test) ou plateforme qui refuse : on garde la fenêtre telle qu'elle est.
+    }
+  }
+
   String? _refus;
 
   @override
@@ -45,13 +60,11 @@ class FenetreSysteme with WindowListener implements FenetrePoste {
   @override
   Future<void> demarrerPleinEcran() async {
     try {
-      final options = WindowOptions(fullScreen: true, title: IdentiteClinique.logiciel);
-      await windowManager.waitUntilReadyToShow(options, () async {
-        await windowManager.show();
-        await windowManager.focus();
-      });
+      // Appelée APRÈS la première image dessinée (voir `main`). Le plein écran « logiciel » (fenêtre sans bordure redimensionnée) laissait, sur la version publiée, une surface de
+      // dessin BLANCHE (constaté le 23/11/2026) : la taille de la fenêtre (zone de travail de l'écran) est posée par le lanceur Windows (`flutter_window.cpp`), ce qui redessine ; F11 et la barre supérieure basculent ensuite.
+      await windowManager.show();
+      await windowManager.focus();
       _etat.value = await windowManager.isFullScreen();
-      if (!_etat.value) _refus = 'La plateforme n’a pas passé la fenêtre en plein écran.';
     } catch (e) {
       _refus = 'Plein écran indisponible sur ce poste (${e.runtimeType}). La fenêtre reste en mode fenêtré ; F11 permet de réessayer.';
     }
@@ -92,6 +105,16 @@ class FenetreMemoire implements FenetrePoste {
       return;
     }
     _etat.value = true;
+  }
+
+  /// Nombre de fois où la coque a fixé le plein écran (accès) ou l'a rendu (session ouverte) (test).
+  int definitions = 0;
+
+  @override
+  Future<void> definirPleinEcran(bool actif) async {
+    if (refuse) return;
+    definitions++;
+    _etat.value = actif;
   }
 
   @override

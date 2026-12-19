@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show versionProtocole;
 
 import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
@@ -28,8 +29,6 @@ class EcranIndicateursPublies extends StatefulWidget with EcranMaquette {
   String get titre => 'Indicateurs publiés';
   @override
   String get description => 'Ce que la mère publie au relais pour la supervision à distance : des compteurs, jamais un nom de patient.';
-  @override
-  String get regle => 'Sert au superadmin en ligne : « la mère est-elle vivante, à jour, sauvegardée ? ». Pas à lire un dossier.';
 
   @override
   State<EcranIndicateursPublies> createState() => _EtatIndicateurs();
@@ -50,6 +49,8 @@ class _EtatIndicateurs extends MrbEtatEcran<EcranIndicateursPublies, _Publicatio
       'patients_actifs': patients,
       'seq_max': etat.seqMax,
       'retard_replication': etat.retardRelais,
+      // La version du protocole : celle du moteur, seule source (décision U 9).
+      'protocole': versionProtocole,
     });
   }
 

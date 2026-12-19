@@ -104,15 +104,21 @@ void main() {
       final mat = liste(obj(v['notifications'])['matrice']);
       expect(cfbNotifications.length, mat.length);
       for (var i = 0; i < mat.length; i++) {
-        expect([cfbNotifications[i].libelle, cfbNotifications[i].detail, cfbNotifications[i].destinataires], [mat[i]['libelle'], mat[i]['detail'], mat[i]['dest']]);
+        // ÉCART VOULU (Direction, 07/12/2026) : « Directrice Administrative » devient « La Direction » à l'écran ; le vecteur de la maquette garde l'ancien libellé.
+        expect([cfbNotifications[i].libelle, cfbNotifications[i].detail, cfbNotifications[i].destinataires],
+            [mat[i]['libelle'], mat[i]['detail'], '${mat[i]['dest']}' == 'Directrice Administrative' ? 'La Direction' : mat[i]['dest']]);
         expect([cfbNotifications[i].app, cfbNotifications[i].sms, cfbNotifications[i].mail], mat[i]['canaux']);
       }
       expect(cfbProfilsAudio.map((p) => [p.$1, p.$2, p.$5]).toList(), liste(c['profilsAudio']).map((p) => [p['id'], p['label'], p['note']]).toList());
       expect(cfbParamsNotifDefaut, {...obj(c['defautsNotif']), 'volume': 0.8});
       // Le vecteur date de la maquette. Décision de la Direction du 14/11/2026 : les prestataires externes voyagent comme les natures de facture (jeu d'import « direct et demande »),
       // donc de la configuration de la mère, donc essentielles : le vidage les conserve. Seul écart avec le vecteur, nommé ici.
+      // Décision du 23/11/2026 (caisse par sessions) : le référentiel des coupures de caisse (billetage) est de la configuration de la mère : essentielle, le vidage le conserve.
+      // Décision du 24/11/2026 : le référentiel e-MCF de la DGI (types de facture, groupes de taxe, modes de paiement) est de la configuration de la mère, lue par l'adaptateur : le vidage le conserve.
+      // Décision du 23/11/2026 : les modèles de texte des certificats (versions datées, geste `certificat_modeles_regler`) sont de la configuration de la mère : le vidage les conserve.
       // Décision du 20/11/2026 : les types et les modalités de versement sont de la configuration de la mère (famille R), donc essentielles : le vidage les conserve.
-      expect(cfbEssentielles, unorderedEquals([...(c['essentielles'] as List).cast<String>(), 'prestataires', 'confirmationsFiscales', 'typesVersement', 'modalitesVersement']));
+      // Décision du 24/11/2026 (module RH, lot 3) : les affectations, les lignes de rémunération et les grilles salariales sont écrites par la mère seule : essentielles, le vidage les conserve.
+      expect(cfbEssentielles, unorderedEquals([...(c['essentielles'] as List).cast<String>(), 'prestataires', 'installationClinique', 'confirmationsFiscales', 'typesVersement', 'modalitesVersement', 'coupuresCaisse', 'modelesCertificat', 'referentielsEmcf', 'affectations', 'lignesRemuneration', 'grillesSalariales']));
       final lib = obj(c['libelles']);
       // Lot PTA (Direction de Baguidi, 17/11/2026) : `planAnnuel` porte désormais les ACTIONS du plan de travail annuel ; son libellé le dit. Seul écart avec le vecteur, nommé ici.
       for (final k in lib.keys) {
@@ -181,7 +187,8 @@ void main() {
       final rg = (t[2]['lignes'] as List).cast<List>();
       expect(rg.length, cfbReglesGestion.length);
       for (var i = 0; i < rg.length; i++) {
-        expect([rg[i][0], rg[i][1], rg[i][2]], [cfbReglesGestion[i].code, cfbReglesGestion[i].regle, cfbReglesGestion[i].module]);
+        // ÉCART VOULU (Direction, 07/12/2026) : « la Directrice Administrative » devient « la Direction » dans le libellé des règles.
+        expect([rg[i][0], '${rg[i][1]}'.replaceAll('la Directrice Administrative', 'la Direction'), rg[i][2]], [cfbReglesGestion[i].code, cfbReglesGestion[i].regle, cfbReglesGestion[i].module]);
       }
       final ver = (t[3]['lignes'] as List).cast<List>();
       expect(ver[0][0], cfbNs131.reference);
@@ -342,7 +349,7 @@ void main() {
       expect([f.ecranActif('m6-pertes', 'M6'), f.ecranActif('m6-lots', 'M6'), f.ecranActif('m6-stock', 'M6')], [o['pertesActif'], o['lotsActif'], o['autreActif']]);
       expect(f.fermeturePour('m6-lots', 'M6')?['motif'], o['fermeturePour']);
     });
-    test('une fiche ARCHIVÉE ne ferme plus rien (RG-14)', () {
+    test('une fiche ARCHIVÉE ne ferme plus rien', () {
       final fe = {'module': 'M6', 'ecrans': ['m6-pertes', 'm6-lots'], 'actif': false, 'statut': 'archive'};
       final f = CfbFermetures.depuis([...fiches, fe]);
       final o = obj(md['archivee']);
@@ -389,7 +396,13 @@ void main() {
       for (final n in noms.where(connues.contains))
         n: n == 'modulesActifs'
             ? liste(jsonDecode(File('../../apps/poste/assets/donnees/modulesActifs.reference.json').readAsStringSync()))
-            : n == 'rbac' ? liste(jsonDecode(File('../../apps/poste/assets/donnees/rbac.reference.json').readAsStringSync())) : jeu(n)
+            // La référence porte depuis le 24/11/2026 la fiche RH ROUVERTE (`tools/baguidi/reporter-role-rouvert.mjs`) : le vecteur, lui, l'a mesurée archivée.
+            : n == 'rbac'
+                ? [
+                    for (final f in liste(jsonDecode(File('../../apps/poste/assets/donnees/rbac.reference.json').readAsStringSync())))
+                      f['role'] == 'rh' ? {...f, 'statut': 'archive'} : f
+                  ]
+                : jeu(n)
     };
     test('contenu du jeu : collections, enregistrements, actifs, archivés', () {
       final stats = [for (final n in fiches.keys) cfbStatCollection(n, fiches[n]!)];
@@ -398,9 +411,10 @@ void main() {
       // Le vecteur a créé deux centres de coûts avant de mesurer : +2 sur cette seule collection.
       // Et le jeu de démonstration du répertoire des ambulances (08/11/2026) compte 9 fiches là où le vecteur en comptait 5 : +4 sur cette seule collection (le vecteur est rapproché en retranchant ces quatre fiches).
       // Et les trois rôles créés le 10/11/2026 (Responsable Radiologie, Responsable Maternité, Responsable Assurance) : +3 fiches RBAC que le vecteur ne portait pas.
-      expect(stats.fold<int>(0, (a, x) => a + x.total) + 2, 11452 + 4 + 3);
+      // Et le rôle « Responsable Bloc Opératoire » créé le 25/11/2026 : +1 fiche RBAC que le vecteur ne portait pas.
+      expect(stats.fold<int>(0, (a, x) => a + x.total) + 2, 11452 + 4 + 3 + 1);
       for (final x in stats) {
-        final plus = x.nom == 'centresCouts' ? 2 : x.nom == 'ambulances' ? -4 : x.nom == 'rbac' ? -3 : 0;
+        final plus = x.nom == 'centresCouts' ? 2 : x.nom == 'ambulances' ? -4 : x.nom == 'rbac' ? -4 : 0;
         expect([x.total + plus, x.actifs + plus, x.archives], [att[x.nom]![1], att[x.nom]![2], att[x.nom]![3]], reason: x.nom);
       }
     });
@@ -450,5 +464,31 @@ void main() {
       ]);
       expect(tri.map((l) => l.refId), ['3', '1', '2']);
     });
+  });
+
+  group('statut effectif des documents sources (26/11/2026)', () {
+    final labo = cfbSourcesVerite.firstWhere((s) => s.statut.contains('tarifs à confirmer'));
+    test('un catalogue tarifaire vide est « À importer », jamais « tarifs à confirmer »', () {
+      expect(cfbStatutEffectif(labo, catalogueVide: true), 'À importer');
+      expect(cfbStatutEffectif(labo, catalogueVide: false), labo.statut);
+      final autre = cfbSourcesVerite.firstWhere((s) => s.statut == 'Intégré');
+      expect(cfbStatutEffectif(autre, catalogueVide: true), 'Intégré');
+    });
+    test('les indicateurs suivent les statuts effectifs', () {
+      final st = [for (final s in cfbSourcesVerite) cfbStatutEffectif(s, catalogueVide: true)];
+      final base = cfbKpisRegles();
+      final eff = cfbKpisRegles(statuts: st);
+      expect(eff[1].valeur == base[1].valeur, isFalse, reason: 'deux documents quittent « Intégré »');
+      expect(int.parse(eff[2].valeur.replaceAll(RegExp(r'\D'), '')), greaterThan(int.parse(base[2].valeur.replaceAll(RegExp(r'\D'), ''))));
+    });
+  });
+
+  test('le nombre de lignes d’un catalogue tarifaire vient de la base, jamais du registre (26/11/2026)', () {
+    final labo = cfbSourcesVerite.firstWhere((s) => s.statut.contains('tarifs à confirmer'));
+    expect(cfbNomDocument(labo, lignes: 0), isNot(contains('(')), reason: 'catalogue vide : aucun nombre');
+    expect(cfbNomDocument(labo, lignes: 7), endsWith('(7)'));
+    final autre = cfbSourcesVerite.firstWhere((s) => s.statut == 'Intégré');
+    expect(cfbNomDocument(autre, lignes: 7), autre.document);
+    expect(cfbKpisRegles().last.valeur, nombre(cfbReglesGestion.length));
   });
 }

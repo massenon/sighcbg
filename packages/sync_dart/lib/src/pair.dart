@@ -325,11 +325,12 @@ class FileulPair {
   Future<void> demarrer() async {
     _serveur = await HttpServer.bind(InternetAddress.loopbackIPv4, cfg.port);
     Timer.periodic(Duration(milliseconds: cfg.intervalleMs), (_) => unawaited(cycle()));
+    // ROBUSTESSE (10/12/2026) : le corps se lit DANS le `try` : un client qui coupe pendant l'envoi reçoit un refus nommé, le processus continue.
     _serveur!.listen((req) async {
-      final b = await corpsJson(req);
       int st;
       Object? out;
       try {
+        final b = await corpsJson(req);
         (st, out) = await commande('${req.method} ${req.uri.path}', b);
       } on Err catch (e) {
         st = e.statut;

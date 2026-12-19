@@ -1,0 +1,98 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type à la Direction</h1>
+<p>La Direction pilote : elle <strong>lit</strong> beaucoup, <strong>valide</strong> ce qui l’exige et <strong>adopte</strong> les plans. La plupart de vos écrans sont en lecture : vous voyez l’ensemble de la clinique sans la modifier.</p>
+<ol class="etapes">
+  <li><strong>Le matin</strong> : vous ouvrez le tableau de bord de la Direction et vos notifications.</li>
+  <li><strong>Les validations</strong> : vous ouvrez la liste de tout ce qui attend une validation, classée par poste et par responsable, avec le chemin vers le geste.</li>
+  <li><strong>Le plan de travail annuel</strong> : vous suivez l’exécution des actions de la clinique et vous adoptez le plan quand il est soumis.</li>
+  <li><strong>Les rapports</strong> : vous éditez les rapports d’activité et vous lisez la satisfaction des patients.</li>
+  <li><strong>Les ressources humaines</strong> : vous validez les augmentations proposées et vous lisez les statistiques RH.</li>
+  <li><strong>En fin de mois</strong> : vous validez la paie et vous relisez les écarts.</li>
+</ol>
+
+<h1 id="scenario-tableau">Scénario 1 : lire le tableau de bord de la Direction</h1>
+<p class="but">Une page de synthèse de la clinique, avec les indicateurs qui demandent votre attention.</p>
+<!-- SECTION direction -->
+<!-- SECTION tableau-poste? -->
+
+<h1 id="scenario-validations">Scénario 2 : traiter les validations en attente</h1>
+<p class="but">L’écran <strong>Validations en attente</strong> rassemble tout ce qui attend une validation, classé par poste et par responsable, avec le chemin vers le geste.</p>
+<figure class="capture" data-capture="captures/@ecran-adm-validations">
+  <figcaption>L’écran <strong>Validations en attente</strong>.</figcaption>
+</figure>
+<div class="encadre attention"><span class="titre">Attention</span><p>Une validation engage la clinique et porte votre nom. Personne ne valide sa propre pièce : si vous en êtes l’auteur, une autre personne doit valider.</p></div>
+
+<h1 id="scenario-pta">Scénario 3 : le plan de travail annuel</h1>
+<p class="but">Vous suivez les actions de l’exercice (axes, objectifs, indicateurs, calendrier, responsables, budget) et vous adoptez le plan.</p>
+<!-- SECTION pta -->
+
+<h1 id="scenario-rapports">Scénario 4 : rapports et satisfaction des patients</h1>
+<p class="but">Les modèles de rapports se téléchargent en PDF ; les résultats des enquêtes de satisfaction se lisent par service, et la Direction modère les commentaires.</p>
+<!-- SECTION modeles-rapports -->
+<!-- SECTION satisfaction-lire? -->
+<!-- SECTION satisfaction-rapport -->
+<!-- SECTION numerisation? -->
+
+<h1 id="scenario-rh-direction">Scénario 5 : les ressources humaines vues de la Direction</h1>
+<p class="but">La Direction valide les augmentations proposées par les ressources humaines, lit la carrière des agents et les statistiques RH. Ce que vous voyez dépend de vos droits, réglables par la fiche de rôle.</p>
+<h2 id="dir-valider-augmentation">Valider une augmentation proposée</h2>
+<p class="chemin">RH ➔ Affectations et carrière ➔ Propositions à valider</p>
+<figure class="capture" data-capture="captures/@ecran-m10-remunerations-a-valider">
+  <figcaption>L’écran <strong>Propositions à valider</strong>.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Propositions à valider</strong> : chaque ligne donne l’agent, la date d’effet, l’ancien et le nouveau montant, le taux, le motif et l’auteur (<strong>Proposée par</strong>).</li>
+  <li>Cliquez sur <strong>Valider</strong> et confirmez, ou sur <strong>Refuser</strong> : le motif du refus est communiqué à l’auteur et la ligne reste dans l’historique.</li>
+</ol>
+<div class="encadre attention" data-titre="Refus nommés"><p><strong>VALIDATEUR_EST_AUTEUR</strong> : on ne valide jamais sa propre proposition ; une autre personne habilitée doit le faire.</p></div>
+<h2 id="dir-carriere-stats">Lire la carrière et les statistiques RH</h2>
+<p>Dans la fiche d’un agent, l’onglet <strong>Carrière</strong> donne la chronologie de ses affectations. L’écran <strong>Statistiques RH</strong> (ruban Pilotage, rangée RH) donne les effectifs, les âges, l’ancienneté, les mouvements et les postes vacants à la date choisie ; un groupe de trop petite taille est écrit « Effectif trop faible ».</p>
+<figure class="capture" data-capture="captures/@ecran-pil-stats-rh">
+  <figcaption>L’écran <strong>Statistiques RH</strong>.</figcaption>
+</figure>
+<div class="encadre info" data-titre="Les montants sont masqués sans droit"><p>Les montants (rémunérations, masse salariale, salaire moyen) ne s’affichent que si votre profil détient le droit de consulter la rémunération ; sinon ils sont remplacés par <strong>Masqué</strong> et les indicateurs sans montant restent lisibles.</p></div>
+
+<h1 id="scenario-qualite-direction">Scénario 6 : qualité, pertes, clôture et contresignatures</h1>
+<p class="but">Vous suivez les venues et les urgences, vous clôturez les événements indésirables, vous faites la seconde validation des pertes importantes, vous lisez les statistiques des assurances et vous gérez les listes réglables.</p>
+<!-- SECTION venues-du-jour? -->
+<!-- SECTION urgences? -->
+<!-- SECTION evenements-indesirables -->
+<!-- SECTION pertes-seconde-validation -->
+<!-- SECTION cloture-mensuelle? -->
+<!-- SECTION accords-prealables? -->
+<!-- SECTION stats-assurances? -->
+<!-- SECTION nv-listes-reglables -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-validation-mentions~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire de la Direction</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Voir l’état de la clinique</td><td><strong>Pilotage</strong> ➔ tableau de bord de la Direction</td></tr>
+  <tr><td>Valider une augmentation proposée par les RH</td><td><strong>Propositions à valider</strong> ➔ <strong>Valider</strong> ou <strong>Refuser</strong> (jamais sa propre proposition)</td></tr>
+  <tr><td>Lire les statistiques RH</td><td><strong>Statistiques RH</strong> (ruban Pilotage)</td></tr>
+  <tr><td>Voir ce qui attend ma décision</td><td><strong>Validations en attente</strong></td></tr>
+  <tr><td>Adopter le plan annuel</td><td><strong>Plan de travail annuel</strong> ➔ <strong>Adopter le plan</strong> (le plan doit être soumis ; pas par son propre auteur)</td></tr>
+  <tr><td>Éditer un rapport</td><td><strong>Rapports</strong> : modèles téléchargeables en PDF</td></tr>
+  <tr><td>Lire la satisfaction</td><td><strong>Satisfaction</strong> : résultats, rapport de la Direction, modération des commentaires</td></tr>
+  <tr><td>Interroger le logiciel</td><td>Votre nom ➔ <strong>Assistant</strong> : il répond d’après les données de la clinique que votre rôle peut lire</td></tr>
+  <tr><td>Régler les droits d’un rôle</td><td><strong>Rôles et permissions</strong> si votre rôle en a le droit ; sinon demandez à l’administrateur</td></tr>
+  <tr><td>Retrouver une fiche</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
+</table>
+<!-- COMMUN memo-general -->

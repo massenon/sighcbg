@@ -6,7 +6,7 @@ library;
 
 import 'dart:io';
 
-import 'package:sigh_domaine/sigh_domaine.dart' show MereSeuilsSupervision, mereSeuilsSupervisionA, parametreDateIso;
+import 'package:sigh_domaine/sigh_domaine.dart' show MereSeuilsSupervision, SeuilsSynchro, mereSeuilsSupervisionA, parametreDateIso, seuilsSynchroA, synchroJugerFileul;
 
 import 'commun.dart';
 import 'depot.dart';
@@ -107,12 +107,20 @@ Future<List<Map<String, Object?>>> controlesMere(Mere m, {Seuils? seuils, int? d
 
   // 4. postes : silence et retard de synchronisation
   final seq = await m.seqMax();
-  for (final a in await base.select("SELECT uuid,etiquette,role,dernier_contact,dernier_seq,derive_ms FROM appareils WHERE etat='actif' AND role<>'mobile' ORDER BY etiquette")) {
+  for (final a in await base.select("SELECT uuid,etiquette,role,dernier_contact,dernier_seq,derive_ms,appaire_le FROM appareils WHERE etat='actif' AND role<>'mobile' ORDER BY etiquette")) {
     final nom = '${a['etiquette'] ?? ''}'.isEmpty ? '${a['uuid']}' : '${a['etiquette']}';
     final contact = a['dernier_contact'] as int?;
     final retard = seq - (a['dernier_seq'] as int);
     if (contact == null) {
-      out.add(_controle('Poste « $nom »', 'attention', 'Jamais vu depuis son appairage.'));
+      // Décision U 11 : « jamais vu » passe en ALERTE après le délai réglé (un jour par défaut) ; avant, le poste est « à surveiller » (en attente de son premier contact).
+      SeuilsSynchro sy;
+      try {
+        sy = await seuilsSynchroMere(base, DateTime.fromMillisecondsSinceEpoch(maintenant));
+      } catch (_) {
+        sy = seuilsSynchroA(const [], parametreDateIso(DateTime.fromMillisecondsSinceEpoch(maintenant)));
+      }
+      final j = synchroJugerFileul(dernierContactMs: null, retardJournal: null, maintenantMs: maintenant, appaireLeMs: (a['appaire_le'] as num?)?.toInt(), seuils: sy);
+      out.add(_controle('Poste « $nom »', j.niveau == 'alerte' ? 'alerte' : 'attention', j.detail));
       continue;
     }
     final silence = (maintenant - contact) / 60000;

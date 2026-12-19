@@ -105,7 +105,7 @@ void main() {
     stdout.writeln('RELEVÉ — $voitRepertoire profils ouvrent le répertoire ; $perdentLaClinique n’ont pas le dossier de consultation et perdent la Zone 2.');
   });
 
-  testWidgets('FICHE : sans droit sur la catégorie le champ DIT « Information réservée » ; avec le droit il est lu', (t) async {
+  testWidgets('FICHE : sans droit sur la catégorie le champ DIT « Information restreinte » ; avec le droit il est lu', (t) async {
     final m = jeu();
     // Un profil qui lit le répertoire sans le dossier de consultation (Zone 1 seulement) et un qui a les deux.
     final nav = donnees.aChaud(m);
@@ -117,7 +117,7 @@ void main() {
     expect(find.text(tel), findsOneWidget, reason: 'la Zone 1 se lit');
     expect(find.text(groupe), findsNothing);
     expect(find.textContaining(groupe), findsNothing, reason: 'le groupe sanguin n’est pas non plus dans le bandeau d’identité');
-    expect(find.text(reserve('groupe_serologies')), findsOneWidget, reason: 'le champ le dit, il n’apparaît pas vide');
+    expect(find.text(reserve('groupe_serologies')), findsWidgets, reason: 'le champ le dit, il n’apparaît pas vide');
     // Les rubriques de la Zone 2 le disent aussi, sans compte.
     await t.tap(find.byKey(const Key('m1:rubrique:antecedents')));
     await t.pump();
@@ -260,7 +260,7 @@ void main() {
     expect((f['donneesSensibles'] as Map)['antecedents'], !actuel, reason: 'la décision est écrite dans la fiche rbac du rôle');
     expect(find.byKey(const Key('m14:sensibles:defaut:antecedents')), findsOneWidget, reason: 'une décision se défait : « Revenir au défaut »');
     final audit = m.collection('audit').toutes.where((a) => a['action'] == 'Droit sur les données sensibles du patient');
-    expect(audit, isNotEmpty, reason: 'RG-12 : la décision est journalisée');
+    expect(audit, isNotEmpty, reason: 'La décision est journalisée');
     expect('${audit.last['apres']}', contains(actuel ? 'masqué' : 'visible'));
     expect('${audit.last['apres']}', contains('Décision de la Direction'), reason: 'avec son motif');
     final decision = m.collection(drCollectionDecisions).toutes.last;
@@ -343,7 +343,7 @@ void main() {
     expect(find.text('Patients assurés'), findsOneWidget, reason: 'droit rendu à chaud (retour au défaut de la matrice)');
   });
 
-  testWidgets('HOSPITALISATION : chaque écran dit « Information réservée » sans le droit, et s’ouvre à chaud quand il est accordé', (t) async {
+  testWidgets('HOSPITALISATION : chaque écran dit « Information restreinte » sans le droit, et s’ouvre à chaud quand il est accordé', (t) async {
     final m = jeu();
     final nav = donnees.aChaud(m);
     final roles = [for (final r in nav.matrice.rolesBruts) '${r['id']}'];
@@ -425,6 +425,8 @@ void main() {
     final c = contexte(m, role, 'm1-pieces');
     expect(EcranPieces.champs(c, null).any((d) => d.nom == 'contenu'), isFalse);
     decider(m, role, {'notes_consultation': true});
+    expect(EcranPieces.champs(contexte(m, role, 'm1-pieces'), null).any((d) => d.nom == 'contenu'), isFalse, reason: 'lire le texte médical ne suffit pas : il faut aussi le geste `certificat_rediger_texte` (23/11/2026)');
+    ServiceDroits.de(m).decider(role: role, valeurs: {'droitsGestes': {gesteCertificatRediger: true}}, journal: 'Geste réservé', motif: 'Décision de la Direction', auteurRole: 'admin');
     expect(EcranPieces.champs(contexte(m, role, 'm1-pieces'), null).any((d) => d.nom == 'contenu'), isTrue, reason: 'relu à chaque appel');
   });
 

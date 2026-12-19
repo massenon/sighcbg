@@ -21,6 +21,7 @@ List<M> actives(String nom) => [
         if (f['statut'] != 'archive') f
     ];
 
+/// Compare TOUS les indicateurs, valeur et indice, aux vecteurs (aucune exclusion) ; les vecteurs portent les valeurs corrigées (docs/modifications/vecteurs-rh-corriges-24-11.md).
 void kpisEgaux(List<RhaKpi> obtenus, Object? attendus) {
   final a = liste(attendus);
   expect(obtenus.length, a.length);
@@ -35,8 +36,8 @@ void main() {
   group('tableau de bord', () {
     test('indicateurs à 30/10 (aucune vacation ce jour) et à 20/08 (gardes et repos), identiques à la maquette', () {
       final p = actives('personnel'), pl = actives('planning');
-      kpisEgaux(rhaKpisDashboard(p, rhaPlanningDuJour(pl, auj), auj), obj(obj(v['dashboard'])['ecran'])['kpis']);
-      final aoutKpis = rhaKpisDashboard(p, rhaPlanningDuJour(pl, aout), aout);
+      kpisEgaux(rhaKpisDashboard(p, rhaPlanningDuJour(pl, auj), auj, evaluations: actives('evaluations')), obj(obj(v['dashboard'])['ecran'])['kpis']);
+      final aoutKpis = rhaKpisDashboard(p, rhaPlanningDuJour(pl, aout), aout, evaluations: actives('evaluations'));
       kpisEgaux(aoutKpis, obj(obj(v['dashboardAout'])['ecran'])['kpis']);
       expect(int.parse(aoutKpis[4].valeur), greaterThan(0), reason: 'le 20/08 il y a des gardes : la sonde ne mesure pas un zéro');
     });
@@ -111,7 +112,7 @@ void main() {
           expect((obj((plan['tableaux'] as List).first)['lignes'] as List).length, vac.length);
         }
         final primes = rhaPrimesAgent(actives('grillePrimes'), agent['fonction'], gardes, perm);
-        final t = obj(onglets)['Primes (NS 132)'];
+        final t = obj(onglets)['Primes'];
         final tab = obj(t)['tableaux'] as List;
         if (primes.isEmpty) {
           expect(obj(t)['texte'], contains('Aucune prime prévue pour cette fonction par la note NS 132.'));

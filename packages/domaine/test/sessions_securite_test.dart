@@ -118,7 +118,7 @@ void main() {
     test('après la clôture : le statut, l\'auteur, les indicateurs, le filtre', () {
       expect(f(g['fiche'])['etat'], 'cloturee');
       expect(f(g['fiche'])['cloturePropre'], false);
-      expect(f(g['fiche'])['statut'], 'actif', reason: 'rien n\'est archivé ni supprimé (RG-14)');
+      expect(f(g['fiche'])['statut'], 'actif', reason: 'rien n\'est archivé ni supprimé');
       expect(g['boutonApres'], false);
       expect(g['filtreClotures'], 1);
       expect(g['filtreOuvertes'], 12);

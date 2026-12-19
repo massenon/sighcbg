@@ -12,6 +12,7 @@ import '../../shell/contexte_ecran.dart';
 import '../m6/points_commun.dart' show champUnique, commande;
 import 'cat_commun.dart';
 import 'cat_seuils.dart';
+import 'labo_securite_poste.dart' show filtresValeursReferenceLabo;
 
 const _noteFermeture =
     'Une variable d’accompagnement — réactif, lot, expiration, commentaire — se ferme sans se supprimer : le jour où un changement de réactif rend l’interprétation inutile, elle disparaît du compte rendu et les résultats déjà rendus la conservent. C’est la demande du biologiste, mot pour mot : « on peut les fermer ».';
@@ -32,9 +33,9 @@ class EcranValeursReference extends StatefulWidget with EcranMaquette {
   String get description =>
       'Bornes de normalité, unités et type de chaque variable de résultat. Modifiables : elles dépendent du réactif.';
 
+  // Retiré (Direction, 24/11/2026, image 141) : « Les bornes dépendent du réactif et de l’automate… » ; la règle (bornes modifiables, documentées / validées, arrêt par le biologiste) reste appliquée.
   @override
-  String get regle =>
-      'Les bornes dépendent du réactif et de l’automate : elles se modifient ici, sans toucher au code. Celles reprises de la fiche de résultats du 21/08/2026 sont marquées documentées ; les valeurs usuelles suppléées ont reçu la validation écrite du biologiste médical le 01/09/2026 et le portent — les deux provenances ne se confondent jamais. Enregistrée par le biologiste médical, une variable est arrêtée du même geste (le motif est demandé quand une borne change) ; créée ou modifiée par un autre profil, elle attend sa relecture.';
+  String get regle => '';
 
   @override
   State<EcranValeursReference> createState() => _EtatValeurs();
@@ -311,6 +312,8 @@ class _EtatValeurs extends State<EcranValeursReference> {
             titre: 'Variables et valeurs de référence',
             colonnes: _colonnes(c.magasin, ValidationPoste(c)),
             lignes: lignes,
+            // Spécification Laboratoire (08/12/2026) : sexe (Femme enceinte comprise), tranche d'âge et seuil critique des lignes réglées sur les fiches analyse.
+            filtres: filtresValeursReferenceLabo(c),
             taillePage: 25,
             nomExport: 'valeurs-reference',
             actions: [
@@ -514,6 +517,7 @@ class _EtatValeurs extends State<EcranValeursReference> {
 
   Widget _tablePlages(BuildContext ctx, ContexteEcran c, CollectionMagasin plages) =>
       TableauSigh(
+        archivage: ArchivageLot(collection: plages, droit: c.droit.editer, entite: 'plage de référence'),
         titre: 'Plages de référence par lot de réactif',
         colonnes: [
           ColonneTableau(

@@ -73,9 +73,9 @@ void main() {
       expect((patch['confirmationsValeurs'] as List).single, {'champ': 'salaireBase', 'motif': 'Salaire retenu par la Direction', 'par': 'DAF', 'le': '2026-11-16'});
     });
 
-    test('le geste est réservé à la DAF, la Direction et l\'administrateur à l\'origine', () {
+    test('le geste est réservé à la DAF et à l\'administrateur à l\'origine (BF 3, 23/11/2026)', () {
       final g = gesteReserve(gesteRhConfirmerValeur)!;
-      expect([...g.rolesDefaut]..sort(), ['admin', 'da', 'direction']);
+      expect([...g.rolesDefaut]..sort(), ['admin', 'da']);
     });
 
     test('la paie nomme les agents à valeur d\'attente du lot ; le bulletin porte les libellés ; un lot sans attente ne dit rien', () {
@@ -87,6 +87,22 @@ void main() {
       expect(s, isNot(contains('SANS Attente')));
       expect(paiSignalementValeursAttente([b3]), isNull);
       expect(rhaLibellesEnAttente(agent), ['salaire de base', 'catégorie / échelon']);
+    });
+  });
+  group('les choses à renseigner (notification, 23/11/2026)', () {
+    test('un agent sans catégorie ni CNSS est listé avec ce qui manque ; un agent complet ne l’est pas ; l’archivé non', () {
+      final l = rhaChosesARenseigner([
+        {'id': 'A1', 'nom': 'X', 'salaireBase': 100000, 'dateEmbauche': '2026-01-01', 'categorie': '', 'cnss': null},
+        {'id': 'A2', 'nom': 'Y', 'salaireBase': 100000, 'dateEmbauche': '2026-01-01', 'categorie': 'E3-1', 'cnss': '123'},
+        {'id': 'A3', 'nom': 'Z', 'statut': 'archive', 'salaireBase': null},
+      ]);
+      expect(l.map((x) => x.agent['id']), ['A1']);
+      expect(l.single.manques, ['catégorie / échelon', 'numéro CNSS']);
+    });
+    test('une valeur présente mais provisoire n’est pas « à renseigner » (elle se confirme) ; la saisie la retire de la liste', () {
+      final a = {'id': 'A1', 'salaireBase': 90000, 'salaireProvisoire': true, 'dateEmbauche': '2026-01-01', 'categorie': 'E1', 'cnss': ''};
+      expect(rhaChosesARenseigner([a]).single.manques, ['numéro CNSS']);
+      expect(rhaChosesARenseigner([{...a, 'cnss': '55'}]), isEmpty);
     });
   });
 }

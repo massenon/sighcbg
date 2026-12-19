@@ -95,7 +95,7 @@ void main() {
       final r = hosMigrerConstantes(releves: releves, diureseAccueilEnLitres: false);
       final m = {for (final f in r.modifiees['releves']!) f['id']: f};
       expect(m['REL1'], {'id': 'REL1', 'statut': 'actif', 'admissionId': 'A1', 'diurese': 1200, 'tensionSys': 12, 'tensionDia': 8});
-      expect(m['REL2']!['tensionSys'], 11, reason: 'RG-14 : une fiche archivée est migrée aussi, elle ne disparaît pas');
+      expect(m['REL2']!['tensionSys'], 11, reason: 'Une fiche archivée est migrée aussi, elle ne disparaît pas');
       expect(m['REL3']!['tension'], 'à reprendre');
       expect(m['REL3']!.containsKey('tensionSys'), isFalse);
       expect(m['REL4'], releves[3], reason: 'déjà à la bonne forme : intacte');

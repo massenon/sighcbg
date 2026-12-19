@@ -3,6 +3,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../core/service_parametres.dart';
 import 'gestes_magasin.dart';
 import 'magasin.dart';
+import 'visa_service_poste.dart' show visaRefusValidationFinalePoste;
 
 /// Le planning RH au poste (Direction, 09/11/2026, lots L4 à L6) : la colle entre les fonctions pures de `packages/domaine/lib/src/rh/planning_rh.dart`
 /// (rejouées sur les vecteurs de la maquette) et le magasin du poste. Aucune règle ici : le régime en vigueur, le contrôle de repos, la décision du circuit et
@@ -13,8 +14,21 @@ import 'magasin.dart';
 /// Les écrans (carte des régimes individuels, filtres avancés, commandes de validation, écran des propositions) sont portés au lot Y (E2339 et suivants) : ils
 /// n'appellent que ce fichier et le domaine, jamais une règle écrite à l'écran.
 class PlanningRhPoste {
-  PlanningRhPoste(this.m, {required this.auteur, required this.role, DateTime Function()? horloge, this.deposer, this.appliqueDepot = false, this.gestesEnForce}) : _horloge = horloge ?? DateTime.now;
+  PlanningRhPoste(this.m,
+      {required this.auteur, required this.role, DateTime Function()? horloge, this.deposer, this.appliqueDepot = false, this.gestesEnForce, this.porteeEnForce})
+      : _horloge = horloge ?? DateTime.now;
   final Magasin m;
+
+  /// LA PORTÉE de la session sur le personnel (BF 1 à 7, 23/11/2026), tirée des DROITS de la matrice en force par l'écran qui appelle (lecture complète, geste « ouvrir la fiche de son
+  /// équipe »). Absente (un test nu, la mère qui applique un dépôt de vacation) : aucune portée n'est opposée, même repli que [gestesOrigine] — le périmètre d'équipe se contrôle
+  /// là où la matrice est connue, jamais d'après un nom de rôle.
+  final PorteePersonnel Function()? porteeEnForce;
+
+  /// La portée de la session ([PorteePersonnel.complete] sans matrice branchée).
+  PorteePersonnel portee() => porteeEnForce?.call() ?? PorteePersonnel.complete;
+
+  /// Le périmètre d'équipe pour [agent] : `null` (permis) ou le refus nommé (`FICHE_EQUIPE_RESERVEE`, `AGENT_HORS_EQUIPE`, `EQUIPE_INDETERMINEE`).
+  RefusRh? perimetreEquipe(Fiche? agent) => agent == null ? null : controlerPerimetreEquipeRh(portee: portee(), agent: agent, moi: moi());
   final String Function() auteur;
   final String role;
 
@@ -108,10 +122,12 @@ class PlanningRhPoste {
       date: date,
       type: type,
       ignoreId: ignoreId,
+      // CONGÉ VALIDÉ et AGENT SORTI (Direction, 06/12/2026) : contrôlés au moteur pour TOUTE voie (grille, rotation, planning personnalisé, dépôt).
+      conges: m.collection('conges').actives,
     );
   }
 
-  /// LE DOUBLE PAIEMENT (17/11/2026, point 3) : l'honoraire d'une version qui répète une prime de la note NS 132 déjà versée pour la même vacation est REFUSÉ à la pose. Le régime
+  /// LE DOUBLE PAIEMENT (17/11/2026, point 3) : l'honoraire d'une version qui répète une prime de la note de service des primes déjà versée pour la même vacation est REFUSÉ à la pose. Le régime
   /// EFFECTIF à la prise d'effet est résolu AVEC la version proposée (une seule résolution, `regimeRhALaDate`), la grille se lit À LA DATE ; la règle est celle du domaine
   /// (`controlerDoublePaiementPrimeRh`). Les primes de la note fermées dans Paramètres système ne versent rien : rien à répéter.
   RefusRh? _doublePaiementPrime(Fiche agent, String dateEffet, Map<String, Object?> version) {
@@ -146,6 +162,10 @@ class PlanningRhPoste {
       if (x['id'] == employeId) e = x;
     }
     final versions = _versions(employeId);
+    if (e != null && _gestes.peut(role, gesteRhPlanningIndividuel)) {
+      final hors = perimetreEquipe(e);
+      if (hors != null) return hors.toJson();
+    }
     final r = validerDerogationRh(
       gestes: _gestes,
       role: role,
@@ -189,6 +209,11 @@ class PlanningRhPoste {
   }) {
     final e = _agent(employeId);
     final versions = _versions(employeId);
+    // Le droit d'écrire le régime d'abord (refus nommé du domaine), puis le périmètre : le Surveillant ne règle que SON équipe.
+    if (e != null && (_gestes.peut(role, gesteRhPlanningIndividuel))) {
+      final hors = perimetreEquipe(e);
+      if (hors != null) return hors.toJson();
+    }
     final r = validerRegimeIndividuelRh(
       gestes: _gestes,
       role: role,
@@ -229,10 +254,101 @@ class PlanningRhPoste {
     };
   }
 
+  /// Les versions ACTIVES du planning personnalisé d'un agent (collection `planningsPersonnalises`).
+  List<Fiche> versionsPlanningPerso(Object? employeId) => [
+        for (final v in m.collection('planningsPersonnalises').actives)
+          if (v['employeId'] == employeId) v
+      ];
+
+  /// PLANNING PERSONNALISÉ (AW, Direction, 23/11/2026) : DÉFINIR une version du modèle d'un agent (semaine ou mois type). Contrôlée par le domaine (`validerPlanningPersoRh` : droit,
+  /// périmètre d'équipe, date jamais passée, semaine en boucle, refus nommés), écrite comme une version IMMUABLE et datée (famille B de la mère). Rend `{'ok': true, 'id': …}` ou le refus.
+  Map<String, Object?> definirPlanningPerso({
+    required Object? employeId,
+    required String? periodicite,
+    required String? dateEffet,
+    required Object? jours,
+    required String? motif,
+  }) {
+    final e = _agent(employeId);
+    final versions = versionsPlanningPerso(employeId);
+    final d = dateEffet ?? '';
+    final r = validerPlanningPersoRh(
+      role: role,
+      agent: e,
+      portee: portee(),
+      moi: moi(),
+      periodicite: periodicite,
+      dateEffet: dateEffet,
+      motif: motif,
+      jours: jours,
+      regime: e == null || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d) ? RegimeRhResolu(date: d) : regimeALaDate(e, d),
+      versions: versions,
+      aujourdhui: aujourdhui,
+      gestes: _gestes,
+    );
+    if (r.refus != null) return r.refus!.toJson();
+    final res = m.collection('planningsPersonnalises').inserer({
+      'employeId': e!['id'], 'employe': e['nomComplet'], 'matricule': e['matricule'], 'fonction': e['fonction'], 'service': e['service'], 'periodicite': periodicite,
+      'jours': r.jours, 'dateEffet': dateEffet, 'motif': (motif ?? '').trim(), 'version': versions.length + 1, 'creeLe': aujourdhui, 'creePar': auteur(), 'statut': 'actif',
+    }, prefixe: 'PPE');
+    return {'ok': true, 'id': res.fiche['id'], 'version': versions.length + 1, 'annuler': res.annuler};
+  }
+
+  /// L'APERÇU de l'application du modèle d'un agent à une période (aucune écriture) : une ligne par jour (`a_poser`, `occupe`, `refuse`, `libre`, `sans_modele`).
+  ({RefusRh? refus, List<LigneApplicationRh> lignes}) apercuPlanningPerso({required Object? employeId, required String? du, required String? au}) {
+    final e = _agent(employeId);
+    return apercuApplicationPersoRh(
+      role: role,
+      agent: e,
+      portee: portee(),
+      moi: moi(),
+      du: du,
+      au: au,
+      versions: versionsPlanningPerso(employeId),
+      planningActif: _planningControle(),
+      regimeALaDate: (jour) => regimeALaDate(e!, jour),
+      gestes: _gestes,
+      conges: m.collection('conges').actives,
+    );
+  }
+
+  /// APPLIQUER le modèle à une période : chaque jour `a_poser` de l'aperçu s'écrit par [poserVacation] (le même contrôle, la même écriture : la vacation est VALIDÉE par celui qui
+  /// applique ; chez un fileul, elle se DÉPOSE comme toute validation). Un jour occupé ou refusé par la grille n'est JAMAIS écrasé : il est nommé dans le bilan, sans bloquer les autres.
+  /// Rend `{'ok': true, 'posees': n, 'occupes': […], 'refuses': […], 'enAttenteMere': bool, 'annuler': …}` ou le refus nommé de l'aperçu.
+  Map<String, Object?> appliquerPlanningPerso({required Object? employeId, required String? du, required String? au}) {
+    final ap = apercuPlanningPerso(employeId: employeId, du: du, au: au);
+    if (ap.refus != null) return ap.refus!.toJson();
+    final posees = <Map<String, Object?>>[], occupes = <Map<String, Object?>>[], refuses = <Map<String, Object?>>[];
+    final annulations = <void Function()>[];
+    var attente = false;
+    for (final l in ap.lignes) {
+      if (l.etat == 'occupe') occupes.add({'date': l.date, 'type': l.type, 'code': l.code, 'motif': l.motif});
+      if (l.etat == 'refuse') refuses.add({'date': l.date, 'type': l.type, 'code': l.code, 'motif': l.motif});
+      if (l.etat != 'a_poser') continue;
+      final r = poserVacation(employeId: employeId, date: l.date, type: l.type, observation: 'Planning personnalisé');
+      if (r['ok'] == true) {
+        posees.add({'date': l.date, 'type': l.type, 'id': r['id']});
+        if (r['enAttenteMere'] == true) attente = true;
+        final a = r['annuler'];
+        if (a is void Function()) annulations.add(a);
+      } else {
+        refuses.add({'date': l.date, 'type': l.type, 'code': r['code'], 'motif': r['motif']});
+      }
+    }
+    return {
+      'ok': true, 'posees': posees.length, 'vacations': posees, 'occupes': occupes, 'refuses': refuses, 'enAttenteMere': attente,
+      'annuler': () {
+        for (final a in annulations.reversed) {
+          a();
+        }
+      },
+    };
+  }
+
   /// L'HONORAIRE DE RÉGIME d'un agent pour un mois (1 à 12), sur le régime EFFECTIF à la date de chaque vacation validée (RG-11). Lu par l'écran des primes et la
   /// fiche du personnel ; le moteur de paie fait le même calcul (`PaiEntrees.regimesIndividuels`).
   ///
-  /// Un honoraire INDIVIDUEL qui répète une prime de la note NS 132 déjà versée pour la même vacation n'est pas compté (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : l'écran des primes, la
+  /// Un honoraire INDIVIDUEL qui répète une prime de la note de service des primes déjà versée pour la même vacation n'est pas compté (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : l'écran des primes, la
   /// fiche du personnel et le bulletin disent la même chose ; [HonoraireRegimeRh.exclus] porte ce qui a été écarté.
   HonoraireRegimeRh honoraireMois(Fiche agent, int annee, int mois) {
     final primesVersees = paiActivites(m.collection('modulesActifs').toutes).primesNs132;
@@ -281,6 +397,11 @@ class PlanningRhPoste {
       moiNom: me == null ? null : '${me['nomComplet']}',
     );
     if (r.refus != null) return r.refus!.toJson();
+    // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : paramètre actif, la VALIDATION FINALE d'un congé est refusée tant que le chef du service ne l'a pas visée (refus nommé).
+    if (decision == 'valider' && r.complet) {
+      final v = visaRefusValidationFinalePoste(m, collection, rec!, _horloge());
+      if (v != null) return {'ok': false, 'code': v.code, 'motif': v.motif, 'geste': v.geste};
+    }
     if (deposer != null) {
       final dep = _deposer(planningActionTrancher, collection, rec!, '${piecesRh[collection]?.nom ?? collection} ${rec['reference'] ?? rec['id']}', decision: decision, motif: motif);
       if (dep['ok'] != true) return dep;
@@ -303,7 +424,146 @@ class PlanningRhPoste {
       planningActif: _planningControle(),
       personnel: personnel,
       regimeDe: (agent, date) => regimeALaDate(agent, date),
+      conges: m.collection('conges').actives,
     );
+  }
+
+  /// Construit (sans écrire) la proposition d'[agent] et lui applique le contrôle d'incompatibilité : la fiche, ou le refus nommé. Commun à l'agent qui propose et au responsable qui saisit.
+  ({Map<String, Object?>? proposition, Map<String, Object?>? refus}) _construireProposition(
+    Fiche agent, {
+    required String type,
+    required String? motif,
+    String? date,
+    String? typeVacation,
+    String? vacationId,
+    String? contrepartieId,
+  }) {
+    ({Map<String, Object?>? proposition, Map<String, Object?>? refus}) non(Map<String, Object?> r) => (proposition: null, refus: r);
+    if (!typesPropositionRh.any((t) => t.id == type)) {
+      return non(RefusRh('TYPE_PROPOSITION_INCONNU', 'Le type de proposition « $type » n’existe pas.', 'Choisir ajout, modification, retrait ou échange.').toJson());
+    }
+    if ((motif ?? '').trim().isEmpty) {
+      return non(const RefusRh('MOTIF_OBLIGATOIRE', 'Le motif de la proposition est obligatoire : le surveillant doit savoir pourquoi.', 'Dire pourquoi le planning doit changer.').toJson());
+    }
+    final plan = m.collection('planning');
+    final p = <String, Object?>{
+      'type': type, 'employeId': agent['id'], 'employe': agent['nomComplet'], 'fonction': agent['fonction'], 'service': agent['service'], 'motif': motif!.trim(),
+      'date': date == null || date.isEmpty ? null : date.substring(0, 10), 'typeVacation': typeVacation, 'vacationId': vacationId, 'contrepartieId': contrepartieId,
+    };
+    if (type != 'retrait' && type != 'echange' && (typeVacation ?? '').isEmpty) {
+      return non(const RefusRh('TYPE_INCONNU', 'Le type de vacation est obligatoire.', 'Choisir un type du référentiel.').toJson());
+    }
+    if (type == 'ajout' && p['date'] == null) return non(const RefusRh('DATE_INVALIDE', 'La date de la vacation est obligatoire.', 'Choisir une date.').toJson());
+    final cv = vacationId == null ? null : plan.parId(vacationId);
+    if (cv != null) {
+      p['date'] ??= cv['date'];
+      p['vacationType'] = cv['type'];
+      p['vacationDate'] = cv['date'];
+    }
+    final cb = contrepartieId == null ? null : plan.parId(contrepartieId);
+    if (cb != null) {
+      p['contrepartie'] = cb['employe'];
+      p['contrepartieDate'] = cb['date'];
+      p['contrepartieType'] = cb['type'];
+    }
+    final refus = _controlerProposition(p);
+    return refus != null ? non(refus.toJson()) : (proposition: p, refus: null);
+  }
+
+  /// Le responsable SAISIT une proposition À LA PLACE de l'agent [agentId] (Direction, 01/12/2026) : droit d'encadrer le planning, agent du personnel et de son équipe,
+  /// même contrôle d'incompatibilité qu'une proposition normale. La fiche porte `proposePar`, `pourAgent`, `saisiPourLeCompte`, et le journal le dit (RG-12).
+  Map<String, Object?> proposerPourAgent({
+    required Object? agentId,
+    required String type,
+    required String? motif,
+    String? date,
+    String? typeVacation,
+    String? vacationId,
+    String? contrepartieId,
+  }) {
+    final me = moi();
+    final agent = _agent(agentId);
+    final refus = peutSaisirPourAgentRh(role: role, agent: agent, moiId: me == null ? null : '${me['id']}', gestes: _gestes);
+    if (refus != null) return refus.toJson();
+    final hors = perimetreEquipe(agent);
+    if (hors != null) return hors.toJson();
+    final c = _construireProposition(agent!, type: type, motif: motif, date: date, typeVacation: typeVacation, vacationId: vacationId, contrepartieId: contrepartieId);
+    if (c.refus != null) return c.refus!;
+    final acteur = auteur();
+    final r = m.collection('propositionsPlanning').inserer(
+        {...c.proposition!, 'etat': 'proposee', 'proposeeLe': aujourdhui, 'proposeePar': acteur, ...marquesSaisiePourLeCompteRh(agent: agent, acteur: acteur), 'statut': 'actif'},
+        prefixe: 'PPL');
+    m.journaliser(phraseSaisiePourLeCompteRh(acteur, agent['nomComplet']), 'M10', 'propositionsPlanning', '${r.fiche['id']}', null,
+        {'agent': agent['nomComplet'], 'type': type, 'saisiPourLeCompte': true});
+    return {'ok': true, 'direct': false, 'id': r.fiche['id'], 'annuler': r.annuler};
+  }
+
+  /// Le responsable MODIFIE une proposition « à valider » (l'agent concerné ne change pas) : mêmes contrôles qu'à la saisie. Une proposition tranchée ou archivée ne se modifie plus.
+  Map<String, Object?> modifierProposition(
+    Object? id, {
+    required String type,
+    required String? motif,
+    String? date,
+    String? typeVacation,
+    String? vacationId,
+    String? contrepartieId,
+  }) {
+    final col = m.collection('propositionsPlanning');
+    final p = col.parId(id);
+    final refus = peutModifierPropositionRh(proposition: p, role: role, gestes: _gestes);
+    if (refus != null) return refus.toJson();
+    final agent = _agent(p!['employeId']);
+    if (agent == null) return const RefusRh('AGENT_INTROUVABLE', 'L’agent désigné n’existe pas au personnel.', 'Choisir un agent du personnel.').toJson();
+    final hors = perimetreEquipe(agent);
+    if (hors != null) return hors.toJson();
+    final c = _construireProposition(agent, type: type, motif: motif, date: date, typeVacation: typeVacation, vacationId: vacationId, contrepartieId: contrepartieId);
+    if (c.refus != null) return c.refus!;
+    final acteur = auteur();
+    final avant = {for (final k in ['type', 'date', 'typeVacation', 'vacationId', 'contrepartieId', 'motif']) k: p[k]};
+    // Les champs dérivés de l'ancienne cible sont remis à zéro avant d'écrire la nouvelle.
+    final patch = <String, Object?>{
+      for (final k in ['vacationType', 'vacationDate', 'contrepartie', 'contrepartieDate', 'contrepartieType']) k: null,
+      ...c.proposition!,
+      'modifieePar': acteur,
+      'modifieeLe': aujourdhui,
+    };
+    final annuler = col.mettreAJour(id, patch, journaliser: false);
+    m.journaliser('Proposition de planning modifiée par $acteur pour ${agent['nomComplet']}', 'M10', 'propositionsPlanning', '$id', avant,
+        {for (final k in avant.keys) k: c.proposition![k]});
+    return {'ok': true, 'id': id, 'annuler': annuler};
+  }
+
+  /// Le responsable ARCHIVE une proposition « à valider » (archivage logique, motif obligatoire, annulable) : elle quitte la liste, reste à la Corbeille.
+  Map<String, Object?> archiverProposition(Object? id, String? motif) {
+    final col = m.collection('propositionsPlanning');
+    final acteur = auteur();
+    final p = col.parId(id);
+    final r = archiverPropositionRh(proposition: p, role: role, motif: motif, aujourdhui: aujourdhui, acteur: acteur, gestes: _gestes);
+    if (r.refus != null) return r.refus!.toJson();
+    final defaire = col.mettreAJour(id, r.patch!, journaliser: false);
+    final archive = col.archiver(id);
+    m.journaliser('Proposition de planning archivée par $acteur', 'M10', 'propositionsPlanning', '$id', {'etat': p!['etat'], 'agent': p['employe']},
+        {'statut': 'archive', 'motif': r.patch!['motifArchivage']});
+    return {'ok': true, 'annuler': () {
+      archive();
+      defaire();
+    }};
+  }
+
+  /// Le responsable peut-il modifier ou archiver CETTE proposition (droit, état « à valider », agent de son équipe) ? L'écran n'offre les commandes que si oui.
+  bool peutGererProposition(Fiche x) {
+    if (peutModifierPropositionRh(proposition: x, role: role, gestes: _gestes) != null) return false;
+    final agent = _agent(x['employeId']);
+    return agent != null && perimetreEquipe(agent) == null;
+  }
+
+  /// Les agents pour lesquels le responsable peut saisir une proposition : le personnel actif de sa portée, sans lui-même.
+  List<Fiche> agentsPlanifiables() {
+    final me = moi();
+    return [
+      for (final e in m.collection('personnel').actives)
+        if (peutSaisirPourAgentRh(role: role, agent: e, moiId: me == null ? null : '${me['id']}', gestes: _gestes) == null && perimetreEquipe(e) == null) e
+    ]..sort((a, b) => '${a['nomComplet']}'.toLowerCase().compareTo('${b['nomComplet']}'.toLowerCase()));
   }
 
   /// L'agent PROPOSE : le contrôle est fait tout de suite (l'agent l'apprend), la proposition naît « à valider » et ne change JAMAIS le planning validé.
@@ -327,28 +587,9 @@ class PlanningRhPoste {
       return const RefusRh('MOTIF_OBLIGATOIRE', 'Le motif de la proposition est obligatoire : le surveillant doit savoir pourquoi.', 'Dire pourquoi le planning doit changer.').toJson();
     }
     final plan = m.collection('planning');
-    final p = <String, Object?>{
-      'type': type, 'employeId': me['id'], 'employe': me['nomComplet'], 'fonction': me['fonction'], 'service': me['service'], 'motif': motif!.trim(),
-      'date': date == null || date.isEmpty ? null : date.substring(0, 10), 'typeVacation': typeVacation, 'vacationId': vacationId, 'contrepartieId': contrepartieId,
-    };
-    if (type != 'retrait' && type != 'echange' && (typeVacation ?? '').isEmpty) {
-      return const RefusRh('TYPE_INCONNU', 'Le type de vacation est obligatoire.', 'Choisir un type du référentiel.').toJson();
-    }
-    if (type == 'ajout' && p['date'] == null) return const RefusRh('DATE_INVALIDE', 'La date de la vacation est obligatoire.', 'Choisir une date.').toJson();
-    final cv = vacationId == null ? null : plan.parId(vacationId);
-    if (cv != null) {
-      p['date'] ??= cv['date'];
-      p['vacationType'] = cv['type'];
-      p['vacationDate'] = cv['date'];
-    }
-    final cb = contrepartieId == null ? null : plan.parId(contrepartieId);
-    if (cb != null) {
-      p['contrepartie'] = cb['employe'];
-      p['contrepartieDate'] = cb['date'];
-      p['contrepartieType'] = cb['type'];
-    }
-    final refus = _controlerProposition(p);
-    if (refus != null) return refus.toJson();
+    final c = _construireProposition(me, type: type, motif: motif, date: date, typeVacation: typeVacation, vacationId: vacationId, contrepartieId: contrepartieId);
+    if (c.refus != null) return c.refus!;
+    final p = c.proposition!;
     // Sur un poste rattaché l'application directe ne s'écrit pas (elle validerait sans le validateur) : la proposition part « à valider » (écart nommé E4026).
     if (deposer == null && agentModifieDirectement() && type != 'echange') {
       if (type == 'retrait') {
@@ -375,7 +616,7 @@ class PlanningRhPoste {
     final col = m.collection('propositionsPlanning');
     final p = col.parId(id);
     final me = moi();
-    final refus = peutTrancherPropositionRh(gestes: _gestes, proposition: p, role: role, decision: decision, motif: motif, moiId: me == null ? null : '${me['id']}');
+    final refus = peutTrancherPropositionRh(gestes: _gestes, proposition: p, role: role, decision: decision, motif: motif, moiId: me == null ? null : '${me['id']}', acteur: auteur());
     if (refus != null) return refus.toJson();
     if (decision == 'refuser') {
       if (deposer != null) {
@@ -386,7 +627,10 @@ class PlanningRhPoste {
       col.mettreAJour(id, {'etat': 'refusee', 'motifRefus': (motif ?? '').trim(), 'tranchePar': auteur(), 'trancheLe': aujourdhui});
       return {'ok': true, 'etat': 'refusee'};
     }
-    final ctrl = _controlerProposition(p!);
+    // LE VISA DU CHEF DE SERVICE (Direction, 07/12/2026) : paramètre actif, une proposition de planning ne se valide pas sans le visa du chef de son service (refus nommé).
+    final visa = visaRefusValidationFinalePoste(m, 'propositionsPlanning', p!, _horloge());
+    if (visa != null) return {'ok': false, 'code': visa.code, 'motif': visa.motif, 'geste': visa.geste};
+    final ctrl = _controlerProposition(p);
     if (ctrl != null) {
       return {...ctrl.toJson(), 'cause': ctrl.code, 'code': 'CONTROLE_ECHOUE', 'motif': 'Le planning a changé depuis la proposition : ${ctrl.motif}'};
     }

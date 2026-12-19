@@ -65,4 +65,11 @@ void main() {
     await poste('p2', 'B', contact: 5);
     expect((await m.pont.fileulsPublies())!, hasLength(1), reason: 'la valeur calculée il y a moins de 2 s est republiée telle quelle');
   });
+
+  test('les indicateurs de battement portent la version du protocole du moteur (U 9), conforme à la liste blanche du relais', () async {
+    final ind = await m.pont.indicateursBattement();
+    expect(ind['protocole'], versionProtocole, reason: 'la valeur vient de la constante du moteur, jamais d\'un littéral');
+    expect(synchroVerifierIndicateurs(ind), isNull);
+    expect(versionProtocole, inInclusiveRange(1, 9999));
+  });
 }

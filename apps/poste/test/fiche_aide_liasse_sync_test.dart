@@ -14,6 +14,7 @@ import 'package:sigh_sync/sigh_sync.dart';
 import 'package:sigh_sync/src/mere.dart' show Appareil, familles, collectionsDocumentsJamaisMobile;
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// LA VALIDATION D'UNE FICHE D'AIDE ET L'IMPORT DE LA LIASSE DEPUIS UN POSTE RATTACHÉ (Direction de Baguidi, 18/11/2026, points 3 et 4) : le fileul DÉPOSE (genres `fiche_aide_valider` et
 /// `liasse_importer`), la mère applique en refaisant tous ses contrôles sous le rôle du compte signataire, le verdict nommé revient, mère coupée = demande en attente. Contre la VRAIE mère Dart :
@@ -98,7 +99,7 @@ void main() {
 
   test('FICHE D\'AIDE : le fileul DÉPOSE la validation (compte signé), la mère coupée la garde en attente, la mère la rejoue sous le rôle de l\'auteur du geste, le verdict nommé revient et notifie', () async {
     final d = Directory.systemTemp.createTempSync('fa-mere');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19611, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     final liaison = _Liaison(mere);
     final f1 = poste('F1'), f2 = poste('F2'), mm = poste('M');
@@ -156,7 +157,7 @@ void main() {
     expect(ficheAideCitable(validee), isTrue);
     expect(mm.collection(valCollectionDepots).toutes.single['etat'], valDepotAppliquee);
     expect(mm.collection(valCollectionDepots).toutes.single['signeLe'], isNotNull);
-    expect(mm.collection('audit').toutes.any((x) => x['action'] == 'Validation de fiche d’aide (geste réservé)' && (x['apres'] as Map)['appliquée par'] != null), isTrue, reason: 'RG-12 : déposée par X, appliquée par la mère');
+    expect(mm.collection('audit').toutes.any((x) => x['action'] == 'Validation de fiche d’aide (geste réservé)' && (x['apres'] as Map)['appliquée par'] != null), isTrue, reason: 'Déposée par X, appliquée par la mère');
     expect(sm.traiter(), 0, reason: 'un dépôt traité n\'est jamais rejoué');
     await tour();
     for (final m in [f1, f2]) {
@@ -212,7 +213,7 @@ void main() {
 
   test('LIASSE : le fileul DÉPOSE la demande (contenu validé localement), la mère coupée la garde, la mère REJOUE la validation stricte et écrit sous le geste du compte signataire ; la collection reste R et ne part pas au fileul', () async {
     final d = Directory.systemTemp.createTempSync('li-mere');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19612, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     final liaison = _Liaison(mere);
     final f1 = poste('F1'), f2 = poste('F2'), mm = poste('M');

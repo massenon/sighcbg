@@ -25,7 +25,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart' as c;
 import 'package:cryptography/cryptography.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, iso, qualPublicationEnLigne, qualRefusPublication, qualReponseEnLigne, qualLienEnLigne;
+import 'package:sigh_domaine/sigh_domaine.dart' show IdentiteClinique, iso, qualPublicationEnLigne, qualRefusPublication, qualReponseEnLigne, qualLienEnLigne, qualPointsCollecteA, QualPointCollecte;
 
 import 'commun.dart';
 import 'mere.dart';
@@ -126,7 +126,8 @@ class SatisfactionEnLigne {
   static const prefixeRevoque = 'satisfaction:revoque:';
 
   /// Intervalle minimal entre deux relèves automatiques (cadence interne : la relève sur demande passe outre).
-  static const intervalleReleveMs = 60 * 1000;
+  /// (Variable seulement pour qu'un essai de bout en bout n'attende pas une minute : la production garde la minute.)
+  static int intervalleReleveMs = 60 * 1000;
 
   bool _enCours = false;
   CleSatisfaction? _cle;
@@ -171,11 +172,16 @@ class SatisfactionEnLigne {
 
   String _jour() => iso(DateTime.now());
 
+  /// Les points de collecte EN VIGUEUR (paramètre daté `qualite.pointsCollecteSatisfaction`, lu en base : jamais écrits ici). Le formulaire en ligne les porte comme la saisie au guichet.
+  Future<List<QualPointCollecte>> _points() async =>
+      qualPointsCollecteA([for (final f in await _fiches('parametres')) f.data], _jour());
+
   /// Publie les liens en ligne nouveaux ou modifiés, révoque ceux que le poste a révoqués. Rien ne part sans relais configuré.
   Future<Map<String, Object?>> publier({bool forcer = false}) async {
     if (!mere.pont.actif) return {'publies': 0, 'revoques': 0, 'raison': 'relais_non_configure'};
     final k = await cle();
     final enquetes = {for (final e in await _fiches('enquetes')) e.id: {...e.data, 'id': e.id}};
+    final points = await _points();
     var publies = 0, revoques = 0, refuses = 0;
     for (final f in await _fiches('jetonsEnquete')) {
       final j = {...f.data, 'id': f.id};
@@ -208,7 +214,7 @@ class SatisfactionEnLigne {
         continue;
       }
       final pub = qualPublicationEnLigne(
-          jeton: j, enquete: enquetes[j['enqueteId']]!, jetonHash: hash, clinique: IdentiteClinique.nomCourt, clePublique: satB64u(k.publique), kid: k.kid);
+          jeton: j, enquete: enquetes[j['enqueteId']]!, jetonHash: hash, clinique: IdentiteClinique.nomCourt, clePublique: satB64u(k.publique), kid: k.kid, points: points);
       final empreinte = enJson(pub);
       if (!forcer && await _lireMeta('$prefixePublie${f.id}') == empreinte) continue;
       try {
@@ -221,7 +227,7 @@ class SatisfactionEnLigne {
         continue;
       }
       await _meta('$prefixePublie${f.id}', empreinte);
-      await _corriger(f.id, j, {'lienPublic': '${mere.cfg.relais}/satisfaction/$code', 'erreurRelais': '', 'publieLe': _jour()});
+      await _corriger(f.id, j, {'lienPublic': '${mere.adresseRelais}/satisfaction/$code', 'erreurRelais': '', 'publieLe': _jour()});
       publies++;
     }
     return {'publies': publies, 'revoques': revoques, 'refuses': refuses};
@@ -234,6 +240,7 @@ class SatisfactionEnLigne {
     var recues = 0, illisibles = 0;
     final liens = {for (final f in await _fiches('jetonsEnquete')) f.id: {...f.data, 'id': f.id}};
     final enquetes = {for (final e in await _fiches('enquetes')) e.id: {...e.data, 'id': e.id}};
+    final points = await _points();
     for (var page = 0; page < 10; page++) {
       final r = await mere.pont.rel('POST', '/mere/satisfaction/relever', {'limite': 100}, true);
       final envs = (r['enveloppes'] as List? ?? const []).cast<Map>();
@@ -250,7 +257,7 @@ class SatisfactionEnLigne {
         } else {
           try {
             final reps = await satDechiffrer(e['enveloppe'] as Map, k, '${lien['jeton']}');
-            fiche = qualReponseEnLigne(enquete: enquete, jeton: lien, reponses: reps, recueLe: '${e['recue_le']}');
+            fiche = qualReponseEnLigne(enquete: enquete, jeton: lien, reponses: reps, recueLe: '${e['recue_le']}', points: points);
             if (fiche == null) motif = 'aucune réponse valable';
           } on FormatException catch (x) {
             motif = x.message;

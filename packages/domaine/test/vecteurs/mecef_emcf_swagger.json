@@ -1,0 +1,74 @@
+{
+ "_doc": "Vecteurs tirés de la spécification publique Swagger de l'e-MCF de la DGI du Bénin (https://developper.impots.bj/sygmef-emcf/swagger/v1/swagger.json, consultée le 24/11/2026) : noms de champs et énumérations. Les valeurs d'exemple sont FICTIVES (aucune donnée de clinique). Écrit à la main, pas engendré.",
+ "demande": {
+  "entree": {
+   "ifu": "0000000000000",
+   "type": "FV",
+   "groupeAib": "B",
+   "operateur": "Caissier test",
+   "operateurId": "op1",
+   "ifuClient": "1111111111111",
+   "nomClient": "Client test",
+   "lignes": [
+    {"nom": "Article test", "prix": 1180, "quantite": 2.5, "groupeTaxe": "B", "code": "A1"},
+    {"nom": "Acte exonéré", "prix": 500, "quantite": 1, "groupeTaxe": "A"}
+   ],
+   "paiements": [{"mode": "ESPECES", "montant": 3450}]
+  },
+  "corps": {
+   "ifu": "0000000000000",
+   "aib": "B",
+   "type": "FV",
+   "items": [
+    {"code": "A1", "name": "Article test", "price": 1180, "quantity": 2.5, "taxGroup": "B"},
+    {"name": "Acte exonéré", "price": 500, "quantity": 1.0, "taxGroup": "A"}
+   ],
+   "client": {"ifu": "1111111111111", "name": "Client test"},
+   "operator": {"id": "op1", "name": "Caissier test"},
+   "payment": [{"name": "ESPECES", "amount": 3450}]
+  }
+ },
+ "refusLocaux": [
+  {"modif": {"type": "XX"}, "code": "TYPE_FACTURE_INCONNU"},
+  {"modif": {"type": "FA"}, "code": "MECEF_DEMANDE_INVALIDE", "note": "avoir sans référence"},
+  {"modif": {"groupeAib": "C"}, "code": "GROUPE_AIB_INCONNU"},
+  {"modif": {"ifu": ""}, "code": "MECEF_DEMANDE_INVALIDE"},
+  {"modif": {"paiements": [{"mode": "TROC", "montant": 1}]}, "code": "MODE_PAIEMENT_INCONNU"},
+  {"modif": {"groupeTaxe0": "G"}, "code": "GROUPE_TAXE_INCONNU"}
+ ],
+ "reponses": {
+  "ouverture": {
+   "http": 200,
+   "corps": {"uid": "uid-fictif-1", "ta": 0, "tb": 3450, "total": 3450, "errorCode": null, "errorDesc": null},
+   "attendu": {"uid": "uid-fictif-1", "total": 3450}
+  },
+  "ouvertureRefusee": {
+   "http": 200,
+   "corps": {"uid": null, "errorCode": "8", "errorDesc": "pas de lignes"},
+   "attendu": {"code": "MECEF_REFUS_DGI", "codeDgi": "8"}
+  },
+  "securite": {
+   "http": 200,
+   "corps": {"dateTime": "2026-01-01T10:00:00", "qrCode": "QR-FICTIF", "codeMECeFDGI": "CODE-FICTIF", "counters": "brut-fictif", "nim": "NIM-FICTIF"},
+   "attendu": {"codeMecefDgi": "CODE-FICTIF", "qrCode": "QR-FICTIF", "nim": "NIM-FICTIF", "compteursBruts": "brut-fictif"}
+  },
+  "securiteIncomplete": {
+   "http": 200,
+   "corps": {"qrCode": "QR-FICTIF", "nim": "NIM-FICTIF"},
+   "attendu": {"code": "MECEF_REPONSE_ILLISIBLE"}
+  },
+  "statut": {
+   "http": 200,
+   "corps": {"status": true, "version": "1.0", "ifu": "0000000000000", "nim": "NIM-FICTIF", "pendingRequestsCount": 2, "serverDateTime": "2026-01-01T10:00:00", "tokenValid": "2027-01-01T00:00:00"},
+   "attendu": {"actif": true, "nim": "NIM-FICTIF", "demandesEnAttente": 2}
+  },
+  "jeton": {"http": 401, "corps": null, "attendu": {"code": "MECEF_JETON_REFUSE"}},
+  "serveur": {"http": 500, "corps": null, "attendu": {"code": "MECEF_REPONSE_ILLISIBLE"}}
+ },
+ "appels": [
+  {"op": "statut", "methode": "GET", "chemin": "/api/info/status"},
+  {"op": "finaliser", "uid": "uid fictif/1", "methode": "PUT", "chemin": "/api/invoice/uid%20fictif%2F1/confirm"},
+  {"op": "annuler", "uid": "u2", "methode": "PUT", "chemin": "/api/invoice/u2/cancel"},
+  {"op": "compteurs", "methode": "GET", "chemin": "/api/invoice"}
+ ]
+}

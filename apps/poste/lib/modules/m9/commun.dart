@@ -36,6 +36,12 @@ List<Fiche> actives(ContexteEcran c, String nom) => c.magasin.collection(nom).ac
 bool carteValideLe(ContexteEcran c, Fiche p, [DateTime? date]) => carteValide(
     p, actives(c, 'couverturesAssurance'), iso(date ?? c.aujourdhui));
 
+/// La couverture EN COURS de l'assuré est-elle SUSPENDUE (Direction, 06/12/2026) ? Lu sur la couverture principale de l'historique ; un dossier sans historique n'est jamais suspendu.
+bool couvertureSuspendue(ContexteEcran c, Fiche p) {
+  final cou = assCouvertureEnCours(p['id'], actives(c, 'couverturesAssurance'));
+  return cou != null && assCouvertureSuspendue(cou);
+}
+
 /// `K.charts` : deux cartes côte à côte au-delà de 1024 px.
 Widget deuxCartes(Widget a, Widget b) => LayoutBuilder(builder: (_, k) {
       final l = k.maxWidth >= 1024 ? (k.maxWidth - 16) / 2 : k.maxWidth;
@@ -96,8 +102,10 @@ PieceA4 pieceM9(ContexteEcran c,
         List<TableauEtat> tableaux = const [],
         List<BlocPiece> blocs = const [],
         List<(String, String)> filtres = const [],
-        List<Signature> signatures = const []}) =>
+        List<Signature> signatures = const [],
+        String? filigrane}) =>
     PieceA4(
+        filigrane: filigrane,
         titre: titre,
         sousTitre: sousTitre,
         reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
@@ -109,7 +117,7 @@ PieceA4 pieceM9(ContexteEcran c,
         filtres: filtres,
         signatures: signatures);
 
-const signDaf = Signature('La Directrice Administrative', qualite: PaiQualite.daf);
+const signDaf = Signature('La Direction', qualite: PaiQualite.daf);
 
 /// Pastille de ton selon l'état d'une carte.
 Widget badgeValidite(String texte, bool valide) =>

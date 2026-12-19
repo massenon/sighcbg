@@ -244,7 +244,7 @@ Map<String, Object?> ikCalculer(IkEntree e) {
   int somme(String champ) => facturesMois!.fold(0, (a, f) => a + _montant(f[champ]));
   int resteDu(Map<String, Object?> f) => f['reliquat'] is num
       ? _montant(f['reliquat'])
-      : (_montant(f['montantTTC']) - _montant(f['montantPaye']) - _montant(f['partAssurance'])).clamp(0, _plafondEntier).toInt();
+      : (_montant(f['montantTTC']) - _montant(f['montantPaye']) - _montant(f['partAssurance']) - _montant(f['partPersonnel'])).clamp(0, _plafondEntier).toInt();
 
   // --- stock ---
   final produits = col('produits');
@@ -293,7 +293,7 @@ Map<String, Object?> ikCalculer(IkEntree e) {
     },
     'facturation_mois': {
       'factures_emises': facturesMois?.length,
-      'montant_facture': facturesMois == null ? null : somme('montantTTC'),
+      'montant_facture': facturesMois == null ? null : somme('montantTTC') - somme('partPersonnel'),
       'montant_encaisse': facturesMois == null ? null : somme('montantPaye'),
       'reste_du': facturesMois == null ? null : facturesMois.fold<int>(0, (a, f) => a + resteDu(f)),
     },

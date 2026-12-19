@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
+import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
+import 'package:sigh_poste/modules/m2/sp_travail.dart' show entreprisesClientes, naturesAjoutees;
 
 import 'aide_polices.dart';
+import 'aide_prix.dart';
+import 'aide_types_piece.dart';
 import 'aide_qualite.dart' show ouvrir, toucher, saisir, choisir, cas, kpi, donnees, aujourdhui;
 
 /// LES QUATORZE SPÉCIALITÉS (PRD P0-12), au geste : une seule mécanique pilotée par des données. On crée une consultation depuis le formulaire ENGENDRÉ
@@ -25,13 +29,14 @@ Magasin magasin({int? patients, bool consultations = true, String? seulement}) {
     'personnel': livre('personnel'),
     'actes': livre('actes'),
     'catalogueTarifs': livre('catalogueTarifs'),
-    // Le prix se lit au référentiel de prix (lot TAR) : le jeu livré le porte.
+    // Le prix se lit au référentiel de prix (lot TAR) : le jeu livré n'a plus de prix (21/11/2026), les tests posent leur grille (aide_prix.dart).
     'tarifs': livre('tarifs'),
-    'versionsTarif': livre('versionsTarif'),
+    'versionsTarif': [...versionsDeReference(), ...versionsDeTestMedecineTravail()],
     'couverturesAssurance': livre('couverturesAssurance'),
     'souscripteurs': livre('souscripteurs'),
     'garanties': livre('garanties'),
-    'typesPiece': livre('typesPiece'),
+    // Le jeu livré ne porte plus aucun type de pièce (25/11/2026) : le test fabrique le sien (la fiche d'aptitude, prestation MT-FAP).
+    'typesPiece': [for (final t in typesPieceDeTest) if (t['tarifCode'] == mdtCodeTarifFicheAptitude) {...t}],
     'conventionsVisites': livre('conventionsVisites'),
     'consultations': consultations ? livre('consultations') : const <Fiche>[],
     'pieces': const <Fiche>[],
@@ -85,14 +90,14 @@ void main() {
       }
     });
 
-    test('six conventions de visites, une par entreprise cliente fictive ; la fiche d\'aptitude est une pièce du registre (TPC15, grille MT-FAP)', () {
+    test('six conventions de visites, une par entreprise cliente fictive ; la fiche d\'aptitude n\'est PLUS un type livré (25/11/2026), sa grille MT-FAP reste', () {
       final conv = livre('conventionsVisites');
       final entreprises = livre('souscripteurs').where((s) => s['categorie'] == 'entreprise').map((s) => s['id']).toList();
       expect(conv.map((c) => c['entrepriseId']).toList(), entreprises);
       expect(conv.length, 6);
       expect(conv.every((c) => c['fictif'] == true && '${c['source']}'.isNotEmpty), isTrue);
-      final tp = livre('typesPiece').firstWhere((t) => t['id'] == 'TPC15');
-      expect(tp['tarifCode'], 'MT-FAP');
+      // Direction, 25/11/2026 : le jeu livré ne porte plus AUCUN type de pièce (classeur et import « types-piece »).
+      expect(livre('typesPiece'), isEmpty);
       expect(livre('catalogueTarifs').any((t) => t['code'] == 'MT-FAP'), isTrue);
     });
   });
@@ -167,15 +172,122 @@ void main() {
   });
 
   group('la consultation spécialisée : le formulaire naît du modèle', () {
+    // Direction, 23/11/2026 : « Prestation réalisée par » — une personne de la clinique ou un prestataire externe (modèle et liste de M10 « Prestataires externes », une seule source).
+    Future<ControleurFormulaire> ouvrirNouvelle(WidgetTester t, Magasin m) async {
+      await ouvrir(t, m, 'spec-cardiologie-consultation', role: 'medecin');
+      await toucher(t, find.text('Nouvelle consultation').first);
+      return t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+    }
+
+    cas('prestation réalisée par un prestataire externe de la liste : le prestataire signe, la rémunération suit son tarif par acte, son compteur d\'actes avance', (t) async {
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
+      final col = m.collection('prestataires');
+      final p = col.inserer({'statut': 'actif', 'reference': 'PE-9001', 'nom': 'Cardiologue Test', 'specialite': 'Cardiologie', 'tarifActe': 12000, 'tarifAFournir': false, 'actesRealises': 4, 'factureNormalisee': true}, prefixe: 'PRE').fiche;
+      final ctl = await ouvrirNouvelle(t, m);
+      expect(ctl.champs.firstWhere((c) => c.nom == 'realisePar').options.map((o) => o.libelle), ['Une personne de la clinique', 'Un prestataire externe']);
+      expect(find.byKey(const Key('kit:champ:prestataireId')), findsNothing, reason: 'par défaut : une personne de la clinique');
+      expect(find.byKey(const Key('kit:champ:medecin')), findsOneWidget);
+      ctl.poser('realisePar', 'externe');
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('kit:champ:medecin')), findsNothing, reason: 'le praticien de la clinique ne se choisit plus');
+      expect(ctl.champs.firstWhere((c) => c.nom == 'prestataireId').options.last.libelle, 'Autre prestataire…');
+      expect(find.byKey(const Key('kit:champ:remunerationPrestataire')), findsOneWidget);
+      expect(find.byKey(const Key('kit:champ:referencePrestataire')), findsOneWidget);
+      ctl.poser('patientCode', 'CBG/002/26');
+      ctl.poser('prestataireId', '${p['id']}');
+      ctl.poser('referencePrestataire', 'FAC-EXT-17');
+      ctl.poser('diagnostic', 'Hypertension artérielle');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      final c = m.collection('consultations').toutes.single;
+      expect([c['realisePar'], c['prestataireId'], c['prestataireNom'], c['medecin']], ['externe', p['id'], 'Cardiologue Test', 'Cardiologue Test']);
+      expect([c['remunerationPrestataire'], c['remunerationAValider'], c['referencePrestataire']], [12000, false, 'FAC-EXT-17']);
+      expect(col.parId(p['id'])!['actesRealises'], 5, reason: 'montant dû = tarif par acte × actes réalisés (M10)');
+      expect(m.collection('factures').toutes, hasLength(1), reason: 'le patient est facturé comme toujours');
+    });
+
+    cas('« Autre prestataire… » : la fiche est créée (tarif par acte à fournir, jamais zéro), la rémunération est « à valider », un nom déjà connu ne crée aucun doublon', (t) async {
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
+      final col = m.collection('prestataires');
+      final avant = col.toutes.length;
+      var ctl = await ouvrirNouvelle(t, m);
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('prestataireId', '__autre__');
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('kit:champ:prestataireAutre')), findsOneWidget);
+      ctl.poser('realisePar', 'clinique');
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('kit:champ:prestataireAutre')), findsNothing, reason: 'masqué avec son parent : la valeur oubliée ne le fait pas reparaître');
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('patientCode', 'CBG/002/26');
+      ctl.poser('prestataireAutre', 'Dr Nouveau Intervenant');
+      ctl.poser('diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(col.toutes.length, avant + 1);
+      final f = col.toutes.firstWhere((x) => x['nom'] == 'Dr Nouveau Intervenant');
+      expect([f['tarifAFournir'], f['tarifActe'], f['actesRealises'], f['statut']], [true, 0, 1, 'actif']);
+      expect('${f['reference']}', startsWith('PE-'));
+      final c = m.collection('consultations').toutes.single;
+      expect([c['prestataireId'], c['remunerationPrestataire'], c['remunerationAValider']], [f['id'], null, true]);
+      // la même saisie (sans accent ni casse) retrouve la fiche : aucun doublon, le compteur avance
+      ctl = await ouvrirNouvelle(t, m);
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('prestataireId', '__autre__');
+      ctl.poser('patientCode', 'CBG/002/26');
+      ctl.poser('prestataireAutre', ' dr nouveau intervenant ');
+      ctl.poser('diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(col.toutes.length, avant + 1);
+      expect(col.parId(f['id'])!['actesRealises'], 2);
+    });
+
+    cas('prestataire externe sans choix, sans nom, ou rémunération illisible : refus, rien d\'écrit', (t) async {
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
+      final avant = m.collection('prestataires').toutes.length;
+      final ctl = await ouvrirNouvelle(t, m);
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('patientCode', 'CBG/002/26');
+      ctl.poser('diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'le prestataire est obligatoire');
+      ctl.poser('prestataireId', '__autre__');
+      ctl.poser('prestataireAutre', 'Dr Pressé');
+      ctl.poser('remunerationPrestataire', '-5');
+      await toucher(t, find.text('Enregistrer la consultation').last);
+      expect(find.textContaining('REMUNERATION_INVALIDE'), findsWidgets);
+      expect(m.collection('consultations').toutes, isEmpty);
+      expect(m.collection('prestataires').toutes.length, avant, reason: 'rien n\'est créé tant que tout n\'est pas net');
+    });
+
+    cas('une visite de médecine du travail réalisée par un prestataire externe : mêmes champs, mêmes effets', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await toucher(t, find.text('Nouvelle visite').first);
+      final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+      expect(ctl.champs.map((c) => c.nom), containsAll(['realisePar', 'prestataireId', 'prestataireAutre', 'remunerationPrestataire', 'referencePrestataire']));
+      ctl.poser('realisePar', 'externe');
+      ctl.poser('prestataireId', '__autre__');
+      ctl.poser('prestataireAutre', 'Médecin du travail vacataire');
+      await choisir(t, 'nature', 'Visite médicale d’embauche');
+      await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
+      await saisir(t, 'q_poste', 'Imprimeur');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'Apte');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      final c = m.collection('consultations').toutes.single;
+      expect([c['realisePar'], c['prestataireNom']], ['externe', 'Médecin du travail vacataire']);
+      expect(m.collection('prestataires').toutes.where((p) => p['nom'] == 'Médecin du travail vacataire'), hasLength(1));
+    });
+
     cas('on crée une consultation de cardiologie, elle passe par la caisse et se retrouve au dossier du patient', (t) async {
-      final m = magasin(consultations: false, seulement: 'CBG/2/26');
+      final m = magasin(consultations: false, seulement: 'CBG/002/26');
       await ouvrir(t, m, 'spec-cardiologie-consultation', role: 'medecin');
       await toucher(t, find.text('Nouvelle consultation').first);
       // Le formulaire est celui du MODÈLE de la fiche : ses questions, l'examen de l'appareil cardio-vasculaire, la conclusion.
       expect(find.text('Fréquence cardiaque (bpm)'), findsOneWidget);
       expect(find.text('Appareil cardio-vasculaire — Auscultation'), findsOneWidget);
       expect(find.textContaining('Diagnostic retenu'), findsWidgets);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'q_fc', '88');
       await saisir(t, 'q_tension', '15/9');
       await saisir(t, 'ex.cardio_vasculaire.auscultation', 'B1 B2 réguliers, pas de souffle');
@@ -184,7 +296,7 @@ void main() {
 
       final c = m.collection('consultations').toutes.single;
       expect(c['specialite'], 'cardiologie');
-      expect(c['patientCode'], 'CBG/2/26');
+      expect(c['patientCode'], 'CBG/002/26');
       expect(c['statut'], 'terminee');
       expect(c['diagnostic'], 'Hypertension artérielle');
       expect(c['reponses'], {'fc': 88, 'tension': '15/9'});
@@ -199,7 +311,7 @@ void main() {
       expect(c['factureNumero'], f['numero']);
       expect(c['tarif'], 10000);
       expect(m.collection('ecritures').toutes, isNotEmpty);
-      expect(m.collection('audit').toutes, isNotEmpty, reason: 'RG-12 : le geste est journalisé');
+      expect(m.collection('audit').toutes, isNotEmpty, reason: 'Le geste est journalisé');
       expect(find.text('Consultation enregistrée au dossier de BIO-GUERA Hadjara.'), findsOneWidget);
 
       // Au DOSSIER du patient : la rubrique « Consultations spécialisées » la porte.
@@ -213,7 +325,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       await ouvrir(t, m, 'spec-cardiologie-consultation', role: 'medecin');
       await toucher(t, find.text('Nouvelle consultation').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await toucher(t, find.text('Enregistrer la consultation').last);
       expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'le diagnostic est obligatoire');
       await saisir(t, 'diagnostic', 'RAS');
@@ -228,7 +340,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       await ouvrir(t, m, 'spec-sante-publique-consultation', role: 'medecin');
       await toucher(t, find.text('Nouvelle consultation').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'diagnostic', 'Vaccination à jour');
       await toucher(t, find.text('Enregistrer la consultation').last);
       expect(m.collection('consultations').toutes.single['tarif'], 0);
@@ -287,10 +399,11 @@ void main() {
       await toucher(t, find.text('Ajouter').last);
       await toucher(t, find.text('Créer la spécialité').last);
       expect(m.collection('specialites').actives.length, 14);
-      expect(find.textContaining('déjà le code'), findsOneWidget);
+      // Le motif est sous le champ ET repris par le message d'erreur, qui nomme le champ à corriger (05/12/2026).
+      expect(find.textContaining('déjà le code'), findsWidgets);
     });
 
-    test('une fiche archivée quitte le ruban sans rien perdre (RG-14)', () {
+    test('une fiche archivée quitte le ruban sans rien perdre', () {
       final m = magasin(patients: 3);
       final spec = m.collection('specialites').actives.firstWhere((x) => x['code'] == 'urologie');
       final avant = compte(m, 'urologie');
@@ -352,7 +465,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       await ouvrir(t, m, 'spec-cardiologie-agenda', role: 'medecin');
       await toucher(t, find.text('Nouveau rendez-vous').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'motif', 'Contrôle tensionnel');
       await toucher(t, find.text('Enregistrer le rendez-vous').last);
       final rdv = m.collection('consultations').toutes.single;
@@ -377,7 +490,7 @@ void main() {
       await ouvrir(t, m, 'spec-cardiologie-agenda', role: 'medecin');
       await toucher(t, find.text('File d’attente (0)'));
       await toucher(t, find.text('Inscrire un patient').first);
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'motif', 'Palpitations');
       await toucher(t, find.text('Inscrire').last);
       final tk = m.collection('fileAttente').toutes.single;
@@ -393,13 +506,13 @@ void main() {
     cas('l\'accueil prend le rendez-vous mais ne peut pas consulter : la commande « Consulter » est absente', (t) async {
       final m = magasin(patients: 3, consultations: false);
       m.collection('consultations').inserer({
-        'statut': 'planifiee', 'specialite': 'cardiologie', 'patientId': 'PAT0002', 'patientCode': 'CBG/2/26', 'patient': 'BIO-GUERA Hadjara',
+        'statut': 'planifiee', 'specialite': 'cardiologie', 'patientId': 'PAT0002', 'patientCode': 'CBG/002/26', 'patient': 'BIO-GUERA Hadjara',
         'medecin': 'IDOHOU Abraham', 'date': '2026-08-20T09:00:00.000Z', 'motif': 'Contrôle'
       }, prefixe: 'CON');
       await ouvrir(t, m, 'spec-cardiologie-agenda', role: 'reception');
       expect(aBouton('Nouveau rendez-vous'), isTrue);
       expect(find.byTooltip('Reporter'), findsWidgets);
-      expect(find.byTooltip('Consulter (honorer le rendez-vous)'), findsNothing, reason: 'consulter, c\'est ouvrir le formulaire clinique : l\'accueil n\'y entre pas (RG-13)');
+      expect(find.byTooltip('Consulter (honorer le rendez-vous)'), findsNothing, reason: 'consulter, c\'est ouvrir le formulaire clinique : l\'accueil n\'y entre pas');
     });
   });
 
@@ -410,7 +523,7 @@ void main() {
       await toucher(t, find.text('Nouvelle visite').first);
       await choisir(t, 'nature', 'Visite médicale d’embauche');
       await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'q_poste', 'Imprimeur');
       await choisir(t, 'q_aptitude', 'Apte');
       await saisir(t, 'diagnostic', 'Apte au poste de travail');
@@ -452,7 +565,7 @@ void main() {
       await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
       await toucher(t, find.text('Nouvelle visite').first);
       await choisir(t, 'nature', 'Visite médicale périodique');
-      await choisir(t, 'patientCode', 'CBG/2/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
       await saisir(t, 'diagnostic', 'RAS');
       await toucher(t, find.text('Enregistrer la visite').last);
       expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'l\'entreprise et l\'avis sont obligatoires');
@@ -461,11 +574,108 @@ void main() {
       expect(m.collection('factures').toutes, isEmpty);
     });
 
+    cas('une entreprise et une nature absentes des listes : « Autre entreprise… » et « Autre… » enregistrent la visite, créent l\'entreprise cliente et enrichissent les référentiels', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await toucher(t, find.text('Nouvelle visite').first);
+      final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+      expect(ctl.champs.firstWhere((c) => c.nom == 'nature').options.last.valeur, mdtChoixAutre);
+      expect(ctl.champs.firstWhere((c) => c.nom == 'entrepriseId').options.last.libelle, 'Autre entreprise…');
+      await choisir(t, 'nature', 'Autre…');
+      await saisir(t, 'natureAutre', 'visite de pré-reprise');
+      await choisir(t, 'entrepriseId', 'Autre entreprise…');
+      await saisir(t, 'entrepriseAutre', 'Menuiserie du Nord');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
+      await saisir(t, 'q_poste', 'Menuisier');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      final c = m.collection('consultations').toutes.single;
+      expect(c['natureVisite'], 'autre-visite-de-pre-reprise');
+      expect(c['natureLibelle'], 'Visite de pré-reprise');
+      expect(c['entreprise'], 'Menuiserie du Nord');
+      final sous = m.collection('souscripteurs').toutes.firstWhere((s) => s['nom'] == 'Menuiserie du Nord');
+      expect(sous['categorie'], 'entreprise', reason: 'la fiche entreprise cliente est créée');
+      expect(c['entrepriseId'], sous['id']);
+      final nat = m.collection(colElementsReference).toutes.where((f) => f['liste'] == refListeNaturesVisiteTravail);
+      expect(nat.map((f) => f['libelle']), ['Visite de pré-reprise'], reason: 'la nature enrichit le référentiel (en base)');
+      // Direction, 23/11/2026 : la nature ajoutée reçoit son ACTE au catalogue tarifaire (famille consultation, secteur Médecine du travail), SANS PRIX (« à valider », rien d'inventé)
+      final ele = m.collection(colElementsReference).toutes.firstWhere((f) => f['liste'] == refListeNaturesVisiteTravail);
+      expect(ele['acteCode'], 'MT06');
+      final presta = m.collection(tarCollectionTarifs).toutes.firstWhere((p) => p['code'] == 'MT06');
+      expect([presta['libelle'], presta['famille'], presta['secteur'], presta['codeGrille'], presta['statut']], ['Visite de pré-reprise', 'CONSULTATION', 'Médecine du travail', 'MT-N06', 'actif']);
+      expect(m.collection(tarCollectionVersions).toutes.where((v) => v['code'] == 'MT06'), isEmpty, reason: 'aucun prix proposé par le logiciel');
+      expect(TarifsPoste.entreeGrille(m, 'MT-N06', aujourdhui: DateTime(2026, 8, 20))?['prixAValider'], isTrue);
+      expect(m.collection('notifications').toutes.where((n) => n['type'] == 'prix_a_tarifer' && n['reference'] == 'MT06'), hasLength(1), reason: 'la DAF est prévenue');
+      // d'ici là : aucune pièce de caisse pour la visite elle-même, l'écran le dit nommément ; la fiche d'aptitude reste tarifée
+      expect(m.collection('factures').toutes.where((f) => f['type'] == 'Médecine du travail'), isEmpty);
+      expect(find.textContaining('l’acte MT06 est au catalogue tarifaire, prix à valider'), findsWidgets);
+      // les visites suivantes proposent l'une et l'autre ; la même entreprise saisie à nouveau ne crée pas de doublon
+      expect(entreprisesClientes(m).map((e) => e['nom']), contains('Menuiserie du Nord'));
+      expect(mdtNaturesProposees(naturesAjoutees(m)).map((n) => n.libelle), contains('Visite de pré-reprise'));
+      await toucher(t, find.text('Nouvelle visite').first);
+      await choisir(t, 'nature', 'Visite de pré-reprise');
+      await choisir(t, 'entrepriseId', 'Autre entreprise…');
+      await saisir(t, 'entrepriseAutre', ' menuiserie DU nord ');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
+      await saisir(t, 'q_poste', 'Menuisier');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      expect(m.collection('souscripteurs').toutes.where((s) => '${s['nom']}'.toLowerCase().contains('menuiserie')), hasLength(1));
+      expect(m.collection(colElementsReference).toutes.where((f) => f['liste'] == refListeNaturesVisiteTravail), hasLength(1));
+      expect(m.collection('consultations').toutes, hasLength(2));
+    });
+
+    cas('une nature ajoutée dont le prix est ensuite validé : la visite suivante génère sa pièce de caisse, au prix posé (bout en bout)', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      Future<void> visite(String nature, {String? libre}) async {
+        await toucher(t, find.text('Nouvelle visite').first);
+        await choisir(t, 'nature', nature);
+        if (libre != null) await saisir(t, 'natureAutre', libre);
+        await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
+        await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
+        await saisir(t, 'q_poste', 'Menuisier');
+        await choisir(t, 'q_aptitude', 'Apte');
+        await saisir(t, 'diagnostic', 'RAS');
+        await toucher(t, find.text('Enregistrer la visite').last);
+      }
+
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await visite('Autre…', libre: 'visite de pré-reprise');
+      expect(m.collection('factures').toutes.where((f) => f['type'] == 'Médecine du travail'), isEmpty, reason: 'prix à valider : aucune pièce de caisse, dit à l\'écran');
+      // La Direction pose le prix par « Tarifs et prix » : une version validée, en vigueur.
+      m.collection(tarCollectionVersions).inserer({
+        'id': 'MT06@2026-01-01@1', 'code': 'MT06', 'version': 1, 'prixNonAssure': 7500, 'prixAssure': 7500, 'etatAssure': 'montant', 'origine': 'saisie', 'statut': 'valide',
+        'dateEffet': '2026-01-01', 'motif': 'Prix posé par la Direction (test)', 'decidePar': 'Direction', 'decideLe': '2026-01-01',
+      });
+      await visite('Visite de pré-reprise');
+      final fac = m.collection('factures').toutes.where((f) => f['type'] == 'Médecine du travail').toList();
+      expect(fac, hasLength(1), reason: 'dès que le prix est validé, la visite génère sa pièce de caisse');
+      expect(((fac.single['lignes'] as List).first as Map)['acteCode'], 'MT06');
+      expect(fac.single['montantTTC'], 7500);
+      expect(m.collection(tarCollectionTarifs).toutes.where((p) => p['code'] == 'MT06'), hasLength(1), reason: 'l\'acte n\'est ouvert qu\'une fois');
+    });
+
+    cas('« Autre… » sans libellé : refus, rien d\'écrit', (t) async {
+      final m = magasin(patients: 3, consultations: false);
+      await ouvrir(t, m, 'm2-mdt-visites', role: 'medecin');
+      await toucher(t, find.text('Nouvelle visite').first);
+      await choisir(t, 'nature', 'Autre…');
+      await choisir(t, 'entrepriseId', 'Société Cotonnière du Borgou');
+      await choisir(t, 'patientCode', 'CBG/002/26 — BIO-GUERA Hadjara');
+      await choisir(t, 'q_aptitude', 'Apte');
+      await saisir(t, 'diagnostic', 'RAS');
+      await toucher(t, find.text('Enregistrer la visite').last);
+      expect(find.text('Le formulaire comporte des erreurs.'), findsOneWidget, reason: 'le libellé de « Autre… » est obligatoire');
+      expect(m.collection('consultations').toutes, isEmpty);
+    });
+
     cas('la fiche d\'aptitude d\'une visite qui n\'en a pas se délivre depuis la ligne, une seule fois', (t) async {
       final m = magasin(patients: 3, consultations: false);
       m.collection('consultations').inserer({
         'statut': 'terminee', 'type': 'Médecine du travail', 'specialite': 'medecine-travail', 'natureVisite': 'periodique', 'entrepriseId': 'SOU001',
-        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/2/26', 'patient': 'BIO-GUERA Hadjara',
+        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/002/26', 'patient': 'BIO-GUERA Hadjara',
         'medecin': 'IDOHOU Abraham', 'date': '2026-08-10T09:00:00.000Z', 'motif': 'Visite périodique', 'diagnostic': 'Apte', 'aptitude': 'Apte', 'poste': 'Imprimeur',
         'reference': 'C00001',
       }, prefixe: 'CON');
@@ -483,7 +693,7 @@ void main() {
       final m = magasin(patients: 3, consultations: false);
       m.collection('consultations').inserer({
         'statut': 'terminee', 'type': 'Médecine du travail', 'specialite': 'medecine-travail', 'natureVisite': 'periodique', 'entrepriseId': 'SOU001',
-        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/2/26', 'patient': 'BIO-GUERA Hadjara',
+        'entreprise': 'Société Cotonnière du Borgou', 'patientId': 'PAT0002', 'patientCode': 'CBG/002/26', 'patient': 'BIO-GUERA Hadjara',
         'medecin': 'IDOHOU Abraham', 'date': '2026-08-10T09:00:00.000Z', 'motif': 'Visite périodique', 'diagnostic': 'Apte', 'aptitude': 'Apte', 'poste': 'Imprimeur',
         'reference': 'C00001',
       }, prefixe: 'CON');

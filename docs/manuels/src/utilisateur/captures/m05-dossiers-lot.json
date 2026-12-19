@@ -26,29 +26,29 @@
    412.0,
    36.0
   ],
-  "rdv-0": [
+  "patient-p1": [
    0.0,
    140.0,
    412.0,
    72.0
   ],
-  "rdv-1": [
+  "patient-p2": [
    0.0,
    212.0,
    412.0,
    72.0
   ],
-  "en-souffrance": [
-   16.0,
-   300.0,
-   380.0,
-   20.0
-  ],
-  "souffrance-0": [
+  "patient-p3": [
    0.0,
-   324.0,
+   284.0,
    412.0,
    72.0
+  ],
+  "ouvrir-synchro": [
+   268.0,
+   4.0,
+   48.0,
+   48.0
   ],
   "ouvrir-lot": [
    316.0,
@@ -76,6 +76,15 @@
   ]
  },
  "infobulles": [
+  {
+   "message": "Synchronisation",
+   "rect": [
+    272.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
   {
    "message": "Lot de tournée",
    "rect": [

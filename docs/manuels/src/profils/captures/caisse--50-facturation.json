@@ -1,0 +1,527 @@
+{
+ "nom": "caisse--50-facturation",
+ "ecran": "m8-facturation",
+ "role": "caissier",
+ "taille": [
+  1440.0,
+  1400.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord facturation",
+   "rect": [
+    908.1,
+    141.0,
+    245.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Factures",
+   "rect": [
+    1161.5,
+    141.0,
+    114.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Facturation",
+   "rect": [
+    1283.6,
+    141.0,
+    132.4,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Nouvelle nature",
+   "rect": [
+    780.2,
+    401.0,
+    140.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Modifier la couverture",
+   "rect": [
+    548.2,
+    502.0,
+    178.4,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Changer d’assurance",
+   "rect": [
+    734.6,
+    502.0,
+    172.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Ajouter",
+   "rect": [
+    45.0,
+    870.0,
+    102.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer et encaisser",
+   "rect": [
+    978.3,
+    810.0,
+    217.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1400.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1400.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1400.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   753.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   793.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   837.0,
+   10.0,
+   163.6,
+   36.0
+  ],
+  "pastille-sync": [
+   1008.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1114.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1139.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1154.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1174.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1200.0,
+   0.0,
+   228.0,
+   56.0
+  ],
+  "nom-courant": [
+   1246.0,
+   14.5,
+   160.0,
+   14.0
+  ],
+  "role-courant": [
+   1246.0,
+   28.5,
+   160.0,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   162.4,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   264.1,
+   60.0,
+   79.3,
+   36.0
+  ],
+  "domaine-Compta": [
+   343.4,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   531.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   586.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   714.0,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   818.4,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m8-facturation|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1271.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   155.2,
+   116.0,
+   66.5,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   173.8,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   34.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   302.0,
+   915.3,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   316.0,
+   875.3,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   351.0,
+   915.3,
+   360.0
+  ],
+  "kit:formulaire": [
+   45.0,
+   371.0,
+   431.7,
+   60.0
+  ],
+  "kit:champ:patient": [
+   45.0,
+   371.0,
+   431.7,
+   60.0
+  ],
+  "kit:champ:nature": [
+   488.7,
+   371.0,
+   283.6,
+   60.0
+  ],
+  "caisse:recap-assurance": [
+   45.0,
+   489.0,
+   875.3,
+   202.0
+  ],
+  "caisse:assurance-modifier": [
+   548.2,
+   502.0,
+   178.4,
+   30.0
+  ],
+  "caisse:assurance-changer": [
+   734.6,
+   502.0,
+   172.7,
+   30.0
+  ],
+  "kit:champ:prestation": [
+   342.1,
+   798.0,
+   281.1,
+   60.0
+  ],
+  "kit:champ:quantite": [
+   639.2,
+   798.0,
+   132.6,
+   60.0
+  ],
+  "kit:champ:prix": [
+   787.8,
+   798.0,
+   132.6,
+   60.0
+  ],
+  "kit:vide": [
+   45.0,
+   918.0,
+   875.3,
+   192.0
+  ],
+  "kit:vide-icone": [
+   458.7,
+   974.0,
+   48.0,
+   48.0
+  ],
+  "kit:champ:mode": [
+   978.3,
+   491.0,
+   416.7,
+   60.0
+  ],
+  "kit:champ:regle": [
+   978.3,
+   567.0,
+   416.7,
+   60.0
+  ],
+  "kit:champ:dissocier": [
+   978.3,
+   643.0,
+   416.7,
+   60.0
+  ],
+  "facturation:enregistrer-encaisser": [
+   978.3,
+   810.0,
+   217.0,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   1371.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1378.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    753.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    793.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Clôturer ma caisse",
+   "rect": [
+    837.0,
+    10.0,
+    163.6,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1008.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1114.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1154.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1200.0,
+    0.0,
+    228.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": []
+}

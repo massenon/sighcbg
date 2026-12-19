@@ -47,7 +47,7 @@ void main() {
     expect(() => m.collection('fournisseurs').mettreAJour(m.collection('fournisseurs').toutes.first['id'], {'stockGros': 1}), throwsA(isA<EcritureRefusee>()));
   });
 
-  test('LA PART DE STOCK (RG-03) : un stock importé non confirmé est tout entier la part de ce poste ; confirmé ou ordinaire, la part est partagée entre les postes', () {
+  test('LA PART DE STOCK : un stock importé non confirmé est tout entier la part de ce poste ; confirmé ou ordinaire, la part est partagée entre les postes', () {
     final m = fileulGarde();
     final rs = ReservationStock.de(m)
       ..actif = true

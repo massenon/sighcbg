@@ -5,11 +5,13 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
+import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../m7/besoins_commun.dart' show notifierPoste;
+import '../m14/commun_m14.dart' show libelleRole;
 
 /// LA CONFIGURATION FISCALE VALIDÉE ET DATÉE AU POSTE (Direction, 06/11/2026 ; spec `SPEC-configuration-fiscale-validee.md`, phase 5 ; écart E2277).
 ///
@@ -84,7 +86,9 @@ class ConfigurationFiscalePoste {
   }
 
   CfbValidation validerIdentite() {
-    final r = cfbValiderIdentite(versions.toutes, role: c.role, acteur: acteurNomme, maintenant: maintenant, aujourdhui: maintenant, fileul: fileul, gestes: gestesEcran(c));
+    // K4 (09/12/2026) : le libellé du rôle est gardé avec la validation (« Validé par <nom> (<rôle>) le … »).
+    final r = cfbValiderIdentite(versions.toutes,
+        role: c.role, acteur: acteurNomme, maintenant: maintenant, aujourdhui: maintenant, fileul: fileul, gestes: gestesEcran(c), libelleRole: (x) => libelleRole(c.magasin, x));
     if (r.ok) _validerFiches(versions, r, 'Identité légale validée');
     return r;
   }
@@ -112,7 +116,8 @@ class ConfigurationFiscalePoste {
   }
 
   CfbValidation validerObligations() {
-    final r = cfbValiderObligations(obligations.toutes, role: c.role, acteur: acteurNomme, maintenant: maintenant, fileul: fileul, gestes: gestesEcran(c));
+    final r = cfbValiderObligations(obligations.toutes,
+        role: c.role, acteur: acteurNomme, maintenant: maintenant, fileul: fileul, gestes: gestesEcran(c), libelleRole: (x) => libelleRole(c.magasin, x));
     if (r.ok) _validerFiches(obligations, r, 'Obligations fiscales validées');
     return r;
   }
@@ -188,7 +193,7 @@ class ConfigurationFiscalePoste {
   /// version en vigueur ; une ligne de journal porte les dates avant / après ; une tâche de poste prévient le Comptable.
   CfbRegeneration regenererEcheances(String code, Object dateEffet) {
     final r = cfbRegenererEcheances(echeances.toutes,
-        code: code, dateEffet: dateEffet, auteur: acteurNomme, maintenant: maintenant, obligations: obligations.toutes, historique: historique.toutes);
+        code: code, dateEffet: dateEffet, auteur: acteurNomme, maintenant: maintenant, obligations: obligations.toutes, historique: historique.toutes, depuis: dateInstallationPoste(m));
     for (final id in r.archiveesIds) {
       echeances.archiver(id);
     }
@@ -213,7 +218,7 @@ class ConfigurationFiscalePoste {
     if (echeances.toutes.any((e) => nombreOuZero(e['exercice']).toInt() == exercice)) {
       return (creees: 0, refus: CfbRefus('EXERCICE_DEJA_GENERE', 'Les échéances de l’exercice $exercice existent déjà.', 'Une obligation modifiée à une date d’effet régénère ses échéances non payées depuis « Obligations & règles ».'));
     }
-    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true);
+    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true, depuis: dateInstallationPoste(m));
     for (final f in lignes) {
       echeances.ajouterSansJournal({...f, 'id': 'ECH$exercice-${f['id']}'});
     }
@@ -224,7 +229,7 @@ class ConfigurationFiscalePoste {
   /// `amorcerEcheances()` de M12 : un exercice sans échéance les engendre depuis la version EN VIGUEUR (sans quittance inventée). À appeler avant le rendu.
   int amorcerEcheances(int exercice) {
     if (echeances.toutes.any((e) => nombreOuZero(e['exercice']).toInt() == exercice)) return 0;
-    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true);
+    final lignes = cfbGenEcheances(exercice, obligations: obligations.toutes, historique: historique.toutes, aujourdhui: maintenant, sansReglement: true, depuis: dateInstallationPoste(m));
     // Appelé depuis la construction d'un écran : on écrit sans réveiller les écouteurs, qui sont prévenus à la fin de l'image.
     for (final f in lignes) {
       echeances.ajouterSansJournal({...f, 'id': 'ECH$exercice-${f['id']}'}, notifier: false);
@@ -251,7 +256,8 @@ Widget cfbBandeauEtat(ConfigurationFiscalePoste cf, {required bool identite, req
   final IconData icone;
   switch (e.etat) {
     case 'valide':
-      texte = '$libelle validée le ${_dateHeureIso(e.valideLe!)} par ${e.validePar}.';
+      // K4 (Direction, 09/12/2026) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA. »
+      texte = '$libelle : ${mentionValideePar(nom: e.validePar, role: e.valideRole, le: e.valideLe)}';
       ton = TonSigh.succes;
       icone = LucideIcons.circleCheck;
     case 'modifie_depuis':
@@ -262,7 +268,7 @@ Widget cfbBandeauEtat(ConfigurationFiscalePoste cf, {required bool identite, req
       icone = LucideIcons.triangleAlert;
     default:
       texte = '$libelle à valider (première configuration) : vérifier chaque mention, corriger ce qui doit l’être, puis Valider. '
-          'La validation appartient à la Direction, à la DAF ou à l’administrateur système.';
+          'La validation appartient à la Direction ou à l’administrateur système.';
       ton = TonSigh.attention;
       icone = LucideIcons.clipboardCheck;
   }
@@ -313,7 +319,7 @@ Widget? cfbBoutonValider(BuildContext ctx, ConfigurationFiscalePoste cf, {requir
       onPressed: () async {
         final ok = await confirmerSigh(ctx,
             titre: 'Valider $libelle',
-            message: 'La validation atteste que chaque mention a été vérifiée par la Direction, la DAF ou l’administrateur. Elle est journalisée (RG-12) et ne '
+            message: 'La validation atteste que chaque mention a été vérifiée par la Direction ou l’administrateur. Elle est journalisée et ne '
                 'modifie aucune valeur. Toute modification ultérieure créera une version datée et remettra la configuration à l’état « à revalider ».',
             libelleOk: 'Valider');
         if (!ok || !ctx.mounted) return;
@@ -434,7 +440,7 @@ Future<void> cfbEnregistrerIdentiteDepuis(BuildContext ctx, ConfigurationFiscale
             ToastsSigh.afficher(ctx, 'Version ${r.version} de l’identité légale créée.',
                 type: TypeToast.succes,
                 detail: '${r.enForceAujourdhui ? 'En force dès aujourd’hui.' : 'Prend effet le ${dateFR(DateTime.parse(isoJour(dateEffet)))}.'} '
-                    'À revalider par la Direction, la DAF ou l’administrateur.');
+                    'À revalider par la Direction ou l’administrateur.');
             apres?.call();
             return null;
           });
@@ -446,7 +452,7 @@ Future<void> cfbEnregistrerIdentiteDepuis(BuildContext ctx, ConfigurationFiscale
       return;
     }
     ToastsSigh.afficher(ctx, 'Identité enregistrée (version ${r.version}).',
-        type: TypeToast.succes, detail: 'Tous les états édités reprennent ces mentions. À valider par la Direction, la DAF ou l’administrateur (écran Paramètres fiscaux).');
+        type: TypeToast.succes, detail: 'Tous les états édités reprennent ces mentions. À valider par la Direction ou l’administrateur (écran Paramètres fiscaux).');
     apres?.call();
   } on EcritureRefusee catch (e) {
     ToastsSigh.afficher(ctx, 'Écriture refusée.', type: TypeToast.erreur, detail: e.motif);

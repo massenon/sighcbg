@@ -6,6 +6,7 @@
 library;
 
 import 'cr_modalites.dart';
+import '../notifications/notifications_sans_nom.dart' show notifCompte;
 
 typedef FicheCR = Map<String, Object?>;
 
@@ -515,9 +516,9 @@ FicheCR notificationRenduCR(FicheCR r, String maintenantIso) => {
       'type': 'imagerie_rendue',
       'poste': 'consultation',
       'destinataire': null,
-      'libelle': 'Compte rendu d’imagerie rendu — ${r['patient']}',
-      'detail':
-          '${r['examen']} — ${r['reference']} — prescripteur ${r['prescripteur']}',
+      // J4 (Direction, 09/12/2026) : le NOMBRE seul, ni patient ni prescripteur (`notifications_sans_nom.dart`) ; « Voir » ouvre la liste.
+      'libelle': notifCompte(1, 'compte rendu d’imagerie rendu', 'comptes rendus d’imagerie rendus'),
+      'detail': '${r['examen']} — ${r['reference']}',
       'priorite': 'normale',
       'demandeId': null,
       'factureId': null,

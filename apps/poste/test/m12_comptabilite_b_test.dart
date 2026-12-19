@@ -124,7 +124,7 @@ void main() {
         await toucherM14(t, find.widgetWithText(BoutonSigh, res ? 'Imprimer le compte de résultat' : 'Imprimer le tableau des flux'));
         expect(find.text(res ? 'Compte de résultat' : 'Tableau des flux de trésorerie'), findsWidgets);
         expect(find.textContaining('Colonne N-1'), findsWidgets);
-        expect(find.textContaining(intituleSigne(m, PaiQualite.daf, 'La Directrice de l’Administration et des Finances')), findsWidgets);
+        expect(find.textContaining('La Direction'), findsWidgets);
       });
 
       casM14('aucune commande d\'écriture n\'existe : le feuillet se lit et s\'imprime', (t) async {
@@ -138,10 +138,10 @@ void main() {
   }
 
   group('m12-compte-resultat : la lecture du formulaire et les contrôles', () {
-    casM14('la marge commerciale (RG-02), l\'EBE et le résultat financier sont expliqués', (t) async {
+    casM14('la marge commerciale, l\'EBE et le résultat financier sont expliqués', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-compte-resultat');
-      expect(find.textContaining('MARGE COMMERCIALE (XA) — RG-02'), findsOneWidget);
+      expect(find.textContaining('MARGE COMMERCIALE (XA) — les médicaments sont facturés'), findsOneWidget);
       expect(find.textContaining('EXCÉDENT BRUT D’EXPLOITATION (XD)'), findsOneWidget);
       expect(find.textContaining('RÉSULTAT FINANCIER (XF)'), findsOneWidget);
     });
@@ -190,21 +190,20 @@ void main() {
 
   // ------------------------------------------------------------------------------------------------------------------------------------------------
   group('m12-seuil-rentabilite', () {
-    casM14('les six indicateurs sont CALCULÉS depuis les écritures validées de la période, la répartition fixe / variable est dite proposition', (t) async {
+    casM14('les quatre indicateurs sont CALCULÉS depuis les écritures validées de la période, la répartition fixe / variable est dite proposition', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-seuil-rentabilite');
       final r = cpbSeuilRentabilite(m.collection('ecritures').actives, bornes('annee', DateTime(2026, 10, 30)), libelleCompte: cpaCompteLibelle);
       expect(find.text(money(r.ca)), findsWidgets);
       expect(find.text(money(r.variable)), findsOneWidget);
-      expect(find.text(money(r.fixe)), findsOneWidget);
-      expect(find.text(money(r.marge)), findsOneWidget);
+      // Direction, 01/12/2026 : quatre cartes : « Charges fixes » et « Marge sur coût variable » quittent l'écran (les montants fixes se lisent compte par compte plus bas).
       expect(find.text(money(r.seuil)), findsOneWidget);
       expect(find.text(money(r.securite)), findsOneWidget);
       expect(find.textContaining('est une proposition'), findsOneWidget);
       expect(find.textContaining('Le seuil n’est pas atteint sur la période retenue.'), findsOneWidget);
     });
 
-    casM14('basculer un compte : le seuil se recalcule, la décision est écrite au magasin ET journalisée (RG-12)', (t) async {
+    casM14('basculer un compte : le seuil se recalcule, la décision est écrite au magasin ET journalisée', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-seuil-rentabilite');
       final avant = cpbSeuilRentabilite(m.collection('ecritures').actives, bornes('annee', DateTime(2026, 10, 30)), libelleCompte: cpaCompteLibelle);
@@ -218,7 +217,7 @@ void main() {
       final apres = cpbSeuilRentabilite(m.collection('ecritures').actives, bornes('annee', DateTime(2026, 10, 30)),
           natures: {'604100': 'fixe'}, libelleCompte: cpaCompteLibelle);
       expect(apres.fixe, avant.fixe + 6482000);
-      expect(find.text(money(apres.fixe)), findsOneWidget);
+      // Direction, 01/12/2026 : la carte « Charges fixes » est retirée ; le recalcul se lit sur les charges variables.
       expect(find.text(money(apres.variable)), findsOneWidget);
       // le journal est plafonné à 400 entrées : on lit la DERNIÈRE, pas la longueur
       // Lot L1 : la famille (l'administrateur) qui corrige la répartition la VALIDE du même geste ; cette ligne de validation est donc en tête, la ligne du
@@ -229,13 +228,39 @@ void main() {
       expect(reglage['action'], 'Création', reason: 'la première correction crée la fiche de réglage ; les suivantes la modifient');
     });
 
+    // Demande du 10/12/2026 : la colonne à droite du graphique de couverture porte la répartition des charges (anneau), calculée par le domaine.
+    casM14('second graphique : la répartition des charges fixes et variables, montants et parts du domaine (cpbRepartitionCharges)', (t) async {
+      final m = magasinComplet();
+      await ouvrir(t, m, 'm12-seuil-rentabilite');
+      final r = cpbSeuilRentabilite(m.collection('ecritures').actives, bornes('annee', DateTime(2026, 10, 30)), libelleCompte: cpaCompteLibelle);
+      final rep = cpbRepartitionCharges(fixe: r.fixe, variable: r.variable)!;
+      final carte = find.byKey(const Key('seuil:repartition-charges'));
+      expect(find.descendant(of: carte, matching: find.text('Répartition des charges : fixes et variables')), findsOneWidget);
+      expect(find.descendant(of: carte, matching: find.byKey(const Key('graphique:anneau'))), findsOneWidget);
+      expect(find.descendant(of: carte, matching: find.text('Charges fixes — ${money(rep.fixe)} (${pourcent(rep.partFixe)})')), findsOneWidget);
+      expect(find.descendant(of: carte, matching: find.text('Charges variables — ${money(rep.variable)} (${pourcent(rep.partVariable)})')), findsOneWidget);
+      // À côté du graphique de couverture, sur la même rangée (grand écran).
+      final couverture = find.ancestor(of: find.text('Couverture des charges par le chiffre d’affaires'), matching: find.byType(CarteSigh)).first;
+      expect(t.getTopLeft(carte).dy, t.getTopLeft(couverture).dy);
+      expect(t.getTopLeft(carte).dx, greaterThan(t.getTopLeft(couverture).dx));
+    });
+
+    casM14('sans charge sur la période : la répartition dit « _____ », jamais un anneau vide ni 0 %', (t) async {
+      final m = magasinComplet();
+      await ouvrir(t, m, 'm12-seuil-rentabilite', horloge: DateTime(2031, 6, 30, 10));
+      final carte = find.byKey(const Key('seuil:repartition-charges'));
+      expect(find.descendant(of: carte, matching: find.textContaining('Répartition non calculable')), findsOneWidget);
+      expect(find.descendant(of: carte, matching: find.byKey(const Key('graphique:anneau'))), findsNothing);
+      expect(find.descendant(of: carte, matching: find.textContaining('0,0')), findsNothing);
+    });
+
     casM14('une correction déjà écrite survit au rechargement de l\'écran', (t) async {
       final m = magasinComplet();
       m.collection('reglages').inserer({'id': 'naturesCharges', 'valeur': {'604100': 'fixe'}});
       await ouvrir(t, m, 'm12-seuil-rentabilite');
       final r = cpbSeuilRentabilite(m.collection('ecritures').actives, bornes('annee', DateTime(2026, 10, 30)),
           natures: {'604100': 'fixe'}, libelleCompte: cpaCompteLibelle);
-      expect(find.text(money(r.fixe)), findsOneWidget);
+      expect(find.text(money(r.variable)), findsOneWidget); // Direction, 01/12/2026 : plus de carte « Charges fixes »
       expect(find.byTooltip('Basculer en variable'), findsWidgets);
     });
 
@@ -247,6 +272,8 @@ void main() {
       expect(find.text('incalculable'), findsOneWidget);
       expect(find.text('marge sur coût variable nulle ou négative'), findsOneWidget);
       expect(find.textContaining('Le seuil ne peut pas être calculé.'), findsOneWidget);
+      // 10/12/2026 : le graphique de couverture n'a PAS de barre pour le seuil incalculable (jamais 0) et le dit.
+      expect(find.byKey(const Key('seuil:graphique-incalculable')), findsOneWidget);
       expect(find.text('—'), findsWidgets);
     });
 
@@ -385,7 +412,7 @@ void main() {
       expect(find.text('Modifications enregistrées.'), findsOneWidget);
     });
 
-    casM14('archiver : motif obligatoire, annulable, jamais supprimé (RG-14)', (t) async {
+    casM14('archiver : motif obligatoire, annulable, jamais supprimé', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-budgets');
       await toucherM14(t, find.byTooltip('Archiver').first);
@@ -525,7 +552,7 @@ void main() {
       expect(f['fournisseur'], 'Nouveau fournisseur');
     });
 
-    casM14('archiver : motif obligatoire, annulable, jamais supprimé (RG-14)', (t) async {
+    casM14('archiver : motif obligatoire, annulable, jamais supprimé', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-immobilisations');
       await toucherM14(t, find.byTooltip('Archiver').first);
@@ -608,7 +635,7 @@ void main() {
       expect(find.text('Clôturé'), findsWidgets);
     });
 
-    casM14('archiver un compte : motif obligatoire consigné au journal, jamais supprimé (RG-14)', (t) async {
+    casM14('archiver un compte : motif obligatoire consigné au journal, jamais supprimé', (t) async {
       final m = magasinComplet();
       await ouvrir(t, m, 'm12-banques');
       await toucherM14(t, find.byTooltip('Archiver').first);

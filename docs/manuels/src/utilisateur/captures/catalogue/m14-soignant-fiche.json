@@ -1,0 +1,17 @@
+{
+ "id": "m14-soignant-fiche",
+ "titre": "Fiche prescripteur / exécutant",
+ "libelle": "Fiche prescripteur / exécutant",
+ "domaine": "RH",
+ "module": "M14",
+ "moduleLibelle": "Personnel de soins",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m14-soignant-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 970
+}

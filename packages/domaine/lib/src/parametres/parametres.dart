@@ -66,11 +66,18 @@ class DefinitionParametre {
     this.geste,
     this.min,
     this.max,
+    this.bornesStrictes = false,
+    this.adopteLe,
   });
   final String cle;
   final String famille;
   final TypeParametre type;
   final Object? defaut;
+
+  /// LE DÉFAUT EST-IL ADOPTÉ par la Direction (RD-N77, 09/12/2026) ? Une définition porte la MARQUE [adopteALInstallation], jamais une date : la DATE d'adoption est celle
+  /// de l'INSTALLATION (décision de l'utilisateur du 10/12/2026 : le jour où la clinique installe le logiciel et adopte la configuration). Elle est écrite dans la version 0 par
+  /// [Parametres.semer] ; la mention « adopté par la Direction le JJ/MM/AAAA, à contresigner par … » la lit ([mentionAvecDateAdoption]). `null` : pas d'adoption.
+  final String? adopteLe;
   final String libelle;
   final String aide;
   final List<String>? choix;
@@ -85,6 +92,19 @@ class DefinitionParametre {
   /// D'où vient la valeur par défaut (document ou décision). `null` : à dire à l'écran comme « proposition à valider ».
   final String? source;
 
+  /// La source TELLE QU'ELLE S'AFFICHE (Direction, 24/11/2026) : une citation de décision de la Direction ou un chemin de fichier du dépôt (`docs/...`) ne s'affiche pas
+  /// (elle reste dans [source], donnée du domaine). S'il y a un propos après « : », seul ce propos s'affiche ; sinon rien (`null`).
+  String? get sourceAffichee {
+    final s = source;
+    if (s == null) return null;
+    if (!RegExp(r'docs/|[Dd]écisions? de la Direction|DECISIONS-').hasMatch(s)) return s;
+    final i = s.indexOf(' : ');
+    if (i < 0) return null;
+    var reste = s.substring(i + 3).replaceAll(RegExp(r'\s*\((voir )?docs/[^)]*\)'), '').trim();
+    if (reste.isEmpty || RegExp(r'docs/|DECISIONS-').hasMatch(reste)) return null;
+    return reste[0].toUpperCase() + reste.substring(1);
+  }
+
   /// Faux : le réglage s'enregistre mais l'écran qu'il commande ne le lit pas encore (lot à venir). L'écran des paramètres le dit.
   final bool branche;
   final String? appliquePar;
@@ -92,6 +112,10 @@ class DefinitionParametre {
   /// Les bornes acceptées d'un seuil entier ([seuilEntierA]) : hors bornes, la valeur lue retombe sur le défaut semé. `null` : pas de borne propre.
   final int? min;
   final int? max;
+
+  /// Vrai : l'ÉCRITURE d'une nouvelle version hors de [min]..[max] est REFUSÉE en le nommant (`hors_bornes`), au lieu de s'enregistrer et de retomber sur le défaut à la lecture
+  /// (paramètres de clinique, décision AO du 23/11/2026).
+  final bool bornesStrictes;
 
   /// Le GESTE RÉSERVÉ qui règle ce paramètre (identifiant de `gestesReserves`), quand le seul droit d'éditer l'écran des paramètres ne suffit pas (la limite d'export,
   /// Direction du 16/11/2026). `null` : le droit d'éditer l'écran suffit.
@@ -127,12 +151,16 @@ class Parametre {
     this.sensible = false,
     this.mobile = false,
     this.source,
+    this.adopteLe,
   });
   final String cle;
   final String famille;
   final TypeParametre type;
   final Object? valeur;
   final Object? defaut;
+
+  /// La date d'adoption de cette version par la Direction (AAAA-MM-JJ ; version 0 semée : la date d'INSTALLATION, décision du 10/12/2026), `null` sinon (RD-N77).
+  final String? adopteLe;
 
   /// AAAA-MM-JJ, ou `null` pour la version 0 semée (« depuis toujours »).
   final String? dateEffet;
@@ -163,6 +191,7 @@ class Parametre {
         sensible: j['sensible'] == true,
         mobile: j['mobile'] == true,
         source: j['source'] as String?,
+        adopteLe: j['adopteLe'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -180,7 +209,26 @@ class Parametre {
         'sensible': sensible,
         'mobile': mobile,
         'source': source,
+        if (adopteLe != null) 'adopteLe': adopteLe,
       };
+}
+
+/// LA MARQUE d'un défaut ADOPTÉ par la Direction dans une définition ([DefinitionParametre.adopteLe]) : ce n'est pas une date (aucune date écrite en dur). La version 0 semée
+/// reçoit à sa place la DATE D'INSTALLATION (décision de l'utilisateur du 10/12/2026, [Parametres.semer]) ; lue telle quelle, la marque ne donne aucune date à la mention.
+const String adopteALInstallation = 'installation';
+
+/// LA DATE D'ADOPTION ÉCRITE DANS UNE MENTION (RD-N77, Direction, 09/12/2026) : « Adopté par la Direction, à contresigner par … » devient « Adopté par la Direction le
+/// JJ/MM/AAAA, à contresigner par … » avec la date LUE de la version ([adopteLe], AAAA-MM-JJ) ; « Décision de la Direction : … » devient « Décision de la Direction du
+/// JJ/MM/AAAA : … ». Sans date valide, ou si la mention porte déjà une date, elle passe inchangée. Fonction PURE.
+String mentionAvecDateAdoption(String mention, String? adopteLe) {
+  if (adopteLe == null || !Parametres.dateValide(adopteLe)) return mention;
+  final jj = '${adopteLe.substring(8, 10)}/${adopteLe.substring(5, 7)}/${adopteLe.substring(0, 4)}';
+  final m = RegExp(r'(adopt[ée]e?s?|décid[ée]e?s?|valid[ée]e?s?) par la Direction|décisions? de la Direction', caseSensitive: false).firstMatch(mention);
+  if (m == null) return mention;
+  final suite = mention.substring(m.end);
+  if (RegExp(r'^\s*(le|du) \d').hasMatch(suite)) return mention;
+  final lien = m.group(0)!.toLowerCase().startsWith('décision') ? 'du' : 'le';
+  return '${mention.substring(0, m.end)} $lien $jj$suite';
 }
 
 /// La valeur en vigueur à une date, avec d'où elle vient (`version` ou `defaut`).
@@ -275,7 +323,7 @@ class Parametres {
     for (final k in const ['cle', 'famille', 'type', 'auteur']) {
       final v = c[k];
       if (v is! String || v.trim().isEmpty) {
-        return _r(k == 'auteur' ? 'auteur_manquant' : 'champ_manquant', 'Le champ « $k » est obligatoire${k == 'auteur' ? ' (RG-12 : aucune action anonyme)' : ''}.', 'Renseigner le champ');
+        return _r(k == 'auteur' ? 'auteur_manquant' : 'champ_manquant', 'Le champ « $k » est obligatoire${k == 'auteur' ? ' (aucune action anonyme)' : ''}.', 'Renseigner le champ');
       }
     }
     final type = TypeParametre.depuis(c['type']);
@@ -310,7 +358,7 @@ class Parametres {
       }
     }
     if (c['mobile'] == true && (c['sensible'] == true || parFamillesJamaisMobile.contains(c['famille']))) {
-      return _r('mobile_interdit', '« $cle » ne peut pas aller sur un téléphone : ${c['sensible'] == true ? 'paramètre sensible' : 'famille « ${c['famille']} » réservée'} (RG-13).', 'Retirer l\'envoi au téléphone de la définition');
+      return _r('mobile_interdit', '« $cle » ne peut pas aller sur un téléphone : ${c['sensible'] == true ? 'paramètre sensible' : 'famille « ${c['famille']} » réservée'}.', 'Retirer l\'envoi au téléphone de la définition');
     }
     return null;
   }
@@ -332,6 +380,13 @@ class Parametres {
   }) {
     if (definition == null) {
       return ResultatParametre.refuse(_r('parametre_inconnu', 'Aucune définition pour ce paramètre.', 'Déclarer le paramètre dans le registre des paramètres'));
+    }
+    if (definition.bornesStrictes && (definition.min != null || definition.max != null)) {
+      final n = valeur is num ? valeur : num.tryParse('${valeur ?? ''}');
+      if (n == null || n != n.truncate() || (definition.min != null && n < definition.min!) || (definition.max != null && n > definition.max!)) {
+        return ResultatParametre.refuse(_r('hors_bornes', 'La valeur de « ${definition.cle} » doit être un entier de ${definition.min ?? '…'} à ${definition.max ?? '…'} (reçu « ${valeur ?? ''} »).',
+            'Saisir un entier dans les bornes'));
+      }
     }
     final version = versions.where((v) => v.cle == definition.cle).fold<int>(0, (m, v) => v.version > m ? v.version : m) + 1;
     final fiche = Parametre(
@@ -355,7 +410,10 @@ class Parametres {
   }
 
   /// La version 0 : le défaut SEMÉ, identique sur tous les postes (ni date ni auteur variables), de sorte que deux semis indépendants ne divergent pas.
-  static Parametre semer(DefinitionParametre d) => Parametre(
+  ///
+  /// DATE D'ADOPTION (décision de l'utilisateur du 10/12/2026) : un défaut adopté ([DefinitionParametre.adopteLe] non nul) reçoit [installeLe], la date d'INSTALLATION
+  /// (AAAA-MM-JJ) que la mère passe au semis ; sans elle (ou illisible), aucune date n'est inventée. Seule la mère sème : les fileuls reçoivent ses fiches, donc sa date.
+  static Parametre semer(DefinitionParametre d, {String? installeLe}) => Parametre(
         cle: d.cle,
         famille: d.famille,
         type: d.type,
@@ -370,5 +428,6 @@ class Parametres {
         sensible: d.sensible,
         mobile: d.mobile,
         source: d.source,
+        adopteLe: d.adopteLe != null && installeLe != null && dateValide(installeLe) ? installeLe : null,
       );
 }

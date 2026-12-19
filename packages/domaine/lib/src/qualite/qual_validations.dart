@@ -62,7 +62,7 @@ const qualArbitrages = [
 const qualValidees = [
   ('Tarifs des actes (valeurs d’attente du 20/08)',
       'ARRÊTÉS par la Direction — plus aucun tarif provisoire au catalogue vivant ; la semence garde le marquage historique.'),
-  ('Valorisation des 34 références SAGE',
+  ('Valorisation des 34 références reprises',
       'Médiane de catégorie CONFIRMÉE ; révisable à la première facture fournisseur (surcouche tracée).'),
   ('Les quatre groupes d’articles', 'CONFIRMÉS — ils cessent d’être une proposition.'),
   ('Questionnaire de satisfaction', 'VALIDÉ — le recueil peut s’appuyer dessus.'),
@@ -111,7 +111,7 @@ List<QualFile> qualFilesValidation({
         'm7-besoins',
         'clipboard-list',
         nonAmorcee: !besoins),
-    QualFile('Commandes fournisseur à valider (RG-04)', 'Directrice Administrative',
+    QualFile('Commandes fournisseur à valider', 'Directrice Administrative',
         commandes ? _actives(commandesToutes).where((x) => x['statutCommande'] == 'attente_validation').length : null,
         'm7-commandes', 'shopping-cart',
         nonAmorcee: !commandes),
@@ -127,7 +127,7 @@ List<QualFile> qualFilesValidation({
         _actives(resultatsImagerie).where((r) => r['statut'] != 'rendu').length, 'm2-imagerie-demandes', 'scan-line'),
     QualFile(
         'Échéances fiscales dépassées',
-        'Comptable / DAF',
+        'Comptable / Direction',
         _actives(echeancesFiscales)
             .where((e) => !_v(e['paye']) && '${e['echeance'] ?? ''}'.compareTo(aujourdhui) < 0 && e['echeance'] != null)
             .length,

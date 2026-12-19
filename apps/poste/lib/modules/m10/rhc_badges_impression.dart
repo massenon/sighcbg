@@ -10,6 +10,8 @@ import 'rhb_commun.dart';
 import 'rhc_badge_carte.dart';
 import 'rhc_badges.dart';
 import 'rhc_commun.dart';
+import 'rhe_commun.dart' show rheRefus;
+import 'rhf_dossier.dart' show RhfLotsBadges, rhfEnregistrerLotImprime;
 
 /// `m10-badges-impression` — « Planche d'impression des badges » : pour les cliniques SANS imprimante à cartes, dix badges sur une feuille A4 avec des repères de
 /// découpe. Un badge RETIRÉ n'est jamais proposé : réimprimer une carte retirée la remettrait en circulation. Le pied normalisé (date, utilisateur, identifiant) va sur la
@@ -22,19 +24,11 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
   @override
   String get description => 'Sélection multiple puis pose sur feuille A4 avec repères de découpe, ou impression carte par carte.';
   @override
-  String get regle =>
-      'Deux voies, selon le matériel : l’imprimante à cartes reçoit une carte à la fois, au format CR80 ; la planche A4 en pose dix par feuille, à découper. Un badge retiré n’est jamais proposé à l’impression — réimprimer une carte retirée la remettrait en circulation.';
-
-  @override
-  Widget build(BuildContext context) => RhbEcoute(collections: const ['badges', 'modelesBadge', 'personnel'], construire: _corps);
+  Widget build(BuildContext context) => RhbEcoute(collections: const ['badges', 'modelesBadge', 'personnel', rh2ColLotsBadges], construire: _corps);
 
   Widget _corps(BuildContext context, ContexteEcran c) {
     final rows = trierPar([for (final b in rhbActives(c, 'badges')) if (rhcEtatBadge(b['etat']).actif) b], (b) => b['agent']);
-    final services = trierPar([for (final s in rhcGrouper(rows, (b) => '${b['service'] ?? ''}').keys) if (s.isNotEmpty) OptionChamp(s)], (o) => o.libelle);
     return rhbEspace([
-      const NoteSigh(
-          'La planche pose dix badges par feuille (2 × 5 au format CR80). Sélectionner davantage de cartes engendre les feuilles nécessaires, dans l’ordre du tableau.',
-          icone: LucideIcons.printer),
       TableauSigh(
         titre: 'Badges imprimables',
         lignes: rows,
@@ -44,7 +38,7 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
         messageVide: 'Aucun badge en cours — en émettre au registre des badges.',
         filtres: [
           FiltreTableau(nom: 'etat', libelle: 'État', options: [for (final e in rhcEtatsBadge) if (e.actif) OptionChamp(e.id, e.label)]),
-          FiltreTableau(nom: 'service', libelle: 'Service', options: services),
+          filtreService(existants: [for (final b in rows) b['service']]),
         ],
         // « Imprimer la planche » est une commande de l'émission : ABSENTE sans le droit d'écrire (jamais grisée).
         actionsGroupe: (ctx, selection, effacer) => [
@@ -68,6 +62,8 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
               onPressed: () => afficherApercuBadge(context, c, badge: b, modele: rhcModeleDe(c, b), agent: rhaAgentPar(c.magasin, b['personnelId']))),
         ],
       ),
+      // PLANCHE PRÉPARÉE et LOTS IMPRIMÉS (Direction, 06/12/2026) : chaque planche imprimée est enregistrée (badges, date, auteur).
+      RhfLotsBadges(imprimerPlanche: (ctx, badges) => _planche(ctx, c, badges)),
       rhcSource('Registre des badges — seuls les badges en cours de validité sont proposés.'),
     ]);
   }
@@ -77,6 +73,9 @@ class EcranBadgesImpression extends StatelessWidget with EcranMaquette {
       ToastsSigh.afficher(ctx, 'Sélectionner au moins un badge.', type: TypeToast.attention);
       return;
     }
+    // LE LOT IMPRIMÉ s'enregistre (badges, date, auteur) ; un badge retiré ou perdu refuse le lot entier, nommé.
+    final refus = rhfEnregistrerLotImprime(c, selection);
+    if (refus != null) return rheRefus(ctx, refus);
     final modeles = rhbActives(c, 'modelesBadge');
     // Le gabarit est celui du PREMIER badge sélectionné, à défaut le modèle par défaut.
     final modele = rhcModeleNormalise(c.magasin.collection('modelesBadge').parId(selection.first['modeleId']) ?? rhcModeleParDefaut(modeles), modeles);

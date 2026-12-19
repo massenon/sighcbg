@@ -17,7 +17,7 @@ import '../m4/mat_commun.dart';
 /// saisie en modale, archivage annulable (RG-14). Les RÈGLES sont dans `packages/domaine/lib/src/configuration/cfa_regles.dart`, rejouées sur les
 /// vecteurs de la maquette ; ces fichiers ne font que les mettre en page.
 
-const cfaSignDa = Signature('La Directrice Administrative', qualite: PaiQualite.daf);
+const cfaSignDa = Signature('La Direction', qualite: PaiQualite.daf);
 const cfaSignDm = Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical);
 
 IconData cfaIcone(String nom) => switch (nom) {
@@ -136,7 +136,9 @@ void cfaSaisir(BuildContext ctx,
     String prefixeId = 'ID',
     bool Function(BuildContext ctx, Map<String, Object?> saisie, Fiche? existante)? avant,
     void Function(Fiche creee)? apres,
-    ValidationCrud? validation}) {
+    void Function(Fiche existante, Fiche modifiee)? apresModification,
+    ValidationCrud? validation,
+    SigleUnique? sigle}) {
   final c = ContexteEcran.of(ctx);
   final ctl = ControleurFormulaire(champs, existante != null ? {for (final e in (preparer?.call(existante) ?? existante).entries) e.key: e.value is num ? '${e.value}' : e.value} : initiales);
   afficherModale<void>(ctx,
@@ -161,7 +163,13 @@ void cfaSaisir(BuildContext ctx,
                     return;
                   }
                   if (avant != null && !avant(ctx, saisie, existante)) return;
-                  final f = fiche(saisie, existante);
+                  var f = fiche(saisie, existante);
+                  // Règle « sigle unique » (domaine) : doublon refusé et nommé, collision signalée et sigle suivant libre attribué.
+                  if (sigle != null) {
+                    final s = appliquerSigleUnique(ctx, sigle, col, f, existante);
+                    if (s == null) return;
+                    f = s;
+                  }
                   if (validation != null) {
                     // Lot L1 : la famille qui enregistre VALIDE (une ligne de journal, état inclus) ; hors famille l'élément repasse « à valider ».
                     final r = await ValidationPoste(c).enregistrer(ctx, validation, col,
@@ -179,6 +187,7 @@ void cfaSaisir(BuildContext ctx,
                       apres?.call(r.fiche);
                     } else {
                       ToastsSigh.afficher(ctx, 'Modifications enregistrées.', type: TypeToast.succes, annuler: r.annuler);
+                      apresModification?.call(existante, f);
                     }
                     return;
                   }
@@ -194,6 +203,7 @@ void cfaSaisir(BuildContext ctx,
                   } else {
                     final annuler = col.mettreAJour(existante['id'], f);
                     ToastsSigh.afficher(ctx, 'Modifications enregistrées.', type: TypeToast.succes, annuler: annuler);
+                    apresModification?.call(existante, f);
                   }
                 }),
           ]);
@@ -203,7 +213,7 @@ void cfaSaisir(BuildContext ctx,
 void cfaArchiver(BuildContext ctx, CollectionMagasin col, Fiche f) async {
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Archiver cet enregistrement ?',
-      message: 'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+      message: 'Archivage logique : la donnée reste consultable et l’opération est annulable.',
       libelleOk: 'Archiver',
       dangereux: true);
   if (motif == null || !ctx.mounted) return;
@@ -246,14 +256,21 @@ class CfaTableau extends StatelessWidget {
     this.taille = TailleModale.lg,
     this.creer = true,
     this.apres,
+    this.apresModification,
     this.largeurTiroir = 672,
     this.validation,
     this.archivage,
+    this.refusArchivage,
+    this.effetArchivage,
     this.peutEcrire,
+    this.sigle,
   });
 
   /// Un GESTE RÉSERVÉ plutôt que le droit d'éditer l'écran (types et modalités de versement : `versement_regler`) : quand il est fourni, il décide seul de la création, de la modification et de l'archivage ; refusé, ces commandes sont ABSENTES.
   final bool Function(ContexteEcran)? peutEcrire;
+
+  /// Le champ qui porte un sigle ou un code court UNIQUE : la règle [sigleUnique] du domaine s'applique à l'enregistrement.
+  final SigleUnique? sigle;
 
   final String collection;
   final List<ColonneTableau> colonnes;
@@ -286,11 +303,20 @@ class CfaTableau extends StatelessWidget {
   final String messageVide;
   final bool archivable;
 
+  /// La GARDE de l'archivage d'une ligne (un type déjà utilisé, un poste porteur…) : le refus nommé (code, motif, geste) ou `null`. La même garde vaut pour la commande de ligne ET pour l'archivage de la sélection.
+  final RefusArchivage? Function(Fiche)? refusArchivage;
+
+  /// L'écriture d'archivage d'UNE fiche quand elle fait plus que [CollectionMagasin.archiver] (réaffecter les sous-postes) : elle rend l'annulation. Partagée avec l'archivage de la sélection.
+  final VoidCallback Function(CollectionMagasin, Fiche)? effetArchivage;
+
   /// `false` : la commande « Modifier » générique est absente (l'appelant fournit la sienne par [actionsLigneSup] : les postes de l'organigramme passent par le moteur du domaine).
   final bool modifiable;
   final TailleModale taille;
   final bool creer;
   final void Function(Fiche)? apres;
+
+  /// Après une MODIFICATION acceptée (la fiche d'avant, les valeurs écrites) : le texte en vigueur d'un type de pièce devient une nouvelle version datée.
+  final void Function(Fiche existante, Fiche modifiee)? apresModification;
   final double largeurTiroir;
 
   /// `validation: { famille, cible?, siChange? }` de `K.actionsLigne` : bouton Valider par ligne (moteur commun), et modifier remet « à valider ».
@@ -321,6 +347,14 @@ class CfaTableau extends StatelessWidget {
             sensInitial: sensInitial,
             nomExport: nomExport,
             messageVide: messageVide,
+            archivage: archivable && peutArchiver
+                ? ArchivageLot(
+                    collection: col,
+                    droit: true,
+                    refuser: refusArchivage,
+                    archiver: effetArchivage == null ? null : (f, _) => effetArchivage!(col, f),
+                    entite: entite)
+                : null,
             actions: [
               if (creer && peutEditer)
                 BoutonSigh(
@@ -337,7 +371,11 @@ class CfaTableau extends StatelessWidget {
                         taille: taille,
                         prefixeId: prefixeId,
                         avant: avant,
+                        sigle: sigle,
                         apres: apres)),
+              // VALIDATION EN MASSE (24/11/2026) : le même geste que le bouton de la ligne, répété ; absent hors des rôles de la famille et sans élément à valider.
+              if (validation != null)
+                if (ValidationPoste(c).boutonMasse(ctx, validation!, rows) case final b?) b,
               ...actions,
             ],
             actionsLigne: (ctx2, f) => [
@@ -354,10 +392,29 @@ class CfaTableau extends StatelessWidget {
               ...?actionsLigneSup?.call(ctx2, f),
               if (modifiable && peutEditer)
                 BoutonIcone(
+                    key: Key('cfa:modifier:${f['id']}'),
                     icone: LucideIcons.pencil,
                     libelle: 'Modifier',
-                    onPressed: () => cfaSaisir(ctx2, col: col, champs: champs(f), fiche: _fiche, existante: f, titreCreation: titreCreation, entite: entite, taille: taille, avant: avant, preparer: preparer, validation: validation)),
-              if (archivable && peutArchiver) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => (archivage ?? cfaArchiver)(ctx2, col, f)),
+                    onPressed: () => cfaSaisir(ctx2,
+                        col: col,
+                        champs: champs(f),
+                        fiche: _fiche,
+                        existante: f,
+                        titreCreation: titreCreation,
+                        entite: entite,
+                        taille: taille,
+                        avant: avant,
+                        preparer: preparer,
+                        validation: validation,
+                        sigle: sigle,
+                        apresModification: apresModification)),
+              if (archivable && peutArchiver) BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () {
+                if (refusArchivage?.call(f) case final r?) {
+                  ToastsSigh.afficher(ctx2, 'Archivage refusé : ${r.motif}', type: TypeToast.erreur, detail: '${r.code} — ${r.geste}', duree: const Duration(seconds: 12));
+                  return;
+                }
+                (archivage ?? cfaArchiver)(ctx2, col, f);
+              }),
               ...?actionsLigneApres?.call(ctx2, f),
             ],
           );

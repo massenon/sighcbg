@@ -1,0 +1,191 @@
+{
+ "nom": "m21-mon-service",
+ "taille": [
+  412.0,
+  1500.0
+ ],
+ "echelle": 2,
+ "largeurReference": 520,
+ "boutons": [
+  {
+   "libelle": "Fait",
+   "rect": [
+    297.4,
+    576.0,
+    90.6,
+    48.0
+   ]
+  },
+  {
+   "libelle": "Administrer",
+   "rect": [
+    243.4,
+    656.0,
+    144.6,
+    48.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mobile": [
+   0.0,
+   0.0,
+   412.0,
+   1500.0
+  ],
+  "Agenda du jour|Dossiers du lot|Mon service": [
+   0.0,
+   0.0,
+   412.0,
+   1500.0
+  ],
+  "bandeau": [
+   0.0,
+   104.0,
+   412.0,
+   36.0
+  ],
+  "service-fraicheur": [
+   0.0,
+   140.0,
+   412.0,
+   32.0
+  ],
+  "service-patient-ADM1": [
+   12.0,
+   184.0,
+   388.0,
+   532.0
+  ],
+  "service-constante-ADM1": [
+   24.0,
+   268.0,
+   364.0,
+   40.0
+  ],
+  "service-alerte-ADM1-CONSTANTE_PERIMEE": [
+   48.0,
+   340.0,
+   340.0,
+   60.0
+  ],
+  "service-alerte-ADM1-SOIN_EN_RETARD": [
+   48.0,
+   404.0,
+   340.0,
+   40.0
+  ],
+  "service-alerte-ADM1-ORDRE_URGENT": [
+   48.0,
+   448.0,
+   340.0,
+   40.0
+  ],
+  "service-fait-T1": [
+   297.4,
+   576.0,
+   90.6,
+   48.0
+  ],
+  "service-administrer-PR1|0": [
+   243.4,
+   656.0,
+   144.6,
+   48.0
+  ],
+  "ouvrir-synchro": [
+   268.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "ouvrir-lot": [
+   316.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "ouvrir-reglages": [
+   364.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "onglet-agenda": [
+   43.6,
+   56.0,
+   103.5,
+   46.0
+  ],
+  "onglet-dossiers": [
+   179.1,
+   56.0,
+   101.1,
+   46.0
+  ],
+  "onglet-mon-service": [
+   312.2,
+   56.0,
+   83.8,
+   46.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Synchronisation",
+   "rect": [
+    272.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Lot de tournée",
+   "rect": [
+    320.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Réglages",
+   "rect": [
+    368.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": [
+  {
+   "libelle": "Agenda du jour",
+   "rect": [
+    43.6,
+    56.0,
+    103.5,
+    46.0
+   ]
+  },
+  {
+   "libelle": "Dossiers du lot",
+   "rect": [
+    179.1,
+    56.0,
+    101.1,
+    46.0
+   ]
+  },
+  {
+   "libelle": "Mon service",
+   "rect": [
+    312.2,
+    56.0,
+    83.8,
+    46.0
+   ]
+  }
+ ]
+}

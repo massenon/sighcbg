@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'ged_commun.dart';
+import 'ged_v3.dart';
 
 /// `ged-workflow` — « Workflow de validation » : la FILE de validation des documents déposés (contrôle, signature, classement). On y valide ou l'on
 /// rejette, on n'y crée pas : un document se dépose depuis la bibliothèque, un rejet le renvoie à son déposant avec son motif.
@@ -38,7 +39,8 @@ class EcranWorkflowGed extends StatelessWidget with EcranMaquette {
           final actifs = col.actives;
           final enAttente = [
             for (final d in actifs)
-              if (d['etatValidation'] == 'en_attente') d
+              // Vague 3 : un document du circuit de rédaction n'entre pas dans cette file (sa validation passe par le visa du chef de service puis la Direction).
+              if (d['etatValidation'] == 'en_attente' && gedEtapeCircuit(d) == null) d
           ];
           int nb(String e) => actifs.where((d) => d['etatValidation'] == e).length;
           return Column(
@@ -83,6 +85,8 @@ class EcranWorkflowGed extends StatelessWidget with EcranMaquette {
                           ],
                         ])),
                 const SizedBox(height: 16),
+                gedTableauCircuit(context, c, actifs),
+                if (actifs.any((d) => gedEtapeCircuit(d) != null && gedEtapeCircuit(d) != 'publie')) const SizedBox(height: 16),
                 _tableau(context, c, col, enAttente),
                 const SizedBox(height: 16),
                 const NoteSigh(

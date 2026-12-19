@@ -1,0 +1,95 @@
+{
+ "nom": "relais-27-superadmin-mdp-refuse",
+ "ecran": "/panneau/superadmin",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  387
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1051,
+    155.3,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    517,
+    236.3,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    1051,
+    236.3,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Changer le mot de passe",
+   "rect": [
+    39,
+    292.3,
+    200.6,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:CHANGER LE MOT DE PASSE": [
+   14,
+   14.6,
+   1102,
+   358.7
+  ],
+  "champ:Mot de passe actuel": [
+   39,
+   155.3,
+   1052,
+   40
+  ],
+  "champ:Nouveau mot de passe": [
+   39,
+   236.3,
+   518,
+   40
+  ],
+  "champ:Confirmation du mot de passe": [
+   573,
+   236.3,
+   518,
+   40
+  ],
+  "champ:Nouveau mot de passe (12 caractères au moins)": [
+   39,
+   211.3,
+   518,
+   65
+  ],
+  "champ:Confirmation": [
+   573,
+   211.3,
+   518,
+   65
+  ],
+  "erreur:La confirmation ne correspond pas.": [
+   39,
+   69.8,
+   1052,
+   48.5
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

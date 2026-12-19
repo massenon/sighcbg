@@ -2,9 +2,9 @@
  "id": "m3-cpa",
  "titre": "Consultation pré-anesthésique",
  "libelle": "Consultation pré-anesthésique",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M3",
- "moduleLibelle": "Hospitalisation",
+ "moduleLibelle": "Bloc opératoire & anesthésie",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 471
+ "dureeMs": 756
 }

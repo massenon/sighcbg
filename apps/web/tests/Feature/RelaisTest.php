@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Relais\Synchro\Reglages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -18,7 +20,7 @@ class RelaisTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['relais.secret_mere' => self::SECRET, 'relais.seuil_battement_ms' => 1000, 'relais.banc' => false]);
+        config(['relais.secret_mere' => self::SECRET, 'relais.banc' => false]);
     }
 
     private function mere(): array
@@ -48,6 +50,15 @@ class RelaisTest extends TestCase
         $this->assertDatabaseHas('relais_codes', ['hash' => hash('sha256', $a['code']), 'utilise' => true]);
     }
 
+    /** 24/11/2026 : un code déclaré sans empreinte était accepté (`{ok:true}`) sans rien enregistrer : la mère croyait le code posé. Refus nommé, rien d'écrit. */
+    public function test_un_code_declare_sans_empreinte_valable_est_refuse_et_rien_n_est_ecrit(): void
+    {
+        $avant = \DB::table('relais_codes')->count();
+        $this->postJson('/mere/code', [], $this->mere())->assertStatus(422)->assertJson(['code' => 'hash_invalide']);
+        $this->postJson('/mere/code', ['hash' => 'pas-une-empreinte'], $this->mere())->assertStatus(422)->assertJson(['code' => 'hash_invalide']);
+        $this->assertSame($avant, \DB::table('relais_codes')->count());
+    }
+
     /** E1600 : la mère déclare le profil et la fonction avec le code ; le relais les range comme ÉTIQUETTE, sans en tirer aucun droit. */
     public function test_le_profil_et_la_fonction_du_code_sont_une_etiquette_recopiee_a_l_appairage(): void
     {
@@ -59,20 +70,17 @@ class RelaisTest extends TestCase
     }
 
     /** Un appareil déjà appairé ne reprend pas un autre code : changer de fonction exige un NOUVEL appareil. Le code n'est pas consommé. */
-    public function test_un_code_echu_est_refuse_en_le_nommant_et_un_code_en_cours_ou_sans_echeance_reste_valable(): void
+    public function test_un_code_d_appairage_n_expire_jamais_meme_si_une_mere_ancienne_declare_une_echeance(): void
     {
         $echu = 'ECHU-'.bin2hex(random_bytes(3));
         $this->postJson('/mere/code', ['hash' => hash('sha256', $echu), 'expire_le' => (int) (microtime(true) * 1000) - 1000], $this->mere())->assertOk();
-        $this->postJson('/appairage', ['code' => $echu, 'uuid' => 'tel-echu'])->assertStatus(403)->assertJson(['code' => 'code_expire']);
-        $this->assertDatabaseMissing('relais_appareils', ['uuid' => 'tel-echu']);
-
-        $encours = 'COURS-'.bin2hex(random_bytes(3));
-        $this->postJson('/mere/code', ['hash' => hash('sha256', $encours), 'expire_le' => (int) (microtime(true) * 1000) + 900000], $this->mere())->assertOk();
-        $this->postJson('/appairage', ['code' => $encours, 'uuid' => 'tel-cours'])->assertOk()->assertJsonStructure(['jeton']);
+        $this->assertDatabaseHas('relais_codes', ['hash' => hash('sha256', $echu), 'expire_le' => null]);
+        $this->postJson('/appairage', ['code' => $echu, 'uuid' => 'tel-echu'])->assertOk()->assertJsonStructure(['jeton']);
 
         $ancien = 'ANCIEN-'.bin2hex(random_bytes(3));
         $this->postJson('/mere/code', ['hash' => hash('sha256', $ancien)], $this->mere())->assertOk();
         $this->postJson('/appairage', ['code' => $ancien, 'uuid' => 'tel-ancien'])->assertOk();
+        $this->postJson('/appairage', ['code' => $ancien, 'uuid' => 'tel-autre'])->assertStatus(403)->assertJson(['code' => 'code_utilise']);
     }
 
     public function test_un_appareil_deja_appaire_ne_reprend_pas_un_code(): void
@@ -160,7 +168,11 @@ class RelaisTest extends TestCase
         $this->getJson('/admin/etat', $this->mere())->assertOk()->assertJson(['alerte_battement' => true]); // jamais vue
         $this->postJson('/mere/battement', [], $this->mere())->assertOk();
         $this->getJson('/admin/etat', $this->mere())->assertJson(['alerte_battement' => false]);
-        usleep(1300 * 1000); // seuil de 1000 ms
+        // Le seuil est le RÉGLAGE en base (« mère silencieuse », 5 minutes par défaut) : une mère qui a battu il y a 3 minutes est vivante…
+        DB::table('relais_meta')->where('k', 'battement')->update(['v' => (string) ((int) (microtime(true) * 1000) - 180000)]);
+        $this->getJson('/admin/etat', $this->mere())->assertJson(['alerte_battement' => false]);
+        // … jusqu'à ce que la Direction ramène le seuil à 2 minutes.
+        $this->assertSame([], Reglages::poser(['mere_en_retard_min' => 1, 'mere_silencieuse_min' => 2], 'test'));
         $this->getJson('/admin/etat', $this->mere())->assertJson(['alerte_battement' => true]);
     }
 

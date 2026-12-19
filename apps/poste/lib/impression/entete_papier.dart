@@ -32,7 +32,7 @@ class EnteteLegal extends StatelessWidget {
               child: Padding(
                   padding: EdgeInsets.only(right: 8 * k),
                   child: Column(key: const Key('entete:gauche'), mainAxisSize: MainAxisSize.min, children: [
-                    LogoClinique(largeur: _logo * k, hauteur: _logo * k),
+                    LogoClinique(largeur: _logo * k, hauteur: _logo * k, impression: true),
                     if (e.devise.isNotEmpty)
                       Padding(
                           padding: EdgeInsets.only(top: 4 * k),

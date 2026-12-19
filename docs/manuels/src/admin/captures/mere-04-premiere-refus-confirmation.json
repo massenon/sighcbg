@@ -1,0 +1,164 @@
+{
+ "nom": "mere-04-premiere-refus-confirmation",
+ "ecran": "ins-premiere",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Créer le compte",
+   "rect": [
+    874.4,
+    682.5,
+    448.0,
+    44.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "autonome|ins-premiere": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "acces:lisere-coeur": [
+   32.0,
+   32.0,
+   1376.0,
+   3.0
+  ],
+  "acces:lisere-sante": [
+   32.0,
+   35.0,
+   1376.0,
+   3.0
+  ],
+  "acces:panneau-contenu": [
+   130.4,
+   240.0,
+   560.0,
+   497.0
+  ],
+  "logo-clinique": [
+   135.4,
+   245.0,
+   54.0,
+   54.0
+  ],
+  "acces:nom-clinique": [
+   208.4,
+   244.0,
+   358.3,
+   24.0
+  ],
+  "acces:carte": [
+   874.4,
+   206.5,
+   448.0,
+   564.0
+  ],
+  "ins:nom": [
+   874.4,
+   330.5,
+   448.0,
+   38.0
+  ],
+  "ins:identifiant": [
+   874.4,
+   406.5,
+   448.0,
+   38.0
+  ],
+  "ins:motdepasse": [
+   874.4,
+   482.5,
+   448.0,
+   40.0
+  ],
+  "ins:motdepasse:oeil": [
+   1282.4,
+   482.5,
+   40.0,
+   40.0
+  ],
+  "ins:confirmation": [
+   874.4,
+   560.5,
+   448.0,
+   40.0
+  ],
+  "ins:confirmation:oeil": [
+   1282.4,
+   560.5,
+   40.0,
+   40.0
+  ],
+  "acces:erreur": [
+   874.4,
+   632.5,
+   448.0,
+   34.0
+  ],
+  "ins:creer": [
+   874.4,
+   682.5,
+   448.0,
+   44.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Afficher le mot de passe",
+   "rect": [
+    1286.4,
+    486.5,
+    32.0,
+    32.0
+   ]
+  },
+  {
+   "message": "Afficher le mot de passe",
+   "rect": [
+    1286.4,
+    564.5,
+    32.0,
+    32.0
+   ]
+  }
+ ],
+ "onglets": []
+}

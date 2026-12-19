@@ -1,10 +1,13 @@
 import '../format/format_fr.dart';
 import '../format/recherche.dart' show trierPar;
 import '../impression/identite.dart';
+import '../mere/sms.dart' show smsModelesProposes;
 import '../numerotation/numerotation.dart';
+import '../patients/pat_pieces.dart' show patSegmentDirection;
 import '../parametres/enumerations.dart';
+import '../validation/validation.dart' show valInstant;
 
-/// RÈGLES DE CFG — dix écrans de configuration : organisation, identité, référentiel tarifaire, catalogue à deux prix, en-têtes, types de pièces, rappels,
+/// RÈGLES DE CFG — dix écrans de configuration : organisation, identité, référentiel tarifaire, catalogue tarifaire, en-têtes, types de pièces, rappels,
 /// certificats, natures de facture, catalogue de l'imagerie. Portées de `prototype_html/assets/js/modules/configuration.js` et rejouées sur les vecteurs
 /// de la maquette (`test/vecteurs/cfg.json`, engendré par `prototype_html/build/vecteurs-cfg.js`). Symboles préfixés `cfa` / `Cfa`.
 
@@ -52,7 +55,7 @@ class CfaNs145 {
   static const dateSignature = '2026-08-06';
   static const dateEffet = '2026-08-07';
   /// La QUALITÉ du signataire : son nom se lit au dossier du personnel (`paiSignataire`), jamais dans le code.
-  static const signataire = 'Directrice Administrative';
+  static const signataire = 'La Direction';
   static const source = 'DOC — Note de service NS 145/08/DA/CBG/2026';
 }
 
@@ -224,7 +227,7 @@ num cfaEffectifTotal(Iterable<CfaNoeud> noeuds) =>
     noeuds.fold<num>(0, (s, n) => s + n.effectif + cfaEffectifTotal(n.enfants));
 
 List<CfaKpi> cfaKpisOrganisation({required int secteurs, required int postes, required num effectif, required int roles}) => [
-      CfaKpi('Secteurs de la clinique', nombre(secteurs), 'layers', 'navy', 'NS 145 du 06/08/2026'),
+      CfaKpi('Secteurs de la clinique', nombre(secteurs), 'layers', 'navy', 'Note de service du 06/08/2026'),
       CfaKpi('Postes de l’organigramme', nombre(postes), 'network', 'info'),
       CfaKpi('Effectif porté', nombre(effectif), 'users-round', 'success'),
       CfaKpi('Rôles RBAC', nombre(roles), 'shield', 'neutral'),
@@ -394,11 +397,14 @@ List<({String texte, String ton})> cfaNotesActes(Iterable<CfaFiche> actes) {
   ];
 }
 
-/// L'onglet « Certificats et Attestations » : les types de pièce sans tarif au catalogue (une pièce non tarifée se délivre, elle ne se facture pas).
-String? cfaNoteSansTarif(Iterable<CfaFiche> typesActifs) {
-  final sans = typesActifs.where((t) => !cfaVrai(t['tarifCode'])).toList();
+/// L'onglet « Certificats et Attestations » : les types de pièce sans tarif au catalogue, CALCULÉS (jamais un texte écrit en dur) à partir des types actifs et des codes du
+/// catalogue « Tarifs et prix » ([codesCatalogue]). Image 183 (Direction, 25/11/2026) : un catalogue VIDE n'a rien à comparer, aucun bandeau ; un catalogue rempli ne nomme que les types
+/// réellement sans tarif (pas de prestation rattachée, ou une prestation absente du catalogue). État court : l'explication de fin du bandeau est retirée.
+String? cfaNoteSansTarif(Iterable<CfaFiche> typesActifs, {required Set<String> codesCatalogue}) {
+  if (codesCatalogue.isEmpty) return null;
+  final sans = typesActifs.where((t) => !cfaVrai(t['tarifCode']) || !codesCatalogue.contains('${t['tarifCode']}')).toList();
   if (sans.isEmpty) return null;
-  return '${nombre(sans.length)} type(s) de pièce sans tarif au catalogue : ${sans.map((t) => t['libelle']).join(', ')}. Une pièce non tarifée se délivre, elle ne se facture pas — rattacher son acte depuis « Types de pièces certifiantes ».';
+  return '${nombre(sans.length)} type(s) de pièce sans tarif au catalogue : ${sans.map((t) => t['libelle']).join(', ')}.';
 }
 
 /// Tri par défaut du catalogue des actes : secteur, ordre naturel français.
@@ -448,7 +454,7 @@ List<({String texte, String ton})> cfaNotesCatalogue(Iterable<CfaFiche> rows) {
   ];
 }
 
-/// Création d'un acte du catalogue à deux prix : NON COUVERT = non assurable ; un prix absent (ou un assuré absent sans exclusion) est « à valider ».
+/// Création d'un acte du catalogue tarifaire : NON COUVERT = non assurable ; un prix absent (ou un assuré absent sans exclusion) est « à valider ».
 CfaFiche cfaFicheTarif(Map<String, Object?> saisie) {
   final v = {...saisie};
   v['prixNonAssure'] = cfaNombre(v['prixNonAssure']);
@@ -482,7 +488,7 @@ String cfaCouverture(CfaFiche r) {
 // =============================================================================================================================================
 
 /// Numérotation d'une pièce certifiante : « <SIGLE> n°/n°/CBG/<direction>/<année> » (le sigle de la clinique, lu de l'identité).
-String cfaNumerotationPiece(CfaFiche t, int annee) => '${t['sigle']} n°/n°/${IdentiteClinique.sigle}/${t['direction']}/$annee';
+String cfaNumerotationPiece(CfaFiche t, int annee) => '${t['sigle']} n°/n°/${IdentiteClinique.sigle}/${patSegmentDirection(t['direction'])}/$annee';
 
 List<CfaKpi> cfaKpisTypesPiece({required int types, required int tarifes, required int collisions, required int delivrees}) => [
       CfaKpi('Types de pièces', nombre(types), 'stamp', 'navy'),
@@ -516,13 +522,66 @@ const cfaVariablesMessage = <(String, String)>[
 
 /// Les modèles proposés à l'amorçage, à valider par la Direction : (occasion, intitulé, texte).
 const cfaModelesProposes = <(String, String, String)>[
-  ('anniversaire', 'Anniversaire', 'Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être.'),
-  ('nouvel_an', 'Vœux de nouvel an', 'Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : santé, paix et prospérité à vous et à toute votre famille.'),
+  ('anniversaire', 'Anniversaire', 'Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être.'),
+  ('nouvel_an', 'Vœux de nouvel an', 'Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : paix et prospérité à vous et à toute votre famille.'),
   ('fete', 'Vœux de fête', 'Bonjour {{nom}}, {{clinique}} vous souhaite une excellente fête, entouré des vôtres.'),
   ('rdv', 'Rappel de rendez-vous', 'Bonjour {{nom}}, nous vous rappelons votre rendez-vous à {{clinique}} le {{rdv}}. Pour toute modification, appelez le {{telephone}}.'),
-  ('resultat', 'Résultat disponible', 'Bonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux heures d’ouverture.'),
-  ('echeance', 'Rappel de règlement', 'Bonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercions de bien vouloir passer à la caisse.'),
+  ('resultat', 'Résultat disponible', 'Bonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{telephone}}'),
+  ('echeance', 'Rappel de règlement', 'Bonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votre dossier. Tél : {{telephone}}'),
 ];
+
+/// Décision de la Direction (02/12/2026) : le canal SMS est PROPOSÉ pour les six modèles. Les quatre textes d'origine qui portaient un mot interdit (« santé », « résultat ») ou une formulation
+/// financière (« reliquat reste dû ») sont reformulés de façon neutre ; la liste des mots interdits, elle, n'est pas assouplie. (occasion, ancien texte de la semence) -> nouveau texte.
+const cfaModelesSemesReformules = <(String, String, String)>[
+  ('anniversaire', 'Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être.',
+      'Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être.'),
+  ('nouvel_an', 'Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : santé, paix et prospérité à vous et à toute votre famille.',
+      'Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : paix et prospérité à vous et à toute votre famille.'),
+  ('resultat', 'Bonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux heures d’ouverture.',
+      'Bonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{telephone}}'),
+  ('echeance', 'Bonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercions de bien vouloir passer à la caisse.',
+      'Bonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votre dossier. Tél : {{telephone}}'),
+];
+
+/// Migration d'un poste DÉJÀ AMORCÉ : les fiches dont le texte est encore celui de l'ancienne semence (jamais un texte que la clinique a réécrit) -> {identifiant: nouveau texte}. Idempotente :
+/// une fiche reformulée n'est plus rendue.
+Map<String, String> cfaModelesSemesAReformuler(Iterable<Map<String, Object?>> fiches) {
+  final out = <String, String>{};
+  for (final f in fiches) {
+    for (final m in cfaModelesSemesReformules) {
+      if ('${f['occasion']}' == m.$1 && '${f['texte']}' == m.$2) out['${f['id']}'] = m.$3;
+    }
+  }
+  return out;
+}
+
+/// Décision de la Direction (02/12/2026) : « tout valider ». Les modèles proposés à l'amorçage naissent VALIDÉS (`aValider` faux, validation tracée) ; ils restent modifiables, et la
+/// modification d'un modèle validé le remet « à valider » par la règle ordinaire des validations. Le mot « proposé » ne reste que dans la source, sans « à valider ».
+const cfaSourceModeleValide = 'Modèle proposé, validé par la Direction';
+const cfaSourceModeleSmsValide = 'Modèle SMS proposé, validé par la Direction';
+
+/// Les traces d'une validation de modèle : `aValider` levé, qui, quand. [maintenant] : l'horloge du poste.
+Map<String, Object?> cfaTracesModeleValide(DateTime maintenant) =>
+    {'aValider': false, 'valideLe': valInstant(maintenant), 'validePar': 'Direction', 'valideRole': 'Direction'};
+
+/// Les modèles proposés d'un poste DÉJÀ AMORCÉ qui attendent encore la validation : encore « à valider », jamais validés, et dont le TEXTE est celui de la semence (un modèle que la clinique
+/// a réécrit garde son état). Rend les identifiants ; la correction se pose par [cfaCorrectionModeleSeme]. Idempotente : un modèle validé n'est plus rendu.
+List<String> cfaModelesSemesAValider(Iterable<Map<String, Object?>> fiches) {
+  final textes = {for (final m in [...cfaModelesProposes, ...smsModelesProposes]) '${m.$1}|${m.$3}'};
+  return [
+    for (final f in fiches)
+      if (f['aValider'] == true &&
+          (f['valideLe'] == null || '${f['valideLe']}'.trim().isEmpty) &&
+          textes.contains('${f['occasion']}|${f['texte']}'))
+        '${f['id']}'
+  ];
+}
+
+/// Ce qu'on écrit sur un modèle semé à valider : les traces de validation, et la source débarrassée de la mention « à valider » (la source des modèles d'origine est remplacée).
+Map<String, Object?> cfaCorrectionModeleSeme(Map<String, Object?> fiche, DateTime maintenant) => {
+      ...cfaTracesModeleValide(maintenant),
+      'source': fiche['canal'] == 'sms' ? cfaSourceModeleSmsValide : cfaSourceModeleValide,
+    };
 
 const cfaNomExemple = 'ODJIPIAR YUDJOUVOU Mibu';
 

@@ -15,7 +15,9 @@
                 <p>Dernier signe il y a {{ intdiv($age, 1000) }} s.</p>
             @endif
         </div>
-        <div class="carte"><h2>Appareils actifs</h2><div class="valeur">{{ $actifs }}</div><p>{{ $revoques }} révoqué(s)</p></div>
+        <div class="carte"><h2>Appareils actifs</h2><div class="valeur">{{ $actifs }}</div><p>{{ $postes }} poste(s) fileul(s) relié(s), {{ $telephones }} téléphone(s) ; {{ $revoques }} révoqué(s)</p></div>
+        <div class="carte"><h2>Appareils en retard</h2><div class="valeur">{{ $enRetard }}</div><p>{{ $silencieux }} silencieux ; {{ $aRelever }} enveloppe(s) à relever</p></div>
+        <div class="carte"><h2>Échecs de dépôt</h2><div class="valeur">{{ $echecsJour }}</div><p>aujourd’hui ; {{ $renvoisJour }} renvoi(s)</p></div>
         <div class="carte"><h2>Enveloppes stockées</h2><div class="valeur">{{ $total }}</div>
             <p>Dernier dépôt : {{ \App\Relais\Format::date($dernier) }}</p></div>
         <div class="carte"><h2>Alertes</h2><div class="valeur">{{ $ouvertes }}</div><p>en cours</p></div>

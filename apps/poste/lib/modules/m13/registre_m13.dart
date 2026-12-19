@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/config_poste.dart';
 import 'adm_registres.dart';
 import 'adm_vues.dart';
+import 'evenements_indesirables.dart';
 import 'pta_vues.dart';
 import 'qual_enquetes.dart';
 import 'qual_publique.dart';
@@ -17,6 +18,8 @@ final Map<String, ConstruireEcran> ecransM13 = {
   'm13-courriers': (c, cfg) => const EcranCourriers(),
   'm13-reunions': (c, cfg) => const EcranReunions(),
   'm13-evenements': (c, cfg) => const EcranEvenements(),
+  // Lot 2 des écrans (Direction, 08/12/2026) : les événements indésirables.
+  'm13-evenements-indesirables': (c, cfg) => const EcranEvenementsIndesirables(),
   'm13-plan-annuel': (c, cfg) => const EcranPlanAnnuel(),
   'm13-notes-service': (c, cfg) => const EcranNotesService(),
   'm13-ambulance': (c, cfg) => const EcranAmbulance(),

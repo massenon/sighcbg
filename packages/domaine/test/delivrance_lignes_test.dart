@@ -212,7 +212,7 @@ void main() {
       expect(etatDispensation(appliquer(o, r3)), 'servie');
     });
 
-    test('RG-03 : le CUMUL des lignes d’un même produit est contrôlé, le refus NOMME l’article, rien n’est écrit', () {
+    test('Le CUMUL des lignes d’un même produit est contrôlé, le refus NOMME l’article, rien n’est écrit', () {
       final o = ord(meds: [
         {'produitId': 'P4', 'produit': 'ADRENALINE 1 MG INJ', 'quantite': 3},
         {'produitId': 'P4', 'produit': 'ADRENALINE 1 MG INJ', 'quantite': 3},
@@ -260,7 +260,7 @@ void main() {
           throwsA(isA<RefusDelivrance>().having((r) => r.motif, 'motif', contains('« PARACETAMOL 500 MG CP » : non réglée à la caisse'))));
     });
 
-    test('RG-05 : le mouvement porte le lot FEFO — le premier à périmer, hors périmé et hors épuisé', () {
+    test('Le mouvement porte le lot FEFO — le premier à périmer, hors périmé et hors épuisé', () {
       final lots = [
         {'id': 'a', 'produitId': 'P1', 'numeroLot': 'L-PERIME', 'datePeremption': '2026-10-01', 'quantiteRestante': 10},
         {'id': 'b', 'produitId': 'P1', 'numeroLot': 'L-2027', 'datePeremption': '2027-05-01', 'quantiteRestante': 10},

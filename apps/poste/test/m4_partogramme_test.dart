@@ -10,6 +10,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'fuseau_aide.dart';
 
 /// `m4-partogramme` : le travail suivi, la ligne d'action franchie (note + indicateur), l'ouverture d'un partogramme, les mesures (tri par heure,
 /// clôture à 10 cm, alerte sonore), rejoués sur les vecteurs de la maquette.
@@ -22,7 +23,7 @@ final reg = obj(jsonDecode(File('../../packages/domaine/test/vecteurs/mat_regles
 final lect = obj(jsonDecode(File('../../packages/domaine/test/vecteurs/mat_lectures.json').readAsStringSync()));
 final saisies = obj(jsonDecode(File('../../packages/domaine/test/vecteurs/mat_saisies.json').readAsStringSync()));
 final part = obj(reg['partogramme']);
-final auj = DateTime(2026, 8, 16, 12);
+final auj = instantMaquette(2026, 8, 16, 12);
 
 String s(Object? v) => '${v ?? ''}'.replaceAll(RegExp(r'[\s  ]'), '');
 
@@ -120,7 +121,8 @@ void main() {
     final att = liste(o['nouveau']).single;
     final f = col.toutes.first;
     expect(f['reference'], att['reference']);
-    expect(f['debut'], att['debut']);
+    // « 2026-08-16 » « 08:00 » sont saisis : une heure du mur, écrite à l'instant où il est 08h00 au poste (fuseau_aide.dart)
+    expect(f['debut'], instantMural('${att['debut']}'));
     expect(f['mesures'], isEmpty);
     expect(f['clos'], false);
     expect(f['patient'], att['patient']);

@@ -605,12 +605,12 @@
     ]
    ],
    "attendu": {
-    "accepte": true,
+    "accepte": false,
     "nbLignes": 1,
     "compte": {
      "valides": 0,
-     "avertissements": 1,
-     "refus": 0
+     "avertissements": 0,
+     "refus": 1
     },
     "coherentCsv": true,
     "problemes": [
@@ -618,14 +618,14 @@
       "n": 2,
       "colonne": "Date de péremption",
       "code": "PEREMPTION_PASSEE",
-      "niveau": "avertissement",
+      "niveau": "refus",
       "valeur": "2020-01-01"
      }
     ],
     "etats": [
      [
       2,
-      "avertissement"
+      "refus"
      ]
     ]
    }
@@ -3272,7 +3272,7 @@
     "lots",
     "mouvements"
    ],
-   "source": "Inventaire SAGE 100 « Grand Stock » du 15/07/2026 (docs/) : 184 articles, 12 080 unités, 3 976 459 FCFA.",
+   "source": "Inventaire du Grand Stock du 15/07/2026 (docs/) : 184 articles, 12 080 unités, 3 976 459 FCFA.",
    "fichier": "modele-import-grand-stock",
    "entetes": [
     "Code article",
@@ -3361,7 +3361,7 @@
    "cibles": [
     "personnel"
    ],
-   "source": "Organigramme et liste du personnel de la clinique (docs/) : 44 agents.",
+   "source": "Organigramme et liste du personnel de la clinique (docs/).",
    "fichier": "modele-import-personnel",
    "entetes": [
     "Matricule",
@@ -3465,7 +3465,7 @@
    "cibles": [
     "patients"
    ],
-   "source": "Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend (CDCT 4.3).",
+   "source": "Registre papier des dossiers (environ 18 000) : seule l’identité administrative se reprend.",
    "fichier": "modele-import-patients",
    "entetes": [
     "Code dossier",

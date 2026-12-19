@@ -1,0 +1,17 @@
+{
+ "id": "m2-maladies-declaration",
+ "titre": "Maladies à déclaration obligatoire",
+ "libelle": "Maladies à déclaration obligatoire",
+ "domaine": "Soins",
+ "module": "M2",
+ "moduleLibelle": "Urgences & santé publique",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m2-maladies-declaration"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 780
+}

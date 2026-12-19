@@ -23,6 +23,7 @@ import 'cfa_regles.dart' show CfaFiche;
 import 'cfb_donnees.dart';
 import 'cfb_regles.dart' show cfbDateReelle, cfbJourOuvrable;
 import '../numerotation/numerotation.dart';
+import 'cfg_regles_versionnees.dart' show refusValidationMention, mentionValideePar;
 
 export '../referentiels/versions_datees.dart' show isoJour, veilleIso, versionEnVigueur;
 
@@ -55,11 +56,13 @@ CfbRefus? cfbControleFileul(bool fileul) => fileul
 CfbRefus? cfbControleValidation({required String? role, bool fileul = false, String Function(String?)? libelleRole, DroitsGestes? gestes}) {
   final f = cfbControleFileul(fileul);
   if (f != null) return f;
-  if (role == null || !(gestes ?? gestesOrigine()).peut(role, gesteFiscalValiderConfiguration)) {
+  // J3 (Direction, 09/12/2026) : l'administrateur valide toujours (même règle que les mentions, `refusValidationMention`), même si la fiche de rôle lui retirait le geste.
+  final admin = role != null && refusValidationMention(posteRattache: false, role: role, libelleRole: '', professionnels: const []) == null;
+  if (role == null || (!admin && !(gestes ?? gestesOrigine()).peut(role, gesteFiscalValiderConfiguration))) {
     final lib = libelleRole != null ? libelleRole(role) : (role ?? 'aucun');
     return CfbRefus('VALIDATION_RESERVEE',
-        'La validation de la configuration fiscale est réservée à la Direction, à la DAF et à l’administrateur système. Profil : $lib.',
-        'Demander à la Direction ou à la DAF de valider depuis son poste.');
+        'La validation de la configuration fiscale est réservée à la Direction et à l’administrateur système. Profil : $lib.',
+        'Demander à la Direction de valider depuis son poste.');
   }
   return null;
 }
@@ -302,17 +305,20 @@ CfbEcritureIdentite cfbNouvelleVersionIdentite(Iterable<CfaFiche> versions, Map<
 
 /// Ce qu'une validation rend : un refus, ou le patch `{valideLe, validePar}` à poser d'un coup sur [ids] (UNE ligne de journal, pas vingt).
 class CfbValidation {
-  const CfbValidation._({this.refus, this.valideLe, this.validePar, this.ids = const [], this.versions = const []});
+  const CfbValidation._({this.refus, this.valideLe, this.validePar, this.valideRole, this.ids = const [], this.versions = const []});
   const CfbValidation.refusee(CfbRefus refus) : this._(refus: refus);
   final CfbRefus? refus;
   bool get ok => refus == null;
   final String? valideLe, validePar;
+
+  /// K4 (Direction, 09/12/2026) : le RÔLE du valideur (son libellé), pour la mention « Validé par <nom> (<rôle>) le JJ/MM/AAAA ».
+  final String? valideRole;
   final List<String> ids;
 
   /// Identité : les numéros de version validés.
   final List<int> versions;
   int get nombre => ids.length;
-  CfaFiche get patch => {'valideLe': valideLe, 'validePar': validePar};
+  CfaFiche get patch => {'valideLe': valideLe, 'validePar': validePar, if (valideRole != null) 'valideRole': valideRole};
 }
 
 /// `PR.validerIdentite()` : la version en force ET les versions à venir reçoivent `valideLe` / `validePar`. Valider ne modifie aucun autre champ.
@@ -328,6 +334,7 @@ CfbValidation cfbValiderIdentite(Iterable<CfaFiche> versions,
   return CfbValidation._(
       valideLe: _horodatage(maintenant),
       validePar: acteur,
+      valideRole: _libelleValideur(role, libelleRole),
       ids: [for (final v in cibles) '${v['id']}'],
       versions: [for (final v in cibles) nombreOuZero(v['version']).toInt()]);
 }
@@ -341,7 +348,14 @@ CfbValidation cfbValiderObligations(Iterable<CfaFiche> obligations,
   if (cibles.isEmpty) {
     return const CfbValidation.refusee(CfbRefus('OBLIGATIONS_ABSENTES', 'Aucune obligation à valider.', 'Réinitialiser le jeu de démonstration (Paramètres système).'));
   }
-  return CfbValidation._(valideLe: _horodatage(maintenant), validePar: acteur, ids: [for (final v in cibles) '${v['id']}']);
+  return CfbValidation._(valideLe: _horodatage(maintenant), validePar: acteur, valideRole: _libelleValideur(role, libelleRole), ids: [for (final v in cibles) '${v['id']}']);
+}
+
+/// Le libellé du rôle du valideur (K4) : celui que rend [libelleRole], sinon l'identifiant du rôle ; `null` sans rôle.
+String? _libelleValideur(String? role, String Function(String?)? libelleRole) {
+  if (role == null || role.isEmpty) return null;
+  final l = libelleRole?.call(role).trim() ?? '';
+  return l.isEmpty ? role : l;
 }
 
 /// L'état affiché par les bandeaux (`PR.etatConfigurationFiscale`) : `a_valider` (rien de validé, jamais), `valide` (toutes les fiches actives
@@ -349,10 +363,13 @@ CfbValidation cfbValiderObligations(Iterable<CfaFiche> obligations,
 /// « Modifiée le D par P depuis la validation du D0 par P0 », RG-12).
 class CfbEtatConfiguration {
   const CfbEtatConfiguration(
-      {required this.etat, required this.nombre, required this.nonValidees, this.valideLe, this.validePar, this.modifieLe, this.modifiePar, this.validationAnterieure});
+      {required this.etat, required this.nombre, required this.nonValidees, this.valideLe, this.validePar, this.valideRole, this.modifieLe, this.modifiePar, this.validationAnterieure});
   final String etat;
   final int nombre, nonValidees;
   final String? valideLe, validePar, modifieLe, modifiePar;
+
+  /// K4 : le rôle du valideur, quand la validation l'a gardé (une validation d'avant le 09/12/2026 n'en porte pas).
+  final String? valideRole;
 
   /// `{valideLe, validePar}` de la dernière validation, quand l'état est `modifie_depuis`.
   final CfaFiche? validationAnterieure;
@@ -401,6 +418,7 @@ CfbEtatConfiguration cfbEtatConfiguration(Iterable<CfaFiche> fiches, Iterable<Cf
       nonValidees: nonValidees.length,
       valideLe: etat == 'valide' ? '${validees.first['valideLe']}' : null,
       validePar: etat == 'valide' ? '${validees.first['validePar']}' : null,
+      valideRole: etat == 'valide' && !_vide(validees.first['valideRole']) ? '${validees.first['valideRole']}' : null,
       modifieLe: derniere,
       modifiePar: derniereModif == null ? null : _auteurModif(derniereModif),
       validationAnterieure: anterieure == null ? null : {'valideLe': anterieure['valideLe'], 'validePar': anterieure['validePar']});
@@ -418,13 +436,14 @@ CfbEtatConfiguration cfbEtatObligations(Iterable<CfaFiche> obligations, Iterable
 String cfbTexteEtat(CfbEtatConfiguration e, String objet, String Function(String iso) dateHeureFr) {
   switch (e.etat) {
     case 'valide':
-      return 'Validé le ${dateHeureFr(e.valideLe!)} par ${e.validePar}.';
+      // K4 (Direction, 09/12/2026) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA. » (la forme unique de toute mention de validation).
+      return mentionValideePar(nom: e.validePar, role: e.valideRole, le: e.valideLe);
     case 'modifie_depuis':
       final a = e.validationAnterieure!;
       return 'Modifié le ${e.modifieLe == null ? '?' : dateHeureFr(e.modifieLe!)} par ${e.modifiePar ?? '?'} depuis la validation du ${dateHeureFr('${a['valideLe']}')} par ${a['validePar']}.';
     default:
       return '$objet à valider (première configuration) : vérifier chaque mention, corriger ce qui doit l’être, puis Valider. '
-          'La validation appartient à la Direction, à la DAF ou à l’administrateur système.';
+          'La validation appartient à la Direction ou à l’administrateur système.';
   }
 }
 
@@ -432,7 +451,7 @@ String cfbTexteEtat(CfbEtatConfiguration e, String objet, String Function(String
 // Obligations fiscales et paramètres ORTB : versions datées
 // =============================================================================================================================================
 
-const String cfbSourceObligations = 'Précisions du comptable (réunion du 19/08/2026) ; calendrier confirmé par la Direction le 25/08/2026';
+const String cfbSourceObligations = 'Précisions du comptable (réunion du 19/08/2026)';
 
 /// La fiche d'une obligation de la SEMENCE (`D.semenceObligations()`) : `type: 'obligation'`, `dateEffet` nul (depuis l'ouverture), non validée.
 CfaFiche cfbFicheDepuisObligation(CfbObligation o, {String? id}) => {
@@ -492,7 +511,7 @@ CfaFiche cfbSemenceOrtbParametres() => {
       'libelle': 'Redevance ORTB',
       'famille': 'ORTB',
       ...PaiParametresOrtb.semence.fiche,
-      'source': 'Direction — précision du 20/08/2026',
+      'source': 'Paramètres d’origine',
       'modifieLe': null,
       'modifiePar': null,
       'motif': null,
@@ -792,7 +811,7 @@ CfbEcritureObligation cfbArreterObligation(Iterable<CfaFiche> obligations,
         'Pour changer son jour, utiliser « Modifier » : une version datée naît et l’arrêt est à reprendre.'));
   }
   if (_vide(decideur)) {
-    return const CfbEcritureObligation.refusee(CfbRefus('DECIDEUR_REQUIS', 'Le décideur de l’arrêt est obligatoire.', 'Nommer celui qui arrête la date (Direction, DAF…).'));
+    return const CfbEcritureObligation.refusee(CfbRefus('DECIDEUR_REQUIS', 'Le décideur de l’arrêt est obligatoire.', 'Nommer celui qui arrête la date (Direction…).'));
   }
   final d = isoJour(dateArret ?? aujourdhui);
   if (d.compareTo(isoJour(aujourdhui)) > 0) {
@@ -830,7 +849,7 @@ CfbEcritureObligation cfbRetirerObligation(Iterable<CfaFiche> obligations,
   if (f != null) return CfbEcritureObligation.refusee(f);
   if (!droitAnnuler) {
     return CfbEcritureObligation.refusee(CfbRefus('RETRAIT_RESERVE',
-        'Le retrait d’une obligation appartient à la DAF ou à l’administrateur système. Profil : ${libelleRole ?? 'aucun'}.', 'Demander à la DAF de retirer l’obligation.'));
+        'Le retrait d’une obligation appartient à la Direction ou à l’administrateur système. Profil : ${libelleRole ?? 'aucun'}.', 'Demander à la Direction de retirer l’obligation.'));
   }
   final fiche = _obligationActive(obligations, id: id, code: code);
   if (fiche == null) return const CfbEcritureObligation.refusee(_obligationInconnue);
@@ -957,12 +976,15 @@ String cfbPeriodeMensuelle(DateTime echeance) {
 /// laissait une mensuelle au jour 31 déborder sur le mois suivant. Le jour tombe désormais au DERNIER JOUR RÉEL du mois ([cfbDateReelle]), le report au jour
 /// ouvrable suivant venant ensuite (jamais en arrière). La période d'une mensuelle est le MOIS PRÉCÉDENT l'échéance : celle de janvier est décembre de
 /// l'exercice d'avant, et non plus « janvier » comme celle de février.
+/// [depuis] : la DATE D'INSTALLATION du logiciel dans la clinique ([cfbDateInstallation]) ; une échéance échue avant ce jour n'existe pas (la clinique n'avait pas
+/// encore le logiciel, elle n'a rien à y payer ni à y rattraper). Absente, rien n'est écarté.
 List<CfaFiche> cfbGenEcheances(int exercice,
     {Iterable<CfaFiche> obligations = const [],
     Iterable<CfaFiche> historique = const [],
     Iterable<CfaFiche>? obligationsFixes,
     required DateTime aujourdhui,
-    bool sansReglement = false}) {
+    bool sansReglement = false,
+    DateTime? depuis}) {
   // L'horloge est OBLIGATOIRE (lot 0, E3838) : la maquette retombait sur la date de son jeu (16/08/2026), qui décidait des échéances réputées réglées.
   final auj = aujourdhui;
   final auj0 = DateTime(auj.year, auj.month, auj.day);
@@ -994,6 +1016,8 @@ List<CfaFiche> cfbGenEcheances(int exercice,
     for (final (o, d) in parCode[code]!) {
       n++;
       final echue = cfbJourOuvrable(d);
+      // Les périodes ANTÉRIEURES à l'installation du logiciel n'existent pas (Direction, 21/11/2026) : aucune échéance échue avant [depuis] n'est engendrée.
+      if (depuis != null && isoJour(echue).compareTo(isoJour(depuis)) < 0) continue;
       final passee = echue.isBefore(auj0);
       final jours = arrondiJs(auj0.difference(echue).inMilliseconds / 86400000).toInt();
       final paye = !sansReglement && passee && jours > 25;
@@ -1092,6 +1116,7 @@ CfbRegeneration cfbRegenererEcheances(Iterable<CfaFiche> echeances,
     required DateTime maintenant,
     required Iterable<CfaFiche> obligations,
     required Iterable<CfaFiche> historique,
+    DateTime? depuis,
     String Function(int rang)? identifiant}) {
   final d = isoJour(dateEffet);
   final quand = _horodatage(maintenant);
@@ -1123,7 +1148,7 @@ CfbRegeneration cfbRegenererEcheances(Iterable<CfaFiche> echeances,
       archiveesIds.add('${e['id']}');
       archivees++;
     }
-    final nouvelles = cfbGenEcheances(annee, obligations: obligations, historique: historique, aujourdhui: maintenant, sansReglement: true).where((n) =>
+    final nouvelles = cfbGenEcheances(annee, obligations: obligations, historique: historique, aujourdhui: maintenant, sansReglement: true, depuis: depuis).where((n) =>
         n['code'] == code && isoJour(n['echeanceTheorique']).compareTo(d) >= 0 && !moisConserves.contains(isoJour(n['echeanceTheorique']).substring(0, 7)));
     for (final n in nouvelles) {
       rang++;

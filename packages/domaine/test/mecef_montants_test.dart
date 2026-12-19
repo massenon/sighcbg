@@ -44,7 +44,7 @@ void main() {
             reason: 'vente $i');
       }
     });
-    test('propriétés : tout est entier, les parts totalisent le net, la base est la part patient', () {
+    test('propriétés : tout est entier, les parts totalisent le net, la base est la facture entière hors part du personnel', () {
       var acceptees = 0;
       for (final c in cas) {
         final res = calculer(m(c['entree']));
@@ -52,7 +52,9 @@ void main() {
         acceptees++;
         final r = res.montants!;
         expect(r.total, r.partAssureur + r.partPersonnel + r.partPatient);
-        expect(r.base, r.partPatient);
+        // 06/12/2026 : la base est la facture ENTIÈRE (part patient + part assureur) ; la part du personnel reste hors base.
+        expect(r.base, r.partPatient + r.partAssureur);
+        expect(r.base, r.total - r.partPersonnel);
         expect(r.total, r.lignes.fold<int>(0, (n, l) => n + l.net));
         expect(r.net, r.base + r.aib);
         expect(r.brut - r.remises, r.total);

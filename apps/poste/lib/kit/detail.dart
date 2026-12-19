@@ -57,6 +57,8 @@ const Map<String, (String, TonSigh)> statutsMetier = {
   'valide': ('Validé', TonSigh.succes),
   'validee': ('Validée', TonSigh.succes),
   'en_attente': ('En attente', TonSigh.attention),
+  // Admission sans lit (VD-24, 08/12/2026) : créée par la décision « Hospitalisation » des urgences quand aucun lit n'est libre.
+  'attente_lit': ('En attente de lit', TonSigh.attention),
   'rejete': ('Rejeté', TonSigh.danger),
   'brouillon': ('Brouillon', TonSigh.neutre),
   'en_cours': ('En cours', TonSigh.info),
@@ -64,6 +66,8 @@ const Map<String, (String, TonSigh)> statutsMetier = {
   'planifiee': ('Planifiée', TonSigh.navy),
   'reporte': ('Reporté', TonSigh.attention),
   'non_honore': ('Non honoré', TonSigh.danger),
+  // Un rendez-vous ANNULÉ par un événement du dossier (décès, avortement : spécification Maternité du 08/12/2026).
+  'annule': ('Annulé', TonSigh.neutre),
   'sortie': ('Sorti', TonSigh.neutre),
   'perime': ('Périmé', TonSigh.danger),
   'alerte': ('Péremption proche', TonSigh.attention),
@@ -72,6 +76,10 @@ const Map<String, (String, TonSigh)> statutsMetier = {
   'normal': ('Normal', TonSigh.succes),
   'moins_8h': ('Moins de 8h', TonSigh.info),
   'plus_8h': ('Plus de 8h', TonSigh.navy),
+  // Sessions de caisse (codes du domaine `session_caisse.dart`, 10/12/2026) : la colonne « Statut » ne montre plus le code brut.
+  'OUVERTE': ('Ouverte', TonSigh.info),
+  'EN_ATTENTE_VALIDATION': ('En attente de validation', TonSigh.attention),
+  'CLOTUREE': ('Clôturée et validée', TonSigh.succes),
 };
 
 Widget statutBadge(Object? cle) {

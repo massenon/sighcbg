@@ -9,6 +9,9 @@ const importCategoriesProduit = <List<String>>[
   ['entretien', 'Produits d’entretien'],
   ['petit_materiel', 'Petit matériel médical'],
   ['immobilisation', 'Immobilisations'],
+  // Ajout de la Direction du 08/12/2026 (hors maquette) : « Autre ». Les jeux d'import ne lisent plus cette liste : ils lisent la graine paramétrée
+  // `libelles.m6.categoriesProduit` (`enumCategoriesProduit`), la même que la fiche article ; elle reste ici alignée sur elle.
+  ['autre', 'Autre'],
 ];
 
 /// Fonctions du personnel (`D.CAPACITES`).
@@ -30,11 +33,10 @@ const importJournaux = <List<String>>[
   ['AN', 'Journal des à-nouveaux'],
 ];
 
-/// Services de la clinique (`D.SERVICES`).
-const importServices = <String>['Médecine générale', 'Maternité', 'Chirurgie', 'Laboratoire', 'Pharmacie', 'Imagerie / Échographie', 'Soins infirmiers', 'Accueil', 'Direction', 'Comptabilité'];
-
 /// Secteurs du catalogue des actes (`D.ACTES`).
-const importSecteursActes = <String>['Médecine générale', 'Chirurgie', 'Maternité', 'Imagerie médicale', 'Soins et observation'];
+/// Complétés le 24/11/2026 (build sans jeu : les tarifs sont vides, la liste ne peut plus se déduire d'eux) des trois secteurs que portent les prestations des classeurs de `docs/donnees-livrees/` :
+/// Hospitalisation, Gynéco-obstétrique, Médecine du travail. Un secteur d'une prestation déjà au référentiel s'y ajoute encore (contexte du jeu « tarifs »).
+const importSecteursActes = <String>['Médecine générale', 'Chirurgie', 'Maternité', 'Imagerie médicale', 'Soins et observation', 'Hospitalisation', 'Gynéco-obstétrique', 'Médecine du travail'];
 
 /// Sections du laboratoire (`SIGH.labo.SECTIONS`) : [identifiant, libellé].
 const importSectionsLabo = <List<String>>[

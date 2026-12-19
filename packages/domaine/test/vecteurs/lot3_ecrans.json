@@ -1,0 +1,344 @@
+{
+  "_source": "Lot 2 des écrans (Direction, 08/12/2026 ; LOTS-ECRANS-2026-12-08.md, RD-L2-01 à 12). Vecteurs écrits à la main ; données d'ESSAI fictives : aucun fournisseur, assureur, patient ni agent réel. Délais, listes et gravités : propositions à valider.",
+  "jour": "2026-12-09",
+  "retours": {
+    "produit": {"id": "P1", "designation": "Article essai", "stock": 30, "stockGros": 20, "cump": 100, "unite": "Boîte"},
+    "lot": {"id": "L1", "produitId": "P1", "numeroLot": "A1", "quantiteRestante": 10},
+    "autreLot": {"id": "L9", "produitId": "P2", "numeroLot": "Z1", "quantiteRestante": 10},
+    "refusSaisie": [
+      {"nom": "fournisseur absent", "fournisseur": "", "motif": "perime", "lot": "lot", "quantite": 2, "code": "RTF_FOURNISSEUR_REQUIS"},
+      {"nom": "motif absent", "fournisseur": "Fournisseur essai", "motif": "", "lot": "lot", "quantite": 2, "code": "RTF_MOTIF_REQUIS"},
+      {"nom": "produit inconnu", "fournisseur": "Fournisseur essai", "motif": "perime", "sansProduit": true, "lot": "lot", "quantite": 2, "code": "RTF_PRODUIT_INCONNU"},
+      {"nom": "lot d'un autre article", "fournisseur": "Fournisseur essai", "motif": "perime", "lot": "autreLot", "quantite": 2, "code": "RTF_LOT_INCONNU"},
+      {"nom": "quantité nulle", "fournisseur": "Fournisseur essai", "motif": "perime", "lot": "lot", "quantite": 0, "code": "RTF_QUANTITE"},
+      {"nom": "au-delà du lot (RG-03)", "fournisseur": "Fournisseur essai", "motif": "perime", "lot": "lot", "quantite": 11, "code": "RG03_STOCK_NEGATIF"},
+      {"nom": "tout le lot", "fournisseur": "Fournisseur essai", "motif": "perime", "lot": "lot", "quantite": 10, "code": null}
+    ],
+    "sortie": {"retour": {"id": "R1", "numero": "RTF-ESSAI-1", "quantite": 4}, "stock": 26, "stockGros": 16, "lotReste": 6, "valeur": 400},
+    "sortieRefus": [
+      {"nom": "au-delà du lot", "retour": {"id": "R2", "numero": "RTF-ESSAI-2", "quantite": 12}, "code": "RG03_STOCK_NEGATIF"},
+      {"nom": "déjà expédié", "retour": {"id": "R3", "numero": "RTF-ESSAI-3", "quantite": 1, "expedieLe": "2026-12-01"}, "code": "RTF_DEJA_EXPEDIE"}
+    ],
+    "etats": [
+      {"retour": {}, "etat": "prepare"},
+      {"retour": {"expedieLe": "2026-12-01"}, "etat": "expedie"},
+      {"retour": {"expedieLe": "2026-12-01", "avoirLe": "2026-12-05"}, "etat": "avoir_recu"},
+      {"retour": {"expedieLe": "2026-12-01", "avoirLe": "2026-12-05", "closLe": "2026-12-06"}, "etat": "clos"}
+    ],
+    "aRecouvrer": {
+      "retours": [
+        {"valeur": 400, "expedieLe": "2026-12-01"},
+        {"valeur": 100},
+        {"valeur": 50, "expedieLe": "2026-12-01", "avoirLe": "2026-12-02"},
+        {"valeur": 999, "expedieLe": "2026-12-01", "statut": "archive"}
+      ],
+      "valeur": 400
+    },
+    "refusAvoir": [
+      {"nom": "pas encore expédié", "retour": {}, "reference": "AV1", "montant": 10, "code": "RTF_ETAT"},
+      {"nom": "sans référence", "retour": {"expedieLe": "2026-12-01"}, "reference": "", "montant": 10, "code": "RTF_AVOIR_REFERENCE"},
+      {"nom": "montant négatif", "retour": {"expedieLe": "2026-12-01"}, "reference": "AV1", "montant": -1, "code": "RTF_AVOIR_MONTANT"},
+      {"nom": "avoir nul accepté", "retour": {"expedieLe": "2026-12-01"}, "reference": "AV1", "montant": 0, "code": null}
+    ],
+    "refusClore": [
+      {"retour": {"expedieLe": "2026-12-01"}, "code": "RTF_ETAT"},
+      {"retour": {"expedieLe": "2026-12-01", "avoirLe": "2026-12-02"}, "code": null}
+    ]
+  },
+  "demandes": {
+    "dispensations": [{"id": "D1"}, {"id": "D2", "factureId": "F1"}],
+    "etats": [
+      {"dotation": {"statutDotation": "annule"}, "visa": true, "etat": "annulee"},
+      {"dotation": {}, "visa": true, "etat": "a_viser"},
+      {"dotation": {"viseLe": "2026-12-08"}, "visa": true, "etat": "a_delivrer"},
+      {"dotation": {}, "visa": false, "etat": "a_delivrer"},
+      {"dotation": {"dispensationId": "D1"}, "visa": true, "etat": "servie"},
+      {"dotation": {"dispensationId": "D2", "admissionId": "A1"}, "visa": true, "etat": "servie"},
+      {"dotation": {"dispensationId": "D1", "recuLe": "2026-12-08"}, "visa": true, "etat": "recue"}
+    ],
+    "refusViser": [
+      {"dotation": {"viseLe": "2026-12-08"}, "etat": "a_delivrer", "code": "DEMANDE_DEJA_VISEE"},
+      {"dotation": {}, "etat": "servie", "code": "DEMANDE_NON_EN_ATTENTE"},
+      {"dotation": {}, "etat": "a_viser", "code": null}
+    ],
+    "refusDelivrer": {"a_viser": "DEMANDE_NON_VISEE", "a_delivrer": null, "servie": "DEMANDE_NON_EN_ATTENTE"},
+    "refusReceptionner": {"servie": null, "recue": "DEMANDE_DEJA_RECUE", "a_delivrer": "DEMANDE_NON_SERVIE"},
+    "_visaRequis": "K7 (Direction, 09/12/2026) : tant qu'aucun chef n'est nommé pour le service de la demande, pas de visa (la pharmacie délivre directement) ; dès qu'un chef est nommé pour CE service à la date, le visa s'active. Services, agents et postes d'ESSAI.",
+    "visaRequis": {
+      "date": "2026-12-09",
+      "services": [
+        {"id": "S-CHIR", "libelle": "Service d'essai A", "chefs": [{"agent": "Agent d'essai A", "depuis": "2026-12-01"}]},
+        {"id": "S-MED", "libelle": "Service d'essai B", "chefs": [{"agent": "Agent d'essai B", "depuis": "2026-12-20"}]},
+        {"id": "S-PED", "libelle": "Service d'essai C"},
+        {"id": "S-MAT", "libelle": "Service d'essai D"}
+      ],
+      "personnel": [
+        {"id": "P4", "nomComplet": "Agent d'essai D", "service": "S-MAT", "statut": "actif"}
+      ],
+      "postes": [
+        {"id": "PO1", "chef": true, "titulaire": "Agent d'essai D", "statut": "actif"}
+      ],
+      "cas": [
+        {"nom": "chef nommé pour le service (désignation datée) : visa requis", "dotation": {"service": "S-CHIR"}, "requis": true, "etat": "a_viser"},
+        {"nom": "le même service désigné par son libellé", "dotation": {"service": "Service d'essai A"}, "requis": true, "etat": "a_viser"},
+        {"nom": "chef nommé seulement à partir d'une date future : pas encore de visa", "dotation": {"service": "S-MED"}, "requis": false, "etat": "a_delivrer"},
+        {"nom": "aucun chef nommé : la pharmacie délivre directement", "dotation": {"service": "S-PED"}, "requis": false, "etat": "a_delivrer"},
+        {"nom": "chef par le poste de l'organigramme (repli) : visa requis", "dotation": {"service": "S-MAT"}, "requis": true, "etat": "a_viser"},
+        {"nom": "demande sans service : pas de visa", "dotation": {}, "requis": false, "etat": "a_delivrer"},
+        {"nom": "chef nommé et demande déjà visée : à délivrer", "dotation": {"service": "S-CHIR", "viseLe": "2026-12-09"}, "requis": true, "etat": "a_delivrer"}
+      ]
+    }
+  },
+  "kits": {
+    "composition": [{"produitId": "P1", "produit": "Article un", "quantite": 2}, {"produitId": "P2", "produit": "Article deux", "quantite": 1}],
+    "etats": [
+      {"kit": {}, "etat": "jamais_controle", "retard": true},
+      {"kit": {"controles": [{"date": "2026-11-01", "manquants": []}]}, "etat": "conforme", "retard": true},
+      {"kit": {"controles": [{"date": "2026-11-01", "manquants": []}, {"date": "2026-11-20", "manquants": [{"produitId": "P2"}]}]}, "etat": "non_conforme", "retard": false},
+      {"kit": {"reassortServiLe": "2026-11-21", "controles": [{"date": "2026-11-20", "manquants": [{"produitId": "P2"}]}]}, "etat": "conforme", "retard": false}
+    ],
+    "delai": 30,
+    "refusKit": [
+      {"nom": "", "lieu": "Urgences", "composition": "ok", "code": "KIT_NOM_REQUIS"},
+      {"nom": "Kit essai", "lieu": "", "composition": "ok", "code": "KIT_LIEU_REQUIS"},
+      {"nom": "Kit essai", "lieu": "Urgences", "composition": [], "code": "KIT_COMPOSITION_VIDE"},
+      {"nom": "Kit essai", "lieu": "Urgences", "composition": [{"produitId": "", "quantite": 1}], "code": "KIT_ARTICLE_INCONNU"},
+      {"nom": "Kit essai", "lieu": "Urgences", "composition": [{"produitId": "P1", "produit": "Article un", "quantite": 0}], "code": "KIT_QUANTITE"},
+      {"nom": "Kit essai", "lieu": "Urgences", "composition": [{"produitId": "P1", "produit": "Article un", "quantite": 1}, {"produitId": "P1", "produit": "Article un", "quantite": 2}], "code": "KIT_ARTICLE_DOUBLE"},
+      {"nom": "Kit essai", "lieu": "Urgences", "composition": "ok", "code": null}
+    ],
+    "reassort": {"kit": {"controles": [{"date": "2026-11-20", "manquants": [{"produitId": "P2", "produit": "Article deux", "quantite": 1}]}]}, "lignes": [{"produitId": "P2", "produit": "Article deux", "quantite": 1}]},
+    "refusReassortir": [
+      {"kit": {"controles": [{"date": "2026-11-20", "manquants": []}]}, "code": "KIT_CONFORME"},
+      {"kit": {"reassortPourControle": "2026-11-20", "controles": [{"date": "2026-11-20", "manquants": [{"produitId": "P2"}]}]}, "code": "KIT_REASSORT_DEJA_DEMANDE"},
+      {"kit": {"controles": [{"date": "2026-11-20", "manquants": [{"produitId": "P2"}]}]}, "code": null}
+    ]
+  },
+  "rappels": {
+    "lots": [
+      {"id": "L1", "produitId": "P1", "numeroLot": "A1", "quantiteRestante": 5},
+      {"id": "L2", "produitId": "P1", "numeroLot": "A2", "quantiteRestante": 3, "bloque": true},
+      {"id": "L3", "produitId": "P2", "numeroLot": "A1", "quantiteRestante": 9}
+    ],
+    "cas": [
+      {"nom": "deux lots, un seul bloqué", "rappel": {"produitId": "P1", "lots": "A1; A2"}, "vises": ["L1", "L2"], "etat": "declare", "unites": 3, "bloquer": null, "retirer": "RAPPEL_ETAT", "clore": "RAPPEL_STOCK_RESTANT"},
+      {"nom": "un lot bloqué (casse ignorée)", "rappel": {"produitId": "P1", "lots": ["a2"]}, "vises": ["L2"], "etat": "bloque", "unites": 3, "bloquer": "RAPPEL_DEJA_BLOQUE", "retirer": null, "clore": "RAPPEL_STOCK_RESTANT"},
+      {"nom": "aucun lot en stock", "rappel": {"produitId": "P1", "lots": "Z9"}, "vises": [], "etat": "declare", "unites": 0, "bloquer": "RAPPEL_AUCUN_LOT_EN_STOCK", "retirer": "RAPPEL_ETAT", "clore": null},
+      {"nom": "retiré du stock", "rappel": {"produitId": "P1", "lots": "A2", "retireLe": "2026-12-08"}, "vises": ["L2"], "etat": "retire", "unites": 3, "bloquer": "RAPPEL_ETAT", "retirer": "RAPPEL_ETAT", "clore": null}
+    ],
+    "refusSaisie": [
+      {"rappel": {"lots": "A1", "source": "fabricant", "motif": "Défaut", "dateRappel": "2026-12-08"}, "code": "RAPPEL_PRODUIT_REQUIS"},
+      {"rappel": {"produitId": "P1", "lots": " ; ", "source": "fabricant", "motif": "Défaut", "dateRappel": "2026-12-08"}, "code": "RAPPEL_LOTS_REQUIS"},
+      {"rappel": {"produitId": "P1", "lots": "A1", "source": "", "motif": "Défaut", "dateRappel": "2026-12-08"}, "code": "RAPPEL_SOURCE_REQUISE"},
+      {"rappel": {"produitId": "P1", "lots": "A1", "source": "fabricant", "motif": "", "dateRappel": "2026-12-08"}, "code": "RAPPEL_MOTIF_REQUIS"},
+      {"rappel": {"produitId": "P1", "lots": "A1", "source": "fabricant", "motif": "Défaut", "dateRappel": "2026-12-10"}, "code": "RAPPEL_DATE"},
+      {"rappel": {"produitId": "P1", "lots": "A1", "source": "fabricant", "motif": "Défaut", "dateRappel": "2026-12-09"}, "code": null}
+    ],
+    "beneficiaires": {
+      "rappel": {"produitId": "P1", "lots": "A1"},
+      "dispensations": [
+        {"reference": "DSP-ESSAI-1", "date": "2026-12-01", "patientCode": "X/1/26", "patient": "Patient Essai", "lignes": [{"produitId": "P1", "lot": "A1", "quantite": 2}, {"produitId": "P2", "lot": "A1", "quantite": 1}]},
+        {"reference": "DSP-ESSAI-2", "statut": "archive", "lignes": [{"produitId": "P1", "lot": "A1", "quantite": 1}]},
+        {"reference": "DSP-ESSAI-3", "lignes": [{"produitId": "P1", "lot": "A7", "quantite": 1}]}
+      ],
+      "references": ["DSP-ESSAI-1"]
+    }
+  },
+  "compta": {
+    "typesEcart": [
+      {"fv": 1000, "enc": 1000, "type": "concorde"},
+      {"fv": 1000, "enc": 1200, "type": "excedent"},
+      {"fv": 1000, "enc": 800, "type": "manque"}
+    ],
+    "rapprochementMois": {
+      "factures": [
+        {"id": "F1", "date": "2026-11-05", "statutMecef": "valide", "montantTTC": 1000, "reliquat": 0},
+        {"id": "F2", "date": "2026-12-01", "statutMecef": "valide", "montantTTC": 500, "reliquat": 0}
+      ],
+      "ecritures": [
+        {"id": "E1", "date": "2026-11-05", "compte": "571100", "debit": 1000, "credit": 0, "pieceId": "F1"},
+        {"id": "E9", "date": "2026-11-01", "journal": "AN", "compte": "411120", "debit": 5000, "credit": 0}
+      ],
+      "mois": ["2026-12", "2026-11"],
+      "ecarts": {"2026-11": 0, "2026-12": -500}
+    },
+    "justifications": [
+      {"mois": "2026-11", "le": "2026-12-01T08:00:00", "texte": "premiere"},
+      {"mois": "2026-11", "le": "2026-12-02T08:00:00", "texte": "seconde"},
+      {"mois": "2026-11", "le": "2026-12-03T08:00:00", "texte": "archivee", "statut": "archive"}
+    ],
+    "justificationEnVigueur": "seconde",
+    "typesTiers": {"411110": "patients", "411120": "assureurs", "401100": "fournisseurs", "421000": "personnel", "445000": "etat", "471000": "autres", "706000": null},
+    "tiers": {
+      "delai": 30,
+      "ecritures": [
+        {"id": "E1", "compte": "411110", "debit": 1000, "credit": 0, "date": "2026-10-01"},
+        {"id": "E2", "compte": "411110", "debit": 0, "credit": 400, "date": "2026-10-05"},
+        {"id": "E3", "compte": "411120", "debit": 300, "credit": 0, "date": "2026-12-01"},
+        {"id": "E4", "compte": "411110", "debit": 200, "credit": 0, "date": "2026-09-01", "lettrage": "A"},
+        {"id": "E5", "compte": "706000", "debit": 0, "credit": 1000, "date": "2026-10-01"},
+        {"id": "E6", "compte": "401100", "debit": 0, "credit": 500, "date": "2026-10-01", "echeance": "2026-12-01"},
+        {"id": "E7", "compte": "411110", "debit": 999, "credit": 0, "date": "2026-10-01", "statut": "archive"}
+      ],
+      "ids": ["E1", "E2", "E3", "E4", "E6"],
+      "echus": ["E1"],
+      "solde": 600,
+      "nonLettre": 400,
+      "echu": 1000
+    },
+    "echeance": {"date": "2026-01-31", "delai": 30, "attendu": "2026-03-02"},
+    "controles": [
+      {"nom": "pièce déséquilibrée et brouillon", "concorde": true, "justifie": false, "ecritures": [
+        {"journal": "CAI", "numero": "P1", "date": "2026-11-02", "debit": 100, "credit": 0, "statut": "validee"},
+        {"journal": "CAI", "numero": "P1", "date": "2026-11-02", "debit": 0, "credit": 100, "statut": "validee"},
+        {"journal": "OD", "numero": "P2", "date": "2026-11-03", "debit": 50, "credit": 0, "statut": "brouillon"},
+        {"journal": "OD", "numero": "P2", "date": "2026-11-03", "debit": 0, "credit": 40, "statut": "brouillon"}
+      ], "ok": [false, false, true]},
+      {"nom": "tout passe", "concorde": true, "justifie": false, "ecritures": [
+        {"journal": "CAI", "numero": "P1", "date": "2026-11-02", "debit": 100, "credit": 0, "statut": "validee"},
+        {"journal": "CAI", "numero": "P1", "date": "2026-11-02", "debit": 0, "credit": 100, "statut": "validee"},
+        {"journal": "OD", "numero": "P9", "date": "2026-12-03", "debit": 50, "credit": 0, "statut": "brouillon"}
+      ], "ok": [true, true, true]},
+      {"nom": "écart MECeF non justifié", "concorde": false, "justifie": false, "ecritures": [], "ok": [true, true, false]},
+      {"nom": "écart MECeF justifié", "concorde": false, "justifie": true, "ecritures": [], "ok": [true, true, true]}
+    ],
+    "clotures": [{"mois": "2026-11", "etat": "clos"}, {"mois": "2026-10", "etat": "rouvert"}],
+    "etatsMois": {"2026-11": "clos", "2026-10": "rouvert", "2026-09": "ouvert"},
+    "refusCloturer": [
+      {"mois": "2026-12", "echec": false, "code": "MOIS_NON_TERMINE"},
+      {"mois": "2026-1", "echec": false, "code": "MOIS_ILLISIBLE"},
+      {"mois": "2026-11", "echec": false, "code": "MOIS_DEJA_CLOS"},
+      {"mois": "2026-09", "echec": true, "code": "CLOTURE_CONTROLE_ECHEC"},
+      {"mois": "2026-09", "echec": false, "code": null},
+      {"mois": "2026-10", "echec": false, "code": null}
+    ],
+    "refusRouvrir": [
+      {"mois": "2026-09", "motif": "Erreur", "code": "MOIS_NON_CLOS"},
+      {"mois": "2026-11", "motif": "", "code": "REOUVERTURE_MOTIF_REQUIS"},
+      {"mois": "2026-11", "motif": "Pièce oubliée", "code": null}
+    ],
+    "garde": [
+      {"nom": "insérer dans un mois clos", "op": "inserer", "fiche": {"date": "2026-11-15", "compte": "571100", "debit": 1}, "refus": true},
+      {"nom": "insérer dans un mois ouvert", "op": "inserer", "fiche": {"date": "2026-12-01", "compte": "571100", "debit": 1}, "refus": false},
+      {"nom": "insérer dans un mois rouvert", "op": "inserer", "fiche": {"date": "2026-10-01", "compte": "571100", "debit": 1}, "refus": false},
+      {"nom": "archiver dans un mois clos", "op": "archiver", "fiche": {"id": "X", "date": "2026-11-15"}, "avant": {"id": "X", "date": "2026-11-15"}, "refus": true},
+      {"nom": "lettrer dans un mois clos", "op": "modifier", "fiche": {"date": "2026-11-15", "compte": "411110", "debit": 100, "statut": "validee", "lettrage": "B"}, "avant": {"date": "2026-11-15", "compte": "411110", "debit": 100, "statut": "validee"}, "refus": false},
+      {"nom": "changer le montant dans un mois clos", "op": "modifier", "fiche": {"date": "2026-11-15", "compte": "411110", "debit": 150, "statut": "validee"}, "avant": {"date": "2026-11-15", "compte": "411110", "debit": 100, "statut": "validee"}, "refus": true},
+      {"nom": "déplacer une écriture dans un mois clos", "op": "modifier", "fiche": {"date": "2026-11-30", "compte": "411110", "debit": 100, "statut": "brouillon"}, "avant": {"date": "2026-12-02", "compte": "411110", "debit": 100, "statut": "brouillon"}, "refus": true},
+      {"nom": "valider un brouillon d'un mois clos", "op": "modifier", "fiche": {"date": "2026-11-15", "compte": "411110", "debit": 100, "statut": "validee"}, "avant": {"date": "2026-11-15", "compte": "411110", "debit": 100, "statut": "brouillon"}, "refus": true}
+    ],
+    "export": {
+      "ecritures": [
+        {"id": "X1", "journal": "CAI", "numero": "CAI-2", "date": "2026-11-02", "compte": "571100", "debit": 100, "credit": 0},
+        {"id": "X2", "journal": "BQ", "numero": "BQ-1", "date": "2026-11-01", "compte": "521100", "debit": 100, "credit": 0},
+        {"id": "X3", "journal": "CAI", "numero": "CAI-1", "date": "2026-10-31", "compte": "571100", "debit": 100, "credit": 0},
+        {"id": "X4", "journal": "CAI", "numero": "CAI-3", "date": "2026-11-03", "compte": "571100", "debit": 100, "credit": 0, "statut": "archive"}
+      ],
+      "cas": [
+        {"du": "2026-11-01", "au": "2026-11-30", "journal": "", "ids": ["X2", "X1"]},
+        {"du": "2026-11-01", "au": "2026-11-30", "journal": "CAI", "ids": ["X1"]},
+        {"du": "2026-10-01", "au": "2026-11-30", "journal": "CAI", "ids": ["X3", "X1"]}
+      ],
+      "refus": [
+        {"format": "pdf", "du": "2026-11-01", "au": "2026-11-30", "n": 3, "code": "EXPORT_FORMAT_INCONNU"},
+        {"format": "fec", "du": "2026-11-30", "au": "2026-11-01", "n": 3, "code": "EXPORT_PERIODE"},
+        {"format": "fec", "du": "", "au": "2026-11-01", "n": 3, "code": "EXPORT_PERIODE"},
+        {"format": "fec", "du": "2026-11-01", "au": "2026-11-30", "n": 0, "code": "EXPORT_VIDE"},
+        {"format": "sage_saari", "du": "2026-11-01", "au": "2026-11-30", "n": 1, "code": null}
+      ],
+      "nom": {"format": "sage_saari", "du": "2026-11-01", "au": "2026-11-30", "journal": "CAI", "attendu": "export-sage-saari-a-valider-cai-2026-11-01-2026-11-30.txt"},
+      "etendue": [
+        {"journal": "", "du": "2026-10-31", "au": "2026-11-02", "nombre": 3, "dernieresDu": "2026-11-01", "dernieresAu": "2026-11-30"},
+        {"journal": "BQ", "du": "2026-11-01", "au": "2026-11-01", "nombre": 1, "dernieresDu": "2026-11-01", "dernieresAu": "2026-11-30"},
+        {"journal": "OD", "du": null, "au": null, "nombre": 0, "dernieresDu": null, "dernieresAu": null}
+      ],
+      "periodeParDefaut": [
+        {"nom": "le mois précédent porte des écritures", "aujourdhui": "2026-12-11", "du": "2026-11-01", "au": "2026-11-30"},
+        {"nom": "mois précédent vide : la période des dernières écritures", "aujourdhui": "2027-02-05", "du": "2026-11-01", "au": "2026-11-30"},
+        {"nom": "le mois précédent (octobre) porte une écriture, même si novembre en porte d'autres", "aujourdhui": "2026-11-03", "du": "2026-10-01", "au": "2026-10-31"},
+        {"nom": "aucune écriture : le mois précédent", "aujourdhui": "2026-12-11", "vide": true, "du": "2026-11-01", "au": "2026-11-30"}
+      ],
+      "refusDetaille": [
+        {"du": "2026-12-01", "au": "2026-12-31", "journal": "", "code": "EXPORT_VIDE", "motifContient": "vont du 31/10/2026 au 02/11/2026 (3 lignes)", "gesteContient": "du 01/11/2026 au 30/11/2026"},
+        {"du": "2026-12-01", "au": "2026-12-31", "journal": "OD", "code": "EXPORT_VIDE", "motifContient": "ce journal ne porte encore aucune écriture", "gesteContient": "Tous les journaux"},
+        {"du": "2026-12-01", "au": "2026-12-31", "journal": "", "vide": true, "code": "EXPORT_VIDE", "motifContient": "ce poste ne porte encore aucune écriture", "gesteContient": "synchronisation"}
+      ]
+    }
+  },
+  "assurances": {
+    "accords": [
+      {"bon": {"id": "B1", "statutBon": "validee", "validiteAu": "2026-12-12"}, "proche": true, "echu": false},
+      {"bon": {"id": "B2", "statutBon": "validee", "validiteAu": "2026-12-20"}, "proche": false, "echu": false},
+      {"bon": {"id": "B3", "statutBon": "en_attente", "validiteAu": "2026-12-12"}, "proche": false, "echu": false},
+      {"bon": {"id": "B4", "statutBon": "validee", "validiteAu": "2026-12-01"}, "proche": false, "echu": true}
+    ],
+    "delaiProche": 7,
+    "refusRenouveler": [
+      {"bon": {"id": "B3", "statutBon": "en_attente"}, "bons": [], "code": "ACCORD_NON_ACCORDE"},
+      {"bon": {"id": "B1", "statutBon": "validee"}, "bons": [{"id": "B9", "renouvelleDe": "B1"}], "code": "ACCORD_DEJA_RENOUVELE"},
+      {"bon": {"id": "B1", "statutBon": "validee"}, "bons": [{"id": "B9", "renouvelleDe": "B1", "statut": "archive"}], "code": null}
+    ],
+    "stats": {
+      "factures": [
+        {"id": "F1", "numero": "FN-ESSAI-1", "assureur": "CIE-ESSAI-A", "partAssurance": 1000, "date": "2026-11-01", "type": "Consultation",
+          "lignes": [{"designation": "Acte essai", "serviceLigne": "Service essai A"}, {"designation": "Examen essai", "secteur": "Service essai B"}, {"designation": "Acte essai bis", "serviceLigne": "Service essai A"}]},
+        {"id": "F2", "numero": "FN-ESSAI-2", "assureur": "CIE-ESSAI-A", "partAssurance": 500, "date": "2026-11-15", "type": "Maternité", "consultationId": "C-ESSAI-1",
+          "lignes": [{"designation": "Acte sans service"}]},
+        {"id": "F3", "numero": "FN-ESSAI-3", "assureur": "CIE-ESSAI-B", "partAssurance": 0, "date": "2026-11-15"},
+        {"id": "F4", "numero": "FN-ESSAI-4", "assureur": "CIE-ESSAI-B", "partAssurance": 300, "date": "2026-11-15", "proforma": true}
+      ],
+      "meres": [
+        {"id": "M1", "numero": "REL-ESSAI-1", "compagnieCode": "CIE-ESSAI-A", "piecesFilles": ["FN-ESSAI-1"], "dateEmission": "2026-11-10", "deposeeLe": "2026-11-12",
+          "reglements": [{"date": "2026-12-02", "montant": 800}], "lettrage": {"lignes": [{"factureNumero": "FN-ESSAI-1", "rejete": 200}]}}
+      ],
+      "ouvertes": [
+        {"factureNumero": "FN-ESSAI-1", "tranche": "tranche1", "montant": 200},
+        {"factureNumero": "FN-ESSAI-2", "tranche": "nonEchu", "montant": 500}
+      ],
+      "lignes": [
+        {"numero": "FN-ESSAI-1", "releve": "oui", "rejete": 200, "delaiJours": 20, "echu": 200, "services": ["Service essai A", "Service essai B"], "service": "Service essai A, Service essai B"},
+        {"numero": "FN-ESSAI-2", "releve": "non", "rejete": 0, "delaiJours": null, "echu": 0, "services": ["~"], "service": "Non renseigné"}
+      ],
+      "_servicesDeSoins": "Écart relevé par les manuels (09/12/2026) : le filtre « Service » est le SERVICE DE SOINS des lignes (lecteur des factures), jamais la nature de la pièce (« Maternité » ici n'est pas lu).",
+      "consultations": [{"id": "C-ESSAI-1", "specialiteLibelle": "Service essai C"}],
+      "servicesAvecReferentiels": {"FN-ESSAI-1": ["Service essai A", "Service essai B"], "FN-ESSAI-2": ["Service essai C"]},
+      "kpis": {"ca": 1500, "tauxRejet": 20, "delaiMoyen": 20, "echues": 200},
+      "kpisSansReleve": {"ca": 500, "tauxRejet": null, "delaiMoyen": null, "echues": 0}
+    }
+  },
+  "evenements": {
+    "etats": [
+      {"ei": {}, "etat": "declare"},
+      {"ei": {"analyseLe": "2026-12-01"}, "etat": "analyse"},
+      {"ei": {"analyseLe": "2026-12-01", "actionLe": "2026-12-02"}, "etat": "action"},
+      {"ei": {"analyseLe": "2026-12-01", "actionLe": "2026-12-02", "closLe": "2026-12-03"}, "etat": "clos"}
+    ],
+    "refusDeclaration": [
+      {"ei": {"gravite": "grave", "service": "Médecine", "dateEvenement": "2026-12-08", "description": "Chute au lever du lit"}, "code": "EI_TYPE_REQUIS"},
+      {"ei": {"type": "chute", "service": "Médecine", "dateEvenement": "2026-12-08", "description": "Chute au lever du lit"}, "code": "EI_GRAVITE_REQUISE"},
+      {"ei": {"type": "chute", "gravite": "grave", "dateEvenement": "2026-12-08", "description": "Chute au lever du lit"}, "code": "EI_SERVICE_REQUIS"},
+      {"ei": {"type": "chute", "gravite": "grave", "service": "Médecine", "dateEvenement": "2026-12-10", "description": "Chute au lever du lit"}, "code": "EI_DATE"},
+      {"ei": {"type": "chute", "gravite": "grave", "service": "Médecine", "dateEvenement": "2026-12-08", "description": "Chute"}, "code": "EI_DESCRIPTION"},
+      {"ei": {"type": "chute", "gravite": "grave", "service": "Médecine", "dateEvenement": "2026-12-08", "description": "Chute au lever du lit"}, "code": null}
+    ],
+    "refusAnalyser": [
+      {"ei": {"closLe": "2026-12-03"}, "texte": "Sol mouillé, pas de barrière", "code": "EI_CLOS"},
+      {"ei": {}, "texte": "court", "code": "EI_ANALYSE_REQUISE"},
+      {"ei": {}, "texte": "Sol mouillé, pas de barrière", "code": null}
+    ],
+    "refusAction": [
+      {"ei": {}, "action": "Barrières", "responsable": "Cadre essai", "echeance": "2026-12-20", "code": "EI_NON_ANALYSE"},
+      {"ei": {"analyseLe": "2026-12-01"}, "action": "", "responsable": "Cadre essai", "echeance": "2026-12-20", "code": "EI_ACTION_REQUISE"},
+      {"ei": {"analyseLe": "2026-12-01"}, "action": "Barrières", "responsable": "", "echeance": "2026-12-20", "code": "EI_RESPONSABLE_REQUIS"},
+      {"ei": {"analyseLe": "2026-12-01"}, "action": "Barrières", "responsable": "Cadre essai", "echeance": "2026-12-01", "code": "EI_ECHEANCE"},
+      {"ei": {"analyseLe": "2026-12-01"}, "action": "Barrières", "responsable": "Cadre essai", "echeance": "2026-12-20", "code": null}
+    ],
+    "refusClore": [
+      {"ei": {"analyseLe": "2026-12-01"}, "conclusion": "Efficace", "code": "EI_SANS_ACTION"},
+      {"ei": {"analyseLe": "2026-12-01", "actionLe": "2026-12-02"}, "conclusion": "", "code": "EI_CONCLUSION_REQUISE"},
+      {"ei": {"analyseLe": "2026-12-01", "actionLe": "2026-12-02", "closLe": "2026-12-03"}, "conclusion": "Efficace", "code": "EI_CLOS"},
+      {"ei": {"analyseLe": "2026-12-01", "actionLe": "2026-12-02"}, "conclusion": "Efficace", "code": null}
+    ],
+    "graves": {"reglage": "grave; critique", "codes": ["grave", "critique"], "grave": {"gravite": "critique"}, "pasGrave": {"gravite": "mineur"}}
+  }
+}

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../core/jetons_shell.dart';
+import '../core/peripheriques_poste.dart';
 import '../donnees/mecef_poste.dart';
 import '../kit/kit.dart';
 import '../shell/contexte_ecran.dart';
@@ -25,9 +26,22 @@ class ImpressionPoste {
     return f.path;
   };
 
-  /// Écriture d'un fichier TEXTE (archive de clôture : CSV, états, manifeste) sous son nom : injectable. Par défaut : le dossier temporaire du système.
-  static Future<String> Function(String contenu, String nom) enregistrerTexte = (contenu, nom) async {
-    final f = File('${Directory.systemTemp.path}/$nom');
+  /// TÉLÉCHARGEMENT d'un PDF : la fenêtre « Enregistrer sous » s'ouvre sur « Téléchargements », l'agent choisit le dossier et le nom (Direction, 06/12/2026) ;
+  /// rend le chemin écrit, ou `null` s'il annule.
+  /// Injectable : aucun test ne dépend d'une fenêtre système. Une écriture impossible LÈVE : l'appelant la dit à l'écran (jamais silencieuse).
+  static Future<String?> Function(List<int> pdf, String nom) telecharger = (pdf, nom) async {
+    final f = await choisirFichierTelechargement(nom, extension: 'pdf', libelle: 'Document PDF');
+    if (f == null) return null;
+    await f.writeAsBytes(pdf);
+    return f.path;
+  };
+
+  /// Écriture d'un fichier TEXTE (archive de clôture : CSV, états, manifeste) : injectable. Par défaut, « Enregistrer sous » ouvert sur « Téléchargements », l'agent
+  /// choisit le dossier et le nom (Direction, 06/12/2026) ; `null` s'il annule.
+  static Future<String?> Function(String contenu, String nom) enregistrerTexte = (contenu, nom) async {
+    final i = nom.lastIndexOf('.');
+    final f = await choisirFichierTelechargement(i > 0 ? nom.substring(0, i) : nom, extension: i > 0 ? nom.substring(i + 1) : 'txt', libelle: 'Fichier');
+    if (f == null) return null;
     await f.writeAsString(contenu);
     return f.path;
   };
@@ -39,19 +53,28 @@ class ImpressionPoste {
   /// Système d'exploitation (injectable pour tester la commande de chaque plateforme).
   static String systeme = Platform.operatingSystem;
 
-  /// Commande d'impression d'un PDF vers l'imprimante PAR DÉFAUT du système : `lp` (Linux, macOS, CUPS) ou le verbe « Print » du shell (Windows).
-  /// Le résultat est RENDU, jamais avalé : pas d'imprimante par défaut, pas de pilote → un refus nommé que l'écran affiche.
-  static (String, List<String>) commande(String chemin) => switch (systeme) {
-        'windows' => (
-            'powershell',
-            [
-              '-NoProfile',
-              '-Command',
-              'Start-Process -FilePath "${chemin.replaceAll('"', '')}" -Verb Print'
-            ]
-          ),
-        _ => ('lp', [chemin]),
-      };
+  /// L'IMPRIMANTE A4 CHOISIE pour ce poste (« Paramètres de ce poste », finitions du 07/12/2026), `null` = l'imprimante par défaut du système. Posée par
+  /// `PeripheriquesPoste` ; injectable.
+  static String? Function() imprimanteA4 = () => PeripheriquesPoste.courant.reglages.imprimanteA4;
+
+  /// Commande d'impression d'un PDF vers l'imprimante choisie, sinon l'imprimante PAR DÉFAUT du système : `lp` (Linux, macOS, CUPS) ou le verbe « Print » / « PrintTo » du shell
+  /// (Windows). Le résultat est RENDU, jamais avalé : pas d'imprimante par défaut, pas de pilote → un refus nommé que l'écran affiche.
+  static (String, List<String>) commande(String chemin) {
+    final imp = (imprimanteA4() ?? '').replaceAll('"', '').replaceAll("'", '').trim();
+    return switch (systeme) {
+      'windows' => (
+          'powershell',
+          [
+            '-NoProfile',
+            '-Command',
+            imp.isEmpty
+                ? 'Start-Process -FilePath "${chemin.replaceAll('"', '')}" -Verb Print'
+                : 'Start-Process -FilePath "${chemin.replaceAll('"', '')}" -Verb PrintTo -ArgumentList ' "'\"$imp\"'"
+          ]
+        ),
+      _ => ('lp', [if (imp.isNotEmpty) ...['-d', imp], chemin]),
+    };
+  }
 
   /// Imprime sur l'imprimante par défaut. `null` = lancée ; sinon le motif du refus. NON testé ici sur matériel réel.
   static Future<String?> imprimer(String chemin) async {
@@ -70,15 +93,68 @@ class ImpressionPoste {
   static int prochainNumero() => ++_compteur;
 }
 
-/// Aperçu commun (`afficher()` de print.js) : la feuille dans une modale large, « Fermer » et « Imprimer / PDF ».
-Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
-  // « Archiver » (`afficher(…, archivable)` de print.js) : l'édition est journalisée (RG-12, module RAP) — c'est ce journal que lit l'historique des éditions.
+/// La pièce COMPLÈTE : en-tête légal de la date de la pièce et signataires lus au magasin (voir [afficherApercu]). Sert aussi au PDF téléchargé sans aperçu.
+PieceA4 pieceComplete(BuildContext context, PieceA4 piece0) {
   final magasin = ContexteEcran.maybeOf(context)?.magasin;
-  // L'EN-TÊTE LÉGAL EST CELUI DE LA DATE DE LA PIÈCE (`P.etat({date})`) : une pièce qui ne fixe pas son identité (état du jour) reçoit la version en force à la
-  // date d'édition, lue au magasin ; une facture, un avoir, un reçu l'ont fixée à leur date.
   final identifiee = piece0.identite != null || magasin == null ? piece0 : piece0.avecIdentite(identiteImprimeeDe(magasin, piece0.edite));
-  // LES SIGNATAIRES SE LISENT AU PERSONNEL (le nom, par qualité) ET À L'ORGANIGRAMME (l'intitulé du poste), jamais dans le code : sans titulaire, la ligne de signature reste sans nom.
-  final piece = magasin == null ? identifiee : identifiee.avecSignatures(magasin.collection('personnel').actives, postes: magasin.collection('postes').actives);
+  return magasin == null ? identifiee : identifiee.avecSignatures(magasin.collection('personnel').actives, postes: magasin.collection('postes').actives);
+}
+
+/// Produit le PDF de la pièce et le fait enregistrer par [ImpressionPoste.telecharger]. TOUT refus se dit à l'écran : annulation, écriture impossible
+/// (dossier protégé, disque plein, fichier ouvert ailleurs), génération en échec. Rend le chemin écrit ou `null`.
+Future<String?> telechargerPdf(BuildContext context, PieceA4 piece0) async {
+  try {
+    final piece = pieceComplete(context, piece0);
+    final p = await PolicesPdf.charger();
+    final octets = await pdfA4(piece, p);
+    final chemin = await ImpressionPoste.telecharger(octets, piece.reference);
+    if (!context.mounted) return chemin;
+    if (chemin == null) {
+      ToastsSigh.afficher(context, 'Téléchargement annulé : aucun fichier n’a été écrit.', type: TypeToast.info);
+    } else {
+      ToastsSigh.afficher(context, 'PDF téléchargé.', type: TypeToast.succes, detail: chemin);
+    }
+    return chemin;
+  } catch (e) {
+    if (context.mounted) {
+      ToastsSigh.afficher(context, 'Téléchargement impossible : le fichier n’a pas pu être écrit.',
+          type: TypeToast.erreur, detail: '$e');
+    }
+    return null;
+  }
+}
+
+/// « Enregistrer en PDF » d'un aperçu : la pièce DÉJÀ complétée passe par [ImpressionPoste.telecharger] (fenêtre « Enregistrer sous » ouverte sur
+/// « Téléchargements », Direction, 06/12/2026). Annuler n'écrit rien et le dit ; une écriture impossible se dit. Rend le chemin écrit, ou `null`.
+Future<String?> enregistrerPieceSous(BuildContext context, PieceA4 piece) async {
+  try {
+    final p = await PolicesPdf.charger();
+    final octets = await pdfA4(piece, p);
+    final chemin = await ImpressionPoste.telecharger(octets, piece.reference);
+    if (!context.mounted) return chemin;
+    if (chemin == null) {
+      ToastsSigh.afficher(context, 'Enregistrement annulé : aucun fichier n’a été écrit.', type: TypeToast.info);
+    } else {
+      ToastsSigh.afficher(context, 'PDF enregistré.', type: TypeToast.succes, detail: chemin);
+    }
+    return chemin;
+  } catch (e) {
+    if (context.mounted) {
+      ToastsSigh.afficher(context, 'Enregistrement impossible : le PDF n’a pas pu être écrit.', type: TypeToast.erreur, detail: '$e');
+    }
+    return null;
+  }
+}
+
+/// Aperçu commun (`afficher()` de print.js) : la feuille dans une modale large, « Fermer » et « Imprimer / PDF ».
+/// TÉMOIN des pièces affichées (outil de présentation des états, `test/presentation_etats_test.dart`) : nul en production, il ne change rien à l'aperçu.
+void Function(PieceA4 piece)? temoinApercu;
+
+Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
+  final magasin = ContexteEcran.maybeOf(context)?.magasin;
+  final role = ContexteEcran.maybeOf(context)?.role;
+  final piece = pieceComplete(context, piece0);
+  temoinApercu?.call(piece);
   return afficherModale<void>(
       context,
       titre: piece.titre,
@@ -104,14 +180,14 @@ Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
             libelle: 'Enregistrer en PDF',
             icone: LucideIcons.fileDown,
             variante: VarianteBouton.secondaire,
+            // « Enregistrer sous » ouvert sur Téléchargements pour TOUTE pièce A4 (Direction, 06/12/2026) : Annuler n'écrit rien et le dit.
+            // L'EXPORT écrit est tracé au journal des éditions (vague 2, 06/12/2026) : état, rôle, filtres en force, format.
             onPressed: () async {
-              final p = await PolicesPdf.charger();
-              final octets = await pdfA4(piece, p);
-              final chemin =
-                  await ImpressionPoste.enregistrer(octets, piece.reference);
-              if (context.mounted)
-                ToastsSigh.afficher(context, 'PDF enregistré.',
-                    type: TypeToast.succes, detail: chemin);
+              final chemin = await enregistrerPieceSous(context, piece);
+              if (chemin != null) {
+                magasin?.journaliser('Export', 'RAP', 'Document', piece.reference, null,
+                    {'titre': piece.titre, 'format': 'PDF', if (role != null) 'role': role, if (piece.filtres.isNotEmpty) 'filtres': [for (final f in piece.filtres) '${f.$1} : ${f.$2}']});
+              }
             }),
         if (magasin != null)
           BoutonSigh(
@@ -119,8 +195,9 @@ Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
               icone: LucideIcons.archive,
               variante: VarianteBouton.secondaire,
               onPressed: () {
-                magasin.journaliser('Impression', 'RAP', 'Document', piece.reference, null, {'titre': piece.titre});
-                ToastsSigh.afficher(context, 'Édition archivée au journal des éditions (RG-12).', type: TypeToast.succes, detail: 'Réf. ${piece.reference}');
+                magasin.journaliser('Impression', 'RAP', 'Document', piece.reference, null,
+                    {'titre': piece.titre, 'format': 'PDF', if (role != null) 'role': role, if (piece.filtres.isNotEmpty) 'filtres': [for (final f in piece.filtres) '${f.$1} : ${f.$2}']});
+                ToastsSigh.afficher(context, 'Édition archivée au journal des éditions.', type: TypeToast.succes, detail: 'Réf. ${piece.reference}');
               }),
       ],
     );
@@ -129,8 +206,12 @@ Future<void> afficherApercu(BuildContext context, PieceA4 piece0) {
 /// Aperçu du ROULEAU de caisse 80 mm (`P.ticket`) : gabarit distinct du A4, même modale, même enregistrement PDF. La largeur est celle du papier de
 /// l'IMPRIMANTE DE CAISSE réglée par la clinique (Direction de Baguidi, 16/11/2026, E3762) ; l'imprimante (modèle, interface, « à renseigner » tant que la
 /// clinique ne les a pas réglés) est dite sous la feuille. Aucun pilote n'est branché : l'aperçu et le PDF sont les seules sorties.
+///
+/// Le pied porte « Imprimer le ticket » (imprimante par défaut du système) et « Télécharger le ticket (PDF) » (fenêtre « Enregistrer sous » ouverte sur
+/// « Téléchargements »), autant de fois que voulu : le ticket se REPRODUIT, il ne se réécrit pas (Direction, 06/12/2026). [apresEdition] est appelé après chaque
+/// sortie réussie (« impression » ou « pdf ») : l'écran y journalise la réédition.
 Future<void> afficherApercuTicket(
-        BuildContext context, EntreeTicket entree, String reference) {
+        BuildContext context, EntreeTicket entree, String reference, {void Function(String sortie)? apresEdition}) {
   final magasin = ContexteEcran.maybeOf(context)?.magasin;
   final identite = magasin == null ? IdentiteImprimee.semence : identiteImprimeeDe(magasin, entree.date);
   final imprimante = magasin == null ? imprimanteCaisseEnVigueur(largeur: imprimanteLargeurDefautMm) : imprimanteCaisseDuPoste(magasin, entree.date);
@@ -163,21 +244,62 @@ Future<void> afficherApercuTicket(
             variante: VarianteBouton.secondaire,
             onPressed: fermer),
         BoutonSigh(
-            libelle: 'Enregistrer en PDF',
+            key: const Key('impression:ticket-imprimer'),
+            libelle: 'Imprimer le ticket',
+            icone: LucideIcons.printer,
+            variante: VarianteBouton.secondaire,
+            onPressed: () async {
+              try {
+                final p = await PolicesPdf.charger();
+                final octets = await pdfTicket(entree, reference, p, identite: identite, largeurMm: imprimante.largeurMm);
+                final chemin = await ImpressionPoste.enregistrer(octets, nomFichierPropre(reference));
+                final refus = await ImpressionPoste.imprimer(chemin);
+                if (refus == null) apresEdition?.call('impression');
+                if (context.mounted) {
+                  ToastsSigh.afficher(context, refus ?? 'Ticket envoyé à l’imprimante.', type: refus == null ? TypeToast.succes : TypeToast.attention, detail: chemin);
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ToastsSigh.afficher(context, 'Impression impossible : le ticket n’a pas pu être préparé.', type: TypeToast.erreur, detail: '$e');
+                }
+              }
+            }),
+        BoutonSigh(
+            key: const Key('impression:ticket-telecharger'),
+            libelle: 'Télécharger le ticket (PDF)',
             icone: LucideIcons.fileDown,
             variante: VarianteBouton.secondaire,
             onPressed: () async {
-              final p = await PolicesPdf.charger();
-              final octets = await pdfTicket(entree, reference, p, identite: identite, largeurMm: imprimante.largeurMm);
-              final chemin =
-                  await ImpressionPoste.enregistrer(octets, reference);
-              if (context.mounted) {
-                ToastsSigh.afficher(context, 'PDF enregistré.',
-                    type: TypeToast.succes, detail: chemin);
-              }
+              final chemin = await telechargerTicketPdf(context, entree, reference);
+              if (chemin != null) apresEdition?.call('pdf');
             }),
       ],
     );
+}
+
+/// TÉLÉCHARGE le ticket 80 mm en PDF, sans aperçu : la fenêtre « Enregistrer sous » s'ouvre sur « Téléchargements » ([ImpressionPoste.telecharger]), l'agent garde ou
+/// change le dossier et le nom. TOUT refus se dit à l'écran (annulation, écriture impossible, génération en échec). Rend le chemin écrit, ou `null`.
+Future<String?> telechargerTicketPdf(BuildContext context, EntreeTicket entree, String reference) async {
+  final magasin = ContexteEcran.maybeOf(context)?.magasin;
+  final identite = magasin == null ? IdentiteImprimee.semence : identiteImprimeeDe(magasin, entree.date);
+  final imprimante = magasin == null ? imprimanteCaisseEnVigueur(largeur: imprimanteLargeurDefautMm) : imprimanteCaisseDuPoste(magasin, entree.date);
+  try {
+    final p = await PolicesPdf.charger();
+    final octets = await pdfTicket(entree, reference, p, identite: identite, largeurMm: imprimante.largeurMm);
+    final chemin = await ImpressionPoste.telecharger(octets, 'ticket-$reference');
+    if (!context.mounted) return chemin;
+    if (chemin == null) {
+      ToastsSigh.afficher(context, 'Téléchargement annulé : aucun fichier n’a été écrit.', type: TypeToast.info);
+    } else {
+      ToastsSigh.afficher(context, 'Ticket téléchargé.', type: TypeToast.succes, detail: chemin);
+    }
+    return chemin;
+  } catch (e) {
+    if (context.mounted) {
+      ToastsSigh.afficher(context, 'Téléchargement impossible : le ticket n’a pas pu être écrit.', type: TypeToast.erreur, detail: '$e');
+    }
+    return null;
+  }
 }
 
 
@@ -205,11 +327,21 @@ Future<void> afficherApercuFiche(BuildContext context, FichePaysage fiche) {
           icone: LucideIcons.fileDown,
           variante: VarianteBouton.secondaire,
           onPressed: () async {
-            final p = await PolicesPdf.charger();
-            final octets = await pdfFichePaysage(fiche, p);
-            final chemin = await ImpressionPoste.enregistrer(octets, fiche.reference);
-            magasin?.journaliser('Impression', 'RAP', 'Document', fiche.reference, null, {'titre': fiche.titre, 'pages': fiche.pages.length});
-            if (context.mounted) ToastsSigh.afficher(context, 'PDF enregistré.', type: TypeToast.succes, detail: chemin);
+            try {
+              final p = await PolicesPdf.charger();
+              final octets = await pdfFichePaysage(fiche, p);
+              final chemin = await ImpressionPoste.telecharger(octets, fiche.reference);
+              if (chemin == null) {
+                if (context.mounted) ToastsSigh.afficher(context, 'Enregistrement annulé : aucun fichier n’a été écrit.', type: TypeToast.info);
+                return;
+              }
+              magasin?.journaliser('Impression', 'RAP', 'Document', fiche.reference, null, {'titre': fiche.titre, 'pages': fiche.pages.length});
+              if (context.mounted) ToastsSigh.afficher(context, 'PDF téléchargé.', type: TypeToast.succes, detail: chemin);
+            } catch (e) {
+              if (context.mounted) {
+                ToastsSigh.afficher(context, 'Enregistrement impossible : le PDF n’a pas pu être écrit.', type: TypeToast.erreur, detail: '$e');
+              }
+            }
           }),
     ],
   );
@@ -274,14 +406,31 @@ Future<void> afficherApercuLot(BuildContext context, List<PieceA4> pieces0) {
           libelle: 'Enregistrer les ${pieces.length} PDF',
           icone: LucideIcons.fileDown,
           variante: VarianteBouton.secondaire,
+          // Une fenêtre « Enregistrer sous » par état (Direction, 06/12/2026) ; « Annuler » arrête le lot, les fichiers déjà écrits restent et le nombre est dit.
           onPressed: () async {
-            final p = await PolicesPdf.charger();
+            var ecrits = 0;
             var dernier = '';
-            for (final piece in pieces) {
-              dernier = await ImpressionPoste.enregistrer(await pdfA4(piece, p), piece.reference);
+            try {
+              final p = await PolicesPdf.charger();
+              for (final piece in pieces) {
+                final chemin = await ImpressionPoste.telecharger(await pdfA4(piece, p), piece.reference);
+                if (chemin == null) break;
+                ecrits++;
+                dernier = chemin;
+              }
+            } catch (e) {
+              if (context.mounted) {
+                ToastsSigh.afficher(context, 'Enregistrement impossible : un PDF n’a pas pu être écrit ($ecrits sur ${pieces.length} écrits).',
+                    type: TypeToast.erreur, detail: '$e');
+              }
+              return;
             }
-            if (context.mounted) {
+            if (!context.mounted) return;
+            if (ecrits == pieces.length) {
               ToastsSigh.afficher(context, '${pieces.length} PDF enregistrés.', type: TypeToast.succes, detail: dernier);
+            } else {
+              ToastsSigh.afficher(context, 'Enregistrement interrompu : $ecrits PDF écrit${ecrits > 1 ? 's' : ''} sur ${pieces.length}.', type: TypeToast.info,
+                  detail: dernier.isEmpty ? null : dernier);
             }
           }),
     ],

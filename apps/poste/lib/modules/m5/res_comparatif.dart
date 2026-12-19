@@ -46,8 +46,41 @@ class _EtatComparatif extends State<EcranComparatifResultats> {
   String _signatureB = '';
   List<PatientComparable> _patients = const [];
 
+  /// LES FILTRES DU COMPARATIF (Spécification Laboratoire, 08/12/2026) : période (1, 3, 6 mois, 1 an, tout l'historique) et origine de la demande. Ils réduisent les
+  /// mesures RENDUES comparées ; une saisie non validée n'y entre jamais (règle des antériorités).
+  late final ControleurFormulaire _filtresCmp = ControleurFormulaire([
+    const ChampDef(nom: 'periodeCmp', libelle: 'Période', type: TypeChamp.select, col: ColChamp.demi, options: [
+      OptionChamp('', 'Tout l’historique'),
+      OptionChamp('1', '1 mois'),
+      OptionChamp('3', '3 mois'),
+      OptionChamp('6', '6 mois'),
+      OptionChamp('12', '1 an'),
+    ]),
+    ChampDef(nom: 'origineCmp', libelle: 'Origine de la demande', type: TypeChamp.select, col: ColChamp.demi, options: [
+      const OptionChamp('', 'Toutes'),
+      for (final o in laboOrigines) OptionChamp(o.$1, o.$2),
+    ]),
+  ])
+    ..addListener(() {
+      _b = null;
+      _signatureB = '';
+      if (mounted) setState(() {});
+    });
+
+  bool _garde(Map<String, Object?> r) {
+    final mois = int.tryParse('${_filtresCmp['periodeCmp'] ?? ''}');
+    if (mois != null) {
+      final a = ContexteEcran.of(context).aujourdhui;
+      final debut = iso(DateTime(a.year, a.month - mois, a.day));
+      if ('${r['dateHeure'] ?? ''}'.length < 10 || '${r['dateHeure']}'.substring(0, 10).compareTo(debut) < 0) return false;
+    }
+    final o = '${_filtresCmp['origineCmp'] ?? ''}';
+    return o.isEmpty || laboOrigineDemande(r) == o;
+  }
+
   @override
   void dispose() {
+    _filtresCmp.dispose();
     _patient?.dispose();
     _examen?.dispose();
     _b?.dispose();
@@ -139,12 +172,12 @@ class _EtatComparatif extends State<EcranComparatifResultats> {
           if (e.code == _vuExamen) ex = e;
         }
         if (choisi == null) {
-          zone = const VideSigh('Choisir un patient pour ouvrir la comparaison.', icone: LucideIcons.gitCompareArrows);
+          zone = const CorpsVideSigh('Choisir un patient pour ouvrir la comparaison.', icone: LucideIcons.gitCompareArrows, indice: 'Sélectionnez un patient dans la carte ci-dessus, puis un examen portant plusieurs mesures.');
         } else if (_vuExamen.isEmpty || ex == null) {
-          zone = VideSigh(_vuExamen.isEmpty ? 'Choisir un examen : ceux qui portent plusieurs mesures se comparent.' : 'Choisir un examen.',
+          zone = CorpsVideSigh(_vuExamen.isEmpty ? 'Choisir un examen : ceux qui portent plusieurs mesures se comparent.' : 'Choisir un examen.',
               icone: LucideIcons.gitCompareArrows);
         } else if (ex.mesures.length < 2) {
-          zone = const VideSigh(
+          zone = const CorpsVideSigh(
               'Une seule mesure de cet examen : aucune antériorité à comparer. La colonne « Antériorités » se remplira à la prochaine mesure.',
               icone: LucideIcons.history);
         } else {
@@ -165,6 +198,7 @@ class _EtatComparatif extends State<EcranComparatifResultats> {
                           ChampDef(nom: 'examen', libelle: 'Examen', type: TypeChamp.select, col: ColChamp.plein, indicatif: '— Choisir un examen —')
                         ]))
                       : FormulaireSigh(controleur: _examen!)),
+              SizedBox(width: k.maxWidth, child: FormulaireSigh(controleur: _filtresCmp)),
             ]);
           })),
           const SizedBox(height: 16),
@@ -182,11 +216,11 @@ class _EtatComparatif extends State<EcranComparatifResultats> {
   Widget _comparaison(ContexteEcran c, ProfilLabo p, PatientComparable pat, ExamenComparable ex) {
     final jeu = jeuLaboDe(c, p.session);
     final mr = mesuresRendues(_vuPatient, ex.code, jeu);
-    final liste = mr.visibles;
+    final liste = [for (final r in mr.visibles) if (_garde(r)) r];
     if (liste.length < 2) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (mr.cachees.isNotEmpty) _noteMasquees(mr),
-        const VideSigh(
+        const CorpsVideSigh(
             'Une seule mesure de cet examen : aucune antériorité à comparer. La colonne « Antériorités » se remplira à la prochaine mesure.',
             icone: LucideIcons.history),
       ]);

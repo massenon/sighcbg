@@ -153,7 +153,7 @@ void main() {
       f = m.collection('courriers').parId('C1')!;
       expect(docNumerise(f), isFalse);
       expect(docScansAnterieurs(f), hasLength(2));
-      expect(File('${stock.dossier}/2026-11-11_ARR_0042_v2.pdf').existsSync(), isTrue, reason: 'RG-14 : le fichier reste');
+      expect(File('${stock.dossier}/2026-11-11_ARR_0042_v2.pdf').existsSync(), isTrue, reason: 'Le fichier reste');
       annule();
       f = m.collection('courriers').parId('C1')!;
       expect(docNumerise(f), isTrue);
@@ -403,6 +403,34 @@ void main() {
       expect(docScan(fiches.single)!['nomNormalise'], '2026-11-12_CBG-1-26_ordonnance_001.pdf');
       expect(File('${stock.dossier}/2026-11-12_CBG-1-26_ordonnance_001.pdf').readAsBytesSync(), pdf('paracétamol'));
       expect(fiches.single.containsKey('donnees'), isFalse);
+      await t.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('modale « Ajouter un document » : « Autres » est la dernière option, son titre est obligatoire, le titre (facultatif sinon) s’affiche à la place du nom du fichier et se cherche', (t) async {
+      final m = magasin({'documentsPatient': []});
+      brancher(m);
+      await ouvrir(t, m, 'm1-documents', 'admin');
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Ajouter un document'));
+      final ctl = t.widget<FormulaireSigh>(find.byType(FormulaireSigh).last).controleur;
+      final type = ctl.champs.firstWhere((c) => c.nom == 'type');
+      expect(type.options.last.valeur, 'Autres', reason: 'dernière option de la liste');
+      expect(ctl.champs.any((c) => c.nom == 'titre' && c.libelle == 'Titre du document'), isTrue);
+      SelecteursScan.choisir = (_) async => ScanChoisi('scan0042.pdf', pdf('analyse'));
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Choisir le fichier'));
+      // « Autres » sans titre : refus nommé sur le champ, rien d'écrit
+      ctl.poser('patientId', 'K1');
+      ctl.poser('type', 'Autres');
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Rattacher au dossier'));
+      expect(ctl.erreurs['titre'], isNotNull);
+      expect(m.collection('documentsPatient').toutes, isEmpty);
+      // avec le titre : enregistré sur la fiche, affiché dans la liste à la place du nom de fichier
+      ctl.poser('titre', 'Lettre du médecin référent');
+      await toucher(t, find.widgetWithText(BoutonSigh, 'Rattacher au dossier'));
+      final f = m.collection('documentsPatient').toutes.single;
+      expect(f['titre'], 'Lettre du médecin référent');
+      expect(f['type'], 'Autres');
+      expect(find.text('Lettre du médecin référent'), findsWidgets);
+      expect(find.text('scan0042.pdf'), findsNothing);
       await t.pump(const Duration(seconds: 10));
     });
 

@@ -1,0 +1,97 @@
+{
+ "_doc": "Vecteurs construits à partir des EXEMPLES de la « Spécification de l'API pour l'e-MCF » v1.0 (DGI, 15/01/2021) et de la spécification OpenAPI e-MCF v1.0, remises le 10/12/2026. Même FORME que les exemples de la DGI ; DONNÉES FICTIVES (IFU, NIM, uid, code MECeF et montants inventés, aucune donnée de clinique). Écrit à la main, pas engendré.",
+ "demande": {
+  "_source": "API p. 9-12 (InvoiceRequestDataDto, exemple de POST /api/invoice) ; client facultatif, omis quand vide",
+  "entree": {
+   "ifu": "0000000000017",
+   "type": "FV",
+   "operateur": "Caissier fictif",
+   "lignes": [
+    {"nom": "Article taxable fictif", "prix": 1500, "quantite": 2, "groupeTaxe": "B"},
+    {"nom": "Article exonéré fictif", "prix": 250, "quantite": 4, "groupeTaxe": "A"}
+   ],
+   "paiements": [{"mode": "ESPECES", "montant": 4000}]
+  },
+  "corps": {
+   "ifu": "0000000000017",
+   "type": "FV",
+   "items": [
+    {"name": "Article taxable fictif", "price": 1500, "quantity": 2.0, "taxGroup": "B"},
+    {"name": "Article exonéré fictif", "price": 250, "quantity": 4.0, "taxGroup": "A"}
+   ],
+   "operator": {"name": "Caissier fictif"},
+   "payment": [{"name": "ESPECES", "amount": 4000}]
+  }
+ },
+ "controleTotaux": {
+  "_source": "API p. 5 (le SFE vérifie les totaux rendus) et p. 11-13 (InvoiceResponseDataDto)",
+  "cas": [
+   {"nom": "totaux conformes", "reponse": {"uid": "00000000-0000-0000-0000-00000000f1c7", "ta": 0, "tb": 18, "tc": 0, "td": 18, "taa": 1000, "tab": 3000, "tac": 0, "tad": 0, "tae": 0, "taf": 0, "hab": 2542, "had": 0, "vab": 458, "vad": 0, "total": 4000, "aib": 0, "ts": 0}, "refus": null},
+   {"nom": "groupe B divergent", "reponse": {"uid": "u-fictif", "taa": 1000, "tab": 2900, "total": 3900, "aib": 0, "ts": 0}, "refus": "MECEF_TOTAUX_DIVERGENTS"},
+   {"nom": "AIB rendu sans groupe d'AIB demandé", "reponse": {"uid": "u-fictif", "taa": 1000, "tab": 3000, "total": 4040, "aib": 40, "ts": 0}, "refus": "MECEF_TOTAUX_DIVERGENTS"},
+   {"nom": "total divergent", "reponse": {"uid": "u-fictif", "total": 4100}, "refus": "MECEF_TOTAUX_DIVERGENTS"},
+   {"nom": "réponse sans total ni groupe : rien à comparer", "reponse": {"uid": "u-fictif"}, "refus": null}
+  ]
+ },
+ "securite": {
+  "_source": "API p. 14-15 (SecurityElementsDto, exemple de PUT /api/invoice/{uid}/confirm)",
+  "corps": {"dateTime": "01/01/2030 10:00:00", "qrCode": "F;XX00000017;ABCDEFGHIJKLMNOPQRSTUVWX;0000000000017;20300101100000", "codeMECeFDGI": "ABCD-EFGH-IJKL-MNOP-QRST-UVWX", "counters": "1/1 FV", "nim": "XX00000017"},
+  "attendu": {"codeMecefDgi": "ABCD-EFGH-IJKL-MNOP-QRST-UVWX", "nim": "XX00000017", "compteursBruts": "1/1 FV", "dateHeure": "01/01/2030 10:00:00"},
+  "referenceAvoir": "ABCDEFGHIJKLMNOPQRSTUVWX"
+ },
+ "referencesAvoir": {
+  "_source": "API p. 9 (référence = 24 caractères du code MECeF/DGI) ; manuel e-MECeF p. 9",
+  "cas": [
+   {"code": "ABCD-EFGH-IJKL-MNOP-QRST-UVWX", "reference": "ABCDEFGHIJKLMNOPQRSTUVWX"},
+   {"code": "ABCDEFGHIJKLMNOPQRSTUVWX", "reference": "ABCDEFGHIJKLMNOPQRSTUVWX"},
+   {"code": "ABCD-EFGH", "reference": null},
+   {"code": "", "reference": null}
+  ]
+ },
+ "statut": {
+  "_source": "API p. 19-20 (InfoResponseDto, exemple de GET /api/info/status) ; p. 8 : l'exemple de GET /api/invoice écrit « nime » au lieu de « nim »",
+  "cas": [
+   {"corps": {"status": true, "version": "1.0", "ifu": "0000000000017", "nim": "XX00000017", "tokenValid": "2030-01-31T00:00:00+01:00", "serverDateTime": "2030-01-05T21:26:18+01:00", "emcfList": [{"nim": "XX00000017", "status": "Actif", "shopName": "POINT DE VENTE FICTIF"}, {"nim": "XX00000018", "status": "Désactivé"}]}, "attendu": {"actif": true, "nim": "XX00000017", "etatEmcf": "Actif", "jetonValideJusqu": "2030-01-31T00:00:00+01:00"}},
+   {"corps": {"status": true, "version": "1.0", "ifu": "0000000000017", "nime": "XX00000017", "pendingRequestsCount": 2, "pendingRequestsList": [{"date": "2030-01-05T21:00:00+01:00", "uid": "u-fictif-1"}, {"date": "2030-01-05T21:01:00+01:00", "uid": "u-fictif-2"}]}, "attendu": {"actif": true, "nim": "XX00000017", "etatEmcf": null, "demandesEnAttente": 2}}
+  ]
+ },
+ "informations": {
+  "_source": "API p. 21-23 (TaxGroupsDto, InvoiceTypeDto, PaymentTypeDto) ; valeurs FICTIVES (les taux se lisent de la DGI, jamais du code)",
+  "taxGroups": {"a": 0, "b": 10, "c": 0, "d": 10, "e": 0, "f": 0, "aibA": 2, "aibB": 3},
+  "invoiceTypes": [{"type": "FV", "description": "Facture de vente"}, {"type": "FA", "description": "Facture d'avoir"}],
+  "paymentTypes": [{"type": "ESPECES", "description": "ESPECES"}, {"type": "AUTRE", "description": "AUTRE"}],
+  "attendu": {"groupes": {"A": 0, "B": 10, "C": 0, "D": 10, "E": 0, "F": 0}, "groupesAib": {"A": 2, "B": 3}, "typesFacture": ["FV", "FA"], "typesPaiement": ["ESPECES", "AUTRE"]}
+ },
+ "erreurs": {
+  "_source": "API p. 24 (annexe « Liste d'erreurs »)",
+  "cas": [
+   {"code": "1", "reessayable": true, "demandePerdue": false},
+   {"code": "3", "reessayable": false, "demandePerdue": false},
+   {"code": "5", "reessayable": false, "demandePerdue": false},
+   {"code": "10", "reessayable": true, "demandePerdue": false},
+   {"code": "20", "reessayable": false, "demandePerdue": true},
+   {"code": "99", "reessayable": true, "demandePerdue": false},
+   {"code": "2", "documente": false}
+  ]
+ },
+ "autrePoste": {
+  "_source": "Décisions de l'utilisateur du 10/12/2026 : un seul e-MCF pour la clinique, chaque caisse transmet elle-même ; une demande ouverte par une autre caisse ne se confirme pas ici (refus nommé tant qu'elle n'a pas expiré, puis nouvelle demande)",
+  "poste": "POSTE-B",
+  "cas": [
+   {"fiche": {"uidMecef": "u-1", "etapeMecef": "ouverte", "posteDemandeMecef": "POSTE-A"}, "autre": true},
+   {"fiche": {"uidMecef": "u-1", "etapeMecef": "ouverte", "posteDemandeMecef": "POSTE-B"}, "autre": false},
+   {"fiche": {"uidMecef": "u-1", "etapeMecef": "ouverte"}, "autre": false},
+   {"fiche": {"uidMecef": "u-1", "etapeMecef": "perdue", "posteDemandeMecef": "POSTE-A"}, "autre": false},
+   {"fiche": {"etapeMecef": "ouverte", "posteDemandeMecef": "POSTE-A"}, "autre": false}
+  ]
+ },
+ "expiration": {
+  "_source": "API p. 5 : demande non finalisée expirée après 2 minutes (délai réglable, graine 120 s)",
+  "cas": [
+   {"ouverteLe": "2030-01-01T10:00:00.000", "maintenant": "2030-01-01T10:01:59.000", "delai": 120, "expiree": false},
+   {"ouverteLe": "2030-01-01T10:00:00.000", "maintenant": "2030-01-01T10:02:00.000", "delai": 120, "expiree": true},
+   {"ouverteLe": null, "maintenant": "2030-01-01T11:00:00.000", "delai": 120, "expiree": false},
+   {"ouverteLe": "illisible", "maintenant": "2030-01-01T11:00:00.000", "delai": 120, "expiree": false}
+  ]
+ }
+}

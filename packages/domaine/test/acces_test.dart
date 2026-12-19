@@ -63,8 +63,8 @@ void main() {
       expect(d.motif, 'Identifiant inconnu');
     });
 
-    test('compte archivé → refus nommé (RG-14) ; rôle archivé → refus nommé avec le profil', () {
-      expect(eval('a.ferme').message, 'Ce compte a été archivé : il n’ouvre plus de session (RG-14).');
+    test('compte archivé → refus nommé ; rôle archivé → refus nommé avec le profil', () {
+      expect(eval('a.ferme').message, 'Ce compte a été archivé : il n’ouvre plus de session.');
       final r = eval('p.pharma');
       expect(r.issue, AccIssue.roleArchive);
       expect(r.message, 'Connexion refusée — le profil « Pharmacien » a été retiré.');
@@ -175,14 +175,96 @@ void main() {
       expect([for (final l in a['apropos'] as List) (l as List)[1]],
           ['Prototype v1.0 — août 2026', 'Non renseigné', 'CLINIQUE BAGUIDI « L’AS DU CŒUR »', '3201001996110', 'RB/PKO/17 A 4240']);
       expect(accEditeur['version'], 'Prototype v1.0 — août 2026');
-      // E4704 : jamais de coordonnée de personne en valeur d'attente — vides, l'écran dit « Non renseigné », aucune adresse pour écrire.
-      expect([accEditeurAuteurSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence], everyElement(isEmpty));
-      expect(accEditeur['auteur'], accEditeurNonRenseigne);
-      expect(accEditeur['telephone'], accEditeurNonRenseigne);
-      expect(accEditeur['horaires'], accEditeurNonRenseigne);
+      // 24/11/2026 (Direction : « saisir à l'installation », pas dans le dépôt public) : la GRAINE de l'identité de l'éditeur est VIDE ; rien n'est dit « Non renseigné », l'écran dit « seront saisies à l'installation ».
+      for (final s in [accEditeurAuteurSemence, accEditeurFonctionSemence, accEditeurEmailsSemence, accEditeurTelephoneSemence, accEditeurHorairesSemence]) {
+        expect(s, isEmpty);
+      }
+      ListesReference.debrancher();
+      expect(accEditeur['auteur'], isEmpty);
       expect(accEditeur['emails'], isEmpty);
-      expect(accEditeurAdressesAffichees, accEditeurNonRenseigne);
       expect(accEditeurAdresseMessage, isNull);
+      expect(accEditeurLignes, isEmpty);
+      expect(accEditeurVide, isTrue);
+      expect(accEditeurRenseigne, isFalse);
+      expect(accEditeurAttendu, 'Les coordonnées de l’éditeur seront saisies à l’installation');
+      expect(definitionDeParametre('support.editeurAuteur')!.geste, gesteReglageEditeur);
+      expect(gesteReserve(gesteReglageEditeur)!.rolesDefaut, ['admin']);
+    });
+
+    test('coordonnées de l’éditeur saisies (valeurs d’essai fictives) : lignes, adresse du message, étape « renseignée » = nom ET un moyen de contact', () {
+      void saisir(Map<String, String> v) => ListesReference.brancher(() => [
+            for (final e in v.entries)
+              Parametre(
+                      cle: e.key,
+                      famille: definitionDeParametre(e.key)!.famille,
+                      type: definitionDeParametre(e.key)!.type,
+                      valeur: e.value,
+                      defaut: definitionDeParametre(e.key)!.defaut,
+                      dateEffet: '2000-01-01',
+                      version: 1,
+                      auteur: 'Test',
+                      motif: 'essai',
+                      creeLe: '2000-01-01T00:00:00.000')
+                  .toJson()
+          ]);
+      addTearDown(ListesReference.debrancher);
+
+      saisir({'support.editeurAuteur': 'Éditeur d’essai'});
+      expect(accEditeurRenseigne, isFalse, reason: 'le nom seul ne suffit pas : il faut un moyen de contact');
+      expect(accEditeurVide, isFalse);
+
+      saisir({'support.editeurAuteur': 'Éditeur d’essai', 'support.editeurEmails': 'a@exemple.test;b@exemple.test', 'support.editeurTelephone': '+000 00 00 00 00'});
+      expect(accEditeurRenseigne, isTrue);
+      expect(accEditeurAdressesAffichees, 'a@exemple.test   ·   b@exemple.test');
+      expect(accEditeurAdresseMessage, 'a@exemple.test');
+      expect([for (final l in accEditeurLignes) l.icone], ['mail', 'phone'], reason: 'aucune ligne d’horaires');
+
+      saisir({'support.editeurTelephone': '+000 00 00 00 00', 'support.editeurAuteur': 'Éditeur d’essai', 'support.editeurHoraires': 'Lundi au vendredi'});
+      expect(accEditeurRenseigne, isTrue, reason: 'un téléphone suffit');
+      expect([for (final l in accEditeurLignes) l.icone], ['phone', 'clock']);
+
+      saisir({'support.editeurEmails': 'a@exemple.test'});
+      expect(accEditeurRenseigne, isFalse, reason: 'un contact sans nom ne suffit pas');
+    });
+
+    test('graine de l’installation (25/11/2026, image 184 ; graine FICTIVE) : réglages tirés de la structure du fichier privé, rien de vide, graines du dépôt vides', () {
+      for (final s in [accEditeurAdditionnelSemence, accMaitriseOeuvreNomSemence, accMaitriseOeuvreDescriptionSemence, accMaitriseOeuvreProjetSemence]) {
+        expect(s, isEmpty, reason: 'le dépôt public ne contient aucune coordonnée');
+      }
+      final r = accReglagesDepuisGraineEditeur({
+        'editeur': {'titre': 'ÉDITEUR', 'nom': 'Éditeur Fictif', 'fonction': 'Fonction fictive', 'telephones': ['+000 00 00 00 01', ' ', '+000 00 00 00 02'], 'courriels': ['a@exemple.invalid', 'b@exemple.invalid']},
+        'editeurAdditionnel': {'titre': 'ÉDITEUR (avec)', 'nom': 'Associé Fictif'},
+        'maitriseOeuvre': {'titre': 'MAÎTRISE D’ŒUVRE', 'nom': 'Structure Fictive', 'description': 'Description fictive.', 'projet': 'Projet fictif'},
+        'version': 'ignorée',
+      });
+      expect(r, {
+        'support.editeurAuteur': 'Éditeur Fictif',
+        'support.editeurFonction': 'Fonction fictive',
+        'support.editeurEmails': 'a@exemple.invalid; b@exemple.invalid',
+        'support.editeurTelephone': '+000 00 00 00 01 / +000 00 00 00 02',
+        'support.editeurAdditionnel': 'Associé Fictif',
+        'support.maitriseOeuvreNom': 'Structure Fictive',
+        'support.maitriseOeuvreDescription': 'Description fictive.',
+        'support.maitriseOeuvreProjet': 'Projet fictif',
+      });
+      for (final k in r.keys) {
+        expect(definitionDeParametre(k)?.geste, gesteReglageEditeur, reason: k);
+      }
+      expect(accReglagesDepuisGraineEditeur({'editeur': {'nom': '  '}}), isEmpty);
+      expect(accReglagesDepuisGraineEditeur('pas un objet'), isEmpty);
+      expect(accReglagesDepuisGraineEditeur(null), isEmpty);
+      expect(accFichierGraineEditeur, 'donnees-editeur.json');
+    });
+
+    test('adresse du relais de la graine (25/11/2026 ; valeur FICTIVE) : le nom d’hôte tel qu’on le tape, jamais une adresse douteuse, jamais un réglage support', () {
+      expect(accRelaisDepuisGraine({'relais': 'https://relais.exemple.bj'}), 'relais.exemple.bj');
+      expect(accRelaisDepuisGraine({'relais': ' HTTPS://relais.exemple.bj:8443/ '}), 'relais.exemple.bj:8443');
+      for (final faux in ['http://relais.exemple.bj', 'relais.exemple.bj', 'https://relais.exemple.bj/chemin', 'https://', '', 12]) {
+        expect(accRelaisDepuisGraine({'relais': faux}), isNull, reason: '$faux');
+      }
+      expect(accRelaisDepuisGraine(null), isNull);
+      expect(accRelaisDepuisGraine({'editeur': {'nom': 'x'}}), isNull);
+      expect(accReglagesDepuisGraineEditeur({'relais': 'https://relais.exemple.bj'}), isEmpty, reason: 'le relais n’est pas une coordonnée de l’éditeur');
     });
 
     final c = obj(v['contact']);

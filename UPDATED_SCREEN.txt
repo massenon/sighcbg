@@ -1,0 +1,628 @@
+SPÉCIALITÉS (15 écrans) et MÉDECINE DU TRAVAIL (3 écrans).
+Voici la spécification détaillée de chaque écran (filtres avancés, boutons d'action), le circuit complet inter-modules (notamment le pont entre Médecine du travail et Factures à un tiers en Caisse M8), les cas d'utilisation et la recette par écran alignés sur vos règles métier (praticiens issus du personnel RH sans doublon, zéro nom d'exemple en dur, normalisation MECeF / Assurances M9 / M10, et isolation stricte CBG / CNT).
+
+I. Module SPÉCIALITÉS (15 écrans)
+
+
+1. Spécialités (Référentiel & Pilotage transversal des pôles médicaux)
+
+• Contenu : Catalogue des départements et spécialités médicales/paramédicales actifs dans l'établissement (Code, Libellé, Chef de service / Médecin référent RH, Tarif consultation associé, Code analytique comptable, Statut Actif/Inactif) + indicateurs d'activité comparés par spécialité.
+• Filtres avancés : Période, Spécialité, Médecin référent (RH), Statut (Actif, Inactif).
+• Actions : + Nouvelle spécialité, Affecter praticiens RH, Configurer tarif & section analytique, Exporter synthèse activité (Excel / PDF).
+
+2 à 15. Les 14 Postes Cliniques Spécialisés (Vues métiers dédiées)
+
+Chacun des 14 écrans suivants offre un espace de consultation et de suivi adapté aux examens propres à la spécialité, tout en partageant la liaison directe avec le Dossier Patient, les Constantes, l'Ordonnance, les Prescriptions Labo/Imagerie, la Caisse M8 (MECeF) et les Assurances M9 / M10 :
+
+#	Écran de spécialité	Contenu clinique & Formulaires spécifiques	Filtres avancés & Boutons d'action
+2	Médecine du travail (Vue clinique)	File des salariés en visite d'embauche, périodique ou de reprise ; bilan biométrique (vision, audition/audiogramme, spirométrie), exposition aux risques professionnels et conclusion d'aptitude.	Filtres : Période, Entreprise cliente, Salarié, Type visite (Embauche, Périodique, Reprise), Médecin du travail (RH), Aptitude.
+Actions : + Saisir visite, Générer Fiche d'aptitude PDF (sans révéler le secret médical à l'employeur).
+3	Santé publique	Suivi des programmes préventifs et communautaires : registre des vaccinations (PEV et adultes avec N° lot vaccin), dépistages (VIH, hépatites, HTA, diabète), consultations prénatales/planification familiale et déclarations épidémiologiques.	Filtres : Période, Programme (Vaccination, Dépistage, CPN/PF), Patient, Tranche d'âge, Statut rappel.
+Actions : + Enregistrer acte préventif, Imprimer carnet / certificat vaccination PDF, Exporter rapport Ministère.
+4	Gynécologie	Dossier gynéco-obstétrical : antécédents obstétricaux (Gestité/Parité), suivi de grossesse (CPN, DDR, DPA, hauteur utérine, bruits du cœur fœtal), frottis cervico-vaginal (FCV), colposcopie et planning familial.	Filtres : Période, Patiente, Motif (Suivi grossesse, Gynécologie, Contraception), Médecin/Sage-femme (RH), Terme prévu.
+Actions : + Consultation gynéco/CPN, Prescrire échographie obstétricale, Éditer certificat grossesse PDF.
+5	Chirurgie	Suivi pré-opératoire (score ASA, bilan d'hémostase, consentement éclairé), programme opératoire (planning du bloc), compte rendu opératoire (CRO), protocole anesthésique et suivi post-opératoire.	Filtres : Période, Patient, Chirurgien (RH), Type d'intervention, Urgence (Programmée, Urgence), Statut (Pré-op, Opéré, Suivi post-op).
+Actions : + Programmer intervention, Rédiger CRO, Imprimer fiche consentement / CRO PDF, Facturer forfait opératoire.
+6	Urologie	Consultations urologiques et andrologiques : score symptomatique prostatique (IPSS), toucher rectal, suivi PSA, débitmétrie urinaire, gestion des sondages et endoscopie urologique.	Filtres : Période, Patient, Urologue (RH), Pathologie, Statut.
+Actions : + Consultation urologie, Prescrire bilan PSA / Écho vésico-prostatique, Imprimer CR PDF.
+7	Rhumatologie	Suivi des pathologies ostéo-articulaires : schéma articulaire (articulations douloureuses/gonflées), scores d'activité (DAS28, EVA douleur), gestes techniques (infiltrations articulaires, ponctions) et suivi densitométrie.	Filtres : Période, Patient, Rhumatologue (RH), Type d'acte (Consultation, Infiltration), Statut.
+Actions : + Consultation / Infiltration, Prescrire Radio / IRM ostéo-articulaire, Imprimer CR PDF.
+8	Ophtalmologie	Examen ophtalmologique complet : acuité visuelle (loin/près, avec/sans correction), réfraction automatique/subjective (Sphère, Cylindre, Axe), tonométrie (tension oculaire PIO), fond d'œil et ordonnance de verres correcteurs.	Filtres : Période, Patient, Ophtalmologue (RH), Motif (Réfraction, Glaucome, Cataracte, Fond d'œil).
+Actions : + Examen ophtalmo, Imprimer ordonnance de lunettes / lentilles PDF, Imprimer certificat acuité visuelle.
+9	Orthophonie	Bilan orthophonique (langage oral/écrit, déglutition, voix, troubles neurologiques), plan de rééducation par séances, suivi de progression séance par séance et facturation par séance ou forfait.	Filtres : Période, Patient, Orthophoniste (RH), Type de trouble, Statut (Bilan initial, En rééducation, Terminé).
+Actions : + Bilan orthophonique, + Enregistrer une séance, Imprimer bilan PDF.
+10	Endocrinologie	Suivi des pathologies métaboliques et hormonales : carnet glycémique (HbA1c, glycémie à jeun/post-prandiale), ajustement des schémas d'insuline, suivi thyroïdien (TSH, T3, T4) et bilan lipidique.	Filtres : Période, Patient, Endocrinologue (RH), Pathologie (Diabète Type 1/2, Thyroïde, Autre), Statut.
+Actions : + Consultation endocrino, Afficher courbe HbA1c / Poids, Imprimer schéma thérapeutique PDF.
+11	Pédiatrie	Suivi de l'enfant et du nourrisson : courbes de croissance OMS (Poids/Âge, Taille/Âge, Périmètre crânien/Âge), développement psychomoteur, calendrier vaccinal infantile et calcul de posologie pédiatrique au poids (mg/kg).	Filtres : Période, Enfant (Patient), Tranche d'âge (Nouveau-né, Nourrisson, Enfant), Pédiatre (RH), Statut vaccinal.
+Actions : + Consultation pédiatrique, Afficher courbes de croissance PDF, Vérifier vaccins.
+12	Neurologie	Examen neurologique structuré : score de Glasgow, force musculaire (cotation 0–5), réflexes, sensibilité, paires crâniennes, suivi épilepsie/AVC et demande/interprétation d'EEG ou d'IRM cérébrale.	Filtres : Période, Patient, Neurologue (RH), Pathologie (AVC, Épilepsie, Céphalées, Neuropathie).
+Actions : + Consultation neurologie, Prescrire Scanner / IRM cérébrale, Imprimer CR PDF.
+13	Cardiologie	Bilan cardiovasculaire : constantes hémodynamiques (TA brassard droit/gauche, FC), auscultation, compte rendu ECG (Électrocardiogramme), échocardiographie Doppler, Holter tensionnel/rythmique et évaluation du risque cardiovasculaire.	Filtres : Période, Patient, Cardiologue (RH), Type d'acte (Consultation, ECG, Écho-Doppler cardiaque), Statut.
+Actions : + Consultation / ECG, Joindre tracé ECG PDF/Image, Imprimer CR cardiologique PDF.
+14	Kinésithérapie	Bilan masso-kinésithérapique initial (bilan articulaire/musculaire, douleur), prescription de protocole de rééducation, pointage des séances réalisées (nombre de séances effectuées vs prescrites, utile pour l'accord préalable Assurance M9) et clôture.	Filtres : Période, Patient, Kinésithérapeute (RH), Zone anatomique, Statut (En cours, Séances épuisées / À renouveler, Clôturé).
+Actions : + Nouveau bilan kiné, + Pointer une séance, Demander renouvellement PEC assurance M9, Imprimer fiche de suivi.
+15	Imagerie (Raccourci pôle imagerie)	Accès direct aux examens d'imagerie par spécialité (prescriptions en attente, réalisation par modalité Écho/Radio/Mammo/Scanner/IRM, comptes rendus validés et galerie des clichés).	Filtres & Actions : Identiques au module Imagerie Médicale (modalité, réalisateur RH, statut CR, galerie clichés).
+
+
+II. Module MÉDECINE DU TRAVAIL (3 écrans — Liaison Entreprises & Factures à un Tiers)
+
+Ce module gère les visites médicales réglementaires des salariés d'entreprises clientes sous contrat avec la clinique (CNT ou CBG).
+
+16. Visites de médecine du travail
+
+• Contenu : Planification, réalisation et suivi des visites médicales professionnelles (Visite d'embauche, Visite périodique annuelle, Visite de reprise après arrêt, Visite de surveillance médicale renforcée), examens complémentaires inclus dans le forfait (prise de sang, radio thorax, vision, audiométrie) et délivrance du Certificat d'aptitude (Apte, Apte avec aménagement de poste, Inapte temporaire, Inapte définitif).
+• Filtres avancés : Période, Entreprise cliente, Salarié (Nom / Matricule entreprise), Type de visite, Médecin du travail (RH), Décision d'aptitude, Statut (Planifiée, Réalisée, Facturée à l'entreprise).
+• Actions : + Planifier une visite (individuelle ou par lot entreprise), Saisir l'examen & la décision d'aptitude, Imprimer Certificat d'aptitude PDF (strictement confidentiel : mentionne l'aptitude sans divulguer le diagnostic médical à l'employeur), Envoyer vers Factures à un tiers (Caisse M8).
+
+17. Entreprises clientes et salariés
+
+• Contenu : Répertoire des sociétés partenaires (raison sociale, N° IFU, RCCM, adresse, contact RH/HSE, secteur d'activité) et liste nominative de leurs salariés rattachés (avec poste de travail, risques exposés, date de dernière visite et date de prochaine visite obligatoire).
+• Filtres avancés : Entreprise, N° IFU, Salarié, Statut salarié (Actif dans l'entreprise, Sorti), Échéance visite (À jour, Visite à renouveler < 30 j, En retard).
+• Actions : + Nouvelle entreprise cliente, + Ajouter un salarié (ou Importer liste Excel CSV des salariés), Planifier campagne de visites périodiques, Exporter état des aptitudes par entreprise PDF / Excel.
+
+18. Conventions de visites
+
+• Contenu : Contrats et grilles tarifaires négociés avec chaque entreprise cliente : définition des forfaits par type de visite (ex. Forfait Embauche = 25 000 FCFA incluant consultation + NFS + Radio Thorax, Forfait Annuel = 15 000 FCFA), modalités de facturation (facturation mensuelle groupée sur bordereau entreprise ou à l'acte), délai de paiement et groupe de taxe DGI ([A] / [B]).
+• Filtres avancés : Entreprise cliente, N° Convention, Période de validité, Statut (Active, Expirée, En renouvellement).
+• Actions : + Nouvelle convention, Configurer le contenu des forfaits (actes inclus), Générer la facture groupée mensuelle (lien direct Caisse M8 → Factures à un tiers), Imprimer Convention PDF.
+
+III. Circuit Complet & Cas d'Utilisation
+
+Afficher le code
+Télécharger le diagramme au format SVG
+• Cas 1 — Consultation spécialisée avec acte technique (Cardiologie / Ophtalmologie) : Le cardiologue (issu du personnel RH) réalise une consultation + ECG, joint le tracé ECG et imprime le compte rendu PDF ; les deux actes sont envoyés à la Caisse M8 avec le service Cardiologie déduit automatiquement pour l'analytique et les taux d'assurance M9.
+• Cas 2 — Suivi par séances (Kinésithérapie / Orthophonie) : Le kinésithérapeute crée un bilan pour 10 séances soumises à accord préalable assurance (M9), pointe chaque séance réalisée et déclenche une alerte de renouvellement à la 8e séance.
+• Cas 3 — Campagne de médecine du travail d'une entreprise cliente : L'entreprise signe une Convention de visites (forfait embauche), importe sa liste de 20 salariés ; le médecin du travail réalise les examens, délivre les Certificats d'aptitude et génère une facture groupée dans Caisse M8 → Factures à un tiers (avec l'IFU de l'entreprise pour la normalisation MECeF, payable par virement ou chèque).
+
+IV. Recette Détaillée par Écran (Validation CBG & CNT)
+
+
+Écrans testés	Scénario de test à exécuter	Critère d'acceptation (Résultat attendu)
+1 à 15 (Spécialités — Gynéco, Cardio, Pédiatrie, Chirurgie, Ophtalmo, Kiné…)	Ouvrir 3 spécialités distinctes avec un médecin créé en RH, saisir une consultation spécialisée (ex. courbes pédiatriques, réfraction ophtalmo, pointage séance kiné) et facturer en M8.	Le médecin RH apparaît sans doublon ; zéro nom d'exemple en dur ; le service exact de la spécialité s'impute sur la facture MECeF et en comptabilité analytique.
+16, 17, 18 (Médecine du travail, Entreprises, Conventions)	Créer une entreprise cliente avec son IFU, paramétrer une Convention de visites (forfait), importer 3 salariés, valider leurs visites avec certificat d'aptitude PDF et facturer l'entreprise.	Le certificat PDF mentionne uniquement l'aptitude (respect du secret médical) et l'en-tête exclusif de la clinique connectée ; la facture est transmise à Factures à un tiers (M8) avec l'IFU entreprise.
+
+Souhaitez-vous que je génère la version V5 finale de la checklist de recette consolidée (CSV & Markdown) en ajoutant ces tests Spécialités & Médecine du travail (portant le total à 64 scénarios), ou avez-vous encore d'autres captures d'écrans de menus à analyser ?
+Essayer sans personnalisation
+Quel est le contenu de ces ecrans (de limage attached) avec tt les advanced filter a voir, les boutons actions etc.... et le circuit avec les cas dutilisation, recette pour chaque ecran
+L'image jointe présente les 18 écrans du module clinique HOSPITALISATION & BLOC OPÉRATOIRE.
+Voici la spécification détaillée de chaque écran (filtres avancés, boutons d'action), le circuit complet du séjour hospitalier et chirurgical, les cas d'utilisation et la recette par écran alignés sur vos règles métier (plafond par séjour en caisse M8/M9, liaison Pharmacie interne — urgences au PAMP RG-02, Bon interne M10, praticiens issus du personnel RH sans doublon, et isolation stricte CBG / CNT).
+
+I. Contenu détaillé des 18 écrans (Filtres avancés & Boutons d'action)
+
+
+Ligne 1 : Admission, Poste de Soins & Suivi Infirmier (6 écrans)
+
+1. Admissions
+	• Contenu : Enregistrement de l'entrée d'un patient en hospitalisation (programmée ou via les urgences) : choix du service (Médecine, Chirurgie, Maternité, Pédiatrie), affectation d'une chambre et d'un lit libre (lien direct avec Plan des lits), médecin responsable (personnel RH), motif d'admission, vérification de la couverture (Assurance M9 avec plafond par séjour + bon de prise en charge, Personnel M10, ou dépôt de caution en Caisse M8).
+	• Filtres avancés : Période d'admission, N° Séjour, Patient, Service, Chambre / Lit, Médecin responsable (RH), Couverture (Assuré M9, Personnel M10, Particulier), Statut (En cours, Sorti, Transféré).
+	• Actions : + Nouvelle admission, Affecter / Changer de lit, Vérifier plafond séjour M9 / Bon M10, Imprimer billet d'admission PDF.
+2. Mon service (poste de soins)
+	• Contenu : Tableau de bord temps réel de l'équipe infirmière et médicale d'un service donné : liste des patients actuellement hospitalisés dans le service, alertes soins à administrer dans l'heure, constantes critiques, résultats de laboratoire/imagerie reçus et sorties prévues du jour.
+	• Filtres avancés : Service d'hospitalisation (sélectionné selon l'affectation de l'agent ou filtre), État clinique (Stable, Surveillance rapprochée, Critique), Sortie prévue aujourd'hui (Oui / Non).
+	• Actions : Ouvrir Pancarte / Feuille de soins, Valider administration traitement, Saisir constantes, Transmettre consignes de relève (équipe suivante).
+3. Mise en observation
+	• Contenu : Gestion des séjours de courte durée (UHCD / Urgences — quelques heures à 24h) avant décision d'hospitalisation complète ou de retour à domicile, avec décompte horaire ou forfaitaire facturable en Caisse M8.
+	• Filtres avancés : Période, Patient, Box / Lit d'observation, Médecin urgentiste (RH), Statut (En observation, Converti en admission, Sorti à domicile).
+	• Actions : + Mettre en observation, Saisir évolution horaire, Convertir en hospitalisation complète, Clôturer & Facturer (Caisse M8).
+4. Feuille de température (Pancarte graphique des constantes)
+	• Contenu : Relevé pluri-quotidien (Matin, Midi, Soir, Nuit) et courbes visuelles superposées des paramètres vitaux du patient hospitalisé : Température (°C), Pouls (bpm), Tension artérielle (TA), Fréquence respiratoire (FR), SpO₂ (%), Diurèse (ml/24h), selles et poids.
+	• Filtres avancés : Patient / Séjour, Période (J1, J2, J3…), Équipe (Matin, Après-midi, Nuit).
+	• Actions : + Saisir relevé de paramètres, Afficher courbe graphique complète, Imprimer pancarte PDF (en-tête exclusif de la clinique connectée).
+5. Feuille de soins (Exécution des actes infirmiers hospitaliers)
+	• Contenu : Planification et traçabilité de tous les soins infirmiers réalisés au lit du patient (pose de voie veineuse, perfusions, sondage, aspiration, aérosol, prélèvements sanguins, nursing), avec imputation automatique sur la facture de séjour (déduisant le service exact).
+	• Filtres avancés : Séjour / Patient, Service, Date, Catégorie de soin, Infirmier(ère) exécutant(e) (RH), Statut (À faire, Réalisé).
+	• Actions : + Planifier / Saisir un soin, Valider exécution (horodatage + signature infirmier), Imprimer relevé des soins du séjour.
+6. Administration des traitements (Plan de posologie & Liaison Pharmacie interne)
+	• Contenu : Feuille de traitement médicamenteux du patient hospitalisé : médicaments prescrits par le médecin (liés à Pharmacie interne — urgences avec déstockage FEFO et valorisation PAMP RG-02), horaires d'administration (08h, 14h, 20h, 02h), voie d'administration (IV, IM, Per os, SC) et validation case par case par l'infirmier(ère).
+	• Filtres avancés : Séjour / Patient, Date, Tranche horaire, Statut prise (Prévu, Administré, Refusé / Reporté), Infirmier(ère).
+	• Actions : Commander dotation à la Pharmacie interne, Valider la prise (heure réelle + infirmier), Signaler non-administration (motif).
+
+Ligne 2 : Bloc Opératoire & Anesthésie (5 écrans)
+
+7. Programmation du bloc
+	• Contenu : Planning opératoire des salles d'intervention (Salle 1, Salle 2…), chirurgien principal (RH), médecin anesthésiste (RH), équipe IBODE/IADE, type d'intervention, durée estimée, matériel spécifique requis et statut de préparation du patient.
+	• Filtres avancés : Période (Jour / Semaine), Salle opératoire, Chirurgien (RH), Anesthésiste (RH), Type (Programmée, Urgence), Statut (Planifiée, En salle, En salle de réveil (SSPI), Terminée, Reportée).
+	• Actions : + Programmer une intervention, Vérifier prérequis (Consultation pré-anesthésique + Bilan), Démarrer / Clôturer passage au bloc, Imprimer programme opératoire PDF.
+8. Consultation pré-anesthésique
+	• Contenu : Évaluation obligatoire avant toute anesthésie : antécédents allergiques et cardio-respiratoires, critères d'intubation (Mallampati), Classification ASA (I à V), bilan biologique et ECG pré-opératoires, technique d'anesthésie retenue (Générale, Rachianesthésie, Locorégionale), consignes de jeûne et prémédication.
+	• Filtres avancés : Période, Patient, Médecin anesthésiste (RH), Score ASA (ASA I à ASA V), Décision (Apte pour anesthésie, Examens complémentaires requis, Contre-indiqué).
+	• Actions : + Nouvelle consultation pré-anesthésique, Valider aptitude anesthésique, Imprimer fiche pré-anesthésique PDF.
+9. Comptes rendus opératoires (CRO)
+	• Contenu : Rédaction médico-légale détaillée de l'acte chirurgical : diagnostic pré-opératoire et per-opératoire, équipe chirurgicale complète (RH), voie d'abord, description étape par étape du geste opératoire, pièces envoyées en anatomopathologie, pertes sanguines, drains posés et consignes post-opératoires.
+	• Filtres avancés : Période, Patient, Chirurgien (RH), Intervention, Statut (Brouillon, Validé / Verrouillé).
+	• Actions : + Rédiger un CRO, Charger un modèle d'intervention, Valider et verrouiller, Télécharger CRO PDF (Enregistrer sous dans Téléchargements).
+10. Comptes rendus d'anesthésie (Feuille d'anesthésie & Salle de réveil SSPI)
+	• Contenu : Surveillance per-opératoire et post-opératoire immédiate : heure d'induction, drogues anesthésiques administrées (liées au stock pharmacie bloc), paramètres hémodynamiques continus (TA, FC, SpO₂, Capnographie), bilans entrées/sorties, passage en SSPI (Salle de Surveillance Post-Interventionnelle) et Score d'Aldrete de sortie vers le service.
+	• Filtres avancés : Période, Patient, Anesthésiste / IADE (RH), Type d'anesthésie, Statut (En cours, Validé).
+	• Actions : + Saisir feuille d'anesthésie, Valider sortie SSPI (Score Aldrete), Imprimer feuille d'anesthésie PDF.
+11. Check-listes du bloc (Sécurité du patient au bloc — Norme OMS)
+	• Contenu : Formulaire de contrôle sécurité en 3 temps obligatoires avant incision :
+		1. Avant induction anesthésique (Sign In) : Identité patient, site opératoire marqué, allergies, matériel anesthésie vérifié.
+		2. Avant incision cutanée (Time Out) : Confirmation équipe, intervention, antibioprophylaxie administrée, imagerie affichée.
+		3. Avant sortie de salle (Sign Out) : Compte exact des compresses, aiguilles et instruments, étiquetage des prélèvements, consignes réveil.
+	• Filtres avancés : Période, Salle, Patient, Intervention, Statut (Incomplète, Validée complète).
+	• Actions : Compléter les 3 temps, Valider et signer (Chirurgien + Anesthésiste + Panseur), Imprimer Check-list OMS PDF.
+
+Ligne 3 : Dossier Opératoire, Examens & Surveillances Spécialisées (6 écrans)
+
+12. Dossier opératoire
+	• Contenu : Vue consolidée regroupant toutes les pièces d'un même acte chirurgical pour un patient : Consultation pré-anesthésique + Check-list bloc OMS + Compte rendu opératoire (CRO) + Feuille d'anesthésie + Consommables/implants utilisés + Forfait opératoire à facturer.
+	• Filtres avancés : Période, Patient, Chirurgien, Intervention, Statut complet (Complet, Pièce manquante).
+	• Actions : Consulter dossier complet, Envoyer forfait + consommables en facturation séjour, Exporter le dossier opératoire complet PDF.
+13. Demande d'examen (Prescriptions Labo & Imagerie depuis l'hospitalisation)
+	• Contenu : Saisie directe au lit du patient des bilans biologiques et examens d'imagerie urgents ou programmés, rattachés au séjour en cours (et non en paiement comptant isolé) pour consolidation sur la facture finale d'hospitalisation.
+	• Filtres avancés : Séjour / Patient, Service, Type (Laboratoire, Imagerie), Prescripteur (RH), Urgence (Standard, Urgence vitale), Statut (Prescrit, Prélèvement fait, Résultat validé).
+	• Actions : + Prescrire examen (séjour), Consulter résultat validé, Imprimer bon de demande interne.
+14. Bons de pansement
+	• Contenu : Prescription, exécution et suivi des pansements chirurgicaux ou plaies chroniques en hospitalisation (localisation, aspect de la plaie, ablation de fils/agrafes/drains, consommables utilisés : compresses stériles, Bétadine, bandes) avec imputation sur le séjour.
+	• Filtres avancés : Séjour / Patient, Service, Type de pansement (Simple, Complexe, Ablation matériel), Exécutant (RH), Période.
+	• Actions : + Enregistrer un pansement, Saisir consommables utilisés, Imprimer fiche suivi pansements.
+15. Fiche de surveillance (Surveillance post-opératoire / Soins intensifs)
+	• Contenu : Grille de surveillance rapprochée (toutes les 15 min, 30 min ou toutes les heures) pour les retours de bloc, éclampsies, décompensations ou soins intensifs : conscience, constantes, saignement, débit des drains/sondes, glycémie horaire et bilan hydrique.
+	• Filtres avancés : Séjour / Patient, Date, Intervalle (15 min, 30 min, 1h, 2h), Infirmier(ère) (RH).
+	• Actions : + Ajouter une ligne horaire, Déclencher alerte médecin de garde, Imprimer fiche de surveillance PDF.
+16. Surveillance transfusionnelle (Hémovigilance & Traçabilité produits sanguins)
+	• Contenu : Protocole médico-légal strict lors d'une transfusion de sang (CGR, PFC, Plaquettes) : groupe ABO/Rhésus du patient, test ultime de compatibilité au lit du malade (Beth-Vincent), N° de poche de sang, date de péremption, heure de pose/fin, constantes avant/15 min/fin de transfusion et déclaration immédiate de tout incident transfusionnel.
+	• Filtres avancés : Période, Patient, Service, Produit sanguin (CGR, PFC, Plaquettes), N° Poche, Incident (Aucun, Réaction fébrile, Accident grave).
+	• Actions : + Enregistrer une transfusion, Valider contrôle ultime au lit du patient, Déclarer un incident d'hémovigilance, Imprimer fiche transfusionnelle PDF.
+17. Score de Glasgow (Évaluation neurologique de la vigilance)
+	• Contenu : Grille standardisée de calcul du score de coma de Glasgow (Total / 15) : Ouverture des yeux (Y : 1 à 4) + Réponse verbale (V : 1 à 5) + Réponse motrice (M : 1 à 6), associée à l'examen des pupilles (taille, symétrie, réactivité à la lumière) et à l'historique d'évolution dans le temps.
+	• Filtres avancés : Séjour / Patient, Date / Heure, Niveau de vigilance (Normal 15, Altéré 9–14, Coma ≤ 8 — Alerte critique), Évaluateur (RH).
+	• Actions : + Évaluer Score de Glasgow, Afficher courbe d'évolution, Alerter réanimation / médecin.
+
+Ligne 4 : Synthèse Médicale de Sortie (1 écran)
+
+18. Rapport médical (Compte Rendu d'Hospitalisation — CRH)
+	• Contenu : Document médical officiel de synthèse rédigé à la fin du séjour : motif d'admission, résumé clinique et examens marquants, diagnostic principal et associés (CIM-10), actes opératoires éventuels, évolution dans le service, traitement de sortie, consignes de suivi et date de rendez-vous de contrôle.
+	• Filtres avancés : Période, Séjour / Patient, Service, Médecin rédacteur (RH), Statut (Brouillon, Validé / Signé).
+	• Actions : + Rédiger le rapport médical de sortie, Importer automatiquement constantes, actes et diagnostics du séjour, Valider et verrouiller, Télécharger CRH PDF (Enregistrer sous dans Téléchargements avec en-tête exclusif de la clinique connectée).
+
+II. Circuit Complet du Séjour Hospitalier & Cas d'Utilisation
+
+Afficher le code
+Télécharger le diagramme au format SVG
+• Cas 1 — Hospitalisation médicale avec plafond par séjour (Jonction Point 17 Caisse M8 ↔ M9) : Un patient assuré (plafond séjour 150 000 FCFA) est admis 4 jours ; ses nuitées, bilans (Demande d'examen), soins (Feuille de soins) et médicaments (Administration des traitements) s'accumulent sur le séjour. À la sortie, le moteur applique le plafond global sur le séjour et bascule l'excédent sur la part patient.
+• Cas 2 — Parcours chirurgical sécurisé : Consultation pré-anesthésique (score ASA) → programmation au bloc → validation des 3 temps de la Check-list du bloc → rédaction du CRO et de la Feuille d'anesthésie → regroupement dans le Dossier opératoire et facturation du forfait bloc.
+• Cas 3 — Transfusion sanguine traçable : Contrôle ultime au lit du malade dans Surveillance transfusionnelle, saisie du N° de poche de sang, relevé des constantes avant/pendant/après et impression de la fiche d'hémovigilance PDF.
+
+III. Recette Détaillée par Écran (Validation CBG & CNT)
+
+
+Écrans testés	Scénario de test à exécuter	Critère d'acceptation (Résultat attendu)
+1, 2, 3 (Admissions, Mon service, Mise en observation)	Admettre un patient assuré (avec plafond par séjour M9) sur un lit libre, puis convertir une Mise en observation en hospitalisation.	Le lit passe à Occupé ; le compteur de plafond séjour s'initialise ; le patient apparaît dans Mon service.
+4, 5, 6, 14 (Température, Soins, Traitements, Pansements)	Saisir une courbe de température, valider 2 soins, 1 pansement et l'administration d'un médicament issu de Pharmacie interne.	Le médicament est déstocké en FEFO au PAMP (RG-02) et toutes les lignes s'ajoutent automatiquement au décompte financier du séjour.
+7, 8, 9, 10, 11, 12 (Bloc opératoire & Anesthésie)	Réaliser une consultation pré-anesthésique, programmer l'intervention, valider les 3 temps de la Check-list bloc, rédiger le CRO et la Feuille d'anesthésie.	Tous les praticiens proviennent du personnel RH sans doublon ; le Dossier opératoire consolide toutes les pièces et le PDF s'imprime avec l'en-tête exclusif de la clinique.
+13, 15, 16, 17 (Examens séjour, Surveillance, Transfusion, Glasgow)	Prescrire une analyse depuis le séjour, saisir une Fiche de surveillance horaire, enregistrer une transfusion (N° poche) et calculer un Score de Glasgow (Y2+V3+M4 = 9).	L'analyse ne demande pas de paiement comptant isolé (imputée au séjour) ; le score de Glasgow calcule 9/15 avec alerte visuelle.
+18 (Rapport médical — CRH)	Rédiger, valider et télécharger en PDF le Rapport médical de sortie d'un séjour clôturé.	Verrouillage après validation ; téléchargement ouvre « Enregistrer sous » dans Téléchargements avec l'identité exclusive de la clinique connectée.
+
+Souhaitez-vous que je génère la version V5 finale de la checklist de recette consolidée (CSV & Markdown) intégrant à la fois les tests Spécialités & Médecine du travail et ces tests Hospitalisation & Bloc opératoire (portant le total à 69 scénarios couvrant l'intégralité des modules de votre logiciel) ?
+Essayer sans personnalisation
+Quel est le contenu de ces ecrans (de limage attached) avec tt les advanced filter a voir, les boutons actions etc.... et le circuit avec les cas dutilisation, recette pour chaque ecran
+L'image jointe présente les 14 écrans du module MATERNITÉ, NAISSANCES & DÉCÈS.
+Voici la spécification détaillée de chaque écran (filtres avancés, boutons d'action), le circuit complet de la mère et du nouveau-né, les cas d'utilisation et la recette par écran alignés sur vos règles métier (praticiens issus du personnel RH sans doublon : médecins, sages-femmes et infirmiers ; liaison Assurances M9 / Personnel M10 / MECeF ; et isolation stricte CBG / CNT).
+
+I. Contenu détaillé des 14 écrans (Filtres avancés & Boutons d'action)
+
+
+Ligne 1 : Suivi de Grossesse, Salle de Travail & Nouveau-né (6 écrans)
+
+1. Dossier obstétrical
+	• Contenu : Dossier de référence de la grossesse en cours : antécédents gynéco-obstétricaux (Gestité / Parité, césariennes antérieures, avortements), groupe sanguin & Rhésus (dépistage incompatibilité Rhésus), sérologies obligatoires (VIH, Syphilis, Hépatite B, Rubéole, Toxoplasmose), Date des Dernières Règles (DDR), Date Prévue d'Accouchement (DPA) calculée automatiquement, facteurs de risque obstétricaux.
+	• Filtres avancés : Patiente (N° Dossier / Nom), Sage-femme / Gynécologue référent (RH), Terme / Trimestre (T1, T2, T3), Niveau de risque (Grossesse normale, Grossesse à haut risque - GHR), Statut (En cours, Accouchée, Interrompue).
+	• Actions : + Ouvrir un dossier obstétrical, Recalculer DPA (DDR ou Échographie T1), Marquer Grossesse à Haut Risque (bandeau alerte), Imprimer synthèse obstétricale PDF.
+2. Suivi maternité (File active des parturientes & grossesses suivies)
+	• Contenu : Tableau de pilotage temps réel du service de maternité : patientes attendues en consultation prénatale dans la semaine, patientes à terme (≥ 37 SA), alertes de rendez-vous manqués (perdues de vue), patientes actuellement en salle de travail ou en suites de couches.
+	• Filtres avancés : Période, Statut suivi (CPN en cours, À terme proche, En salle de travail, Suites de couches, Perdue de vue), Sage-femme / Médecin (RH).
+	• Actions : Ouvrir Dossier obstétrical, Admettre en salle de travail (Partogramme), Relancer patiente (rappel RDV).
+3. CPN & carte maternelle (Consultations Prénatales CPN1 à CPN4+)
+	• Contenu : Saisie structurée de chaque consultation prénatale : terme en Semaines d'Aménorrhée (SA), constantes (Poids, TA, Œdèmes), examen obstétrical (Hauteur Utérine — HU, Bruits du Cœur Fœtal — BCF, présentation fœtale), bandelette urinaire (albuminurie/glycosurie), prévention prescrite (VAT tétanos, TPI paludisme à la Sulfadoxine-Pyriméthamine, Fer/Acide folique, Moustiquaire imprégnée), et édition de la Carte maternelle numérique/imprimable.
+	• Filtres avancés : Période, Patiente, Rang CPN (CPN 1, CPN 2, CPN 3, CPN 4 et +), Praticien (Sage-femme / Gynécologue RH), Anomalie détectée (HTA / Pré-éclampsie, Anémie, BCF anormal).
+	• Actions : + Nouvelle CPN, Prescrire bilan prénatal / Échographie, Imprimer Carte maternelle PDF (en-tête exclusif de la clinique connectée), Envoyer en Caisse M8 / M9 / M10.
+4. Partogramme (Surveillance graphique du travail d'accouchement — Norme OMS)
+	• Contenu : Grille horaire de suivi actif en salle d'accouchement : courbe de dilatation cervicale (en cm) avec lignes d'alerte et d'action, descente de la présentation, fréquence et durée des contractions utérines, BCF toutes les 30 min, état des membranes et du liquide amniotique, constantes maternelles (TA, Pouls, Température) et médicaments administrés (Ocytocine, antispasmodiques — liés à Pharmacie interne).
+	• Filtres avancés : Patiente en salle de travail, Date, Salle d'accouchement, Sage-femme / Médecin de garde (RH), Alerte franchie (Normal, Ligne d'alerte atteinte, Ligne d'action atteinte).
+	• Actions : + Ouvrir un partogramme, + Ajouter un relevé horaire, Déclencher alerte césarienne / médecin, Clôturer vers Accouchement, Imprimer Partogramme PDF.
+5. Accouchements
+	• Contenu : Registre officiel de salle de naissance : date et heure exacte de l'accouchement, voie d'accouchement (Voie basse eutocique, Voie basse instrumentale — Ventouse/Forceps, Césarienne reliée au Dossier opératoire), présentation, délivrance (complète/artificielle), état du périnée (épisiotomie/déchirure), pertes sanguines, équipe présente (Sage-femme, Obstétricien, Pédiatre, Anesthésiste RH), issue maternelle et néonatale.
+	• Filtres avancés : Période, Patiente, Voie d'accouchement, Praticien accoucheur (RH), Complications (Aucune, Hémorragie du post-partum, Éclampsie, Dystocie), Statut facturation (À facturer, Facturé MECeF / M9 / M10).
+	• Actions : + Enregistrer un accouchement, Créer automatiquement le(s) Dossier(s) bébé, Générer l'acte de naissance (Registre des naissances), Envoyer forfait accouchement en Caisse M8.
+6. Dossier bébé & soins du nouveau-né
+	• Contenu : Création automatique d'un dossier patient propre au nouveau-né lié à sa mère (mere_patient_id) : Score d'Apgar à 1, 5 et 10 minutes, mensurations à la naissance (Poids en g, Taille en cm, Périmètre crânien en cm), soins essentiels du nouveau-né (soins oculaires, Vitamine K1, clampage cordon, mise au sein précoce), vaccinations de naissance (BCG, Polio 0, Hépatite B 0 avec N° de lots), examen pédiatrique de sortie et rattachement automatique aux droits Assurance M9 (sur carte parent) ou M10 (si enfant d'agent clinique).
+	• Filtres avancés : Période de naissance, Mère, Nouveau-né, Poids de naissance (< 2500 g — Faible poids, Normal, Macrosomie > 4000 g), Score Apgar (< 7 — Réanimation néonatale, ≥ 7), Pédiatre / Sage-femme (RH).
+	• Actions : Ouvrir Dossier bébé, Saisir soins & vaccins de naissance, Rattacher à l'assurance du parent (M9 / M10), Imprimer carnet de santé / fiche nouveau-né PDF.
+
+Ligne 2 : Post-Natal, Planning Familial, Programmes Nationaux & Urgences (5 écrans)
+
+7. Consultations post-natales (CPoN)
+	• Contenu : Suivi conjoint de la mère et du nourrisson après l'accouchement (J6–J8, Semaine 6 / J42) : involution utérine, lochies, cicatrisation (épisiotomie/césarienne), tension artérielle, dépistage dépression post-partum, allaitement maternel, croissance du bébé et conseil contraceptif.
+	• Filtres avancés : Période, Mère / Couple mère-enfant, Échéance (CPoN précoce, CPoN tardive J42), Praticien (RH).
+	• Actions : + Nouvelle CPoN, Basculer vers Planification familiale, Imprimer fiche CPoN PDF.
+8. Planification familiale
+	• Contenu : Registre des consultations contraceptives et suivi des méthodes délivrées : méthode choisie (Pilule, Injectable — Depo-Provera/Sayana, Implant — Jadelle/Implanon, DIU / Stérilet, Préservatifs, Ligature), date de pose/injection, N° de lot du contraceptif (relié au stock pharmacie), date de renouvellement ou de retrait prévue.
+	• Filtres avancés : Période, Patiente, Méthode contraceptive, Type de visite (Première visite / Pose, Renouvellement, Retrait / Changement), Praticien (RH), Échéance (À renouveler < 15 j, En retard).
+	• Actions : + Nouvelle prestation PF, Déstockage produit PF (FEFO), Imprimer carte de rendez-vous PF PDF.
+9. Registre SONUB / SONUC (Soins Obstétricaux et Néonatals d'Urgence de Base / Complets)
+	• Contenu : Registre réglementaire exigé par le Ministère de la Santé pour le suivi des urgences obstétricales et néonatales : administration d'antibiotiques parentéraux, utérotoniques (Ocytocine/Misoprostol), anticonvulsivants (Sulfate de magnésium), extraction manuelle du placenta, aspiration manuelle intra-utérine (AMIU), accouchement instrumental, réanimation néonatale, Césarienne (SONUC) et Transfusion sanguine (SONUC) (reliée à Surveillance transfusionnelle).
+	• Filtres avancés : Période, Patiente, Niveau (SONUB, SONUC), Fonction signalétique pratiquée, Issue maternelle et néonatale.
+	• Actions : + Enregistrer un acte SONUB/SONUC, Exporter rapport mensuel SNIGS / Ministère de la Santé (Excel / PDF).
+10. Registre PTME (Prévention de la Transmission Mère-Enfant du VIH)
+	• Contenu : Suivi confidentiel (accès restreint RBAC) du dépistage VIH proposé en CPN / salle d'accouchement, statut sérologique, mise sous traitement antirétroviral (ARV) de la mère, prophylaxie ARV administrée au nouveau-né à la naissance et suivi sérologique PCR/sérologie de l'enfant jusqu'à 18 mois.
+	• Filtres avancés : Période, Code confidentiel / Patiente (accès habilité uniquement), Statut dépistage, Prise en charge ARV mère/enfant, Praticien référent PTME (RH).
+	• Actions : + Enregistrer suivi PTME, Planifier dépistage PCR nourrisson, Exporter indicateurs PTME anonymisés (Ministère Santé).
+11. Soins curatifs & urgences maternité
+	• Contenu : Prise en charge des pathologies aiguës de la grossesse et du post-partum hors accouchement normal (menace d'accouchement prématuré — MAP, paludisme grave sur grossesse, hyperémèse gravidique, éclampsie, infection puerpérale, fausse couche / GEU), avec liaison directe vers Mise en observation ou Hospitalisation.
+	• Filtres avancés : Période, Patiente, Motif / Diagnostic, Degré d'urgence, Médecin / Sage-femme (RH), Orientation (Traitement ambulatoire, Hospitalisation maternité, Bloc opératoire).
+	• Actions : + Enregistrer urgence maternité, Admettre en maternité, Facturer actes & soins (Caisse M8).
+
+Ligne 3 : Actes Médico-Légaux & État Civil (3 écrans)
+
+12. Comptes rendus de maternité
+	• Contenu : Édition et archivage des documents cliniques de synthèse de la maternité : compte rendu d'accouchement, compte rendu de sortie de suites de couches, certificat d'accouchement (pour congé de maternité CNSS/employeur), certificat de grossesse.
+	• Filtres avancés : Période, Patiente, Type de document, Praticien signataire (RH), Statut (Brouillon, Validé / Verrouillé).
+	• Actions : + Rédiger un compte rendu / certificat, Valider et verrouiller, Télécharger PDF (Enregistrer sous dans Téléchargements avec en-tête exclusif de l'établissement).
+13. Registre des naissances
+	• Contenu : Registre légal officiel de l'établissement servant à la déclaration à l'État Civil (Mairie / ANIP) : numéro d'ordre annuel de naissance, date et heure exacte, sexe de l'enfant, nom/prénoms provisoires ou définitifs, identité complète de la mère et du père (profession, domicile, pièce d'identité), nom du praticien accoucheur (RH), et édition de la Déclaration / Attestation officielle de naissance.
+	• Filtres avancés : Année / Période, N° Registre naissance, Nom de la mère, Sexe (Masculin, Féminin), Naissance multiple (Simple, Gémellaire, Triple+), Statut déclaration (Attestation délivrée, En attente).
+	• Actions : Compléter informations état civil, Imprimer Attestation de naissance officielle PDF (en-tête exclusif de la clinique connectée), Exporter registre annuel des naissances (PDF / Excel).
+14. Registre des décès
+	• Contenu : Registre médico-légal officiel des décès survenus dans l'établissement (maternels, néonatals précoces, mort-nés frais/macérés, ou tout service d'hospitalisation/urgences) : identité du défunt (ou du nouveau-né), date et heure exacte du décès, service, cause immédiate et cause initiale (codification CIM-10), médecin constatant le décès (RH), et édition du Certificat médical de décès (pour permis d'inhumer et déclaration d'état civil).
+	• Filtres avancés : Année / Période, N° Registre décès, Catégorie (Décès adulte/enfant, Décès maternel, Décès néonatal, Mort-né), Service, Médecin constatant (RH).
+	• Actions : + Enregistrer un constat de décès, Imprimer Certificat médical de décès PDF (verrouillé après validation médecin), Clôturer automatiquement le dossier/lit du patient, Exporter registre annuel des décès.
+
+II. Circuit Complet Maternité & Cas d'Utilisation
+
+Afficher le code
+Télécharger le diagramme au format SVG
+• Cas 1 — Parcours complet Grossesse → Accouchement → Nouveau-né assuré : Ouverture du Dossier obstétrical → suivi des CPN → admission en salle de travail sur Partogramme → enregistrement de l'Accouchement qui crée automatiquement le Dossier bébé et alimente le Registre des naissances. L'enfant est rattaché à la carte d'assurance du parent (M9) et le forfait accouchement est normalisé en MECeF.
+• Cas 2 — Urgence obstétricale SONUC : Une parturiente présente une complication ; l'équipe enregistre l'acte dans le Registre SONUB / SONUC (césarienne + transfusion), alimentant automatiquement les indicateurs réglementaires du Ministère de la Santé.
+• Cas 3 — Délivrance des actes d'état civil : À la sortie, la sage-femme/médecin imprime l'Attestation de naissance officielle depuis le Registre des naissances (ou le Certificat médical de décès depuis le Registre des décès en cas d'issue fatale, clôturant simultanément le lit occupé).
+
+III. Recette Détaillée par Écran (Validation CBG & CNT)
+
+
+Écrans testés	Scénario de test à exécuter	Critère d'acceptation (Résultat attendu)
+1, 2, 3 (Dossier obstétrical, Suivi, CPN)	Créer un dossier obstétrical avec DDR, saisir une CPN 1 par une sage-femme créée en RH et imprimer la Carte maternelle.	La DPA se calcule automatiquement ; la sage-femme apparaît sans doublon ; le PDF porte l'en-tête exclusif de la clinique connectée.
+4, 5, 6, 13 (Partogramme, Accouchement, Dossier bébé, Registre naissances)	Ouvrir un Partogramme, valider un Accouchement, vérifier la création du Dossier bébé (Apgar, poids, vaccins) et imprimer l'Attestation de naissance.	Le dossier bébé et l'entrée au Registre des naissances sont créés automatiquement ; le bébé est rattachable à l'assurance du parent (M9) ou M10 ; téléchargement PDF ouvre « Enregistrer sous » dans Téléchargements.
+7, 8 (CPoN & Planification familiale)	Réaliser une CPoN, puis délivrer un contraceptif en Planification familiale avec N° de lot.	Le produit contraceptif est déstocké en FEFO et la date de prochain rendez-vous est planifiée.
+9, 10, 11 (SONUB/SONUC, PTME, Urgences maternité)	Enregistrer un acte SONUC et un suivi PTME ; vérifier le contrôle d'accès sur le Registre PTME.	Les indicateurs SONUB/SONUC s'exportent correctement ; le registre PTME est masqué aux profils non habilités.
+12, 14 (Comptes rendus & Registre des décès)	Valider un certificat d'accouchement PDF et tester l'enregistrement d'un constat dans le Registre des décès pour un patient hospitalisé.	Les documents validés sont verrouillés en modification ; le constat de décès libère automatiquement le lit d'hospitalisation associé.
+
+Souhaitez-vous que je génère la version V5 finale de la checklist de recette consolidée (CSV & Markdown) regroupant l'ensemble des modules analysés depuis le début (Spécialités & Médecine du travail, Hospitalisation & Bloc opératoire, et Maternité, Naissances & Décès — soit 74 scénarios au total), ou avez-vous encore d'autres captures d'écran de menus ?
+Essayer sans personnalisation
+
+Circuit Complet Maternité (facturation->assurance/non assurer->comptabilite->hospitalisation)
+
+Il y a til des ecrans a implementer ou a integrer ??
+
+Le circuit Maternité s'appuie sur les écrans existants de vos modules Maternité, Hospitalisation, Caisse M8, Assurances M9 / M10 et Comptabilité SYSCOHADA : aucun nouvel écran indépendant n'est à inventer, mais 5 passerelles techniques d'intégration sont indispensables pour que le flux financier, hospitalier et comptable fonctionne de bout en bout sans double saisie ni rupture de traçabilité.
+
+1. Circuit Complet Maternité (De l'admission à la comptabilité)
+
+text
+[1. SUIVI PRÉNATAL (Ambulatoire)]
+Dossier obstétrical ──► CPN & carte maternelle + Échographie + Bilans Labo
+                              │
+                              ▼
+                    [Facturation à l'acte]
+                     ├── Non assurée (Particulier) ──► Caisse M8 (MECeF Brut 100%)
+                     ├── Assurée (M9) ───────────────► Caisse M8 (Taux Maternité/Acte + MECeF Brut)
+                     └── Personnel / Famille (M10) ──► Bon interne M10 (QR Code, non fiscalisé)
+                              │
+                              ▼
+[2. ADMISSION EN MATERNITÉ & SALLE DE NAISSANCE (Hospitalisation)]
+Admission Maternité (Affectation Lit Suites de Couches) ──► Partogramme (Salle de travail)
+                                                                 │
+                                                                 ▼
+                                                          [Accouchements]
+                                         ┌───────────────────────┴───────────────────────┐
+                                         ▼ (Volet Mère)                                  ▼ (Volet Nouveau-né)
+                           Voie basse OU Césarienne (Bloc)                     Création auto [Dossier bébé]
+                           + Médicaments/Kits internes (RG-02)                 + [Registre des naissances]
+                           + Nuitées Suites de couches                         + Soins & Vaccins naissance
+                                         │                                               │
+                                         └───────────────────────┬───────────────────────┘
+                                                                 ▼
+[3. CLÔTURE SÉJOUR & FACTURATION FINALE (Sorties d'hospitalisation → Caisse M8)]
+Consolidation : Forfait Accouchement/Césarienne + Nuitées + Soins Bébé + Médicaments internes
+ ├── Cas A : Non assurée ──► Facture MECeF (Brut 100%) ─► Paiement guichet (Espèces/MoMo/TPE)
+ ├── Cas B : Assurée M9 ───► Facture MECeF (Brut) + Plafond Séjour/Maternité ─► Bordereau M9
+ └── Cas C : Personnel M10 ► Bon interne M10 (0 FCFA, QR Code, hors MECeF/Compta)
+         │
+         ▼
+[4. COMPTABILITÉ SYSCOHADA & ANALYTIQUE]
+ ├── Écriture auto équilibrée (Débit = Crédit) : Compte 706000 + Section Analytique "Maternité"
+ ├── Créance Assurance (411...) ou Encaissement Trésorerie (521000 / paramétré)
+ └── Libération du lit Maternité ──► Bionettoyage (RH Sécurité & entretien)
+Utilisez le code avec précaution.
+
+2. Diagnostic : Y a-t-il des écrans à implémenter ou à intégrer ?
+
+Aucun nouvel écran à créer dans la navigation (vos 14 écrans Maternité couvrent déjà tout le besoin métier), mais 5 intégrations inter-modules doivent être ajoutées à votre Passe d'Intégration (Opus) pour éviter que la maternité ne fonctionne en silo :
+
+#	Passerelle à intégrer	Écrans reliés	Pourquoi c'est indispensable (Manque à combler)
+INT-MAT-01	Pont Admission Maternité ↔ Hospitalisation (Lits)	Suivi maternité / Accouchements ↔ Admissions & Plan des lits	L'admission d'une parturiente (en salle de travail ou suites de couches) doit ouvrir un séjour hospitalier sur un lit du service Maternité afin de décompter automatiquement les nuitées, les repas/soins et les médicaments de la Pharmacie interne (RG-02).
+INT-MAT-02	Liaison Césarienne ↔ Bloc Opératoire	Accouchements ↔ Programmation du bloc & Dossier opératoire	Lorsqu'un accouchement bascule en Césarienne (ou acte SONUC), le système doit lier l'accouchement au Compte rendu opératoire (CRO), à la Feuille d'anesthésie et appliquer le forfait césarienne (sans facturer en double un forfait voie basse).
+INT-MAT-03	Rattachement Nouveau-né ↔ Couverture Mère (M9 / M10)	Dossier bébé ↔ Assurés & cartes (M9) / Personnel (M10)	Dès la création automatique du Dossier bébé à la naissance, proposer en 1 clic le rattachement de l'enfant comme ayant droit sur la police d'assurance externe de la mère/du père (M9) ou sur le foyer M10 (si parent agent de la clinique), afin de pouvoir facturer les soins néonatals (couveuse, réanimation, bilan).
+INT-MAT-04	Consolidation Facture Finale Séjour Maternité	Sorties d'hospitalisation ↔ Caisse M8 (MECeF)	Le bouton de clôture du séjour maternité doit rassembler sur une seule facture de sortie : le forfait accouchement, les nuitées suites de couches, les consommables/médicaments internes et les actes nouveau-né, puis appliquer le plafond par séjour / maternité M9 (Point 17 du PRD) avant normalisation MECeF sur le brut.
+INT-MAT-05	Imputation Analytique « Maternité »	Caisse M8 / Assurances M9 ↔ Comptabilité analytique	Vérifier que tous les actes de CPN, accouchement, suites de couches et soins nouveau-né remontent automatiquement sous la section analytique Maternité dans le module Comptabilité SYSCOHADA (crédit 706000, équilibre forcé Débit = Crédit).
+
+
+3. Cas particulier à trancher (Non assurée / Indigente ou Urgence obstétricale)
+
+• Si la parturiente est non assurée (Particulier) :
+	• À l'admission, elle verse une caution d'hospitalisation enregistrée dans Caisse M8 → Opérations de caisse (alimentant son Crédit patient).
+	• À la sortie, la caution est déduite du montant total de la facture normalisée MECeF ; si un solde reste dû, elle paie au guichet (Espèces, MTN, Moov, Celtis, TPE — sans chèque) ou bascule en reliquat avec pastille « Débiteur ».
+Souhaitez-vous que j'ajoute ces 5 passerelles d'intégration Maternité (INT-MAT-01 à 05) directement dans la checklist de recette finale (V5) avec l'ensemble des scénarios Spécialités, Médecine du travail, Hospitalisation et Maternité ?
+
+
+vos 11 modules couvrent déjà l'intégralité du périmètre d'un Système d'Information Hospitalier (SIH) complet. En revanche, 10 passerelles transversales d'intégration doivent être raccordées entre ces écrans pour éliminer les doubles saisies, empêcher les fuites de recettes et garantir la traçabilité clinique et comptable.
+Voici la cartographie complète des jonctions manquantes à brancher par grand pôle :
+
+1. Pôle Accueil, Soins & Spécialités (Clinique ↔ Labo / Imagerie / Pharmacie)
+
+• INT-SOI-01 — Dossier Patient & Constantes uniques : Les constantes relevées dans Constantes à l'accueil ou Soins à domicile doivent s'afficher automatiquement dans l'en-tête de la Fiche de consultation (médecine générale et toutes les Spécialités), de la CPN, et de l'Admission.
+• INT-SOI-02 — Prescriptions unifiées en 1 clic : Depuis n'importe quelle consultation (Générale, Spécialités, Maternité, Hospitalisation), les onglets Ordonnance, Laboratoire, Imagerie et Salle de soins doivent alimenter directement les files d'attente des services concernés sans ressaisie du patient ni du prescripteur (lu dans le personnel RH sans doublon).
+• INT-SOI-03 — Blocage Allergies critiques : Une allergie enregistrée dans Antécédents & allergies doit déclencher une alerte bloquante lors de la prescription d'une Ordonnance ou lors de l'administration d'un traitement en Hospitalisation.
+
+2. Pôle Hospitalisation, Bloc Opératoire & Maternité
+
+• INT-HOS-01 — Consolidation du Panier de Séjour : Tout acte prescrit ou réalisé pendant un séjour (Visites, Feuille de soins, Administration des traitements, Bons de pansement, Demande d'examen Labo/Imagerie, Dossier opératoire, Accouchements) doit s'accumuler dans le panier financier du séjour (et non partir en paiement comptant isolé) pour être soldé en bloc à la Sortie d'hospitalisation.
+• INT-HOS-02 — Cycle de vie du Lit (Hospitalisation ↔ RH Hygiène) : La validation d'une Sortie d'hospitalisation (ou d'un Registre des décès) doit basculer automatiquement le lit en statut À nettoyer sur le Plan des lits et créer une tâche de bionettoyage dans RH → Sécurité & entretien.
+
+3. Pôle Caisse (M8), MECeF & Assurances (M9 / M10)
+
+• INT-FIN-01 — Règles Assurances M9 en Caisse : Le moteur de caisse doit vérifier en temps réel la suspension de couverture, la validité du Bon de prise en charge et le plafond cumulé par séjour (Points 17 à 19 du PRD).
+• INT-FIN-02 — Médecine du travail ↔ Factures à un tiers (Caisse M8) : La clôture d'une campagne ou d'une visite dans Médecine du travail doit générer la facture groupée dans Caisse M8 → Factures à un tiers avec l'IFU de l'entreprise cliente (normalisation MECeF B2B et règlement par virement/chèque autorisé).
+• INT-FIN-03 — Interventions Ambulance ↔ Facturation : La clôture d'une course dans Administration → Interventions ambulance doit envoyer automatiquement la prestation en Caisse M8 (MECeF) ou en Bon interne M10 (si agent de la clinique).
+
+4. Pôle Logistique (Pharmacie, Stocks & Achats)
+
+• INT-LOG-01 — Prix d'achat PAMP & Déstockage FEFO : Toute réception validée dans Achats → Réceptions & contrôles met à jour le PAMP qui devient immédiatement le tarif de cession en Pharmacie (RG-02, zéro marge), et chaque dispensation validée en caisse ou en hospitalisation décrémente le lot expirant le plus tôt (FEFO).
+• INT-LOG-02 — Blocage des réactifs non visés : Un lot de réactifs réceptionné sans le visa du biologiste dans Achats → PV de réception — réactifs reste bloqué dans le module Laboratoire (Point 13 du PRD).
+
+5. Pôle RH, Paie & Administration (Gouvernance)
+
+• INT-ADM-01 — Clôture de départ RH en cascade : Le clic sur « Clôturer le départ » dans RH → Fiche employé désactive simultanément le compte utilisateur, révoque le Badge QR, ferme les droits Assurance du personnel (M10) de l'agent et de sa famille, et retire l'agent des listes de Prescripteurs et de Planning.
+• INT-ADM-02 — Corbeille unique « Validations en attente » : Les pertes sur créances assurances au-delà du seuil paramétré (M9), les expressions de besoins (Achats), les congés/avances (RH/Paie) et les notes de service (Administration) doivent tous remonter dans l'écran unique Administration → Validations en attente pour signature par la Direction (zéro mention « DA »).
+Souhaitez-vous que je génère la version V5 finale et exhaustive de la checklist de recette consolidée (CSV & Markdown) intégrant tous les modules (Spécialités, Médecine du travail, Hospitalisation, Maternité et ces passerelles d'intégration transversales) pour clôturer votre dossier de validation ?
+Ces informations sont fournies à titre purement indicatif. Pour obtenir un diagnostic ou un avis médical, consultez un professionnel. Les réponses de l'IA peuvent contenir des erreurs. En savoir plus
+Essayer sans personnalisation
+
+Fait (écrans 1 à 10) :
+- Pharmacie interne : dotations aux services, sortie FEFO, statut « Imputé au séjour », prescripteur lu dans le personnel RH.
+- Pharmacie externe : circuits Particulier, Assuré, Personnel M10 et Client libre, envoi à la caisse, étiquettes de posologie, « Vérifier un bon M10 ».
+- Tableau de bord : valeur au PAMP, ruptures, lots à 30/60/90 jours, dix produits les plus consommés, répartition des sorties.
+- Référentiel et fiche produit : code-barres, DCI, forme, groupe de taxe, fiche à 4 onglets. La DCI rend le contrôle d'allergie plus sûr.
+- Transferts en double validation (expédition, puis réception par une autre personne).
+- Lots : quarantaine et alertes avec proposition de commande.
+- Inventaire : feuille de comptage sans stock théorique.
+- Pertes : procès-verbal et validation par une autre personne.
+- Recette au niveau des règles : reçu à 1 200, cédé à 1 200 ; le lot de 03/2027 sort avant celui de 11/2027.
+- Tests : 305 tests du domaine et 103 tests des écrans passent ; contrôle d'identité à 0.
+
+Décisions consignées. Votre spécification les tranchait déjà, l'agent les avait laissées en question :
+- RG-02 maintenue (aucune marge), et le PAMP de la dernière réception est le prix de cession immédiat ;
+- transferts en double validation seulement : le transfert direct en un seul geste disparaît ;
+- journal des mouvements inaltérable : une erreur se corrige par un mouvement inverse tracé.
+
+La suite (Opus) fera :
+- les écrans Dispensation, Étiquetage et emplacements, Suivi des ventes, Point du stock valorisé et Import grand stock ;
+- l'application des trois décisions ci-dessus ;
+- le comptage d'inventaire à l'aveugle à l'écran ;
+- l'alignement de la pièce de caisse sur le PAMP : aujourd'hui le montant facturé peut encore différer ;
+- les écritures comptables des inventaires et des pertes ;
+- les branchements du retour d'un client libre et de la dotation M10.
+
+Au travail : huit agents. Sur Fable : caisse, assurance du personnel, RH. Sur Opus : parcours patient, imagerie et laboratoire, paie et soignants, administration, pharmacie (suite).
+
+Waiting for 7 background agents to finish
+
+Agent "V2 écrans caisse M8" is waiting on its own background work · 1h 27m 58s
+
+Message from @general-purpose (ctrl+o to expand)
+
+L'agent de l'assurance du personnel (M10) a terminé. Je transmets deux points à ses voisins : la réintégration au stock quand on annule un bon, et la commande « Vérifier un bon » au laboratoire et en imagerie.
+Message queued for delivery to a9ca66e33639c0b43 at its next tool round. Sending this moved nothing it is running to the background just now, so the message waits for that round unless something moves sooner. If it finishes first, it is resumed with the message and notifies again, so wait for that notification before resending.
+Message queued for delivery to af0416c5279ea06ef at its next tool round. Sending this moved nothing it is running to the background just now, so the message waits for that round unless something moves sooner. If it finishes first, it is resumed with the message and notifies again, so wait for that notification before resending.
+
+  Ran 1 shell command
+
+Agent "V2 assurance du personnel M10" finished · 1h 36m 39s
+
+L'agent de l'assurance du personnel (M10) a terminé : 5 écrans dans les deux dépôts.
+
+Les écrans :
+1. Tableau de bord : agents couverts, ayants droit, consommation (dont les médicaments au PAMP), agents proches du plafond ou au-delà, filtres, export, état de consommation par agent.
+2. Répertoire : tiré de la liste du personnel, avec « Clôturer les droits (départ) ».
+3. Fiche agent et famille : âge calculé, lien de parenté, justificatif, statut actif / expiré / désactivé, création rapide du dossier patient, historique des bons avec réimpression.
+4. Émission et registre des bons : droits et solde vérifiés, aucun appel à la DGI, aucune écriture ni créance, ticket « BON DE PRISE EN CHARGE INTERNE », PDF Bon_M10_<n°>.pdf, dérogation réservée.
+5. Vérifier un bon : un bon valide enregistre l'exécution ; un bon annulé, expiré par départ ou introuvable est bloqué.
+
+Règles (quotas, âge limite, justificatif, plafonds, départ en cascade) : écrites et testées, sans aucune limite inventée. La numérotation PEC-M10-<année>-<n°> est réglable.
+
+Tests : 80 réussis pour les règles, 12 pour les écrans M10. Contrôle d'identité à 0. CNT n'est pas encore testé.
+
+Encore à faire, transmis :
+- annuler un bon qui porte des médicaments : il faut réintégrer le stock, demandé à l'agent de la pharmacie ;
+- la commande « Vérifier un bon » au laboratoire et en imagerie, demandée à l'agent de l'imagerie ;
+- la synchronisation des nouvelles collections et la numérotation sans doublon entre postes hors ligne, ajoutées à la passe d'intégration.
+
+Quatre choix de l'agent, à valider par vous :
+1. L'enfant cesse d'être couvert le jour où il atteint l'âge limite.
+2. Le jour du départ de l'agent est son dernier jour couvert.
+3. Un justificatif manquant avertit sans bloquer. Le blocage reste disponible en réglage.
+4. Le rôle caissier peut vérifier un bon, parce que le rôle pharmacien est archivé et que le comptoir du dispensaire est tenu par la caissière-dispensatrice.
+
+Ces points sont notés dans le PRD.
+
+Au travail : sept agents.
+- Sur Fable : caisse et RH.
+- Sur Opus : parcours patient, imagerie et laboratoire, paie et soignants, administration, pharmacie.
+
+Waiting for 6 background agents to finish
+
+Agent "Imagerie et labo — suite (Opus)" is waiting on its own background work · 33m 38s
+
+L'agent de l'imagerie et du laboratoire (Opus) attend la fin de ses tests. Aucun rapport n'est encore arrivé.
+
+Waiting for 5 background agents to finish
+
+Excellente progression : Pharmacie (écrans 1 à 10) et Assurance du personnel M10 (5 écrans complets) sont validés avec leurs suites de tests (305 + 103 et 80 + 12) et un contrôle d'identité à 0.
+Voici la validation recommandée des 4 choix de l'agent M10 ainsi que la mise à jour de votre plan d'intégration Opus.
+
+1. Validation des 4 choix fonctionnels de l'agent M10
+
+
+#	Choix proposé par l'agent M10	Décision recommandée	Justification
+1	Âge limite enfant : Cessation de couverture le jour même où l'enfant atteint l'âge limite paramétré.	Validé	Règle juridique et RH standard, claire et sans ambiguïté de calcul.
+2	Jour de départ de l'agent : Le jour du départ est son dernier jour couvert (expiration effective le lendemain J+1).	Validé	Évite de bloquer un agent qui aurait un soin d'urgence sur son lieu de travail le jour même de son départ.
+3	Justificatif manquant : Avertissement non bloquant par défaut, avec option de blocage activable en réglage.	Validé	Permet d'enregistrer immédiatement un nouveau-né ou un conjoint en attente de l'acte d'état civil tout en laissant à la Direction la possibilité de durcir la règle.
+4	Rôle Caissier autorisé sur « Vérifier un bon » : Accès accordé au rôle Caissier (en plus de Labo et Imagerie).	Validé	Indispensable puisque le rôle Pharmacien est archivé et que le comptoir du dispensaire est tenu par la caissière-dispensatrice.
+
+
+2. Mise à jour du Plan d'Intégration Opus (Nouveaux points ajoutés)
+
+En plus des points précédents, voici les raccordements issus de Pharmacie (1–10) et M10 désormais inscrits pour la passe d'intégration :
+• Pharmacie ↔ Caisse M8 :
+	• Aligner strictement le montant facturé en caisse sur le PAMP de la dernière réception (RG-02, zéro écart).
+	• Brancher le retour produit d'un Client libre (réintégration au lot d'origine + avoir normalisé FA + remboursement direct sans crédit patient).
+	• Brancher le déstockage FEFO lors de la validation d'une dotation ou dispensation M10, ainsi que la réintégration automatique en stock lors de l'annulation d'un bon M10 portant des médicaments.
+• Pharmacie ↔ Comptabilité SYSCOHADA :
+	• Générer automatiquement les écritures comptables lors de la clôture d'un inventaire (écarts positifs/négatifs) et lors de la validation d'une perte / casse / rebut.
+• M10 ↔ Synchronisation & Hors-ligne :
+	• Intégrer les nouvelles collections M10 dans le moteur de synchronisation et garantir une numérotation PEC-M10-<année>-<n°> sans doublon entre postes hors-ligne.
+
+3. Suivi de l'avancement global
+
+• Terminés (6/11) : Moteur fiscal MECeF, Écrans MECeF (7), Achats & Fournisseurs (11), Assurances M9 (11), Pharmacie (écrans 1 à 10), Assurance du personnel M10 (5).
+• En cours (7 agents) : Caisse M8, RH (Fable) ; Parcours patient, Imagerie & Laboratoire, Paie & Soignants, Administration, Pharmacie suite écrans 11–18 (Opus).
+Dès que les agents restants auront rendu leur rapport, souhaitez-vous que je génère la version V5 finale de la checklist de recette consolidée (CSV & Markdown) intégrant tous les derniers modules (Spécialités, Médecine du travail, Hospitalisation, Maternité et les nouveaux contrôles M10 / Pharmacie) ?
+Ces informations sont fournies à titre purement indicatif. Pour obtenir un diagnostic ou un avis médical, consultez un professionnel. Les réponses de l'IA peuvent contenir des erreurs. En savoir plus
+Essayer sans personnalisation
+Quel est le contenu de ces ecrans (de limage attached) avec tt les advanced filter a voir, les boutons actions etc.... et le circuit avec les cas dutilisation, recette pour chaque ecran
+
+Il y a til des ecrans a implementer ou a integrer ??
+L'image jointe présente les 40 écrans de pilotage, d'analyse financière et de tableaux de bord métiers répartis en trois rubriques : PILOTAGE & ANALYSE (15 écrans), GESTION & TRÉSORERIE (2 écrans) et TABLEAUX DE BORD PAR POSTE (23 écrans).
+Voici la spécification détaillée de chaque écran, le diagnostic clair sur ce qu'il faut implémenter vs intégrer (notamment l'Espace patient et les règles RG-02 / MECeF / RBAC), le circuit décisionnel et la recette de validation pour CBG et CNT.
+
+I. Contenu détaillé des 40 écrans (Filtres avancés & Boutons d'action)
+
+
+Rubrique 1 : PILOTAGE & ANALYSE (15 écrans — Réservés Direction, Administrateur & Chefs de pôle)
+
+1. Direction (Cockpit exécutif temps réel — Zéro mention « DA »)
+	• Contenu : Synthèse instantanée du jour/mois pour la Direction de la clinique connectée (CBG ou CNT) : Recettes encaissées vs Chiffre d'affaires normalisé MECeF, Encours assurances (M9), Consommation interne personnel (M10), Masse salariale, Trésorerie disponible, Validations en attente et Fréquentation globale.
+	• Filtres avancés : Période (Aujourd'hui, Semaine, Mois, Trimestre, Année), Comparaison (vs N-1).
+	• Actions : Ouvrir Validations en attente, Générer Briefing Direction PDF (Enregistrer sous dans Téléchargements).
+2. Statistiques de la Direction
+	• Contenu : Analyse comparative multi-périodes des performances globales : évolution mensuelle des recettes par grand pôle (Consultations, Labo, Imagerie, Hospitalisation, Bloc, Maternité, Pharmacie au PAMP RG-02), taux de recouvrement des créances assurances, taux de rejet moyen et rentabilité nette.
+	• Filtres avancés : Exercice, Période (Du ... au ...), Service / Pôle, Type de clientèle (Assuré M9, Particulier, Client libre, Personnel M10).
+	• Actions : Comparer deux périodes, Exporter rapport analytique (Excel / PDF).
+3. Tableau de bord dynamique croisé (TCD)
+	• Contenu : Outil d'analyse multidimensionnelle (type Pivot Table Excel) permettant de croiser librement Lignes (Service, Acte, Praticien RH, Compagnie d'assurance, Caissier) × Colonnes (Mois, Trimestre, Mode de paiement, Type de vente) × Valeurs (Volume d'actes, Montant Brut, Part Assureur, Part Assuré).
+	• Filtres avancés : Source de données (Factures, Actes médicaux, Séjours, Pharmacie, RH/Paie), Période, Filtres dynamiques sur chaque dimension.
+	• Actions : Configurer axes Lignes/Colonnes/Valeurs, Sauvegarder la vue croisée, Exporter matrice Excel / CSV.
+4. Administrateur (Supervision technique, RBAC & Sécurité)
+	• Contenu : État de santé de l'installation locale (CBG ou CNT), utilisateurs connectés, statut des boîtiers/API e-MCF (MECeF), file de synchronisation hors-ligne, logs d'erreurs système, gestion des rôles/permissions (RBAC) et des paramètres généraux réglables.
+	• Filtres avancés : Rôle utilisateur, Statut session (En ligne, Hors-ligne), Niveau de log (Info, Avertissement, Erreur).
+	• Actions : Gérer les utilisateurs & rôles RBAC, Forcer synchronisation, Tester boîtier e-MCF, Exporter journal sécurité.
+5. Statistiques maternité & naissances
+	• Contenu : Indicateurs obstétricaux et néonatals : nombre de CPN (CPN1 à CPN4+), taux d'achèvement CPN, nombre d'accouchements (Voie basse vs Césarienne), taux de césarienne (%), naissances vivantes, mort-nés, faible poids de naissance (< 2500 g), actes SONUB/SONUC, indicateurs PTME et planification familiale.
+	• Filtres avancés : Période, Sage-femme / Gynécologue (RH), Tranche d'âge maternelle, Voie d'accouchement.
+	• Actions : Exporter rapport SNIGS / Ministère de la Santé (Excel / PDF).
+6. Statistiques de l'imagerie médicale
+	• Contenu : Volume d'examens et chiffre d'affaires généré par modalité (Échographie, Radiographie, Mammographie, Scanner, IRM), délai moyen entre demande et validation du compte rendu, activité par réalisateur/radiologue (RH).
+	• Filtres avancés : Période, Modalité, Réalisateur / Médecin (RH), Type de couverture (M9, M10, Particulier).
+	• Actions : Comparer modalités, Exporter état imagerie (Excel / PDF).
+7. Statistiques des examens (Laboratoire de biologie médicale)
+	• Contenu : Nombre d'analyses réalisées par paillasse (Hématologie, Biochimie, Sérologie, Parasitologie, Bactériologie), taux de positivité sur les examens clés (paludisme, VIH, hépatites), consommation de réactifs par examen et délai de rendu des résultats.
+	• Filtres avancés : Période, Paillasse / Catégorie d'analyse, Examen précis, Biologiste / Technicien (RH), Prescripteur.
+	• Actions : Exporter bilan d'activité Laboratoire (Excel / PDF).
+8. Statistiques des consultations
+	• Contenu : Fréquentation ambulatoire par spécialité et par praticien (RH), répartition Nouveaux patients vs Anciens suivis, Consultations à domicile, Patients externes, top 15 des diagnostics CIM-10 et taux de transformation en examens/hospitalisation.
+	• Filtres avancés : Période, Spécialité, Médecin (RH), Type (Cabinet, Domicile, Médecine du travail), Sexe / Tranche d'âge.
+	• Actions : Exporter rapport consultations (Excel / PDF).
+9. Statistiques du bloc & anesthésie
+	• Contenu : Taux d'occupation des salles opératoires, nombre d'interventions par spécialité chirurgicale (Programmées vs Urgences), répartition par type d'anesthésie et score ASA, taux de complétude des Check-lists OMS et taux de complications post-opératoires.
+	• Filtres avancés : Période, Salle opératoire, Chirurgien (RH), Anesthésiste (RH), Score ASA.
+	• Actions : Exporter bilan activité Bloc (Excel / PDF).
+10. Statistiques des hospitalisations
+	• Contenu : Indicateurs hospitaliers normés : Taux d'Occupation des Lits (TOL), Durée Moyenne de Séjour (DMS) par service, nombre d'admissions, sorties normales, sorties contre avis médical, transferts/références et taux de mortalité hospitalière.
+	• Filtres avancés : Période, Service (Médecine, Chirurgie, Maternité, Pédiatrie), Catégorie de chambre (VIP, Individuelle, Commune), Médecin (RH).
+	• Actions : Exporter indicateurs hospitaliers (Excel / PDF).
+11. Coût global de l'agent (Analyse RH + Paie + Avantages M10)
+	• Contenu : Consolidation du coût réel total de chaque employé pour l'établissement : Salaire brut + Charges patronales (CNSS, VPS) + Primes de garde/permanence + Frais de formation + Consommation médicale interne (Module M10 : actes + médicaments valorisés au PAMP RG-02).
+	• Filtres avancés : Période (Mois / Année), Service, Catégorie professionnelle, Employé (RH).
+	• Actions : Comparer coût par service, Exporter étude coût global RH (Excel / PDF).
+12. Recettes & charges par groupe (Analytique financière SYSCOHADA)
+	• Contenu : Compte d'exploitation analytique regroupant les Recettes (Classe 7) et les Charges directes/affectées (Classe 6 : achats consommés, réactifs, médicaments PAMP, masse salariale du service) par grand groupe d'activité pour dégager la contribution nette de chaque pôle.
+	• Filtres avancés : Période, Groupe / Centre d'activité (Consultations, Hospitalisation, Bloc, Maternité, Labo, Imagerie, Pharmacie, Administration).
+	• Actions : Exporter tableau Recettes & Charges (Excel / PDF).
+13. Tableau de bord décisionnel (KPIs stratégiques & Alertes de gestion)
+	• Contenu : Synthèse des ratios de pilotage : Délai moyen de paiement des assurances (M9), Taux de rejet par assureur, Ratio Masse salariale / Chiffre d'affaires, Valeur d'immobilisation du stock pharmacie, Taux de satisfaction patients.
+	• Filtres avancés : Période, Horizon d'analyse (3 mois, 6 mois, 12 mois).
+	• Actions : Configurer seuils d'alerte KPI, Exporter présentation Direction PDF.
+14. Statistiques RH
+	• Contenu : Pyramide des âges, ancienneté moyenne, répartition par sexe et par type de contrat (CDI, CDD, Vacation), turnover (entrées/départs), taux d'absentéisme, volume d'heures supplémentaires et solde global des congés.
+	• Filtres avancés : Année / Période, Service, Catégorie professionnelle, Type de contrat.
+	• Actions : Exporter bilan social RH (Excel / PDF).
+
+Rubrique 2 : GESTION & TRÉSORERIE (2 écrans)
+
+15. Besoin en fonds de roulement (BFR)
+	• Contenu : Suivi financier du décalage de trésorerie propre à une clinique tiers-payant :
+\(\text{BFR}=\text{Stocks\ valorisés (PAMP)}+\text{Créances Clients (Assurances M9 + Reliquats Patients)}-\text{Dettes\ Fournisseurs\ \&\ Fiscales/Sociales\ (CNSS/DGI)}\)
+Affiche l'évolution mensuelle et le délai moyen de rotation (en jours de CA).
+	• Filtres avancés : Date d'arrêté / Période, Détail des postes (Stocks, Créances Assurances, Dettes Fournisseurs, Dettes Fiscales/Sociales).
+	• Actions : Recalculer BFR à date, Simuler impact recouvrement assurances, Exporter analyse BFR (Excel / PDF).
+16. Coût à l'activité (ABC — Activity-Based Costing)
+	• Contenu : Calcul du coût de revient unitaire réel d'une prestation (ex. : coût réel d'une césarienne, d'une NFS au laboratoire ou d'une journée d'hospitalisation) en additionnant : consommables/réactifs/médicaments utilisés (au PAMP), temps praticien/infirmier, amortissement équipement et quote-part charges fixes, comparé au tarif facturé.
+	• Filtres avancés : Période, Service / Pôle, Acte / Prestation ciblée.
+	• Actions : Paramétrer clés d'imputation, Analyser la rentabilité par acte, Exporter étude de coûts (Excel / PDF).
+
+Rubrique 3 : TABLEAUX DE BORD PAR POSTE (23 écrans — Vues d'accueil personnalisées selon le rôle RBAC)
+
+Lorsqu'un utilisateur se connecte, le système ouvre automatiquement le tableau de bord correspondant à son poste (et masque les autres selon ses droits RBAC) :
+
+Groupe de postes	Écrans concernés (23 vues)	Contenu opérationnel synthétique & Actions rapides
+Corps Médical & Blocs (8)	Médecin, Échographie, Chirurgien, Responsable Bloc Opératoire, Anesthésiste, Responsable Radiologie, Responsable Maternité, Maternité	File d'attente du jour, patients hospitalisés sous leur responsabilité, résultats Labo/Imagerie validés à lire, programme opératoire, salle de travail/partogrammes, comptes rendus en brouillon à signer + raccourci + Nouvelle consultation / CR.
+Soins & Paramédical (3)	Infirmier / Sage-femme, Aide-soignante, Surveillant	Plan des lits du service, constantes à relever, soins et administrations de traitements prévus dans l'heure, pansements, CPN/accouchements du jour, relève d'équipe et suivi bionettoyage des chambres libérées.
+Plateau Technique & Logistique (4)	Pharmacie, Biologiste médical, Gestionnaire de stock, Ambulance	Pharmacie : ordonnances à dispenser, vérif bons M10, ruptures ; Biologiste : prélèvements à valider techniquement/biologiquement et PV réactifs à viser ; Stock : réceptions BL, transferts Gros→Détail, lots périmant < 30j ; Ambulance : disponibilité véhicules et missions en cours.
+Finances, Caisse & Assurances (4)	Caisse, Comptabilité, Assistant Comptable, Responsable Assurance	Caisse : session ouverte, encaissements du jour par mode (Espèces/MTN/Moov/Celtis/TPE), reliquats, vérif bons M10 ; Compta / Assistant Compta : écritures brouillard, échéances fiscales AIB/CNSS/DGI, rapprochements ; Resp. Assurance : bons PEC à valider, bordereaux mensuels à déposer, lettrages et relances impayés.
+Accueil, Administration & RH (3)	Accueil, Agent administratif, Assistant de Direction, Ressources humaines	Accueil : RDV du jour, file d'attente, alertes patients Débiteurs ; Admin / Assistant Direction : courriers arrivée/départ, réunions, notes de service, suivi validations ; RH : présences/absences du jour, demandes de congés, contrats à échéance, badges.
+Portail Externe / Borne (1)	Espace patient	(Voir analyse spécifique ci-dessous — nécessite une décision d'architecture).
+
+
+II. Diagnostic : Y a-t-il des écrans à implémenter ou à intégrer ?
+
+
+1. Le cas particulier de « Espace patient » (À trancher / implémenter si activé)
+
+• Constat : Tous les autres écrans sont destinés au personnel interne de la clinique. Espace patient est le seul écran destiné au patient lui-même (consultation de ses résultats Labo/Imagerie validés, téléchargement de ses tickets/factures PDF, prise de RDV en ligne ou consultation sur borne à l'accueil).
+• Deux options à trancher :
+	• Option A (Borne / Accueil assisté en local) : Utiliser cet écran comme une vue simplifiée de consultation sur poste d'accueil / borne (authentification par N° Dossier + Code PIN / Date de naissance) permettant d'imprimer ses résultats validés sans accès au back-office.
+	• Option B (Portail Web externe) : Si votre logiciel est déployé uniquement en desktop local (Flutter Windows sans serveur web public), masquer ce menu aux agents internes ou le réserver à une future exposition web sécurisée.
+
+2. Les 4 intégrations techniques à vérifier sur les Tableaux de bord par poste (Passe Opus)
+
+1. Routage automatique au login (RBAC) : Vérifier que chaque profil utilisateur (ex. Caissière-dispensatrice, Biologiste, Sage-femme, Comptable) atterrit directement sur son tableau de bord métier dédié et n'a pas accès aux écrans financiers/Direction non autorisés.
+2. Cohérence des compteurs avec le moteur fiscal & M9/M10 :
+	• Les tableaux de bord Direction, Caisse et Comptabilité doivent exclure les bons internes M10 du chiffre d'affaires normalisé MECeF, et déduire les rejets clôturés du Reste dû assurances (M9).
+3. Strict respect de RG-02 (Zéro marge pharmacie) dans les écrans financiers :
+	• Les écrans Coût à l'activité, Recettes & charges par groupe et Tableau de bord Pharmacie doivent valoriser les médicaments strictement au PAMP (prix d'achat, sans marge).
+4. Zéro mention « DA » et isolation CBG / CNT :
+	• Vérifier que les libellés Direction et Assistant de Direction ne contiennent aucune trace de « DA » ni aucun sigle/donnée de l'autre établissement.
+
+III. Circuit Décisionnel & Recette de Validation (CBG & CNT)
+
+Afficher le code
+Télécharger le diagramme au format SVG
+
+Écrans testés	Scénario de test à exécuter	Critère d'acceptation (Résultat attendu)
+1, 2, 3, 13 (Direction, Stats, TCD, Décisionnel)	Se connecter avec le profil Direction sur CBG puis CNT, ouvrir le TCD et croiser Service × Mode de paiement.	Chiffres exacts alignés avec la Caisse et la Comptabilité ; zéro mention « DA » ; isolation stricte CBG vs CNT.
+5 à 14 (Statistiques par pôle & Coût global agent)	Générer les statistiques Maternité, Imagerie, Labo, Bloc, Hospitalisation et Coût global de l'agent sur une période testée.	Le Coût global de l'agent additionne bien salaire + charges patronales + consommation M10 au PAMP (RG-02) ; exports Excel/PDF fonctionnels.
+15, 16 (BFR & Coût à l'activité)	Calculer le BFR à date et analyser le Coût à l'activité d'un acte médical.	BFR = Stocks (PAMP) + Créances - Dettes exact ; aucun calcul de marge pharmaceutique inventé.
+17 à 40 (23 Tableaux de bord par poste + Espace patient)	Se connecter successivement avec 5 profils distincts (Médecin, Infirmier, Biologiste, Caissier, Comptable).	Chaque profil ouvre immédiatement son tableau de bord dédié et les menus hors périmètre RBAC sont verrouillés.
+
+Souhaitez-vous que je génère la version V5 finale de la checklist de recette consolidée (CSV & Markdown) regroupant l'ensemble complet des modules de votre SIH (Spécialités, Médecine du travail, Hospitalisation, Maternité, Pilotage/Tableaux de bord et Passerelles d'intégration — soit 78 scénarios couvrant 100 % des écrans de votre application) ?
+

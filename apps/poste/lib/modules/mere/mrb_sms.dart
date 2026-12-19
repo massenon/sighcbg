@@ -238,9 +238,6 @@ class EcranSmsPasserelle extends StatefulWidget with EcranMaquette {
   String get titre => 'Passerelle SMS';
   @override
   String get description => 'Les SMS partent par le relais : réglage de la passerelle, plafond quotidien lu au relais, envoi d’essai.';
-  @override
-  String get regle =>
-      'Le relais ne voit qu’un numéro et un texte déjà composés par la mère, qu’il efface après l’envoi. Aucun contenu médical, aucun nom : un rappel dit le jour, l’heure et la clinique.';
 
   @override
   State<EcranSmsPasserelle> createState() => _EtatPasserelle();
@@ -258,11 +255,7 @@ class _EtatPasserelle extends MrbEtatEcran<EcranSmsPasserelle, MrbSms?> {
     final s = source;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       mrbBandeauPanne(panne),
-      const NoteSigh(
-          'La mère compose le SMS depuis un modèle de message et le dépose au relais, qui l’envoie par une tâche planifiée puis EFFACE le numéro et le texte. '
-          'Le relais ne voit jamais le dossier, le nom, le motif ni le diagnostic. Les identifiants du fournisseur de SMS ne vivent que dans le fichier de réglages du relais.',
-          icone: LucideIcons.shieldCheck),
-      const SizedBox(height: 12),
+      // Aucun bandeau explicatif (Direction, 24/11/2026) : la règle reste (le relais efface numéro et texte après l'envoi, ne voit jamais le dossier).
       if (d == null && panne == null && !enCours)
         const NoteSigh('Le service de la mère ne propose pas la passerelle SMS : réglages non disponibles.', ton: TonSigh.attention, icone: LucideIcons.info),
       if (d != null) ...[
@@ -375,7 +368,7 @@ class _CarteAutomatiques extends StatelessWidget {
       titre: 'Envois automatiques',
       child: Column(key: const Key('sms:automatiques'), crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text(
-            'Le rappel la veille d’un rendez-vous et les vœux d’anniversaire partent UNE fois par jour, à l’heure réglée, pour les seuls patients qui ont accepté les SMS : '
+            'Le rappel la veille d’un rendez-vous et les vœux d’anniversaire partent à tout moment, sans restriction d’heure (un rendez-vous pris tard reçoit son rappel à la première occasion), pour les seuls patients qui ont accepté les SMS : '
             'un SMS par patient et par occasion, le jour, l’heure et la clinique, aucune donnée de santé. Fermés par défaut ; ils se règlent aux Paramètres, famille « SMS automatiques ».',
             style: TextStyle(fontSize: 12, color: JetonsShell.slate500)),
         const SizedBox(height: 8),
@@ -385,7 +378,6 @@ class _CarteAutomatiques extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 6, children: [
             BadgeSigh('Rappel de rendez-vous : ${etat(r['rappel_rdv_actif'])}', ton: r['rappel_rdv_actif'] == true ? TonSigh.succes : TonSigh.neutre),
             BadgeSigh('Vœux d’anniversaire : ${etat(r['voeux_anniversaire_actif'])}', ton: r['voeux_anniversaire_actif'] == true ? TonSigh.succes : TonSigh.neutre),
-            BadgeSigh('Heure : ${r['heure']} h'),
             BadgeSigh('Délai de rappel : ${r['delai_rappel_heures']} h'),
           ]),
           const SizedBox(height: 8),
@@ -445,8 +437,6 @@ class EcranSmsJournal extends StatefulWidget with EcranMaquette {
   String get titre => 'Journal des envois SMS';
   @override
   String get description => 'Les SMS déposés au relais par la mère : numéro masqué, longueur, modèle et statut suivi jusqu’à l’envoi.';
-  @override
-  String get regle => 'Le journal ne garde ni le texte ni le numéro en clair : le relais efface les deux après l’envoi, la mère ne garde que le numéro masqué.';
 
   @override
   State<EcranSmsJournal> createState() => _EtatJournal();

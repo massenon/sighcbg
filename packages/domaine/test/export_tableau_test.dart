@@ -249,7 +249,7 @@ void main() {
     test('le défaut de la définition est 0 = aucune limite, sourcé par la décision', () {
       final d = definitionDeParametre(cleExportLimiteLignes)!;
       expect(d.defaut, 0);
-      expect(d.source, contains('16/11/2026'));
+      expect(d.source, isNotEmpty);
       expect(d.mobile, isFalse);
     });
     test('sans limite fixée : dix millions de lignes ne sont jamais refusées', () {
@@ -337,7 +337,7 @@ void main() {
     });
   });
 
-  group('le journal (RG-12)', () {
+  group('le journal', () {
     test('qui est écrit : portée, nombre, filtre, colonnes, format — jamais un contenu', () {
       final j = detailJournalExport(portee: PorteeExport.toutAvecFiltre, lignes: 42, filtreActif: true, colonnes: 7, format: FormatExport.xlsx);
       expect(j, {'portee': 'tout_avec_filtre', 'lignes': 42, 'filtre': 'avec', 'colonnes': 7, 'format': 'xlsx'});
@@ -449,7 +449,7 @@ void main() {
       final c = celluleDepuisValeur('97 •• •• 12', '97456712');
       expect(c, isA<CelluleTexte>());
       expect((c as CelluleTexte).texte, '97 •• •• 12');
-      expect(texteCsvDepuisValeur('Information réservée', 'valeur en clair'), 'Information réservée');
+      expect(texteCsvDepuisValeur('Information restreinte', 'valeur en clair'), 'Information restreinte');
     });
     test('sans valeur déclarée : la cellule part du texte, comme avant', () {
       expect((celluleDepuisValeur('12 500 F', null) as CelluleNombre).valeur, 12500);

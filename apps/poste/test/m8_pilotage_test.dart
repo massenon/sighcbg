@@ -7,6 +7,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
+import 'aide_kpis.dart';
 import 'aide_polices.dart';
 import 'aide_signataires.dart';
 
@@ -32,10 +33,12 @@ Future<void> ouvrir(WidgetTester t, Magasin m, String ecran,
   }
 }
 
+/// Cartes puis ligne de synthèse (quatre cartes au plus par écran, Direction, 07/12/2026).
 List<String?> kpis(WidgetTester t) => [
       for (final w
           in t.widgetList<Text>(find.byKey(const Key('kit:kpi-valeur'))))
-        w.data
+        w.data,
+      for (final (_, v) in syntheseAffichee(t)) v,
     ];
 
 void main() {
@@ -43,7 +46,7 @@ void main() {
   tearDown(ToastsSigh.viderPourTests);
 
   testWidgets(
-      'dashboard : les 8 KPI = recomptes indépendants (jour, mois, reliquats, impayées, part assurance)',
+      'dashboard : les 11 KPI = recomptes indépendants (jour, mois, normalisées, espèces, digital, reliquats, impayées, part assurance)',
       (t) async {
     final m = Magasin.depuisDossier(Magasin.collectionsDuJeu);
     await ouvrir(t, m, 'm8-dashboard');
@@ -52,12 +55,19 @@ void main() {
         r.fold<num>(0, (a, x) => a + ((x[k] as num?) ?? 0));
     final jour = f.where((x) => x['date'] == '2026-08-16');
     final mois = f.where((x) => '${x['date']}'.startsWith('2026-08'));
+    final parMode = repartitionParType(f, m.collection(colVersements).toutes);
+    final especes = codesTypesEspeces(m.collection(colTypesVersement).toutes);
     expect(kpis(t), [
-      money(s(jour, 'montantTTC')),
+      // Chiffre d'affaires : hors part prise en charge du personnel (Direction, 06/12/2026).
+      money(s(jour, 'montantTTC') - s(jour, 'partPersonnel')),
       money(s(jour, 'montantPaye')),
-      money(s(mois, 'montantTTC')),
+      money(s(mois, 'montantTTC') - s(mois, 'partPersonnel')),
       money(s(mois, 'montantPaye')),
       nombre(f.length),
+      // Factures normalisées, encaissé en espèces et en digital (06/12/2026) : recomptés depuis les versements (ou le mode unique d'une ancienne pièce).
+      nombre(f.where((x) => x['proforma'] != true && x['statutMecef'] == 'valide').length),
+      money(parMode.entries.where((e) => especes.contains(e.key)).fold<num>(0, (a, e) => a + e.value)),
+      money(parMode.entries.where((e) => !especes.contains(e.key) && e.key != codeTypeCreditPatient).fold<num>(0, (a, e) => a + e.value)),
       money(s(f, 'reliquat')),
       nombre(f.where((x) => x['statutPaiement'] == 'impayee').length),
       money(s(f.where((x) => x['assureur'] != null), 'partAssurance')),
@@ -93,7 +103,8 @@ void main() {
         (x['date'] as String).compareTo('2026-08-16') <= 0);
     // Plage libre par défaut : du = auj − 29 jours, au = auj.
     final enc = f.fold<num>(0, (a, x) => a + ((x['montantPaye'] as num?) ?? 0));
-    final fac = f.fold<num>(0, (a, x) => a + ((x['montantTTC'] as num?) ?? 0));
+    // Facturé : hors part prise en charge du personnel (Direction, 06/12/2026).
+    final fac = f.fold<num>(0, (a, x) => a + ((x['montantTTC'] as num?) ?? 0) - ((x['partPersonnel'] as num?) ?? 0));
     final v = kpis(t);
     expect(v[0], money(enc));
     expect(v[1], money(fac));
@@ -180,6 +191,6 @@ void main() {
     await t.tap(find.text('Éditer l’inventaire'));
     await t.pumpAndSettle();
     expect(find.text('Excédent constaté'), findsOneWidget);
-    expect(find.textContaining(intituleSigne(m, PaiQualite.daf, 'La Directrice Administrative')), findsOneWidget);
+    expect(find.textContaining('La Direction'), findsOneWidget);
   });
 }

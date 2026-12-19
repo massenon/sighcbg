@@ -119,8 +119,8 @@ void main() {
       expect(droits(v).masquer('praticien', p), p, reason: 'rien n’est retiré à qui a le droit');
     });
     test('la mention dit la catégorie — une seule phrase pour tout le logiciel', () {
-      expect(mentionReservee('antecedents'), 'Information réservée — droit requis : Antécédents');
-      expect(mentionReservee('groupe_serologies'), contains('Groupe sanguin et sérologies'));
+      expect(mentionReservee('antecedents'), 'Information restreinte');
+      expect(mentionReservee('groupe_serologies'), 'Information restreinte');
     });
   });
 

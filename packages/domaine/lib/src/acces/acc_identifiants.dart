@@ -133,7 +133,7 @@ String accGenererMotDePasseProvisoire(math.Random alea, {int longueur = 16}) {
 /// de l'écran de connexion).
 const int accEchecsAvantVerrou = 3;
 
-/// Durée du verrou du compte (paramètre `securite.dureeVerrouCompteMinutes`, CDCT §12.2, A5 : quinze minutes d'attente). L'administrateur le lève plus tôt en définissant un
+/// Durée du verrou du compte, 0 = aucun verrou (paramètre `securite.dureeVerrouCompteMinutes`, CDCT §12.2, A5 : quinze minutes d'attente). L'administrateur le lève plus tôt en définissant un
 /// nouveau mot de passe. Valeur SEMÉE ici ; le poste passe la version en vigueur à [accApresEchec].
 Duration get accDureeVerrouCompte => Duration(minutes: seuilSeme(cleDureeVerrouCompte));
 
@@ -151,10 +151,13 @@ DateTime? accVerrouJusqua(FicheIdentifiant f, DateTime maintenant) {
 /// Le patch d'une fiche après un ÉCHEC : le compteur monte ; au seuil, le verrou se pose pour [accDureeVerrouCompte] et le compteur repart de zéro
 /// (un verrou levé donne droit à un nouvel essai complet, il ne laisse pas l'agent à un échec de la prochaine lourdeur).
 ({Map<String, Object?> patch, bool verrouille}) accApresEchec(FicheIdentifiant f, DateTime maintenant, {Duration? dureeVerrou}) {
+  final duree = dureeVerrou ?? accDureeVerrouCompte;
+  // Durée à 0 : AUCUN verrou (Direction, 26/11/2026) — le compteur ne monte pas, la saisie se reprend aussitôt.
+  if (duree <= Duration.zero) return (patch: {'echecs': 0, 'verrouJusqua': null, 'dernierEchecLe': maintenant.toIso8601String()}, verrouille: false);
   final n = (_entier(f['echecs']) ?? 0) + 1;
   if (n >= accEchecsAvantVerrou) {
     return (
-      patch: {'echecs': 0, 'verrouJusqua': maintenant.add(dureeVerrou ?? accDureeVerrouCompte).toIso8601String(), 'dernierEchecLe': maintenant.toIso8601String()},
+      patch: {'echecs': 0, 'verrouJusqua': maintenant.add(duree).toIso8601String(), 'dernierEchecLe': maintenant.toIso8601String()},
       verrouille: true
     );
   }

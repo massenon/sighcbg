@@ -36,6 +36,9 @@ List<List<Object?>> fichier(JeuImport j, List<List<Object?>> lignes, {Set<String
     ];
 
 void main() {
+  // Les services viennent de l'organisation de la clinique (ServicesClinique) : le jeu d'essai porte les siens.
+  setUpAll(() => ServicesClinique.brancher(() => [for (final l in ['Médecine générale', 'Maternité', 'Chirurgie', 'Laboratoire', 'Pharmacie', 'Imagerie / Échographie', 'Soins infirmiers', 'Accueil', 'Direction', 'Direction Administrative', 'Comptabilité']) {'libelle': l}], () => const []));
+  tearDownAll(ServicesClinique.debrancher);
   group('ignorer les existants : quatre jeux seulement', () {
     test('produits : la ligne existante est IGNORÉE, listée, jamais modifiée ; la nouvelle est écrite', () {
       final port = magasin();
@@ -88,7 +91,8 @@ void main() {
         expect(a.accepte, isFalse, reason: j.id);
         expect(a.globaux.map((p) => p.code), contains('IGNORER_INTERDIT'), reason: j.id);
       }
-      expect(jeuxImport.where((j) => j.ignorable).map((j) => j.id).toSet(), {'fournisseurs', 'produits', 'emplacements', 'courriers'});
+      // + 07/12/2026 : le répertoire des ambulances (administration v3).
+      expect(jeuxImport.where((j) => j.ignorable).map((j) => j.id).toSet(), {'fournisseurs', 'produits', 'emplacements', 'courriers', 'ambulances'});
       for (final id in ['patients', 'plan-comptable', 'soldes-ouverture']) {
         expect(jeuImportParId(id)!.ignorable, isFalse, reason: id);
       }
@@ -96,14 +100,17 @@ void main() {
   });
 
   group('patients : modèle d’accueil (RG-01)', () {
-    test('ni code dossier ni groupe sanguin dans le modèle ; le code est GÉNÉRÉ, même si le fichier en propose un', () {
+    // Point F (09/12/2026) : le modèle porte en PREMIÈRE colonne le « Code patient » facultatif (essais : `import_code_patient_test.dart`) ; une colonne d'un autre nom
+    // (« Code dossier » de la maquette) reste ignorée, et une case « Code patient » vide reçoit un code GÉNÉRÉ.
+    test('ni code dossier ni groupe sanguin dans le modèle ; le code est GÉNÉRÉ quand la case « Code patient » est vide, même si une autre colonne en propose un', () {
       final labels = [for (final c in jeuPatients.colonnes) c.label];
+      expect(labels.first, 'Code patient');
       expect(labels, isNot(contains('Code dossier')));
       expect(labels, isNot(contains('Groupe sanguin')));
       final port = magasin();
       final f = [
         [...labels, 'Code dossier'],
-        ['EXEMPLE', 'Rose', 'F', '1992-02-02', '', '', '', '', '', '', '', '', 'CBG/999/26'],
+        ['', 'EXEMPLE', 'Rose', 'F', '1992-02-02', for (var i = 5; i < labels.length; i++) '', 'CBG/999/26'],
       ];
       final a = analyserLignes(jeuPatients, f, 'p.xlsx', port);
       expect(a.accepte, isTrue);

@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/config_clinique.dart' show ConfigCliniquePoste;
 import '../../core/etat_installation.dart';
+import '../../core/graine_editeur_poste.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
+import '../../mere/activation.dart' show ActivationRefusee;
+import 'ins_validations.dart';
 
 /// LA MODALE « CONFIGURATIONS À FAIRE AVANT L'UTILISATION » (PRD-POSTE-premiere-installation, EF-INST-03 à 07, PLAN étapes 6 à 8). Elle s'ouvre toute seule sur le
 /// tableau de bord de l'administrateur après l'installation, se rouvre par la pastille de la barre, et ne se rouvre plus seule une fois l'assistant clos.
@@ -23,6 +27,7 @@ const List<(String id, String libelle)> ecransConfigurationsInstallation = [
   ('cfg-comptabilite', 'Paramètres comptables & obligations'),
   ('mecef-config', 'Configuration fiscale (MECeF)'),
   ('m14-roles', 'Rôles & permissions'),
+  (ServiceInstallation.ecranEditeur, 'Coordonnées de l’éditeur du logiciel'),
 ];
 
 /// L'écran du poste pour les appairages (la console de la mère). Absent en mode fileul.
@@ -75,7 +80,8 @@ class _EtatCorps extends State<_Corps> {
   void initState() {
     super.initState();
     // Les étapes se DÉTECTENT : l'administrateur n'a rien à cocher. Un tour à l'ouverture, puis toutes les deux secondes tant que la modale est là.
-    unawaited(service.detecter());
+    // Hors de la construction : `detecter()` notifie de façon synchrone quand rien n'est à compter (mère sans relais, activation reportée) ; notifier pendant `initState` plante.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(service.detecter()));
     _detection = Timer.periodic(const Duration(seconds: 2), (_) => unawaited(service.detecter()));
   }
 
@@ -94,8 +100,12 @@ class _EtatCorps extends State<_Corps> {
       };
 
   /// Une étape : titre, état, motif de verrou s'il y en a un, contenu. Verrouillée = visible, atténuée, non cliquable, avec son motif.
-  Widget _etape(BuildContext c, String id, String explication, List<Widget> actions) {
+  /// [annexe] : un bloc rangé DANS l'étape, sous ses actions, mais qui garde son propre comportement (ni atténué ni masqué par le verrou de l'étape) :
+  /// le bloc « Validations » dans « 2. Configurer la clinique » (Direction, 09/12/2026).
+  Widget _etape(BuildContext c, String id, String explication, List<Widget> actions, {Widget? annexe}) {
     final verrou = e.motifVerrou(id);
+    // Mère seulement REPORTÉE : l'étape 2 reste ouverte, avec un bandeau qui dit que rien n'est diffusé avant l'activation (décision de l'utilisateur du 10/12/2026).
+    final avertissement = verrou == null ? e.avertissement(id) : null;
     final rang = etapesInstallation.indexOf(id) + 1;
     return Container(
         key: Key('ins:etape-$id'),
@@ -105,19 +115,26 @@ class _EtatCorps extends State<_Corps> {
             color: verrou == null ? Colors.white : JetonsShell.slate50,
             border: Border.all(color: JetonsShell.slate200),
             borderRadius: BorderRadius.circular(8)),
-        child: Opacity(
-            opacity: verrou == null ? 1 : 0.6,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Text('$rang. ${libellesEtapesInstallation[id]}',
-                    style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
-                const Spacer(),
-                _pastille(e.etat(id)),
-              ]),
-              const SizedBox(height: 4),
-              Text(verrou ?? explication, key: Key('ins:motif-$id'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)),
-              if (verrou == null && actions.isNotEmpty) ...[const SizedBox(height: 12), Wrap(spacing: 8, runSpacing: 8, children: actions)],
-            ])));
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Opacity(
+              opacity: verrou == null ? 1 : 0.6,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Text('$rang. ${libellesEtapesInstallation[id]}',
+                      style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600)),
+                  const Spacer(),
+                  _pastille(service.etatEtape(id)),
+                ]),
+                const SizedBox(height: 4),
+                Text(verrou ?? explication, key: Key('ins:motif-$id'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12, height: 16 / 12)),
+                if (avertissement != null) ...[
+                  const SizedBox(height: 8),
+                  NoteSigh(avertissement, key: Key('ins:avertissement-$id'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert),
+                ],
+                if (verrou == null && actions.isNotEmpty) ...[const SizedBox(height: 12), Wrap(spacing: 8, runSpacing: 8, children: actions)],
+              ])),
+          if (annexe != null) ...[const SizedBox(height: 12), annexe],
+        ]));
   }
 
   Widget _lien(String id, String libelle) {
@@ -136,10 +153,16 @@ class _EtatCorps extends State<_Corps> {
   Widget _ligneConfiguration(String id, String libelle, ({bool ecrit, bool verifie}) l) {
     final fait = l.ecrit || l.verifie;
     final parValidation = ServiceInstallation.configurationsAValider.contains(id);
+    // Les coordonnées de l'éditeur se SAISISSENT (nom et un moyen de contact) : ni validation, ni « Rien à changer ».
+    final parSaisie = id == ServiceInstallation.ecranEditeur;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       _lien(id, libelle),
       const SizedBox(width: 6),
-      if (fait)
+      if (parSaisie)
+        fait
+            ? const BadgeSigh('Saisies', ton: TonSigh.succes)
+            : Text('À saisir', key: Key('ins:a-saisir-$id'), style: const TextStyle(color: JetonsShell.warning700, fontSize: 12, fontWeight: FontWeight.w500))
+      else if (fait)
         BadgeSigh(parValidation ? 'Validée' : (l.ecrit ? 'Configurée' : 'Vérifiée'), ton: TonSigh.succes)
       else if (parValidation)
         Text('À valider', key: Key('ins:a-valider-$id'), style: const TextStyle(color: JetonsShell.warning700, fontSize: 12, fontWeight: FontWeight.w500))
@@ -160,7 +183,7 @@ class _EtatCorps extends State<_Corps> {
     final admins = service.administrateursActifs();
     final cloture = e.phase == PhaseInstallation.cloturee;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('${e.nombreFaites} étape(s) faite(s) sur ${etapesInstallation.length}',
+      Text('${service.nombreFaites} étape(s) faite(s) sur ${etapesInstallation.length}',
           key: const Key('ins:progression'), style: const TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
       const SizedBox(height: 12),
       _etape(context, 'mere',
@@ -177,18 +200,27 @@ class _EtatCorps extends State<_Corps> {
       _etape(context, 'configurations',
           'Réglez la clinique sur ce poste : chaque réglage part vers le relais et les autres postes. Une configuration est détectée dès qu’elle est enregistrée ; un écran qui n’a rien à changer se marque « Rien à changer ». L’étape se termine toute seule.', [
         for (final (id, libelle) in ecransConfigurationsInstallation) _ligneConfiguration(id, libelle, lignes[id] ?? (ecrit: false, verifie: false)),
-      ]),
+      ],
+          // VALIDATIONS (Direction, 08/12/2026 ; rangé dans l'étape 2 le 09/12/2026) : les écrans où une valeur se valide ou se contresigne ; sans effet sur la
+          // clôture ni sur l'état de l'étape, et visible même étape verrouillée (comme lorsqu'il était hors des étapes).
+          // Repliable (10/12/2026) : le choix replié / déplié est mémorisé sur CE poste (état d'installation local, jamais synchronisé).
+          annexe: SectionValidations(
+              magasin: magasin, ouvert: ouvert, aller: aller, dansEtape: true, depliee: e.validationsDepliees, surBascule: (v) => unawaited(service.poserValidationsDepliees(v)))),
       _etape(context, 'comptes',
           'Créez les comptes des agents (identifiant, rôle) et donnez-leur un mot de passe. Un SECOND administrateur est obligatoire pour clore l’assistant : $admins sur ${ServiceInstallation.administrateursRequis} pour l’instant. L’étape se termine toute seule dès que le second administrateur existe.',
           [_lien('m14-utilisateurs', 'Comptes utilisateurs')]),
       _etape(context, 'appairages',
           estMere
-              ? 'Émettez un code d’appairage (usage unique, durée de validité réglée par la clinique et annoncée par la mère à l’émission) pour chaque poste fileul et chaque mobile. Un poste fileul qui s’appaire reprend les configurations : il n’a rien à refaire.'
+              ? 'Émettez un code d’appairage (usage unique) pour chaque poste fileul et chaque mobile, puis saisissez-le sur le poste ou le mobile : un appareil n’est appairé qu’une fois son code utilisé. Un poste fileul qui s’appaire reprend les configurations : il n’a rien à refaire.'
               : 'L’appairage des postes et des mobiles se fait depuis la mère : activez-la d’abord (étape 1).',
           [
             if (estMere) _lien(ecranAppairages, 'Appareils et appairage'),
-            Text(service.appareilsAppaires == null ? 'Appairages non relevés.' : '${service.appareilsAppaires} appareil(s) appairé(s).',
-                key: const Key('ins:appareils'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 12)),
+            Text(
+                service.appareilsAppaires == null
+                    ? 'Appairages non relevés.'
+                    : '${service.appareilsAppaires} appareil(s) appairé(s)${(service.codesEnAttente ?? 0) > 0 ? ' · ${service.codesEnAttente} code(s) en attente d’utilisation (à saisir sur le poste ou le mobile)' : ''}.',
+                key: const Key('ins:appareils'),
+                style: const TextStyle(color: JetonsShell.slate600, fontSize: 12)),
           ]),
       const SizedBox(height: 4),
       if (cloture)
@@ -214,6 +246,13 @@ class _EtatCorps extends State<_Corps> {
   }
 
   void _modaleActivation(BuildContext context) {
+    // ADRESSE DU RELAIS PRÉREMPLIE (Direction, 25/11/2026) : la graine de l'installation la propose si le poste n'a encore AUCUNE adresse de relais réglée
+    // (ni config-clinique.json, ni activation) ; champ modifiable, rien n'est écrit avant « Activer ».
+    // Une adresse DÉJÀ réglée (installateur /RELAIS=…, config-clinique.json) préremplit elle-même le champ (essai local du 02/12/2026 : le champ restait vide) ; sinon, la graine.
+    final dejaRegle = ConfigCliniquePoste.valeur.value.relais.trim();
+    final relaisPropose = dejaRegle.isNotEmpty
+        ? (dejaRegle.toLowerCase().startsWith('https://') ? dejaRegle.substring(8) : dejaRegle)
+        : GraineEditeurPoste.relaisParDefaut(relaisDejaRegle: '');
     final f = ControleurFormulaire(const [
       ChampDef(
           nom: 'relais',
@@ -221,14 +260,14 @@ class _EtatCorps extends State<_Corps> {
           requis: true,
           col: ColChamp.plein,
           indicatif: 'sighcbg.exemple.bj',
-          aide: 'L’adresse du site où le relais est installé, sans « https:// » ni rien après le nom (le poste ajoute https://).'),
+          aide: 'C’est le site du RELAIS web (hébergé sur Internet, ou un relais local d’essai), pas l’adresse de cet ordinateur ni de la mère. Sans « https:// » ni rien après le nom (le poste ajoute https://).'),
       ChampDef(
           nom: 'secret',
           libelle: 'Secret de la mère',
           type: TypeChamp.motDePasse,
           requis: true,
           col: ColChamp.plein,
-          aide: 'Le même texte que RELAIS_SECRET_MERE dans le fichier .env du relais. Long et aléatoire (32 caractères au moins) ; il identifie la mère auprès du relais.'),
+          aide: 'Le même texte que RELAIS_SECRET_MERE. Long et aléatoire (32 caractères au moins) ; il identifie la mère auprès du relais.'),
       ChampDef(
           nom: 'cle',
           libelle: 'Clé de clinique (16 caractères au moins)',
@@ -237,9 +276,29 @@ class _EtatCorps extends State<_Corps> {
           col: ColChamp.plein,
           aide: 'À ranger sur papier, sous scellé : sans elle, rien de ce qui quitte le serveur ne peut être restauré.'),
       ChampDef(nom: 'nom', libelle: 'Nom de ce poste (facultatif)', col: ColChamp.plein, aide: 'Ce que le panneau du relais affichera, par exemple « Poste principal, bureau de la Direction ».'),
-    ], {});
-    final etat = ValueNotifier<({String? erreur, bool injoignable})>((erreur: null, injoignable: false));
+    ], {if (relaisPropose != null) 'relais': relaisPropose});
+    // Le DERNIER REFUS du relais, nommé (code, motif, geste) ; `mere_deja_active` d'une mère silencieuse propose le REMPLACEMENT (confirmation renforcée).
+    final etat = ValueNotifier<ActivationRefusee?>(null);
     var occupe = false;
+    Future<void> tenter(Map<String, Object?> v, void Function() fermer, {bool remplacer = false, String? confirmation}) async {
+      if (occupe) return;
+      occupe = true;
+      final refus = await service.activer(
+          relais: '${v['relais']}',
+          secretMere: '${v['secret']}',
+          cleClinique: '${v['cle']}',
+          nomPoste: v['nom'] == null || '${v['nom']}'.trim().isEmpty ? null : '${v['nom']}',
+          remplacer: remplacer,
+          confirmation: confirmation);
+      occupe = false;
+      if (refus == null) {
+        fermer();
+        return;
+      }
+      // La modale reste ouverte avec le refus NOMMÉ ; si le relais ne répond pas, le report est proposé.
+      etat.value = refus;
+    }
+
     afficherModale<void>(context,
         titre: 'Activer la mère',
         taille: TailleModale.md,
@@ -247,8 +306,27 @@ class _EtatCorps extends State<_Corps> {
             valueListenable: etat,
             builder: (cc, st, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   FormulaireSigh(controleur: f),
-                  if (st.erreur != null) Padding(padding: const EdgeInsets.only(top: 12), child: NoteSigh(st.erreur!, key: const Key('ins:erreur-activation'), icone: LucideIcons.triangleAlert)),
-                  if (st.injoignable)
+                  if (st != null)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: NoteSigh('${st.motif}${st.geste.isEmpty ? '' : ' ${st.geste}.'} (${st.code})', key: const Key('ins:erreur-activation'), icone: LucideIcons.triangleAlert)),
+                  // REMPLACEMENT DE LA MÈRE (reprise après réinstallation) : offert SEULEMENT quand le relais dit que l'ancienne mère ne bat plus ; une mère vivante, jamais.
+                  if (st != null && st.remplacementPossible)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: BoutonSigh(
+                            key: const Key('ins:remplacer-mere'),
+                            libelle: 'Remplacer la mère',
+                            icone: LucideIcons.replace,
+                            variante: VarianteBouton.danger,
+                            onPressed: () async {
+                              final v = f.valider();
+                              if (v == null) return;
+                              final saisi = await confirmerRemplacementMere(cc, st.etiquetteActuelle!);
+                              if (saisi == null || !cc.mounted) return;
+                              await tenter(v, () => Navigator.of(cc, rootNavigator: true).pop(), remplacer: true, confirmation: saisi);
+                            })),
+                  if (st != null && st.code == 'relais_injoignable')
                     Padding(
                         padding: const EdgeInsets.only(top: 12),
                         child: BoutonSigh(
@@ -267,20 +345,52 @@ class _EtatCorps extends State<_Corps> {
                   libelle: 'Activer',
                   icone: LucideIcons.server,
                   onPressed: () async {
-                    if (occupe) return;
                     final v = f.valider();
                     if (v == null) return;
-                    occupe = true;
-                    final refus = await service.activer(
-                        relais: '${v['relais']}', secretMere: '${v['secret']}', cleClinique: '${v['cle']}', nomPoste: v['nom'] == null || '${v['nom']}'.trim().isEmpty ? null : '${v['nom']}');
-                    occupe = false;
-                    if (refus == null) {
-                      fermer();
-                      return;
-                    }
-                    // La modale reste ouverte avec le refus NOMMÉ ; si le relais ne répond pas, le report est proposé.
-                    etat.value = (erreur: refus.motif, injoignable: refus.code == 'relais_injoignable');
+                    await tenter(v, fermer);
                   }),
             ]);
   }
+}
+
+/// CONFIRMATION RENFORCÉE DU REMPLACEMENT DE LA MÈRE (essai piloté du 24/11/2026) : l'administrateur recopie le NOM de l'ancienne mère que le relais a donné ; « Remplacer »
+/// n'agit qu'avec ce nom exact (casse et espaces ignorés), et le relais le vérifie à son tour. Rend le nom saisi, ou `null` (annulé).
+Future<String?> confirmerRemplacementMere(BuildContext context, String ancienne) {
+  final saisie = TextEditingController();
+  final erreur = ValueNotifier<String?>(null);
+  String norme(String s) => s.trim().toLowerCase();
+  return afficherModale<String>(context,
+      titre: 'Remplacer la mère',
+      taille: TailleModale.sm,
+      corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        NoteSigh(
+            'La mère « $ancienne » est déclarée au relais mais ne bat plus. La remplacer fait de CE poste la mère de la clinique (reprise après réinstallation) ; '
+            'l’ancienne ne pourra plus se déclarer. Le remplacement est inscrit au journal du relais.',
+            ton: TonSigh.attention,
+            icone: LucideIcons.triangleAlert),
+        const SizedBox(height: 12),
+        TextField(
+            key: const Key('ins:remplacer-confirmation'),
+            controller: saisie,
+            decoration: InputDecoration(labelText: 'Recopier le nom de l’ancienne mère : $ancienne')),
+        ValueListenableBuilder<String?>(
+            valueListenable: erreur,
+            builder: (_, e, __) => e == null
+                ? const SizedBox.shrink()
+                : Padding(padding: const EdgeInsets.only(top: 8), child: NoteSigh(e, key: const Key('ins:remplacer-erreur'), icone: LucideIcons.triangleAlert))),
+      ]),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+            BoutonSigh(
+                key: const Key('ins:remplacer-valider'),
+                libelle: 'Remplacer',
+                variante: VarianteBouton.danger,
+                onPressed: () {
+                  if (norme(saisie.text) != norme(ancienne)) {
+                    erreur.value = 'Le nom saisi n’est pas celui de l’ancienne mère (confirmation_remplacement_invalide). Recopier « $ancienne », puis confirmer.';
+                    return;
+                  }
+                  Navigator.of(context, rootNavigator: true).pop(saisie.text.trim());
+                }),
+          ]);
 }

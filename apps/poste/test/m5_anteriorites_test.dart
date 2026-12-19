@@ -456,7 +456,7 @@ void main() {
       expect(e.enVigueur!['ecartAbsolu'], 1);
     });
 
-    test('une validation écrit UNE ligne de journal (RG-12) ; le seuil validé survit au vidage de l’activité', () {
+    test('une validation écrit UNE ligne de journal ; le seuil validé survit au vidage de l’activité', () {
       final m = vide();
       final bio = SeuilsPoste(contexte(m, 'laborantin', fonction: 'biologiste'));
       bio.enregistrer('VAR-NFS-GB', ecartAbsolu: 1, dateEffet: '2026-11-13');

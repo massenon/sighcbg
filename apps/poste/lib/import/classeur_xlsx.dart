@@ -136,12 +136,15 @@ Uint8List ecrireClasseur(List<FeuilleXlsx> feuilles) {
         '${chaines.map((s) => '<si><t xml:space="preserve">${_echappe(s)}</t></si>').join()}</sst>',
   };
   final archive = Archive();
-  void ajouter(String nom, String contenu) => archive.addFile(ArchiveFile.bytes(nom, utf8.encode(contenu)));
+  // Horodatage FIXE des entrées de l'archive : deux écritures du même contenu donnent les mêmes octets (exports déterministes, `tool/exporter_jeu_xlsx.dart`).
+  void ajouter(String nom, String contenu) => archive.addFile(ArchiveFile.bytes(nom, utf8.encode(contenu))..lastModTime = 1795478400..creationTime = 1795478400);
   partie.forEach(ajouter);
   for (var i = 0; i < xmlFeuilles.length; i++) {
     ajouter('xl/worksheets/sheet${i + 1}.xml', xmlFeuilles[i]);
   }
-  return Uint8List.fromList(ZipEncoder().encode(archive));
+  // L'horodatage ZIP (date et heure « DOS », sans fuseau) se calcule sinon à l'heure LOCALE de la machine : les octets changeraient d'un fuseau à
+  // l'autre (UTC au banc, UTC+1 au poste de Parakou). On le pose en composantes UTC du même instant (24/11/2026 00:00 UTC) : mêmes octets partout.
+  return Uint8List.fromList(ZipEncoder().encode(archive, modified: DateTime.fromMillisecondsSinceEpoch(1795478400 * 1000, isUtc: true)));
 }
 
 // --- Lecture ---------------------------------------------------------------------------------------------------------------------

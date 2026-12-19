@@ -770,7 +770,7 @@
   },
   {
    "entree": {
-    "nom": "carte expirée la veille : facturation intégrale au patient (RG-09)",
+    "nom": "carte expirée la veille : facturation intégrale au patient",
     "patient": {
      "id": "P-3",
      "code": "CBG/P-3/26",
@@ -981,7 +981,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      },
      {
       "libelle": "Consultation spécialiste ou professeur",
@@ -992,7 +992,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      },
      {
       "libelle": "Paracétamol 500",
@@ -1003,7 +1003,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      },
      {
       "libelle": "Glycémie",
@@ -1014,7 +1014,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      }
     ],
     "souscripteurId": "SOUxmvwbtg18ifvrp",
@@ -1238,7 +1238,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      },
      {
       "libelle": "Consultation spécialiste ou professeur",
@@ -1249,7 +1249,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      },
      {
       "libelle": "Paracétamol 500",
@@ -1260,7 +1260,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      },
      {
       "libelle": "Glycémie",
@@ -1271,7 +1271,7 @@
       "taux": 0,
       "plafond": null,
       "garantie": null,
-      "motif": "Carte non valide à la date de facturation (RG-09)"
+      "motif": "Carte non valide à la date de facturation"
      }
     ],
     "souscripteurId": "SOUxmvwbtg18ifvrp",

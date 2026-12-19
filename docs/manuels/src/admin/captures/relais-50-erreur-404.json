@@ -1,0 +1,22 @@
+{
+ "nom": "relais-50-erreur-404",
+ "ecran": "/panneau/cette-page-n-existe-pas",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  700
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [],
+ "cles": {
+  "carte:404": [
+   623.9,
+   336.5,
+   66.8,
+   27
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

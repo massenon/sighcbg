@@ -35,7 +35,7 @@ Deux voies équivalentes (le fichier l'emporte sur l'environnement pour chaque v
 ```bash
 cd apps/mobile
 flutter build apk --release \
-  --dart-define=SIGH_RELAIS=https://sighnbg.cliniquebaguidi.com \
+  --dart-define=SIGH_RELAIS=https://sighcliniquebaguidi.com \
   --dart-define=SIGH_VERSION=1.0.0+1
 ```
 

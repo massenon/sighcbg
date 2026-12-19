@@ -8,6 +8,7 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/stock_commun.dart' show cellule, dateFiche, typographieMono;
+import 'labo_securite_poste.dart';
 import 'sang_crud.dart';
 
 /// `m5-donneurs` — « Donneurs & transfusions » : registre des donneurs de sang, dons réalisés, éligibilité (délai de 90 jours entre deux dons) et carte
@@ -129,6 +130,8 @@ class EcranDonneurs extends StatelessWidget with EcranMaquette {
             nom: 'type',
             libelle: 'Type de don',
             options: [for (final t in sangTypesDon) OptionChamp(t, t)]),
+        // Spécification Laboratoire & Banque de sang (08/12/2026) : éligibilité (délai entre dons), statut sérologique (quatre marqueurs).
+        ...filtresDonneurs(c),
       ],
       kpis: (ctx, rows) {
         final k = sangKpisDonneurs(auj, rows);
@@ -190,6 +193,15 @@ class EcranDonneurs extends StatelessWidget with EcranMaquette {
             nom: 'eligible',
             libelle: 'Donneur éligible',
             type: TypeChamp.case_),
+        // QUALIFICATION BIOLOGIQUE DU DON (Spécification Laboratoire, 08/12/2026) : les quatre marqueurs du dernier don ; une poche issue de ce donneur ne se libère
+        // que sur ses PROPRES marqueurs, saisis à la poche.
+        const ChampDef.section('Dépistage pré-don du dernier don'),
+        for (final mq in sangMarqueurs)
+          ChampDef(nom: 'marqueur_${mq.$1}', libelle: mq.$2, type: TypeChamp.select, options: const [
+            OptionChamp('', '—'),
+            OptionChamp('negatif', 'Négatif'),
+            OptionChamp('positif', 'Positif'),
+          ]),
       ],
       valeursInitiales: () => sangValeursInitialesDonneur(auj),
       transformer: (ctx, v) => sangFicheDonneur(v,
@@ -200,6 +212,11 @@ class EcranDonneurs extends StatelessWidget with EcranMaquette {
               ContexteEcran.of(ctx).magasin.collection('donneurs').toutes,
           ancienne: existante),
       referenceToast: (f) => '${f['reference'] ?? ''}',
+      // L'ONGLET « TRANSFUSIONS » (Spécification Laboratoire, 08/12/2026) : le registre d'hémovigilance est celui de la surveillance transfusionnelle (M3), lu ici
+      // sans second circuit ; filtres service, incident, période.
+      ongletsSup: (ctx) => [
+        OngletDef(id: 'transfusions', libelle: 'Transfusions', construire: (_) => registreTransfusionsLabo(c)),
+      ],
       etat: _carte,
       titreDetail: (r) => '${r['reference'] ?? 'Détail'}',
       sousTitreDetail: (r) => '${r['reference'] ?? ''}',
@@ -214,6 +231,11 @@ class EcranDonneurs extends StatelessWidget with EcranMaquette {
           ('Dons', '${r['nbDons'] ?? ''}'),
           ('Dernier don', dateFiche(r['dernierDon'])),
           ('Éligibilité', BadgeSigh(e.libelle, ton: _ton(e.ton))),
+          ('Statut sérologique', sangStatutsSerologiques.where((s) => s.$1 == sangStatutSerologique(r)).first.$2),
+          ('Poches issues de ce donneur', [
+            for (final p in c.magasin.collection('poches').actives)
+              if (p['donneur'] == r['reference'] || p['donneur'] == r['nom']) '${p['reference']} (${sangLibelleStatut(sangStatutPoche(p))})'
+          ].join(', ')),
         ]);
       },
     );

@@ -13,7 +13,6 @@ import '../../import/fichier_import.dart';
 import '../../import/port_magasin.dart';
 import '../../import/selecteurs_import.dart';
 import '../../kit/kit.dart';
-import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../sync/service_demandes_import.dart';
 import '../cfg/cfb_commun.dart' show cfbFicheReglage, cfbPoserReglage;
@@ -26,7 +25,7 @@ export '../../import/fichier_import.dart';
 /// MODULE D'IMPORTATION (IMP), port de `prototype_html/assets/js/modules/import.js` : UN écran par jeu d'import (`EcranImportJeu`), plus l'accueil du module
 /// (`EcranImportAccueil`). Le moteur et les dix jeux sont dans `packages/domaine` (`src/import/`) : cet écran ne connaît AUCUNE règle, il enchaîne les
 /// gestes : télécharger le modèle .xlsx, téléverser (sélecteur natif INJECTABLE), analyse COMPLÈTE sans écriture, aperçu ligne par ligne, confirmation,
-/// écriture atomique du lot, historique, annulation du lot par archivage (RG-14), rapport d'erreurs .xlsx.
+/// écriture atomique du lot, historique, annulation du lot par archivage, rapport d'erreurs .xlsx.
 
 PortMagasin _port(ContexteEcran c) => portImport(c);
 
@@ -228,7 +227,7 @@ Future<void> _annulerLot(BuildContext contexte, ContexteEcran c, Fiche lot, Void
   final ok = await confirmerSigh(contexte,
       titre: 'Annuler le lot ${lot['reference']} ?',
       message:
-          'Les $nb fiches écrites par ce lot seront archivées (RG-14), jamais supprimées. L’annulation est refusée si un acte s’appuie déjà sur elles.${direct ? ' La demande envoyée à la mère est retirée : elle ne la traitera plus.' : ''}',
+          'Les $nb fiches écrites par ce lot seront archivées, jamais supprimées. L’annulation est refusée si un acte s’appuie déjà sur elles.${direct ? ' La demande envoyée à la mère est retirée : elle ne la traitera plus.' : ''}',
       libelleOk: 'Annuler le lot',
       dangereux: true);
   if (!ok || !contexte.mounted) return;
@@ -261,7 +260,7 @@ class EcranImportJeu extends StatefulWidget with EcranMaquette {
 
   @override
   String? get regle =>
-      'Source : ${jeu.source} Le fichier est analysé en entier avant toute écriture ; chaque fiche écrite porte source, lot d’import et validé par (RG-12).';
+      'Source : ${jeu.source} Le fichier est analysé en entier avant toute écriture ; chaque fiche écrite porte source, lot d’import et « validé par ».';
 
   @override
   State<EcranImportJeu> createState() => _EtatEcranImportJeu();
@@ -322,7 +321,7 @@ class _EtatEcranImportJeu extends State<EcranImportJeu> {
       _lotRefuse = null;
       _resultatOk = r.ok;
       _resultat = r.ok
-          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s), journalisées (RG-12).'
+          ? 'Lot ${r.lot!['reference']} appliqué. ${r.ecrits} fiche(s) écrite(s), journalisées.'
               '${ap.demande == null ? '' : ' Une demande est partie à la mère (${ap.demande}) : les fiches sont écrites chez vous, marquées « en attente de la mère » ; elle seule décide et vous serez notifié de sa réponse.'}'
           : 'Importation refusée. ${r.motif}. ${r.geste}';
     });
@@ -449,17 +448,18 @@ class _EtatEcranImportJeu extends State<EcranImportJeu> {
     final c = ContexteEcran.of(context);
     final j = _jeu;
     final lots = c.magasin.collection(collectionLots);
-    final vp = ValidationPoste(c);
-    // Un jeu en proposition se valide par le moteur commun (famille `jeux_import`, cible = l'écran du jeu) : l'état se LIT, il ne se déduit pas de la constante.
     return ListenableBuilder(
-      listenable: Listenable.merge([lots, c.magasin.collection(valCollectionValidations)]),
+      listenable: lots,
       builder: (context, _) {
         final port = _port(c);
         final siens = [for (final l in lots.toutes) if (l['jeu'] == j.id) l];
         final appliques = siens.where((l) => l['etat'] == 'applique').toList();
         final ctx = j.contexte(port);
+        // Quatre cartes au plus par écran (Direction, 07/12/2026) : le Grand Stock porte les cartes de sa reprise (`EcranReprise`) ; ses compteurs d'import se lisent en synthèse.
+        final Widget Function({required List<Widget> kpis}) enTete =
+            j.id == 'grand-stock' ? ({required List<Widget> kpis}) => SyntheseKpisSigh(kpis: kpis) : ({required List<Widget> kpis}) => KpiGrilleSigh(kpis: kpis);
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          KpiGrilleSigh(kpis: [
+          enTete(kpis: [
             KpiSigh(libelle: 'Lots appliqués', valeur: '${appliques.length}', icone: LucideIcons.packageCheck, ton: TonSigh.navy),
             KpiSigh(
                 libelle: 'Fiches importées',
@@ -473,19 +473,11 @@ class _EtatEcranImportJeu extends State<EcranImportJeu> {
                 ton: TonSigh.attention),
             KpiSigh(
                 libelle: 'Statut du jeu',
-                valeur: j.supporte ? 'Supporté' : (vp.etat('jeux_import', j.ecran)?.enAttente == false ? 'Validé' : 'À valider'),
+                valeur: 'Supporté',
                 icone: LucideIcons.badgeCheck,
-                ton: j.supporte || vp.etat('jeux_import', j.ecran)?.enAttente == false ? TonSigh.succes : TonSigh.attention),
+                ton: TonSigh.succes),
           ]),
-          if (!j.supporte && !(vp.etat('jeux_import', j.ecran)?.enAttente == false)) ...[
-            const SizedBox(height: 16),
-            NoteSigh('Proposition à valider. ${j.limite}', ton: TonSigh.attention, icone: LucideIcons.circleHelp),
-            if (vp.bouton(context, 'jeux_import', j.ecran) case final b?) Padding(padding: const EdgeInsets.only(top: 16), child: Align(alignment: Alignment.centerRight, child: b)),
-          ] else if (!j.supporte) ...[
-            const SizedBox(height: 16),
-            NoteSigh('Jeu validé. ${(j.limite ?? '').replaceFirst(RegExp(r'^PROPOSITION À VALIDER\\s*:\\s*'), '')}', icone: LucideIcons.circleCheck),
-            if (vp.badge('jeux_import', j.ecran) case final b?) Padding(padding: const EdgeInsets.only(top: 16), child: Align(alignment: Alignment.centerRight, child: b)),
-          ] else if (j.limite != null) ...[
+          if (j.limite != null) ...[
             const SizedBox(height: 16),
             NoteSigh(j.limite!, icone: LucideIcons.info),
           ],
@@ -593,15 +585,14 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
 
   @override
   String? get regle =>
-      'Un import n’invente rien : il écrit ce que le fichier porte, après une analyse ligne par ligne. Un refus se nomme (ligne, colonne, valeur, motif, geste). Un fichier refusé est consigné et n’écrit rien. Un lot s’annule en archivant ses fiches (RG-14).';
+      'Un import n’invente rien : il écrit ce que le fichier porte, après une analyse ligne par ligne. Un refus se nomme (ligne, colonne, valeur, motif, geste). Un fichier refusé est consigné et n’écrit rien. Un lot s’annule en archivant ses fiches.';
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final lots = c.magasin.collection(collectionLots);
-    final vp = ValidationPoste(c);
     return ListenableBuilder(
-      listenable: Listenable.merge([lots, c.magasin.collection(valCollectionValidations)]),
+      listenable: lots,
       builder: (context, _) {
         final droits = DroitsImport(c);
         // Les jeux que le profil a le droit d'IMPORTER (la matrice) et les lots qu'il a le droit de LIRE (les siens, ou tous s'il arbitre).
@@ -620,32 +611,19 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
             OngletDef(
                 id: 'jeux',
                 libelle: 'Jeux d’import',
-                construire: (_) => Wrap(spacing: 12, runSpacing: 12, children: [
-                      for (final j in visibles)
-                        SizedBox(
-                            width: 360,
-                            child: CarteSigh(
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Expanded(child: Text(j.libelle, style: const TextStyle(fontWeight: FontWeight.w600, color: JetonsShell.navy900))),
-                                j.supporte
-                                    ? const BadgeSigh('Supporté', ton: TonSigh.succes)
-                                    : (vp.etat('jeux_import', j.ecran)?.enAttente == false
-                                        ? (vp.badge('jeux_import', j.ecran) ?? const BadgeSigh('Validé', ton: TonSigh.succes))
-                                        : const BadgeSigh('Proposition à valider', ton: TonSigh.attention)),
-                              ]),
-                              const SizedBox(height: 8),
-                              Text(j.description, style: const TextStyle(fontSize: 14, color: JetonsShell.slate600)),
-                              const SizedBox(height: 8),
-                              Text('Source : ${j.source}', style: const TextStyle(fontSize: 12, color: JetonsShell.slate500)),
-                              const SizedBox(height: 4),
-                              Text(
-                                  'Écrit dans : ${j.cibles.join(', ')}. ${_dernier(tous, j.id)}',
-                                  style: const TextStyle(fontSize: 12, color: JetonsShell.slate500)),
-                              const SizedBox(height: 12),
-                              BoutonSigh(libelle: 'Ouvrir', icone: LucideIcons.arrowRight, onPressed: () => c.aller(j.ecran)),
-                            ]))),
-                    ])),
+                // Les cartes d'accès communes (modèle des hubs) : pastille, titre, description sur deux lignes, flèche. Ni « Source », ni « Écrit dans », ni dernier lot
+                // (ils sont dans l'écran du jeu et dans l'historique) .
+                construire: (_) => LayoutBuilder(
+                    builder: (_, w) => RangeesEgalesSigh(colonnes: w.maxWidth >= 1280 ? 3 : (w.maxWidth >= 640 ? 2 : 1), enfants: [
+                          for (final j in visibles)
+                            CarteAccesSigh(
+                                cleCarte: Key('imp-jeu:${j.id}'),
+                                titre: j.libelle,
+                                description: j.description,
+                                icone: LucideIcons.fileUp,
+                                badge: j.supporte ? const BadgeSigh('Supporté', ton: TonSigh.succes) : null,
+                                surClic: () => c.aller(j.ecran)),
+                        ]))),
             // La borne de taille d'un fichier est un réglage PAR JEU (collection `reglages`) : qui arbitre les lots la règle, les autres la lisent à l'import.
             if (droits.arbitreLesLots)
               OngletDef(id: 'taille', libelle: 'Taille des fichiers', construire: (ctx) => _tailles(ctx, c, visibles)),
@@ -707,11 +685,5 @@ class EcranImportAccueil extends StatelessWidget with EcranMaquette {
                     })),
           ],
         ));
-  }
-
-  static String _dernier(List<Fiche> tous, String jeu) {
-    final l = tous.where((x) => x['jeu'] == jeu).firstOrNull;
-    if (l == null) return 'Aucun lot à ce jour.';
-    return 'Dernier lot : ${l['reference']} (${_tonsEtat[l['etat']]?.$1 ?? l['etat']}).';
   }
 }

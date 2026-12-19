@@ -11,6 +11,7 @@ import 'package:sigh_poste/donnees/cle_clinique_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/maj_poste.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
+import 'package:sigh_poste/kit/dossier_documents.dart';
 import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/modules/cfg/cfg_base_portable.dart';
 import 'package:sigh_poste/modules/mere/mrd_cle_restauration.dart';
@@ -26,9 +27,13 @@ final hexCle = cle.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 void main() {
   setUpAll(chargerPolices);
   late Directory tmp;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('sigh-ecran-base-'));
+  setUp(() {
+    tmp = Directory.systemTemp.createTempSync('sigh-ecran-base-');
+    DossierExports.documents = () => null; // jamais chez l'utilisateur : repli sur <données>/exports
+  });
   tearDown(() {
     SelecteursBase.reinitialiser();
+    DossierExports.reinitialiser();
     tmp.deleteSync(recursive: true);
   });
 
@@ -88,6 +93,33 @@ void main() {
     expect(Directory('${tmp.path}/exports').listSync().whereType<File>().single.path, endsWith('.sghx'));
   });
 
+  test('dossier d’export par défaut : Documents/SIGH-<sigle>/exports, repli sur l’ancien dossier si Documents est introuvable ou non inscriptible', () {
+    final docs = Directory('${tmp.path}/Documents')..createSync();
+    DossierExports.documents = () => docs.path;
+    final d = DossierExports.parDefaut('${tmp.path}/repli');
+    expect(d, '${docs.path}${Platform.pathSeparator}SIGH-${IdentiteClinique.sigle}${Platform.pathSeparator}exports');
+    expect(Directory(d).existsSync(), isTrue);
+    DossierExports.documents = () => '${tmp.path}/absent';
+    expect(DossierExports.parDefaut('${tmp.path}/repli'), '${tmp.path}/repli');
+    DossierExports.documents = () => null;
+    expect(DossierExports.parDefaut('${tmp.path}/repli'), '${tmp.path}/repli');
+    DossierExports.documents = () => throw StateError('x');
+    expect(DossierExports.parDefaut('${tmp.path}/repli'), '${tmp.path}/repli');
+    // Le résolveur réel rend un dossier existant ou null.
+    final reel = documentsUtilisateur();
+    if (reel != null) expect(Directory(reel).existsSync(), isTrue);
+  });
+
+  testWidgets('l’écran d’export propose Documents/SIGH-<sigle>/exports par défaut', (t) async {
+    final docs = Directory('${tmp.path}/Documents')..createSync();
+    DossierExports.documents = () => docs.path;
+    final m = await magasinAvecServices();
+    installer(m, 'admin');
+    await monter(t, m, const EcranBasePortable(), 'cfg-base-portable', 'admin');
+    expect(t.widget<TextField>(find.byKey(const Key('base:destination'))).controller!.text, endsWith('SIGH-${IdentiteClinique.sigle}${Platform.pathSeparator}exports'));
+    expect(t.widget<TextField>(find.byKey(const Key('base:destination'))).controller!.text, startsWith(docs.path));
+  });
+
   testWidgets('sans les gestes réservés : l’écran se lit, les commandes sont ABSENTES (jamais grisées)', (t) async {
     final m = await magasinAvecServices();
     installer(m, 'caissier');
@@ -97,6 +129,40 @@ void main() {
     }
     expect(find.text('Export, import et mise à jour'), findsNothing, reason: 'le titre vient du manifeste, pas du corps');
     expect(find.textContaining('Préparer la mise à jour'), findsWidgets);
+  });
+
+  // Direction, 08/12/2026 : sur un FILEUL, l'agent du poste prépare la mise à jour de SON poste sans le geste réservé ; le reste de l'écran (export, import, levée) garde ses gestes.
+  void installerFileulAttribue(Magasin m, String role, {required String compte, String? attribue}) {
+    bool peut(String g) => DroitsGestes(fiches: m.collection('rbac').actives).peut(role, g);
+    final base = ServiceBasePortable(magasin: m, dossierDonnees: tmp.path, role: () => 'fileul', cleClinique: () async => cle, peut: peut)..installer();
+    ServiceMiseAJour(
+            magasin: m, dossierDonnees: tmp.path, base: base, role: () => 'fileul', peut: peut, versionCourante: '0.1.0', compteSession: () => compte, utilisateurAttribue: () => attribue)
+        .installer();
+  }
+
+  testWidgets('fileul attribué à un rôle sans geste réservé : prépare la mise à jour ; export, import et levée restent ABSENTS', (t) async {
+    final m = await magasinAvecServices();
+    final g = DroitsGestes(fiches: m.collection('rbac').actives);
+    expect(g.peut('caissier', gesteBaseExporter) || g.peut('caissier', gesteBaseImporter) || g.peut('caissier', gesteMajLeverBlocage), isFalse);
+    installerFileulAttribue(m, 'caissier', compte: 'U-CAI', attribue: 'U-CAI');
+    await monter(t, m, const EcranBasePortable(), 'cfg-base-portable', 'caissier');
+    for (final k in ['base:exporter', 'base:importer', 'base:verifier', 'maj:lever']) {
+      expect(find.byKey(Key(k)), findsNothing, reason: k);
+    }
+    await t.ensureVisible(find.byKey(const Key('maj:preparer')));
+    await t.tap(find.byKey(const Key('maj:preparer')));
+    await attendre(t, find.byKey(const Key('maj:autorisee')));
+    expect(find.byKey(const Key('maj:autorisee')), findsOneWidget);
+    expect(File('${tmp.path}/$majFichierAutorisation').existsSync(), isTrue);
+    expect(m.collection('audit').toutes.map((l) => l['action']), contains('Mise à jour préparée'));
+  });
+
+  testWidgets('fileul attribué à un AUTRE compte : la commande est absente pour la session', (t) async {
+    final m = await magasinAvecServices();
+    installerFileulAttribue(m, 'caissier', compte: 'U-AUTRE', attribue: 'U-CAI');
+    await monter(t, m, const CartePreparerMaj(), 'cfg-base-portable', 'caissier');
+    expect(find.byKey(const Key('maj:preparer')), findsNothing);
+    expect(find.byKey(const Key('maj:bloquee')), findsOneWidget, reason: 'l’état se lit, le blocage est nommé');
   });
 
   testWidgets('import : un fichier introuvable et une clé incorrecte sont refusés à l’écran en NOMMANT ; rien n’est écrit', (t) async {

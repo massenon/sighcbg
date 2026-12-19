@@ -10,6 +10,7 @@ import 'package:sigh_poste/sync/transcription_mobile.dart' show PieceSync;
 import 'package:sigh_sync/sigh_sync.dart';
 // ignore: implementation_imports
 import 'package:sigh_sync/src/mere.dart' show Appareil, familles, collectionsDocumentsJamaisMobile;
+import 'aide_nettoyage.dart';
 
 /// LES FICHES D'AIDE ET LA LIASSE FISCALE À TRAVERS LES POSTES (Direction de Baguidi, 17/11/2026) :
 ///  * `fichesAide` voyage (famille A, mère Dart et banc Node), écrite depuis n'importe quel poste ; la VALIDATION ne s'écrit que sur la mère et une fiche validée ne se réécrit pas ;
@@ -88,7 +89,7 @@ void main() {
 
   test('la VRAIE mère Dart : un fileul écrit une fiche proposée mais ne la valide pas ni ne réécrit une fiche validée ; la mère valide ; l’archivage reste permis ; la liasse est à la mère seule', () async {
     final d = Directory.systemTemp.createTempSync('fai-mere');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19598, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     var n = 0;
     // `vu` : ce que l'appareil sait de la fiche (comme le transport d'un pont) ; un `vu` vide ferait de chaque correction un conflit de champ, non un refus.
@@ -113,7 +114,7 @@ void main() {
     expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'etapes': ['Autre']})), 'fiche_validee');
     expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'titre': 'Encore'})), 'fiche_validee');
     expect((await mere.lire(colFichesAide, 'FA1'))!.data['etapes'], fiche['etapes']);
-    expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'statut': 'archive', 'archivePar': 'Archiviste', 'motifArchivage': 'Procédure changée'})), isNull, reason: 'archiver reste permis (RG-14)');
+    expect(code(await op(fileul, 'modifier', colFichesAide, 'FA1', {'statut': 'archive', 'archivePar': 'Archiviste', 'motifArchivage': 'Procédure changée'})), isNull, reason: 'archiver reste permis');
     expect((await mere.lire(colFichesAide, 'FA1'))!.data['statut'], 'archive');
     // Un téléphone n'écrit déjà pas cette collection (sa liste d'écriture est celle de son profil) ; si l'écriture arrivait jusqu'ici, la validation lui serait refusée comme à un fileul.
     expect(code(await op(mobile, 'creer', colFichesAide, 'FA3', {...fiche, 'statut': 'validee', 'validePar': 'Moi'})), 'validation_reservee_mere');
@@ -127,7 +128,7 @@ void main() {
 
   test('deux fileuls et la mère : la fiche écrite sur un fileul arrive à tous ; la validation de la mère revient aux fileuls ; le fileul ne la réécrit pas ; aucune fiche ne se perd', () async {
     final d = Directory.systemTemp.createTempSync('fai-pont');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere = await Mere.creer(ConfigMere(port: 19599, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauvegardes'));
     final liaison = _Liaison(mere);
     Magasin poste() => Magasin({colFichesAide: <M>[], 'audit': <M>[]}, 'POSTE')..horloge = () => auj;
@@ -185,7 +186,8 @@ void main() {
     final mm = Magasin({colDocumentsFiscaux: [liasse], 'audit': <M>[]});
     final envoye = <String, M>{};
     final pub = PublicateurConfiguration(mm, (c, f, champs) async => envoye['$c/$f'] = champs, delai: Duration.zero);
-    expect(await pub.pousser(), 1);
+    expect(await pub.pousser(), greaterThanOrEqualTo(1), reason: 'le magasin sème aussi d’autres fiches de configuration (ex. naturesFacture) : on ne compte que la liasse');
+    expect(envoye.keys.where((k) => k.startsWith('$colDocumentsFiscaux/')).length, 1, reason: 'la liasse est publiée une seule fois');
     expect(envoye.keys, contains('$colDocumentsFiscaux/${liasse['id']}'), reason: 'la mère publie la liasse');
 
     // Le fileul : un autre magasin, qui reçoit ce que la mère a publié.

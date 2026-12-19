@@ -1,0 +1,17 @@
+{
+ "id": "m8-rapprochement-mm",
+ "titre": "Rapprochement Paiements",
+ "libelle": "Rapprochement Paiements",
+ "domaine": "Caisse",
+ "module": "M8",
+ "moduleLibelle": "Encaissements & caisse",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-rapprochement-mm"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1148
+}

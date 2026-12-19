@@ -5,7 +5,7 @@
 /// dédoublonner (dans le fichier, puis contre le magasin), appliquer les règles métier, contrôler le lot entier (RG-10 pour les soldes).
 /// RIEN n'est écrit avant la confirmation. Un refus se NOMME : ligne, colonne, valeur, motif et geste de correction. Un fichier refusé est
 /// CONSIGNÉ (lot « refusé ») et n'écrit rien. Un lot accepté s'écrit d'un seul geste : toutes les fiches ou aucune, chacune portant `source`,
-/// `lotImport`, `validePar` et `dateImport`. Un lot s'ANNULE en archivant ses fiches (RG-14), jamais en les supprimant.
+/// `lotImport`, `validePar` et `dateImport`. Un lot s'ANNULE en archivant ses fiches, jamais en les supprimant.
 ///
 /// Le moteur ne lit ni ne parle à aucun fichier : il reçoit des LIGNES (tableaux de cellules) que la couche d'entrée-sortie du poste tire d'un
 /// classeur .xlsx (paquet `excel`) ou d'un .csv. Il écrit par un PORT ([PortImport]) que le magasin du poste, la mère et les tests implémentent.
@@ -88,7 +88,11 @@ class ColonneImport {
     this.exemple,
     this.aide,
     this.sousMin,
+    this.anciennes = const [],
   });
+
+  /// Les valeurs d'une colonne « liste » qu'un fichier d'AVANT porte encore (une liste qui a changé depuis) : relues telles quelles, jamais proposées par le modèle.
+  final List<String> anciennes;
 
   /// Types : `texte`, `entier`, `decimal`, `date`, `liste`, `tarif` (montant, NC ou tiret).
   final String cle, label, type;
@@ -175,7 +179,11 @@ abstract class PortImport {
   /// Date du jour, `AAAA-MM-JJ`.
   String get jour;
 
-  /// Nom de l'agent connecté (jamais d'action anonyme, RG-12).
+  /// AN (23/11/2026) : l'étiquette du poste quand il n'attribue que des références PROVISOIRES (un fileul : le rang définitif d'un budget `BG-AAAA-NNN` ou d'un bien `IM-NNN` vient de la mère) ; `null` : la mère
+  /// et le poste autonome tiennent le rang définitif.
+  String? get posteProvisoire => null;
+
+  /// Nom de l'agent connecté (jamais d'action anonyme).
   String get utilisateur;
 
   /// Insère une fiche et rend celle qui est stockée (avec son `id`). Lève si le moteur la refuse.
@@ -184,7 +192,7 @@ abstract class PortImport {
   /// Retire une fiche posée dans le geste en cours (annulation d'une création, avant tout autre usage). Jamais pour une fiche déjà publiée.
   void retirer(String collection, Object? id);
 
-  /// Archive (RG-14). Rend `false` si le moteur refuse.
+  /// Archive. Rend `false` si le moteur refuse.
   bool archiver(String collection, Object? id, String motif);
   void restaurer(String collection, Object? id);
   void mettreAJour(String collection, Object? id, FicheImport patch);
@@ -279,6 +287,8 @@ class JeuImport {
     this.ignorable = false,
     this.restreint = false,
     this.reserveMere = false,
+    this.voyageSiDroitPaie = false,
+    this.lotParIdentite = false,
     this.colonnesReservees = const {},
     this.octetsMaxDefaut = octetsMaxImportDefaut,
     this.restituer,
@@ -297,12 +307,21 @@ class JeuImport {
 
   /// La SENSIBILITÉ du jeu (lot IMP-C) : un jeu RESTREINT porte des données nominatives, de rémunération, de comptabilité ou de stock vivant (patients, personnel, soldes d'ouverture,
   /// stock initial, transferts, comptage d'inventaire, courriers). Il ne passe JAMAIS par une demande d'import à la mère (les lignes du fichier ne voyagent pas dans une fiche partagée,
-  /// RG-13) et ses refus ne citent jamais une valeur de cellule hors du poste qui l'importe.
+  /// RG-13) et ses refus ne citent jamais une valeur de cellule hors du poste qui l'importe. Une seule exception, voulue par la Direction : [voyageSiDroitPaie] (le personnel).
   final bool restreint;
+
+  /// Décision de la Direction du 23/11/2026 (validations une à une, P 4 : « FAIRE VOYAGER le personnel dans la demande », qui remplace « jeu restreint jamais en demande » POUR LE PERSONNEL SEULEMENT) :
+  /// ce jeu restreint (il porte de la paie) passe par une demande d'un fileul à la mère, SEULEMENT si l'AUTEUR détient le droit paie (`DROIT_PAIE_REQUIS`, jugé par le fileul avant toute écriture, relu par la mère).
+  /// Les autres jeux restreints gardent leur règle (jamais en demande). Les lignes ne sont lues que de la mère et du poste auteur (la collection des demandes ne se synchronise qu'entre eux) et le verdict les efface.
+  final bool voyageSiDroitPaie;
 
   /// Q25 (Direction, 16/11/2026) : le jeu s'importe AU POSTE DE LA MÈRE seulement, même quand aucune de ses cibles n'est de la configuration : le stock détail initial et le bon de transfert écrivent des
   /// MOUVEMENTS de stock (RG-03 : le stock ne devient jamais négatif, un justificatif par sortie) ; deux postes qui les écriraient chacun de leur côté romprait l'unicité de la situation de départ.
   final bool reserveMere;
+
+  /// Décision AB / R 1 / W 1 du 23/11/2026 : le jeu s'écrit DIRECTEMENT au poste (même sur un fileul) sous l'IDENTITÉ DE CONTENU de son lot (même série d'identifiants chez tous les postes, fiches
+  /// qui se fondent au rejeu du journal) ; un fichier de même contenu déjà tenu est ignoré et nommé `LOT_DEJA_IMPORTE`, même quand aucune ligne n'« existe » (stock détail initial, bon de transfert).
+  final bool lotParIdentite;
 
   /// Les colonnes qu'un seul profil peut importer (le salaire de base : droit paie). Le droit se lit dans la matrice ; sans lui la colonne est absente du
   /// modèle et, présente dans le fichier, REJETÉE en la nommant.
@@ -322,8 +341,8 @@ class JeuImport {
   final void Function(List<LigneImport> lignes, EcrireFiche ecrire, FicheImport lot, dynamic ctx, PortImport port) ecrire;
   final DependanceImport? Function(FicheImport lot, PortImport port) dependances;
 
-  /// LOT IMP-E : une écriture de fileul que la mère REFUSE se restitue par l'archivage de ses fiches (RG-14) ; un jeu qui porte des QUANTITÉS (le Grand Stock) ne peut pas s'en tenir là :
-  /// un mouvement écrit ne se réécrit pas (il se contre-passe par un mouvement inverse nommé), un stock ne devient jamais négatif (RG-03) et un article déjà sorti ne se restitue pas.
+  /// LOT IMP-E : une écriture de fileul que la mère REFUSE se restitue par l'archivage de ses fiches ; un jeu qui porte des QUANTITÉS (le Grand Stock) ne peut pas s'en tenir là :
+  /// un mouvement écrit ne se réécrit pas (il se contre-passe par un mouvement inverse nommé), un stock ne devient jamais négatif et un article déjà sorti ne se restitue pas.
   /// [libelleMotif] : le motif d'archivage ; [motifMarque] : le motif de la mère, posé sur les fiches gardées.
   final RestitutionJeu Function(FicheImport lot, String libelleMotif, String motifMarque, PortImport port)? restituer;
 
@@ -455,6 +474,8 @@ _Cellule _lireCellule(ColonneImport col, Object? brut, dynamic ctx) {
       final cle = normaliser(texteDe(v)).trim();
       final trouve = choix.where((c) => normaliser(c.valeur) == cle || normaliser(c.label) == cle).firstOrNull;
       if (trouve == null) {
+        final ancienne = col.anciennes.where((a) => normaliser(a) == cle).firstOrNull;
+        if (ancienne != null) return _Cellule.valeur(ancienne);
         return _Cellule.erreur(_err('VALEUR_HORS_LISTE', '« ${texteDe(v)} » n’est pas une valeur permise',
             'Choisissez parmi : ${choix.take(8).map((c) => c.label).join(', ')}${choix.length > 8 ? ', …' : ''}.'));
       }
@@ -624,7 +645,7 @@ AnalyseImport analyserLignes(JeuImport j, List<List<Object?>> lignes, String fic
         }
       }
       final existe = j.existe(ligne.v, ctx);
-      if (existe != null && lotTenu != null && doublon == null) {
+      if ((existe != null || j.lotParIdentite) && lotTenu != null && doublon == null) {
         ligne.ignoree = true;
         ligne.problemes.add(ProblemeImport(
             n: n,
@@ -835,7 +856,7 @@ ResultatImport appliquer(JeuImport j, AnalyseImport analyse, PortImport port) {
   return ResultatImport.ok(lot: rec, ecrits: ecrits.length);
 }
 
-/// Annule un lot appliqué : ses fiches sont ARCHIVÉES (RG-14), jamais supprimées. Refusé en nommant la dépendance si un acte s'appuie dessus.
+/// Annule un lot appliqué : ses fiches sont ARCHIVÉES, jamais supprimées. Refusé en nommant la dépendance si un acte s'appuie dessus.
 ResultatImport annulerLot(JeuImport? Function(String id) jeu, Object? lotId, String? motif, PortImport port) {
   final lot = port.parId(collectionLots, lotId);
   if (lot == null) return const ResultatImport.refus('LOT_INCONNU', 'lot introuvable', 'Actualisez l’historique.');

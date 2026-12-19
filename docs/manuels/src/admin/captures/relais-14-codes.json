@@ -1,0 +1,335 @@
+{
+ "nom": "relais-14-codes",
+ "ecran": "/panneau/codes",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  900
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.7,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.7,
+    246,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    250.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    286.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    569.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    605.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Double authentification",
+   "rect": [
+    12,
+    641.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    677.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    746.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    782.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    818.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    807,
+    238,
+    44
+   ]
+  },
+  {
+   "libelle": "Couper",
+   "rect": [
+    1233.9,
+    609,
+    83.4,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Codes d’appairage": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:CODES VALIDES": [
+   306,
+   276,
+   356.7,
+   121.8
+  ],
+  "carte:UTILISÉS (30 J)": [
+   678.7,
+   276,
+   356.7,
+   121.8
+  ],
+  "carte:COUPÉS": [
+   1051.3,
+   276,
+   356.7,
+   121.8
+  ],
+  "carte:CODES": [
+   306,
+   413.8,
+   1102,
+   377.2
+  ],
+  "champ:État du code": [
+   331,
+   494,
+   101,
+   40
+  ],
+  "champ:Type d’appareil": [
+   448,
+   494,
+   141,
+   40
+  ],
+  "champ:État": [
+   331,
+   469,
+   101,
+   65
+  ],
+  "champ:Destiné à": [
+   448,
+   469,
+   141,
+   65
+  ],
+  "puce:Valide": [
+   1091.4,
+   609,
+   67.8,
+   27
+  ],
+  "puce:Utilisé": [
+   1091.4,
+   674,
+   68.2,
+   27
+  ],
+  "col:Empreinte": [
+   332,
+   551,
+   144,
+   45.5
+  ],
+  "col:Destiné à": [
+   476,
+   551,
+   315.4,
+   45.5
+  ],
+  "col:Créé": [
+   791.4,
+   551,
+   142,
+   45.5
+  ],
+  "col:Utilisé": [
+   933.4,
+   551,
+   142,
+   45.5
+  ],
+  "col:État": [
+   1075.4,
+   551,
+   142.5,
+   45.5
+  ],
+  "col:": [
+   1217.9,
+   551,
+   164.1,
+   45.5
+  ],
+  "ligne:1:CODES": [
+   332,
+   596.5,
+   1050,
+   65
+  ],
+  "ligne:2:CODES": [
+   332,
+   661.5,
+   1050,
+   52
+  ],
+  "ligne:3:CODES": [
+   332,
+   713.5,
+   1050,
+   51.5
+  ],
+  "note:Les codes se créent à la console de la mère ; le r": [
+   306,
+   181,
+   1102,
+   71
+  ],
+  "valeur:1": [
+   331,
+   331.2,
+   306.7,
+   33.6
+  ],
+  "valeur:2": [
+   703.7,
+   331.2,
+   306.7,
+   33.6
+  ],
+  "valeur:0": [
+   1076.3,
+   331.2,
+   306.7,
+   33.6
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   900
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   162
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

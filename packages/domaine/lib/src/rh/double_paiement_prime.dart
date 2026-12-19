@@ -44,7 +44,7 @@ class DoublePaiementPrime {
 
   /// Une phrase qui NOMME la prime, la vacation, le montant et le jour (la lecture du validateur ne demande aucune autre pièce).
   String phrase() =>
-      'l’honoraire de ${_montant(montant)} F ${periodicite == 'occurrence' ? '(par occurrence)' : '(mensuel)'} de la vacation « ${rhbTypePlanningLabel(vacation)} » répète la prime « $primeLibelle » de la note NS 132, '
+      'l’honoraire de ${_montant(montant)} F ${periodicite == 'occurrence' ? '(par occurrence)' : '(mensuel)'} de la vacation « ${rhbTypePlanningLabel(vacation)} » répète la prime « $primeLibelle » de la note de service des primes, '
       'de même montant, déjà versée à l’agent pour la même vacation au ${_dateFr(jour)}';
 }
 
@@ -153,7 +153,7 @@ class ChevauchementPrime {
   /// La phrase du validateur : nomme la prime, la vacation, les deux montants et le nombre de vacations ; dit que les DEUX sont versés.
   String phrase() =>
       '${jours.length} vacation(s) « ${rhbTypePlanningLabel(vacation)} » : l’honoraire du régime individuel (${_montant(honoraire)} F ${periodiciteHonoraire == 'occurrence' ? 'par occurrence' : 'mensuel'}) '
-      's’ajoute à la prime « $primeLibelle » de la note NS 132 (${_montant(prime)} F), de montant différent — les deux sont versés. À confirmer comme complément voulu.';
+      's’ajoute à la prime « $primeLibelle » de la note de service des primes (${_montant(prime)} F), de montant différent — les deux sont versés. À confirmer comme complément voulu.';
 }
 
 /// Les chevauchements des [lignes] d'honoraire RETENUES au bulletin (`honoraireRegimeMoisRh().lignes`, celles que le doublon exact n'a pas écartées). Seul un honoraire d'une version

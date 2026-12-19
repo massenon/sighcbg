@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/parametres_poste.dart';
 import 'package:sigh_poste/mere/activation.dart';
@@ -13,8 +15,9 @@ class FauxRelais implements RelaisMere {
   Future<void> activer(
       {required String uuid,
       required String etiquette,
-      required bool remplacer}) async {
-    appels.add('activer $uuid $etiquette remplacer=$remplacer');
+      required bool remplacer,
+      String? confirmation}) async {
+    appels.add('activer $uuid $etiquette remplacer=$remplacer${confirmation == null ? '' : ' confirmation=$confirmation'}');
     if (refus != null) throw refus!;
   }
 
@@ -30,9 +33,13 @@ class FauxService implements ServiceMere {
   Object? echec;
   @override
   bool get enMarche => marche;
+  String? relaisRecu;
+  String? secretRecu;
   @override
-  Future<void> demarrer() async {
+  Future<void> demarrer({String? relais, String? secretRelais}) async {
     if (echec != null) throw echec!;
+    relaisRecu = relais;
+    secretRecu = secretRelais;
     marche = true;
   }
 
@@ -52,7 +59,64 @@ void main() {
     service = FauxService();
     stockage = StockageMemoire();
     activation = ActivationMere(
-        stockage: stockage, service: service, relaisPour: (_, __) => relais);
+        stockage: stockage,
+        service: service,
+        relaisPour: (_, __) => relais,
+        adressesLocales: () async => ['192.168.8.101']);
+  });
+
+  // Écart voulu du 23/11/2026 : l'adresse de LA MÈRE saisie comme adresse du relais est refusée AVANT toute requête, par un refus nommé.
+  for (final a in ['http://192.168.8.101:9000', 'http://127.0.0.1:9000', 'http://localhost:9000', 'localhost:9000']) {
+    test('adresse de la mère saisie comme relais ($a) : refus nommé relais_adresse_de_la_mere, aucune requête', () async {
+      await expectLater(
+          activation.activer(relais: a, secretMere: 's', cleClinique: cle),
+          throwsA(isA<ActivationRefusee>()
+              .having((e) => e.code, 'code', 'relais_adresse_de_la_mere')
+              .having((e) => e.motif, 'motif', allOf(contains('adresse du site du relais web'), isNot(contains('Exception'))))));
+      expect(relais.appels, isEmpty, reason: 'rien n’est envoyé au relais');
+      expect((await activation.parametres()).mode, ModePoste.fileul);
+    });
+  }
+
+  test('un relais local d’essai (autre port) ou une autre machine ne sont pas pris pour la mère', () async {
+    await activation.activer(relais: 'http://127.0.0.1:8000', secretMere: 's', cleClinique: cle);
+    expect(relais.appels, isNotEmpty);
+    expect(refusAdresseDeLaMere(Uri.parse('http://192.168.8.77:9000'), const ['192.168.8.101']), isNull);
+    expect(refusAdresseDeLaMere(Uri.parse('https://relais.exemple.bj'), const ['192.168.8.101']), isNull);
+  });
+
+  group('messages du relais : français courant, jamais de texte d’exception', () {
+    Future<ActivationRefusee> refus(http.Response Function() reponse) async {
+      final r = RelaisMereHttp(base: Uri.parse('https://r.bj'), secretMere: 's', client: MockClient((_) async => reponse()));
+      try {
+        await r.activer(uuid: 'u', etiquette: 'e', remplacer: false);
+      } on ActivationRefusee catch (e) {
+        return e;
+      }
+      throw StateError('aucun refus');
+    }
+
+    test('réponse HTML (autre service) : relais_refuse', () async {
+      final e = await refus(() => http.Response('<html>Not Found</html>', 404));
+      expect(e.code, 'relais_refuse');
+      expect(e.motif, allOf(contains('relais web'), isNot(contains('FormatException')), isNot(contains('type '))));
+    });
+
+    test('corps JSON non objet : relais_refuse', () async {
+      final e = await refus(() => http.Response('[1,2]', 500));
+      expect(e.code, 'relais_refuse');
+    });
+
+    test('refus nommé du relais : code et motif repris', () async {
+      final e = await refus(() => http.Response('{"code":"mere_deja_active","motif":"Une mère est déjà active."}', 409));
+      expect([e.code, e.motif], ['mere_deja_active', 'Une mère est déjà active.']);
+    });
+
+    test('injoignable : relais_injoignable, sans exception technique', () async {
+      final r = RelaisMereHttp(base: Uri.parse('https://r.bj'), secretMere: 's', client: MockClient((_) async => throw const SocketException('Connection refused, errno = 111')));
+      await expectLater(r.activer(uuid: 'u', etiquette: 'e', remplacer: false),
+          throwsA(isA<ActivationRefusee>().having((e) => e.code, 'code', 'relais_injoignable').having((e) => e.motif, 'motif', allOf(isNot(contains('errno')), isNot(contains('Socket'))))));
+    });
   });
 
   test('premier démarrage : poste fileul, identifiant créé et conservé',
@@ -94,13 +158,39 @@ void main() {
     expect((await activation.parametres()).mode, ModePoste.fileul);
   });
 
-  test('reprise explicite : « remplacer » est transmis', () async {
+  test('reprise explicite : « remplacer » est transmis avec le nom de l’ancienne mère ; sans ce nom, refus nommé et aucun appel au relais', () async {
+    await expectLater(
+        activation.activer(relais: 'https://r.bj', secretMere: 's', cleClinique: cle, remplacer: true),
+        throwsA(isA<ActivationRefusee>().having((e) => e.code, 'code', 'confirmation_remplacement_requise').having((e) => e.geste, 'geste', isNotEmpty)));
+    expect(relais.appels, isEmpty);
     await activation.activer(
         relais: 'https://r.bj',
         secretMere: 's',
         cleClinique: cle,
-        remplacer: true);
-    expect(relais.appels.single, contains('remplacer=true'));
+        remplacer: true,
+        confirmation: ' Serveur DAF ');
+    expect(relais.appels.single, contains('remplacer=true confirmation=Serveur DAF'));
+  });
+
+  test('l’adresse et le secret ACCEPTÉS par le relais partent au service de la mère (sans eux, son pont restait inactif : essai piloté du 24/11/2026)', () async {
+    await activation.activer(relais: 'relais.exemple.bj', secretMere: ' secret-m ', cleClinique: cle);
+    expect(service.relaisRecu, 'https://relais.exemple.bj');
+    expect(service.secretRecu, 'secret-m');
+  });
+
+  test('le refus mere_deja_active du relais réel porte le nom de l’ancienne mère et son silence : le remplacement n’est proposé que si elle ne bat plus', () async {
+    final client = MockClient((req) async => http.Response(
+        '{"code":"mere_deja_active","motif":"Une mère est déjà active : « Serveur DAF ».","etiquette_actuelle":"Serveur DAF","silencieuse":true,"geste":"La remplacer"}', 409,
+        headers: {'content-type': 'application/json; charset=utf-8'}));
+    final r = RelaisMereHttp(base: Uri.parse('https://r.bj'), secretMere: 's', client: client);
+    await expectLater(
+        r.activer(uuid: 'u', etiquette: 'e', remplacer: false),
+        throwsA(isA<ActivationRefusee>()
+            .having((e) => e.etiquetteActuelle, 'ancienne', 'Serveur DAF')
+            .having((e) => e.remplacementPossible, 'remplaçable', isTrue)
+            .having((e) => e.geste, 'geste', 'La remplacer')));
+    expect(ActivationRefusee('mere_deja_active', 'x', etiquetteActuelle: 'Serveur DAF', silencieuse: false).remplacementPossible, isFalse,
+        reason: 'une mère vivante ne se remplace pas : le bouton n’est pas offert');
   });
 
   test('l’adresse du relais se tape sans https:// : le poste l’ajoute ; une adresse complète est gardée telle quelle', () {
@@ -147,7 +237,8 @@ void main() {
         activation.activer(
             relais: 'https://r.bj', secretMere: 's', cleClinique: cle),
         throwsA(isA<ActivationRefusee>()
-            .having((e) => e.code, 'code', 'service_non_demarre')));
+            .having((e) => e.code, 'code', 'service_non_demarre')
+            .having((e) => e.motif, 'motif', isNot(contains('StateError')))));
     expect(relais.appels.length, 2);
     expect(relais.appels.last, startsWith('desactiver'));
     expect((await activation.parametres()).mode, ModePoste.fileul);

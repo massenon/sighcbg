@@ -1,0 +1,93 @@
+{
+  "_source": "Écarts relevés par les manuels, corrigés le 09/12/2026 (demande de l'utilisateur, hors lot initial) : appel du patient depuis la file d'encaissement ; décision « Hospitalisation » des urgences qui crée l'admission (en attente de lit sans lit, VD-24) ; « Orienter » vers la file qui crée le ticket ; « Transfert » qui crée le courrier ; PDF du partenaire joint et visa qui recopie le résultat ; rapprochement de la facture de sous-traitance qui passe l'écriture (comptes à renseigner, VD-37). Données d'ESSAI.",
+  "prioritesFile": [
+    {"tri": "urgence_vitale", "file": "urgence_vitale"},
+    {"tri": "urgent", "file": "urgence"},
+    {"tri": "non_urgent", "file": "ordre_arrivee"},
+    {"tri": "", "file": "ordre_arrivee"}
+  ],
+  "ticketsTri": [
+    {"cas": "orientation urgences : aucun ticket", "tri": {"id": "T1"}, "orientation": "urgences", "poste": "", "patientCode": "", "refus": null},
+    {"cas": "poste inconnu", "tri": {"id": "T1"}, "orientation": "file", "poste": "bureau", "patientCode": "CBG/001/26", "refus": "TRI_POSTE_FILE_INCONNU"},
+    {"cas": "sans patient", "tri": {"id": "T1"}, "orientation": "file", "poste": "consultation", "patientCode": "", "refus": "TRI_FILE_SANS_PATIENT"},
+    {"cas": "ticket déjà créé", "tri": {"id": "T1"}, "orientation": "file", "poste": "consultation", "patientCode": "CBG/001/26", "tickets": [{"id": "F1", "triId": "T1"}], "refus": "TRI_TICKET_DEJA"},
+    {"cas": "accepté", "tri": {"id": "T1"}, "orientation": "file", "poste": "consultation", "patientCode": "CBG/001/26", "refus": null}
+  ],
+  "ticketDepuisTri": {
+    "tri": {"id": "T1", "numero": "TRI-2026-12-09-1", "motif": "Fièvre", "priorite": "urgent"},
+    "maintenant": "2026-12-09T09:30:00",
+    "tous": [{"id": "F0", "poste": "consultation", "arriveeLe": "2026-12-09T08:00:00"}],
+    "patients": [{"id": "P1", "code": "CBG/001/26", "nom": "ESSAI", "prenom": "Un"}],
+    "attendu": {"numero": "C002", "poste": "consultation", "patientId": "P1", "patientCode": "CBG/001/26", "priorite": "urgence", "motif": "Tri à l’arrivée — Fièvre", "etat": "attente", "triId": "T1", "triNumero": "TRI-2026-12-09-1"}
+  },
+  "admissions": [
+    {"cas": "décision sortie : aucune admission", "passage": {"id": "U1", "patientCode": "CBG/001/26"}, "decision": "sortie", "lit": "", "occupes": [], "refus": null},
+    {"cas": "sans patient", "passage": {"id": "U1"}, "decision": "hospitalisation", "lit": "", "occupes": [], "refus": "URG_ADMISSION_SANS_PATIENT"},
+    {"cas": "admission déjà créée", "passage": {"id": "U1", "patientCode": "CBG/001/26", "admissionId": "ADM1"}, "decision": "hospitalisation", "lit": "", "occupes": [], "refus": "URG_ADMISSION_DEJA"},
+    {"cas": "lit occupé", "passage": {"id": "U1", "patientCode": "CBG/001/26"}, "decision": "hospitalisation", "lit": "L-101", "occupes": ["L-101"], "refus": "LIT_OCCUPE"},
+    {"cas": "sans lit : accepté (en attente de lit)", "passage": {"id": "U1", "patientCode": "CBG/001/26"}, "decision": "hospitalisation", "lit": "", "occupes": ["L-101"], "refus": null}
+  ],
+  "valeursAdmission": [
+    {"cas": "lit libre", "passage": {"id": "U1", "numero": "URG-1", "patientCode": "CBG/001/26", "patientId": "P1", "motif": "Douleur thoracique"}, "lit": "L-102", "service": "Médecine", "medecin": "Dr ESSAI", "jour": "2026-12-09",
+     "attendu": {"patientCode": "CBG/001/26", "patientId": "P1", "lit": "L-102", "service": "Médecine", "medecinResponsable": "Dr ESSAI", "dateEntree": "2026-12-09", "diagnosticEntree": "Douleur thoracique", "modeEntree": "urgences", "passageUrgenceId": "U1", "statut": "en_cours"}},
+    {"cas": "aucun lit : en attente de lit", "passage": {"id": "U1", "numero": "URG-1", "patientCode": "CBG/001/26", "motif": "Malaise"}, "lit": "", "service": "", "medecin": "", "jour": "2026-12-09",
+     "attendu": {"patientCode": "CBG/001/26", "dateEntree": "2026-12-09", "diagnosticEntree": "Malaise", "statut": "attente_lit"}, "absents": ["lit", "service", "medecinResponsable"]}
+  ],
+  "attributionLit": [
+    {"cas": "en attente, lit choisi", "admission": {"statut": "attente_lit"}, "lit": "L-102", "attendu": {"statut": "en_cours", "litAttribueLe": "2026-12-10"}},
+    {"cas": "en attente, sans lit", "admission": {"statut": "attente_lit"}, "lit": "", "attendu": {}},
+    {"cas": "déjà en cours", "admission": {"statut": "en_cours"}, "lit": "L-102", "attendu": {}}
+  ],
+  "courriers": [
+    {"cas": "pas un transfert", "passage": {"decision": "sortie", "destination": "Hôpital d’essai"}, "refus": "URG_PAS_DE_TRANSFERT"},
+    {"cas": "sans établissement", "passage": {"decision": "transfert", "destination": " "}, "refus": "URG_TRANSFERT_DESTINATION"},
+    {"cas": "accepté", "passage": {"decision": "transfert", "destination": "Hôpital d’essai", "patient": "ESSAI Un", "patientCode": "CBG/001/26", "motif": "Polytraumatisme", "soins": [{"dateHeure": "2026-12-09T10:00", "acte": "Pose de voie veineuse", "agent": "IDE ESSAI"}]}, "refus": null,
+     "rubriques": {"Établissement d’accueil": "Hôpital d’essai", "Patient": "ESSAI Un CBG/001/26", "Motif": "Polytraumatisme", "Observations": "—", "Décision": "Transfert vers un autre établissement"},
+     "soins": ["2026-12-09T10:00 — Pose de voie veineuse (IDE ESSAI)"]}
+  ],
+  "appelsCaisse": [
+    {"cas": "sans patient", "patientCode": "", "postes": ["caisse"], "tickets": [], "refus": "CAI_APPEL_SANS_PATIENT"},
+    {"cas": "poste caisse absent", "patientCode": "CBG/001/26", "postes": ["accueil"], "tickets": [], "refus": "CAI_APPEL_POSTE_ABSENT"},
+    {"cas": "ticket de caisse du jour en attente : appelé", "patientCode": "CBG/001/26", "postes": ["caisse"], "tickets": [{"id": "F9", "poste": "caisse", "etat": "attente", "patientCode": "CBG/001/26", "arriveeLe": "2026-12-09T08:00:00"}], "ticketId": "F9"},
+    {"cas": "ticket d'un autre jour : nouveau ticket", "patientCode": "CBG/001/26", "postes": ["caisse"], "urgent": true, "tickets": [{"id": "F8", "poste": "caisse", "etat": "attente", "patientCode": "CBG/001/26", "arriveeLe": "2026-12-08T08:00:00"}], "nouveau": {"poste": "caisse", "priorite": "urgence", "numero": "C001", "motif": "Encaissement — FAC-1", "origine": "file_encaissement"}},
+    {"cas": "ticket déjà servi : nouveau ticket", "patientCode": "CBG/001/26", "postes": ["caisse"], "tickets": [{"id": "F7", "poste": "caisse", "etat": "servi", "patientCode": "CBG/001/26", "arriveeLe": "2026-12-09T08:00:00"}], "nouveau": {"poste": "caisse", "priorite": "ordre_arrivee", "numero": "C002"}}
+  ],
+  "joindre": [
+    {"cas": "envoyé, non reçu", "bordereau": {"envoyeLe": "2026-12-01"}, "refus": "ST_JOINDRE_AVANT_RECEPTION"},
+    {"cas": "reçu", "bordereau": {"envoyeLe": "2026-12-01", "recuLe": "2026-12-05"}, "refus": null},
+    {"cas": "visé (remplacement)", "bordereau": {"envoyeLe": "2026-12-01", "recuLe": "2026-12-05", "viseLe": "2026-12-06"}, "refus": null}
+  ],
+  "viserSansPiece": [
+    {"cas": "sans pièce", "bordereau": {"recuLe": "2026-12-05"}, "refus": "ST_PDF_MANQUANT"},
+    {"cas": "avec pièce", "bordereau": {"recuLe": "2026-12-05", "scan": {"sha256": "abc"}}, "refus": null}
+  ],
+  "recopies": {
+    "bordereau": {"id": "B1", "numero": "BST-1", "partenaire": "Laboratoire d’essai", "referenceResultat": "CR-77", "demandeIds": ["D1", "D2", "D3", "D4", "D5"], "resultats": {"D1": "Sérologie négative", "D2": "Positif", "D3": "  ", "D5": "Normal"}},
+    "demandes": [
+      {"id": "D1", "etatAnalyse": "en_cours"},
+      {"id": "D2", "etatAnalyse": "valide"},
+      {"id": "D3", "etatAnalyse": "en_cours"},
+      {"id": "D4", "etatAnalyse": "en_cours"}
+    ],
+    "attendu": [
+      {"demandeId": "D1", "recopie": true, "resultat": "Sérologie négative", "etatAnalyse": "saisi"},
+      {"demandeId": "D2", "recopie": false},
+      {"demandeId": "D3", "recopie": false},
+      {"demandeId": "D4", "recopie": false},
+      {"demandeId": "D5", "recopie": false}
+    ]
+  },
+  "comptes": [
+    {"cas": "les deux manquent", "charge": "", "fournisseur": "", "refus": "ST_COMPTES_A_RENSEIGNER", "nomme": ["laboratoire.sousTraitanceCompteCharge", "laboratoire.sousTraitanceCompteFournisseur"]},
+    {"cas": "fournisseur manquant", "charge": "605000", "fournisseur": " ", "refus": "ST_COMPTES_A_RENSEIGNER", "nomme": ["laboratoire.sousTraitanceCompteFournisseur"]},
+    {"cas": "réglés", "charge": "605000", "fournisseur": "401100", "refus": null}
+  ],
+  "ecriture": {
+    "bordereau": {"id": "B1", "numero": "BST-1", "partenaire": "Laboratoire d’essai"},
+    "reference": "FP-12", "montant": 45000, "jour": "2026-12-09", "numero": "LST-2026-00001", "charge": "605000", "fournisseur": "401100",
+    "attendu": [
+      {"compte": "605000", "debit": 45000, "credit": 0, "journal": "ACH", "statut": "brouillon", "pieceNumero": "FP-12"},
+      {"compte": "401100", "debit": 0, "credit": 45000, "journal": "ACH", "statut": "brouillon", "pieceNumero": "FP-12"}
+    ]
+  }
+}

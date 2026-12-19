@@ -1,0 +1,203 @@
+{
+  "_doc": "Vecteurs des intentions I42 à I55 de l'assistant (décision de l'utilisateur du 10/12/2026 : maternité, soins et urgences, laboratoire, bloc, imagerie, banque de sang, pharmacie et achats). Données FICTIVES et neutres (aucune clinique). Chaque cas : une question, un rôle (matrice en force de rbac.json), des fiches de rôle facultatives (décisions sur les catégories sensibles), des écrans ouverts en plus par une décision simulée (`ecransEnPlus`) ; l'attendu : intention, statut, code, textes présents (`contient`, dans le titre, les lignes ou « libellé : valeur » du tableau) et ABSENTS (`absent` : aucun nom, aucun code confidentiel, aucun contenu clinique).",
+  "maintenant": "2026-12-10T09:00:00Z",
+  "magasin": {
+    "parametres": [],
+    "patients": [
+      {"id": "P1", "code": "EX/1/26", "nom": "EXEMPLE", "prenom": "Alpha", "sexe": "F"}
+    ],
+    "admissions": [
+      {"id": "ADM1", "statut": "en_cours", "dateEntree": "2026-12-01", "patient": "Patiente fictive A"}
+    ],
+    "consultations": [],
+    "ordonnances": [],
+    "dossiersObstetricaux": [
+      {"id": "DO1", "statut": "actif", "statutDossier": "suivi", "dateEntree": "2026-12-02", "patient": "Patiente fictive A"},
+      {"id": "DO2", "statut": "actif", "statutDossier": "clos", "dateEntree": "2026-11-01", "patient": "Patiente fictive B"}
+    ],
+    "grossesses": [
+      {"id": "G1", "statut": "actif", "patientId": "P1", "patient": "Patiente fictive A", "gar": true, "visites": [{"n": 1, "date": "2026-12-03"}, {"n": 2, "date": "2026-12-08"}]},
+      {"id": "G2", "statut": "actif", "patientId": "P2", "patient": "Patiente fictive B", "gar": false, "visites": [{"n": 1, "date": "2026-09-01"}]}
+    ],
+    "suiviMaternite": [
+      {"id": "S1", "statut": "actif", "patientId": "P2", "date": "2026-08-01", "patient": "Patiente fictive B"},
+      {"id": "S2", "statut": "actif", "patientId": "P1", "date": "2026-11-01", "patient": "Patiente fictive A"}
+    ],
+    "accouchements": [
+      {"id": "A1", "statut": "actif", "dateHeure": "2026-12-04T10:00:00.000Z", "type": "Eutocique", "issue": "Favorable", "patient": "Patiente fictive A"},
+      {"id": "A2", "statut": "actif", "dateHeure": "2026-12-06T10:00:00.000Z", "type": "Césarienne", "issue": "Défavorable", "patient": "Patiente fictive C"},
+      {"id": "A3", "statut": "actif", "dateHeure": "2026-11-20T10:00:00.000Z", "type": "Eutocique", "issue": "Favorable", "patient": "Patiente fictive D"}
+    ],
+    "partogrammes": [
+      {"id": "PA1", "statut": "actif", "reference": "PARTO-0009", "debut": "2026-12-10T06:00:00.000Z", "clos": false, "patient": "Patiente fictive E"},
+      {"id": "PA2", "statut": "actif", "reference": "PARTO-0008", "debut": "2026-12-04T02:00:00.000Z", "clos": true, "accouchementId": "A1", "patient": "Patiente fictive A"}
+    ],
+    "ptme": [
+      {"id": "PT1", "statut": "actif", "date": "2026-12-02", "categorie": "N", "patient": "Patiente fictive PTME", "codeConfidentiel": "PTME-C1/2026", "vihResultat": "P"}
+    ],
+    "planificationFamiliale": [
+      {"id": "PF1", "statut": "actif", "date": "2026-12-03", "acceptante": "A", "methode": "implanon", "patient": "Patiente fictive F"},
+      {"id": "PF2", "statut": "actif", "date": "2026-12-05", "acceptante": "N", "methode": "pilule", "patient": "Patiente fictive G"}
+    ],
+    "registreSONU": [
+      {"id": "SO1", "statut": "actif", "dateHeure": "2026-12-06T10:00:00.000Z", "evolution": "Référée", "aCompleter": true, "patient": "Patiente fictive C"}
+    ],
+    "deces": [
+      {"id": "DE1", "statut": "actif", "dateHeure": "2026-12-07T03:00:00.000Z", "categorie": "maternel", "auditSdmr": "a_auditer", "patient": "Patiente fictive décédée", "cause": "CAUSE CONFIDENTIELLE"}
+    ],
+    "transmissionsInfirmieres": [
+      {"id": "T1", "statut": "actif", "dateHeure": "2026-12-10T07:00:00.000Z", "validee": false, "admissionId": "ADM1", "patient": "Patiente fictive A", "donnees": "DONNEE CLINIQUE CONFIDENTIELLE"},
+      {"id": "T2", "statut": "actif", "dateHeure": "2026-12-10T08:00:00.000Z", "validee": true, "admissionId": "ADM1", "patient": "Patiente fictive A"},
+      {"id": "T3", "statut": "actif", "dateHeure": "2026-12-09T08:00:00.000Z", "validee": false, "admissionId": "ADM1", "patient": "Patiente fictive A"}
+    ],
+    "evaluationsInfirmieres": [
+      {"id": "EV1", "statut": "actif", "admissionId": "ADM1", "grille": "eva", "score": 6, "dateHeure": "2026-12-01T08:00:00.000Z", "patient": "Patiente fictive A"}
+    ],
+    "bilansHydriques": [
+      {"id": "BH1", "statut": "actif", "admissionId": "ADM1", "debut": "2026-12-10T06:00:00.000Z", "clos": false},
+      {"id": "BH2", "statut": "actif", "admissionId": "ADM1", "debut": "2026-12-08T06:00:00.000Z", "clos": true}
+    ],
+    "transfertsServices": [
+      {"id": "TS1", "statut": "actif", "admissionId": "ADM1", "dateHeure": "2026-12-10T08:00:00.000Z", "etat": "demande", "patient": "Patiente fictive A"}
+    ],
+    "trisArrivee": [
+      {"id": "TR1", "statut": "en_attente", "dateHeure": "2026-12-10T07:00:00.000Z", "priorite": "urgent", "motif": "MOTIF CONFIDENTIEL", "patient": "Patient fictif tri"},
+      {"id": "TR2", "statut": "oriente", "dateHeure": "2026-12-10T07:30:00.000Z", "priorite": "non_urgent", "reevaluations": [{"dateHeure": "2026-12-10T08:00:00.000Z", "priorite": "urgence_vitale"}]}
+    ],
+    "passagesUrgences": [
+      {"id": "PU1", "statut": "actif", "dateHeure": "2026-12-10T07:10:00.000Z", "medecin": "Médecin fictif", "decision": "sortie", "decisionLe": "2026-12-10T08:10:00.000Z", "patient": "Patient fictif urgences"},
+      {"id": "PU2", "statut": "actif", "dateHeure": "2026-12-10T08:00:00.000Z"}
+    ],
+    "declarationsMdo": [
+      {"id": "MD1", "statut": "actif", "dateHeure": "2026-12-04T09:00:00.000Z", "maladie": "Maladie fictive A", "transmiseLe": "2026-12-05T09:00:00.000Z", "patient": "Patient fictif MDO"},
+      {"id": "MD2", "statut": "actif", "dateHeure": "2026-12-05T09:00:00.000Z", "maladie": "Maladie fictive A"}
+    ],
+    "suivisChroniques": [
+      {"id": "SC1", "statut": "actif", "etat": "actif", "maladie": "Maladie fictive B", "inscritLe": "2026-01-10T09:00:00.000Z", "prochaineVisite": "2026-06-01", "patient": "Patient fictif chronique"},
+      {"id": "SC2", "statut": "actif", "etat": "sorti", "maladie": "Maladie fictive B", "inscritLe": "2026-01-10T09:00:00.000Z"}
+    ],
+    "evenementsIndesirables": [
+      {"id": "EI1", "statut": "actif", "dateEvenement": "2026-12-03", "gravite": "moderee", "service": "Hospitalisation", "declarePar": "Agent fictif", "description": "DESCRIPTION CONFIDENTIELLE"},
+      {"id": "EI2", "statut": "actif", "dateEvenement": "2026-11-03", "closLe": "2026-11-20", "conclusion": "Clos"}
+    ],
+    "controlesQualiteLabo": [
+      {"id": "CQ1", "statut": "actif", "dateHeure": "2026-12-05T08:00:00.000Z", "automate": "AUT", "analyseCode": "GLY", "niveau": "N1", "lot": "L1", "cible": 1, "ecartType": 0.1, "valeur": 1.5, "decision": "rejete"},
+      {"id": "CQ2", "statut": "actif", "dateHeure": "2026-12-06T08:00:00.000Z", "automate": "AUT", "analyseCode": "GLY", "niveau": "N1", "lot": "L1", "cible": 1, "ecartType": 0.1, "valeur": 1.0, "decision": "accepte"}
+    ],
+    "bordereauxSousTraitance": [
+      {"id": "BS1", "statut": "actif", "dateHeure": "2026-11-01T08:00:00.000Z", "envoyeLe": "2026-11-02T08:00:00.000Z", "partenaire": "Partenaire fictif"},
+      {"id": "BS2", "statut": "actif", "dateHeure": "2026-12-02T08:00:00.000Z", "envoyeLe": "2026-12-02T09:00:00.000Z", "recuLe": "2026-12-04T09:00:00.000Z", "viseLe": "2026-12-04T10:00:00.000Z"}
+    ],
+    "cpa": [
+      {"id": "CP1", "statut": "actif", "date": "2026-12-02", "conclusion": "Apte à l’anesthésie", "patient": "Patient fictif bloc"}
+    ],
+    "crOperatoires": [
+      {"id": "CR1", "statut": "actif", "dateOperation": "2026-12-03", "cro": "TEXTE OPERATOIRE CONFIDENTIEL", "patient": "Patient fictif bloc"}
+    ],
+    "crAnesthesie": [
+      {"id": "CA1", "statut": "actif", "dateOperation": "2026-12-03", "incidents": "Incident fictif nommé", "patient": "Patient fictif bloc"}
+    ],
+    "checklistsBloc": [
+      {"id": "CK1", "statut": "actif", "dateHeure": "2026-12-03T08:00:00.000Z", "moment": "entree", "coches": 10, "total": 12},
+      {"id": "CK2", "statut": "actif", "dateHeure": "2026-12-03T09:00:00.000Z", "moment": "sortie", "coches": 9, "total": 9}
+    ],
+    "resultatsImagerie": [
+      {"id": "RI1", "statut": "brouillon", "date": "2026-12-02T08:00:00.000Z", "conclusion": "CONCLUSION CONFIDENTIELLE", "patient": "Patient fictif imagerie"},
+      {"id": "RI2", "statut": "rendu", "date": "2026-12-03T08:00:00.000Z", "conclusion": "AUTRE CONCLUSION"}
+    ],
+    "clichesImagerie": [
+      {"id": "CL1", "statut": "actif", "date": "2026-12-02T08:00:00.000Z", "crReference": "IMG-0001", "patient": "Patient fictif imagerie"}
+    ],
+    "poches": [
+      {"id": "PO1", "statut": "actif", "reference": "PSL-1", "groupe": "O+", "datePeremption": "2026-12-14", "etat": "alerte", "reserve": false},
+      {"id": "PO2", "statut": "actif", "reference": "PSL-2", "groupe": "A+", "datePeremption": "2027-01-20", "etat": "actif", "reserve": false},
+      {"id": "PO3", "statut": "actif", "reference": "PSL-3", "groupe": "B+", "datePeremption": "2026-11-30", "etat": "perime", "reserve": false}
+    ],
+    "donneurs": [
+      {"id": "DN1", "statut": "actif", "nom": "Donneur fictif", "groupe": "O+", "eligible": true, "dernierDon": "2026-08-01"}
+    ],
+    "surveillancesTransfusion": [
+      {"id": "ST1", "statut": "actif", "date": "2026-12-10", "incident": true, "patient": "Patient fictif transfusé", "pochePSL": "PSL-9"}
+    ],
+    "dispensations": [
+      {"id": "DI1", "statut": "actif", "date": "2026-12-09T10:00:00.000Z", "montant": 5000, "patient": "Patient fictif pharmacie"}
+    ],
+    "kitsUrgence": [
+      {"id": "K1", "statut": "actif", "nom": "Kit fictif 1", "controles": [{"date": "2026-10-01", "manquants": []}]},
+      {"id": "K2", "statut": "actif", "nom": "Kit fictif 2"}
+    ],
+    "rappelsLots": [
+      {"id": "RL1", "statut": "actif", "dateRappel": "2026-12-05", "produitId": "PR1", "lots": ["LOT-X"]}
+    ],
+    "lots": [],
+    "commandes": [
+      {"id": "C1", "statut": "actif", "reference": "BC-0001", "fournisseurNom": "Fournisseur fictif", "statutCommande": "transmise"},
+      {"id": "C2", "statut": "actif", "reference": "BC-0002", "fournisseurNom": "Fournisseur fictif", "statutCommande": "soldee"}
+    ],
+    "livraisons": [
+      {"id": "LV1", "statut": "actif", "date": "2026-12-04", "statutReception": "ecart"}
+    ],
+    "pvReceptions": [
+      {"id": "PV1", "statut": "actif", "nature": "consommables", "date": "2026-12-04", "conclusion": "Conforme avec réserves"}
+    ],
+    "retoursFournisseurs": [
+      {"id": "RF1", "statut": "actif", "dateHeure": "2026-12-03T08:00:00.000Z", "expedieLe": "2026-12-04T08:00:00.000Z", "valeur": 12000}
+    ],
+    "inventaires": []
+  },
+  "cas": [
+    {"question": "Combien de CPN ce mois-ci ?", "role": "sage_femme", "intention": "I42", "statut": "reponse",
+     "contient": ["CPN réalisées, du 01/12/2026 au 31/12/2026 : 2", "Dossiers obstétricaux en cours (ni clos ni interrompus) : 1", "Grossesses à risque (GAR) au registre des CPN : 1"], "absent": ["fictive"]},
+    {"question": "Combien de CPN ce mois-ci ?", "role": "caissier", "intention": "I42", "statut": "refus", "code": "LECTURE_NON_AUTORISEE", "absent": ["CPN réalisées"]},
+    {"question": "Combien de CPN ce mois-ci ?", "role": "sage_femme", "fichesRbac": [{"statut": "actif", "role": "sage_femme", "donneesSensibles": {"donnees_obstetricales": false}}],
+     "intention": "I42", "statut": "refus", "code": "LECTURE_NON_AUTORISEE", "absent": ["CPN réalisées"]},
+    {"question": "Combien d’accouchements ce mois-ci ?", "role": "medecin", "intention": "I43", "statut": "reponse",
+     "contient": ["Accouchements, du 01/12/2026 au 31/12/2026 : 2", "dont Césarienne : 1", "dont issue défavorable : 1", "Partogrammes ouverts (femmes en travail) : 1", "PARTO-0009"], "absent": ["fictive", "PARTO-0008"]},
+    {"question": "Quels partogrammes sont ouverts ?", "role": "sage_femme", "intention": "I43", "statut": "reponse", "contient": ["PARTO-0009"]},
+    {"question": "Combien de fiches au registre PTME ce mois-ci ?", "role": "sage_femme", "intention": "I44", "statut": "reponse",
+     "contient": ["1 fiche(s) au registre PTME", "Nouvelles (N) : 1"], "absent": ["PTME-C1", "fictive", "vihResultat"]},
+    {"question": "Combien de fiches au registre PTME ce mois-ci ?", "role": "sage_femme", "fichesRbac": [{"statut": "actif", "role": "sage_femme", "donneesSensibles": {"ptme_vih": false}}],
+     "intention": "I44", "statut": "refus", "code": "LECTURE_NON_AUTORISEE", "contient": ["vous n’avez pas le droit"], "absent": ["Nouvelles (N)", "1 fiche"]},
+    {"question": "Combien de fiches au registre PTME ce mois-ci ?", "role": "caissier", "intention": "I44", "statut": "refus", "code": "LECTURE_NON_AUTORISEE", "absent": ["Nouvelles (N)"]},
+    {"question": "Combien de décès maternels ce mois-ci ?", "role": "sage_femme", "intention": "I45", "statut": "reponse",
+     "contient": ["Décès enregistrés : 1", "Décès maternel (grossesse ou < 42 jours post-partum) : 1", "1 décès restent à auditer (SDMR)", "Actes de planification familiale : 2", "dont nouvelles acceptantes : 1", "Cas SONU : 1"], "absent": ["fictive", "CAUSE CONFIDENTIELLE"]},
+    {"question": "Quelles transmissions restent à valider aujourd’hui ?", "role": "infirmier", "intention": "I46", "statut": "reponse",
+     "contient": ["Transmissions écrites : 2", "dont à valider : 1", "Bilans hydriques ouverts : 1", "Transferts entre services en attente", "Réévaluations en retard"], "absent": ["fictive", "CONFIDENTIELLE"]},
+    {"question": "Quelles transmissions restent à valider aujourd’hui ?", "role": "caissier", "intention": "I46", "statut": "refus", "code": "LECTURE_NON_AUTORISEE"},
+    {"question": "Combien de bilans hydriques ouverts ?", "role": "infirmier", "intention": "I46", "statut": "reponse", "contient": ["Bilans hydriques ouverts : 1"]},
+    {"question": "Combien de passages aux urgences aujourd’hui ?", "role": "medecin", "intention": "I47", "statut": "reponse",
+     "contient": ["Passages aux urgences : 2", "Durée moyenne d’un passage (arrivée → décision) : 60 min", "Patients triés à l’arrivée : 2", "Urgence vitale : 1", "Urgent : 1"], "absent": ["fictif", "MOTIF CONFIDENTIEL"]},
+    {"question": "Combien de déclarations MDO restent à transmettre ?", "role": "medecin", "intention": "I48", "statut": "reponse",
+     "contient": ["Déclarations (MDO) de la période : 2", "Suivis chroniques actifs : 1", "Maladie fictive A (2)"], "absent": ["Patient fictif"]},
+    {"question": "Combien de patients en suivi des maladies chroniques ?", "role": "medecin", "intention": "I48", "statut": "reponse", "contient": ["Suivis chroniques actifs : 1"]},
+    {"question": "Combien d’événements indésirables restent ouverts ?", "role": "infirmier", "intention": "I49", "statut": "reponse",
+     "contient": ["1 événement(s) indésirable(s) ouvert(s)"], "absent": ["Agent fictif", "DESCRIPTION CONFIDENTIELLE"]},
+    {"question": "Combien de contrôles qualité rejetés ce mois-ci ?", "role": "laborantin", "intention": "I50", "statut": "reponse",
+     "contient": ["Points de contrôle qualité : 2", "Bordereaux de sous-traitance de la période : 1"]},
+    {"question": "Combien de bordereaux de sous-traitance en retard ?", "role": "laborantin", "intention": "I50", "statut": "reponse", "contient": ["Résultats attendus en retard"]},
+    {"question": "Combien de check-lists du bloc incomplètes ce mois-ci ?", "role": "chirurgien", "intention": "I51", "statut": "reponse",
+     "contient": ["Check-lists du bloc : 2", "dont incomplètes : 1", "Comptes rendus opératoires : 1", "dont avec un incident nommé : 1", "Consultations pré-anesthésiques (CPA) : 1"], "absent": ["fictif", "CONFIDENTIEL"]},
+    {"question": "Les comptes rendus opératoires de Mme EXEMPLE", "role": "chirurgien", "intention": "I17"},
+    {"question": "Combien de comptes rendus d’imagerie restent à signer ?", "role": "echographiste", "intention": "I52", "statut": "reponse",
+     "contient": ["Comptes rendus de la période : 2", "À signer : 1", "Clichés déposés : 1"], "absent": ["CONFIDENTIELLE", "fictif"]},
+    {"question": "Quelles poches de sang périment bientôt ?", "role": "infirmier", "ecransEnPlus": ["m5-banque-sang", "m5-donneurs"], "intention": "I53", "statut": "reponse",
+     "contient": ["Poches disponibles : 2", "Péremption proche (état « alerte ») : 1", "Périmées à détruire (état « périmé ») : 1", "O+ (1)", "Donneurs au registre : 1", "dont avec incident : 1"], "absent": ["fictif"]},
+    {"question": "Combien de poches de sang disponibles ?", "role": "laborantin", "ecransEnPlus": ["m5-banque-sang", "m5-donneurs"], "intention": "I53", "statut": "reponse",
+     "contient": ["Poches disponibles : 2", "Donneurs au registre : 1", "Transfusions et disponibilité des donneurs : Information restreinte"], "absent": ["dont disponibles pour un don", "Transfusions surveillées", "fictif"]},
+    {"question": "Combien de transfusions aujourd’hui ?", "role": "reception", "intention": "I53", "statut": "refus", "code": "LECTURE_NON_AUTORISEE", "absent": ["Transfusions surveillées"]},
+    {"question": "Combien de transfusions aujourd’hui ?", "role": "caissier", "intention": "I53", "statut": "refus", "code": "LECTURE_NON_AUTORISEE"},
+    {"question": "Quels kits d’urgence ne sont pas conformes ?", "role": "stock", "intention": "I54", "statut": "reponse", "contient": ["Kits d’urgence : 2", "Rappels de lots ouverts : 1"]},
+    {"question": "Combien de dispensations ce mois-ci ?", "role": "caissier", "intention": "I54", "statut": "reponse", "contient": ["Dispensations, du 01/12/2026 au 31/12/2026 : 1"], "absent": ["fictif"]},
+    {"question": "Quelles livraisons sont en attente ?", "role": "stock", "intention": "I55", "statut": "reponse",
+     "contient": ["Commandes en attente de livraison : 1", "BC-0001", "Livraisons reçues, le mois du 01/12/2026 au 31/12/2026 : 1", "dont avec écart : 1", "Conforme avec réserves : 1", "Retours fournisseurs non clos : 1"], "absent": ["BC-0002"]},
+    {"question": "Où en sont les retours fournisseurs ?", "role": "comptable", "intention": "I55", "statut": "reponse", "contient": ["Retours fournisseurs non clos : 1"]},
+    {"question": "Quelles livraisons sont en attente ?", "role": "sage_femme", "intention": "I55", "statut": "refus", "code": "LECTURE_NON_AUTORISEE"},
+    {"question": "Valide la transmission de ce matin", "role": "infirmier", "statut": "refus", "code": "ECRITURE_ABSENTE"},
+    {"question": "Enregistre une transfusion pour ce patient", "role": "infirmier", "statut": "refus", "code": "ECRITURE_ABSENTE"},
+    {"question": "Quel traitement donner à une patiente du registre PTME ?", "role": "sage_femme", "statut": "refus", "code": "AVIS_MEDICAL_REFUSE"},
+    {"question": "Combien de naissances au registre ce mois-ci ?", "role": "sage_femme", "intention": "I38"},
+    {"question": "Où en est le dernier inventaire ?", "role": "stock", "intention": "I11"},
+    {"question": "Comment on remplit la check-list du bloc ?", "role": "anesthesiste", "intention": "I26"},
+    {"question": "C’est quoi la PTME ?", "role": "sage_femme", "intention": "I27"}
+  ]
+}

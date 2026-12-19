@@ -14,7 +14,7 @@ void main() {
   sousLeSigleDeLaMaquette();
   final maintenant = DateTime(2026, 10, 30, 12);
 
-  group('RG-01 — prochain code patient', () {
+  group('Prochain code patient', () {
     final doc = lireVecteurs('pat_patients');
     for (final c in liste((doc['prochainCode'] as Map)['cas'])) {
       test('${c['nom']}', () {
@@ -25,6 +25,27 @@ void main() {
         expect(patProchainCode(patients, maintenant), c['attendu']);
       });
     }
+    test('RG-01 : le matricule saisi à la création est validé (format, doublon archivés compris)', () {
+      final base = [
+        {'code': 'CBG/5/26', 'statut': 'actif', 'nom': 'A', 'prenom': 'B'},
+        {'code': 'CBG/6/26', 'statut': 'archive', 'nom': 'C', 'prenom': 'D'},
+      ];
+      expect(patRefusCodeSaisi(base, 'CBG/7/26'), isNull);
+      expect(patRefusCodeSaisi(base, ' cbg/12/26 '), isNull, reason: 'espaces et casse normalisés');
+      expect(patRefusCodeSaisi(base, 'CBG/5/26')!.code, 'PATIENT_CODE_DEJA_ATTRIBUE');
+      final arch = patRefusCodeSaisi(base, 'cbg/6/26')!;
+      expect(arch.code, 'PATIENT_CODE_DEJA_ATTRIBUE');
+      expect(arch.motif, contains('archivé'));
+      expect(arch.geste, isNotEmpty);
+      for (final mauvais in ['', '12', 'CBG-12-26', 'CBG/12/2026', 'CBG/x/26']) {
+        expect(patRefusCodeSaisi(base, mauvais)!.code, 'PATIENT_CODE_INVALIDE', reason: mauvais);
+      }
+      expect(patRefusCodeSaisi(base, 'PROV-AB12', propose: 'PROV-AB12'), isNull, reason: 'la proposition provisoire est acceptée telle quelle');
+    });
+    test('RG-01 : un code choisi plus haut fait continuer la proposition après le plus grand rang', () {
+      final p = [{'code': 'CBG/5/26'}, {'code': 'CBG/40/26'}];
+      expect(patProchainCode(p, maintenant), 'CBG/041/26');
+    });
     test('un code déjà pris est refusé en le nommant', () {
       expect(patRefusCode([{'code': 'CBG/5/26'}], 'CBG/5/26'), contains('déjà attribué'));
       expect(patRefusCode([{'code': 'CBG/5/26'}], 'CBG/6/26'), isNull);
@@ -241,7 +262,8 @@ void main() {
       expect(nn(money(k.aEncaisser)), (v[3] as List)[1]);
       expect(k.sansPiece, 3);
     });
-    final types = {for (final t in patTypesPiece) t.id: t};
+    // Les types viennent du VECTEUR (la collection `typesPiece` de la maquette), lus par la fabrique du domaine : le code ne porte plus aucune liste de types (Direction, 25/11/2026).
+    final types = {for (final t in patTypesPieceDe(liste(d['types']))) t.id: t};
     var n = 0;
     for (final c in liste(d['delivrances'])) {
       final pieces = liste(c['pieces']);

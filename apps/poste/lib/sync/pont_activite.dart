@@ -3,8 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sigh_domaine/sigh_domaine.dart' show colFichesAide, colVersements, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync;
-
+import 'package:sigh_domaine/sigh_domaine.dart' show cfbActiviteSynchroniseeVague2, cfbActiviteSynchroniseeAjoutSeul, rhCollectionsActivite, hosCollectionsFusion, hosFicheSynchronisable, hosCollectionsIdentiteContenu, hosIdentiteContenu, hosReferencesChamps, hosFusionnerRecu, hosAdministrationsEnDoublon, champRoleAuteur, blocCollectionsAPrefixe, colFichesAide, colVersements, champCauseCompteur, champDepartCompteurs, champEnAttenteMere, assCouverturesEnConflit, champSerieDemande, ficheLocaleAuPoste, collectionsCircuitAchat, fusionnerCircuitAchat, fusionnerPlanTravail, ptaCollectionPlans, planningCollectionsSync, fusionnerPlanningRh, planningAffectationsEnDoublon, facturesTiersCollectionsSync, colAvoirsTiersAncienne, tiersCollectionsAPrefixe, colFacturesTiers, origineFactureTiersLignes, collectionsIdentiteContenu, identiteSyncGestion, commandeIdEstContenu, gestionTraductionsBudget, ptaCollectionActions, syncV3Fiches, syncV3AjoutSeul;
 import '../donnees/magasin.dart';
 import 'fusion_activite.dart';
 import 'reservation_stock.dart';
@@ -16,8 +15,10 @@ import 'transcription_mobile.dart' show PieceSync;
 /// sans danger, et les mots de passe hachés (un mot de passe changé sur un fileul remonte à la mère, qui le rediffuse). Un geste local arme une minuterie ; une
 /// interrogation périodique relit le journal. Rien n'est supprimé en route (RG-14) : un archivage est un champ `statut` qui voyage comme les autres.
 ///
-/// CE QUE LE PONT NE PORTE PAS, ET QU'IL FAUT DIRE : factures, avoirs, écritures (numérotation certifiée), stock, lots et mouvements (RG-03), admissions et lits
-/// (un lit, une admission active). Leurs règles de fusion ne sont pas posées : les y faire passer en « dernier geste gagne » les corromprait.
+/// CE QUE LE PONT PORTE AVEC DES RÈGLES PROPRES (commentaire corrigé le 10/12/2026 : il disait encore que factures, stock et admissions ne voyageaient pas) : factures, avoirs et
+/// écritures (numéros en doublon MARQUÉS, règlements additionnés : `fusion_activite.dart`), stock des produits et des lots (jamais comme un champ : par ses VARIATIONS,
+/// `deltasCompteurs`, et la RÉSERVE de chaque poste, RG-03), admissions (un lit pris deux fois est MARQUÉ `litEnConflit`). Les registres numérotés reçoivent leur rang définitif de la
+/// mère (`tout_synchroniser.dart` du domaine). Ce qui reste propre au poste est nommé, avec son motif, dans `syncV3LocalesAuPoste`.
 const Set<String> collectionsActivite = {
   'patients',
   'rendezvous',
@@ -31,10 +32,15 @@ const Set<String> collectionsActivite = {
   'antecedents',
   // T13 : la couverture d'assurance datée de l'assuré suit les fiches patient (famille A de la mère), jamais vers un téléphone. La GARANTIE n'est pas ici : c'est de la configuration, la mère seule l'écrit.
   'couverturesAssurance',
+  // LA GRILLE PROPRE D'UN ASSURÉ (11/12/2026) : une ligne par version, rattachée à la couverture, jamais réécrite (une correction AJOUTE une version) : journal en ajout seul (famille B de la
+  // mère), identité préfixée par le poste. Jamais vers un téléphone. La marque « grille à vérifier » voyage avec la couverture.
+  'garantiesAssure',
   // Les fiches des SCANS (métadonnées : empreinte, nom normalisé, version) et leur registre par empreinte : un fileul voit le courrier ou le document déposé sur un autre
   // poste. Le fichier lui-même reste chez la mère (`/sync/fichier/*`).
   'courriers',
   'documentsPatient',
+  // Les DOCUMENTS COMPTABLES NUMÉRISÉS (Direction, 01/12/2026) : mêmes fiches de scan (métadonnées), le fichier chez la mère. Jamais vers un téléphone (donnée financière).
+  'documentsComptables',
   'fichiers',
   // Lot OCR-C : les LECTURES du texte des scans (versions lues par machine, corrections signées d'une personne) : une fiche par version, identité commune (`OCR-…` / `COR-…`, déterministe),
   // AJOUT SEUL, jamais vers un téléphone (RG-13). La FILE de lecture (`fileOcr`) reste locale au poste ; le RÉGLAGE descend de la mère avec la configuration.
@@ -64,6 +70,31 @@ const Set<String> collectionsActivite = {
   'ecritures',
   // LES VERSEMENTS (20/11/2026) : lignes de journal (famille B de la mère, ajout seul), jamais vers un téléphone.
   'versements',
+  // LE RAPPROCHEMENT MOBILE MONEY (23/11/2026) : une ligne de journal par versement rapproché (famille B, ajout seul), avec les versements ; jamais vers un téléphone.
+  'rapprochementsVersement',
+  // L'INSTANTANÉ DATÉ DU STOCK (23/11/2026) : une fiche par jour figée par la MÈRE (famille B, ajout seul), reçue par les fileuls ; jamais vers un téléphone.
+  'instantanesStock',
+  // LA CAISSE PAR SESSIONS (23/11/2026) : sessions et bons de retour (famille A), mouvements de caisse (famille B, ajout seul) ; jamais vers un téléphone.
+  'sessionsCaisse',
+  'bonsRetour',
+  'mouvementsCaisse',
+  // LA PROGRAMMATION DU BLOC (23/11/2026) : salles, textes de consentement, interventions et consentements signés (famille A de la mère) ; jamais vers un téléphone.
+  'sallesBloc',
+  'interventionsBloc',
+  'consentementsBloc',
+  'textesConsentementBloc',
+  // LES MODÈLES DE RAPPORTS (23/11/2026) : versions immuables et datées (famille B de la mère) ; jamais vers un téléphone.
+  'modelesRapports',
+  // LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite ajoutés par saisie libre ou par l'écran « Éléments médicaux » (famille A, fiches descriptives).
+  'elementsReference',
+  // L'HOSPITALISATION QUI VOYAGE DES FILEULS (Direction, 23/11/2026) : la feuille de soins, les ordres médicaux (`taches` de type `acte` seulement), les prescriptions des postes et les administrations de
+  // traitements. Identité par le contenu pour un même soin, ordre ou prescription saisi sur deux postes ; une administration garde l'identité de son poste (deux passages = deux fiches, aucune perdue).
+  // La MÈRE applique les règles du domaine (`hosDecider`) ; ici le pont fusionne ce qu'il reçoit (`hosFusionnerRecu`) et traduit les références (patient, prescription, admission, facture) en identités de
+  // synchronisation. Jamais vers un téléphone brut : la vue « Mon service » est établie par la mère.
+  'soins',
+  'taches',
+  'prescriptions',
+  'administrations',
   'mouvements',
   'lots',
   'produits',
@@ -84,6 +115,9 @@ const Set<String> collectionsActivite = {
   // PLANNING INDIVIDUEL (Direction, 16/11/2026, §8) : la version de régime individuel posée sur un poste (immuable, datée : famille B de la mère) rejoint la mère et les autres postes,
   // qui calculent primes et paie sur le régime EFFECTIF de l'agent. Jamais vers un téléphone (elle porte l'honoraire de l'agent).
   'regimesIndividuels',
+  // PLANNING PERSONNALISÉ (AW, Direction, 23/11/2026) : la version du modèle posée sur un poste (immuable, datée : famille B de la mère) rejoint la mère et les autres postes. Jamais vers un
+  // téléphone.
+  'planningsPersonnalises',
   // LE PLAN DE TRAVAIL ANNUEL (lot PTA, Direction de Baguidi, 17/11/2026) : les actions, les en-têtes de plan (par exercice et version) et les trois référentiels administrables (axes, états,
   // sources de financement) voyagent comme des fiches descriptives (famille A de la mère). L'ADOPTION et la CLÔTURE se DÉPOSENT et la mère les applique ; l'état d'un plan ne régresse pas par une
   // fusion tardive (`fusionnerPlanTravail` du domaine). Jamais vers un téléphone (une action porte un budget).
@@ -109,20 +143,34 @@ const Set<String> collectionsActivite = {
   // La VALIDATION ne s'écrit que par la mère : le poste rattaché DÉPOSE la demande (`validationsDeposees`, genre `fiche_aide_valider`, 18/11/2026) et la mère l'applique (`refusEcritureFicheAide` refuse sinon) ; une fiche validée ne se réécrit pas. Jamais vers un
   // téléphone (`collectionsDocumentsJamaisMobile`).
   colFichesAide,
+  // LE MODULE RH À TRAVERS LES POSTES (lot 6, Direction, 24/11/2026) : les AFFECTATIONS (une fiche par version de lignée, jamais réécrite) suivent le dossier du personnel vers la mère. Identité
+  // COMMUNE : la première version porte l'identité de son contenu (agent + poste + début + type), les suivantes `<lignée>#v<n>` ; la même affectation saisie sur deux postes est UNE fiche. Le rôle de
+  // l'auteur est DÉCLARÉ : la mère relit le geste dans sa matrice, puis applique `rhAffectationDecider` (clôture jamais défaite, version la plus récente, chevauchement nommé). Jamais vers un téléphone.
+  ...rhCollectionsActivite,
+  // LA PASSE D'INTÉGRATION DE LA VAGUE 2 (07/12/2026) : les collections d'activité des chantiers du 06/12 et du 07/12 (créneaux bloqués de l'agenda, notes de service, réclamations, réglages
+  // des états et requêtes sauvegardées, bons de prise en charge, dotations et ventes au comptoir, assurance du personnel, demandes de remboursement, compléments RH). Une seule liste, au
+  // domaine : la mère les connaît (famille A) et ne les envoie jamais vers un téléphone.
+  ...cfbActiviteSynchroniseeVague2,
+  ...cfbActiviteSynchroniseeAjoutSeul,
+  // TOUT SYNCHRONISER (décision de l'utilisateur du 10/12/2026) : les collections que le poste écrivait sans qu'aucune table les déclare (maternité, soins et urgences, laboratoire, banque de
+  // sang, bloc, pharmacie et achats, comptabilité, paie…) : fiches descriptives (famille A de la mère, fusion champ à champ, conflit consigné), et le journal fiscal en ajout seul. Les
+  // référentiels de configuration de la même passe (spécialités, fonctions, rappels, chambres) descendent de la mère avec la configuration (`collectionsConfiguration`). Jamais vers
+  // un téléphone. Une seule liste, au domaine (`tout_synchroniser.dart`).
+  ...syncV3Fiches,
+  ...syncV3AjoutSeul,
 };
 
 /// Les collections en AJOUT SEUL (famille B de la mère) : une fiche écrite ne se modifie jamais, ni ici ni là-bas. Quand le journal porte déjà la fiche, le pont n'y renvoie RIEN : la copie
 /// de ce poste, de contenu différent (même version lue à une autre seconde), ne devient pas une « modification » que la mère refuserait.
-const Set<String> collectionsAjoutSeul = {'lecturesOcr'};
+const Set<String> collectionsAjoutSeul = {'lecturesOcr', 'garantiesAssure', ...cfbActiviteSynchroniseeAjoutSeul, ...syncV3AjoutSeul};
 
 /// Les référentiels d'ACTIVITÉ que la mère seule écrit (famille R de la mère) : un fileul les reçoit, il ne les envoie pas.
-const Set<String> collectionsDeLaMereSeule = {'produits', ...facturesTiersCollectionsSync};
-
+const Set<String> collectionsDeLaMereSeule = {'produits', 'instantanesStock', colAvoirsTiersAncienne};
 /// Le registre des VARIATIONS de compteur dans le journal (stock des produits, quantité restante des lots).
 const String collectionDeltas = 'deltasCompteurs';
 
 /// Les marqueurs que chaque poste DÉDUIT lui-même des mêmes données : ils ne voyagent pas (un marqueur synchronisé ferait des allers-retours sans fin).
-const Set<String> marqueursLocaux = {'codeEnDoublon', 'numeroEnDoublon', 'litEnConflit', 'stockNegatifDetecte', 'encaissementEnDoublon', 'couvertureEnConflit', 'delivranceEnDoublon', 'affectationEnDoublon'};
+const Set<String> marqueursLocaux = {'codeEnDoublon', 'numeroEnDoublon', 'litEnConflit', 'stockNegatifDetecte', 'encaissementEnDoublon', 'couvertureEnConflit', 'delivranceEnDoublon', 'affectationEnDoublon', champCauseCompteur};
 
 /// Les fiches qui voyagent EN UN BLOC : un haché et son sel ne se mélangent jamais champ à champ entre deux postes.
 const Set<String> collectionsAtomiques = {'identifiants'};
@@ -220,6 +268,7 @@ String _j(Object? o) => jsonEncode(o);
 class PontActivite {
   PontActivite(this.magasin, this.transport,
       {required this.etiquette,
+      this.roleAuteur,
       Set<String>? collections,
       this.enLectureSeule = const {},
       this.liaison,
@@ -256,6 +305,9 @@ class PontActivite {
   /// écrite ici, le poste émetteur n'est jamais bloqué. Utilisée par la mère pour les pièces d'un exercice clos ou en clôture.
   final bool Function(String collection, Map<String, Object?> fiche)? gardeEntrante;
   final Duration delai;
+
+  /// Le RÔLE de l'agent connecté, déclaré sur chaque écriture d'hospitalisation (la mère le relit dans SA matrice : `DROIT_HOSPITALISATION_REQUIS`). Par défaut : le rôle de l'acteur de la session du magasin.
+  final String Function()? roleAuteur;
 
   /// La dernière version SYNCHRONISÉE de chaque fiche (clé `collection/idSync`) : sert de base à la fusion champ à champ.
   final Map<String, Map<String, Object?>> _base = {};
@@ -334,7 +386,51 @@ class PontActivite {
     for (final k in champsCompteurs[c] ?? const <String>{}) {
       champs.remove(k);
     }
+    return hosCollectionsFusion.contains(c) ? _referencesVersJournal(c, champs) : champs;
+  }
+
+  /// Un identifiant LOCAL (patient, prescription, admission, facture) ne dit rien sur un autre poste : la fiche d'hospitalisation voyage avec l'IDENTITÉ DE SYNCHRONISATION de la fiche désignée.
+  Map<String, Object?> _referencesVersJournal(String c, Map<String, Object?> champs) {
+    final refs = hosReferencesChamps[c];
+    if (refs == null) return champs;
+    for (final e in refs.entries) {
+      final v = champs[e.key];
+      if (v is! String || v.isEmpty) continue;
+      final sync = magasin.collection(e.value).parId(v)?['idSync'];
+      if (sync is String && sync.isNotEmpty) champs[e.key] = sync;
+    }
     return champs;
+  }
+
+  /// À la réception (et à chaque tour, car la fiche désignée peut arriver après) : l'identité de synchronisation d'une référence redevient l'identifiant LOCAL de la fiche désignée. Idempotent.
+  int _referencesVersLocal() {
+    var n = 0;
+    for (final c in hosCollectionsFusion) {
+      if (!collections.contains(c)) continue;
+      final refs = hosReferencesChamps[c];
+      if (refs == null) continue;
+      final col = magasin.collection(c);
+      for (final f in List<Fiche>.of(col.toutes)) {
+        var change = false;
+        final nouvelle = <String, Object?>{...f};
+        for (final e in refs.entries) {
+          final v = f[e.key];
+          if (v is! String || v.isEmpty) continue;
+          final cible = magasin.collection(e.value);
+          if (cible.parId(v) != null) continue;
+          final local = _parSync(cible, v);
+          if (local != null && '${local['id']}' != v) {
+            nouvelle[e.key] = local['id'];
+            change = true;
+          }
+        }
+        if (change) {
+          col.appliquerDistante(nouvelle);
+          n++;
+        }
+      }
+    }
+    return n;
   }
 
   Map<String, Object?> _sansLocaux(String c, Map<String, Object?> d) => d;
@@ -353,8 +449,21 @@ class PontActivite {
         // d'origine. Préfixée de l'étiquette du poste, la fiche du fileul et celle que la mère réécrit seraient DEUX fiches (mesuré : lots, mouvements et articles comptés deux fois).
         // Même règle pour un référentiel d'activité que la mère seule écrit (le catalogue des produits) : la configuration le publie sous son identifiant, le pont sous son identité de synchronisation ;
         // préfixée, elle faisait de chaque article créé après le jeu d'origine DEUX fiches chez un fileul (mesuré avec un import de la mère).
-        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements) && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c);
-        f['idSync'] = identiteCommune ? '${f['id']}' : '$etiquette-${f['id']}';
+        final identiteCommune = ((planningCollectionsSync.contains(c) || c == colFichesAide || c == colVersements || tiersCollectionsAPrefixe.contains(c) || blocCollectionsAPrefixe.contains(c) || c == 'sessionsCaisse' || c == 'mouvementsCaisse' || c == 'bonsRetour') && '${f['id']}'.startsWith('$etiquette-')) || magasin.idsOrigine(c).contains('${f['id']}') || '${f[champSerieDemande] ?? ''}'.isNotEmpty || collectionsDeLaMereSeule.contains(c) || collectionsAjoutSeul.contains(c)
+            // BB 1-2 : l'identifiant d'une commande est déduit de son contenu (fournisseur, jour, lignes) : le même sur tous les postes, jamais préfixé.
+            || (c == 'commandes' && commandeIdEstContenu(f['id']))
+            // Lot 6 du module RH : l'identifiant d'une affectation est déjà commun (contenu, reprise déterministe, ou préfixé du poste) : jamais préfixé une seconde fois.
+            || rhCollectionsActivite.contains(c);
+        // AN (23/11/2026) : budget, bien et couverture prennent une identité COMMUNE tirée de leur contenu (jamais préfixée du poste) : la même fiche saisie sur deux postes, ou importée deux fois mère
+        // coupée, n'est qu'UNE fiche partout. La clé incomplète laisse l'identité propre au poste.
+        final parContenu = identiteCommune
+            ? null
+            : hosCollectionsIdentiteContenu.contains(c)
+                ? (hosFicheSynchronisable(c, f) ? hosIdentiteContenu(c, f) : null)
+                : !collectionsIdentiteContenu.contains(c)
+                    ? null
+                    : identiteSyncGestion(c, f, patientSync: '${magasin.collection('patients').parId(f['patientId'])?['idSync'] ?? ''}');
+        f['idSync'] = identiteCommune ? '${f['id']}' : (parContenu ?? '$etiquette-${f['id']}');
       }
     }
   }
@@ -366,10 +475,12 @@ class PontActivite {
       if (enLectureSeule.contains(c)) continue;
       final col = magasin.collection(c);
       List<PieceSync>? distant;
-      for (final f in List<Fiche>.of(col.toutes)) {
+      for (final f in List<Fiche>.of(col.toutesAvecSupprimees)) {
         if ('${f['id'] ?? ''}'.isEmpty) continue;
         // LOT IMP-E : une fiche que la mère n'a pas confirmée (ou a refusée) est PROPRE À CE POSTE, et un mouvement qui s'appuie sur un article propre à ce poste aussi : aucun autre poste
         // ne voit un stock que la mère n'a pas accepté.
+        // BE 8 (23/11/2026) : un poste n'ENVOIE que les pièces nées des lignes (il les a émises) ; la pièce née du relevé de M9 est celle de la mère : un fileul la reçoit, il ne la renvoie jamais (refus nommé sinon).
+        if (reservesAuMere && c == colFacturesTiers && f['origine'] != origineFactureTiersLignes) continue;
         if (_proprePoste(c, f)) continue;
 
         final cle = _cleSync(c, f);
@@ -392,6 +503,9 @@ class PontActivite {
         distant ??= await transport.liste(c);
         final cible = distant.where((p) => p.id == cle).firstOrNull;
         final existe = cible != null;
+        // Une écriture d'hospitalisation DÉCLARE le rôle de son auteur : la mère relit le droit dans sa matrice (ce champ n'est jamais gardé sur la fiche).
+        final roleDeclare = hosCollectionsFusion.contains(c) || rhCollectionsActivite.contains(c) ? (roleAuteur ?? () => magasin.acteur?.role ?? '')() : null;
+        if (roleDeclare != null && roleDeclare.isNotEmpty) diff[champRoleAuteur] = roleDeclare;
         // Ajout seul : la fiche est déjà au journal, sous la même identité commune : rien à envoyer, jamais une modification.
         if (existe && collectionsAjoutSeul.contains(c)) {
           _base['$c/$cle'] = champs;
@@ -470,6 +584,7 @@ class PontActivite {
       for (final p in await transport.liste(c)) {
         final cle = p.id;
         final distant = p.data;
+        if (hosCollectionsFusion.contains(c) && !hosFicheSynchronisable(c, distant)) continue;
         if (_atomique(c)) {
           final brut = distant['atome'];
           if (brut is! String) continue;
@@ -569,6 +684,10 @@ class PontActivite {
         if (collectionsCircuitAchat.contains(c)) {
           fusionnerCircuitAchat(c, fusion, local, recu, refusLocal: motifsRefus.containsKey('$c/$cle'), posteFileul: reservesAuMere);
         }
+        // HOSPITALISATION : un acte fait ne se défait jamais, le premier fait est gardé, la version la plus récente d'un ordre l'emporte avec son historique (`hosFusionnerRecu`).
+        if (hosCollectionsFusion.contains(c)) {
+          hosFusionnerRecu(c, fusion, local, recu);
+        }
         // PLAN DE TRAVAIL ANNUEL : une adoption, une clôture ou un remplacement que le journal porte n'est jamais défait ; un état réservé que le journal ne porte pas cède.
         if (c == ptaCollectionPlans) {
           fusionnerPlanTravail(fusion, local, recu, refusLocal: motifsRefus.containsKey('$c/$cle'), posteFileul: reservesAuMere);
@@ -584,13 +703,30 @@ class PontActivite {
         _base['$c/$cle'] = recu;
       }
     }
+    n += _traduireReferencesBudget();
+    n += _referencesVersLocal();
     recues.value += n;
+    return n;
+  }
+
+  /// AN (23/11/2026) : LA TRADUCTION AU PASSAGE DU PONT. Quand la mère a numéroté un budget (sa référence provisoire a laissé la place à la définitive, la provisoire est gardée sur la fiche), les actions du
+  /// plan de travail de CE poste qui le désignent par l'ancienne référence désignent la nouvelle. Idempotent : sans correspondance, rien ne change.
+  int _traduireReferencesBudget() {
+    final actions = magasin.collection(ptaCollectionActions);
+    var n = 0;
+    for (final t in gestionTraductionsBudget(magasin.collection('budgets').toutes, actions.toutes)) {
+      if (actions.parId(t.id) == null) continue;
+      actions.mettreAJour(t.id, {'budgetReference': t.reference}, journaliser: false);
+      n++;
+    }
     return n;
   }
 
   /// LOT IMP-E : cette fiche ne part pas au journal (voir [ficheLocaleAuPoste]). Un mouvement ou un lot qui s'appuie sur un article propre à ce poste l'est aussi.
   bool _proprePoste(String c, Fiche f) {
     if (ficheLocaleAuPoste(f)) return true;
+    // Hospitalisation : seuls les ordres (`taches` de type `acte`) et les prescriptions des postes voyagent ; une tâche d'encaissement ou une pièce du téléphone reste où elle est.
+    if (hosCollectionsFusion.contains(c) && !hosFicheSynchronisable(c, f)) return true;
     if ((c == 'mouvements' || c == 'lots') && '${f['produitId'] ?? ''}'.isNotEmpty) {
       final p = magasin.collection('produits').parId(f['produitId']);
       if (p != null && ficheLocaleAuPoste(p)) return true;
@@ -606,7 +742,7 @@ class PontActivite {
   }
 
   Fiche? _parSync(CollectionMagasin col, String cle) {
-    for (final f in col.toutes) {
+    for (final f in col.toutesAvecSupprimees) {
       if (f['idSync'] == cle) return f;
     }
     return null;
@@ -716,15 +852,25 @@ class PontActivite {
           }
           if (!f.containsKey(k)) continue;
           final diff = _n(f[k]) - _totaux[cleC]!;
+          // Décision AB / R 1 du 23/11/2026 : la variation d'un STOCK INITIAL porte la CAUSE de son lot (série tirée du contenu). Déjà comptée (un autre poste a publié le même lot), elle ne
+          // repart pas : aucun double comptage au rejeu du journal.
+          final cause = _causeDe(f, k);
+          if (cause != null) _retirerCause(col, f, k);
           if (diff == 0) continue;
+          if (cause != null && _appliques.contains('cause:$cause|$cleC')) {
+            _totaux[cleC] = _totaux[cleC]! + diff;
+            change = true;
+            continue;
+          }
           final id = '$etiquette~${DateTime.now().microsecondsSinceEpoch}~${_serie++}';
           try {
-            await transport.ecrire(collectionDeltas, id, existe: false, champs: {'cle': cleC, 'delta': diff, 'poste': etiquette});
+            await transport.ecrire(collectionDeltas, id, existe: false, champs: {'cle': cleC, 'delta': diff, 'poste': etiquette, if (cause != null) 'cause': cause});
           } on StateError {
             continue;
           }
           _totaux[cleC] = _totaux[cleC]! + diff;
           _appliques.add(id);
+          if (cause != null) _appliques.add('cause:$cause|$cleC');
           change = true;
           n++;
         }
@@ -732,6 +878,30 @@ class PontActivite {
     }
     if (change) _sauverEtat();
     return n;
+  }
+
+  /// La cause (série du lot de stock initial) en attente de publication sur ce compteur, ou `null`.
+  static String? _causeDe(Fiche f, String champ) {
+    final c = f[champCauseCompteur];
+    final v = c is Map ? c[champ] : null;
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
+  /// Retire la cause d'un compteur une fois traitée (marqueur LOCAL : il ne voyage jamais, voir [marqueursLocaux]).
+  void _retirerCause(CollectionMagasin col, Fiche f, String champ) {
+    final c = f[champCauseCompteur];
+    if (c is! Map) return;
+    final reste = {...c}..remove(champ);
+    final nouveau = {...f};
+    if (reste.isEmpty) {
+      nouveau.remove(champCauseCompteur);
+    } else {
+      nouveau[champCauseCompteur] = reste;
+    }
+    col.appliquerDistante(nouveau);
+    f
+      ..clear()
+      ..addAll(nouveau);
   }
 
   /// Additionne les variations des AUTRES postes aux compteurs locaux (celles que ce poste a lui-même publiées sont déjà comptées).
@@ -752,6 +922,18 @@ class PontActivite {
         _totaux[cleC] = origine != null && origine.containsKey(cible.champ) ? _n(origine[cible.champ]) : (_depart(f, cible.champ) ?? 0);
       }
       final delta = _n(d.data['delta']);
+      final cause = d.data['cause'] is String ? d.data['cause'] as String : null;
+      if (cause != null) {
+        // Le même stock initial (même série) est déjà compté ici : par un autre poste (cause connue), ou par CE poste qui l'a importé et ne l'a pas encore publié (cause en attente sur la fiche).
+        final dejaCompte = _appliques.contains('cause:$cause|$cleC') || _causeDe(f, cible.champ) == cause;
+        if (dejaCompte) {
+          _appliques.add('cause:$cause|$cleC');
+          _appliques.add(d.id);
+          change = true;
+          continue;
+        }
+        _appliques.add('cause:$cause|$cleC');
+      }
       f[cible.champ] = _n(f[cible.champ]) + delta;
       col.appliquerDistante({...f});
       _totaux[cleC] = _totaux[cleC]! + delta;
@@ -824,6 +1006,10 @@ class PontActivite {
       _marquer(col, col.toutes, conflits, 'couvertureEnConflit');
       couverturesEnConflitCompte.value = conflits.length;
     }
+    // DOUBLE ADMINISTRATION (23/11/2026) : deux postes ont administré le même passage ; les deux fiches restent, le conflit est compté ici et nommé au soignant par « Mon service ».
+    if (collections.contains('administrations')) {
+      doublesAdministrationsCompte.value = hosAdministrationsEnDoublon(magasin.collection('administrations').actives).length;
+    }
     var neg = 0;
     for (final e in champsCompteurs.entries) {
       if (!collections.contains(e.key)) continue;
@@ -850,6 +1036,9 @@ class PontActivite {
 
   /// Les vacations qui partagent un agent et un jour avec une autre vacation active (deux postes hors ligne ont posé le même jour).
   final ValueNotifier<int> affectationsEnDoublonCompte = ValueNotifier<int>(0);
+
+  /// Les passages d'administration faits deux fois (même prescription, même ligne, même rang) par deux postes : à constater par l'infirmier responsable (aucune administration n'est perdue).
+  final ValueNotifier<int> doublesAdministrationsCompte = ValueNotifier<int>(0);
 
   /// Les admissions actives dont le lit est aussi pris par une autre admission active (un lit, une admission active).
   final ValueNotifier<int> litsEnConflitCompte = ValueNotifier<int>(0);

@@ -1,5 +1,6 @@
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../donnees/installation_poste.dart' show dateInstallationPoste;
 import '../donnees/magasin.dart';
 
 /// Le service des paramètres branché sur le magasin du poste (lot L0). Les règles sont dans `packages/domaine/lib/src/parametres/` (rejouées sur les vecteurs du
@@ -21,7 +22,27 @@ ServiceParametres serviceParametres(Magasin m, {required String Function() auteu
     ecrireUsage: (id, champs) => usages.inserer({'id': id, 'statut': 'actif', ...champs}),
     auteur: auteur,
     maintenant: horloge ?? DateTime.now,
+    // DATE D'ADOPTION = DATE D'INSTALLATION (décision de l'utilisateur du 10/12/2026) : celle que le poste a enregistrée au premier démarrage, sinon le jour du semis.
+    dateInstallation: () {
+      final d = dateInstallationPoste(m);
+      return d == null ? null : parametreDateIso(d);
+    },
   );
+}
+
+/// LA DATE D'ADOPTION DE LA CONFIGURATION (AAAA-MM-JJ) que la mention « adopté par la Direction le … » affiche hors du registre des paramètres (graine BI-RADS) : la plus
+/// ancienne date écrite dans les versions 0 semées (date d'installation ; un poste installé avant la décision du 10/12/2026 garde la sienne), sinon la date d'installation
+/// enregistrée, sinon `null` (la mention se dit alors sans date : rien n'est inventé).
+String? dateAdoptionConfiguration(Magasin m) {
+  String? min;
+  for (final f in m.collection(parCollectionParametres).toutes) {
+    final a = '${f['adopteLe'] ?? ''}';
+    if (f['version'] != 0 || !Parametres.dateValide(a)) continue;
+    if (min == null || a.compareTo(min) < 0) min = a;
+  }
+  if (min != null) return min;
+  final d = dateInstallationPoste(m);
+  return d == null ? null : parametreDateIso(d);
 }
 
 /// Les SEUILS d'état des échéances fiscales EN VIGUEUR à [date] (paramètres `fiscal.delaiAPayerJours` et `fiscal.delaiDeclarationJours`). Sans fiche en base (poste

@@ -1,0 +1,17 @@
+{
+ "id": "m9-encaissements",
+ "titre": "Encaissements & ventilation des paiements assureurs",
+ "libelle": "Encaissements & ventilation des paiements assureurs",
+ "domaine": "Assurance",
+ "module": "M9",
+ "moduleLibelle": "Assurances & Créances",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m9-encaissements"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 777
+}

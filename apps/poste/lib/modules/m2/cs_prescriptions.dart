@@ -3,12 +3,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
+import '../../donnees/facture_sortie_poste.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/prestations_sejour_poste.dart';
 import '../../donnees/tarifs_poste.dart';
+import '../../impression/apercu.dart';
+import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'cs_commun.dart';
+import 'cs_examens_prescrits.dart';
 import 'cs_modale.dart';
+import 'praticiens_commun.dart';
 
 List<Fiche> _lignes(Object? v) => [
       for (final x in (v as List? ?? const [])) (x as Map).cast<String, Object?>()
@@ -37,7 +43,7 @@ class EcranPrescriptions extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('prescriptions');
     return ListenableBuilder(
-        listenable: Listenable.merge([col, c.magasin.collection('administrations')]),
+        listenable: Listenable.merge([col, c.magasin.collection('administrations'), for (final n in ExamensPrescrits.collections) c.magasin.collection(n)]),
         builder: (ctx, _) => _Corps(c: c, ecran: ctx, col: col));
   }
 }
@@ -65,10 +71,8 @@ class _Corps extends StatelessWidget {
           type: TypeChamp.select,
           requis: true,
           aide: 'Médecins et sages-femmes seulement : l’infirmier n’est pas habilité à prescrire.',
-          options: [
-            for (final x in m.collection('soignants').actives)
-              if (vrai(x['prescrit'])) OptionChamp('${x['id']}', '${x['nomComplet']} — ${x['poste']}')
-          ]),
+          // Soignants habilités ET personnel saisi en RH dont la fonction prescrit (06/12/2026).
+          options: optionsPraticiensParId(m, praticienPrescrit)),
       ChampDef(
           nom: 'origine',
           libelle: 'Origine de la prescription',
@@ -130,6 +134,8 @@ class _Corps extends StatelessWidget {
           pres = csPrescrireSoins(stockDe(c), {
             'patientCode': v['patientCode'],
             'prescripteurId': v['prescripteurId'],
+            // Le nom accompagne l'identifiant : un prescripteur lu du personnel (RH) n'a pas de fiche de soignant où le moteur le relirait.
+            'prescripteur': nomDePraticien(c.magasin, v['prescripteurId']),
             'origine': v['origine'],
             'secteurDestinataire': v['secteurDestinataire'],
             'modalite': v['modalite'],
@@ -266,6 +272,7 @@ class _Corps extends StatelessWidget {
               taille: TailleBouton.sm,
               onPressed: _nouvelle),
       ],
+      archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'prescription'),
       actionsLigne: (context, r) => [
         BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _detail(r)),
         if (c.droit.annuler)
@@ -334,6 +341,11 @@ class _Corps extends StatelessWidget {
             libelle: 'En cours',
             compte: enCours.length,
             construire: (_) => _tableau(enCours)),
+        // Vue transversale laboratoire + imagerie (Direction, 06/12/2026).
+        OngletDef(
+            id: 'examens',
+            libelle: 'Analyses & imagerie',
+            construire: (_) => ExamensPrescrits(c: c, ecran: ecran)),
       ]),
     ]);
   }
@@ -361,13 +373,56 @@ class EcranSalleSoins extends StatelessWidget with EcranMaquette {
   @override
   String get regle => _regle;
 
+  /// FIN DE PRISE EN CHARGE AMBULATOIRE (Direction, 03/12/2026) : « Facturer les soins ambulatoires » ouvre la facture de ce que le patient a reçu au passage (soins, administrations, examens,
+  /// médicaments délivrés), par le moteur de la facture de sortie. ABSENTE de qui n'écrit pas ou n'a pas la facturation ; un refus se nomme (code, motif, geste) et rien n'est écrit.
+  @override
+  List<Widget> actionsEntete(BuildContext context) {
+    final c = ContexteEcran.of(context);
+    final peutFacturer = (c.donnees?.matrice.peutVoir(c.role, 'm8-facturation') ?? true) && c.droit.editer;
+    if (!peutFacturer) return const [];
+    return [
+      BoutonSigh(
+          key: const Key('fin-prise-en-charge:ambulatoire'),
+          libelle: hosFinAmbulatoire.libelleCommande,
+          icone: LucideIcons.receipt,
+          variante: VarianteBouton.secondaire,
+          onPressed: () => _facturerAmbulatoire(context, c)),
+    ];
+  }
+
+  Future<void> _facturerAmbulatoire(BuildContext ecran, ContexteEcran c) async {
+    var deposee = false;
+    await modaleFormulaire(ecran,
+        titre: hosFinAmbulatoire.libelleCommande,
+        sousTitre: 'Soins, administrations, examens et médicaments délivrés au passage, pas encore facturés',
+        taille: TailleModale.md,
+        libelleOk: 'Ouvrir la facture',
+        initial: {'jour': iso(c.aujourdhui)},
+        champs: [
+          ChampDef(nom: 'patientCode', libelle: 'Patient', type: TypeChamp.select, requis: true, col: ColChamp.plein, options: optionsPatientsCs(c.magasin)),
+          const ChampDef(nom: 'jour', libelle: 'Jour du passage', type: TypeChamp.date, requis: true, col: ColChamp.plein),
+        ],
+        valider: (v) {
+          final p = c.magasin.collection('patients').actives.where((x) => x['code'] == v['patientCode']).firstOrNull;
+          if (p == null) return 'Patient introuvable au répertoire.';
+          final jour = DateTime.tryParse('${v['jour'] ?? ''}');
+          if (jour == null) return 'Jour du passage invalide : saisir AAAA-MM-JJ.';
+          final r = PrestationsSejourPoste.proposerFinPriseEnCharge(c.magasin, hosFinAmbulatoire, p['id'], aujourdhui: c.aujourdhui, jour: jour);
+          if (!r.ok) return '${r.refus!.code} — ${r.refus!.motif} ${r.refus!.geste}';
+          FactureSortiePoste.deposerPrestations(p['id'], r.facture!, service: hosFinAmbulatoire.code);
+          deposee = true;
+          return null;
+        });
+    if (deposee) c.aller('m8-facturation');
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final m = c.magasin;
     return ListenableBuilder(
         listenable: Listenable.merge(
-            [m.collection('prescriptions'), m.collection('administrations')]),
+            [m.collection('prescriptions'), m.collection('administrations'), m.collection('factures')]),
         builder: (ctx, _) => _Salle(c: c, ecran: ctx));
   }
 }
@@ -380,11 +435,8 @@ class _Salle extends StatelessWidget {
 
   void _administrer(Fiche r, SoinDu l, Fiche pres) {
     final m = c.magasin;
-    final exs = [
-      for (final x in m.collection('soignants').actives)
-        if (vrai(x['execute']) && ((x['secteurs'] as List?) ?? const []).contains(secteur))
-          OptionChamp('${x['id']}', '${x['nomComplet']} — ${x['poste']}')
-    ];
+    // Soignants habilités ET personnel saisi en RH dont la fonction exécute les soins (06/12/2026).
+    final exs = optionsPraticiensParId(m, (x) => praticienExecute(x) && secSoignantHabiliteAuSecteur(x, secteur));
     modaleFormulaire(ecran,
         titre: 'Administrer — ${l.ligne['libelle']}',
         sousTitre: '${pres['patient']} — passage ${l.rang} sur ${l.total}',
@@ -406,6 +458,14 @@ class _Salle extends StatelessWidget {
               type: TypeChamp.textarea,
               lignes: 2,
               col: ColChamp.plein),
+          // Les CONSOMMABLES utilisés sont TRACÉS sur l'administration (texte « désignation × quantité ; … ») ; leur sortie de stock reste le geste de la pharmacie.
+          const ChampDef(
+              nom: 'consommables',
+              libelle: 'Consommables utilisés',
+              type: TypeChamp.textarea,
+              lignes: 2,
+              col: ColChamp.plein,
+              aide: 'Un consommable par ligne ou séparés par « ; » (ex. : compresses × 2). Tracé sur la fiche de soins ; la sortie de stock relève de la pharmacie.'),
         ],
         valider: (v) {
           final ResultatAdministration res;
@@ -414,11 +474,16 @@ class _Salle extends StatelessWidget {
                 ligneIndex: l.index,
                 secteur: secteur,
                 executantId: v['executantId'],
+                executant: nomDePraticien(c.magasin, v['executantId']),
                 observation: v['observation'] as String?);
           } on RefusCs catch (e) {
             return e.message;
           }
           if (!res.ok) return res.motif;
+          final conso = consommablesSaisis(v['consommables']);
+          if (conso.isNotEmpty && res.administration?['id'] != null) {
+            m.collection('administrations').mettreAJour(res.administration!['id'], {'consommables': conso});
+          }
           ToastsSigh.afficher(ecran, 'Administration n° ${res.rang} enregistrée.',
               type: TypeToast.succes, detail: '${l.ligne['libelle']} — ${pres['patient']}');
           return null;
@@ -444,6 +509,7 @@ class _Salle extends StatelessWidget {
             'total': l.total,
             'motif': l.motif,
             'bloque': l.bloque,
+            'paiement': csStatutPaiementSoin(d.prescription, factures: c.magasin.collection('factures').actives),
             '_pres': d.prescription,
             '_ligne': l,
           }
@@ -501,6 +567,15 @@ class _Salle extends StatelessWidget {
               rendu: (_, r) => r['bloque'] == true
                   ? const BadgeSigh('Non réglée', ton: TonSigh.attention)
                   : const BadgeSigh('Exécutable', ton: TonSigh.succes)),
+          // Statut de PAIEMENT en trois valeurs (et M10), lu de la pièce de caisse ou de la prescription (`csStatutPaiementSoin`).
+          ColonneTableau(
+              cle: 'paiement',
+              libelle: 'Paiement',
+              texte: (r) => csStatutPaiementSoinLu('${r['paiement']}').libelle,
+              rendu: (_, r) {
+                final s = csStatutPaiementSoinLu('${r['paiement']}');
+                return BadgeSigh(s.libelle, ton: switch (s.ton) { 'succes' => TonSigh.succes, 'info' => TonSigh.info, 'navy' => TonSigh.navy, _ => TonSigh.attention });
+              }),
         ],
         actionsLigne: (context, r) {
           if (r['bloque'] == true) {
@@ -525,8 +600,80 @@ class _Salle extends StatelessWidget {
           ];
         },
       ),
+      const SizedBox(height: 16),
+      _SoinsExecutes(c: c, ecran: ecran, secteur: secteur),
     ]);
   }
+}
+
+/// Les consommables saisis (une ligne ou « ; » par consommable), sans vide.
+List<String> consommablesSaisis(Object? v) => [for (final x in '${v ?? ''}'.split(RegExp(r'[;\n]'))) if (x.trim().isNotEmpty) x.trim()];
+
+/// LES SOINS EXÉCUTÉS au poste : chaque administration HORODATÉE (`dateHeure` posée par le moteur), son exécutant (soignant ou agent RH), ses consommables tracés ; la
+/// FICHE DE SOINS imprimée d'une administration, ou de chaque ligne cochée (« Imprimer la sélection »).
+class _SoinsExecutes extends StatelessWidget {
+  const _SoinsExecutes({required this.c, required this.ecran, required this.secteur});
+  final ContexteEcran c;
+  final BuildContext ecran;
+  final String secteur;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [for (final a in c.magasin.collection('administrations').actives) if (a['secteur'] == secteur) a];
+    return TableauSigh(
+      titre: 'Soins exécutés',
+      lignes: rows,
+      taillePage: 10,
+      triInitial: 'dateHeure',
+      sensInitial: 'desc',
+      nomExport: 'soins-executes',
+      proposerImport: false,
+      messageVide: 'Aucun soin exécuté à ce poste.',
+      documentLigne: (ctx, r) => pieceFicheSoins(ContexteEcran.of(ctx), r),
+      colonnes: [
+        ColonneTableau(cle: 'dateHeure', libelle: 'Exécuté le', texte: (r) => texteDateHeureCs(r['dateHeure'])),
+        ColonneTableau(cle: 'patient', libelle: 'Patient', texte: (r) => '${r['patient']} — ${r['patientCode']}'),
+        const ColonneTableau(cle: 'libelle', libelle: 'Acte ou produit'),
+        ColonneTableau(cle: 'rang', libelle: 'Passage', texte: (r) => '${r['rang']} / ${r['total']}'),
+        ColonneTableau(cle: 'executant', libelle: 'Exécutant', texte: (r) => '${r['executant'] ?? '—'}'),
+        ColonneTableau(
+            cle: 'consommables',
+            libelle: 'Consommables',
+            texte: (r) => (r['consommables'] is List && (r['consommables'] as List).isNotEmpty) ? (r['consommables'] as List).join(' ; ') : '—'),
+      ],
+      actionsLigne: (ctx, r) => [
+        BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer la fiche de soins', onPressed: () => afficherApercu(ecran, pieceFicheSoins(c, r))),
+      ],
+    );
+  }
+}
+
+/// LA FICHE DE SOINS d'une administration : patient, prescription, acte, passage, exécutant, heure, consommables, observation ; signée par l'exécutant.
+PieceA4 pieceFicheSoins(ContexteEcran c, Fiche a) {
+  final conso = a['consommables'] is List ? [for (final x in a['consommables'] as List) '$x'] : const <String>[];
+  return PieceA4(
+    titre: 'Fiche de soins',
+    sousTitre: '${a['reference'] ?? ''}',
+    reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+    utilisateur: acteur(c).nom,
+    edite: c.aujourdhui,
+    cartouche: [
+      ('Patient', '${a['patient'] ?? ''}'),
+      ('Dossier', '${a['patientCode'] ?? ''}'),
+      ('Prescription', '${a['prescriptionRef'] ?? '—'}'),
+      ('Acte ou produit', '${a['libelle'] ?? ''}'),
+      ('Passage', '${a['rang']} / ${a['total']}'),
+      ('Exécuté le', texteDateHeureCs(a['dateHeure'])),
+      ('Exécutant', '${a['executant'] ?? '—'}'),
+      ('Poste', csLibelleSecteur(a['secteur'])),
+    ],
+    blocs: [
+      const BlocTexte('Consommables utilisés', gras: true),
+      BlocTexte(conso.isEmpty ? 'Aucun consommable tracé.' : conso.join(' ; '), italique: conso.isEmpty),
+      if (vrai(a['observation'])) ...[const BlocTexte('Observation', gras: true), BlocTexte('${a['observation']}')],
+    ],
+    signatures: [Signature('L’exécutant', nom: '${a['executant'] ?? ''}', mention: 'Signature')],
+  );
 }
 
 bool _toutesSansPrix(Map<String, Object?> r) {

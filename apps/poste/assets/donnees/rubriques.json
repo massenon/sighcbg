@@ -34,7 +34,7 @@
   {
    "ecran": "cfg-organisation",
    "onglet": "secteurs",
-   "label": "Secteurs de la clinique (NS 145)",
+   "label": "Secteurs de la clinique",
    "motsCles": "secteur service responsable adjoint NS 145 répartition accueil maternité bloc laboratoire"
   },
   {
@@ -196,7 +196,7 @@
   {
    "ecran": "m10-dashboard",
    "onglet": "primes",
-   "label": "Primes (NS 132)",
+   "label": "Primes",
    "motsCles": "prime garde permanence bloc accouchement NS 132 rémunération"
   },
   {

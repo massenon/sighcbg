@@ -8,7 +8,9 @@ import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import '../cfg/cfb_livraison.dart' show LivraisonJeu;
 import '../cfg/cfg_base_portable.dart' show CartePreparerMaj;
+import '../cfg/cfg_parcours_maj.dart' show CarteParcoursMaj;
 import 'mrc_commun.dart';
 import 'mrc_sources.dart';
 
@@ -166,8 +168,9 @@ class _CorpsEtape extends StatelessWidget {
       case 'administrateur':
         actions.add(BoutonSigh(libelle: 'Ouvrir la gestion des comptes', variante: VarianteBouton.secondaire, onPressed: () => aller('m14-utilisateurs')));
       case 'jeu_depart':
-        actions.add(BoutonSigh(libelle: 'Ouvrir la réinitialisation de production', variante: VarianteBouton.secondaire, onPressed: () => aller('mere-reinit')));
-        if (peutAgir && !fait) {
+        // Build « sans jeu » : pas de jeu de départ à choisir, ni lien, ni bouton (l'étape est constatée faite par la source).
+        if (LivraisonJeu.avecJeu) actions.add(BoutonSigh(libelle: 'Ouvrir la réinitialisation de production', variante: VarianteBouton.secondaire, onPressed: () => aller('mere-reinit')));
+        if (peutAgir && !fait && LivraisonJeu.avecJeu) {
           actions.add(BoutonSigh(
               libelle: 'Consigner : jeu de démonstration conservé',
               variante: VarianteBouton.secondaire,
@@ -289,8 +292,10 @@ class _EtatMisesAJour extends MrcEtatEcran<EcranMereMisesAJour> {
       // La préparation d'une mise à jour (décision 12, 17/11/2026) : sauvegarde vérifiée + export vérifié, sinon l'installeur bloque. La carte est celle de « Export, import et mise à jour ».
       const CartePreparerMaj(),
       const SizedBox(height: 16),
+      const CarteParcoursMaj(),
+      const SizedBox(height: 16),
       const NoteSigh(
-          'Ce que cet écran ne vérifie pas : le moteur n’enregistre ni la version d’application ni la version de schéma des appareils, et ne refuse encore aucun poste trop ancien (le code 426 schema_incompatible est défini par la spécification, pas appliqué). Un état « Inconnu » ne rassure jamais. Aucun mécanisme de distribution des mises à jour n’existe (installateur, E8) : « Planifier le déploiement » est refusé en le disant.',
+          'Ce que cet écran ne vérifie pas : le moteur n’enregistre pas la version d’application des appareils ; la mère retient le FORMAT des données déclaré par chaque fileul et refuse un fileul dont le FORMAT des données s’écarte du sien de plus que la tolérance (erreur 426 nommée, la file du fileul est gardée), mais la version de l’application n’est pas contrôlée. Un état « Inconnu » ne rassure jamais. Aucun mécanisme de distribution des mises à jour n’existe (installateur, E8) : « Planifier le déploiement » est refusé en le disant.',
           ton: TonSigh.attention,
           icone: LucideIcons.triangleAlert),
     ]);
@@ -309,7 +314,7 @@ class EcranMereImport extends StatefulWidget with EcranMaquette {
   @override
   String get titre => 'Import de migration';
   @override
-  String get description => 'Reprise des données existantes (SAGE, classeurs, jeux de départ) avec traçabilité complète.';
+  String get description => 'Reprise des données existantes (inventaire de stock, classeurs, jeux de départ) avec traçabilité complète.';
   @override
   State<EcranMereImport> createState() => _EtatImport();
 }
@@ -365,7 +370,7 @@ class _EtatImport extends MrcEtatEcran<EcranMereImport> {
               vide: 'Aucun lot importé ni refusé sur ce poste.')),
       const SizedBox(height: 16),
       const NoteSigh(
-          'Profil disponible : inventaire SAGE (Grand Stock). Colonnes : reference; designation; quantite; pr_unitaire; categorie (unite facultative). Le prix de revient nul signale un article non valorisé, jamais valorisé d’office ; le prix de vente reprend le prix d’achat (RG-02) ; aucun seuil d’alerte n’est inventé. Les classeurs Excel ne se lisent pas encore : les exporter en CSV. Le sélecteur de fichier natif est absent (D5) : on saisit le chemin.',
+          'Profil disponible : inventaire de stock (Grand Stock). Colonnes : reference; designation; quantite; pr_unitaire; categorie (unite facultative). Le prix de revient nul signale un article non valorisé, jamais valorisé d’office ; le prix de vente reprend le prix d’achat ; aucun seuil d’alerte n’est inventé. Les classeurs Excel ne se lisent pas encore : les exporter en CSV. Le sélecteur de fichier natif est absent (D5) : on saisit le chemin.',
           icone: LucideIcons.info),
     ]);
   }
@@ -407,7 +412,7 @@ class _EtatModaleImport extends State<_ModaleImport> {
       if (mounted) setState(() => _erreur = 'Fichier illisible : $chemin ($e). Rien n’a été écrit.');
       return;
     }
-    final a = mrcAnalyserImport(texte, mrcProfilSage, codesExistants: widget.src.codesExistants(mrcProfilSage));
+    final a = mrcAnalyserImport(texte, mrcProfilInventaire, codesExistants: widget.src.codesExistants(mrcProfilInventaire));
     if (!a.accepte) widget.src.consignerRefus(a, fichier: chemin, par: widget.par);
     if (!mounted) return;
     setState(() {
@@ -422,7 +427,7 @@ class _EtatModaleImport extends State<_ModaleImport> {
     final ok = await confirmerSigh(context,
         titre: 'Valider et importer ce lot ?',
         message:
-            '${a.lignes.length} ligne(s) du fichier « $_fichier » vont s’écrire dans « ${a.profil.collection} » en un seul geste, au nom de ${widget.par} (validé par). Un article importé s’archive, il ne se supprime pas (RG-14).',
+            '${a.lignes.length} ligne(s) du fichier « $_fichier » vont s’écrire dans « ${a.profil.collection} » en un seul geste, au nom de ${widget.par} (validé par). Un article importé s’archive, il ne se supprime pas.',
         libelleOk: 'Valider et importer');
     if (!ok || !mounted) return;
     setState(() => _occupe = true);
@@ -440,7 +445,7 @@ class _EtatModaleImport extends State<_ModaleImport> {
   Widget build(BuildContext context) {
     final a = _analyse;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      const Text('Profil : Inventaire SAGE (Grand Stock)', style: TextStyle(color: JetonsShell.slate700, fontSize: 13, fontWeight: FontWeight.w600)),
+      const Text('Profil : Inventaire de stock (Grand Stock)', style: TextStyle(color: JetonsShell.slate700, fontSize: 13, fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
       TextField(
           key: const Key('mrc-chemin'),

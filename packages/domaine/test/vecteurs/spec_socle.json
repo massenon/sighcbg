@@ -1,0 +1,147 @@
+{
+  "_doc": "Spécification Spécialités, Direction, 08/12/2026 : scores standard selon leur définition publiée (Glasgow : échelle hosGlasgow ; ASA : échelle du bloc ; force MRC 0 à 5 ; EVA 0 à 10 ; terme et date prévue d'accouchement = DDR + durée de référence réglée à la fiche, 280 jours de Naegele ou 287 jours rejoués ici, aucune en graine), compte rendu verrouillé, séances sous accord préalable, synthèse comparée. Rejoués par test/spec_socle_test.dart.",
+  "glasgow": [
+    {"reponses": {"glasgow_y": 4, "glasgow_v": 5, "glasgow_m": 6}, "score": 15, "interpretation": "Normal (15)"},
+    {"reponses": {"glasgow_y": 1, "glasgow_v": 1, "glasgow_m": 1}, "score": 3, "interpretation": "Coma (≤ 8) — alerte critique"},
+    {"reponses": {"glasgow_y": 3, "glasgow_v": 4, "glasgow_m": 5}, "score": 12, "interpretation": "Altéré (9–14)"},
+    {"reponses": {"glasgow_y": 2, "glasgow_v": 2, "glasgow_m": 4}, "score": 8, "interpretation": "Coma (≤ 8) — alerte critique"},
+    {"reponses": {"glasgow_y": 3, "glasgow_v": 2, "glasgow_m": 4}, "score": 9, "interpretation": "Altéré (9–14)"},
+    {"reponses": {"glasgow_y": 4, "glasgow_v": 5}, "refus": "GLASGOW_INCOMPLET"},
+    {"reponses": {"glasgow_y": 5, "glasgow_v": 5, "glasgow_m": 6}, "refus": "GLASGOW_AXE_INVALIDE"},
+    {"reponses": {"glasgow_y": 0, "glasgow_v": 5, "glasgow_m": 6}, "refus": "GLASGOW_AXE_INVALIDE"},
+    {"reponses": {"glasgow_y": 4, "glasgow_v": 2.5, "glasgow_m": 6}, "refus": "GLASGOW_AXE_INVALIDE"}
+  ],
+  "asa": [
+    {"valeur": "I", "classe": "I", "interpretation": "ASA I — patient sain"},
+    {"valeur": "ASA III — maladie systémique sévère", "classe": "III", "interpretation": "ASA III — maladie systémique sévère"},
+    {"valeur": "II", "urgence": "Urgence", "classe": "IIE", "interpretation": "ASA II — maladie systémique légère — urgence (E)"},
+    {"valeur": "V", "urgence": "Programmée", "classe": "V", "interpretation": "ASA V — moribond, survie improbable sans intervention"},
+    {"valeur": "VII", "refus": "ASA_INVALIDE"},
+    {"valeur": "", "refus": "ASA_ABSENTE"}
+  ],
+  "force": [
+    {"valeur": 0, "cote": 0, "libelle": "Aucune contraction"},
+    {"valeur": 3, "cote": 3, "libelle": "Mouvement contre la pesanteur"},
+    {"valeur": 5, "cote": 5, "libelle": "Force normale"},
+    {"valeur": 6, "refus": "FORCE_INVALIDE"},
+    {"valeur": 2.5, "refus": "FORCE_INVALIDE"},
+    {"valeur": null, "refus": "FORCE_ABSENTE"}
+  ],
+  "ipss": [
+    {"reponses": {"ipss_1": 0, "ipss_2": 0, "ipss_3": 0, "ipss_4": 0, "ipss_5": 0, "ipss_6": 0, "ipss_7": 0}, "score": 0, "interpretation": "Symptômes légers"},
+    {"reponses": {"ipss_1": 1, "ipss_2": 1, "ipss_3": 1, "ipss_4": 1, "ipss_5": 1, "ipss_6": 1, "ipss_7": 1}, "score": 7, "interpretation": "Symptômes légers"},
+    {"reponses": {"ipss_1": 2, "ipss_2": 1, "ipss_3": 1, "ipss_4": 1, "ipss_5": 1, "ipss_6": 1, "ipss_7": 1}, "score": 8, "interpretation": "Symptômes modérés"},
+    {"reponses": {"ipss_1": 3, "ipss_2": 3, "ipss_3": 3, "ipss_4": 3, "ipss_5": 3, "ipss_6": 3, "ipss_7": 1}, "score": 19, "interpretation": "Symptômes modérés"},
+    {"reponses": {"ipss_1": 3, "ipss_2": 3, "ipss_3": 3, "ipss_4": 3, "ipss_5": 3, "ipss_6": 3, "ipss_7": 2}, "score": 20, "interpretation": "Symptômes sévères"},
+    {"reponses": {"ipss_1": 5, "ipss_2": 5, "ipss_3": 5, "ipss_4": 5, "ipss_5": 5, "ipss_6": 5, "ipss_7": 5}, "score": 35, "interpretation": "Symptômes sévères"},
+    {"reponses": {"ipss_1": 2}, "refus": "IPSS_INCOMPLET"}
+  ],
+  "das28": [
+    {"nad": 4, "nag": 2, "egp": 50, "vs": 30, "score": 4.6, "formule": "DAS28-VS", "interpretation": "Activité modérée"},
+    {"nad": 0, "nag": 0, "egp": 0, "vs": 5, "score": 1.13, "formule": "DAS28-VS", "interpretation": "Rémission"},
+    {"nad": 1, "nag": 1, "egp": 20, "vs": 10, "score": 2.73, "formule": "DAS28-VS", "interpretation": "Activité faible"},
+    {"nad": 20, "nag": 15, "egp": 90, "vs": 80, "score": 7.92, "formule": "DAS28-VS", "interpretation": "Activité élevée"},
+    {"nad": 4, "nag": 2, "egp": 50, "crp": 10, "score": 4.04, "formule": "DAS28-CRP", "interpretation": "Activité modérée"},
+    {"nad": 0, "nag": 0, "egp": 10, "crp": 1, "score": 1.35, "formule": "DAS28-CRP", "interpretation": "Rémission"},
+    {"nad": 4, "nag": 2, "egp": 50, "refus": "DAS28_SANS_MARQUEUR"}
+  ],
+  "posologie": [
+    {"cas": "produit exact : poids × dose saisie", "poids": 12, "mgkg": 50, "dose": 600},
+    {"cas": "réparti en prises", "poids": 12, "mgkg": 50, "prises": 3, "dose": 600, "parPrise": 200},
+    {"cas": "plafond saisi par le médecin, dit", "poids": 20, "mgkg": 100, "max": 1500, "dose": 1500, "plafonnee": true},
+    {"cas": "aucune dose par défaut : sans dose saisie, rien n'est proposé", "poids": 12, "refus": "POSOLOGIE_DOSE_ABSENTE"},
+    {"cas": "sans poids", "mgkg": 50, "refus": "POSOLOGIE_POIDS_INVALIDE"}
+  ],
+  "seuils": [
+    {"code": "psa", "valeur": 5.2, "seuil": 4, "depasse": true},
+    {"code": "psa", "valeur": 2.1, "seuil": 4, "depasse": false},
+    {"code": "hba1c", "valeur": 8.1, "seuil": 7, "depasse": true},
+    {"code": "tension_od", "valeur": 18, "seuil": 21, "depasse": false},
+    {"code": "tension_og", "valeur": 24, "seuil": 21, "depasse": true},
+    {"code": "psa", "valeur": 5.2, "seuilsFiche": {"psa": 6}, "seuil": 6, "depasse": false},
+    {"code": "poids", "valeur": 70, "absent": true}
+  ],
+  "eva": [
+    {"valeur": 0, "resultat": 0, "interpretation": "Absence de douleur"},
+    {"valeur": 3, "resultat": 3, "interpretation": "Douleur légère"},
+    {"valeur": 4, "resultat": 4, "interpretation": "Douleur modérée"},
+    {"valeur": "7,5", "resultat": 7.5, "interpretation": "Douleur sévère"},
+    {"valeur": 11, "refus": "EVA_INVALIDE"},
+    {"valeur": "", "refus": "EVA_ABSENTE"}
+  ],
+  "terme": [
+    {"ddr": "2026-01-01", "jour": "2026-03-01", "joursReference": 280, "dpa": "2026-10-08", "semaines": 8, "jours": 3},
+    {"ddr": "2026-02-28", "jour": "2026-02-28", "joursReference": 280, "dpa": "2026-12-05", "semaines": 0, "jours": 0},
+    {"ddr": "2026-01-01", "jour": "2026-03-01", "joursReference": 287, "dpa": "2026-10-15", "semaines": 8, "jours": 3},
+    {"ddr": "2026-01-01", "jour": "2026-03-01", "semaines": 8, "jours": 3, "refus": "DUREE_REFERENCE_NON_REGLEE"},
+    {"ddr": "", "jour": "2026-03-01", "refus": "DDR_ABSENTE"},
+    {"ddr": "2026-05-01", "jour": "2026-03-01", "refus": "DDR_FUTURE"}
+  ],
+  "cr": [
+    {"consultation": {"diagnostic": "Lombalgie"}, "refusModification": null, "refusValidation": null},
+    {"consultation": {"diagnostic": ""}, "refusModification": null, "refusValidation": "CR_SANS_CONCLUSION"},
+    {"consultation": {"diagnostic": "Lombalgie", "verrouille": true, "valideLe": "2026-12-08T09:00:00.000Z", "validePar": "Praticien"}, "refusModification": "CR_VERROUILLE", "refusValidation": "CR_VERROUILLE"}
+  ],
+  "seances": [
+    {
+      "cas": "bilan initial sous accord de 3 séances",
+      "consultations": [{"id": "C1", "date": "2026-08-01T09:00", "reponses": {"seances_prevues": 10, "seances_accordees": 3, "accord_reference": "ACC-1"}}],
+      "alerteAvant": null,
+      "statut": "bilan_initial", "faites": 1, "restantesAccord": 2, "refusPointage": null
+    },
+    {
+      "cas": "compteur décrémenté, alerte à 1 séance restante",
+      "consultations": [
+        {"id": "C1", "date": "2026-08-01T09:00", "reponses": {"seances_prevues": 10, "seances_accordees": 3}},
+        {"id": "C2", "date": "2026-08-03T09:00", "reponses": {}}
+      ],
+      "alerteAvant": 1,
+      "statut": "a_renouveler", "faites": 2, "restantesAccord": 1, "refusPointage": null
+    },
+    {
+      "cas": "accord épuisé : la séance suivante est refusée",
+      "consultations": [
+        {"id": "C1", "date": "2026-08-01T09:00", "reponses": {"seances_prevues": 10, "seances_accordees": 3}},
+        {"id": "C2", "date": "2026-08-03T09:00", "reponses": {}},
+        {"id": "C3", "date": "2026-08-05T09:00", "reponses": {}}
+      ],
+      "alerteAvant": null,
+      "statut": "a_renouveler", "faites": 3, "restantesAccord": 0, "refusPointage": "ACCORD_M9_EPUISE"
+    },
+    {
+      "cas": "sans accord : pas de compteur d'accord, la prescription seule",
+      "consultations": [
+        {"id": "C1", "date": "2026-08-01T09:00", "reponses": {"seances_prevues": 4}},
+        {"id": "C2", "date": "2026-08-03T09:00", "reponses": {}}
+      ],
+      "alerteAvant": null,
+      "statut": "en_cours", "faites": 2, "restantesAccord": null, "refusPointage": null
+    },
+    {
+      "cas": "série clôturée",
+      "consultations": [
+        {"id": "C1", "date": "2026-08-01T09:00", "reponses": {"seances_prevues": 4}},
+        {"id": "C2", "date": "2026-08-03T09:00", "reponses": {"fin_serie": "Oui"}}
+      ],
+      "alerteAvant": null,
+      "statut": "cloture", "faites": 2, "restantesAccord": null, "refusPointage": "SERIE_CLOTUREE"
+    }
+  ],
+  "synthese": {
+    "consultations": [
+      {"statut": "terminee", "specialite": "cardiologie", "date": "2026-12-03T09:00", "tarif": 10000},
+      {"statut": "terminee", "specialite": "cardiologie", "date": "2026-11-20T09:00", "tarif": 10000},
+      {"statut": "terminee", "specialite": "pediatrie", "date": "2026-12-05T09:00", "tarif": 5000},
+      {"statut": "planifiee", "specialite": "pediatrie", "date": "2026-12-06T09:00", "tarif": 5000},
+      {"statut": "terminee", "specialite": "pediatrie", "date": "2026-10-20T09:00", "tarif": 5000}
+    ],
+    "du": "2026-12-01", "au": "2026-12-08",
+    "duPrecedent": "2026-11-23", "auPrecedent": "2026-11-30",
+    "courant": 2, "precedent": 0, "factureCourant": 15000
+  },
+  "ecart": [
+    {"courant": 5, "precedent": 4, "texte": "+1 (+25 %)"},
+    {"courant": 3, "precedent": 4, "texte": "−1 (−25 %)"},
+    {"courant": 4, "precedent": 0, "texte": "+4 (période précédente nulle)"}
+  ]
+}

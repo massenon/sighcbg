@@ -106,7 +106,7 @@ void main() {
       });
     }
 
-    test('RG-03 : aucun cas ne laisse un stock de détail négatif', () {
+    test('Aucun cas ne laisse un stock de détail négatif', () {
       for (final c in cas) {
         final s = (c['sortie']! as Map).cast<String, Object?>();
         for (final p in liste(s['produits'])) {
@@ -248,7 +248,7 @@ void main() {
       expect(r.tachesFermees.single.patch['statut'], 'fait');
     });
 
-    test('une ligne non couverte : la modale renvoie aux transferts, la délivrance est refusée (RG-03)', () {
+    test('une ligne non couverte : la modale renvoie aux transferts, la délivrance est refusée', () {
       final a = liste(d['actions']).firstWhere((x) => x['ordonnance'] == 'ORD-D2');
       final ord = liste(e['ordonnances']).firstWhere((o) => o['numero'] == 'ORD-D2');
       final etat = verifierStock(ord, liste(e['produits']));

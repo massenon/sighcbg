@@ -11,18 +11,18 @@
   {
    "libelle": "Tarifs et prix",
    "rect": [
-    715.6,
+    768.5,
     141.0,
     141.3,
     38.0
    ]
   },
   {
-   "libelle": "Catalogue tarifaire (deux prix)",
+   "libelle": "Fiche acte / prestation",
    "rect": [
-    864.9,
+    917.8,
     141.0,
-    261.9,
+    209.0,
     38.0
    ]
   },
@@ -151,6 +151,12 @@
    1440.0,
    2300.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   2300.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -166,7 +172,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -188,22 +194,52 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   324.2,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   944.4,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   1047.8,
+   808.4,
    10.0,
    36.0,
    36.0
+  ],
+  "barre-plein-ecran": [
+   848.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   892.4,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.8,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1157.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1182.2,
+   14.0,
+   9.0,
+   9.0
   ],
   "barre-cloche": [
    1197.2,
@@ -244,67 +280,79 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Financier": [
-   331.9,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   118.1,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   449.9,
+   849.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   523.9,
+   904.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   678.6,
+   1032.1,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   805.8,
+  "raccourci-Assistant": [
+   1136.5,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   906.8,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1046.1,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1164.0,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -346,7 +394,7 @@
   "fil-lien:2": [
    166.5,
    116.0,
-   132.1,
+   121.9,
    17.0
   ],
   "titre-page": [
@@ -534,23 +582,50 @@
   {
    "message": "Actions rapides",
    "rect": [
-    944.4,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    1047.8,
+    808.4,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "4 alerte(s) en attente",
+   "message": "Plein écran (F11)",
+   "rect": [
+    848.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    892.4,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.8,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1157.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "6 alerte(s) en attente",
    "rect": [
     1197.2,
     10.0,

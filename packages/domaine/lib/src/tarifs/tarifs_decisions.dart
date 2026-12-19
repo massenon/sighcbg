@@ -2,7 +2,7 @@
 ///
 /// Le catalogue de départ portait `CERT-APT` deux fois : « Certificat médical d'aptitude » à 7 000 et « Certificat d'aptitude » à 5 000 (E2578, E3000). La Direction a TRANCHÉ par
 /// note : ce sont deux prestations ; la seconde reçoit le code **CERT-APT-2**, le libellé « Certificat d'aptitude », le prix de **5 000**, couverture SOS seule, et se délivre par le
-/// générateur des pièces numérotées (type de pièce `patTypePieceCertificatAptitude2`). Ce fichier porte la décision comme une DONNÉE datée et sourcée ; le poste mère l'AMORCE
+/// générateur des pièces numérotées (le type de pièce `TPC16` : une référence, plus amorcée par le code depuis le 25/11/2026). Ce fichier porte la décision comme une DONNÉE datée et sourcée ; le poste mère l'AMORCE
 /// (rejouable, sans rien écraser) :
 ///  * la prestation naît au référentiel avec UNE version datée du jour de la note (origine `note-direction`), validée (la Direction a décidé le prix) mais marquée « provisoire,
 ///    à confirmer » : aucun document (grille) ne la porte encore ;
@@ -72,10 +72,11 @@ const List<TarPrestationDecidee> tarPrestationsDecidees = [
     assurable: 'sos',
     dateEffet: '2026-11-16',
     origine: 'note-direction',
-    source: 'Note de la Direction du 16/11/2026 (section AJ)',
-    motif: 'Prix fixé par la note de la Direction du 16/11/2026 (second certificat d’aptitude, couverture SOS seule) : à confirmer par un document, aucune grille Baguidi remise.',
+    source: 'Note de la Direction (section AJ)',
+    motif: 'Prix fixé et validé par la Direction (second certificat d’aptitude, couverture SOS seule) ; modifiable ensuite par une nouvelle version datée.',
     distinctDe: 'CERT-APT',
     typePieceId: 'TPC16',
+    aConfirmer: false,
   ),
 ];
 
@@ -128,7 +129,7 @@ AmorceDecisions tarAmorcerDecisions(ReferentielTarifs h, {required Iterable<Fich
         'dateEffet': d.dateEffet,
         'motif': d.motif,
         if (d.aConfirmer) 'provisoire': true,
-        'decidePar': 'Direction (note du 16/11/2026)',
+        'decidePar': 'Direction',
         'decideLe': d.dateEffet,
       });
     }
@@ -145,7 +146,7 @@ AmorceDecisions tarAmorcerDecisions(ReferentielTarifs h, {required Iterable<Fich
           'codeAnterieur': d.distinctDe,
           'distinctDe': d.distinctDe,
           'motifDistinct': d.source,
-          'distinctPar': 'Direction (note du 16/11/2026)',
+          'distinctPar': 'Direction',
           'distinctLe': d.dateEffet,
         }
       ));

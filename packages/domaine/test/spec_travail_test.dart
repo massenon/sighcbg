@@ -9,11 +9,17 @@ void main() {
     expect(mdtNature('inconnue'), isNull);
   });
 
-  test('la fiche d\'aptitude est une pièce tarifée par la caisse sur MT-FAP, sans collision de sigle', () {
-    expect(mdtTypePiece.tarifCode, 'MT-FAP');
-    expect(mdtTypePiece.sigle, 'FAP');
-    expect(mdtTypePiece.collision, isNull);
-    expect(patTypesPiece.any((t) => t.sigle == 'FAP'), isFalse);
+  test('la fiche d\'aptitude : son type se LIT de la collection (celui que tarife MT-FAP) ; sans lui, refus nommé, rien n’est inventé', () {
+    expect(mdtCodeTarifFicheAptitude, 'MT-FAP');
+    expect(mdtTypePieceFicheAptitude(const []), isNull);
+    expect(mdtRefusTypeFicheAptitude(const [])!.code, 'TYPE_FICHE_APTITUDE_ABSENT');
+    final types = [
+      {'id': 'TPC-A', 'sigle': 'CMA', 'libelle': 'Autre', 'direction': 'DG/DE', 'tarifCode': 'CERT-APT'},
+      {'id': 'TPC-F', 'sigle': 'FAP', 'libelle': 'Fiche d’aptitude', 'direction': 'DM/DA', 'tarifCode': 'MT-FAP'},
+    ];
+    expect(mdtTypePieceFicheAptitude(types)!.id, 'TPC-F');
+    expect(mdtRefusTypeFicheAptitude(types), isNull);
+    expect(mdtTypePieceFicheAptitude([{...types.last, 'statut': 'archive'}]), isNull, reason: 'un type archivé ne délivre plus');
   });
 
   test('validité : douze mois, aucune pour une inaptitude définitive', () {

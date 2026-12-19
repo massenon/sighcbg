@@ -9,9 +9,10 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import 'rha_commun.dart' show voitRemunerationAgent;
+import 'rha_planning_perso.dart';
 import 'rhb_circuit.dart' show rhbPlanningPoste, rhbToastRefus;
 import 'rhb_commun.dart';
-import 'rhb_planning.dart' show honoraireReserve;
+import 'rhb_planning.dart' show honoraireReserve, honoraireReserveCourt;
 
 /// PLANNING INDIVIDUEL (Direction, 16/11/2026, `docs/prd/DECISIONS-16-11-ASSISTANT-AI-AK.md` §8) : l'onglet « Planning individuel » de la fiche du personnel — le régime
 /// EFFECTIF de l'agent (catégorie, dérogation champ par champ ou remplacement), champ par champ avec sa provenance et ses valeurs d'attente, son calendrier de la semaine
@@ -58,11 +59,12 @@ String texteChampRegime(RegimeRhResolu r, String champ, {bool montants = true}) 
     case 'repos':
       return r.repos == null ? 'Aucun repos codifié' : rhbTypePlanningLabel(r.repos);
     case 'cycle':
-      return r.cycle == null ? '—' : '${nombre(r.cycle)} jours';
+      return r.cycle == null ? (r.mode == modeRemplacementRh ? 'Non défini' : '—') : '${nombre(r.cycle)} jours';
     case 'honoraire':
-      if (r.honoraire == null) return 'Aucun';
+      if (r.honoraire == null) return r.mode == modeRemplacementRh ? 'Non défini' : 'Aucun';
       return montants ? money(r.honoraire) : honoraireReserve;
     case 'honorairePeriodicite':
+      if (r.honoraire == null && r.mode == modeRemplacementRh) return 'Non définie';
       return r.honoraire == null ? '—' : (r.honorairePeriodicite == 'occurrence' ? 'Par occurrence' : 'Mensuelle');
     case 'heureDebut':
       return r.heureDebut ?? 'Selon la vacation (référentiel)';
@@ -184,7 +186,7 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
     return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: ListenableBuilder(
-            listenable: Listenable.merge([for (final n in const ['planning', 'conges', 'regimesTravail', 'regimesIndividuels']) c.magasin.collection(n)]),
+            listenable: Listenable.merge([for (final n in const ['planning', 'conges', 'regimesTravail', 'regimesIndividuels', 'planningsPersonnalises']) c.magasin.collection(n)]),
             builder: (context, _) => _corps(context, c, d)));
   }
 
@@ -198,6 +200,8 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
     final historique = p.historique(e['id']);
     final travaillees = cal.where((j) => j.vacation != null && (rhbTypePlanning(j.vacation!['type'])?.duree ?? 0) > 0).toList();
     final hon = p.honoraireMois(e, ref.year, ref.month);
+    // LE PÉRIMÈTRE D'ÉQUIPE (BF, 23/11/2026) : le Surveillant ne règle le régime que de SON équipe ; hors de la portée, les commandes sont ABSENTES et le refus se lit.
+    final hors = p.perimetreEquipe(e);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       CarteRegimeEffectif(
         regime: regime,
@@ -210,7 +214,7 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
                 taille: TailleBouton.sm,
                 variante: VarianteBouton.secondaire,
                 onPressed: () => _historique(widget.ctx, historique, d.montants)),
-          if (d.ecrire) ...[
+          if (d.ecrire && hors == null) ...[
             BoutonSigh(libelle: 'Déroger', icone: LucideIcons.userCog, taille: TailleBouton.sm, onPressed: () => ouvrirSaisieRegime(widget.ctx, c, p, e, modeDerogationRh)),
             BoutonSigh(
                 libelle: 'Remplacer le régime',
@@ -229,22 +233,25 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
         ],
       ),
       const SizedBox(height: 16),
-      KpiGrilleSigh(colonnes: 4, kpis: [
-        KpiSigh(libelle: 'Vacations travaillées', valeur: nombre(travaillees.length), icone: LucideIcons.calendarCheck, ton: TonSigh.navy),
+      // PANNEAU LATÉRAL (Direction, 08/12/2026) : la fiche de l'agent s'ouvre dans un panneau étroit ; quatre colonnes y tronquaient les libellés. Deux colonnes (grille 2 × 2),
+      // libellés courts, cartes compactes sans pastille d'icône (la largeur va au texte), et un montant masqué se dit par un tiret, la raison en petit (jamais la phrase à la
+      // taille d'un chiffre).
+      KpiGrilleSigh(key: const Key('pli:compteurs'), colonnes: 2, kpis: [
+        KpiSigh(libelle: 'Vacations travaillées', valeur: nombre(travaillees.length), ton: TonSigh.navy),
         KpiSigh(
             libelle: 'Gardes',
             valeur: nombre(cal.where((j) => vacationsGardeRh.contains(j.vacation?['type']) || j.vacation?['type'] == 'garde_soins').length),
-            icone: LucideIcons.moon,
             ton: TonSigh.danger),
-        KpiSigh(libelle: 'Repos et congés', valeur: nombre(cal.where((j) => j.conge != null || '${j.vacation?['type'] ?? ''}'.startsWith('repos') || j.vacation?['type'] == 'conge').length), icone: LucideIcons.bed, ton: TonSigh.info),
+        KpiSigh(libelle: 'Repos et congés', valeur: nombre(cal.where((j) => j.conge != null || '${j.vacation?['type'] ?? ''}'.startsWith('repos') || j.vacation?['type'] == 'conge').length), ton: TonSigh.info),
         KpiSigh(
-            libelle: 'Honoraire de régime (${moisAnnee(ref)})',
-            valeur: d.montants ? money(hon.montant) : honoraireReserve,
-            icone: LucideIcons.wallet,
+            libelle: 'Honoraire (${moisAnnee(ref)})',
+            valeur: d.montants ? money(hon.montant) : '—',
             ton: TonSigh.succes,
-            indice: hon.aValider ? 'Montant d’attente, à valider' : (hon.montant == 0 ? 'Aucun honoraire du régime ce mois' : 'Planning validé seul (RG-11)')),
+            indice: !d.montants
+                ? honoraireReserveCourt
+                : (hon.aValider ? 'À valider (montant d’attente)' : (hon.montant == 0 ? 'Aucun ce mois' : 'Planning validé seul'))),
       ]),
-      // DOUBLE PAIEMENT (17/11/2026) : l'honoraire écarté parce qu'il répète une prime de la note NS 132 déjà versée est DIT, pas seulement absent.
+      // DOUBLE PAIEMENT (17/11/2026) : l'honoraire écarté parce qu'il répète une prime de la note de service des primes déjà versée est DIT, pas seulement absent.
       if (d.montants && hon.exclus.isNotEmpty) ...[
         const SizedBox(height: 12),
         for (final x in hon.exclus.take(1)) NoteSigh('Honoraire non compté : ${x['phrase']}. Seule la prime de la grille est versée.', ton: TonSigh.attention, icone: LucideIcons.copyX, key: const Key('pli:double-paiement')),
@@ -272,6 +279,8 @@ class _EtatOnglet extends State<OngletPlanningIndividuel> {
         ],
         child: _vue == 'semaine' ? _semaine(cal) : _mois(cal, c),
       ),
+      const SizedBox(height: 16),
+      CartePlanningPersonnalise(agent: e, c: c, ctx: widget.ctx),
       const SizedBox(height: 8),
       const NoteSigh(
           'Chaque jour se lit sous le régime EN VIGUEUR À CE JOUR (une dérogation datée n’efface jamais l’historique). Les congés affichés sont les congés validés. Une vacation posée garde le régime sous lequel elle l’a été.'),
@@ -405,11 +414,16 @@ void ouvrirSaisieRegime(BuildContext ctx, ContexteEcran c, PlanningRhPoste p, Fi
         for (final t in rhbTypesPlanning)
           if (t.duree > 0) OptionChamp(t.id, '${t.label} (${t.debut} → ${t.fin})')
       ]),
-      const ChampDef(nom: 'repos', libelle: 'Repos', type: TypeChamp.select, options: [
-        OptionChamp('', 'Suit la catégorie'),
+      ChampDef(
+          nom: 'repos',
+          libelle: 'Repos',
+          type: TypeChamp.select,
+          aide: mode == modeRemplacementRh ? 'Obligatoire pour un remplacement (ou porté par le régime adopté) : « Aucun » se dit, il ne se déduit pas.' : null,
+          options: [
+        OptionChamp('', mode == modeRemplacementRh ? 'À choisir' : 'Suit la catégorie'),
         OptionChamp('repos24', 'Repos 24h'),
         OptionChamp('repos48', 'Repos 48h'),
-        OptionChamp('aucun', 'Aucun repos codifié'),
+        const OptionChamp('aucun', 'Aucun repos codifié'),
       ]),
       const ChampDef(nom: 'cycle', libelle: 'Cycle (jours)', type: TypeChamp.nombre),
       const ChampDef(nom: 'heureDebut', libelle: 'Heure de début', indicatif: '08:00', col: ColChamp.tiers),

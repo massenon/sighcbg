@@ -83,7 +83,7 @@ TranscriptionMobile mobTranscrire(StockCs s, MobFiche piece, {MobFiche? note}) {
       demande[prod['id']] = (demande[prod['id']] ?? 0) + q;
       final dispo = (prod['stockDetail'] ?? prod['stock']) as num? ?? 0;
       if (demande[prod['id']]! > dispo) {
-        throw _refus('STOCK_INSUFFISANT', 'Stock insuffisant pour « ${prod['designation']} » : disponible : ${_n(dispo)} ; demandé : ${_n(demande[prod['id']]!)} (RG-03).',
+        throw _refus('STOCK_INSUFFISANT', 'Stock insuffisant pour « ${prod['designation']} » : disponible : ${_n(dispo)} ; demandé : ${_n(demande[prod['id']]!)}.',
             'Corriger la quantité ou demander un transfert du gros.');
       }
       final jours = l['dureeJours'];

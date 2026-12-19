@@ -1,0 +1,139 @@
+{
+ "nom": "mere-78-lots-tournee-exemple-source-simulee",
+ "ecran": "mere-lots-tournee",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Composer un lot",
+   "rect": [
+    20.0,
+    130.0,
+    166.3,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    249.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    249.0,
+    97.1,
+    30.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "kit:kpi": [
+   20.0,
+   20.0,
+   341.0,
+   94.0
+  ],
+  "kit:kpi-libelle": [
+   37.0,
+   37.0,
+   62.0,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   37.0,
+   57.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   308.0,
+   37.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   1096.0,
+   81.0,
+   147.3,
+   16.0
+  ],
+  "kit:carte-entete": [
+   21.0,
+   183.0,
+   1398.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   41.0,
+   197.0,
+   1358.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   21.0,
+   232.0,
+   1398.0,
+   220.0
+  ],
+  "kit:tableau": [
+   21.0,
+   232.0,
+   1398.0,
+   220.0
+  ],
+  "kit:tableau-barre": [
+   22.0,
+   233.0,
+   1396.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   38.0,
+   245.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-table": [
+   22.0,
+   296.0,
+   1396.0,
+   114.0
+  ],
+  "kit:tableau-entete": [
+   62.0,
+   304.0,
+   155.4,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   62.0,
+   349.0,
+   155.4,
+   61.0
+  ],
+  "kit:tableau-pied": [
+   22.0,
+   410.0,
+   1396.0,
+   41.0
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

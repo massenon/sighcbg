@@ -18,13 +18,13 @@ Map<String, Object?> plan() => carte(adm()['plan']);
 
 
 /// Le RÉFÉRENTIEL de prix du jeu livré (la journée d'hospitalisation est une prestation, `HO01` à `HO03`) et la nomenclature des types de chambre : sans eux, la journée n'a PAS de prix
-/// (« à valider »), le domaine n'en portant plus aucun (lot TFIN, T7).
+/// (« à valider »), le domaine n'en portant plus aucun (lot TFIN, T7) ; le jeu livré n'a plus de prix (21/11/2026) : la grille d'attente est celle de la référence de test.
 Map<String, Iterable<Fiche>> prixDuJeu() => {
       for (final n in const ['tarifs', 'versionsTarif'])
-        n: [for (final x in (jsonDecode(File('assets/donnees/jeu/$n.json').readAsStringSync()) as List)) (x as Map).cast<String, Object?>()]
+        n: [for (final x in (jsonDecode(File('test/fixtures/jeu_reference/$n.json').readAsStringSync()) as List)) (x as Map).cast<String, Object?>()]
     };
 Map<String, Object?> nomenclatureChambres() =>
-    {'typesChambre': (jsonDecode(File('assets/donnees/jeu/referentiels.json').readAsStringSync()) as Map)['typesChambre']};
+    {'typesChambre': (jsonDecode(File('test/fixtures/jeu_reference/referentiels.json').readAsStringSync()) as Map)['typesChambre']};
 
 Magasin magasinEssai({List<Fiche> factures = const []}) => Magasin({
       ...prixDuJeu(),
@@ -109,7 +109,7 @@ void main() {
       '10/08/2026',
       '6 jour(s)',
       'Diagnostic 7',
-      'RG-06 — Solde apuré : la sortie peut être finalisée.'
+      'Solde apuré : la sortie peut être finalisée.'
     ]) {
       expect(long.replaceAll(RegExp(r'\s'), ''), contains(f.replaceAll(RegExp(r'\s'), '')), reason: 'vecteur : $f');
       expect(affiche(t, f), isTrue, reason: f);
@@ -118,14 +118,14 @@ void main() {
     expect(find.widgetWithText(BoutonSigh, 'Préparer la sortie'), findsOneWidget);
   });
 
-  cas('RG-06 : un solde dû est annoncé sur la fiche du lit, avec le montant', (t) async {
+  cas('Un solde dû est annoncé sur la fiche du lit, avec le montant', (t) async {
     final m = magasinEssai(factures: [
       {'id': 'FX1', 'statut': 'actif', 'patientId': 'PAT0003', 'reliquat': 5000},
       {'id': 'FX2', 'statut': 'actif', 'patientId': 'PAT0003', 'reliquat': 2500},
     ]);
     await ouvrir(t, m, 'm3-plan-lits');
     await toucher(t, find.byKey(const Key('plan:lit:A3 LIT2')));
-    expect(affiche(t, 'RG-06 — Solde restant dû de 7 500 FCFA. La sortie ne pourra être finalisée qu’après apurement, sauf dérogation motivée de la Direction.'), isTrue);
+    expect(affiche(t, 'Solde restant dû de 7 500 FCFA. La sortie ne pourra être finalisée qu’après apurement, sauf dérogation motivée de la Direction.'), isTrue);
   });
 
   cas('le plan suit les admissions : une sortie libère le lit (vert), une admission le reprend, et le taux d\'occupation suit', (t) async {

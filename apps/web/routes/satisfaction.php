@@ -13,7 +13,7 @@ Route::get('/satisfaction/{jeton}', [SatisfactionController::class, 'page'])
 Route::get('/satisfaction/{jeton}/modele', [SatisfactionController::class, 'modele'])
     ->middleware('throttle:'.config('satisfaction.debit_page_par_minute', 60).',1,satisfaction-page');
 Route::post('/satisfaction/{jeton}/reponse', [SatisfactionController::class, 'deposer'])
-    ->middleware('throttle:'.config('satisfaction.debit_depot_par_minute', 10).',1,satisfaction-depot');
+    ->middleware('throttle:'.config('satisfaction.debit_depot_par_fenetre', 10).','.config('satisfaction.fenetre_depot_minutes', 10).',satisfaction-depot');
 
 Route::post('/mere/satisfaction/publier', [SatisfactionController::class, 'publier']);
 Route::post('/mere/satisfaction/revoquer', [SatisfactionController::class, 'revoquer']);

@@ -10,7 +10,9 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'mvt_commun.dart';
+import 'v2_inventaire.dart';
 import 'mvt_inventaire_feuille.dart';
+import 'v4_filtres.dart' show filtresInventaireV4;
 
 /// `m6-inventaire` — « Inventaires » : l'historique des inventaires et leur lancement. Le comptage lui-même se fait sur la PAGE
 /// `m6-inventaire-feuille`. UN INVENTAIRE PORTE SUR UN MAGASIN NOMMÉ (gros ou détail) : il comptait le stock TOTAL et régularisait
@@ -59,8 +61,17 @@ class EcranInventaires extends StatelessWidget with EcranMaquette {
             sensInitial: 'desc',
             nomExport: 'inventaires',
             messageVide: 'Aucun inventaire enregistré.',
+            // Filtres avancés (08/12/2026) : statut de la campagne, dépôt, écarts négatifs / positifs, période.
+            filtres: filtresInventaireV4(c),
             indiceVide: 'Lancer un inventaire pour comparer le stock physique au stock théorique.',
             actions: [
+              // 06/12/2026 : la feuille que le compteur emporte au rayon ne porte NI stock théorique NI prix.
+              BoutonSigh(
+                  libelle: 'Feuille de comptage',
+                  icone: LucideIcons.printer,
+                  taille: TailleBouton.sm,
+                  variante: VarianteBouton.secondaire,
+                  onPressed: () => afficherApercu(context, pieceFeuilleComptage(c))),
               if (c.droit.editer)
                 BoutonSigh(libelle: 'Lancer un inventaire', icone: LucideIcons.play, taille: TailleBouton.sm, onPressed: () => _lancer(context, c)),
             ],
@@ -99,6 +110,7 @@ class EcranInventaires extends StatelessWidget with EcranMaquette {
             actionsLigne: (ctx, i) => [
               BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _consulter(context, i)),
               BoutonIcone(icone: LucideIcons.printer, libelle: 'Imprimer l’état', onPressed: () => _etat(context, i)),
+              BoutonIcone(icone: LucideIcons.scale, libelle: 'Impact comptable de la régularisation', onPressed: () => voirImpactInventaire(context, i)),
             ],
           ),
         ]);
@@ -247,7 +259,7 @@ class EcranInventaires extends StatelessWidget with EcranMaquette {
           signatures: const [
             Signature('Le Gestionnaire de Stock', qualite: PaiQualite.gestionnaireStock),
             Signature('Le Pharmacien', qualite: PaiQualite.pharmacien),
-            Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+            Signature('La Direction', qualite: PaiQualite.daf),
           ],
         ));
   }

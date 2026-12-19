@@ -104,13 +104,20 @@ class BoutonSigh extends StatelessWidget {
                   Icon(icone, size: 16, color: texte),
                   if (libelleVisible) const SizedBox(width: 8),
                 ],
+                // Flexible (lâche) et deux lignes au plus : quand la place manque (colonne « Actions » resserrée d'un tableau à
+                // 1440 px, 10/12/2026), le libellé passe à la ligne puis s'abrège par « … » au lieu de déborder. Sous une
+                // largeur non bornée, le Row (taille min) le traite comme un enfant fixe : rien ne change.
                 if (libelleVisible)
-                  Text(libelle,
+                  Flexible(
+                      child: Text(libelle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                           color: texte,
                           fontSize: taillePolice,
                           height: hauteurLigne / taillePolice,
-                          fontWeight: FontWeight.w500)),
+                          fontWeight: FontWeight.w500))),
               ]),
             ),
           ),

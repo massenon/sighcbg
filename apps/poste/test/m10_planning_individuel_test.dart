@@ -4,7 +4,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/planning_rh_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
-import 'package:sigh_poste/modules/m10/rhb_planning.dart' show honoraireReserve;
+import 'package:sigh_poste/modules/m10/rhb_planning.dart' show honoraireReserve, honoraireReserveCourt;
 import 'package:sigh_poste/modules/m11/pai_commun.dart' show entreesPaie;
 
 import 'aide_polices.dart';
@@ -55,6 +55,14 @@ void _surcharge(Magasin m, String role, Map<String, Object?> ecrans) {
   } else {
     col.mettreAJour(f['id'], {'droitsEcrans': {...((f['droitsEcrans'] as Map?) ?? const {}).cast<String, Object?>(), ...ecrans}});
   }
+}
+
+/// Le Surveillant de la session, comme AGENT du personnel d'un service (son équipe : les autres agents de ce service, sans lui).
+void _surveillantDuService(Magasin m, String service, {List<String> services = const []}) {
+  final nom = agentDemonstration('surveillant', nom: donneesNav.matrice.libelle('surveillant')).nom;
+  m.collection('personnel').inserer(
+      {'id': 'EMPSURV', 'statut': 'actif', 'nomComplet': nom, 'matricule': '99', 'fonction': 'infirmier', 'service': service, if (services.isNotEmpty) 'servicesEquipe': services, 'poste': 'Surveillant'},
+      prefixe: 'EMP');
 }
 
 String _valeur(WidgetTester t, String champ) => t.widget<Text>(find.byKey(Key('pli:valeur:$champ'))).data ?? '';
@@ -149,7 +157,7 @@ void main() {
       expect(find.widgetWithText(BoutonSigh, 'Remplacer le régime'), findsNothing);
       expect(sansEspaces(_valeur(t, 'honoraire')), contains('1500'));
       // L'honoraire du mois recalculé sur le régime effectif : garde soins du 07/12 et garde hospitalisation du 09/12 (vacations du régime), pas la garde du 03/12.
-      expect(sansEspaces(kpis(t)['Honoraire de régime (décembre 2026)']), contains('3000'));
+      expect(sansEspaces(kpis(t)['Honoraire (décembre 2026)']), contains('3000'));
 
       _surcharge(m, 'da', {
         'm10-primes': {'voir': false, 'editer': false, 'annuler': false},
@@ -157,7 +165,10 @@ void main() {
       });
       await _ouvrirFiche(t, m, role: 'da');
       expect(_valeur(t, 'honoraire'), honoraireReserve);
-      expect(kpis(t)['Honoraire de régime (décembre 2026)'], honoraireReserve);
+      // Panneau latéral (Direction, 08/12/2026) : un tiret à la taille de la valeur, la raison en petit dessous ; jamais la phrase en gros.
+      expect(kpis(t)['Honoraire (décembre 2026)'], '—');
+      expect(find.text(honoraireReserveCourt), findsOneWidget);
+      expect(t.widget<Text>(find.text(honoraireReserveCourt)).style?.fontSize, lessThanOrEqualTo(12));
       expect(find.widgetWithText(BoutonSigh, 'Déroger'), findsNothing);
 
       _surcharge(m, 'da', {'m10-planning': {'voir': false, 'editer': false, 'annuler': false}});
@@ -168,6 +179,8 @@ void main() {
 
     casM14('le SURVEILLANT écrit le planning individuel (geste dédié `rh_planning_individuel`), sans lire aucune rémunération ; retiré à sa fiche de rôle, la commande disparaît', (t) async {
       final m = _magasin();
+      // BF 2 (23/11/2026) : l'équipe du Surveillant = les agents de ses services ; il est lui-même un agent du personnel (sans fiche : refus nommé, voir plus bas).
+      _surveillantDuService(m, 'Soins infirmiers');
       await _ouvrirFiche(t, m, role: 'surveillant');
       expect(find.widgetWithText(BoutonSigh, 'Déroger'), findsOneWidget, reason: 'le geste dédié est accordé d’origine au Surveillant');
       expect(find.widgetWithText(BoutonSigh, 'Remplacer le régime'), findsOneWidget);
@@ -188,7 +201,54 @@ void main() {
     });
   });
 
-  group('l’honoraire de régime recalculé sur le régime EFFECTIF (RG-11)', () {
+  group('l’équipe du Surveillant (BF, 23/11/2026)', () {
+    casM14('un agent d’un AUTRE service : les commandes d’écriture sont ABSENTES et le refus nommé se lit ; l’administrateur n’a aucun périmètre', (t) async {
+      final m = _magasin();
+      _surveillantDuService(m, 'Comptabilité');
+      await _ouvrirFiche(t, m, role: 'surveillant');
+      expect(find.widgetWithText(BoutonSigh, 'Déroger'), findsNothing);
+      expect(find.widgetWithText(BoutonSigh, 'Modèle de la semaine'), findsNothing);
+      expect(find.byKey(const Key('ppe:perimetre')), findsOneWidget);
+      expect(find.textContaining('n’est pas de votre équipe'), findsWidgets);
+      final m2 = _magasin();
+      await _ouvrirFiche(t, m2);
+      expect(find.widgetWithText(BoutonSigh, 'Déroger'), findsOneWidget, reason: 'portée complète : aucune limite');
+      expect(find.byKey(const Key('ppe:definir:hebdomadaire')), findsOneWidget);
+    });
+
+    casM14('un Surveillant SANS fiche de personnel : refus nommé (équipe indéterminée), jamais « tout le monde »', (t) async {
+      final m = _magasin();
+      await _ouvrirFiche(t, m, role: 'surveillant');
+      expect(find.widgetWithText(BoutonSigh, 'Déroger'), findsNothing);
+      expect(find.byKey(const Key('ppe:perimetre')), findsOneWidget);
+      expect(find.textContaining('son équipe ne se détermine pas'), findsWidgets);
+    });
+
+    casM14('PLUSIEURS services : un agent de l’un des services supplémentaires est de l’équipe', (t) async {
+      final m = _magasin();
+      _surveillantDuService(m, 'Comptabilité', services: ['Soins infirmiers']);
+      await _ouvrirFiche(t, m, role: 'surveillant');
+      expect(find.widgetWithText(BoutonSigh, 'Déroger'), findsOneWidget);
+      expect(find.byKey(const Key('ppe:definir:hebdomadaire')), findsOneWidget);
+    });
+
+    casM14('la fiche de l’équipe est COMPLÈTE sans les champs de paie : ni salaire, ni catégorie, ni embauche, ni CNSS, ni valeurs d’attente', (t) async {
+      final m = _magasin();
+      m.collection('personnel').mettreAJour('EMPPLI', {'salaireBase': 91234, 'salaireProvisoire': true, 'cnss': '99887766', 'dateEmbauche': '2020-05-04'});
+      _surveillantDuService(m, 'Soins infirmiers');
+      await ouvrirM14(t, m, 'm10-employe-profil', horloge: _lundi, role: 'surveillant');
+      t.widget<FormulaireSigh>(find.byType(FormulaireSigh).first).controleur.poser('agent', 'EMPPLI');
+      await t.pump(const Duration(milliseconds: 300));
+      final txt = texteAffiche(t);
+      expect(txt.contains('agentplanningfictif'), isTrue, reason: 'l’identité se lit');
+      for (final secret in ['91234', '99887766', '04/05/2020', 'valeurd’attente']) {
+        expect(txt.contains(secret.toLowerCase()), isFalse, reason: '« $secret » ne fuit pas vers la portée d’équipe');
+      }
+      expect(find.text('Confirmer'), findsNothing);
+    });
+  });
+
+  group('l’honoraire de régime recalculé sur le régime EFFECTIF', () {
     casM14('l’écran des primes porte la colonne « Honoraire de régime » et le bulletin calculé le même montant', (t) async {
       final m = _magasin();
       _service(m, DateTime(2026, 12, 1)).poserRegime(

@@ -8,6 +8,8 @@ import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'rhb_commun.dart';
+import 'rhf_complements.dart' show RhfHeuresPrevuesRealisees;
+import 'rhb_ecarts_pointage.dart';
 
 /// `m10-stats-presence` — « Taux de présence par service » : LE TAUX SE CALCULE SUR LES JOURS RENSEIGNÉS, pas sur le calendrier (un service dont on n'a pointé que
 /// dix jours ne doit pas paraître absent les vingt autres) ; LE RETARD EST COMPTÉ À PART DE L'ABSENCE (un agent en retard est présent).
@@ -35,6 +37,9 @@ class EcranStatsPresence extends StatefulWidget with EcranMaquette {
 
 class _EtatStatsPresence extends State<EcranStatsPresence> {
   RhbFiltre? _du, _au;
+
+  /// La carte des écarts de pointage (rapprochement du planning validé et des pointages) : ouverte à la demande, elle ne charge pas l'écran des taux.
+  bool _ecarts = false;
 
   @override
   void didChangeDependencies() {
@@ -106,7 +111,7 @@ class _EtatStatsPresence extends State<EcranStatsPresence> {
   }
 
   @override
-  Widget build(BuildContext context) => RhbEcoute(collections: const ['presences'], construire: _corps);
+  Widget build(BuildContext context) => RhbEcoute(collections: const ['presences', 'personnel', 'planning', 'conges', 'regimesTravail', 'regimesIndividuels', 'parametres', 'heuresSup'], construire: _corps);
 
   Widget _corps(BuildContext context, ContexteEcran c) {
     final tous = rhbPointagesDans(rhbActives(c, 'presences'), _du!.valeur, _au!.valeur);
@@ -116,8 +121,16 @@ class _EtatStatsPresence extends State<EcranStatsPresence> {
     final absences = tous.length - presents;
     TextStyle txt(Color couleur) => TextStyle(color: couleur, fontSize: 14, height: 20 / 14);
     return rhbEspace([
+      // HEURES PRÉVUES contre RÉALISÉES (Direction, 06/12/2026) : règle `rh2HeuresPrevuesRealisees`, mois en cours.
+      const RhfHeuresPrevuesRealisees(),
       rhbBarre([_du!, _au!], boutons: [
         BoutonSigh(libelle: 'Trente derniers jours', taille: TailleBouton.sm, icone: LucideIcons.calendarRange, variante: VarianteBouton.secondaire, onPressed: () => _trente(c)),
+        BoutonSigh(
+            libelle: _ecarts ? 'Masquer les écarts de pointage' : 'Écarts de pointage',
+            icone: LucideIcons.clockAlert,
+            taille: TailleBouton.sm,
+            variante: VarianteBouton.secondaire,
+            onPressed: () => setState(() => _ecarts = !_ecarts)),
         BoutonSigh(libelle: 'Imprimer l’état', icone: LucideIcons.printer, onPressed: () => _imprimer(context, c)),
       ]),
       NoteSigh(
@@ -144,6 +157,7 @@ class _EtatStatsPresence extends State<EcranStatsPresence> {
             ton: TonSigh.navy,
             indice: rows.isNotEmpty ? pourcent(rows.first.taux) : ''),
       ]),
+      if (_ecarts) CarteEcartsPointage(du: _du!.valeur, au: _au!.valeur),
       TableauSigh(
           taillePage: 15,
           nomExport: 'taux-presence-service',

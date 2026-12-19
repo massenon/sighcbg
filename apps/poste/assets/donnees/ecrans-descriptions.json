@@ -22,8 +22,8 @@
    "description": "Paramétrage de l’identité visuelle et des coordonnées reprises sur tous les documents édités."
   },
   "cfg-catalogue": {
-   "titre": "Catalogue tarifaire (deux prix)",
-   "description": "Page de renvoi : les deux prix de chaque prestation figurent à « Tarifs et prix »."
+   "titre": "Catalogue tarifaire",
+   "description": "Le référentiel central des prestations, actes et produits de santé : le tarif en vigueur, les règles de facturation et les modalités de prise en charge, en quatre composantes."
   },
   "cfg-centres-couts": {
    "titre": "Centres de coûts",
@@ -203,7 +203,7 @@
   },
   "dash-rh": {
    "titre": "Tableau de bord — Ressources humaines",
-   "description": "Effectif, plannings, présences, évaluations NS 131, primes NS 132 et masse salariale."
+   "description": "Effectif, plannings, présences, évaluations, primes et masse salariale."
   },
   "dash-stock": {
    "titre": "Tableau de bord — Gestion des stocks",
@@ -331,7 +331,7 @@
   },
   "imp-assureurs": {
    "titre": "Importation des compagnies d’assurance",
-   "description": "Compagnies d’assurance : code, raison sociale, contacts, état de la convention."
+   "description": "Compagnies d’assurance : code, raison sociale, contacts, état de la convention, RCCM, adresse, IFU, facturation et recouvrement (mode, délai de paiement, plafond)."
   },
   "imp-fournisseurs": {
    "titre": "Importation des fournisseurs",
@@ -351,7 +351,7 @@
   },
   "imp-soldes-ouverture": {
    "titre": "Importation des soldes d’ouverture",
-   "description": "À-nouveaux d’un exercice : une pièce du journal AN, en brouillon, équilibrée (RG-10). Seules les classes 1 à 5 se reportent."
+   "description": "À-nouveaux d’un exercice : une pièce du journal AN, en brouillon, équilibrée. Seules les classes 1 à 5 se reportent."
   },
   "imp-produits": {
    "titre": "Importation du référentiel produits",
@@ -363,7 +363,7 @@
   },
   "imp-transferts": {
    "titre": "Importation d’un transfert gros → détail",
-   "description": "Un bon de transfert du magasin vers la pharmacie, article par article. RG-03 est contrôlé ligne par ligne (le stock du magasin ne devient jamais négatif) ; un seul justificatif pour tout le fichier."
+   "description": "Un bon de transfert du magasin vers la pharmacie, article par article. Chaque ligne est contrôlée (le stock du magasin ne devient jamais négatif) ; un seul justificatif pour tout le fichier."
   },
   "imp-inventaire": {
    "titre": "Importation d’un comptage d’inventaire",
@@ -411,11 +411,11 @@
   },
   "imp-couvertures-assurance": {
    "titre": "Importation des couvertures d’assurance",
-   "description": "Changement de couverture d’un assuré à une date d’effet : compagnie, police, motif, expiration de la carte. La couverture en cours est close la veille."
+   "description": "Couverture d’un assuré à une date d’effet, principale (rang 1) ou complémentaire (rang 2) : compagnie, police, matricule, motif, expiration de la carte. La couverture en cours du même rang est close la veille."
   },
   "imp-tarifs-produits": {
    "titre": "Importation des prix d’achat",
-   "description": "Le prix d’achat des articles du référentiel produits, avec une date d’effet et la décision Oui ou Non : chaque ligne qui change un prix devient une proposition (version ajoutée), jamais une réécriture de la fiche. Le prix de vente d’un médicament suit son prix d’achat (RG-02)."
+   "description": "Le prix d’achat des articles du référentiel produits, avec une date d’effet et la décision Oui ou Non : chaque ligne qui change un prix devient une proposition (version ajoutée), jamais une réécriture de la fiche. Le prix de vente d’un médicament suit son prix d’achat."
   },
   "imp-souscripteurs": {
    "titre": "Importation des souscripteurs",
@@ -455,7 +455,7 @@
   },
   "m1-numerisation": {
    "titre": "Plan de numérisation des dossiers",
-   "description": "Suivi de la reprise progressive et priorisée des dossiers patients papier (CDCT §24)."
+   "description": "Suivi de la reprise progressive et priorisée des dossiers patients papier."
   },
   "m1-patient-nouveau": {
    "titre": "Ouvrir un dossier patient",
@@ -518,7 +518,7 @@
    "description": "Vue consolidée d’un agent : informations, planning, primes applicables et historique."
   },
   "m10-evaluations": {
-   "titre": "Évaluations mensuelles (NS 131)",
+   "titre": "Évaluations mensuelles",
    "description": "Évaluation du rendement selon les quatre critères de la note de service, avec calcul automatique du prélèvement sur salaire brut."
   },
   "m10-evenements": {
@@ -558,7 +558,7 @@
    "description": "Intervenants extérieurs rémunérés à l’acte : circoncision, hydrotubation, accouchement, analyses, hospitalisation."
   },
   "m10-primes": {
-   "titre": "Primes diverses (NS 132)",
+   "titre": "Primes diverses",
    "description": "Grille des primes par fonction et calcul des primes acquises à partir du planning validé."
   },
   "m10-propositions-planning": {
@@ -634,8 +634,8 @@
    "description": "Comptes bancaires, relevés et rapprochement avec la comptabilité."
   },
   "m12-baseline-2025": {
-   "titre": "Baseline financière 2025",
-   "description": "Compte de résultat réel de l’exercice 2025, servant de référence de comparaison à l’exercice courant."
+   "titre": "Exercice de référence",
+   "description": "Compte de résultat réel de l’exercice précédent, servant de référence de comparaison à l’exercice courant."
   },
   "m12-liasse-import": {
    "titre": "Import de la liasse fiscale",
@@ -671,7 +671,7 @@
   },
   "m12-aib": {
    "titre": "Acompte sur impôt (AIB)",
-   "description": "Barème de l’AIB retenu à la source, versionné par date d’effet : ce qui est arrêté, ce qui ne l’est pas."
+   "description": "Taux de l’AIB saisis par la clinique (salaires, prestations de service) et registres de l’AIB retenu et subi."
   },
   "m12-echeances": {
    "titre": "Échéances fiscales & paiements",
@@ -1135,7 +1135,7 @@
   },
   "m6-import-grand-stock": {
    "titre": "Importation Grand Stock",
-   "description": "Situation initiale du magasin central : articles, lots, péremptions, quantités et prix de revient (inventaire SAGE « Grand Stock »)."
+   "description": "Situation initiale du magasin central : articles, lots, péremptions, quantités et prix de revient (inventaire du Grand Stock)."
   },
   "m6-inventaire-feuille": {
    "titre": "Feuille d’inventaire",
@@ -1359,7 +1359,7 @@
   },
   "mere-import": {
    "titre": "Import de migration",
-   "description": "Reprise des données existantes (SAGE, classeurs, jeux de départ) avec traçabilité complète."
+   "description": "Reprise des données existantes (inventaire de stock, classeurs, jeux de départ) avec traçabilité complète."
   },
   "mere-indicateurs": {
    "titre": "Indicateurs publiés",
@@ -1471,7 +1471,7 @@
   },
   "rls-codes": {
    "titre": "Codes d’appairage",
-   "description": "Codes à usage unique créés par la mère : ils expirent, ne servent qu’une fois, ne sont jamais conservés en clair."
+   "description": "Codes à usage unique créés par la mère : ils ne servent qu’une fois (sans limite de durée), ne sont jamais conservés en clair."
   },
   "rls-hebergement": {
    "titre": "Hébergement",
@@ -1523,11 +1523,11 @@
   },
   "cfg-validations-aib": {
    "titre": "Validations de l’AIB",
-   "description": "Quatre formulaires de validation : le barème de l’AIB, la base de la retenue sur les factures fournisseurs, le branchement de l’IFU de l’acheteur, les comptes de l’AIB."
+   "description": "Deux formulaires de validation : la base de la retenue sur les factures fournisseurs et les comptes de l’AIB. Les taux se saisissent à l’écran « Acompte sur impôt (AIB) »."
   },
   "dash-responsable-radiologie": {
    "titre": "Tableau de bord — Responsable Radiologie",
-   "description": "Demandes d’imagerie à exécuter, comptes rendus à rendre et activité par modalité — sans prescription ni accès financier."
+   "description": "Demandes d’imagerie à exécuter, comptes rendus à rédiger et à rendre, délai de rendu, activité par modalité et alertes — sans prescription ni accès financier."
   },
   "dash-sage-femme": {
    "titre": "Tableau de bord — Responsable Maternité",
@@ -1535,7 +1535,7 @@
   },
   "dash-responsable-assurance": {
    "titre": "Tableau de bord — Responsable Assurance",
-   "description": "Créances des assureurs, cartes à renouveler, factures assureur et relances à faire — sans comptabilité ni dossier médical."
+   "description": "Prises en charge du jour, cartes expirées, créances des assureurs par ancienneté, factures à un tiers, relevés à émettre et règlements du mois — sans comptabilité ni dossier médical."
   }
  }
 }

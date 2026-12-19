@@ -1,0 +1,705 @@
+{
+ "nom": "da--18-export",
+ "ecran": "m6-stock-detail",
+ "role": "da",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    361.0,
+    61.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    471.3,
+    61.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer l’état",
+   "rect": [
+    576.4,
+    62.0,
+    111.5,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Tout cocher (100)",
+   "rect": [
+    203.8,
+    117.0,
+    125.4,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Exporter la sélection",
+   "rect": [
+    337.3,
+    116.0,
+    168.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la sélection",
+   "rect": [
+    513.9,
+    116.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Tout désélectionner",
+   "rect": [
+    693.0,
+    117.0,
+    138.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "rect": [
+    610.9,
+    294.0,
+    77.1,
+    36.0
+   ]
+  },
+  {
+   "libelle": "CSV",
+   "rect": [
+    696.0,
+    294.0,
+    84.0,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Excel (.xlsx)",
+   "rect": [
+    788.0,
+    294.0,
+    136.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    888.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    212.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    271.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    330.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    389.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    450.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    511.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    570.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    629.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    690.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    751.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    812.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    871.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   870.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   910.6,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   954.6,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1114.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1219.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1244.3,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1259.3,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1275.8,
+   12.0,
+   19.6,
+   14.0
+  ],
+  "barre-profil": [
+   1305.3,
+   0.0,
+   122.7,
+   56.0
+  ],
+  "nom-courant": [
+   1351.3,
+   14.5,
+   54.7,
+   14.0
+  ],
+  "role-courant": [
+   1351.3,
+   28.5,
+   46.7,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Logistique": [
+   162.4,
+   60.0,
+   102.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   265.0,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   343.8,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   429.2,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   532.2,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   587.1,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   714.4,
+   60.0,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   805.1,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   938.2,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1042.5,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m6-stock-detail|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   771.0
+  ],
+  "kit:tableau": [
+   24.0,
+   -2.0,
+   1392.0,
+   1157.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   -1.0,
+   1390.0,
+   109.0
+  ],
+  "kit:tableau-recherche": [
+   302.4,
+   11.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-selection": [
+   25.0,
+   108.0,
+   1390.0,
+   47.0
+  ],
+  "kit:tableau-compteur": [
+   41.0,
+   121.0,
+   154.8,
+   20.0
+  ],
+  "kit:tableau-tout-cocher": [
+   203.8,
+   117.0,
+   125.4,
+   28.0
+  ],
+  "kit:tableau-exporter-selection": [
+   337.3,
+   116.0,
+   168.7,
+   30.0
+  ],
+  "kit:tableau-imprimer-selection": [
+   513.9,
+   116.0,
+   171.1,
+   30.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   155.0,
+   1390.0,
+   944.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   155.0,
+   131.3,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   65.0,
+   202.0,
+   131.3,
+   37.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   496.0,
+   48.0,
+   448.0,
+   296.0
+  ],
+  "kit:modale-entete": [
+   496.0,
+   48.0,
+   448.0,
+   69.0
+  ],
+  "kit:modale-titre": [
+   516.0,
+   64.0,
+   169.0,
+   24.0
+  ],
+  "kit:modale-corps": [
+   496.0,
+   117.0,
+   448.0,
+   164.0
+  ],
+  "export:portee:selection": [
+   516.0,
+   161.0,
+   408.0,
+   32.0
+  ],
+  "export:portee:tout_avec_filtre": [
+   516.0,
+   193.0,
+   408.0,
+   32.0
+  ],
+  "kit:modale-pied": [
+   496.0,
+   281.0,
+   448.0,
+   63.0
+  ],
+  "export:format:csv": [
+   696.0,
+   294.0,
+   84.0,
+   38.0
+  ],
+  "export:format:xlsx": [
+   788.0,
+   294.0,
+   136.0,
+   36.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    870.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    910.6,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    954.6,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1114.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1219.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "10 alerte(s) en attente",
+   "rect": [
+    1259.3,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1305.3,
+    0.0,
+    122.7,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Catégorie",
+   "rect": [
+    630.4,
+    11.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Niveau de stock",
+   "rect": [
+    958.4,
+    11.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Emplacement",
+   "rect": [
+    41.0,
+    57.0,
+    312.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    888.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

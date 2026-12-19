@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../core/numerotation_poste.dart';
 import '../../core/service_installation.dart';
 import '../../kit/kit.dart';
+import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
 import '../../sync/service_validations_deposees.dart';
@@ -60,6 +61,8 @@ class CarteNumerotation extends StatelessWidget {
                       : 'Depuis le ${_jourFr(v.dateEffet)}${fiche == null ? '' : ', par ${fiche['creePar'] ?? '—'} : ${fiche['motif'] ?? ''}'}',
                   'avenir': avenir.isEmpty ? '' : avenir.map((x) => '${x.formatLisible} au ${_jourFr(x.dateEffet)}').join(' ; '),
                   'depot': service.depotSerieEnAttente(s.code) != null,
+                  // La NATURE FISCALE de la série (Configuration v2, 07/12/2026) : normalisée MECeF (type e-MCF), ou « Non fiscalisé » ; vide hors pièces de vente.
+                  'fiscal': _fiscalDe(s.code),
                 };
               }()
           ];
@@ -67,17 +70,24 @@ class CarteNumerotation extends StatelessWidget {
           return CarteSigh(
               titre: 'Numérotation des pièces',
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                cfbNote(
-                    'Une SEULE fabrique numérote toutes les pièces du logiciel, à partir de ce référentiel : aucun préfixe ni millésime n’est écrit dans le code, et l’année d’un numéro est celle de la DATE DE LA PIÈCE. '
-                    'Les formats proposés reprennent exactement ceux en service au 16/11/2026 (aucune pièce existante ne change de numéro) : ils restent « à valider » tant que la Direction ne les a pas arrêtés. '
-                    'Une modification est une version datée, au plus tôt aujourd’hui : elle ne s’applique qu’aux pièces à venir.'),
                 if (_depose) ...[
                   const SizedBox(height: 8),
                   cfbNote('Ce poste est rattaché : une modification est transmise à la mère, qui l’applique sous votre rôle ; la nouvelle version revient ici par la synchronisation.'),
                 ],
                 if (!peut) ...[
                   const SizedBox(height: 8),
-                  cfbNote('La modification d’une série est le geste réservé « Modifier une série de numérotation des pièces » (origine proposée : l’administrateur et la Directrice Administrative) : ce profil consulte.'),
+                  cfbNote('La modification d’une série est le geste réservé « Modifier une série de numérotation des pièces » (origine proposée : l’administrateur et la Direction) : ce profil consulte.'),
+                ],
+                if (peut && lignes.any((l) => l['etat'] == 'À valider' && l['depot'] != true)) ...[
+                  const SizedBox(height: 12),
+                  Align(
+                      alignment: Alignment.centerLeft,
+                      // VALIDATION EN MASSE (24/11/2026) : remplace la validation série par série ; la commande est ABSENTE sans le geste réservé et sans série à valider.
+                      child: BoutonSigh(
+                          key: const Key('cfb:numerotation:valider-tout'),
+                          libelle: 'Valider toute la numérotation',
+                          icone: LucideIcons.shieldCheck,
+                          onPressed: () => _validerTout(context, lignes.where((l) => l['etat'] == 'À valider' && l['depot'] != true).length))),
                 ],
                 const SizedBox(height: 12),
                 TableauSigh(
@@ -88,6 +98,7 @@ class CarteNumerotation extends StatelessWidget {
                   filtres: [
                     FiltreTableau(nom: 'module', libelle: 'Module', options: [for (final m in modules) OptionChamp(m)]),
                     const FiltreTableau(nom: 'etat', libelle: 'État', options: [OptionChamp('À valider'), OptionChamp('Arrêtée')]),
+                    FiltreTableau(nom: 'fiscal', libelle: 'Nature fiscale', options: [for (final f in {for (final n in naturesFiscales) _fiscalDe(n.serie)}) OptionChamp(f)]),
                   ],
                   colonnes: [
                     ColonneTableau(cle: 'libelle', libelle: 'Type de document'),
@@ -103,6 +114,13 @@ class CarteNumerotation extends StatelessWidget {
                             ])),
                     ColonneTableau(cle: 'exemple', libelle: 'Premier numéro de l’année', sansCoupure: true, rendu: (_, l) => _mono('${l['exemple']}')),
                     ColonneTableau(cle: 'remise', libelle: 'Séquence'),
+                    ColonneTableau(
+                        cle: 'fiscal',
+                        libelle: 'Nature fiscale',
+                        texte: (l) => '${l['fiscal']}',
+                        rendu: (_, l) => '${l['fiscal']}'.isEmpty
+                            ? const SizedBox.shrink()
+                            : BadgeSigh('${l['fiscal']}', ton: '${l['fiscal']}' == mentionNonFiscalise ? TonSigh.neutre : ('${l['fiscal']}'.startsWith('MECeF') ? TonSigh.navy : TonSigh.attention))),
                     ColonneTableau(
                         cle: 'etat',
                         libelle: 'État',
@@ -130,11 +148,33 @@ class CarteNumerotation extends StatelessWidget {
                 Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   const Text('Dossier patient :', style: TextStyle(fontSize: 12, color: JetonsShell.slate600)),
                   _mono('${IdentiteClinique.sigle}/[n°]/[AA]'),
-                  const Text('numérotation propre (RG-01), par année civile, attribuée par plages de la mère ; un code attribué ne se modifie jamais.',
+                  const Text('numérotation propre, par année civile, attribuée par plages de la mère ; un code attribué ne se modifie jamais.',
                       style: TextStyle(fontSize: 12, color: JetonsShell.slate600)),
                 ]),
               ]));
         });
+  }
+
+  /// « Valider toute la numérotation » : une confirmation, puis le geste réservé de chaque série en attente (une version datée d'aujourd'hui par série, journalisée) ;
+  /// le bilan dit combien sont validées et NOMME les séries refusées (motif et geste), qui restent « à valider ».
+  Future<void> _validerTout(BuildContext ctx, int combien) async {
+    final ok = await confirmerSigh(ctx,
+        titre: 'Valider toute la numérotation ($combien)',
+        message: 'Chaque série « à valider » est arrêtée dans son format actuel, à la date d’aujourd’hui, sans rien modifier : les pièces déjà émises gardent leur numéro. '
+            'Une écriture datée et journalisée par série ; une série incomplète est refusée et nommée, les autres sont validées.',
+        libelleOk: 'Valider toute la numérotation');
+    if (!ok || !ctx.mounted) return;
+    final b = ServiceValidationsDeposees.de(c.magasin)
+        .validerSeriesEnMasse(role: c.role, acteur: acteurNom(c), estMere: !_depose, gestes: droitsGestesEcran(c));
+    if (b.refusGlobal != null) {
+      ToastsSigh.afficher(ctx, b.refusGlobal!.motif, type: TypeToast.erreur, detail: b.refusGlobal!.geste, duree: const Duration(seconds: 10));
+      return;
+    }
+    final bilan = ResultatMasse()
+      ..valides = b.validees
+      ..deposes = b.deposees
+      ..refuses.addAll(b.refusees);
+    ValidationPoste.afficherBilanMasse(ctx, bilan);
   }
 
   void _modifier(BuildContext ctx, String code) {
@@ -219,7 +259,16 @@ class CarteNumerotation extends StatelessWidget {
   }
 }
 
-const _fiscales = ['caisse.factures', 'caisse.proformas', 'caisse.avoirs'];
+/// Les séries des pièces de vente en tête (Configuration v2, 07/12/2026 : celles du tableau des natures fiscales, avec MECeF puis sans).
+final _fiscales = [for (final n in naturesFiscales) n.serie];
+
+/// La nature fiscale d'une série : « MECeF (FV) », « Pro-forma (non normalisée) », « Non fiscalisé », ou vide hors pièces de vente.
+String _fiscalDe(String serie) {
+  final n = naturesFiscales.where((x) => x.serie == serie).firstOrNull;
+  if (n == null) return '';
+  if (n.normalisee) return 'MECeF (${n.typeDgi})';
+  return n.mention ?? 'Pro-forma (non normalisée)';
+}
 
 const _separateurs = [OptionChamp('-', 'Tiret ( - )'), OptionChamp('/', 'Barre oblique ( / )'), OptionChamp('_', 'Soulignement ( _ )'), OptionChamp('.', 'Point ( . )'), OptionChamp('', 'Aucun')];
 

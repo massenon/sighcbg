@@ -2047,7 +2047,7 @@
         "Les primes suivent le planning validé",
         "Paie"
        ],
-       "detail": "RG-11."
+       "detail": "Les primes se calculent depuis le planning validé."
       }
      ],
      "bouton": {
@@ -2143,7 +2143,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER Aucun retard constaté aujourd’hui. Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences 2 Constater ET notifier les retards Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées Présences du jour Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie RG-11. Planning Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion— fermé à votre profil Activité 2 de votre description de poste. 2 Contrôler les registres— fermé à votre profil 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Présences pointées aujourd’hui 0 Vacations planifiées 0 Agents en congé 1 Effectif paramédical 19",
+   "texteBrut": "À REGARDER EN PREMIER Aucun retard constaté aujourd’hui. Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences 2 Constater ET notifier les retards Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées Présences du jour Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie Les primes se calculent depuis le planning validé. Planning Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion— fermé à votre profil Activité 2 de votre description de poste. 2 Contrôler les registres— fermé à votre profil 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Présences pointées aujourd’hui 0 Vacations planifiées 0 Agents en congé 1 Effectif paramédical 19",
    "graphiques": [],
    "alertes": []
   },
@@ -2230,7 +2230,7 @@
         "Les primes suivent le planning validé",
         "Paie"
        ],
-       "detail": "RG-11."
+       "detail": "Les primes se calculent depuis le planning validé."
       }
      ],
      "bouton": null
@@ -2323,7 +2323,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER Aucun retard constaté aujourd’hui. Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences— fermé à votre profil 2 Constater ET notifier les retards— fermé à votre profil Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées— fermé à votre profil Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations— fermé à votre profil Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent— fermé à votre profil Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie RG-11. Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion— fermé à votre profil Activité 2 de votre description de poste. 2 Contrôler les registres— fermé à votre profil 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Présences pointées aujourd’hui 0 Vacations planifiées 0 Agents en congé 1 Effectif paramédical 19",
+   "texteBrut": "À REGARDER EN PREMIER Aucun retard constaté aujourd’hui. Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences— fermé à votre profil 2 Constater ET notifier les retards— fermé à votre profil Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées— fermé à votre profil Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations— fermé à votre profil Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent— fermé à votre profil Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie Les primes se calculent depuis le planning validé. Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion— fermé à votre profil Activité 2 de votre description de poste. 2 Contrôler les registres— fermé à votre profil 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Présences pointées aujourd’hui 0 Vacations planifiées 0 Agents en congé 1 Effectif paramédical 19",
    "graphiques": [],
    "alertes": []
   },
@@ -2398,7 +2398,7 @@
         "Les primes suivent le planning validé",
         "Paie"
        ],
-       "detail": "RG-11."
+       "detail": "Les primes se calculent depuis le planning validé."
       }
      ],
      "bouton": {
@@ -2491,7 +2491,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER Aucun retard constaté aujourd’hui. Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences 2 Constater ET notifier les retards Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées Présences du jour Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie RG-11. Planning Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion Activité 2 de votre description de poste. 2 Contrôler les registres 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Vérifier Présences pointées aujourd’hui 0 Vacations planifiées 0 Agents en congé 1 Effectif paramédical 19",
+   "texteBrut": "À REGARDER EN PREMIER Aucun retard constaté aujourd’hui. Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences 2 Constater ET notifier les retards Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées Présences du jour Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie Les primes se calculent depuis le planning validé. Planning Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion Activité 2 de votre description de poste. 2 Contrôler les registres 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Vérifier Présences pointées aujourd’hui 0 Vacations planifiées 0 Agents en congé 1 Effectif paramédical 19",
    "graphiques": [],
    "alertes": []
   },
@@ -2570,7 +2570,7 @@
         "Les primes suivent le planning validé",
         "Paie"
        ],
-       "detail": "RG-11."
+       "detail": "Les primes se calculent depuis le planning validé."
       }
      ],
      "bouton": {
@@ -2666,7 +2666,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 2 retard(s) — constatés aujourd’hui Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Présences du jour Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences 2 Constater ET notifier les retards Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées Présences du jour Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie RG-11. Planning Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion— fermé à votre profil Activité 2 de votre description de poste. 2 Contrôler les registres— fermé à votre profil 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Présences pointées aujourd’hui 3 Vacations planifiées 2 Agents en congé 2 Effectif paramédical 19",
+   "texteBrut": "À REGARDER EN PREMIER 2 retard(s) — constatés aujourd’hui Indicateur de votre description de poste : 95 % des retards constatés et notifiés. Constater ne suffit pas — c’est la notification qui compte. Présences du jour Accès rapides Présences et retards Pointage du jour Planning et gardes Vacations du personnel Congés et absences Demandes et soldes Statistiques de garde Charge par agent Ce que vous faites ici — vos parcours Contrôler les présences Mission 1 de votre description de poste. 1 Pointer les présences 2 Constater ET notifier les retards Votre indicateur : 95 % des retards constatés et notifiés. Constater ne suffit pas. 3 Signaler les absences non autorisées Présences du jour Faire le planning Mission 5 — personnel paramédical. 1 Poser les vacations Garde 24 h, permanence 08h–18h, repos. Les incompatibilités sont bloquées. 2 Vérifier la charge par agent Repos et congés exclus : sinon les plus reposés paraissent les plus chargés. 3 Les primes suivent le planning validéPaie Les primes se calculent depuis le planning validé. Planning Superviser les soins Contrôler l’exécution, sans exécuter. 1 Vérifier les documents de transfusion— fermé à votre profil Activité 2 de votre description de poste. 2 Contrôler les registres— fermé à votre profil 3 Transmettre les statistiques à la zone sanitaire 100 % à bonne date. Présences pointées aujourd’hui 3 Vacations planifiées 2 Agents en congé 2 Effectif paramédical 19",
    "graphiques": [],
    "alertes": []
   }
@@ -3514,7 +3514,7 @@
        "spans": [
         "Caisse"
        ],
-       "detail": "Le solde s’apure à la caisse avant la signature de sortie (RG-06)."
+       "detail": "Le solde s’apure à la caisse avant la signature de sortie."
       }
      ],
      "bouton": {
@@ -3579,7 +3579,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 8 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE 2 Intervention, puis check-liste de SORTIE 3 Compte rendu opératoire — trois intervenants nommés 4 Prescrire les suites La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Check-listes Suivre un opéré 1 Feuille de surveillance 2 Feuille de température 3 Résultats de laboratoire 4 Sortie d’hospitalisationCaisse Le solde s’apure à la caisse avant la signature de sortie (RG-06). Surveillance Interventions du mois 0 Comptes rendus opératoires 26 chacun porte ses trois intervenants nommés Sans aide-opérateur 0 Patients hospitalisés 14 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
+   "texteBrut": "À REGARDER EN PREMIER 8 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE 2 Intervention, puis check-liste de SORTIE 3 Compte rendu opératoire — trois intervenants nommés 4 Prescrire les suites La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Check-listes Suivre un opéré 1 Feuille de surveillance 2 Feuille de température 3 Résultats de laboratoire 4 Sortie d’hospitalisationCaisse Le solde s’apure à la caisse avant la signature de sortie. Surveillance Interventions du mois 0 Comptes rendus opératoires 26 chacun porte ses trois intervenants nommés Sans aide-opérateur 0 Patients hospitalisés 14 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
    "graphiques": [],
    "alertes": []
   },
@@ -3691,7 +3691,7 @@
         "Caisse",
         "— fermé à votre profil"
        ],
-       "detail": "Le solde s’apure à la caisse avant la signature de sortie (RG-06)."
+       "detail": "Le solde s’apure à la caisse avant la signature de sortie."
       }
      ],
      "bouton": null
@@ -3753,7 +3753,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 8 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE— fermé à votre profil 2 Intervention, puis check-liste de SORTIE— fermé à votre profil 3 Compte rendu opératoire — trois intervenants nommés— fermé à votre profil 4 Prescrire les suites— fermé à votre profil La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Suivre un opéré 1 Feuille de surveillance— fermé à votre profil 2 Feuille de température— fermé à votre profil 3 Résultats de laboratoire— fermé à votre profil 4 Sortie d’hospitalisationCaisse— fermé à votre profil Le solde s’apure à la caisse avant la signature de sortie (RG-06). Interventions du mois 0 Comptes rendus opératoires 26 chacun porte ses trois intervenants nommés Sans aide-opérateur 0 Patients hospitalisés 14 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
+   "texteBrut": "À REGARDER EN PREMIER 8 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE— fermé à votre profil 2 Intervention, puis check-liste de SORTIE— fermé à votre profil 3 Compte rendu opératoire — trois intervenants nommés— fermé à votre profil 4 Prescrire les suites— fermé à votre profil La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Suivre un opéré 1 Feuille de surveillance— fermé à votre profil 2 Feuille de température— fermé à votre profil 3 Résultats de laboratoire— fermé à votre profil 4 Sortie d’hospitalisationCaisse— fermé à votre profil Le solde s’apure à la caisse avant la signature de sortie. Interventions du mois 0 Comptes rendus opératoires 26 chacun porte ses trois intervenants nommés Sans aide-opérateur 0 Patients hospitalisés 14 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
    "graphiques": [],
    "alertes": []
   },
@@ -3845,7 +3845,7 @@
        "spans": [
         "Caisse"
        ],
-       "detail": "Le solde s’apure à la caisse avant la signature de sortie (RG-06)."
+       "detail": "Le solde s’apure à la caisse avant la signature de sortie."
       }
      ],
      "bouton": {
@@ -3910,7 +3910,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 8 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE 2 Intervention, puis check-liste de SORTIE 3 Compte rendu opératoire — trois intervenants nommés 4 Prescrire les suites La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Check-listes Suivre un opéré 1 Feuille de surveillance 2 Feuille de température 3 Résultats de laboratoire 4 Sortie d’hospitalisationCaisse Le solde s’apure à la caisse avant la signature de sortie (RG-06). Surveillance Interventions du mois 0 Comptes rendus opératoires 26 chacun porte ses trois intervenants nommés Sans aide-opérateur 0 Patients hospitalisés 14 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
+   "texteBrut": "À REGARDER EN PREMIER 8 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE 2 Intervention, puis check-liste de SORTIE 3 Compte rendu opératoire — trois intervenants nommés 4 Prescrire les suites La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Check-listes Suivre un opéré 1 Feuille de surveillance 2 Feuille de température 3 Résultats de laboratoire 4 Sortie d’hospitalisationCaisse Le solde s’apure à la caisse avant la signature de sortie. Surveillance Interventions du mois 0 Comptes rendus opératoires 26 chacun porte ses trois intervenants nommés Sans aide-opérateur 0 Patients hospitalisés 14 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
    "graphiques": [],
    "alertes": []
   },
@@ -4003,7 +4003,7 @@
        "spans": [
         "Caisse"
        ],
-       "detail": "Le solde s’apure à la caisse avant la signature de sortie (RG-06)."
+       "detail": "Le solde s’apure à la caisse avant la signature de sortie."
       }
      ],
      "bouton": {
@@ -4068,7 +4068,7 @@
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 10 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE 2 Intervention, puis check-liste de SORTIE 3 Compte rendu opératoire — trois intervenants nommés 4 Prescrire les suites La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Check-listes Suivre un opéré 1 Feuille de surveillance 2 Feuille de température 3 Résultats de laboratoire 4 Sortie d’hospitalisationCaisse Le solde s’apure à la caisse avant la signature de sortie (RG-06). Surveillance Interventions du mois 3 Comptes rendus opératoires 30 chacun porte ses trois intervenants nommés Sans aide-opérateur 1 Patients hospitalisés 16 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
+   "texteBrut": "À REGARDER EN PREMIER 10 check-liste(s) — restent incomplètes au bloc Une check-liste incomplète est signalée, jamais refusée — la compléter après coup vaut mieux que cocher pour avancer. Check-listes du bloc Accès rapides Comptes rendus opératoires Check-listes du bloc Transfusion Répertoire des patients Ce que vous faites ici — vos parcours Opérer et documenter De la check-liste d’entrée au compte rendu signé. 1 Check-liste d’ENTRÉE 2 Intervention, puis check-liste de SORTIE 3 Compte rendu opératoire — trois intervenants nommés 4 Prescrire les suites La première administration revient à la salle de soins, les suivantes à l’hospitalisation. Check-listes Suivre un opéré 1 Feuille de surveillance 2 Feuille de température 3 Résultats de laboratoire 4 Sortie d’hospitalisationCaisse Le solde s’apure à la caisse avant la signature de sortie. Surveillance Interventions du mois 3 Comptes rendus opératoires 30 chacun porte ses trois intervenants nommés Sans aide-opérateur 1 Patients hospitalisés 16 Périmètre du profil Ce profil n’ouvre ni la maternité, ni la caisse, ni le stock — matrice cible des Instructions. Le dossier obstétrical relève de la sage-femme ; une césarienne se documente au bloc (compte rendu opératoire), son suivi obstétrical en maternité.",
    "graphiques": [],
    "alertes": []
   }
@@ -4846,12 +4846,12 @@
     "Périmètre du profil"
    ],
    "notes": [
-    "Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
+    "Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
    ],
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 92 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon 3 ValidationComptable La validation et l’annulation restent au Comptable principal et à la DAF. Dépenses Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement Créances Écritures du mois 242 Brouillons en attente 92 Pièces de caisse du jour 0 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 38 Périmètre du profil Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
+   "texteBrut": "À REGARDER EN PREMIER 92 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon 3 ValidationComptable La validation et l’annulation restent au Comptable principal et à la DAF. Dépenses Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement Créances Écritures du mois 242 Brouillons en attente 92 Pièces de caisse du jour 0 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 38 Périmètre du profil Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
    "graphiques": [],
    "alertes": []
   },
@@ -4997,12 +4997,12 @@
     "Périmètre du profil"
    ],
    "notes": [
-    "Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
+    "Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
    ],
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 92 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif— fermé à votre profil Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon— fermé à votre profil 3 ValidationComptable— fermé à votre profil La validation et l’annulation restent au Comptable principal et à la DAF. Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement— fermé à votre profil Créances Écritures du mois 242 Brouillons en attente 92 Pièces de caisse du jour 0 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 38 Périmètre du profil Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
+   "texteBrut": "À REGARDER EN PREMIER 92 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif— fermé à votre profil Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon— fermé à votre profil 3 ValidationComptable— fermé à votre profil La validation et l’annulation restent au Comptable principal et à la DAF. Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement— fermé à votre profil Créances Écritures du mois 242 Brouillons en attente 92 Pièces de caisse du jour 0 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 38 Périmètre du profil Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
    "graphiques": [],
    "alertes": []
   },
@@ -5140,12 +5140,12 @@
     "Périmètre du profil"
    ],
    "notes": [
-    "Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
+    "Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
    ],
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 92 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon 3 ValidationComptable La validation et l’annulation restent au Comptable principal et à la DAF. Dépenses Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement Créances Écritures du mois 242 Brouillons en attente 92 Pièces de caisse du jour 0 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 38 Périmètre du profil Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
+   "texteBrut": "À REGARDER EN PREMIER 92 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon 3 ValidationComptable La validation et l’annulation restent au Comptable principal et à la DAF. Dépenses Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement Créances Écritures du mois 242 Brouillons en attente 92 Pièces de caisse du jour 0 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 38 Périmètre du profil Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
    "graphiques": [],
    "alertes": []
   },
@@ -5284,12 +5284,12 @@
     "Périmètre du profil"
    ],
    "notes": [
-    "Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
+    "Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle."
    ],
    "vides": [],
    "liens": [],
    "classement": [],
-   "texteBrut": "À REGARDER EN PREMIER 94 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon 3 ValidationComptable La validation et l’annulation restent au Comptable principal et à la DAF. Dépenses Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement Créances Écritures du mois 245 Brouillons en attente 94 Pièces de caisse du jour 2 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 40 Périmètre du profil Ce profil n’ouvre aucun écran clinique (RG-13) et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
+   "texteBrut": "À REGARDER EN PREMIER 94 écriture(s) en brouillon — attendent la validation du Comptable Vous saisissez, le Comptable principal valide — la validation comptable reste un geste humain, et l’annulation ne vous est pas ouverte (D interdit, matrice cible). Écritures Accès rapides Dépenses courantes Écritures Créances Réceptions fournisseurs Ce que vous faites ici — vos parcours Saisir une dépense 1 Enregistrer la dépense avec son justificatif Une dépense sans justificatif n’est pas bloquée, elle est comptée et signalée. 2 L’écriture naît en brouillon 3 ValidationComptable La validation et l’annulation restent au Comptable principal et à la DAF. Dépenses Suivre les créances 1 État des créances 2 Relancer la compagnie 3 Rapprocher le règlement Créances Écritures du mois 245 Brouillons en attente 94 Pièces de caisse du jour 2 le point journalier de la caisse est dans vos activités Créances assurance ouvertes 40 Périmètre du profil Ce profil n’ouvre aucun écran clinique et la clôture annuelle lui est fermée : elle engage l’exercice et reste au Comptable principal et à la DAF. Aucune suppression : D est interdit sur toute la matrice de ce rôle.",
    "graphiques": [],
    "alertes": []
   }

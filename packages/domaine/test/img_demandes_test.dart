@@ -50,7 +50,7 @@ void main() {
         }
       });
     }
-    test('une demande archivée ne compte pas (RG-14)', () {
+    test('une demande archivée ne compte pas', () {
       final d = liste(liste(v['registre'])[0]['demandes']);
       final avec = [...d, {...d.first, 'statut': 'archive'}];
       expect(comptesParEtat(avec), comptesParEtat(d));
@@ -162,6 +162,13 @@ void main() {
             ouvrir();
           } on RefusImagerie catch (x) {
             err = x;
+            // ÉCART DATÉ du 23/11/2026 (décision AM) : la maquette refuse « Tarif non renseigné » un examen absent du catalogue ; ici il est refusé AVANT, sous son code EXAMEN_INCONNU
+            // (rien n'est écrit, donc rien à archiver). Un examen du catalogue sans tarif garde le refus de la maquette.
+            if (x.code == 'EXAMEN_INCONNU') {
+              expect(x.message, startsWith('EXAMEN_INCONNU'));
+              expect('${c['erreur']}', startsWith('Tarif non renseigné'), reason: 'le vecteur de la maquette parlait de tarif pour ce même examen');
+              return;
+            }
             expect(x.message, c['erreur']);
             final attendues = parRef(liste(c['demandes']));
             final archivees = parRef(x.archivees);
@@ -197,7 +204,7 @@ void main() {
         expect(r.tacheExamen['factureId'], r.facture['id']);
       });
     }
-    test('RG-09 : carte expirée → tarif non assuré ET aucune part à l’assureur', () {
+    test('Carte expirée → tarif non assuré ET aucune part à l’assureur', () {
       final c = liste(v['ouverture'])[2];
       final f = liste(c['factures']).single;
       expect(f['partAssurance'], 0);
@@ -237,7 +244,7 @@ void main() {
     });
   });
 
-  group('prix d’un examen (RG-09) — tout le catalogue tarifaire de la maquette', () {
+  group('prix d’un examen — tout le catalogue tarifaire de la maquette', () {
     final cas = liste(v['tarifPrix']);
     test('${cas.length} entrées, non assuré et assuré', () {
       expect(cas.length, greaterThan(100));

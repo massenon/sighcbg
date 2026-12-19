@@ -11,6 +11,7 @@ import 'package:sigh_poste/kit/kit.dart';
 import 'package:sigh_poste/main.dart';
 
 import 'aide_polices.dart';
+import 'aide_texte_riche.dart';
 
 /// L'imagerie médicale (cinq modalités) et la mécanique du compte rendu. Les règles sont rejouées dans `packages/domaine` sur les vecteurs tirés
 /// des écrans RÉELS ; ici, l'ÉCRAN : ce qui s'affiche, ce qui s'écrit, ce qui est refusé, ce qui s'annule.
@@ -63,6 +64,7 @@ Future<void> choisir(WidgetTester t, String nom, String cible) async {
 }
 
 Future<void> saisir(WidgetTester t, String nom, String texte) async {
+  if (await poserSiRiche(t, nom, texte)) return;
   final f = find.descendant(of: champ(nom), matching: find.byType(TextField));
   await t.ensureVisible(f);
   await t.enterText(f, texte);
@@ -111,6 +113,14 @@ Fiche brouillon(Magasin m, String modalite, {bool avecDemande = true}) {
   });
 }
 
+/// Le contrôle des contre-indications d'une IRM (Direction, 06/12/2026) : attestation cochée, aucune contre-indication constatée.
+Future<void> controleIrmSansContreIndication(WidgetTester t) async {
+  expect(find.text('IRM — contre-indications avant l’examen'), findsOneWidget);
+  await toucher(t, find.descendant(of: find.byKey(const Key('kit:champ:verifie')), matching: find.byType(InkWell)));
+  await toucher(t, find.byKey(const Key('img:irm:demarrer')));
+  await t.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   setUpAll(chargerPolices);
   setUp(
@@ -157,15 +167,14 @@ void main() {
     cas('les quatre modalités sans modèle remis le DISENT ; l\'échographie, non',
         (t) async {
       await ouvrir(t, magasin(), 'm2-imagerie-irm');
-      expect(find.textContaining('Examens et variables proposés, à valider'),
-          findsOneWidget);
-      expect(find.textContaining('Aucun modèle de compte rendu de irm'),
-          findsOneWidget);
+      // Le bandeau « Examens et variables proposés… » a été retiré des écrans d'imagerie (Direction, 01/12/2026).
+      expect(find.textContaining('Examens et variables proposés'), findsNothing);
       await ouvrir(t, magasin(), 'm2-imagerie');
       expect(
           find.textContaining('Examens et variables proposés'), findsNothing);
+      // Note de l'échographiste retirée (Direction, 01/12/2026).
       expect(find.textContaining('brouillon manuscrit de l’échographiste'),
-          findsOneWidget);
+          findsNothing);
     });
 
     cas('un tableau ne montre que les comptes rendus de la modalité de SON examen',
@@ -251,9 +260,10 @@ void main() {
       m
           .collection('demandesImagerie')
           .mettreAJour(dem['id'], {'statut': 'executee'});
+      // ADAPTÉ (décision de la Direction du 09/12/2026, K2) : « Rendre au prescripteur » exige la SIGNATURE du radiologue ; le compte rendu est signé avant d'être rendu.
       m
           .collection('resultatsImagerie')
-          .mettreAJour(r['id'], {'conclusion': 'Pas d’anomalie.'});
+          .mettreAJour(r['id'], {'conclusion': 'Pas d’anomalie.', 'signeLe': '2026-10-30T09:00:00', 'signePar': 'Radiologue d’essai'});
       await ouvrir(t, m, 'm2-imagerie-irm');
       // Les deux brouillons ont une conclusion : on rend la ligne de r en la cherchant par sa référence.
       await t.enterText(find.byType(TextField).first, '${r['reference']}');
@@ -281,7 +291,7 @@ void main() {
       expect(find.byTooltip('Rendre au prescripteur'), findsNothing);
     });
 
-    cas('Archiver demande un motif, archive (RG-14) et s\'annule', (t) async {
+    cas('Archiver demande un motif, archive et s\'annule', (t) async {
       final m = magasin();
       final avant = m.collection('resultatsImagerie').actives.length;
       await ouvrir(t, m, 'm2-imagerie-irm');
@@ -357,6 +367,8 @@ void main() {
       await toucher(
           t, find.widgetWithText(BoutonSigh, 'Continuer vers la saisie'));
       await t.pump(const Duration(milliseconds: 400));
+      // IRM : le contrôle des contre-indications AVANT l'examen (Direction, 06/12/2026), attesté, aucune constatée.
+      await controleIrmSansContreIndication(t);
 
       // La page : l'en-tête rappelé en LECTURE, les rubriques de l'examen, rien d'écrit.
       expect(find.text('Compte rendu d’imagerie'), findsWidgets);
@@ -397,6 +409,8 @@ void main() {
       await toucher(
           t, find.widgetWithText(BoutonSigh, 'Continuer vers la saisie'));
       await t.pump(const Duration(milliseconds: 400));
+      // IRM : le contrôle des contre-indications AVANT l'examen (Direction, 06/12/2026), attesté, aucune constatée.
+      await controleIrmSansContreIndication(t);
 
       // Sans conclusion (obligatoire pour la radiologie) : refusé, aucune fiche.
       await toucher(t,

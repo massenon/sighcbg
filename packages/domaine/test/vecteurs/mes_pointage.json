@@ -1522,7 +1522,7 @@
    "attendu": {
     "ok": false,
     "code": "COPIE_PAIE_AUTRE_AGENT",
-    "motif": "Une copie de fiche de paie ne se délivre qu’à l’agent concerné : celle d’un autre agent n’est jamais descendue (RG-13).",
+    "motif": "Une copie de fiche de paie ne se délivre qu’à l’agent concerné : celle d’un autre agent n’est jamais descendue.",
     "geste": "L’agent demande sa propre copie depuis son compte."
    }
   },
@@ -1604,7 +1604,7 @@
    "attendu": {
     "ok": false,
     "code": "COPIE_PAIE_AUTRE_AGENT",
-    "motif": "Une copie de fiche de paie ne se délivre qu’à l’agent concerné : celle d’un autre agent n’est jamais descendue (RG-13).",
+    "motif": "Une copie de fiche de paie ne se délivre qu’à l’agent concerné : celle d’un autre agent n’est jamais descendue.",
     "geste": "L’agent demande sa propre copie depuis son compte."
    }
   }

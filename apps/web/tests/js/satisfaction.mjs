@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 
 const mere = () => createRequire(import.meta.url)('../../../../packages/sync/banc/satisfaction-cle.js');
 
@@ -46,4 +47,4 @@ async function principal() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await principal();
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await principal();

@@ -16,11 +16,13 @@
 library;
 
 import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../format/format_fr.dart';
 import '../droits/gestes_reserves.dart' show DroitsGestes, gesteReserve, gestesOrigine, gesteAchatsRegistre, gesteValiderAchats;
 import 'nombres.dart';
 import '../notifications/routage_notifications.dart' show DestinataireNotif, destinatairesBesoinAccordeDe, destinatairesBesoinAccordeSemence;
 import '../numerotation/numerotation.dart';
+import '../securite/libelles_roles.dart' show avecLibellesRoles, LibellesRoles, roleArbitreBesoins;
 
 /// Un refus NOMMÉ : le motif est le texte affiché à l'agent, rien n'a été écrit.
 class RefusAchat implements Exception {
@@ -34,9 +36,12 @@ class RefusAchat implements Exception {
 const directriceAdministrative = 'Directrice administrative';
 
 class EtatBesoin {
-  const EtatBesoin(this.id, this.libelle, this.ton);
+  const EtatBesoin(this.id, this._gabarit, this.ton);
   final String id;
-  final String libelle;
+  final String _gabarit;
+
+  /// Le libellé affiché : un rôle cité (`{role:da}`) se lit du réglage des libellés de rôle (point E, 09/12/2026), jamais écrit ici.
+  String get libelle => avecLibellesRoles(_gabarit);
 
   /// Ton de la maquette (`neutral`, `info`, `warning`, `navy`, `success`, `danger`).
   final String ton;
@@ -47,7 +52,8 @@ const etapesBesoin = [
   EtatBesoin('brouillon', 'Brouillon', 'neutral'),
   EtatBesoin('soumis', 'Soumis', 'info'),
   EtatBesoin('controle_stock', 'Contrôle stock', 'info'),
-  EtatBesoin('validation_da', 'Validation DA', 'warning'),
+  // « Validation <libellé du rôle qui arbitre> » (Direction, 25/11/2026, images 187 et 188 ; libellé réglable, point E du 09/12/2026) ; l'identifiant technique `validation_da` ne change pas.
+  EtatBesoin('validation_da', 'Validation {role:$roleArbitreBesoins}', 'warning'),
   EtatBesoin('accorde', 'Quantité accordée', 'navy'),
   EtatBesoin('prepare', 'Préparation', 'navy'),
   EtatBesoin('livre', 'Livré', 'success'),
@@ -65,7 +71,8 @@ EtatBesoin etatBesoin(Object? id) => [...etapesBesoin, ...issuesBesoin]
     .firstWhere((e) => e.id == id,
         orElse: () => EtatBesoin('$id', '$id', 'neutral'));
 
-List<String> get servicesDemandeurs => ListesReference.valeurs('listes.m7.servicesDemandeurs');
+/// Les services demandeurs d'un besoin : LES services de la clinique (organisation + spécialités), jamais une liste propre aux achats.
+List<String> get servicesDemandeurs => ServicesClinique.libelles();
 
 /// Les familles nommées par la Direction ; un besoin qui n'entre dans aucune se dit « Autre » et se décrit.
 List<String> get categoriesBesoin => ListesReference.valeurs('listes.m7.categoriesBesoin');
@@ -225,7 +232,7 @@ _Bon bonEnregistre(
       saisie['etape'] != existant?['etape'] &&
       !bonDejaValide(existant)) {
     throw RefusAchat(
-        'L’étape « ${etatBesoin(saisie['etape']).libelle} » suppose l’arbitrage du bon, geste réservé « Valider les achats » (d’origine : la Directrice Administrative) que ce rôle ne détient pas. Laisser le bon en « Validation DA » : il s’arbitre depuis la vue d’arbitrage.');
+        'L’étape « ${etatBesoin(saisie['etape']).libelle} » suppose l’arbitrage du bon, geste réservé « Valider les achats » (d’origine : ${LibellesRoles.libelle(roleArbitreBesoins)}) que ce rôle ne détient pas. Laisser le bon en « ${etatBesoin('validation_da').libelle} » : il s’arbitre depuis la vue d’arbitrage.');
   }
   final v = {...saisie};
   v['lignes'] = lignes;

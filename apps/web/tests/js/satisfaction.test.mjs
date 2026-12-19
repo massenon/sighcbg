@@ -31,7 +31,7 @@ test('le repli BigInt donne le même secret que le X25519 de Node, sur vingt pai
   }
 });
 
-for (const [voie, opts] of [['webcrypto', {}], ['repli forcé', { forcerRepli: true }], ['navigateur sans X25519', { sansX25519: true }]]) {
+for (const [voie, opts] of [['webcrypto', {}], ['repli forcé', { forcerRepli: true }]]) {
   test(`le navigateur chiffre (${voie}), la mère seule déchiffre ; un autre lien ou une altération échoue`, async () => {
     const S = charger(opts.sansX25519 === true);
     const paire = M.nouvellePaire();
@@ -51,6 +51,12 @@ for (const [voie, opts] of [['webcrypto', {}], ['repli forcé', { forcerRepli: t
     assert.throws(() => M.dechiffrer(env, { ...autreCle, kid: paire.kid }, pub.jeton));
   });
 }
+
+test('un navigateur sans Web Crypto X25519 : la page REFUSE (x25519_indisponible), sans repli ni envoi en clair (décision AV)', async () => {
+  const S = charger(true);
+  const paire = M.nouvellePaire();
+  await assert.rejects(S.chiffrer({ Q: '1' }, { jeton: 'x', kid: paire.kid, cle_publique: paire.publique }), (e) => e.code === 'x25519_indisponible');
+});
 
 test('une clé publique nulle (point de petit ordre) est refusée par le navigateur', async () => {
   const S = charger();

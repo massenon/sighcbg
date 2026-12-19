@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:sigh_domaine/sigh_domaine.dart' show CoffrePin, IdentiteClinique, mobLibelleProfil, mobProfilDe;
+import 'package:path_provider/path_provider.dart';
+import 'package:sigh_domaine/sigh_domaine.dart' show CoffrePin, IdentiteClinique, mobLibelleProfil, mobProfilDe, mobProfilDirection;
 
 import 'core/coffre_pin_securise.dart';
 import 'core/graine_droits.dart';
@@ -9,6 +12,8 @@ import 'ui/accueil.dart';
 import 'ui/appairage.dart';
 import 'ui/pin.dart';
 
+/// Le relais de la clinique : `SIGH_RELAIS` à la construction (Direction, 25/11/2026 : écrit hors dépôt dans `livraison/mobile/editeur-define.json` depuis la clé `relais`
+/// du fichier privé, lu par `--dart-define-from-file`). Le défaut est FICTIF : aucune adresse réelle dans le dépôt public.
 const String adresseRelais = String.fromEnvironment('SIGH_RELAIS', defaultValue: 'https://relais.exemple.bj');
 const String cheminBase = String.fromEnvironment('SIGH_DB', defaultValue: 'sigh-mobile.db');
 
@@ -19,9 +24,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Les droits d'origine du logiciel (hors ligne, avant la première synchronisation) : embarqués, lus une fois au démarrage.
   final graine = await chargerGraineDroits();
+  // 24/11/2026 : `sigh-mobile.db` (chemin relatif) ne s'ouvre pas sur Android (dossier courant en lecture seule : « unable to open database file ») et l'application restait sur son
+  // écran d'attente, donc aucun appairage possible. La base vit dans le dossier privé de l'application.
+  final cheminComplet = cheminBase == ':memory:' || cheminBase.contains(RegExp(r'[\\/]')) ? cheminBase : '${(await getApplicationSupportDirectory()).path}${Platform.pathSeparator}$cheminBase';
   runApp(Demarrage(
     stockage: StockageFlutterSecure(),
-    creerMoteur: () => MoteurMobileSync.creer(dbChemin: cheminBase, relais: adresseRelais, graine: graine),
+    creerMoteur: () => MoteurMobileSync.creer(dbChemin: cheminComplet, relais: adresseRelais, graine: graine),
   ));
 }
 
@@ -60,7 +68,14 @@ class _DemarrageState extends State<Demarrage> {
   @override
   Widget build(BuildContext context) {
     final m = _moteur;
-    if (m != null) return SighMobile(moteur: m, coffre: CoffrePinSecurise(widget.stockage, iterations: widget.iterationsPin), horlogeVerrou: widget.horlogeVerrou);
+    if (m != null) {
+      return SighMobile(
+          moteur: m,
+          coffre: CoffrePinSecurise(widget.stockage, iterations: widget.iterationsPin),
+          // Le mot de passe local d'un téléphone ATTRIBUÉ (24/11/2026) : même coffre du système, d'autres clés.
+          coffreMotDePasse: CoffreMotDePasseSecurise(widget.stockage, iterations: widget.iterationsPin),
+          horlogeVerrou: widget.horlogeVerrou);
+    }
     return MaterialApp(
       title: IdentiteClinique.logiciel,
       debugShowCheckedModeBanner: false,
@@ -107,9 +122,12 @@ class EcranStockageIndisponible extends StatelessWidget {
 
 class SighMobile extends StatefulWidget {
   /// [coffre] absent : aucun verrou. C'est le cas des tests d'écran, jamais celui de l'application (`main` le fournit toujours).
-  const SighMobile({super.key, required this.moteur, this.coffre, this.horlogeVerrou});
+  const SighMobile({super.key, required this.moteur, this.coffre, this.coffreMotDePasse, this.horlogeVerrou});
   final MoteurMobile moteur;
   final CoffrePin? coffre;
+
+  /// Le coffre du mot de passe local d'un téléphone ATTRIBUÉ (24/11/2026) ; absent : le code PIN seul (tests d'écran).
+  final CoffrePin? coffreMotDePasse;
 
   /// L'horloge du verrou (le blocage de 30 s se compte avec elle) ; absente, l'heure du téléphone. Les tests la déplacent.
   final DateTime Function()? horlogeVerrou;
@@ -124,7 +142,7 @@ class _SighMobileState extends State<SighMobile> {
     final m = widget.moteur;
     if (m.profil == null) return null;
     final agent = m.soignant?.session.agent ?? (m is ExtensionsMobile ? (m as ExtensionsMobile).agent : '');
-    final profil = mobProfilDe(reception: m.profil != ProfilMobile.soignant, fonction: m.soignant?.session.fonction ?? '');
+    final profil = m.profil == ProfilMobile.direction ? mobProfilDirection : mobProfilDe(reception: m.profil != ProfilMobile.soignant, fonction: m.soignant?.session.fonction ?? '');
     return EnteteIdentite(agent: agent, profil: mobLibelleProfil(profil));
   }
 
@@ -142,13 +160,15 @@ class _SighMobileState extends State<SighMobile> {
           horloge: widget.horlogeVerrou,
           appaire: widget.moteur.profil != null,
           identite: _identite,
+          compte: widget.moteur is ExtensionsCompte ? widget.moteur as ExtensionsCompte : null,
+          coffreMotDePasse: widget.coffreMotDePasse,
           child: child ?? const SizedBox.shrink(),
         ),
       ),
       // Le profil vient de la mère (code d'appairage, E1600) : l'écran suit l'état du moteur, il ne devine pas.
       home: ValueListenableBuilder<EtatMobile>(
         valueListenable: widget.moteur.etat,
-        builder: (c, _, __) => widget.moteur.profil == null ? EcranAppairage(moteur: widget.moteur, apres: () => setState(() {})) : Accueil(moteur: widget.moteur, coffreActif: widget.coffre != null, apresReinitialisation: () => setState(() {})),
+        builder: (c, _, __) => widget.moteur.profil == null ? EcranAppairage(moteur: widget.moteur, relaisParDefaut: adresseRelais, apres: () => setState(() {})) : Accueil(moteur: widget.moteur, coffreActif: widget.coffre != null, apresReinitialisation: () => setState(() {})),
       ),
     );
   }

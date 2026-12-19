@@ -1,4 +1,5 @@
 import '../parametres/listes_reference.dart' show ListesReference;
+import '../organisation/services_clinique.dart' show ServicesClinique;
 import '../format/format_fr.dart';
 import '../format/js.dart' show arrondiJs, nombreOuZero;
 import '../format/recherche.dart' show comparerNaturel, trierPar;
@@ -8,6 +9,9 @@ import '../numerotation/numerotation.dart';
 
 export 'adm_notes_donnees.dart';
 export 'pta.dart';
+export 'adm_v2.dart';
+export 'adm_v3.dart';
+export 'adm_import_ambulances.dart';
 
 /// RÈGLES DE M13 — ADMINISTRATION & AMBULANCE : courriers, réunions, événements, plan annuel, notes de service, interventions d'ambulance,
 /// répertoire des ambulances, parc technique. Portées de `prototype_html/assets/js/modules/m13-administration.js` et rejouées sur les vecteurs
@@ -58,10 +62,11 @@ int _compter(Iterable<AdmFiche> l, bool Function(AdmFiche) p) => l.where(p).leng
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
 List<String> get admNaturesCourrier => ListesReference.valeurs('listes.m13.naturesCourrier');
-List<String> get admServicesCourrier => ListesReference.valeurs('listes.m13.servicesCourrier');
+/// Les services destinataires d'un courrier : LES services de la clinique (organisation + spécialités), jamais une liste propre au courrier.
+List<String> get admServicesCourrier => ServicesClinique.libelles();
 
-/// Le filtre « Service » n'offre que les cinq premiers.
-List<String> get admServicesFiltreCourrier => admServicesCourrier.take(5).toList();
+/// Le filtre « Service » offre les mêmes services que la saisie.
+List<String> get admServicesFiltreCourrier => admServicesCourrier;
 
 const Map<String, (String, String)> admTraitementsCourrier = {
   'traite': ('Traité', 'success'),
@@ -347,6 +352,8 @@ const List<AdmDisponibilite> admDisponibilites = [
   AdmDisponibilite('disponible', 'Disponible', 'success', 1),
   AdmDisponibilite('en_course', 'En course', 'warning', 2),
   AdmDisponibilite('indisponible', 'Indisponible', 'danger', 3),
+  // Vague 2 (Direction, 06/12/2026) : un véhicule en maintenance n'est pas engagé dans une mission.
+  AdmDisponibilite('maintenance', 'En maintenance', 'danger', 4),
 ];
 
 /// Un type inconnu retombe sur « Transporteur privé », une disponibilité inconnue sur « Indisponible » (le plus prudent).

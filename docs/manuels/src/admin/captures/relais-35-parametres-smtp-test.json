@@ -1,0 +1,170 @@
+{
+ "nom": "relais-35-parametres-smtp-test",
+ "ecran": "/panneau/parametres",
+ "role": "superadmin",
+ "taille": [
+  1130,
+  915
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    517,
+    340.1,
+    40,
+    40
+   ]
+  },
+  {
+   "libelle": "Enregistrer",
+   "rect": [
+    39,
+    618.1,
+    107.5,
+    40
+   ]
+  },
+  {
+   "libelle": "Envoyer un message de test",
+   "rect": [
+    39,
+    772.1,
+    222.4,
+    40
+   ]
+  }
+ ],
+ "cles": {
+  "carte:MESSAGERIE SMTP DU RELAIS": [
+   14,
+   14.9,
+   1102,
+   886.7
+  ],
+  "champ:Serveur SMTP": [
+   39,
+   178.1,
+   518,
+   40
+  ],
+  "champ:Port": [
+   573,
+   178.1,
+   518,
+   40
+  ],
+  "champ:Chiffrement": [
+   39,
+   259.1,
+   518,
+   40
+  ],
+  "champ:Identifiant SMTP": [
+   573,
+   259.1,
+   518,
+   40
+  ],
+  "champ:Mot de passe SMTP": [
+   39,
+   340.1,
+   518,
+   40
+  ],
+  "champ:Adresse d'expéditeur": [
+   573,
+   340.1,
+   518,
+   40
+  ],
+  "champ:Nom d'expéditeur": [
+   39,
+   421.1,
+   518,
+   40
+  ],
+  "champ:Adresse de réponse": [
+   573,
+   421.1,
+   518,
+   40
+  ],
+  "champ:Nom de réponse": [
+   39,
+   502.1,
+   518,
+   40
+  ],
+  "champ:": [
+   43,
+   570.1,
+   20,
+   20
+  ],
+  "champ:Destinataire du test": [
+   39,
+   716.1,
+   1052,
+   40
+  ],
+  "champ:Serveur": [
+   39,
+   153.1,
+   518,
+   65
+  ],
+  "champ:Identifiant": [
+   573,
+   234.1,
+   518,
+   65
+  ],
+  "champ:Mot de passe": [
+   39,
+   315.1,
+   518,
+   65
+  ],
+  "champ:Répondre à (adresse)": [
+   573,
+   396.1,
+   518,
+   65
+  ],
+  "champ:Répondre à (nom)": [
+   39,
+   477.1,
+   518,
+   65
+  ],
+  "champ:Vérifier le certificat du serveur": [
+   39,
+   558.1,
+   1052,
+   44
+  ],
+  "champ:Envoyer un message de test à": [
+   39,
+   691.1,
+   1052,
+   65
+  ],
+  "note:Sans serveur SMTP réglé, le relais n'envoie aucun ": [
+   39,
+   70.1,
+   1052,
+   71
+  ],
+  "note:Message de test envoyé à direction@exemple.bj.": [
+   39,
+   828.1,
+   1052,
+   48.5
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

@@ -65,14 +65,25 @@ class SatisfactionController extends Controller
     }
 
     /** Le lien OUVERT d'un jeton, ou null. Inconnu, mal formé, expiré, révoqué : null, sans distinction (les distinguer renseignerait sur ce qui existe). */
-    private function lienOuvert(string $jeton): ?object
+    private function lienOuvert(string $jeton, bool $toleraRevocationDuJour = false): ?object
     {
         if (! preg_match('/^[a-z0-9]{16,64}$/', $jeton)) {
             return null;
         }
         $l = DB::table('satisfaction_liens')->where('jeton_hash', hash('sha256', $jeton))->first();
-        if (! $l || $l->revoque_le !== null || strcmp($l->expire_le, $this->aujourdhui()) < 0) {
+        if (! $l || strcmp($l->expire_le, $this->aujourdhui()) < 0) {
             return null;
+        }
+        if ($l->revoque_le !== null) {
+            // Décision AV (Direction, 23/11/2026) : une réponse reçue LE JOUR MÊME de la révocation est acceptée (le patient avait déjà la page ouverte) ; un jour après, elle est refusée
+            // sous le code nommé `lien_revoque`. La page et le modèle, eux, restent neutres : un lien révoqué ne se montre plus.
+            if (! $toleraRevocationDuJour) {
+                return null;
+            }
+            $jourRevocation = Carbon::createFromTimestampMs((int) $l->revoque_le, config('satisfaction.fuseau'))->format('Y-m-d');
+            if ($jourRevocation !== $this->aujourdhui()) {
+                $this->refus(410, 'lien_revoque', 'Ce questionnaire a été fermé : votre réponse n’a pas été reçue.');
+            }
         }
 
         return $l;
@@ -81,7 +92,7 @@ class SatisfactionController extends Controller
     /** En-têtes des réponses publiques : aucune ressource externe, aucun cadre, aucun référent (le jeton est dans l'adresse), aucun cache. */
     private function entetes(Response|JsonResponse $rep): Response|JsonResponse
     {
-        $rep->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+        $rep->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
         $rep->headers->set('Referrer-Policy', 'no-referrer');
         $rep->headers->set('Cache-Control', 'no-store');
         $rep->headers->set('X-Robots-Tag', 'noindex, nofollow');
@@ -126,7 +137,7 @@ class SatisfactionController extends Controller
     public function deposer(Request $r, string $jeton): JsonResponse
     {
         // Le lien d'abord : un jeton inconnu reçoit la réponse neutre quelle que soit la forme du corps.
-        $l = $this->lienOuvert($jeton);
+        $l = $this->lienOuvert($jeton, true);
         if (! $l) {
             return $this->entetes(response()->json(self::NEUTRE, 404));
         }
@@ -177,6 +188,14 @@ class SatisfactionController extends Controller
         $existant = DB::table('satisfaction_liens')->where('jeton_hash', $p['jeton_hash'])->first();
         if ($existant && $existant->revoque_le !== null) {
             $this->refus(409, 'lien_revoque', 'Ce lien est révoqué : il ne se republie pas. Ouvrir un nouveau lien.');
+        }
+        // Décision AV : au plus 200 liens OUVERTS (ni révoqués ni expirés) à la fois ; un nouveau lien au-delà est refusé en le nommant, la republication d'un lien existant passe.
+        if (! $existant) {
+            $ouverts = DB::table('satisfaction_liens')->whereNull('revoque_le')->where('expire_le', '>=', $this->aujourdhui())->count();
+            if ($ouverts >= (int) config('satisfaction.liens_ouverts_max')) {
+                $this->journal('satisfaction_refusee', 'liens_ouverts_max');
+                $this->refus(429, 'liens_ouverts_max', 'Trop de liens ouverts : en révoquer avant d’en publier un nouveau.');
+            }
         }
         $ligne = [
             'ref' => $p['ref'], 'clinique' => $p['clinique'], 'titre' => $p['titre'], 'description' => $p['description'],
@@ -268,8 +287,17 @@ class SatisfactionController extends Controller
         if (! config('relais.banc')) {
             $this->refus(404, 'route_inconnue');
         }
-        // Recule l'expiration d'un lien (essai de l'expiration sans attendre un jour).
-        DB::table('satisfaction_liens')->where('ref', (string) $r->input('ref'))->update(['expire_le' => (string) $r->input('expire_le')]);
+        // Recule l'expiration d'un lien (essai de l'expiration sans attendre un jour) et, décision AV, sa date de révocation (essai du refus `lien_revoque` du lendemain).
+        $maj = [];
+        if ($r->has('expire_le')) {
+            $maj['expire_le'] = (string) $r->input('expire_le');
+        }
+        if ($r->has('revoque_le')) {
+            $maj['revoque_le'] = (int) $r->input('revoque_le');
+        }
+        if ($maj !== []) {
+            DB::table('satisfaction_liens')->where('ref', (string) $r->input('ref'))->update($maj);
+        }
 
         return response()->json(['ok' => true]);
     }

@@ -1,11 +1,14 @@
+import '../m6/flux_commun.dart' show ecrireDelivrance;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/lecture_factures_poste.dart';
 import '../../donnees/parcours_caisse.dart';
 import '../../donnees/reglages_clinique_poste.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
@@ -13,9 +16,12 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import 'annonce_normalisation.dart';
 import 'commun.dart';
-import 'factures.dart';
+import '../../shell/gestes_ecran.dart';
+import 'session_ecrans.dart';
+import 'factures_tiers.dart';
 import 'impression.dart';
 import 'saisie_versements.dart';
+import 'recap_assurance.dart';
 
 const _categories = {
   'analyse': 'Analyse',
@@ -28,6 +34,89 @@ const _categories = {
 
 /// `m8-caisse` — « État de caisse journalier » : l'arrêté est un ÉTAT CALCULÉ (il ne se saisit pas) ; la FILE D'ATTENTE, elle, se traite ici :
 /// chaque prescription encaissée débloque aussitôt la délivrance des médicaments et le prélèvement au laboratoire.
+/// LA FENÊTRE « PRESCRIPTIONS À ENCAISSER » d'une tâche d'encaissement (lignes, récapitulatif, versements), ouverte aussi par la « File d'encaissement » (Direction,
+/// 08/12/2026, nuit) : une seule fenêtre, aucune règle d'encaissement nouvelle.
+void ouvrirPrescriptionsAEncaisser(BuildContext ctx, Fiche tache) => _EcranCaisseState._encaisser(ctx, tache);
+
+/// LE TIROIR D'UNE PIÈCE DE CAISSE (utilisateur, 11/12/2026 : « Voir la pièce » de la File d'encaissement ne détaillait pas les services et prestations rattachés au
+/// paiement). Une seule présentation pour l'état de caisse, la File d'encaissement et les Factures : la synthèse en quatre chiffres, l'identification, puis TOUTES les
+/// prestations rattachées à la pièce, groupées par service (nature), avec quantité, prix unitaire, part assureur, part patient et statut (réglée ou à régler).
+/// Le tiroir LIT la pièce : il ne calcule aucun montant (les parts sont celles portées par chaque ligne).
+/// [actions] : les commandes du pied (encaisser, réimprimer…), déjà filtrées par les droits de l'appelant.
+void afficherDetailPieceCaisse(BuildContext ctx, Fiche f, {List<Widget> Function(VoidCallback fermer)? actions, String? sousTitre}) {
+  final l = lignesDe(f).where((x) => x['id'] != null || x['designation'] != null).toList();
+  final dues = [for (final x in l) if (x['statutPaiement'] != 'paye') x];
+  final services = <String, List<Fiche>>{};
+  for (final x in l) {
+    services.putIfAbsent(_categories['${x['categorie']}'] ?? (x['categorie'] == null ? 'Autres prestations' : '${x['categorie']}'), () => []).add(x);
+  }
+  String part(Fiche x, String cle) => ligneAValoriser(x) ? libelleLigneSansMontant(x, montant: money) : (n(x[cle]) > 0 ? money(x[cle]) : '—');
+  Widget statut(Fiche x) => x['statutPaiement'] == 'paye'
+      ? const BadgeSigh('Réglée', ton: TonSigh.succes)
+      : const BadgeSigh('À régler', ton: TonSigh.attention);
+  Widget titreSection(String t, {String? detail}) => Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      child: Row(children: [
+        Expanded(child: Text(t, style: const TextStyle(color: JetonsShell.slate900, fontSize: 14, fontWeight: FontWeight.w600))),
+        if (detail != null) Text(detail, style: const TextStyle(color: JetonsShell.slate500, fontSize: 12)),
+      ]));
+  final assure = n(f['partAssurance']) > 0;
+  afficherTiroir<void>(ctx,
+      titre: '${f['numero']} — ${f['patient'] ?? ''}',
+      sousTitre: sousTitre ?? '${dateDe(f['date'])} · ${f['type'] ?? ''}',
+      largeurMax: 680,
+      corps: Column(key: const Key('caisse:piece-detail'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // 1. LA SYNTHÈSE : ce que le caissier regarde d'abord.
+        RangeesEgalesSigh(colonnes: 2, enfants: [
+          KpiSigh(libelle: 'Total de la pièce', valeur: '${money(f['montantTTC'])}${mentionAValoriser(f)}', icone: LucideIcons.receipt, ton: TonSigh.navy),
+          KpiSigh(libelle: 'Reste à payer', valeur: '${money(f['reliquat'])}${mentionAValoriser(f)}', icone: LucideIcons.coins, ton: n(f['reliquat']) > 0 ? TonSigh.attention : TonSigh.succes),
+          KpiSigh(libelle: 'Part patient', valeur: money(f['partPatient']), icone: LucideIcons.user, ton: TonSigh.info),
+          KpiSigh(libelle: 'Part assureur', valeur: assure ? money(f['partAssurance']) : '—', icone: LucideIcons.shieldCheck, ton: TonSigh.info),
+        ]),
+        // 2. L'IDENTIFICATION.
+        titreSection('Identification'),
+        DescListeSigh([
+          ('Pièce', f['numero']),
+          ('Patient', '${f['patient'] ?? ''} — ${f['patientCode'] ?? ''}'),
+          ('Date', dateDe(f['date'])),
+          ('Nature', f['type'] ?? '—'),
+          if (assure) ('Assureur', '${f['assureur'] ?? '—'}${f['tauxPriseEnCharge'] != null ? ' (${f['tauxPriseEnCharge']} %)' : ''}'),
+          ('Déjà encaissé', money(f['montantPaye'])),
+          if (f['baseMecef'] != null || f['statutMecef'] != null)
+            ('Base MECeF', f['baseMecef'] != null ? money(f['baseMecef']) : money(f['montantPaye'])),
+        ]),
+        // 3. LES PRESTATIONS, par service.
+        titreSection('Services et prestations rattachés', detail: '${l.length} prestation(s) · ${dues.length} à régler'),
+        if (l.isEmpty)
+          const Text('Aucune prestation détaillée sur cette pièce.', style: TextStyle(color: JetonsShell.slate400, fontSize: 14, fontStyle: FontStyle.italic))
+        else
+          for (final e in services.entries) ...[
+            Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Text('${e.key} (${e.value.length})', key: Key('caisse:piece-service:${e.key}'), style: const TextStyle(color: JetonsShell.navy700, fontSize: 13, fontWeight: FontWeight.w600))),
+            MiniTableauSigh(colonnes: [
+              ColonneMini('Prestation', (x) => '${x['designation'] ?? x['libelle'] ?? '—'}'),
+              ColonneMini('Qté', (x) => nombre(x['quantite'] ?? 1), droite: true),
+              ColonneMini('P.U.', (x) => ligneAValoriser(x) ? libelleLigneSansMontant(x, montant: money) : (x['prixUnitaire'] != null ? money(x['prixUnitaire']) : '—'), droite: true),
+              ColonneMini('Assureur', (x) => part(x, 'partAssureur'), droite: true),
+              ColonneMini('Patient', (x) => ligneAValoriser(x) ? libelleLigneSansMontant(x, montant: money) : money(x['partPatient']), droite: true),
+              ColonneMini('Statut', (x) => x['statutPaiement'] == 'paye' ? 'Réglée' : 'À régler', rendu: statut),
+            ], lignes: e.value),
+          ],
+        if (dues.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const NoteSigh(
+              'Les prestations « à régler » ne sont pas exécutées tant qu’elles ne sont pas réglées : le laboratoire et la pharmacie ne les voient pas. Le patient peut revenir les acquitter — le reçu en fait foi.',
+              ton: TonSigh.attention,
+              icone: LucideIcons.lock),
+        ],
+      ]),
+      pied: (fermer) => [
+            BoutonSigh(libelle: 'Réimprimer le reçu', icone: LucideIcons.printer, variante: VarianteBouton.secondaire, onPressed: () => imprimerRecu(ctx, f)),
+            ...?actions?.call(fermer),
+          ]);
+}
+
 class EcranCaisse extends StatefulWidget with EcranMaquette {
   const EcranCaisse({super.key});
 
@@ -83,13 +172,27 @@ class _EcranCaisseState extends State<EcranCaisse> {
 
   String get _jour => '${_f!['jour']}';
 
+  /// La caisse par sessions (23/11/2026) : sans session OUVERTE, aucune commande (voir `GardeSessionCaisse`).
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GardeSessionCaisse(enfant: _corps);
+
+  Widget _corps(BuildContext context) {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('factures');
     return ListenableBuilder(
-      listenable: Listenable.merge([col, c.magasin.collection(colVersements)]),
+      listenable: Listenable.merge([col, c.magasin.collection(colVersements), c.magasin.collection(colMouvementsCaisse), c.magasin.collection(colSessionsCaisse)]),
       builder: (context, _) {
+        // L'ÉTAT DU JOUR (06/12/2026) : solde d'ouverture, encaissements, décaissements, solde théorique ; ventilations par caissier, service et modalité. Tout vient
+        // du domaine ([etatCaisseJournalier]) : l'écran n'additionne rien.
+        final etat = etatCaisseJournalier(
+            jour: _jour,
+            factures: col.actives,
+            versements: c.magasin.collection(colVersements).toutes,
+            mouvements: c.magasin.collection(colMouvementsCaisse).toutes,
+            sessions: c.magasin.collection(colSessionsCaisse).toutes,
+            typesFiches: c.magasin.collection(colTypesVersement).toutes,
+            lecteur: lecteurFactures(c.magasin),
+            libelleRepli: modeLabel);
         final f = [
           for (final x in col.actives)
             if ('${x['date']}'.startsWith(_jour)) x
@@ -101,15 +204,29 @@ class _EcranCaisseState extends State<EcranCaisse> {
         final versementsCol = c.magasin.collection(colVersements).toutes;
         final typesFiches = c.magasin.collection(colTypesVersement).toutes;
         final parTypeJour = repartitionParType(f, versementsCol);
-        final codesType = [for (final t in typesVersementEnService(typesFiches)) t.code, for (final k in parTypeJour.keys) if (!typesVersementEnService(typesFiches).any((t) => t.code == k)) k];
+        final codesType = [
+          for (final t in typesVersementEnService(typesFiches)) t.code,
+          for (final k in parTypeJour.keys)
+            if (!typesVersementEnService(typesFiches).any((t) => t.code == k)) k
+        ];
         final parMode = [
           for (final code in codesType)
             () {
-              final nb = f.where((x) => versementsDeFacture(x, versementsCol).any((v) => v.type == code)).length;
+              final nb = f
+                  .where((x) => versementsDeFacture(x, versementsCol)
+                      .any((v) => v.type == code))
+                  .length;
               return <String, Object?>{
                 'mode': libelleDeType(typesFiches, code, repli: modeLabel),
                 'nb': nb,
                 'montant': parTypeJour[code] ?? 0,
+                // Le statut du type (Direction, 21/11/2026) : un type encore « à confirmer » se dit à l'écran et sur l'arrêté imprimé.
+                'statut': () {
+                  final t = typeVersementDe(typesFiches, code);
+                  return t == null
+                      ? '—'
+                      : (t.aConfirmer ? 'À confirmer' : 'Confirmé');
+                }(),
               };
             }()
         ];
@@ -141,8 +258,45 @@ class _EcranCaisseState extends State<EcranCaisse> {
                     BoutonSigh(
                         libelle: 'Éditer l’arrêté de caisse',
                         icone: LucideIcons.printer,
-                        onPressed: () => _arrete(context, f, parMode)),
+                        onPressed: () =>
+                            _arrete(context, f, parMode, etat)),
                   ])),
+              const SizedBox(height: 16),
+              CarteSigh(
+                  key: const Key('caisse:etat-journalier'),
+                  titre: 'Solde de caisse du $jourLisible (espèces)',
+                  sansRemplissage: true,
+                  child: MiniTableauSigh(colonnes: [
+                    ColonneMini('Rubrique', (r) => '${r['k']}'),
+                    ColonneMini('Montant', (r) => '${r['v']}', droite: true),
+                  ], lignes: _rubriquesEtat(etat))),
+              const SizedBox(height: 16),
+              LayoutBuilder(builder: (_, cs) {
+                Widget axe(String titre, String entete, List<LigneVentilation> l, String cle) => CarteSigh(
+                    key: Key('caisse:ventilation:$cle'),
+                    titre: titre,
+                    sansRemplissage: true,
+                    child: MiniTableauSigh(vide: 'Aucun encaissement ce jour.', colonnes: [
+                      ColonneMini(entete, (r) => '${r['k']}'),
+                      ColonneMini('Transactions', (r) => '${r['nb']}', droite: true),
+                      ColonneMini('Encaissé', (r) => m(r['v']), droite: true),
+                    ], lignes: [
+                      for (final x in l) {'k': x.cle == cleAxeNonRenseigne ? libelleAxeNonRenseigne : x.cle, 'nb': x.nombre, 'v': x.montant}
+                    ]));
+                final cartes = [
+                  axe('Encaissements par caissier', 'Caissier', etat.recettes.parCaissier, 'caissier'),
+                  axe('Encaissements par service', 'Service', etat.recettes.parService, 'service'),
+                  axe('Encaissements par modalité', 'Modalité', etat.recettes.parModalite, 'modalite'),
+                ];
+                if (cs.maxWidth < 1100) {
+                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final (i, x) in cartes.indexed) ...[if (i > 0) const SizedBox(height: 16), x]
+                  ]);
+                }
+                return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final (i, x) in cartes.indexed) ...[if (i > 0) const SizedBox(width: 16), Expanded(child: x)]
+                ]);
+              }),
               const SizedBox(height: 16),
               KpiGrilleSigh(kpis: [
                 KpiSigh(
@@ -151,7 +305,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
                     icone: LucideIcons.receipt),
                 KpiSigh(
                     libelle: 'Chiffre d’affaires',
-                    valeur: money(som(f, 'montantTTC')),
+                    valeur: money(chiffreAffairesImpute(f)),
                     icone: LucideIcons.trendingUp,
                     ton: TonSigh.info),
                 KpiSigh(
@@ -166,12 +320,64 @@ class _EcranCaisseState extends State<EcranCaisse> {
                     ton: TonSigh.attention),
               ]),
               const SizedBox(height: 16),
+              LayoutBuilder(builder: (_, cs) {
+                final cMode = CarteSigh(
+                    titre: 'Ventilation par mode de règlement',
+                    sansRemplissage: true,
+                    child: MiniTableauSigh(colonnes: [
+                      ColonneMini('Mode de règlement', (r) => '${r['mode']}'),
+                      ColonneMini('Opérations', (r) => '${r['nb']}',
+                          droite: true),
+                      ColonneMini('Montant encaissé', (r) => m(r['montant']),
+                          droite: true),
+                      ColonneMini('Statut du type', (r) => '${r['statut']}'),
+                    ], lignes: parMode));
+                final cNature = CarteSigh(
+                    titre: 'Ventilation par nature de prestation',
+                    sansRemplissage: true,
+                    child: MiniTableauSigh(
+                        vide: 'Aucune facture pour cette journée.',
+                        colonnes: [
+                          ColonneMini('Nature', (r) => '${r['nature']}'),
+                          ColonneMini('Factures', (r) => '${r['nb']}',
+                              droite: true),
+                          ColonneMini('Facturé', (r) => m(r['facture']),
+                              droite: true),
+                          ColonneMini('Encaissé', (r) => m(r['encaisse']),
+                              droite: true),
+                        ],
+                        lignes: [
+                          for (final e in parNature.entries)
+                            {
+                              'nature': e.key,
+                              'nb': e.value.length,
+                              'facture': chiffreAffairesImpute(e.value),
+                              'encaisse': som(e.value, 'montantPaye')
+                            }
+                        ]));
+                if (cs.maxWidth < 900) {
+                  return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [cMode, const SizedBox(height: 16), cNature]);
+                }
+                return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: cMode),
+                      const SizedBox(width: 16),
+                      Expanded(child: cNature)
+                    ]);
+              }),
+              const SizedBox(height: 16),
+              const SizedBox(height: 16),
               // Registre des pièces du jour : le patient revient avec son reçu, la caisse retrouve sa pièce et REPREND l'encaissement là où il s'était arrêté.
               CarteSigh(
-                  titre: 'Pièces de la journée — reçus et reliquats',
+                  titre: 'Pièces du $jourLisible — reçus et reliquats',
                   sansRemplissage: true,
                   child: TableauSigh(
+                    nomExport: 'caisse-$_jour',
                     lignes: f,
+                    taillePage: 15,
                     messageVide: 'Aucune pièce émise sur cette journée.',
                     // « Imprimer la sélection » : le reçu détaillé COMPLET de chaque pièce cochée, un par page (le même que « Réimprimer le reçu détaillé »).
                     documentLigne: (ctx, r) => pieceRecuDe(ctx, r),
@@ -197,13 +403,22 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           libelle: 'Total',
                           droite: true,
                           texte: (r) => money(r['montantTTC']),
-                          valeurExport: (r) => valeurExportNombre(r['montantTTC'])),
+                          valeurExport: (r) =>
+                              valeurExportNombre(r['montantTTC'])),
+                      ColonneTableau(
+                          cle: 'modePaiement',
+                          libelle: 'Mode',
+                          texte: (x) => modeDeFacture(c.magasin, x),
+                          rendu: (_, x) => BadgeSigh(
+                              modeDeFacture(c.magasin, x),
+                              ton: TonSigh.navy)),
                       ColonneTableau(
                           cle: 'montantPaye',
                           libelle: 'Encaissé',
                           droite: true,
                           texte: (r) => money(r['montantPaye']),
-                          valeurExport: (r) => valeurExportNombre(r['montantPaye'])),
+                          valeurExport: (r) =>
+                              valeurExportNombre(r['montantPaye'])),
                       ColonneTableau(
                           cle: 'reliquat',
                           libelle: 'Reste dû',
@@ -211,7 +426,8 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           texte: (r) => n(r['reliquat']) > 0
                               ? money(r['reliquat'])
                               : 'soldée',
-                          valeurExport: (r) => valeurExportNombre(r['reliquat']),
+                          valeurExport: (r) =>
+                              valeurExportNombre(r['reliquat']),
                           rendu: (_, r) => n(r['reliquat']) > 0
                               ? Text(money(r['reliquat']),
                                   style: const TextStyle(
@@ -241,169 +457,18 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           onPressed: () => _detailPiece(ctx, r)),
                     ],
                   )),
-              const SizedBox(height: 16),
-              CarteSigh(
-                  titre: 'Ventilation par mode de règlement',
-                  sansRemplissage: true,
-                  child: MiniTableauSigh(colonnes: [
-                    ColonneMini('Mode de règlement', (r) => '${r['mode']}'),
-                    ColonneMini('Opérations', (r) => '${r['nb']}',
-                        droite: true),
-                    ColonneMini('Montant encaissé', (r) => m(r['montant']),
-                        droite: true),
-                  ], lignes: parMode)),
-              const SizedBox(height: 16),
-              CarteSigh(
-                  titre: 'Ventilation par nature de prestation',
-                  sansRemplissage: true,
-                  child: MiniTableauSigh(
-                      vide: 'Aucune facture pour cette journée.',
-                      colonnes: [
-                        ColonneMini('Nature', (r) => '${r['nature']}'),
-                        ColonneMini('Factures', (r) => '${r['nb']}',
-                            droite: true),
-                        ColonneMini('Facturé', (r) => m(r['facture']),
-                            droite: true),
-                        ColonneMini('Encaissé', (r) => m(r['encaisse']),
-                            droite: true),
-                      ],
-                      lignes: [
-                        for (final e in parNature.entries)
-                          {
-                            'nature': e.key,
-                            'nb': e.value.length,
-                            'facture': som(e.value, 'montantTTC'),
-                            'encaisse': som(e.value, 'montantPaye')
-                          }
-                      ])),
-              const SizedBox(height: 16),
-              TableauSigh(
-                titre: 'Détail des factures du $jourLisible',
-                lignes: f,
-                taillePage: 15,
-                nomExport: 'caisse-$_jour',
-                messageVide: 'Aucune facture émise ce jour.',
-                colonnes: [
-                  colNumero,
-                  colPatient,
-                  const ColonneTableau(cle: 'type', libelle: 'Nature'),
-                  colMontant,
-                  ColonneTableau(
-                      cle: 'montantPaye',
-                      libelle: 'Encaissé',
-                      droite: true,
-                      texte: (x) => m(x['montantPaye']),
-                      valeurExport: (x) => valeurExportNombre(x['montantPaye'])),
-                  ColonneTableau(
-                      cle: 'modePaiement',
-                      libelle: 'Mode',
-                      texte: (x) => modeDeFacture(c.magasin, x),
-                      rendu: (_, x) => BadgeSigh(modeDeFacture(c.magasin, x),
-                          ton: TonSigh.navy)),
-                  colStatutPaiement,
-                ],
-              ),
+              const SizedBox(height: 16)
             ]);
       },
     );
   }
 
   /// Détail d'une pièce, prestation par prestation : « quel examen a été payé, on doit savoir ».
-  void _detailPiece(BuildContext ctx, Fiche f) {
-    final l = lignesDe(f).where((x) => x['id'] != null).toList();
-    final payees = [
-      for (final x in l)
-        if (x['statutPaiement'] == 'paye') x
-    ];
-    final dues = [
-      for (final x in l)
-        if (x['statutPaiement'] != 'paye') x
-    ];
-    Widget tab(List<Fiche> rows, String vide) => rows.isEmpty
-        ? Text(vide,
-            style: const TextStyle(
-                color: JetonsShell.slate400,
-                fontSize: 14,
-                fontStyle: FontStyle.italic))
-        : MiniTableauSigh(colonnes: [
-            ColonneMini(
-                'Nature',
-                (x) =>
-                    _categories['${x['categorie']}'] ??
-                    '${x['categorie'] ?? '—'}'),
-            ColonneMini('Prestation', (x) => '${x['designation']}'),
-            ColonneMini('Qté', (x) => nombre(x['quantite'] ?? 1), droite: true),
-            ColonneMini(
-                'Part assureur',
-                (x) => ligneAValoriser(x)
-                    ? libelleLigneSansMontant(x, montant: money)
-                    : (n(x['partAssureur']) > 0 ? money(x['partAssureur']) : '—'),
-                droite: true),
-            ColonneMini(
-                'À la charge du patient',
-                (x) => ligneAValoriser(x) ? libelleLigneSansMontant(x, montant: money) : money(x['partPatient']),
-                droite: true),
-          ], lignes: rows);
-    afficherTiroir<void>(ctx,
-        titre: '${f['numero']} — ${f['patient']}',
-        sousTitre: '${dateDe(f['date'])} · ${f['type']}',
-        corps:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          DescListeSigh([
-            ('Pièce', f['numero']),
-            ('Patient', '${f['patient']} — ${f['patientCode']}'),
-            ('Total de la pièce', '${money(f['montantTTC'])}${mentionAValoriser(f)}'),
-            (
-              'Part assureur',
-              n(f['partAssurance']) > 0 ? money(f['partAssurance']) : '—'
-            ),
-            ('Part patient', money(f['partPatient'])),
-            ('Encaissé', money(f['montantPaye'])),
-            ('Reste dû', '${money(f['reliquat'])}${mentionAValoriser(f)}'),
-            // La rubrique fiscale ne se montre que sur une pièce qui en porte : une pièce émise MECeF fermé n'a ni baseMecef ni statutMecef (P0-5).
-            if (f['baseMecef'] != null || f['statutMecef'] != null)
-              (
-                'Base MECeF',
-                f['baseMecef'] != null
-                    ? money(f['baseMecef'])
-                    : money(f['montantPaye'])
-              ),
-          ]),
-          const SizedBox(height: 16),
-          const Text('Prestations réglées',
-              style: TextStyle(
-                  color: JetonsShell.slate900,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          tab(payees, 'Aucune prestation réglée à ce jour.'),
-          const SizedBox(height: 16),
-          const Text('Reste à régler',
-              style: TextStyle(
-                  color: JetonsShell.slate900,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          tab(dues, 'Tout est réglé.'),
-          if (dues.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            const NoteSigh(
-                'Ces prestations ne sont pas exécutées tant qu’elles ne sont pas réglées : le laboratoire et la pharmacie ne les voient pas. Le patient peut revenir les acquitter — le reçu en fait foi.',
-                ton: TonSigh.attention,
-                icone: LucideIcons.lock),
-          ],
-        ]),
-        pied: (_) => [
-              BoutonSigh(
-                  libelle: 'Réimprimer le reçu',
-                  icone: LucideIcons.printer,
-                  onPressed: () => imprimerRecu(ctx, f))
-            ]);
-  }
+  void _detailPiece(BuildContext ctx, Fiche f) => afficherDetailPieceCaisse(ctx, f);
 
   /// Le caissier COCHE les prestations que le patient règle ; le total suit la sélection, et non l'inverse : c'est ce renversement qui fait qu'un
   /// paiement partiel libère exactement les examens payés.
-  void _encaisser(BuildContext ctx, Fiche tache) {
+  static void _encaisser(BuildContext ctx, Fiche tache) {
     final c = ContexteEcran.of(ctx);
     final col = c.magasin.collection('factures');
     final fac = col.parId(tache['factureId']);
@@ -431,25 +496,42 @@ class _EcranCaisseState extends State<EcranCaisse> {
       final jour = tarIso(c.aujourdhui);
       final jourPiece = tarJourDe(fac['date'], jour);
       for (final l in lignes.where(ligneAValoriser)) {
-        final prix = tarPrixValorisationLigne(h, l, c.magasin.collection('produits').parId(l['produitId']), jourPiece, aujourdhui: jour);
+        final prix = tarPrixValorisationLigne(h, l,
+            c.magasin.collection('produits').parId(l['produitId']), jourPiece,
+            aujourdhui: jour);
         if (prix == null) continue;
-        final r = valoriserLigne(fac, '${l['id']}', prix, utilisateur: '', maintenant: c.aujourdhui.toIso8601String());
+        final r = valoriserLigne(fac, '${l['id']}', prix,
+            utilisateur: '', maintenant: c.aujourdhui.toIso8601String());
         if (!r.ok) continue;
-        projetees['${l['id']}'] = ((r.facture!['lignes'] as List).cast<Map>()).map((x) => x.cast<String, Object?>()).firstWhere((x) => '${x['id']}' == '${l['id']}');
+        projetees['${l['id']}'] = ((r.facture!['lignes'] as List).cast<Map>())
+            .map((x) => x.cast<String, Object?>())
+            .firstWhere((x) => '${x['id']}' == '${l['id']}');
       }
     }
     Fiche vue(Fiche l) => projetees['${l['id']}'] ?? l;
     // LIGNE SANS PRIX (16/11/2026, §7) : le réglage de clinique, lu au jour du geste. Non (défaut) : une ligne encore sans prix suspend TOUTE la facture.
-    final resteOuvert = ReglagesClinique.encaisserResteSansPrix(c.magasin, c.aujourdhui);
+    final resteOuvert =
+        ReglagesClinique.encaisserResteSansPrix(c.magasin, c.aujourdhui);
     final jourPieceCaisse = tarJourDe(fac['date'], tarIso(c.aujourdhui));
     final choisies = {for (final l in lignes) '${l['id']}'};
     final version = ValueNotifier(0);
     // LES VERSEMENTS (Direction, 20/11/2026) : la somme à répartir est celle des prestations cochées ; le caissier ajoute autant de versements (types, modalités, références) qu'il faut.
-    num totalCoche() => lignes.where((l) => choisies.contains('${l['id']}')).fold<num>(0, (a, l) => a + n(vue(l)['partPatient']));
+    num totalCoche() => lignes
+        .where((l) => choisies.contains('${l['id']}'))
+        .fold<num>(0, (a, l) => a + n(vue(l)['partPatient']));
     final sv = SaisieVersements(
         magasin: c.magasin,
         aRepartir: () => lignes.isEmpty ? n(fac['reliquat']) : totalCoche(),
-        toast: (titre, detail) => ToastsSigh.afficher(ctx, titre, type: TypeToast.erreur, detail: detail));
+        creditPatient: SessionCaissePoste.creditDuPatient(
+            c.magasin, '${fac['patientId'] ?? ''}'),
+        // LA CAUTION D'HOSPITALISATION SE DÉDUIT AU RÈGLEMENT (décision de l'utilisateur du 10/12/2026, maternité comprise) : proposée d'office pour une pièce de séjour.
+        cautionDisponible: SaisieVersements.cautionPourFacture(c.magasin, fac),
+        // Guichet d'un PATIENT (Direction, 06/12/2026) : chèque et virement ABSENTS (réservés aux assureurs et aux tiers).
+        guichetPatient: true,
+        // RL-CL-05 : un client libre n'a ni crédit patient ni avance.
+        clientLibre: pieceDeClientLibre(fac),
+        toast: (titre, detail) => ToastsSigh.afficher(ctx, titre,
+            type: TypeToast.erreur, detail: detail));
     afficherModale<void>(ctx,
         titre: 'Encaisser ${tache['reference']}',
         sousTitre: '${fac['numero']}',
@@ -461,12 +543,20 @@ class _EcranCaisseState extends State<EcranCaisse> {
                   final total = lignes
                       .where((l) => choisies.contains('${l['id']}'))
                       .fold<num>(0, (a, l) => a + n(vue(l)['partPatient']));
-                  final reste =
-                      lignes.fold<num>(0, (a, l) => a + n(vue(l)['partPatient'])) -
-                          total;
-                  final sansPrix = [for (final l in lignes) if (ligneAValoriser(vue(l)) && !ligneAssureADefinir(vue(l))) l];
+                  final reste = lignes.fold<num>(
+                          0, (a, l) => a + n(vue(l)['partPatient'])) -
+                      total;
+                  final sansPrix = [
+                    for (final l in lignes)
+                      if (ligneAValoriser(vue(l)) &&
+                          !ligneAssureADefinir(vue(l)))
+                        l
+                  ];
                   // AJ (16/11/2026) : un acte assurable sans prix ASSURÉ dans la grille : la ligne de l'assuré attend son prix assuré, jamais facturée au prix non assuré.
-                  final sansPrixAssure = [for (final l in lignes) if (ligneAssureADefinir(vue(l))) l];
+                  final sansPrixAssure = [
+                    for (final l in lignes)
+                      if (ligneAssureADefinir(vue(l))) l
+                  ];
                   return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
@@ -475,7 +565,10 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           ('Patient', fac['patient']),
                           ('Dossier', fac['patientCode']),
                           ('Prescription', tache['reference']),
-                          ('Montant total', '${money(fac['montantTTC'])}${mentionAValoriser(fac)}'),
+                          (
+                            'Montant total',
+                            '${money(fac['montantTTC'])}${mentionAValoriser(fac)}'
+                          ),
                           (
                             'Part assureur',
                             fac['assureur'] != null
@@ -490,12 +583,28 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           ),
                         ]),
                         const SizedBox(height: 12),
-                        if (!resteOuvert && (sansPrix.isNotEmpty || sansPrixAssure.isNotEmpty)) ...[
+                        // LE RÉCAP DE L'ASSURANCE (Direction, 08/12/2026) : couverture du patient, éditable par les modales de « Assurés et cartes » ; les parts de la pièce émise.
+                        if (fac['patientId'] != null && !pieceDeClientLibre(fac)) ...[
+                          RecapAssuranceCaisse(patientId: fac['patientId'], lignes: toutes, pieceEmise: true),
+                          const SizedBox(height: 12),
+                        ],
+                        if (!resteOuvert &&
+                            (sansPrix.isNotEmpty ||
+                                sansPrixAssure.isNotEmpty)) ...[
                           NoteSigh(
-                              'Rien de cette facture ne s’encaisse tant qu’une ligne attend son prix ($codeFactureEnAttenteDePrix) : ${[...sansPrix, ...sansPrixAssure].map((l) => '« ${l['designation']} »').join(', ')}. '
-                              '${guidePrixALaDate(jourPieceCaisse, ecran: [if (sansPrix.isNotEmpty) 'Référentiel produits', if (sansPrixAssure.isNotEmpty) 'Tarifs et prix'].join('» ou à «'))} '
+                              'Rien de cette facture ne s’encaisse tant qu’une ligne attend son prix ($codeFactureEnAttenteDePrix) : ${[
+                                ...sansPrix,
+                                ...sansPrixAssure
+                              ].map((l) => '« ${l['designation']} »').join(', ')}. '
+                              '${guidePrixALaDate(jourPieceCaisse, ecran: [
+                                    if (sansPrix.isNotEmpty)
+                                      'Référentiel produits',
+                                    if (sansPrixAssure.isNotEmpty)
+                                      'Tarifs et prix'
+                                  ].join('» ou à «'))} '
                               'Les personnes qui fixent ces prix sont prévenues. Le réglage « Encaisser le reste d’une facture qui a une ligne sans prix » (Paramètres système, geste réservé) permet d’encaisser les autres lignes en attendant.',
-                              key: const Key('caisse:facture-en-attente-de-prix'),
+                              key: const Key(
+                                  'caisse:facture-en-attente-de-prix'),
                               ton: TonSigh.danger,
                               icone: LucideIcons.lock),
                           const SizedBox(height: 12),
@@ -616,7 +725,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
                                                         CrossAxisAlignment
                                                             .start,
                                                     children: [
-                                                  Text('${l['designation']}',
+                                                  Text(mentionTauxSaisi(l) == null ? '${l['designation']}' : '${l['designation']} — ${mentionTauxSaisi(l)}',
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: const TextStyle(
@@ -626,7 +735,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
                                                           fontWeight:
                                                               FontWeight.w500)),
                                                   Text(
-                                                      '${_categories['${l['categorie']}'] ?? l['categorie']}${n(l['quantite']) > 1 ? ' · ${nombre(l['quantite'])} × ${mLigne(vue(l), 'prixUnitaire')}' : ''}${projetees.containsKey('${l['id']}') ? ' · prix d’achat fixé, valorisé à l’encaissement' : ''}',
+                                                      '${_categories['${l['categorie']}'] ?? l['categorie']}${n(l['quantite']) > 1 ? ' · ${nombre(l['quantite'])} × ${mLigne(vue(l), 'prixUnitaire')}' : ''}${projetees.containsKey('${l['id']}') ? ' · prix d’achat fixé, valorisé à l’encaissement' : ''}${n(vue(l)['partAssureur']) > 0 && vue(l)['taux'] is num ? ' · prise en charge ${texteTaux(vue(l)['taux'] as num)} %' : ''}',
                                                       style: const TextStyle(
                                                           color: JetonsShell
                                                               .slate400,
@@ -637,8 +746,10 @@ class _EcranCaisseState extends State<EcranCaisse> {
                                                 child: Text(
                                                     ligneAValoriser(vue(l))
                                                         ? '—'
-                                                        : n(vue(l)['partAssureur']) > 0
-                                                            ? m(vue(l)['partAssureur'])
+                                                        : n(vue(l)['partAssureur']) >
+                                                                0
+                                                            ? m(vue(l)[
+                                                                'partAssureur'])
                                                             : '—',
                                                     textAlign: TextAlign.right,
                                                     style: const TextStyle(
@@ -647,8 +758,11 @@ class _EcranCaisseState extends State<EcranCaisse> {
                                                         fontSize: 12))),
                                             SizedBox(
                                                 width: 110,
-                                                child: Text(mLigne(vue(l), 'partPatient'),
-                                                    key: Key('caisse:ligne:${l['id']}:montant'),
+                                                child: Text(
+                                                    mLigne(
+                                                        vue(l), 'partPatient'),
+                                                    key: Key(
+                                                        'caisse:ligne:${l['id']}:montant'),
                                                     textAlign: TextAlign.right,
                                                     style: const TextStyle(
                                                         color: JetonsShell
@@ -707,10 +821,14 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           ]),
                         ),
                         const SizedBox(height: 12),
+                        // BE 11 (23/11/2026) : le tiers est facturé AVANT l'encaissement ; la caisse n'encaisse que la part restante du patient (la pièce du tiers a réduit `partPatient`).
+                        if (n(fac['partTiers']) > 0)
+                          NoteSigh(
+                              'Part facturée à un tiers : ${money(fac['partTiers'])} (${((fac['piecesTiers'] as List?) ?? const []).join(', ')}). Le patient ne règle que sa part : ${money(fac['partPatient'])}.',
+                              key: const Key('caisse:part-tiers'),
+                              icone: LucideIcons.building2),
                         sv.construire(),
-                        const SizedBox(height: 12),
-                        // Facture d'un PATIENT : normalisée sans acheteur ni AIB (Direction de Baguidi, 16/11/2026, E3770) — plus de fenêtre « Facture normalisée ».
-                        if (mecefEnService(c.magasin)) const NoteSigh(mecefMentionFacturePatient, icone: LucideIcons.receipt),
+                        // Facture d'un PATIENT : normalisée sans acheteur ni AIB (E3770) ; aucun bandeau à l'écran (retiré le 24/11/2026), la mention reste sur la pièce.
                       ]);
                 })),
         pied: (fermer) => [
@@ -727,6 +845,17 @@ class _EcranCaisseState extends State<EcranCaisse> {
                       choisies.addAll([for (final l in lignes) '${l['id']}']);
                       version.value++;
                     }),
+              // Facturer un tiers (entreprise, assureur, convention) AVANT d'encaisser : le geste d'émission l'autorise (le caissier émet, il ne décide jamais de l'AIB).
+              if (gestePeutEcran(c, gesteEmettreFactureTiers) &&
+                  fac['numeroMecef'] == null &&
+                  n(fac['montantPaye']) == 0)
+                BoutonSigh(
+                    key: const Key('caisse:facturer-tiers'),
+                    libelle: 'Facturer un tiers',
+                    icone: LucideIcons.building2,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => ouvrirNouvelleFactureTiers(ctx, c,
+                        facturePatient: fac)),
               BoutonSigh(
                   libelle: 'Valider l’encaissement',
                   icone: LucideIcons.check,
@@ -749,12 +878,20 @@ class _EcranCaisseState extends State<EcranCaisse> {
                           maintenant: c.aujourdhui);
                     } on RefusCaisse catch (e) {
                       if (e.code == codeFactureEnAttenteDePrix) {
-                        ToastsSigh.afficher(ctx, 'Encaissement refusé : la facture attend le prix d’une ligne.',
-                            type: TypeToast.erreur, detail: e.motif, duree: const Duration(seconds: 14));
+                        ToastsSigh.afficher(ctx,
+                            'Encaissement refusé : la facture attend le prix d’une ligne.',
+                            type: TypeToast.erreur,
+                            detail: e.motif,
+                            duree: const Duration(seconds: 14));
                         return;
                       }
-                      if (e.code == codePrixAValoriser || e.code == codePrixAssureADefinir) {
-                        ToastsSigh.afficher(ctx, e.code == codePrixAssureADefinir ? 'Encaissement refusé : prix assuré à définir.' : 'Encaissement refusé : prix à valoriser.',
+                      if (e.code == codePrixAValoriser ||
+                          e.code == codePrixAssureADefinir) {
+                        ToastsSigh.afficher(
+                            ctx,
+                            e.code == codePrixAssureADefinir
+                                ? 'Encaissement refusé : prix assuré à définir.'
+                                : 'Encaissement refusé : prix à valoriser.',
                             type: TypeToast.erreur,
                             detail: e.motif,
                             duree: const Duration(seconds: 12));
@@ -774,10 +911,25 @@ class _EcranCaisseState extends State<EcranCaisse> {
                     }
                     fermer();
                     annoncerNormalisation(ctx, res.normalisation);
+                    // Le profil qui tient la pharmacie à la caisse (droit d'écriture sur la dispensation) : « Délivrer une ordonnance » est validé d'office à « Régler une facture » (Direction, 30/11/2026).
+                    var delivree = false;
+                    if ((c.donnees?.matrice
+                                .droit(c.role, 'm6-dispensation')
+                                .editer ??
+                            false) &&
+                        res.debloquees.contains('dispensation') &&
+                        fac['ordonnanceId'] != null) {
+                      final ord = c.magasin
+                          .collection('ordonnances')
+                          .parId(fac['ordonnanceId']);
+                      if (ord != null)
+                        delivree = ecrireDelivrance(ctx, c, ord) != null;
+                    }
                     final detail = [
+                      if (delivree) 'ordonnance délivrée',
                       if (res.demandesLiberees.isNotEmpty)
                         '${nombre(res.demandesLiberees.length)} examen(s) transmis au laboratoire',
-                      if (res.debloquees.contains('dispensation'))
+                      if (res.debloquees.contains('dispensation') && !delivree)
                         'pharmacie débloquée',
                       if (res.restantDu > 0)
                         'reste ${money(res.restantDu)} à régler',
@@ -788,7 +940,9 @@ class _EcranCaisseState extends State<EcranCaisse> {
                     ];
                     ToastsSigh.afficher(ctx,
                         'Encaissement validé — ${money(res.montantRegle)}.',
-                        type: res.lignesRefusees.isEmpty ? TypeToast.succes : TypeToast.attention,
+                        type: res.lignesRefusees.isEmpty
+                            ? TypeToast.succes
+                            : TypeToast.attention,
                         detail: detail.isEmpty
                             ? 'Aucune suite à débloquer.'
                             : detail.join(' · '),
@@ -834,14 +988,26 @@ class _EcranCaisseState extends State<EcranCaisse> {
                               BoutonSigh(
                                   libelle: 'Imprimer le reçu',
                                   icone: LucideIcons.printer,
-                                  onPressed: () => imprimerRecu(ctx, col.parId(fac['id'])!)),
+                                  onPressed: () =>
+                                      imprimerRecu(ctx, col.parId(fac['id'])!)),
                             ]);
                   }),
             ]);
   }
 
+  /// Les rubriques du solde de caisse du jour : ouverture, encaissements, entrées, décaissements, solde théorique des espèces.
+  static List<Map<String, Object?>> _rubriquesEtat(EtatCaisseJournalier e) => [
+        {'k': 'Solde d’ouverture (${nombre(e.nombreSessions)} session(s) ouverte(s) ce jour)', 'v': m(e.soldeOuverture)},
+        {'k': 'Encaissements en espèces (contre-passations déduites)', 'v': m(e.encaissementsEspeces)},
+        {'k': 'Encaissements hors espèces (Mobile Money, TPE) — hors tiroir', 'v': m(e.encaissementsDigital)},
+        if (e.creditImpute != 0) {'k': 'Crédit patient imputé (aucune entrée d’argent)', 'v': m(e.creditImpute)},
+        {'k': 'Entrées (approvisionnements, cautions, trop-perçus conservés)', 'v': m(e.entrees)},
+        {'k': 'Décaissements (remboursements, dépenses, remises en banque, versements au coffre)', 'v': m(e.decaissements)},
+        {'k': 'SOLDE THÉORIQUE DES ESPÈCES', 'v': m(e.soldeTheorique)},
+      ];
+
   void _arrete(
-      BuildContext ctx, List<Fiche> f, List<Map<String, Object?>> parMode) {
+      BuildContext ctx, List<Fiche> f, List<Map<String, Object?>> parMode, EtatCaisseJournalier etat) {
     final c = ContexteEcran.of(ctx);
     num som(Iterable<Fiche> r, String k) =>
         r.fold<num>(0, (a, x) => a + n(x[k]));
@@ -858,12 +1024,33 @@ class _EcranCaisseState extends State<EcranCaisse> {
           cartouche: [
             ('Date', dateFR(d)),
             ('Factures émises', nombre(f.length)),
-            ('Chiffre d’affaires', money(som(f, 'montantTTC'))),
+            ('Chiffre d’affaires', money(chiffreAffairesImpute(f))),
             ('Total encaissé', money(som(f, 'montantPaye'))),
             ('Reliquats', money(som(f, 'reliquat'))),
             ('Caissier', acteur(c).nom),
           ],
           blocs: [
+            BlocTableau(
+                TableauEtat(colonnes: [
+                  ColonneEtat(libelle: 'Rubrique', valeur: (r) => r['k']),
+                  ColonneEtat(libelle: 'Montant', valeur: (r) => r['v'], droite: true),
+                ], lignes: _rubriquesEtat(etat)),
+                titre: 'Solde de caisse (espèces)'),
+            for (final (titre, entete, l) in [
+              ('Encaissements par caissier', 'Caissier', etat.recettes.parCaissier),
+              ('Encaissements par service', 'Service', etat.recettes.parService),
+              ('Encaissements par modalité', 'Modalité', etat.recettes.parModalite),
+            ])
+              if (l.isNotEmpty)
+                BlocTableau(
+                    TableauEtat(colonnes: [
+                      ColonneEtat(libelle: entete, valeur: (r) => r['k']),
+                      ColonneEtat(libelle: 'Transactions', valeur: (r) => r['nb'], droite: true),
+                      ColonneEtat(libelle: 'Encaissé', valeur: (r) => m(r['v']), droite: true, somme: (r) => n(r['v'])),
+                    ], lignes: [
+                      for (final x in l) {'k': x.cle == cleAxeNonRenseigne ? libelleAxeNonRenseigne : x.cle, 'nb': x.nombre, 'v': x.montant}
+                    ]),
+                    titre: titre),
             BlocTableau(
                 TableauEtat(colonnes: [
                   ColonneEtat(
@@ -877,6 +1064,8 @@ class _EcranCaisseState extends State<EcranCaisse> {
                       valeur: (r) => m(r['montant']),
                       droite: true,
                       somme: (r) => n(r['montant'])),
+                  ColonneEtat(
+                      libelle: 'Statut du type', valeur: (r) => r['statut']),
                 ], lignes: parMode),
                 titre: 'Ventilation par mode de règlement'),
             BlocTableau(
@@ -887,9 +1076,9 @@ class _EcranCaisseState extends State<EcranCaisse> {
                   ColonneEtat(libelle: 'Nature', valeur: (r) => r['type']),
                   ColonneEtat(
                       libelle: 'Montant',
-                      valeur: (r) => m(r['montantTTC']),
+                      valeur: (r) => m(montantImputeDeLaPiece(r)),
                       droite: true,
-                      somme: (r) => n(r['montantTTC'])),
+                      somme: (r) => montantImputeDeLaPiece(r)),
                   ColonneEtat(
                       libelle: 'Encaissé',
                       valeur: (r) => m(r['montantPaye']),
@@ -906,8 +1095,7 @@ class _EcranCaisseState extends State<EcranCaisse> {
           signatures: [
             Signature('Le Caissier', nom: acteur(c).nom),
             const Signature('Le Comptable', qualite: PaiQualite.comptable),
-            const Signature('La Directrice Administrative',
-                qualite: PaiQualite.daf)
+            const Signature('La Direction', qualite: PaiQualite.daf)
           ],
         ));
   }

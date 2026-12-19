@@ -24,11 +24,6 @@ class EcranReinitialisation extends StatefulWidget with EcranMaquette {
   String get titre => 'Réinitialisation de production';
   @override
   String get description => 'Archiver l’activité de démonstration (mise en service) en gardant les essentiels : tarifs, secteurs, comptes, droits, catalogues.';
-  @override
-  String get regle =>
-      'Par défaut, la mise en production ARCHIVE l’activité de démonstration (patients, factures, stocks mouvementés, écritures, brouillons compris) : rien n’est supprimé (RG-14) '
-      'et les postes fileuls reçoivent l’archivage. La suppression physique, qui contredit RG-14 et change l’époque, est une porte à part. '
-      'Une sauvegarde chiffrée est toujours faite avant, et ne peut pas être désactivée.';
 
   @override
   State<EcranReinitialisation> createState() => _EtatReinit();
@@ -113,8 +108,8 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
     final ok = supprimer
         ? await confirmerSigh(contexte,
             titre: 'Suppression physique : dernière confirmation',
-            message: 'SUPPRIMER PHYSIQUEMENT l’activité de la clinique ${s.nomClinique} ? Les patients, factures, stocks mouvementés et écritures seront effacés du serveur, '
-                'sans archivage ni retour, et la numérotation repartira du début : cela contredit RG-14. Une sauvegarde chiffrée est faite avant. '
+            message: 'SUPPRIMER PHYSIQUEMENT l’activité de la clinique ${s.nomClinique} ? Les patients, factures, stocks mouvementés et écritures, ARCHIVÉS COMPRIS, le journal technique et les documents numérisés seront effacés du serveur, '
+                'sans archivage ni retour, et la numérotation repartira du début : rien ne se récupère ensuite. Les référentiels, le paramétrage, les comptes et les tarifs sont conservés ; les postes fileuls reçoivent la suppression (changement d’époque). Une sauvegarde chiffrée est faite avant. '
                 'Second profil confirmant : ${_second.text.trim()}.',
             libelleOk: 'Supprimer physiquement',
             libelleAnnuler: 'Renoncer',
@@ -197,7 +192,7 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
             '${_fait!.resultat?.mode == mrbModeSupprimer ? 'Activité supprimée physiquement.' : 'Jeu de démonstration archivé : ${nombre(_fait!.resultat?.totalArchivees ?? 0)} fiches dans ${_fait!.resultat?.archivees.length ?? 0} collection(s), dont ${nombre(_fait!.resultat?.totalBrouillons ?? 0)} brouillon(s). Rien n’est supprimé ; les postes fileuls reçoivent l’archivage.'} '
             'Sauvegarde préalable : ${_fait!.sauvegarde}. Époque : ${_fait!.epoch ?? mrbNonDisponible}. '
             '${_fait!.trace == true ? 'Le geste est inscrit au journal technique de la mère.' : _fait!.trace == false ? 'ATTENTION : le geste n’a pas été retrouvé au journal technique de la mère.' : 'Le journal technique n’a pas pu être relu.'}'
-            '${_fait!.resultat?.mode == mrbModeSupprimer ? ' Les postes exportent leurs opérations non envoyées puis se resynchronisent à leur prochain contact.' : ''}',
+            '${_fait!.resultat?.mode == mrbModeSupprimer ? ' Les postes rattachés exportent leurs opérations non envoyées, puis purgent leur activité locale et se resynchronisent à leur prochain contact.' : ''}',
             ton: _fait!.trace == false ? TonSigh.attention : TonSigh.succes,
             icone: LucideIcons.circleCheck),
         if (_fait!.resultat != null && _fait!.resultat!.archivees.isNotEmpty) ...[
@@ -239,14 +234,14 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
                   variante: VarianteBouton.attention,
                   onPressed: () => _ouvrir(context, true))
             else ...[
-              const NoteSigh('Pour archiver le jeu de démonstration, saisir le nom de la clinique, le nom d’un second profil (DAF ou Direction) qui confirme, ET le motif.'),
+              const NoteSigh('Pour archiver le jeu de démonstration, saisir le nom de la clinique, le nom d’un second profil (Direction) qui confirme, ET le motif.'),
               const SizedBox(height: 12),
               Wrap(spacing: 16, runSpacing: 12, children: [
                 SizedBox(
                     width: 320,
                     child: _champ('Tapez le nom de la clinique pour confirmer${s == null ? '' : ' (${s.nomClinique})'}', _confirmation,
                         const Key('mrb:confirmation'))),
-                SizedBox(width: 320, child: _champ('Second profil confirmant (DAF ou Direction)', _second, const Key('mrb:second-profil'))),
+                SizedBox(width: 320, child: _champ('Second profil confirmant (Direction)', _second, const Key('mrb:second-profil'))),
                 SizedBox(width: 320, child: _champ('Motif de l’archivage (obligatoire)', _motif, const Key('mrb:motif'))),
               ]),
               const SizedBox(height: 12),
@@ -281,8 +276,8 @@ class _EtatReinit extends MrbEtatEcran<EcranReinitialisation, MrbEtat> {
           _liste('Archivé (par défaut) — vidé seulement par la suppression physique', mrbVideSpec),
           const Text(
               'La liste conservée est une donnée du dictionnaire, pas du code. L’archivage passe chaque fiche d’activité à l’état archivé par une opération du journal, '
-              'propagée aux fileuls : ni purge, ni changement d’époque, ni remise à zéro de la numérotation (RG-01). La suppression physique, elle, vide le journal d’opérations, les fiches, '
-              'les conflits, les plages, les baux et la portée des mobiles, incrémente l’époque et contredit RG-14.',
+              'propagée aux fileuls : ni purge, ni changement d’époque, ni remise à zéro de la numérotation. La suppression physique, elle, vide le journal d’opérations, les fiches, '
+              'les conflits, les plages, les baux et la portée des mobiles, incrémente l’époque et ne se défait pas.',
               style: TextStyle(fontSize: 12, color: JetonsShell.slate500)),
         ]),
       ),

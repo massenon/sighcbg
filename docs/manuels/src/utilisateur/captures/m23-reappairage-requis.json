@@ -1,0 +1,173 @@
+{
+ "nom": "m23-reappairage-requis",
+ "taille": [
+  412.0,
+  900.0
+ ],
+ "echelle": 2,
+ "largeurReference": 520,
+ "boutons": [
+  {
+   "libelle": "Saisir le nouveau code",
+   "rect": [
+    24.0,
+    360.0,
+    201.4,
+    48.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mobile": [
+   0.0,
+   0.0,
+   412.0,
+   900.0
+  ],
+  "Agenda du jour|Dossiers du lot": [
+   0.0,
+   0.0,
+   412.0,
+   900.0
+  ],
+  "bandeau": [
+   0.0,
+   104.0,
+   412.0,
+   36.0
+  ],
+  "reappairage-requis": [
+   0.0,
+   140.0,
+   412.0,
+   280.0
+  ],
+  "reappairage-message": [
+   24.0,
+   164.0,
+   364.0,
+   40.0
+  ],
+  "reappairage-explication": [
+   24.0,
+   208.0,
+   364.0,
+   80.0
+  ],
+  "reappairage-geste": [
+   24.0,
+   292.0,
+   364.0,
+   60.0
+  ],
+  "saisir-nouveau-code": [
+   24.0,
+   360.0,
+   201.4,
+   48.0
+  ],
+  "rdv-0": [
+   0.0,
+   420.0,
+   412.0,
+   72.0
+  ],
+  "rdv-1": [
+   0.0,
+   492.0,
+   412.0,
+   72.0
+  ],
+  "en-souffrance": [
+   16.0,
+   580.0,
+   380.0,
+   20.0
+  ],
+  "souffrance-0": [
+   0.0,
+   604.0,
+   412.0,
+   72.0
+  ],
+  "ouvrir-synchro": [
+   268.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "ouvrir-lot": [
+   316.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "ouvrir-reglages": [
+   364.0,
+   4.0,
+   48.0,
+   48.0
+  ],
+  "onglet-agenda": [
+   51.2,
+   56.0,
+   103.5,
+   46.0
+  ],
+  "onglet-dossiers": [
+   258.4,
+   56.0,
+   101.1,
+   46.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Synchronisation",
+   "rect": [
+    272.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Lot de tournée",
+   "rect": [
+    320.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Réglages",
+   "rect": [
+    368.0,
+    8.0,
+    40.0,
+    40.0
+   ]
+  }
+ ],
+ "onglets": [
+  {
+   "libelle": "Agenda du jour",
+   "rect": [
+    51.2,
+    56.0,
+    103.5,
+    46.0
+   ]
+  },
+  {
+   "libelle": "Dossiers du lot",
+   "rect": [
+    258.4,
+    56.0,
+    101.1,
+    46.0
+   ]
+  }
+ ]
+}

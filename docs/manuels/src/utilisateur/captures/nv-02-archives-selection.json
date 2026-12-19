@@ -1,0 +1,680 @@
+{
+ "nom": "nv-02-archives-selection",
+ "ecran": "m1-patients",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Importer",
+   "rect": [
+    928.1,
+    141.0,
+    113.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Plan de numérisation",
+   "rect": [
+    1049.4,
+    141.0,
+    199.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Patient externe",
+   "rect": [
+    1256.9,
+    141.0,
+    159.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    940.3,
+    479.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1050.6,
+    479.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter la sélection",
+   "rect": [
+    203.7,
+    534.0,
+    168.7,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la sélection",
+   "rect": [
+    380.3,
+    534.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Supprimer définitivement",
+   "rect": [
+    559.4,
+    534.0,
+    197.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Tout désélectionner",
+   "rect": [
+    764.7,
+    535.0,
+    138.9,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Restaurer",
+   "icone": true,
+   "rect": [
+    1327.0,
+    620.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Suppression définitive",
+   "icone": true,
+   "rect": [
+    1367.0,
+    620.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Restaurer",
+   "icone": true,
+   "rect": [
+    1327.0,
+    677.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Suppression définitive",
+   "icone": true,
+   "rect": [
+    1367.0,
+    677.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    630.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    687.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.8,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.8,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   256.1,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.7,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   583.5,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   850.6,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   905.6,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.8,
+   60.0,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1256.6,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1361.0,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m1-patients|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   148.1,
+   116.0,
+   157.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   247.5,
+   28.0
+  ],
+  "importer-patients": [
+   928.1,
+   141.0,
+   113.3,
+   38.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   34.0
+  ],
+  "kit:kpi": [
+   24.0,
+   281.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   298.0,
+   88.6,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   318.0,
+   44.8,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   298.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   743.0,
+   354.0,
+   121.5,
+   16.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   403.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:liste": [
+   24.0,
+   403.0,
+   181.1,
+   42.0
+  ],
+  "kit:onglet:archives:actif": [
+   205.1,
+   403.0,
+   113.1,
+   42.0
+  ],
+  "kit:tableau": [
+   24.0,
+   462.0,
+   1392.0,
+   304.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   463.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   475.0,
+   320.0,
+   38.0
+  ],
+  "kit:tableau-selection": [
+   25.0,
+   526.0,
+   1390.0,
+   47.0
+  ],
+  "kit:tableau-compteur": [
+   41.0,
+   539.0,
+   154.7,
+   20.0
+  ],
+  "kit:tableau-exporter-selection": [
+   203.7,
+   534.0,
+   168.7,
+   30.0
+  ],
+  "kit:tableau-imprimer-selection": [
+   380.3,
+   534.0,
+   171.1,
+   30.0
+  ],
+  "archives:suppression-definitive-groupe": [
+   559.4,
+   534.0,
+   197.3,
+   30.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   573.0,
+   1390.0,
+   151.0
+  ],
+  "kit:tableau-ligne": [
+   1311.0,
+   610.0,
+   104.0,
+   57.0
+  ],
+  "archives:suppression-definitive": [
+   1367.0,
+   620.0,
+   36.0,
+   36.0
+  ],
+  "kit:tableau-pied": [
+   25.0,
+   724.0,
+   1390.0,
+   41.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Restaurer",
+   "rect": [
+    1327.0,
+    620.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Suppression définitive",
+   "rect": [
+    1367.0,
+    620.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Restaurer",
+   "rect": [
+    1327.0,
+    677.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Suppression définitive",
+   "rect": [
+    1367.0,
+    677.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

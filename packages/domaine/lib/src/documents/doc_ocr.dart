@@ -360,10 +360,11 @@ FicheDoc ocrNouvelleLecture({
   return {
     'id': ocrIdLecture(sha, moteur, moteurVersion, langue, norm.join(' ')),
     'sha256': sha,
-    'texteBrut': texte.length > ocrBrutMax ? texte.substring(0, ocrBrutMax) : texte,
-    'brutTronque': texte.length > ocrBrutMax,
-    'texte': norm.take(ocrMotsMax).join(' '),
-    'motsTronques': norm.length > ocrMotsMax,
+    // Décision T du 23/11/2026 : texte conservé SANS LIMITE (les indicateurs de troncature restent, à faux, pour les fiches déjà écrites).
+    'texteBrut': texte,
+    'brutTronque': false,
+    'texte': norm.join(' '),
+    'motsTronques': false,
     'nbMots': norm.length,
     'confiance': confiance,
     'texteSource': 'ocr',

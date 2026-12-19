@@ -5,6 +5,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'labo_securite_poste.dart' show filtresImpressionLabo, marquerRemisLabo;
 import 'res_commun.dart';
 
 /// `m5-impression-resultats` — « Impression des résultats », FILTRÉE PAR LE RÈGLEMENT. Le compte rendu ne sort que pour un examen RÉGLÉ à la
@@ -78,6 +79,8 @@ class EcranImpressionResultats extends StatelessWidget with EcranMaquette {
             nomExport: 'impression-resultats',
             messageVide: 'Aucun résultat rendu dans votre périmètre.',
             lignes: rows,
+            // Spécification Laboratoire (08/12/2026) : statut de remise, service demandeur, date de validation, paillasse.
+            filtres: filtresImpressionLabo(c, rows),
             colonnes: [
               ...colonnes.take(5),
               ColonneTableau(
@@ -101,6 +104,10 @@ class EcranImpressionResultats extends StatelessWidget with EcranMaquette {
                                     couleur: JetonsShell.slate400, police: 'monospace')),
                         ]);
                   }),
+              ColonneTableau(
+                  cle: 'remisLe',
+                  libelle: 'Remise',
+                  texte: (r) => r['remisLe'] == null ? 'Prêt, non retiré' : 'Remis à ${r['remisA'] ?? ''}'),
             ],
             alClicLigne: (r) => afficherTiroir<void>(context,
                 titre: '${r['analyse']}',
@@ -129,7 +136,14 @@ class EcranImpressionResultats extends StatelessWidget with EcranMaquette {
                     libelle: 'Imprimer',
                     icone: LucideIcons.printer,
                     taille: TailleBouton.sm,
-                    onPressed: () => imprimerResultat(ctx, r)))
+                    onPressed: () => imprimerResultat(ctx, r))),
+                // « Marquer comme remis » (Spécification Laboratoire, 08/12/2026) : à qui, quand, par qui ; une seule fois.
+                if (c.droit.editer && r['remisLe'] == null)
+                  BoutonIcone(
+                      key: Key('res:remettre:${r['reference']}'),
+                      icone: LucideIcons.handHelping,
+                      libelle: 'Marquer comme remis',
+                      onPressed: () => marquerRemisLabo(ctx, c, r)),
               ];
             },
           ),

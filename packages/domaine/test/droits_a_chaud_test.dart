@@ -100,7 +100,7 @@ void main() {
     expect(m.ecranActif('m5-demandes', 'M5'), isTrue);
   });
 
-  test('RÉOUVERTURE : une fiche de fermeture ARCHIVÉE ne ferme plus rien (RG-14) ; les droits d\'origine reviennent', () {
+  test('RÉOUVERTURE : une fiche de fermeture ARCHIVÉE ne ferme plus rien ; les droits d\'origine reviennent', () {
     final m = calc(modules: rouvertes());
     expect(m.fermetures!.ecrans, isEmpty);
     // Les rôles que le manifeste ouvre à la banque de sang : laborantin, médecin, dm, admin, direction.
@@ -230,7 +230,7 @@ void main() {
     expect(fermee.peutVoir('admin', 'm5-banque-sang'), isFalse);
   });
 
-  test('RÔLE ARCHIVÉ (RG-14) : aucun écran, mais le rôle reste connu ; la restauration le rend', () {
+  test('RÔLE ARCHIVÉ : aucun écran, mais le rôle reste connu ; la restauration le rend', () {
     final fiches = [
       ...jeuRbac,
       {'id': 'T5', 'role': 'comptable', 'statut': 'archive'}
@@ -444,7 +444,9 @@ void main() {
     test('pharmacien et RH, archivés à l\'extraction, sont rouverts par le jeu : leurs écrans reparaissent, le reste de la matrice ne bouge pas', () {
       final m = superposerDroits(base, manifeste,
           rbac: jeuRbacLivre, modulesActifs: const [], referenceRbac: jeuRbac, referenceModules: jeuModules);
-      expect(base.estArchive('pharmacien') && base.estArchive('rh'), isTrue);
+      // Le pharmacien reste archivé à l'extraction ; le RH porte ses écrans dans la matrice depuis le 24/11/2026 (« donne la matrice des droits avec la fiche du personnel »).
+      expect(base.estArchive('pharmacien'), isTrue);
+      expect(base.estArchive('rh'), isFalse);
       expect(m.estArchive('pharmacien') || m.estArchive('rh'), isFalse);
       expect(m.peutVoir('pharmacien', 'm6-stock-detail'), isTrue);
       expect(m.peutVoir('rh', 'm10-personnel'), isTrue);
@@ -521,7 +523,7 @@ void main() {
       expect(m.fermetures!.fermeturePour('dash-medecin', 'DASH')?['code'], 'DASH-POSTESCL');
     });
 
-    test('rouvrir les fiches Baguidi (archivage, RG-14) rend la matrice engendrée, case pour case', () {
+    test('rouvrir les fiches Baguidi (archivage) rend la matrice engendrée, case pour case', () {
       final m = livre(modules: [for (final f in jeuLivre) f['id'] == 'MOD01' || f['id'] == 'MOD02' ? f : {...f, 'statut': 'archive'}]);
       for (final role in roles) {
         for (final e in manifeste.tousLesEcrans.where((e) => !e.hub)) {

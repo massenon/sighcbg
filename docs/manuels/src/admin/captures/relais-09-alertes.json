@@ -1,0 +1,362 @@
+{
+ "nom": "relais-09-alertes",
+ "ecran": "/panneau/alertes",
+ "role": "superadmin",
+ "taille": [
+  1440,
+  1300
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Tableau de bord du relais",
+   "rect": [
+    12,
+    165.7,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Tableau de bord de la clinique",
+   "rect": [
+    12,
+    201.7,
+    246,
+    48.4
+   ]
+  },
+  {
+   "libelle": "Synchronisation",
+   "rect": [
+    12,
+    250.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Alertes et notifications",
+   "rect": [
+    12,
+    286.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Appareils",
+   "rect": [
+    12,
+    355.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Boîtes aux lettres",
+   "rect": [
+    12,
+    391.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Codes d’appairage",
+   "rect": [
+    12,
+    427.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Indicateurs reçus",
+   "rect": [
+    12,
+    463.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Consultation des copies",
+   "rect": [
+    12,
+    499.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Journal d’audit du relais",
+   "rect": [
+    12,
+    569.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Comptes superadmin",
+   "rect": [
+    12,
+    605.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Double authentification",
+   "rect": [
+    12,
+    641.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Preuve d’opacité",
+   "rect": [
+    12,
+    677.1,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Paramètres du relais",
+   "rect": [
+    12,
+    746.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Hébergement",
+   "rect": [
+    12,
+    782.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Sauvegarde du relais",
+   "rect": [
+    12,
+    818.6,
+    246,
+    36
+   ]
+  },
+  {
+   "libelle": "Se déconnecter",
+   "rect": [
+    16,
+    1207,
+    238,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Alertes et notifications": [
+   306,
+   90,
+   1102,
+   30
+  ],
+  "carte:RÈGLES": [
+   306,
+   231,
+   1102,
+   543.2
+  ],
+  "carte:SILENCES PAR POSTE": [
+   306,
+   790.2,
+   1102,
+   609.4
+  ],
+  "champ:Type d’appareil": [
+   331,
+   1230.6,
+   518,
+   40
+  ],
+  "champ:Délai en minutes": [
+   865,
+   1230.6,
+   518,
+   40
+  ],
+  "champ:Délai (minutes)": [
+   865,
+   1205.6,
+   518,
+   65
+  ],
+  "puce:Oui": [
+   1231.4,
+   345.2,
+   49,
+   27
+  ],
+  "puce:Aucun appareil silencieux": [
+   331,
+   950.9,
+   200.2,
+   27
+  ],
+  "col:Alerte": [
+   332,
+   287.2,
+   366.2,
+   45.5
+  ],
+  "col:Seuil": [
+   698.2,
+   287.2,
+   240.5,
+   45.5
+  ],
+  "col:Canal": [
+   938.7,
+   287.2,
+   276.8,
+   45.5
+  ],
+  "col:Active": [
+   1215.4,
+   287.2,
+   166.6,
+   45.5
+  ],
+  "col:Type": [
+   332,
+   1021.6,
+   174.4,
+   45.5
+  ],
+  "col:En vigueur": [
+   506.4,
+   1021.6,
+   173,
+   45.5
+  ],
+  "col:Défaut (à valider)": [
+   679.4,
+   1021.6,
+   247,
+   45.5
+  ],
+  "col:Bornes": [
+   926.4,
+   1021.6,
+   227.6,
+   45.5
+  ],
+  "col:Versions": [
+   1154,
+   1021.6,
+   228,
+   45.5
+  ],
+  "ligne:1:RÈGLES": [
+   332,
+   332.7,
+   1050,
+   52
+  ],
+  "ligne:2:RÈGLES": [
+   332,
+   384.7,
+   1050,
+   52
+  ],
+  "ligne:3:RÈGLES": [
+   332,
+   436.7,
+   1050,
+   52
+  ],
+  "ligne:4:RÈGLES": [
+   332,
+   488.7,
+   1050,
+   52
+  ],
+  "ligne:5:RÈGLES": [
+   332,
+   540.7,
+   1050,
+   52
+  ],
+  "ligne:6:RÈGLES": [
+   332,
+   592.7,
+   1050,
+   52
+  ],
+  "ligne:7:RÈGLES": [
+   332,
+   644.7,
+   1050,
+   52
+  ],
+  "ligne:8:RÈGLES": [
+   332,
+   696.7,
+   1050,
+   51.5
+  ],
+  "ligne:1:SILENCES PAR POSTE": [
+   332,
+   1067.1,
+   1050,
+   46
+  ],
+  "ligne:2:SILENCES PAR POSTE": [
+   332,
+   1113.1,
+   1050,
+   46
+  ],
+  "ligne:3:SILENCES PAR POSTE": [
+   332,
+   1159.1,
+   1050,
+   45.5
+  ],
+  "note:Une alerte porte un type, un appareil, une heure, ": [
+   306,
+   158.5,
+   1102,
+   48.5
+  ],
+  "note:Un poste fileul, un téléphone ou la mère qui ne do": [
+   331,
+   845.4,
+   1052,
+   93.5
+  ],
+  "barre": [
+   0,
+   0,
+   272,
+   1300
+  ],
+  "entete": [
+   306,
+   90,
+   1102,
+   117
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

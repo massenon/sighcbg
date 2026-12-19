@@ -3,6 +3,7 @@ import 'package:sigh_sync/sigh_sync.dart';
 
 import '../donnees/magasin.dart';
 import '../mere/client_mere.dart';
+import 'dossier_scans.dart';
 import 'service_fichiers.dart';
 
 /// Branche le service des scans du poste sur le bon dossier :
@@ -71,5 +72,23 @@ Future<String?> appliquerDossierRegle(Magasin magasin, ClientMere clientMere) as
     return null;
   } catch (e) {
     return 'Dossier des scans « $voulu » non appliqué : $e';
+  }
+}
+
+/// MÈRE, au démarrage : RECOPIE les scans de l'ancien dossier (`%LOCALAPPDATA%\…\donnees\scans`) vers le dossier sous « Documents » (11/12/2026). Le déplacement de la
+/// mère copie chaque fichier, le relit et compare son empreinte avant de basculer ; l'ancien dossier est conservé (RG-14) et reçoit un fichier témoin, qui fait démarrer
+/// les fois suivantes sur le nouveau dossier. Un réglage explicite de la clinique (`dossierScans`) l'emporte : rien n'est recopié. Rend le motif d'un échec, ou `null`
+/// (la mère reste alors sur l'ancien dossier : rien n'est perdu).
+Future<String?> migrerScansVersDocuments(Magasin magasin, ClientMere clientMere, {required String ancien, required String nouveau, DateTime Function()? horloge}) async {
+  final voulu = magasin.collection('reglages').parId('dossierScans')?['chemin'];
+  if (voulu is String && voulu.isNotEmpty) return null;
+  try {
+    final r = await clientMere.brut('POST', '/admin/fichiers/dossier', {'dossier': nouveau});
+    DossierScans.marquerDeplace(ancien, nouveau, (horloge ?? DateTime.now)());
+    magasin.journaliser('Dossier des scans déplacé', 'CFG', 'Scans', 'dossierScans', ancien,
+        {'nouveau': nouveau, 'copiés': r['copies'], 'total': r['total'], 'motif': 'Dossier par défaut sous « Documents » (11/12/2026) ; ancien dossier conservé'});
+    return null;
+  } catch (e) {
+    return 'Scans non recopiés vers « $nouveau » (la mère reste sur « $ancien ») : $e';
   }
 }

@@ -74,7 +74,8 @@ void main() {
         expect(find.descendant(of: lignes, matching: find.textContaining('Valide : ')), findsOneWidget);
         final ecriture = [
           for (final b in t.widgetList<BoutonSigh>(find.descendant(of: find.byType(EcranValidations), matching: find.byType(BoutonSigh))))
-            if (b.libelle != 'Y aller' && b.libelle != 'Ouvrir') b.libelle
+            // « Colonnes » et « Exporter » (barre du tableau du kit) lisent, n'écrivent rien.
+            if (b.libelle != 'Y aller' && b.libelle != 'Ouvrir' && b.libelle != 'Colonnes' && b.libelle != 'Exporter') b.libelle
         ];
         expect(ecriture, isEmpty, reason: 'le centre oriente, il ne valide jamais en masse : aucune commande d’écriture');
       });
@@ -127,7 +128,11 @@ void main() {
         }
 
         // Un rôle HORS famille qui ouvre pourtant l'écran : aucun bouton Valider, ni grisé.
-        final autre = roles.where((r) => !famille.roles.contains(r) && donneesNav.matrice.droit(r, e.ecran).voir && !donneesNav.matrice.estArchive(r)).firstOrNull;
+        // ADAPTÉ (décision de la Direction du 09/12/2026, J3) : l'ADMINISTRATEUR valide toute famille, en plus des rôles de la famille ; le rôle « hors famille » essayé
+        // n'est donc jamais lui.
+        final autre = roles
+            .where((r) => !famille.roles.contains(r) && r != posteAdministrateur && donneesNav.matrice.droit(r, e.ecran).voir && !donneesNav.matrice.estArchive(r))
+            .firstOrNull;
         // Un écran que nul profil hors famille n'ouvre ne peut porter de bouton chez un tiers : absence de fait, dite par le test.
         if (autre != null) {
           await ouvrirM14(t, m, e.ecran, role: autre);
@@ -153,24 +158,26 @@ void main() {
         expect(f['validePar'], isNotEmpty);
         expect(f['valideRole'], isNotEmpty);
         expect(col.actives.where((x) => x['aValider'] == true || x['tarifProvisoire'] == true).length, avantMarques - 1, reason: 'UN seul élément validé');
-        expect(m.collection('audit').toutes.length, avantJournal + 1, reason: 'UNE ligne de journal (RG-12)');
+        expect(m.collection('audit').toutes.length, avantJournal + 1, reason: 'UNE ligne de journal');
         final j = m.collection('audit').toutes.first;
         expect([j['action'], j['reference']], ['Validation', id]);
       });
     }
 
-    casM14('les pièces du code : check-listes du bloc, répartition des charges, barème de l’ITS, jeu d’import (fiche VRF-<cible>)', (t) async {
+    casM14('les pièces du code : check-listes du bloc, répartition des charges, barème de l’ITS (fiche VRF-<cible> ; plus de jeu d’import : écart voulu du 23/11/2026)', (t) async {
       final cas = [
         (famille: 'checklists_bloc', ecran: 'm3-bloc-checklist', cible: 'checklist-bloc'),
         (famille: 'repartition_charges', ecran: 'm12-seuil-rentabilite', cible: 'repartition-fixe-variable'),
         (famille: 'bareme_its', ecran: 'cfg-comptabilite', cible: 'bareme-its'),
-        (famille: 'jeux_import', ecran: 'imp-analyses', cible: 'imp-analyses'),
       ];
       for (final c in cas) {
         final famille = valFamille(c.famille)!;
         final m = magasinM14();
         m.collection(valCollectionValidations).remplacerContenu(const []);
-        final autre = roles.where((r) => !famille.roles.contains(r) && donneesNav.matrice.droit(r, c.ecran).voir && !donneesNav.matrice.estArchive(r)).firstOrNull;
+        // ADAPTÉ (décision de la Direction du 09/12/2026, J3) : l'administrateur valide toute famille ; il n'est jamais le rôle « hors famille » essayé.
+        final autre = roles
+            .where((r) => !famille.roles.contains(r) && r != posteAdministrateur && donneesNav.matrice.droit(r, c.ecran).voir && !donneesNav.matrice.estArchive(r))
+            .firstOrNull;
         if (autre != null) {
           await ouvrirM14(t, m, c.ecran, role: autre);
           expect(boutons(c.famille), findsNothing, reason: '${c.famille} : rôle « $autre » hors famille');
@@ -211,7 +218,7 @@ void main() {
       await toucherM14(t, find.byTooltip('Modifier').first);
       await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer'));
       expect(col.actives.where((f) => f['aValider'] == true), isEmpty, reason: 'aucune pathologie ne repasse « à valider »');
-      expect(m.collection('audit').toutes.length, avant + 1, reason: 'UNE ligne de journal (RG-12)');
+      expect(m.collection('audit').toutes.length, avant + 1, reason: 'UNE ligne de journal');
       final j = m.collection('audit').toutes.first;
       expect(j['action'], 'Modification');
       expect('${j['apres']}', contains('validé'));

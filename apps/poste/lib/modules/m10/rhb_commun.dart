@@ -15,9 +15,9 @@ import '../../shell/contexte_ecran.dart';
 /// pour la clinique). Le titulaire (dossier du personnel) et l'INTITULÉ (poste de l'organigramme) sont lus à l'aperçu par la qualité ; [rhbNomme] ne sert plus qu'aux pièces
 /// qui veulent le nom avant l'aperçu. Sans titulaire, la pièce imprime une ligne sans nom ; sans poste lisible, l'intitulé écrit ici est le repli.
 const rhbSignSurveillant = Signature('Le Surveillant Général', qualite: PaiQualite.surveillant);
-const rhbSignDaf = Signature('La Directrice Administrative', qualite: PaiQualite.daf);
+const rhbSignDaf = Signature('La Direction', qualite: PaiQualite.daf);
 const rhbSignDm = Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical);
-const rhbSignDirecteurAdmin = Signature('La Directrice de l’Administration et des Finances', qualite: PaiQualite.daf);
+const rhbSignDirecteurAdmin = Signature('La Direction', qualite: PaiQualite.daf);
 
 /// La signature [s] complétée du nom de l'agent qui porte la qualité [q] au dossier du personnel (`paiSignataire`) ; sans titulaire, la ligne reste
 /// sans nom.
@@ -256,3 +256,6 @@ const rhbTonRouge = Color(0xFFEF4444);
 
 /// Les agents ACTIFS, triés par nom complet (`C.sortBy(personnel(), 'nomComplet')`).
 List<Fiche> rhbPersonnelTrie(ContexteEcran c) => trierPar(rhbActives(c, 'personnel'), (e) => e['nomComplet']);
+
+/// Les agents PROPOSÉS à une saisie (planning, présences, évaluations) : le filtre partagé, agents sortis exclus à la date du jour de l'écran.
+List<Fiche> rhbPersonnelProposable(ContexteEcran c) => trierPar(rh2AgentsProposables(rhbActives(c, 'personnel'), date: rh2Jour(c.aujourdhui)), (e) => e['nomComplet']);

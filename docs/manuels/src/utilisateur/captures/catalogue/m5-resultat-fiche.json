@@ -1,0 +1,17 @@
+{
+ "id": "m5-resultat-fiche",
+ "titre": "Fiche résultat de laboratoire",
+ "libelle": "Fiche résultat de laboratoire",
+ "domaine": "Examens",
+ "module": "M5",
+ "moduleLibelle": "Laboratoire",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m5-resultat-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1020
+}

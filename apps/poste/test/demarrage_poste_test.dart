@@ -120,6 +120,16 @@ void main() {
       await fin(t);
     });
 
+    testWidgets('Direction 01/12/2026 (remplace le 23/11) : un écran d\'accès (connexion) passe la fenêtre en PLEIN ÉCRAN', (t) async {
+      final f = FenetreMemoire();
+      await monter(t, fenetre: f, ecran: 'index');
+      await t.pump();
+      await t.pump();
+      expect(f.definitions, 1);
+      expect(f.pleinEcran.value, isTrue);
+      await fin(t);
+    });
+
     testWidgets('quand le plein écran réussit, aucun message', (t) async {
       final ok = FenetreMemoire();
       await ok.demarrerPleinEcran();

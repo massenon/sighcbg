@@ -15,14 +15,18 @@ const cfbMotifArchivageJeuDemo = 'Jeu de démonstration, mise en production';
 /// Le refus NOMMÉ d'un archivage : la bascule fermée, ou le motif manquant. `null` : le geste peut partir. Un refus muet ferait croire à une panne.
 String? cfbRefusArchivage({required bool autorisee, required String motif}) {
   if (!autorisee) return 'Réinitialisation verrouillée : autoriser d’abord la réinitialisation des jeux de test, à l’onglet « Jeux de test ».';
-  if (motif.trim().isEmpty) return 'Motif obligatoire : dire pourquoi le jeu de démonstration est archivé (journalisé, RG-12).';
+  if (motif.trim().isEmpty) return 'Motif obligatoire : dire pourquoi le jeu de démonstration est archivé (journalisé).';
   return null;
 }
 
 /// Le refus levé par le geste lui-même (le bouton ne protège rien tout seul).
 class CfbRefusArchivage implements Exception {
-  const CfbRefusArchivage(this.motif);
+  const CfbRefusArchivage(this.motif, {this.code = 'refus_archivage', this.geste = ''});
   final String motif;
+
+  /// Le code stable du refus nommé (les gardes de la réinitialisation le portent : `reinit_fermee`, `suppression_depuis_la_mere`…) et le geste qui le lève.
+  final String code;
+  final String geste;
   @override
   String toString() => motif;
 }

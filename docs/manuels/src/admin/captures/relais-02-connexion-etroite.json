@@ -1,0 +1,65 @@
+{
+ "nom": "relais-02-connexion-etroite",
+ "ecran": "/panneau/connexion",
+ "role": "superadmin",
+ "taille": [
+  390,
+  844
+ ],
+ "echelle": 2,
+ "largeurReference": 1440,
+ "boutons": [
+  {
+   "libelle": "Afficher le mot de passe",
+   "rect": [
+    309,
+    548.9,
+    40,
+    44
+   ]
+  },
+  {
+   "libelle": "Se connecter",
+   "rect": [
+    41,
+    608.9,
+    308,
+    44
+   ]
+  }
+ ],
+ "cles": {
+  "carte:Relais SIGH-CBG": [
+   41,
+   377.9,
+   308,
+   22.5
+  ],
+  "champ:courriel": [
+   41,
+   463.9,
+   308,
+   44
+  ],
+  "champ:Mot de passe": [
+   41,
+   548.9,
+   308,
+   44
+  ],
+  "champ:Courriel": [
+   41,
+   438.9,
+   308,
+   69
+  ],
+  "logo": [
+   17,
+   167.1,
+   356,
+   184.8
+  ]
+ },
+ "infobulles": [],
+ "onglets": []
+}

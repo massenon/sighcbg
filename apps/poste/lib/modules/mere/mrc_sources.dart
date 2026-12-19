@@ -1,14 +1,19 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/config_poste.dart';
 import '../../core/controleur_poste.dart';
 import '../../core/identifiants.dart';
+import '../../core/lancement_poste.dart';
 import '../../core/parametres_poste.dart';
+import '../../core/port_mere.dart';
 import '../../donnees/magasin.dart';
 import '../../mere/activation.dart';
 import '../../mere/client_mere.dart';
+import '../cfg/cfb_livraison.dart' show LivraisonJeu;
 
 /// Ce qu'un geste de la console rend : accompli (avec ce qui s'est passé) ou REFUSÉ (avec la cause nommée). Jamais un échec muet.
 class MrcResultat {
@@ -16,6 +21,41 @@ class MrcResultat {
   const MrcResultat.refus(this.message) : ok = false;
   final bool ok;
   final String message;
+}
+
+/// Une adresse IPv4 de la machine : l'interface qui la porte, l'adresse, et son origine quand le système la dit (`dhcp`, `fixe`) ; `null` : non détectée.
+class MrcInterface {
+  const MrcInterface({this.nom, required this.adresse, this.origine});
+  final String? nom;
+  final String adresse;
+  final String? origine;
+
+  /// Une adresse « automatique » (169.254.x.x) : la machine n'a joint aucun serveur DHCP ; aucun autre poste ne la joindra par là.
+  bool get automatique => adresse.startsWith('169.254.');
+}
+
+/// Origine d'une adresse lue de `Get-NetIPAddress` (une ligne `adresse;PrefixOrigin` par adresse) : `Dhcp` → `dhcp`, `Manual` → `fixe`, le reste n'est pas conclu.
+Map<String, String> mrcOriginesWindows(String sortie) {
+  final r = <String, String>{};
+  for (final l in const LineSplitter().convert(sortie)) {
+    final p = l.trim().split(';');
+    if (p.length < 2) continue;
+    final o = p[1].trim().toLowerCase();
+    if (o == 'dhcp') r[p[0].trim()] = 'dhcp';
+    if (o == 'manual') r[p[0].trim()] = 'fixe';
+  }
+  return r;
+}
+
+/// Origine d'une adresse lue de `ip -4 -o addr show` (Linux) : le drapeau `dynamic` dit une adresse reçue du DHCP ; une adresse de portée globale sans lui est fixe.
+Map<String, String> mrcOriginesLinux(String sortie) {
+  final r = <String, String>{};
+  for (final l in const LineSplitter().convert(sortie)) {
+    final m = RegExp(r'inet (\d+\.\d+\.\d+\.\d+)/').firstMatch(l);
+    if (m == null || l.contains('scope host')) continue;
+    r[m.group(1)!] = l.contains(' dynamic') ? 'dhcp' : 'fixe';
+  }
+  return r;
 }
 
 /// Les sources des huit écrans : l'interface par laquelle ils lisent l'état et appellent les gestes. Injectable, pour tester sans réseau ni service
@@ -34,7 +74,11 @@ abstract class MrcSources {
   MrcValeur<int> port() => const MrcValeur.indisponible('aucune adresse d’administration n’est configurée');
   MrcValeur<String> adresseAdmin() => const MrcValeur.indisponible('aucune adresse d’administration n’est configurée');
   MrcValeur<String> adresseEcoute() => const MrcValeur.indisponible('le moteur n’annonce pas son adresse d’écoute');
-  MrcValeur<String> demarrageAutomatique() => const MrcValeur.indisponible('le service Windows et l’unité systemd ne sont pas faits (E8, installateur)');
+  /// La SOURCE du port en service (« réglé par l’installation », « par défaut, à valider ») et le refus nommé du port (`PORT_INVALIDE`, `PORT_OCCUPE`) ; `null` : aucun.
+  MrcValeur<String> sourcePort() => const MrcValeur.indisponible('ce poste ne lit pas la configuration de la clinique');
+  RefusPortMere? refusPort() => null;
+  MrcValeur<String> demarrageAutomatique() => const MrcValeur.indisponible(
+      'tâche planifiée « SIGH-CBG, poste mère » posée par l’installateur, non lue par ce poste (Get-ScheduledTask) ; le vrai service Windows reste un chantier de réserve');
   Future<MrcResultat> arreter() async => const MrcResultat.refus('ce poste ne pilote pas le service de la mère');
   Future<MrcResultat> redemarrer() async => const MrcResultat.refus('ce poste ne pilote pas le service de la mère');
   Future<MrcResultat> desactiver(String secretMere) async => const MrcResultat.refus('ce poste ne pilote pas l’activation du mode mère');
@@ -53,6 +97,13 @@ abstract class MrcSources {
   Future<List<String>> adressesLocales() async => const [];
   MrcValeur<String> certificatTls() => const MrcValeur.indisponible('état du certificat non connu');
   Future<MrcResultat> testerAcces(String hote, int port) async => const MrcResultat.refus('aucun test réseau n’est branché');
+
+  /// Les interfaces IPv4 de la machine : nom, adresse et ORIGINE de l'adresse (`dhcp` : adresse non fixe, `fixe` : saisie à la main ; `null` : non détectée). Par défaut : les adresses
+  /// de [adressesLocales], sans nom ni origine (l'écran ne dit alors rien de leur origine, il ne la devine pas).
+  Future<List<MrcInterface>> interfacesLocales() async => [for (final a in await adressesLocales()) MrcInterface(adresse: a)];
+
+  /// Le SERVICE DE LA MÈRE répond-il à [hote]:[port] ? Par défaut, le test d'accès TCP ([testerAcces]).
+  Future<MrcResultat> testerService(String hote, int port) => testerAcces(hote, port);
   Future<MrcResultat> renouvelerCertificat() async => const MrcResultat.refus('aucun certificat à renouveler');
 
   // --- Planificateur (M-18) -------------------------------------------------------------------------------------------------------------
@@ -84,7 +135,12 @@ abstract class MrcSources {
 /// Les sources réelles : le client du service de la mère, le contrôleur du poste (mode, activation, service) et le magasin du poste. Rien ici n'est
 /// inventé : ce qu'aucune de ces sources ne fournit reste « non disponible » (voir [MrcSources]).
 class MrcSourcesReelles extends MrcSources {
-  MrcSourcesReelles({this.client, this.controleur, required this.magasin, DateTime Function()? horloge}) : _horloge = horloge;
+  MrcSourcesReelles({this.client, this.controleur, required this.magasin, DateTime Function()? horloge, bool? ecouteReseau})
+      : _horloge = horloge,
+        ecouteReseau = ecouteReseau ?? const String.fromEnvironment('SIGH_ECOUTE', defaultValue: 'reseau') != 'local';
+
+  /// Même réglage que le démarrage de la mère (`SIGH_ECOUTE`, `reseau` par défaut) : l'écran dit ce que le service fait.
+  final bool ecouteReseau;
   final ClientMere? client;
   final ControleurPoste? controleur;
   final Magasin magasin;
@@ -112,6 +168,19 @@ class MrcSourcesReelles extends MrcSources {
       ? const MrcValeur.indisponible('aucune adresse d’administration n’est configurée')
       : MrcValeur.de(client!.base.port);
 
+  /// Le port lu par `main` (`config-clinique.json`, clé `port`, sinon le défaut) : sa source et son refus nommé.
+  @override
+  MrcValeur<String> sourcePort() => MrcValeur.de(PortMerePoste.valeur.value.libelleSource);
+
+  @override
+  RefusPortMere? refusPort() => PortMerePoste.valeur.value.refus;
+
+  /// Lancé par la tâche « à l’ouverture de session » (argument `--reduit`) : dit ; sinon la tâche n’est pas interrogée (aucune commande système lancée par l’écran).
+  @override
+  MrcValeur<String> demarrageAutomatique() => LancementPoste.reduit
+      ? const MrcValeur.de('À l’ouverture de session (lancé réduit)')
+      : super.demarrageAutomatique();
+
   @override
   MrcValeur<String> adresseAdmin() => client == null
       ? const MrcValeur.indisponible('aucune adresse d’administration n’est configurée')
@@ -120,7 +189,7 @@ class MrcSourcesReelles extends MrcSources {
   /// Constat du code du moteur (`Mere.demarrer` lie le service à `InternetAddress.loopbackIPv4`) : un test démarre le vrai service et vérifie qu'une
   /// adresse du réseau local ne le joint pas.
   @override
-  MrcValeur<String> adresseEcoute() => const MrcValeur.de('127.0.0.1 (boucle locale)');
+  MrcValeur<String> adresseEcoute() => MrcValeur.de(ecouteReseau ? '0.0.0.0 (tout le réseau local)' : '127.0.0.1 (boucle locale)');
 
   @override
   MrcValeur<String> certificatTls() => const MrcValeur.de('aucun : le service sert en HTTP, sans TLS');
@@ -194,6 +263,42 @@ class MrcSourcesReelles extends MrcSources {
   }
 
   @override
+  Future<List<MrcInterface>> interfacesLocales() async {
+    final origines = await _origines();
+    try {
+      final l = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLoopback: false);
+      return [
+        for (final i in l)
+          for (final a in i.addresses) MrcInterface(nom: i.name, adresse: a.address, origine: origines[a.address])
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// L'origine des adresses (DHCP ou fixe) telle que le SYSTÈME la dit ; une commande absente ou muette rend une table vide (l'écran ne conclut rien). La commande tourne dans
+  /// un isolat : ses attentes ne pèsent jamais sur la boucle de l'écran (ni minuterie restée en suspens à sa fermeture).
+  Future<Map<String, String>> _origines() async {
+    try {
+      return await Isolate.run(_originesSysteme);
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Le service de la mère répond-il ? `GET /acces/cle`, la route PUBLIQUE de la mère (aucun secret) : elle rend l'empreinte de la clinique. Un autre programme sur ce port n'y répond pas.
+  /// L'appel tourne dans un isolat (mêmes raisons que [_origines]).
+  @override
+  Future<MrcResultat> testerService(String hote, int port) async {
+    try {
+      final (ok, message) = await Isolate.run(() => _appelerService(hote, port));
+      return ok ? MrcResultat.ok(message) : MrcResultat.refus(message);
+    } catch (e) {
+      return MrcResultat.refus('$hote:$port ne répond pas depuis ce poste (${e.runtimeType})');
+    }
+  }
+
+  @override
   Future<MrcResultat> executerTache(String code) async => const MrcResultat.refus(
       'le planificateur est le service api/cron.php de la maquette ; le moteur Dart de la mère n’en a pas encore (E1, tâche T19). Rien n’a été exécuté');
 
@@ -212,7 +317,8 @@ class MrcSourcesReelles extends MrcSources {
       // Aucune donnée du poste ne dit que l'identité a été saisie : « fait » uniquement sur confirmation consignée.
       'identite': consigne('identite') ? true : null,
       'administrateur': admins.any((u) => ids.possede('${u['id']}')),
-      'jeu_depart': consigne('jeu_depart'),
+      // Build « sans jeu » : le jeu de départ est déjà « essentiels seuls » ; rien à choisir, l'étape est faite.
+      'jeu_depart': LivraisonJeu.sansJeu ? true : consigne('jeu_depart'),
       'activation': cfg.estMere ? (svc.disponible ? svc.valeur : null) : false,
       'appairage': etat?.appareils.any((a) => !a.revoque),
     };
@@ -327,5 +433,41 @@ class MrcSourcesReelles extends MrcSources {
       'etat': 'importé',
     }, prefixe: 'LOT');
     return MrcResultat.ok('Lot $reference importé : ${fiches.length} ligne(s) dans « ${profil.collection} », validé par $par.');
+  }
+}
+
+/// Lit l'origine des adresses IPv4 auprès du système (Windows : `Get-NetIPAddress` ; Linux : `ip -4 -o addr show`).
+Future<Map<String, String>> _originesSysteme() async {
+  try {
+    if (Platform.isWindows) {
+      final r = await Process.run('powershell', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        r'Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object { "$($_.IPAddress);$($_.PrefixOrigin)" }'
+      ]).timeout(const Duration(seconds: 8));
+      return r.exitCode == 0 ? mrcOriginesWindows('${r.stdout}') : const {};
+    }
+    if (Platform.isLinux) {
+      final r = await Process.run('ip', ['-4', '-o', 'addr', 'show']).timeout(const Duration(seconds: 5));
+      return r.exitCode == 0 ? mrcOriginesLinux('${r.stdout}') : const {};
+    }
+  } catch (_) {/* commande absente : origine non détectée */}
+  return const {};
+}
+
+/// `GET http://hote:port/acces/cle` : (vrai, motif) si le service de la mère répond, (faux, motif nommé) sinon.
+Future<(bool, String)> _appelerService(String hote, int port) async {
+  final h = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  try {
+    final req = await h.getUrl(Uri(scheme: 'http', host: hote, port: port, path: '/acces/cle')).timeout(const Duration(seconds: 3));
+    final rep = await req.close().timeout(const Duration(seconds: 3));
+    final corps = await utf8.decoder.bind(rep).join().timeout(const Duration(seconds: 3));
+    if (rep.statusCode == 200 && corps.contains('"kid"')) return (true, '$hote:$port répond : c’est le service de la mère.');
+    return (false, '$hote:$port répond, mais ce n’est pas le service de la mère (HTTP ${rep.statusCode})');
+  } catch (e) {
+    return (false, '$hote:$port ne répond pas depuis ce poste (${e.runtimeType})');
+  } finally {
+    h.close(force: true);
   }
 }

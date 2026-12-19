@@ -175,8 +175,8 @@ void main() {
       final m = jeu();
       await ouvrir(t, m, 'm5-prelevement');
       await toucher(t, find.byTooltip('Enregistrer le prélèvement'));
-      expect(find.text('Une fois le prélèvement enregistré, le patient peut partir. L’échantillon reste à acheminer au laboratoire avec son bon.'),
-          findsOneWidget);
+      // Le bandeau « Une fois le prélèvement enregistré… » est retiré (Direction, 05/12/2026).
+      expect(find.textContaining('le patient peut partir. L’échantillon reste à acheminer'), findsNothing);
       await saisir(t, 'observationPrelevement', 'À jeun');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Prélèvement effectué'));
       final d = demande(m, 'LAB-2');
@@ -381,7 +381,7 @@ void main() {
       expect(find.text('Modification enregistrée.'), findsOneWidget);
     });
 
-    cas('archiver est annulable (RG-14) et le profil sans droit d\'annuler n\'a pas la commande', (t) async {
+    cas('archiver est annulable et le profil sans droit d\'annuler n\'a pas la commande', (t) async {
       final m = avecRegistre();
       await ouvrir(t, m, 'm5-demandes');
       await toucher(t, find.byTooltip('Archiver'));

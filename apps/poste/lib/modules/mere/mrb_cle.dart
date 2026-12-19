@@ -33,10 +33,6 @@ class EcranCleClinique extends StatefulWidget with EcranMaquette {
   @override
   String get description =>
       'La clé qui chiffre tout ce qui quitte le serveur : empreinte de contrôle, copie papier sous scellé, QR d’appairage mobile, rotation.';
-  @override
-  String get regle =>
-      'La clé de clinique n’est jamais envoyée au relais et n’apparaît jamais à l’écran : seule son empreinte sert au contrôle. '
-      'Perdue, elle rend irrécupérables les sauvegardes et le relais (spec §12).';
 
   @override
   State<EcranCleClinique> createState() => _EtatCle();
@@ -107,7 +103,7 @@ class _EtatCle extends MrbEtatEcran<EcranCleClinique, _Cle> {
     final etiquette = a.etiquette;
     final MrbCodeMobile r;
     try {
-      r = await s.codeMobile(etiquette, profil: a.profil, fonction: a.fonction);
+      r = await s.codeMobile(etiquette, profil: a.profil, fonction: a.fonction, service: a.service);
     } catch (e) {
       if (contexte.mounted) ToastsSigh.afficher(contexte, 'QR refusé : ${mrbCause(e)}', type: TypeToast.erreur);
       return;
@@ -124,7 +120,7 @@ class _EtatCle extends MrbEtatEcran<EcranCleClinique, _Cle> {
               key: const Key('mrb:code-mobile'),
               style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 4)),
           const SizedBox(height: 8),
-          Text('${repPhraseValiditeCode(r.validiteSecondes)} Le QR contient aussi la clé de clinique : à scanner sur le téléphone, jamais à photographier ni à transmettre.',
+          Text('${repPhraseValiditeCode()} Le QR contient aussi la clé de clinique : à scanner sur le téléphone, jamais à photographier ni à transmettre.',
               key: const Key('mrb:validite-code'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: JetonsShell.slate500)),
         ]),
         pied: (fermer) => [BoutonSigh(libelle: 'Fermer', onPressed: fermer)]);

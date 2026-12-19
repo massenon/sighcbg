@@ -59,6 +59,6 @@ Chaque document édité (facture, ordonnance, bulletin, état comptable) reprend
 
 ## Contact
 
-Pour toute utilisation commerciale : **[rarhodes06@gmail.com](mailto:rarhodes06@gmail.com)**
+Pour toute utilisation commerciale : coordonnées de l'éditeur à l'écran « Contactez l'éditeur du logiciel » du poste et sur la page de garde des manuels livrés (elles ne sont pas publiées dans ce dépôt).
 
 <div align="center"><sub>Clinique Baguidi « L'As du Cœur » · 02 BP : 105 Parakou (Rép. du Bénin)</sub></div>

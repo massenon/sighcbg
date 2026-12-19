@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../../core/demande_acces_poste.dart';
 import '../../core/identifiants.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
@@ -14,6 +15,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_autonome.dart';
 import 'acc_ecrans.dart';
 import 'acc_gabarit.dart';
+import 'ins_demande_acces.dart';
 
 /// PREMIÈRE INSTALLATION (PRD-POSTE-premiere-installation, PLAN étapes 3 et 4). Écrans AUTONOMES (sans coque) : un poste sans compte ne peut rien ouvrir d'autre.
 /// ÉCRANS DE LA CIBLE : la maquette n'a pas d'assistant d'installation (voir ECARTS-MAQUETTE, E2100).
@@ -27,9 +29,15 @@ class EcranIndex extends StatelessWidget with EcranAutonome {
   Widget build(BuildContext context) {
     final x = ContexteAutonome.of(context);
     final service = ServiceInstallation.de(x.magasin);
+    // LA DEMANDE D'ACCÈS (24/11/2026) : un poste qui a demandé l'accès et n'est pas encore rattaché affiche son état, jamais l'assistant ni la connexion.
+    final demande = ServiceDemandeAcces.de(x.magasin);
     return ListenableBuilder(
-        listenable: service,
-        builder: (_, __) => service.propose() ? const EcranAccueilInstallation() : const EcranConnexion());
+        listenable: Listenable.merge([service, demande]),
+        builder: (_, __) => demande.enCours && !(service.rattache && service.comptesConnectables() > 0)
+            ? const EcranAttenteRattachement()
+            : service.propose()
+                ? const EcranAccueilInstallation()
+                : const EcranConnexion());
   }
 }
 
@@ -60,7 +68,7 @@ class EcranAccueilInstallation extends StatelessWidget {
               icone: LucideIcons.link,
               onPressed: () => ContexteAutonome.of(context).aller('ins-rejoindre')),
           const SizedBox(height: 8),
-          const Text('La clinique est déjà installée sur un autre poste : vous saisissez l’adresse de ce poste et un code d’appairage. Aucune configuration à refaire.',
+          const Text('La clinique est déjà installée sur un autre poste : vous saisissez l’adresse de ce poste et un code d’appairage, ou vous demandez l’accès à l’administrateur. Aucune configuration à refaire.',
               style: TextStyle(color: JetonsShell.slate500, fontSize: 12, height: 16 / 12)),
         ]),
       );
@@ -330,7 +338,6 @@ class _EtatRecuperation extends State<EcranRecuperationAdmin> {
           surSuite: () => ContexteAutonome.of(context).aller('index'));
     }
     return SceneAcces(
-      icone: LucideIcons.keyRound,
       titre: 'Mot de passe administrateur perdu',
       sousTitre: 'Saisissez votre identifiant, le code de secours de 25 caractères et un nouveau mot de passe.',
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -369,6 +376,11 @@ class EcranRejoindre extends StatefulWidget with EcranAutonome {
 class _EtatRejoindre extends State<EcranRejoindre> {
   final _adresse = TextEditingController(text: 'http://');
   final _code = TextEditingController();
+
+  /// Lot F (ADR-0010) : `local` (adresse de la MÈRE, réseau du bâtiment) ou `relais` (adresse du RELAIS, code ET clé d'appairage : poste hors du bâtiment).
+  String _par = 'local';
+  final _cle = TextEditingController();
+  bool _attenteMere = false;
   String? _erreur;
   bool _occupe = false;
   bool _rattache = false;
@@ -380,6 +392,7 @@ class _EtatRejoindre extends State<EcranRejoindre> {
     _sonde?.cancel();
     _adresse.dispose();
     _code.dispose();
+    _cle.dispose();
     super.dispose();
   }
 
@@ -390,11 +403,14 @@ class _EtatRejoindre extends State<EcranRejoindre> {
       _occupe = true;
       _erreur = null;
     });
-    final refus = await ServiceInstallation.de(x.magasin).rejoindre(adresse: _adresse.text, code: _code.text, maintenant: x.maintenant);
+    final refus = await ServiceInstallation.de(x.magasin)
+        .rejoindre(adresse: _adresse.text, code: _code.text, maintenant: x.maintenant, cle: _par == 'relais' ? _cle.text : '');
     if (!mounted) return;
+    final attente = refus == ServiceInstallation.attenteMere;
     setState(() {
       _occupe = false;
-      _erreur = refus;
+      _attenteMere = attente;
+      _erreur = attente ? null : refus;
       _rattache = refus == null;
     });
     if (refus == null) {
@@ -437,27 +453,64 @@ class _EtatRejoindre extends State<EcranRejoindre> {
         ]),
       );
     }
+    final avecCode = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(
+          label: 'Chemin de l’appairage',
+          child: SegmentedButton<String>(
+            key: const Key('rej:par'),
+            segments: const [
+              ButtonSegment(value: 'local', label: Text('Réseau de la clinique'), icon: Icon(LucideIcons.network)),
+              ButtonSegment(value: 'relais', label: Text('Par le relais (Internet)'), icon: Icon(LucideIcons.globe)),
+            ],
+            selected: {_par},
+            onSelectionChanged: _occupe || _attenteMere
+                ? null
+                : (s) => setState(() {
+                      _par = s.first;
+                      _erreur = null;
+                      _adresse.text = _par == 'relais' ? 'https://' : 'http://';
+                    }),
+          ),
+        ),
+        const SizedBox(height: 16),
+        ChampAcces(
+            cle: const Key('rej:adresse'),
+            libelle: _par == 'relais' ? 'Adresse du relais' : 'Adresse de la mère',
+            controleur: _adresse,
+            indicatif: _par == 'relais' ? 'https://relais.exemple.bj' : 'http://192.168.1.10:9000',
+            autofocus: true),
+        const SizedBox(height: 16),
+        ChampAcces(
+            cle: const Key('rej:code'),
+            libelle: _par == 'relais' ? 'Code d’appairage' : 'Code d’appairage ou de reprise',
+            controleur: _code,
+            indicatif: 'XXXXXXXX',
+            surValidation: _par == 'relais' ? null : _rejoindre),
+        if (_par == 'relais') ...[
+          const SizedBox(height: 16),
+          ChampAcces(cle: const Key('rej:cle'), libelle: 'Clé d’appairage', controleur: _cle, indicatif: 'clé affichée avec le code (44 caractères)', surValidation: _rejoindre),
+        ],
+        if (_erreur != null) Padding(padding: const EdgeInsets.only(top: 16), child: MessageErreurAcces(_erreur!)),
+        if (_attenteMere)
+          const Padding(
+              padding: EdgeInsets.only(top: 16),
+              child: NoteSigh(ServiceInstallation.attenteMere, key: Key('rej:attente-mere'), icone: LucideIcons.hourglass)),
+        const SizedBox(height: 16),
+        BoutonSigh(
+            key: const Key('rej:valider'),
+            libelle: _attenteMere ? 'Vérifier de nouveau' : 'Rejoindre',
+            taille: TailleBouton.lg,
+            icone: _attenteMere ? LucideIcons.refreshCw : LucideIcons.link,
+            onPressed: _rejoindre),
+    ]);
     return SceneAcces(
       icone: LucideIcons.link,
       titre: 'Rejoindre une clinique',
-      sousTitre: 'Saisissez l’adresse du poste principal et le code d’appairage affiché sur sa console.',
-      corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ChampAcces(cle: const Key('rej:adresse'), libelle: 'Adresse de la mère', controleur: _adresse, indicatif: 'http://192.168.1.10:9000', autofocus: true),
-        const SizedBox(height: 16),
-        ChampAcces(cle: const Key('rej:code'), libelle: 'Code d’appairage ou de reprise', controleur: _code, indicatif: 'XXXXXXXX', surValidation: _rejoindre),
-        if (_erreur != null) Padding(padding: const EdgeInsets.only(top: 16), child: MessageErreurAcces(_erreur!)),
-        const SizedBox(height: 16),
-        BoutonSigh(key: const Key('rej:valider'), libelle: 'Rejoindre', taille: TailleBouton.lg, icone: LucideIcons.link, onPressed: _rejoindre),
-        const SizedBox(height: 16),
-        const NoteSigh(
-            'Le code ne sert qu’une fois et vaut le temps que la mère annonce en l’affichant. Il s’émet sur la mère, à « Appareils et appairage ». Aucune configuration n’est à refaire sur ce poste.',
-            icone: LucideIcons.shieldCheck),
-        const SizedBox(height: 8),
-        const NoteSigh(
-            'Ce poste en remplace un autre (panne, changement de machine) ? Demandez à la mère un CODE DE REPRISE (écran « Reprise d’un poste ») et saisissez-le ici, comme un code d’appairage : '
-            'la mère passe à ce poste les plages de numéros de dossier et les baux de stock de l’ancien, puis révoque l’ancien poste. Si vous avez importé son export, sa file de saisies part à la mère sans doublon.',
-            key: Key('rej:aide-reprise'),
-            icone: LucideIcons.arrowLeftRight),
+      // Aucun sous-titre explicatif (Direction, 24/11/2026, image 168).
+      // DEUX CHEMINS (24/11/2026) : le code d'appairage (existant) ou la DEMANDE D'ACCÈS, approuvée à la mère (jamais d'inscription libre).
+      corps: OngletsSigh(onglets: [
+        OngletDef(id: 'code', libelle: 'J’ai un code d’appairage', construire: (_) => avecCode),
+        OngletDef(id: 'demande', libelle: 'Demander l’accès', construire: (_) => const PanneauDemandeAcces()),
       ]),
       pied: LienAcces('← Retour', onTap: () => ContexteAutonome.of(context).aller('index')),
     );

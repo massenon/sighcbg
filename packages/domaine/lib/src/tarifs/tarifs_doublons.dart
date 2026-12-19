@@ -69,7 +69,7 @@ class TarArbitrageDoublon {
 }
 
 /// ARBITRE : garder la fiche [gardeId] du doublon [doublon]. [prixEnVigueurNA] / [prixEnVigueurA] : le prix que le référentiel lit aujourd'hui pour ce code (`null` : aucun) ; [peutDecider] : le geste
-/// réservé « décider un prix » (la Direction, la DAF, l'administrateur : lu de la matrice par l'appelant, jamais une liste de rôles ici).
+/// réservé « décider un prix » (la Direction, l'administrateur : lu de la matrice par l'appelant, jamais une liste de rôles ici).
 /// Refus nommés : `ARBITRAGE_RESERVE` (le geste manque), `MOTIF_REQUIS` (RG-12), `CANDIDAT_INCONNU`.
 TarArbitrageDoublon tarArbitrerDoublon(
   TarDoublonPrix doublon, {
@@ -85,7 +85,7 @@ TarArbitrageDoublon tarArbitrerDoublon(
         'Demander l’arbitrage à la Direction ou à la Directrice Administrative.');
   }
   if (motif.trim().isEmpty) {
-    return const TarArbitrageDoublon.refus('MOTIF_REQUIS', 'le motif de l’arbitrage est obligatoire (RG-12) : il explique pourquoi l’autre ligne est archivée', 'Dites pourquoi ce prix est le bon.');
+    return const TarArbitrageDoublon.refus('MOTIF_REQUIS', 'le motif de l’arbitrage est obligatoire : il explique pourquoi l’autre ligne est archivée', 'Dites pourquoi ce prix est le bon.');
   }
   final garde = doublon.candidats.where((f) => f['id'] == gardeId).firstOrNull;
   if (garde == null) {
@@ -244,7 +244,7 @@ TarArbitrageDistincts tarArbitrerDistincts(
         'Demander l’arbitrage à la Direction ou à la Directrice Administrative.'));
   }
   if (motif.trim().isEmpty) {
-    return const TarArbitrageDistincts.refus(RefusTarif('MOTIF_REQUIS', 'le motif de l’arbitrage est obligatoire (RG-12) : il explique pourquoi ce sont deux prestations', 'Dites en quoi les deux lignes diffèrent.'));
+    return const TarArbitrageDistincts.refus(RefusTarif('MOTIF_REQUIS', 'le motif de l’arbitrage est obligatoire : il explique pourquoi ce sont deux prestations', 'Dites en quoi les deux lignes diffèrent.'));
   }
   final pris = {for (final c in codesPris) c.toUpperCase()};
   final garde = doublon.candidats.first;

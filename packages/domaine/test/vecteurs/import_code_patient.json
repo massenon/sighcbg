@@ -1,0 +1,26 @@
+{
+  "_doc": "Point F (décision de l'utilisateur du 09/12/2026, RG-01) : colonne facultative « Code patient » (première colonne) du modèle d'import des patients. « {S} » se lit comme le sigle de la clinique. Écrit à la main (pas de maquette) : importRefusCodePatient (forme, sigle, année, unicité rang+année au magasin et dans le fichier), importCodesAttribues (code fourni gardé, case vide = suite de la série après le plus grand rang de l'année, codes importés compris).",
+  "jour": "2026-12-09",
+  "refus": [
+    {"cas": "forme attendue, libre", "code": "{S}/045/24", "attendu": null},
+    {"cas": "rang sans zéros, libre", "code": "{S}/7/25", "attendu": null},
+    {"cas": "ancienne forme sans barre", "code": "{S}7/26", "attendu": "CODE_PATIENT_FORME"},
+    {"cas": "minuscules", "code": "{s}/007/26", "attendu": "CODE_PATIENT_FORME"},
+    {"cas": "année sur quatre chiffres", "code": "{S}/007/2026", "attendu": "CODE_PATIENT_FORME"},
+    {"cas": "rang nul", "code": "{S}/000/26", "attendu": "CODE_PATIENT_FORME"},
+    {"cas": "texte libre", "code": "dossier 12", "attendu": "CODE_PATIENT_FORME"},
+    {"cas": "autre sigle", "code": "ZZQ/007/26", "attendu": "CODE_PATIENT_SIGLE"},
+    {"cas": "année à venir", "code": "{S}/001/27", "attendu": "CODE_PATIENT_ANNEE_FUTURE"},
+    {"cas": "même rang et même année qu'un dossier existant (autre largeur)", "code": "{S}/012/26", "existants": ["{S}/12/26"], "attendu": "CODE_PATIENT_DEJA_ATTRIBUE"},
+    {"cas": "même rang qu'un dossier archivé", "code": "{S}/3/25", "existants": ["{S}/003/25"], "attendu": "CODE_PATIENT_DEJA_ATTRIBUE"},
+    {"cas": "même rang, autre année : libre", "code": "{S}/012/25", "existants": ["{S}/012/26"], "attendu": null},
+    {"cas": "déjà porté par une ligne du fichier", "code": "{S}/020/26", "vus": {"{S}/20/26": 3}, "attendu": "CODE_PATIENT_DOUBLON_FICHIER"}
+  ],
+  "attribution": [
+    {"cas": "aucun code fourni : suite du magasin", "existants": ["{S}/004/26"], "lignes": [[null, 2026], [null, 2026]], "attendu": ["{S}/005/26", "{S}/006/26"]},
+    {"cas": "code fourni gardé, la série reprend après le plus grand rang importé", "existants": ["{S}/004/26"], "lignes": [[null, 2026], ["{S}/120/26", 2026], [null, 2026]], "attendu": ["{S}/121/26", "{S}/120/26", "{S}/122/26"]},
+    {"cas": "un rang importé plus petit ne fait pas reculer la série", "existants": ["{S}/050/26"], "lignes": [["{S}/010/25", 2025], [null, 2026], [null, 2025]], "attendu": ["{S}/010/25", "{S}/051/26", "{S}/011/25"]},
+    {"cas": "code fourni gardé tel quel (forme sans zéros)", "existants": [], "lignes": [["{S}/7/24", 2024], [null, 2024]], "attendu": ["{S}/7/24", "{S}/008/24"]},
+    {"cas": "case blanche = case vide", "existants": [], "lignes": [["  ", 2026]], "attendu": ["{S}/001/26"]}
+  ]
+}

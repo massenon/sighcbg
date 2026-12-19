@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -25,7 +26,7 @@ class ErreurHorsSite implements Exception {
   String toString() => refus.toString();
 }
 
-/// La source réelle : le service de la mère sur cette machine (`http://127.0.0.1:9000`), avec son secret d'administration.
+/// La source réelle : le service de la mère sur cette machine (`http://127.0.0.1:<port de la mère>`, 9000 par défaut), avec son secret d'administration.
 class SourceHorsSiteHttp implements SourceHorsSite {
   SourceHorsSiteHttp({required this.base, required this.admin, http.Client? client}) : _c = client ?? http.Client();
   final Uri base;
@@ -140,10 +141,10 @@ class HorsSitePoste extends ChangeNotifier {
       return const RefusSauvegarde('FILEUL_LECTURE_SEULE', 'la copie hors site est un réglage de la clinique, posé à la poste mère : ce poste le reçoit par le journal', 'Régler la copie hors site sur le poste mère : ce poste reçoit ce réglage par le journal.');
     }
     if (!peutRegler(role)) {
-      return const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Directrice Administrative règlent la copie hors site', 'Demander à l\'administrateur ou à la Directrice Administrative.');
+      return const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Direction règlent la copie hors site', 'Demander à l\'administrateur ou à la Direction.');
     }
     final m = (motif ?? '').trim();
-    if (m.isEmpty) return const RefusSauvegarde('MOTIF_REQUIS', 'le motif du réglage est obligatoire', 'Écrire pourquoi la copie hors site change (RG-12).');
+    if (m.isEmpty) return const RefusSauvegarde('MOTIF_REQUIS', 'le motif du réglage est obligatoire', 'Écrire pourquoi la copie hors site change.');
     final ctrl = shVerifierReglageClinique(nouveau);
     if (ctrl != null) return ctrl;
     final etat = etatMere;
@@ -185,6 +186,7 @@ class HorsSitePoste extends ChangeNotifier {
     try {
       etatMere = await s.etat();
       erreurEtat = null;
+      alerterDestinationPerdue();
     } on ErreurHorsSite catch (e) {
       etatMere = null;
       erreurEtat = e.refus;
@@ -192,10 +194,78 @@ class HorsSitePoste extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --- S (Direction, 23/11/2026) : l'ALERTE au centre de notifications quand la destination disparaît -------------------------------------------------------------
+
+  /// Le type de la notification de poste : la destination de la copie (dossier distant débranché, relais ou disque injoignable) a disparu.
+  static const String typeNotifDestinationPerdue = 'sauvegarde_destination_perdue';
+
+  /// Les codes de refus de la copie qui disent que la destination n'est plus là (et non qu'un réglage manque ou qu'un quota est atteint).
+  static const Set<String> codesDestinationPerdue = {'DOSSIER_INTROUVABLE', 'DESTINATION_INJOIGNABLE'};
+
+  /// Les rôles qui reçoivent l'alerte : ceux qui détiennent le geste réservé « régler la copie hors site » (défaut du référentiel, puis les fiches de rôle de la clinique).
+  List<String> destinatairesAlerte() {
+    final g = gesteReserve(gesteReglageHorsSite);
+    final roles = <String>{...?g?.rolesDefaut};
+    for (final f in magasin.collection('rbac').actives) {
+      if ((f['droitsGestes'] as Map?)?[gesteReglageHorsSite] == true) roles.add('${f['role']}');
+    }
+    return [for (final r in roles..removeWhere((r) => r.isEmpty || r == 'null')) if (peutRegler(r)) r]..sort();
+  }
+
+  /// Écrit l'alerte du centre de notifications pour chaque type de copie dont la destination a disparu : UNE par épisode (pas une toutes les dix minutes tant que le dossier reste débranché ;
+  /// une nouvelle seulement après une copie réussie). La copie ne s'arrête pas : elle reprend d'elle-même quand la destination revient. Rend le nombre de notifications écrites.
+  int alerterDestinationPerdue() {
+    final etat = etatMere;
+    if (etat == null || etat['actif'] != true) return 0;
+    final notifs = magasin.collection('notifications');
+    final destinataires = destinatairesAlerte();
+    var n = 0;
+    for (final e in ((etat['types'] as Map?) ?? const {}).entries) {
+      final t = (e.value as Map).cast<String, Object?>();
+      final erreur = (t['erreur'] as Map?)?.cast<String, Object?>();
+      if (erreur == null || !codesDestinationPerdue.contains('${erreur['code']}')) continue;
+      final reference = 'horssite:${e.key}:${erreur['code']}';
+      final dernierOk = ((t['dernier'] as Map?)?['quand'] as num?)?.toInt() ?? 0;
+      final depuis = DateTime.fromMillisecondsSinceEpoch(dernierOk, isUtc: true).toIso8601String();
+      // Déjà dite pour cet épisode : une notification de cette référence écrite après la dernière copie réussie.
+      if (notifs.toutes.any((x) => x['type'] == typeNotifDestinationPerdue && x['reference'] == reference && '${x['creeLe'] ?? ''}'.compareTo(depuis) > 0)) continue;
+      final libelleType = e.key == 'magasin' ? 'du magasin de données' : 'des fichiers numérisés';
+      for (final poste in destinataires) {
+        notifs.inserer({
+          'type': typeNotifDestinationPerdue,
+          'poste': poste,
+          'destinataire': null,
+          'libelle': 'Copie hors site $libelleType : la destination a disparu',
+          'detail': '${'${erreur['motif'] ?? 'La destination ne répond plus.'} ${erreur['geste'] ?? ''}'.trim()} La copie reprendra d’elle-même dès que la destination sera de nouveau disponible ; aucune donnée n’est perdue.',
+          'priorite': 'haute',
+          'reference': reference,
+          'lue': false,
+          'creeLe': magasin.horloge().toUtc().toIso8601String(),
+          'statut': 'actif',
+        }, prefixe: 'NOT');
+        n++;
+      }
+    }
+    return n;
+  }
+
+  Timer? _surveillance;
+
+  /// La surveillance périodique de l'état (sur la mère seulement : [source] absente ailleurs) : l'alerte ne dépend pas de l'ouverture de l'écran.
+  void demarrerSurveillance({Duration intervalle = const Duration(minutes: 1)}) {
+    _surveillance?.cancel();
+    _surveillance = Timer.periodic(intervalle, (_) => unawaited(rafraichir()));
+  }
+
+  void arreterSurveillance() {
+    _surveillance?.cancel();
+    _surveillance = null;
+  }
+
   Future<RefusSauvegarde?> _geste(Future<Object?> Function(SourceHorsSite s) f, {required String role, bool droit = true}) async {
     final s = source;
     if (s == null) return _sansMere;
-    if (droit && !peutRegler(role)) return const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Directrice Administrative lancent ces gestes', 'Demander à l\'administrateur ou à la Directrice Administrative.');
+    if (droit && !peutRegler(role)) return const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Direction lancent ces gestes', 'Demander à l\'administrateur ou à la Direction.');
     enCours = true;
     notifyListeners();
     try {
@@ -215,7 +285,7 @@ class HorsSitePoste extends ChangeNotifier {
   Future<(List<Map<String, Object?>>?, RefusSauvegarde?)> copies({required String role, required String type}) async {
     final s = source;
     if (s == null) return (null, _sansMere);
-    if (!peutRegler(role)) return (null, const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Directrice Administrative voient les copies à restaurer', 'Demander à l\'administrateur ou à la Directrice Administrative.'));
+    if (!peutRegler(role)) return (null, const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Direction voient les copies à restaurer', 'Demander à l\'administrateur ou à la Direction.'));
     try {
       return (await s.copies(type), null);
     } on ErreurHorsSite catch (e) {
@@ -228,7 +298,7 @@ class HorsSitePoste extends ChangeNotifier {
   Future<(Map<String, Object?>?, RefusSauvegarde?)> restaurer({required String role, required String type, required String copie, required String cible, required String confirmation}) async {
     final s = source;
     if (s == null) return (null, _sansMere);
-    if (!peutRegler(role)) return (null, const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Directrice Administrative restaurent une copie hors site', 'Demander à l\'administrateur ou à la Directrice Administrative.'));
+    if (!peutRegler(role)) return (null, const RefusSauvegarde('REGLAGE_RESERVE', 'seuls l\'administrateur et la Direction restaurent une copie hors site', 'Demander à l\'administrateur ou à la Direction.'));
     if (confirmation.trim().toLowerCase() != type) {
       return (null, RefusSauvegarde('CONFIRMATION_REQUISE', 'la restauration n\'a pas été confirmée par son nom', 'Taper « $type » pour confirmer la restauration de cette copie.'));
     }

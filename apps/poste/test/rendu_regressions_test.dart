@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart' show EntreeTicket, mdtNature;
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/impression/apercu.dart';
 import 'package:sigh_poste/kit/kit.dart';
@@ -11,6 +12,8 @@ import 'm8_facturation_test.dart' as f;
 /// Défauts relevés à l'ŒIL sur le rendu réel (rapport `docs/rendu/RAPPORT.md`) et leur non-régression.
 void main() {
   setUpAll(chargerPolices);
+  // La caisse est verrouillée sans session (23/11/2026) : ces tests ne portent pas sur la session.
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   tearDown(ToastsSigh.viderPourTests);
 
   test('l\'article suit le genre de l\'entité : « une situation », « un patient »', () {

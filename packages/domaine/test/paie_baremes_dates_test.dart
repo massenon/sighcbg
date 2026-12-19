@@ -214,12 +214,15 @@ void main() {
           reason: 'la version du 01/01/2027 n’a pas été confirmée');
     });
 
-    test('le barème de l’ITS reste « à confirmer » tant qu’aucune confirmation ne cite un texte', () {
+    // Écart voulu du 23/11/2026 (Direction) : le champ « Texte cité » obligatoire est supprimé ; le motif suffit, le texte reste facultatif (TEXTE_REQUIS n'existe plus).
+    test('le barème de l’ITS reste « à confirmer » tant qu’aucune confirmation n’est enregistrée ; le motif suffit', () {
       final t = PaiTauxPaie.semence;
       expect(fcoBaremeItsAConfirmer(const [], auj, t), isTrue);
       final sans = fcoConfirmerTaux(
           objet: fcoObjetBaremeIts, parametres: const [], dateEffet: '2026-11-01', motif: 'Vu', role: 'comptable', auteur: 'X', maintenant: maintenant, existantes: const []);
-      expect(sans.refus!.code, 'TEXTE_REQUIS');
+      expect(sans.refus, isNull, reason: 'le motif suffit, plus de texte cité obligatoire');
+      expect(sans.fiche!.containsKey('texte'), isFalse);
+      expect(fcoBaremeItsAConfirmer([sans.fiche!], auj, t), isFalse);
       final avec = fcoConfirmerTaux(
           objet: fcoObjetBaremeIts,
           parametres: const [],
@@ -233,10 +236,10 @@ void main() {
       expect(avec.refus, isNull);
       expect(avec.fiche!['texte'], 'Code général des impôts, art. 179');
       expect(fcoBaremeItsAConfirmer([avec.fiche!], auj, t), isFalse);
-      // Une version nouvelle posée sans texte reste à confirmer à sa date.
+      // Une version nouvelle posée est confirmée du même coup, texte ou non.
       final r = poser(fcoObjetBaremeIts, {paiCleBaremeIts: [const PaiTranche(0, null, 10)]}, '2027-01-01', existantes: [avec.fiche!]);
       expect(r.refus, isNull);
-      expect(fcoBaremeItsAConfirmer([avec.fiche!, r.confirmation!], DateTime(2027, 1, 2), PaiTauxPaie.aLaDate(r.versions, '2027-01-02')), isTrue);
+      expect(fcoBaremeItsAConfirmer([avec.fiche!, r.confirmation!], DateTime(2027, 1, 2), PaiTauxPaie.aLaDate(r.versions, '2027-01-02')), isFalse);
     });
   });
 
@@ -289,15 +292,25 @@ void main() {
   });
 
   group('participation standard aux événements (1 000 F)', () {
-    test('(a) la semence est l’ancienne constante', () {
-      expect(rhcMontantStandardSemence, 1000);
-      expect(definitionDeParametre(rhcCleMontantStandard)!.defaut, 1000);
-      expect(participationStandardA(const [], '2026-11-16'), 1000);
-      expect(rhcMontantParAgent(''), 1000);
+    test('(a) FUSION du 07/12/2026 : défaut VIDE, « montant non fixé », jamais 0 en silence', () {
+      expect(definitionDeParametre(rhcCleMontantStandard)!.defaut, '');
+      expect(definitionDeParametre(rhcCleMontantStandard)!.source, contains('À valider'));
+      expect(cleCotisationEvenements, rhcCleMontantStandard, reason: 'un seul paramètre');
+      expect(participationStandardA(const [], '2026-11-16'), isNull);
+      expect(rhcControlerMontantParAgent('', standard: null), startsWith('COTISATION_NON_FIXEE'));
+      expect(rhcControlerMontantParAgent('0', standard: 1500), startsWith('MONTANT_INVALIDE'));
+      expect(rhcControlerMontantParAgent('2000', standard: null), isNull);
+    });
+    test('(a bis) l’historique de l’ancienne clé est conservé : lu en repli tant que la clé gardée n’a pas de version', () {
+      // Une version écrite sous l'ancienne clé (elle n'a plus de définition) : la fiche telle qu'elle reste en base.
+      final ancienne = [{...version(rhcCleMontantStandard, '2000', '2026-12-07', const []), 'cle': rhcCleCotisationFusionnee}];
+      expect(participationStandardA(ancienne, '2026-12-08'), 2000);
+      final deux = [...ancienne, version(rhcCleMontantStandard, '2500', '2026-12-09', const [])];
+      expect(participationStandardA(deux, '2026-12-10'), 2500);
     });
     test('(b) une version datée ne vaut qu’à partir de sa date', () {
-      final p = [version(rhcCleMontantStandard, 1500, '2027-01-01', const [])];
-      expect(participationStandardA(p, '2026-12-31'), 1000);
+      final p = [version(rhcCleMontantStandard, '1500', '2027-01-01', const [])];
+      expect(participationStandardA(p, '2026-12-31'), isNull);
       expect(participationStandardA(p, '2027-01-01'), 1500);
       expect(rhcMontantParAgent('', null, participationStandardA(p, '2027-01-01')), 1500);
     });

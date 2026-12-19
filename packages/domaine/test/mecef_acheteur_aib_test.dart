@@ -63,7 +63,7 @@ void main() {
       expect(r.ok, isTrue);
       expect(r.taux, 5);
       expect(r.presomption, isFalse);
-      expect(r.motif, 'Taux de 5 % arrêté, en vigueur depuis le 07/09/2026.');
+      expect(r.motif, 'Taux de 5 % en vigueur depuis le 07/09/2026.');
     });
   });
 
@@ -145,8 +145,10 @@ void main() {
       expect(r(i: ifu, nom: '').refus!.code, 'NOM_ACHETEUR_ABSENT');
     });
 
-    test('l\'ancienne voie (sans situation) reste bornée à 0, 1, 5 ; la voie du barème accepte un taux entier arrêté (3) mais jamais un taux absent', () {
-      expect(validerAcheteurMecef(aibTaux: 3).refus!.code, 'AIB_TAUX_INVALIDE');
+    test('plus de liste fermée 0, 1, 5 (01/12/2026) : un taux saisi de 0 à 100, décimal permis ; la voie du barème n\'accepte jamais un taux absent', () {
+      expect(validerAcheteurMecef(aibTaux: 3).acheteur!.aibTaux, 3);
+      expect(validerAcheteurMecef(aibTaux: '2,5').acheteur!.aibTaux, 2.5);
+      expect(validerAcheteurMecef(aibTaux: 2.555).refus!.code, 'AIB_TAUX_INVALIDE');
       expect(validerAcheteurMecef(aibTaux: 3, aibSituation: 'prestation_service').acheteur!.aibTaux, 3);
       expect(validerAcheteurMecef(aibSituation: 'prestation_service').refus!.code, 'AIB_TAUX_INVALIDE');
       expect(validerAcheteurMecef(aibTaux: 120, aibSituation: 'x').refus!.code, 'AIB_TAUX_INVALIDE');
@@ -201,8 +203,8 @@ void main() {
       }
     });
 
-    test('un taux du barème sans situation nommée reste soumis à la liste 0, 1, 5 (ancienne voie intacte)', () {
-      final e = encaisser(piece(), aujourdhui: '2026-11-09', maintenant: 'x', acheteur: {'aibTaux': 3});
+    test('un taux saisi hors de 0 à 100 est refusé ; plus de liste 0, 1, 5 (01/12/2026)', () {
+      final e = encaisser(piece(), aujourdhui: '2026-11-09', maintenant: 'x', acheteur: {'aibTaux': 101});
       expect(e.refusCode, 'AIB_TAUX_INVALIDE');
     });
   });

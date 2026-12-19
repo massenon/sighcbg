@@ -1,0 +1,2976 @@
+{
+ "nom": "cfg-28-tarifs-nouvelle-prestation",
+ "ecran": "cfg-tarifs",
+ "ecrans": [
+  "cfg-tarifs"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1300.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    1025.0,
+    74.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1135.3,
+    74.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Nouvelle prestation",
+   "rect": [
+    41.0,
+    116.0,
+    160.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    817.4,
+    894.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Enregistrer",
+   "rect": [
+    909.5,
+    894.0,
+    130.3,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Valider",
+   "rect": [
+    1047.8,
+    894.0,
+    100.2,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Consulter",
+   "icone": true,
+   "rect": [
+    1167.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier la prestation",
+   "icone": true,
+   "rect": [
+    1207.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver la prestation",
+   "icone": true,
+   "rect": [
+    1247.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Tarifer",
+   "icone": true,
+   "rect": [
+    1287.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Groupe de taxe DGI",
+   "icone": true,
+   "rect": [
+    1327.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Centre de coût",
+   "icone": true,
+   "rect": [
+    1367.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    254.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    327.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    400.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    473.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    546.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    619.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    692.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    765.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    838.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    911.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    984.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1057.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1130.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1203.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1276.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.8,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.8,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   163.1,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   256.1,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   385.4,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.7,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   583.5,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   662.2,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   747.6,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   850.6,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   905.6,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.8,
+   60.0,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1256.6,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1361.0,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-tarifs|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1171.0
+  ],
+  "tarifs-0": [
+   24.0,
+   -238.0,
+   1392.0,
+   1615.0
+  ],
+  "kit:tableau": [
+   24.0,
+   11.0,
+   1392.0,
+   1366.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   12.0,
+   1390.0,
+   145.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   24.0,
+   320.0,
+   38.0
+  ],
+  "cft:nouvelle:prestations": [
+   41.0,
+   116.0,
+   160.2,
+   28.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   157.0,
+   1390.0,
+   1164.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   173.0,
+   83.6,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1151.0,
+   234.0,
+   264.0,
+   57.0
+  ],
+  "cft:modifier:ABCG": [
+   1207.0,
+   244.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ABCG": [
+   1247.0,
+   244.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ABCG": [
+   1287.0,
+   244.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ABCG": [
+   1327.0,
+   244.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ABCG": [
+   1367.0,
+   244.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ABCM": [
+   1207.0,
+   317.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ABCM": [
+   1247.0,
+   317.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ABCM": [
+   1287.0,
+   317.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ABCM": [
+   1327.0,
+   317.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ABCM": [
+   1367.0,
+   317.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ABCP": [
+   1207.0,
+   390.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ABCP": [
+   1247.0,
+   390.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ABCP": [
+   1287.0,
+   390.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ABCP": [
+   1327.0,
+   390.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ABCP": [
+   1367.0,
+   390.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ABCTP": [
+   1207.0,
+   463.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ABCTP": [
+   1247.0,
+   463.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ABCTP": [
+   1287.0,
+   463.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ABCTP": [
+   1327.0,
+   463.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ABCTP": [
+   1367.0,
+   463.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ACCD": [
+   1207.0,
+   536.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ACCD": [
+   1247.0,
+   536.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCD": [
+   1287.0,
+   536.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ACCD": [
+   1327.0,
+   536.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ACCD": [
+   1367.0,
+   536.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ACCDC": [
+   1207.0,
+   609.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ACCDC": [
+   1247.0,
+   609.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCDC": [
+   1287.0,
+   609.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ACCDC": [
+   1327.0,
+   609.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ACCDC": [
+   1367.0,
+   609.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ACCDL": [
+   1207.0,
+   682.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ACCDL": [
+   1247.0,
+   682.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCDL": [
+   1287.0,
+   682.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ACCDL": [
+   1327.0,
+   682.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ACCDL": [
+   1367.0,
+   682.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ACCDM": [
+   1207.0,
+   755.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ACCDM": [
+   1247.0,
+   755.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCDM": [
+   1287.0,
+   755.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ACCDM": [
+   1327.0,
+   755.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ACCDM": [
+   1367.0,
+   755.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ACCE": [
+   1207.0,
+   828.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ACCE": [
+   1247.0,
+   828.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCE": [
+   1287.0,
+   828.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ACCE": [
+   1327.0,
+   828.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ACCE": [
+   1367.0,
+   828.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ACCS1": [
+   1207.0,
+   901.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ACCS1": [
+   1247.0,
+   901.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCS1": [
+   1287.0,
+   901.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ACCS1": [
+   1327.0,
+   901.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ACCS1": [
+   1367.0,
+   901.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:ACCS2": [
+   1207.0,
+   974.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:ACCS2": [
+   1247.0,
+   974.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:ACCS2": [
+   1287.0,
+   974.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:ACCS2": [
+   1327.0,
+   974.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:ACCS2": [
+   1367.0,
+   974.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:BARI": [
+   1207.0,
+   1047.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:BARI": [
+   1247.0,
+   1047.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:BARI": [
+   1287.0,
+   1047.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:BARI": [
+   1327.0,
+   1047.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:BARI": [
+   1367.0,
+   1047.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:CERT-APT": [
+   1207.0,
+   1120.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:CERT-APT": [
+   1247.0,
+   1120.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:CERT-APT": [
+   1287.0,
+   1120.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-APT": [
+   1327.0,
+   1120.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:CERT-APT": [
+   1367.0,
+   1120.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:CERT-ATG": [
+   1207.0,
+   1193.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:CERT-ATG": [
+   1247.0,
+   1193.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:CERT-ATG": [
+   1287.0,
+   1193.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-ATG": [
+   1327.0,
+   1193.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:CERT-ATG": [
+   1367.0,
+   1193.0,
+   36.0,
+   36.0
+  ],
+  "cft:modifier:CERT-CBV": [
+   1207.0,
+   1266.0,
+   36.0,
+   36.0
+  ],
+  "cft:archiver:CERT-CBV": [
+   1247.0,
+   1266.0,
+   36.0,
+   36.0
+  ],
+  "cft:tarifer:CERT-CBV": [
+   1287.0,
+   1266.0,
+   36.0,
+   36.0
+  ],
+  "groupe-taxe:CERT-CBV": [
+   1327.0,
+   1266.0,
+   36.0,
+   36.0
+  ],
+  "cft:centre:CERT-CBV": [
+   1367.0,
+   1266.0,
+   36.0,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   1271.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1278.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   896.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   69.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   155.4,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   117.0,
+   896.0,
+   764.0
+  ],
+  "kit:formulaire": [
+   292.0,
+   133.0,
+   856.0,
+   704.0
+  ],
+  "kit:champ:code": [
+   292.0,
+   133.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:libelle": [
+   728.0,
+   133.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:famille": [
+   292.0,
+   209.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:specialite": [
+   728.0,
+   209.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:libelleGrille": [
+   292.0,
+   285.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:codesAlias": [
+   728.0,
+   285.0,
+   420.0,
+   96.0
+  ],
+  "kit:champ:couverture": [
+   292.0,
+   397.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:groupeTaxe": [
+   728.0,
+   397.0,
+   420.0,
+   96.0
+  ],
+  "kit:champ:centreCout": [
+   292.0,
+   509.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:secteur": [
+   728.0,
+   509.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:prixNonAssure": [
+   292.0,
+   585.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:etatAssure": [
+   728.0,
+   585.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:prixAssure": [
+   292.0,
+   661.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:dateEffet": [
+   728.0,
+   661.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:motif": [
+   292.0,
+   737.0,
+   856.0,
+   100.0
+  ],
+  "tarifs:info-date-passee": [
+   312.0,
+   849.0,
+   836.0,
+   16.0
+  ],
+  "kit:modale-pied": [
+   272.0,
+   881.0,
+   896.0,
+   63.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "État du prix",
+   "rect": [
+    369.0,
+    24.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Couverture",
+   "rect": [
+    697.0,
+    24.0,
+    284.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Code",
+   "rect": [
+    989.0,
+    24.0,
+    144.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Service",
+   "rect": [
+    41.0,
+    70.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Catégorie",
+   "rect": [
+    369.0,
+    70.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe",
+   "rect": [
+    697.0,
+    70.0,
+    320.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    244.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    317.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    390.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    463.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    536.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    609.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    682.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    755.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    828.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    901.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    974.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    1047.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    1120.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    1193.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Consulter",
+   "rect": [
+    1167.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier la prestation",
+   "rect": [
+    1207.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver la prestation",
+   "rect": [
+    1247.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Tarifer",
+   "rect": [
+    1287.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Groupe de taxe DGI",
+   "rect": [
+    1327.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Centre de coût",
+   "rect": [
+    1367.0,
+    1266.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Une date d’effet antérieure à aujourd’hui est une autorité de Direction / Gérance et Direction : demandez-la à l’un de ces profils.",
+   "rect": [
+    292.0,
+    133.0,
+    856.0,
+    704.0
+   ]
+  }
+ ],
+ "onglets": []
+}

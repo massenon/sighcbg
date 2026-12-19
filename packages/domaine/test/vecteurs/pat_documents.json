@@ -221,7 +221,7 @@
    "Modifications enregistrées."
   ]
  },
- "confirmation": "Retirer « Consentement éclairé » du dossier ? Le document est archivé, non supprimé (RG-14) : il reste consultable et restaurable depuis la corbeille. L’opération est journalisée. Motif (consigné dans le journal d’audit) Annuler Retirer",
+ "confirmation": "Retirer « Consentement éclairé » du dossier ? Le document est archivé, non supprimé : il reste consultable et restaurable depuis la corbeille. L’opération est journalisée. Motif (consigné dans le journal d’audit) Annuler Retirer",
  "champsConfirmation": [
   "Préciser le motif…"
  ],

@@ -17,9 +17,11 @@
 ///
 /// La fabrique est un registre de PROCESSUS ([Numerotation.appliquer]) que le poste alimente depuis son magasin, au démarrage et à chaque écriture de
 /// la collection — le mécanisme de l'identité de la clinique (`IdentiteClinique.appliquer`). Sans application (tests, outils), les semences font foi.
-/// Le code patient (RG-01, `codePatient`) et le Plan de travail annuel ont leurs propres chantiers : ils peuvent s'y brancher par [Numerotation.serie].
+/// Le code patient (RG-01, `codePatient`) passe par la série `patients.dossiers` depuis le 09/12/2026 (Direction : `<sigle>/001/27`) ; son préfixe est le
+/// SIGLE de la clinique en vigueur ([SerieNumerotation.prefixeSigle]). Le Plan de travail annuel peut s'y brancher par [Numerotation.serie].
 library;
 
+import '../impression/identite.dart' show IdentiteClinique;
 import 'semences_numerotation.dart';
 
 export 'semences_numerotation.dart';
@@ -65,7 +67,23 @@ class SerieNumerotation {
     this.aValider = true,
     this.note = '',
     this.prefixesAnterieurs = const [],
+    this.prefixeSigle = false,
+    this.anterieursSansAnnee = const [],
+    this.champDateAnterieurs = 'dateHeure',
   });
+
+  /// J1 (Direction, 09/12/2026) : les TÊTES d'un ANCIEN format SANS ANNÉE (`ACC-`, `NAI-`), séparateur compris. Le nouveau format CONTINUE après les numéros déjà donnés
+  /// l'année de la pièce sous l'ancien : le rang suivant tient compte des deux formes de l'année (37 accouchements numérotés `ACC-…` en 2026 → `A/038/26`). L'année d'une pièce
+  /// de l'ancien format se lit à sa date ([champDateAnterieurs]) ; ses numéros ne sont jamais réécrits.
+  final List<String> anterieursSansAnnee;
+  final String champDateAnterieurs;
+
+  /// LE PRÉFIXE EST LE SIGLE DE LA CLINIQUE (code patient, 09/12/2026) : quand [prefixe] est vide, la tête du numéro est [IdentiteClinique.sigle] en vigueur,
+  /// jamais un sigle écrit en dur ; un préfixe saisi dans une version datée le remplace.
+  final bool prefixeSigle;
+
+  /// Le préfixe tel qu'il s'écrit sur la pièce.
+  String get prefixeEffectif => (prefixe.isEmpty && prefixeSigle) ? IdentiteClinique.sigle : prefixe;
 
   /// L'identifiant STABLE de la série (jamais affiché sur une pièce) : c'est lui que le code nomme, jamais le préfixe.
   final String code;
@@ -116,7 +134,7 @@ class SerieNumerotation {
   /// Le millésime tel qu'il s'écrit dans le numéro.
   String anneeTexte(int an) => annee == anneeCourte ? (an % 100).toString().padLeft(2, '0') : annee == anneeLongue ? '$an' : '';
 
-  String get _tete => prefixe.isEmpty ? '' : '$prefixe$separateur';
+  String get _tete => prefixeEffectif.isEmpty ? '' : '$prefixeEffectif$separateur';
 
   /// Le numéro de rang [rang] (un entier, ou un texte déjà composé comme `PROV-…`) pour l'année [an].
   String formater({required int an, required Object rang}) {
@@ -137,6 +155,29 @@ class SerieNumerotation {
     for (final t in [_tete, ...prefixesAnterieurs]) {
       final m = _motif(an, t).firstMatch(numero);
       if (m != null) return int.tryParse(m.group(1)!);
+    }
+    return null;
+  }
+
+  /// Le rang ET l'année (telle qu'elle est écrite, `''` pour une série sans année) d'un numéro de la série, quelle que soit l'année ; `null` s'il n'en est
+  /// pas. Le rang se lit sur tous ses chiffres : `…/7/26` et `…/007/26` portent le même rang (largeur MINIMALE, jamais tronquée).
+  ({int rang, String annee})? lire(String numero) {
+    if (genre == genreDerive) return null;
+    final pr = RegExp.escape(prefixeRang);
+    final yp = annee == anneeCourte ? r'(\d{2})' : r'(\d{4})';
+    final sa = RegExp.escape(sepAnnee);
+    for (final t in [_tete, ...prefixesAnterieurs]) {
+      final tete = RegExp.escape(t);
+      if (!avecAnnee) {
+        final m = RegExp('^$tete$pr(\\d+)\$').firstMatch(numero);
+        if (m != null) return (rang: int.parse(m.group(1)!), annee: '');
+      } else if (positionAnnee == anneeApres) {
+        final m = RegExp('^$tete$pr(\\d+)$sa$yp\$').firstMatch(numero);
+        if (m != null) return (rang: int.parse(m.group(1)!), annee: m.group(2)!);
+      } else {
+        final m = RegExp('^$tete$yp$sa$pr(\\d+)\$').firstMatch(numero);
+        if (m != null) return (rang: int.parse(m.group(2)!), annee: m.group(1)!);
+      }
     }
     return null;
   }
@@ -214,6 +255,9 @@ class SerieNumerotation {
       aValider: f['aValider'] == true,
       note: t('note', base.note),
       prefixesAnterieurs: base.prefixesAnterieurs,
+      prefixeSigle: base.prefixeSigle,
+      anterieursSansAnnee: base.anterieursSansAnnee,
+      champDateAnterieurs: base.champDateAnterieurs,
     );
     return serieInvalide(s) == null ? s : null;
   }
@@ -221,7 +265,7 @@ class SerieNumerotation {
 
 /// Le contrôle d'une série (à la saisie, à l'application d'un dépôt, à la lecture d'une fiche) : le motif du refus, ou `null`.
 String? serieInvalide(SerieNumerotation s) {
-  if (!RegExp(r'^[A-Z0-9][A-Z0-9-]{0,15}$').hasMatch(s.prefixe)) {
+  if (!(s.prefixeSigle && s.prefixe.isEmpty) && !RegExp(r'^[A-Z0-9][A-Z0-9-]{0,15}$').hasMatch(s.prefixe)) {
     return 'Le préfixe doit tenir en 1 à 16 caractères : lettres majuscules, chiffres ou tiret, sans espace ni accent.';
   }
   if (!separateursAdmis.contains(s.separateur)) return 'Séparateur inconnu : ${s.separateur} (admis : ${separateursAdmis.map((x) => x.isEmpty ? '(aucun)' : x).join(' ')}).';
@@ -314,6 +358,9 @@ class Numerotation {
   /// Toutes les versions connues d'une série (semence comprise) : un numéro de N'IMPORTE quelle version reste reconnu après un changement de préfixe.
   static List<SerieNumerotation> _toutes(String code) => [semence(code), ...?_versions[code]];
 
+  /// La semence et toutes les versions datées d'une série (lecture d'un numéro émis sous n'importe quelle version).
+  static List<SerieNumerotation> toutesLesVersions(String code) => List.unmodifiable(_toutes(code));
+
   /// Le numéro appartient-il à la série, sous l'une quelconque de ses versions ?
   static bool reconnait(String code, Object? numero) => _toutes(code).any((s) => s.reconnait(numero));
 }
@@ -334,7 +381,23 @@ int rangMaximal(String code, {Object? date, int? annee, required Iterable<Object
     final r = s.rangDe(_valeur(e, c), an: an);
     if (r != null && r > max) max = r;
   }
-  return max;
+  final anciens = piecesAnterieuresDeLAnnee(s, existants, an: an, champ: c);
+  return anciens > max ? anciens : max;
+}
+
+/// J1 (Direction, 09/12/2026) : le NOMBRE de pièces de [existants] numérotées sous l'ancien format SANS ANNÉE de la série ([SerieNumerotation.anterieursSansAnnee], `ACC-0037`)
+/// et datées de l'année [an] (champ [SerieNumerotation.champDateAnterieurs]). Le nouveau format continue après elles ; 0 pour une série sans ancien format.
+int piecesAnterieuresDeLAnnee(SerieNumerotation s, Iterable<Object?> existants, {required int an, String? champ}) {
+  if (s.anterieursSansAnnee.isEmpty) return 0;
+  final motifs = [for (final t in s.anterieursSansAnnee) RegExp('^${RegExp.escape(t)}\\d+\$')];
+  final c = champ ?? s.champ;
+  var n = 0;
+  for (final e in existants) {
+    if (e is! Map) continue;
+    final numero = _valeur(e, c);
+    if (motifs.any((m) => m.hasMatch(numero)) && anneeDePiece(e[s.champDateAnterieurs]) == an) n++;
+  }
+  return n;
 }
 
 /// LE NUMÉRO SUIVANT d'une série : le plus grand rang déjà écrit (année de la pièce pour une série annuelle) plus un, formaté selon la version en

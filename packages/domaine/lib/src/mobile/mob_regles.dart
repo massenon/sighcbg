@@ -21,7 +21,11 @@ import '../patients/pat_patients.dart' show patListe;
 import '../patients/pat_releves.dart' show patAnormale;
 import '../securite/sec_donnees.dart' show secDonnees;
 import 'mob_bornes.dart';
+import '../droits/gestes_reserves.dart' show DroitsGestes, gesteConsulterTableauMobile;
+import 'mob_direction.dart' show mobFonctionsDirection, mobProfilDirection;
 import 'mob_donnees.dart';
+import 'mob_service.dart' show mobEcranMonService, mobRefusServiceAffecte, mobRefusServiceRequis;
+import 'mob_suite.dart' show mobEcranOuvertAuProfil;
 
 /// Fiche d'une collection telle que le lot la livre (`data` du journal).
 typedef MobFiche = Map<String, Object?>;
@@ -86,24 +90,47 @@ bool mobPeutPrescrire(String fonction, String nature) {
 
 /// Les profils que la console de la mère peut affecter à un mobile : « soignant » (agenda, dossier, notes, prescription) ou « reception »
 /// (réception de secours, qui n'a PAS de fonction de soignant).
-const mobProfils = ['soignant', 'reception'];
+const mobProfils = ['soignant', 'reception', mobProfilDirection];
 
 /// Le contrôle d'un code d'appairage de mobile, à l'émission par la console : refus NOMMÉ (code, motif, geste) ou `null` quand l'affectation est bonne.
 /// Un soignant porte UNE des fonctions de [mobFonctions] ; la réception de secours n'en porte aucune.
-RefusMobile? mobRefusAffectation(String profil, String fonction) {
+RefusMobile? mobRefusAffectation(String profil, String fonction, {DroitsGestes? gestes, String? service}) {
   if (!mobProfils.contains(profil)) {
     return const RefusMobile('profil_requis', 'Choisir le profil du téléphone : soignant ou réception de secours.', 'Choisir un profil avant de générer le code');
+  }
+  // Le service (aile) d'un soignant (23/11/2026) : fixé par le code, jamais par le téléphone ; facultatif, mais inconnu du plan des chambres il est refusé. Seul un soignant porte un service.
+  if ((service ?? '').trim().isNotEmpty && profil != 'soignant') {
+    return const RefusMobile('service_non_applicable', 'Seul un téléphone de soignant porte un service.', 'Laisser le service vide pour ce profil');
+  }
+  if (profil == 'soignant') {
+    final s = mobRefusServiceAffecte(service);
+    if (s != null) return s;
   }
   if (profil == 'reception') {
     return fonction.isEmpty
         ? null
         : const RefusMobile('fonction_non_applicable', 'La réception de secours n’a pas de fonction de soignant.', 'Laisser la fonction vide pour ce profil');
   }
+  if (profil == mobProfilDirection) {
+    // Le téléphone de la Direction (23/11/2026) : la fonction est un rôle qui détient le geste réservé de consultation (matrice en force si [gestes], sinon l'origine) ;
+    // aucun autre rôle ne reçoit le tableau de bord.
+    return fonction.isNotEmpty && (gestes ?? DroitsGestes(fiches: const [])).peut(fonction, gesteConsulterTableauMobile)
+        ? null
+        : RefusMobile('fonction_inconnue', 'Fonction « ${fonction.isEmpty ? 'vide' : fonction} » inconnue pour ce profil : choisir parmi ${mobFonctionsDirection.join(', ')} (rôles qui détiennent le droit de consulter le tableau de bord sur un téléphone).', 'Choisir la fonction de la Direction dans la liste');
+  }
   if (!mobFonctions.contains(fonction)) {
     return RefusMobile('fonction_inconnue', 'Fonction « ${fonction.isEmpty ? 'vide' : fonction} » inconnue : choisir parmi ${mobFonctions.join(', ')}.', 'Choisir la fonction du soignant dans la liste');
   }
+  // ESSAI PILOTÉ DU 25/11/2026 : un soignant dont la fonction ouvre « Mon service », appairé sans service, donnait un téléphone connecté mais inutilisable. Le service est OBLIGATOIRE pour lui.
+  if ((service ?? '').trim().isEmpty && mobServiceRequis(profil, fonction)) return mobRefusServiceRequis;
   return null;
 }
+
+/// LE SERVICE EST-IL OBLIGATOIRE à l'émission du code (essai piloté du 25/11/2026) ? Vrai quand le profil du code porte un service (seul le soignant en porte un, voir
+/// [mobRefusAffectation]) ET que la fonction ouvre l'écran « Mon service » sur le téléphone (écrans du profil du simulateur plus ceux que le logiciel ajoute,
+/// `mobEcransAjoutesAuProfil`). Aucune fonction n'est nommée ici : un médecin, qui n'ouvre pas « Mon service », ne l'exige pas ; la réception et la Direction non plus.
+bool mobServiceRequis(String profil, String fonction) =>
+    profil == 'soignant' && mobFonctions.contains(fonction) && mobEcranOuvertAuProfil(mobProfilSimulateur(fonction), mobEcranMonService);
 
 /// Le contrôle de la fonction ÉCRITE sur une pièce par un mobile soignant, refait par la mère à chaque dépôt avec la fonction qu'ELLE a fixée à
 /// l'appairage ([fixee], lue dans sa table des appareils). `null` : la pièce est recevable (une fonction non déclarée sur la pièce reçoit celle de
@@ -446,7 +473,7 @@ List<MobProduit> mobProduitsPrescriptibles(Iterable<MobFiche> produits) {
 
 /// Le message d'un stock insuffisant : celui du refus de la pharmacie à la maquette (code `STOCK_INSUFFISANT`, « Stock disponible : 4 ; demandé : 6 (RG-03). »).
 String mobMotifStock(String designation, num dispo, num demande) =>
-    'Stock insuffisant pour « $designation » : disponible : ${_nombre(dispo)} ; demandé : ${_nombre(demande)} (RG-03).';
+    'Stock insuffisant pour « $designation » : disponible : ${_nombre(dispo)} ; demandé : ${_nombre(demande)}.';
 
 /// Le geste du refus de stock, repris de la maquette.
 const mobGesteStock = 'Corriger la quantité ou demander un transfert du gros.';
@@ -638,7 +665,7 @@ const mobLibellesCouverture = {
 };
 
 /// Le texte qui accompagne une carte non valide : la facturation sera intégrale au patient.
-const mobExplicationCarteNonValide = 'La prise en charge ne s’applique pas : facturation intégrale au patient (RG-09).';
+const mobExplicationCarteNonValide = 'La prise en charge ne s’applique pas : facturation intégrale au patient.';
 
 MobCouverture mobCouvertureDe(MobFiche patient, DateTime maintenant) {
   if (!agVrai(patient['assureur'])) return MobCouverture.nonAssure;

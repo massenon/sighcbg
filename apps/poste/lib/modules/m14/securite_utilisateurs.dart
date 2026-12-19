@@ -30,7 +30,7 @@ class EcranSecuriteUtilisateurs extends StatefulWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Écran réservé à l’administrateur système. La politique est une fiche unique ; chaque paramètre dit sa source et s’il est appliqué par la maquette. Un mot de passe ne s’affiche ni ne se conserve ici : on impose sa réinitialisation. Bloquer, débloquer et clôturer sont journalisés (RG-12) ; rien n’est supprimé (RG-14).';
+      'Écran réservé à l’administrateur système. La politique est une fiche unique ; chaque paramètre dit sa source et s’il est appliqué par la maquette. Un mot de passe ne s’affiche ni ne se conserve ici : on impose sa réinitialisation. Bloquer, débloquer et clôturer sont journalisés ; rien n’est supprimé.';
 
   @override
   State<EcranSecuriteUtilisateurs> createState() => _EtatSecurite();
@@ -268,7 +268,7 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
             .rolesAvec(gesteDoubleFacteurImpose, {...secRolesDoubleFacteur, for (final r in c.donnees?.matrice.rolesBruts ?? const <Map<String, Object?>>[]) '${r['id']}'})
             .map((r) => libelleRole(m, r))
             .join(', '),
-        'source': 'CDCT §12.2 nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la DAF et au Directeur Médical',
+        'source': 'La politique de sécurité nomme l’Administrateur et la Direction ; la création de compte l’impose aussi à la Direction et au Directeur Médical',
         'application': 'Appliquée à la création d’un compte (m14-utilisateurs)',
       },
     ];
@@ -361,11 +361,11 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
         ColonneTableau(
             cle: 'mfa',
             libelle: 'Double facteur',
-            texte: (r) => r['mfa'] == true ? 'Activé' : (r['mfaExige'] == true ? 'Manquant' : 'Non requis'),
+            texte: (r) => r['mfa'] == true ? 'Activé' : (r['mfaExige'] == true ? 'À activer' : 'Non requis'),
             rendu: (_, r) => r['mfa'] == true
                 ? const BadgeSigh('Activé', ton: TonSigh.info)
                 : (r['mfaExige'] == true
-                    ? const BadgeSigh('Manquant', ton: TonSigh.danger)
+                    ? const BadgeSigh('À activer', ton: TonSigh.attention)
                     : const Text('Non requis', style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)))),
         ColonneTableau(
             cle: 'reinit',
@@ -503,7 +503,6 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
           m.collection('identifiants'),
         ]),
         builder: (context, _) {
-          final pol = _politique(m);
           final comptes = _lignesComptes(c);
           final actifs = comptes.where((r) => r['actif'] == true).toList();
           final tentatives = m.collection('tentativesConnexion').actives.length;
@@ -518,22 +517,11 @@ class _EtatSecurite extends State<EcranSecuriteUtilisateurs> {
                   icone: LucideIcons.lock,
                   ton: comptes.any((r) => r['bloque'] == true) ? TonSigh.danger : TonSigh.succes),
               KpiSigh(
-                  libelle: 'Mots de passe à renouveler',
-                  valeur: nombre(comptes.where((r) => r['reinit'] == true).length),
-                  icone: LucideIcons.keyRound,
-                  ton: TonSigh.attention),
-              KpiSigh(
                   libelle: 'Double facteur manquant',
                   valeur: nombre(actifs.where((r) => r['mfaExige'] == true && r['mfa'] != true).length),
                   icone: LucideIcons.shieldAlert,
                   ton: TonSigh.attention),
               KpiSigh(libelle: 'Tentatives refusées', valeur: nombre(tentatives), icone: LucideIcons.shieldX, ton: tentatives > 0 ? TonSigh.danger : TonSigh.neutre),
-              KpiSigh(
-                  libelle: 'Sessions ouvertes',
-                  valeur: nombre(ouvertes),
-                  icone: LucideIcons.monitor,
-                  ton: TonSigh.info,
-                  indice: 'Verrou à ${pol['inactiviteMin']} min'),
             ]),
             const SizedBox(height: 16),
             OngletsSigh(

@@ -1,0 +1,1110 @@
+{
+ "nom": "cfg-199-rapports-modeles",
+ "ecran": "rapports-bibliotheque",
+ "ecrans": [
+  "rapports-bibliotheque"
+ ],
+ "role": "direction",
+ "taille": [
+  1440.0,
+  1400.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "États de la Direction",
+   "rect": [
+    781.3,
+    141.0,
+    192.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Générateur de rapports",
+   "rect": [
+    981.8,
+    141.0,
+    216.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Rapports & Impression",
+   "rect": [
+    1205.8,
+    141.0,
+    210.2,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Modifier l’identité",
+   "rect": [
+    774.6,
+    557.0,
+    151.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    419.8,
+    931.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    872.5,
+    931.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1325.2,
+    931.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    419.8,
+    997.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    872.5,
+    997.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1325.2,
+    997.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    419.8,
+    1063.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    872.5,
+    1063.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    419.8,
+    1228.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    872.5,
+    1228.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1325.2,
+    1228.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    419.8,
+    1294.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    872.5,
+    1294.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Éditer",
+   "rect": [
+    1325.2,
+    1294.0,
+    56.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    335.8,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    371.8,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    788.5,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    824.5,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    1241.2,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    1277.2,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    335.8,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    371.8,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    788.5,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    824.5,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    1241.2,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    1277.2,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    335.8,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    371.8,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    788.5,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    824.5,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    335.8,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    371.8,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    788.5,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    824.5,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    1241.2,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    1277.2,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    335.8,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    371.8,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    788.5,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    824.5,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Ajouter aux favoris",
+   "icone": true,
+   "rect": [
+    1241.2,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Régler la périodicité",
+   "icone": true,
+   "rect": [
+    1277.2,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1400.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1400.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1400.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   808.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   848.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   892.4,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.8,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1157.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1182.2,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1197.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1217.2,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1243.2,
+   0.0,
+   184.8,
+   56.0
+  ],
+  "nom-courant": [
+   1289.2,
+   14.5,
+   116.8,
+   14.0
+  ],
+  "role-courant": [
+   1289.2,
+   28.5,
+   101.1,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   582.8,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   849.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   904.8,
+   60.0,
+   128.9,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1033.7,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1138.1,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "rapports-bibliotheque|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1271.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   200.8,
+   116.0,
+   133.1,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   238.1,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   231.0,
+   1392.0,
+   50.0
+  ],
+  "kit:kpi": [
+   24.0,
+   297.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   314.0,
+   110.4,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   334.0,
+   29.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   314.0,
+   36.0,
+   36.0
+  ],
+  "kit:kpi-indice": [
+   1094.0,
+   370.0,
+   162.2,
+   16.0
+  ],
+  "kit:carte-entete": [
+   25.0,
+   420.0,
+   1390.0,
+   49.0
+  ],
+  "kit:carte-titre": [
+   45.0,
+   434.0,
+   1350.0,
+   20.0
+  ],
+  "kit:carte-corps": [
+   25.0,
+   469.0,
+   1390.0,
+   56.0
+  ],
+  "pied-legal": [
+   0.0,
+   1371.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1378.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    808.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    848.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    892.4,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.8,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1157.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "6 alerte(s) en attente",
+   "rect": [
+    1197.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1243.2,
+    0.0,
+    184.8,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    335.8,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    371.8,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    788.5,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    824.5,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    1241.2,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    1277.2,
+    928.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    335.8,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    371.8,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    788.5,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    824.5,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    1241.2,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    1277.2,
+    994.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    335.8,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    371.8,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    788.5,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    824.5,
+    1060.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    335.8,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    371.8,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    788.5,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    824.5,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    1241.2,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    1277.2,
+    1225.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    335.8,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    371.8,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    788.5,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    824.5,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ajouter aux favoris",
+   "rect": [
+    1241.2,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Régler la périodicité",
+   "rect": [
+    1277.2,
+    1291.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

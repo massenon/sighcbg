@@ -1,0 +1,36 @@
+{
+  "_source": "Examens › Imagerie médicale › Comptes rendus d'imagerie (Direction, 08/12/2026 ; LOTS-ECRANS-2026-12-08.md). Vecteurs écrits à la main ; données d'ESSAI fictives. Signer : geste réservé du radiologue ; un compte rendu signé ne se réécrit plus (addendum seulement).",
+  "jour": "2026-12-08",
+  "comptesRendus": [
+    {"id": "R1", "statut": "brouillon", "conclusion": ""},
+    {"id": "R2", "statut": "brouillon", "conclusion": "Examen normal."},
+    {"id": "R3", "statut": "brouillon", "conclusion": "Examen normal.", "signeLe": "2026-12-08T09:00:00", "signePar": "Radiologue Essai"},
+    {"id": "R4", "statut": "rendu", "conclusion": "Examen normal."},
+    {"id": "R5", "statut": "rendu", "conclusion": "Examen normal.", "signeLe": "2026-12-07T09:00:00", "signePar": "Radiologue Essai", "remisLe": "2026-12-07T10:00:00"},
+    {"id": "R6", "statut": "archive", "conclusion": "Examen normal."}
+  ],
+  "etats": {"R1": "en_redaction", "R2": "a_signer", "R3": "signe", "R4": "rendu", "R5": "remis"},
+  "verrouilles": {"R1": false, "R2": false, "R3": true, "R4": true, "R5": true},
+  "rendusSansSignature": {"R1": false, "R2": false, "R3": false, "R4": true, "R5": false, "R6": false},
+  "aSigner": 1,
+  "signesDuJour": 1,
+  "refus": [
+    {"nom": "signer un compte rendu conclu", "geste": "signer", "cr": "R2", "code": null},
+    {"nom": "signer sans conclusion", "geste": "signer", "cr": "R1", "code": "CR_CONCLUSION_REQUISE"},
+    {"nom": "signer deux fois", "geste": "signer", "cr": "R3", "code": "CR_DEJA_SIGNE"},
+    {"nom": "modifier un signé", "geste": "modifier", "cr": "R3", "code": "CR_SIGNE_INTANGIBLE"},
+    {"nom": "modifier un brouillon", "geste": "modifier", "cr": "R2", "code": null},
+    {"nom": "addendum à un signé", "geste": "addendum", "cr": "R3", "texte": "Précision sur la mesure.", "code": null},
+    {"nom": "addendum vide", "geste": "addendum", "cr": "R3", "texte": " ", "code": "CR_ADDENDUM_VIDE"},
+    {"nom": "addendum à un non signé", "geste": "addendum", "cr": "R2", "texte": "x", "code": "CR_ADDENDUM_NON_SIGNE"},
+    {"nom": "remettre un signé au patient", "geste": "remettre", "cr": "R3", "destinataire": "patient", "code": null},
+    {"nom": "remettre sans destinataire", "geste": "remettre", "cr": "R3", "destinataire": "", "code": "CR_REMISE_DESTINATAIRE"},
+    {"nom": "remettre un non signé", "geste": "remettre", "cr": "R2", "destinataire": "patient", "code": "CR_REMISE_NON_SIGNE"},
+    {"nom": "remettre deux fois", "geste": "remettre", "cr": "R5", "destinataire": "patient", "code": "CR_DEJA_REMIS"},
+    {"nom": "K2 (09/12) : rendre au prescripteur un compte rendu conclu NON signé est refusé", "geste": "rendre", "cr": "R2", "code": "CR_RENDU_NON_SIGNE"},
+    {"nom": "K2 (09/12) : rendre au prescripteur un compte rendu signé", "geste": "rendre", "cr": "R3", "code": null},
+    {"nom": "K2 (09/12) : rendre sans conclusion", "geste": "rendre", "cr": "R1", "code": "CR_CONCLUSION_REQUISE"},
+    {"nom": "K2 (09/12) : rendre deux fois", "geste": "rendre", "cr": "R4", "code": "CR_DEJA_RENDU"},
+    {"nom": "09/12 : signer après coup un ancien compte rendu rendu sans signature", "geste": "signer", "cr": "R4", "code": null}
+  ]
+}

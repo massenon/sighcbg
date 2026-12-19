@@ -75,7 +75,7 @@ void main() {
       }
       final f = liste(v['fonctions']);
       expect({for (final x in f) '${x['id']}': '${x['label']}'}, paiFonctions);
-      expect((v['services'] as List).cast<String>(), paiServices);
+      // Écart voulu (24/11/2026) : les services ne sont plus la liste de la maquette mais ceux de l'organisation de la clinique (ServicesClinique).
     });
   });
 
@@ -380,7 +380,7 @@ void main() {
       expect('Validation refusée. ${sp(refus!)}', refusDe(sep['memePersonne']));
       expect(paiControleSeparation(bulletins, '  bicHIASI   Cezoune Sichovian '), isNotNull, reason: 'casse et espaces ne contournent pas le contrôle');
       expect(paiControleSeparation(bulletins, 'TACHEDI Arialu'), isNull);
-      expect(paiControleSeparation(bulletins, ''), contains('RG-12'), reason: 'aucune action anonyme');
+      expect(paiControleSeparation(bulletins, ''), contains('n’est pas identifié'), reason: 'aucune action anonyme');
       expect(paiControleSeparation([{'periode': 'Mai 2026'}], 'quelqu’un'), isNull, reason: 'une pièce sans auteur n’est pas contestée');
       expect(m(m(sep['memePersonne'])['ecart']), {'inserts': {}, 'modifs': {}});
     });
@@ -417,7 +417,7 @@ void main() {
       }
     });
 
-    test('un second lot de la même période est refusé (la pièce existe), un lot déséquilibré aussi (RG-10, écart dit)', () {
+    test('un second lot de la même période est refusé (la pièce existe), un lot déséquilibré aussi (écart dit)', () {
       final existantes = liste(m(m(m(sep['autrePersonne'])['ecart'])['inserts'])['ecritures']);
       final second = paiPieceDePaie('Septembre 2026', bulletins, date: '2026-10-30', ecritures: existantes, montantTexte: mo);
       expect(second.ok, false);
@@ -588,8 +588,8 @@ void main() {
       expect(paiCalculerTous(sans, 2026, 7, entrees, auj), isEmpty);
       expect(paiLignesOrtbAgents(sans, 2026, 7, entrees, auj), isEmpty);
     });
-    test('« Non calculable » et non « 0 FCFA » ; le bandeau nomme la cause', () {
-      expect(paiMontant(const <PaiCalcul>[], (x) => x.brut), 'Non calculable');
+    test('« _____ » et non « 0 FCFA » ; le bandeau nomme la cause', () {
+      expect(paiMontant(const <PaiCalcul>[], (x) => x.brut), '_____');
       expect(paiAvisSansSalaire(sans), contains('Aucun salaire de base n’est renseigné'));
       expect(paiAvisSansSalaire(personnel), isNull);
     });
@@ -598,7 +598,7 @@ void main() {
       final calc = paiCalculerTous(moitie, 2026, 7, entrees, auj);
       expect(calc.length, (personnel.length + 1) ~/ 2);
       expect(paiAvisSansSalaire(moitie), '${personnel.length ~/ 2} agent(s) sans salaire de base sont exclus du calcul.');
-      expect(paiMontant(calc, (x) => x.brut), isNot('Non calculable'));
+      expect(paiMontant(calc, (x) => x.brut), isNot('_____'));
     });
     test('l\'avance n\'est pas plafonnée sur un salaire inconnu : le refus le dit', () {
       expect(paiAvanceRefus(1000, sans.first), contains('n’est pas renseigné'));

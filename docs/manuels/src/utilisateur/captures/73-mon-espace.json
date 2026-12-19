@@ -9,29 +9,29 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Fiches de poste",
+   "libelle": "Assurance du personnel",
    "rect": [
-    840.9,
+    749.5,
     141.0,
-    163.6,
+    222.3,
     38.0
    ]
   },
   {
-   "libelle": "Tableau de bord RH",
+   "libelle": "Agents et ayants droit",
    "rect": [
-    1012.6,
+    979.9,
     141.0,
-    190.0,
+    205.8,
     38.0
    ]
   },
   {
-   "libelle": "Ressources humaines",
+   "libelle": "Assurance du personnel",
    "rect": [
-    1210.5,
+    1193.7,
     141.0,
-    205.5,
+    222.3,
     38.0
    ]
   },
@@ -52,6 +52,12 @@
    1440.0,
    900.0
   ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
   "actualisation-0": [
    0.0,
    0.0,
@@ -67,7 +73,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -89,22 +95,52 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   310.6,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   917.2,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   1020.6,
+   781.2,
    10.0,
    36.0,
    36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
   ],
   "barre-cloche": [
    1170.0,
@@ -145,73 +181,91 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   481.0,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Financier": [
-   331.9,
+  "domaine-Caisse": [
+   582.8,
    60.0,
-   118.1,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   449.9,
+   849.9,
    60.0,
-   74.1,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   524.0,
+   904.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Système": [
-   678.7,
+   1032.1,
    60.0,
-   113.9,
+   90.7,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1122.8,
+   60.0,
+   133.1,
    36.0
   ],
   "domaine-Pilotage": [
-   792.6,
+   1255.9,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   919.7,
+  "raccourci-Assistant": [
+   1360.3,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   1020.8,
-   60.0,
-   137.3,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   1160.1,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1278.0,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -315,16 +369,43 @@
   {
    "message": "Actions rapides",
    "rect": [
-    917.2,
+    781.2,
     10.0,
-    99.4,
+    36.0,
     36.0
    ]
   },
   {
    "message": "Plein écran (F11)",
    "rect": [
-    1020.6,
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
     10.0,
     36.0,
     36.0

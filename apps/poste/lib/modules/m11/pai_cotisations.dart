@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../impression/identite_poste.dart';
 import '../../impression/apercu.dart';
 import '../../kit/kit.dart';
+import '../m12/aib_taux_carte.dart';
 import '../../shell/contexte_ecran.dart';
 import '../cfg/cfb_confirmations.dart';
 import 'pai_commun.dart';
@@ -122,10 +123,40 @@ class _EtatCotisations extends State<EcranCotisations> {
               ('Masse salariale', paiMontant(calc, (x) => x.brut)),
               ('Montant à verser', money(total)),
               ('IFU employeur', identiteImprimeeDe(c.magasin, c.aujourdhui).ifu),
+              ('N° employeur CNSS', numeroEmployeurCnss(c)),
               ('Date d’édition', dateFR(c.aujourdhui)),
             ],
             tableaux: [TableauEtat(colonnes: colonnes, lignes: [for (final x in calc) ligneCalcul(x)])],
             signatures: [signComptable(c.magasin), signDaf(c.magasin)]));
+  }
+
+  /// TRANSMETTRE AUX ÉCHÉANCES FISCALES (Direction, 06/12/2026) : le montant de la paie du mois est posé sur l'échéance du calendrier fiscal (ITS, VPS, versement CNSS ; ORTB au
+  /// mois de prélèvement). Une échéance payée ne se réécrit pas, une échéance absente se dit : chaque refus est nommé dans le compte rendu.
+  Future<void> _transmettre(BuildContext ctx, ContexteEcran c) async {
+    final calc = calculerTousPaie(c, _m);
+    final col = c.magasin.collection('echeancesFiscales');
+    final t = paiTransmissionsEcheances(calc, col.actives, paiAnnee(c), _m);
+    final ok = await confirmerSigh(ctx,
+        titre: 'Transmettre les cotisations de ${periodeBrute(c, _m)} ?',
+        message: [for (final x in t) '${x.libelle} : ${money(x.montant)}${x.refus == null ? '' : ' — ${x.refus!.motif}'}'].join('\n'),
+        libelleOk: 'Transmettre');
+    if (!ok || !ctx.mounted) return;
+    final annulations = <VoidCallback>[];
+    for (final x in t.where((x) => x.refus == null)) {
+      annulations.add(col.mettreAJour(x.echeance!['id'], paiChampsTransmission(x, periodePaie: periodeBrute(c, _m), date: iso(c.aujourdhui), acteur: auteurPaie(c).nom)));
+    }
+    c.magasin.journaliser('Cotisations transmises aux échéances fiscales', 'M11', 'EcheanceFiscale', periodeBrute(c, _m), null, {'transmises': annulations.length});
+    final refus = t.where((x) => x.refus != null).toList();
+    ToastsSigh.afficher(ctx, '${annulations.length} échéance(s) renseignée(s).',
+        type: refus.isEmpty ? TypeToast.succes : TypeToast.attention,
+        detail: refus.isEmpty ? 'Montants visibles à « Échéances fiscales ».' : refus.map((x) => x.refus!.texte).join(' ; '),
+        annuler: annulations.isEmpty
+            ? null
+            : () {
+                for (final u in annulations) {
+                  u();
+                }
+              });
   }
 
   @override
@@ -144,6 +175,12 @@ class _EtatCotisations extends State<EcranCotisations> {
             BoutonSigh(libelle: 'État ITS', icone: LucideIcons.printer, variante: VarianteBouton.secondaire, onPressed: () => _etat(context, c, 'ITS')),
             BoutonSigh(libelle: 'État VPS', icone: LucideIcons.printer, variante: VarianteBouton.secondaire, onPressed: () => _etat(context, c, 'VPS')),
             BoutonSigh(libelle: 'État ORTB', icone: LucideIcons.radio, variante: VarianteBouton.secondaire, onPressed: () => _etat(context, c, 'ORTB')),
+            if (c.droit.editer)
+              BoutonSigh(
+                  key: const Key('pai:cotisations:transmettre'),
+                  libelle: 'Transmettre aux échéances fiscales',
+                  icone: LucideIcons.send,
+                  onPressed: () => _transmettre(context, c)),
           ]),
           const SizedBox(height: 16),
           ...avisPaie(c),
@@ -164,12 +201,15 @@ class _EtatCotisations extends State<EcranCotisations> {
             KpiSigh(libelle: 'VPS', valeur: paiMontant(calc, (x) => x.vps), icone: LucideIcons.percent, indice: '${paiNum(t.vps)} % du brut'),
             KpiSigh(libelle: 'ORTB Radio', valeur: paiMontant(calc, (x) => x.ortbRadio), icone: LucideIcons.radioTower, ton: TonSigh.neutre, indice: 'Tous les salariés · prélevée en mars'),
             KpiSigh(libelle: 'ORTB Télé', valeur: paiMontant(calc, (x) => x.ortbTele), icone: LucideIcons.tv, ton: TonSigh.neutre, indice: 'Au-delà de 60 000 F · prélevée en juin'),
-            KpiSigh(libelle: 'Masse salariale brute', valeur: paiMontant(calc, (x) => x.brut), icone: LucideIcons.banknote, ton: TonSigh.succes),
             KpiSigh(libelle: 'Coût employeur', valeur: paiMontant(calc, (x) => x.coutEmployeur), icone: LucideIcons.calculator, ton: TonSigh.neutre),
           ]),
           const SizedBox(height: 16),
           // Les taux de la paie se CONFIRMENT ici aussi (le comptable n'ouvre pas les paramètres comptables) : les mêmes cartes, les mêmes collections, le même geste.
           CartesTauxPaie(c: c),
+          // La RH règle ici le taux général de l'AIB sur les salaires (décision du 01/12/2026), à côté des autres taux de la paie : il s'applique d'office aux bulletins
+          // générés après sa date d'effet, et se modifie sur le bulletin d'un agent à valider.
+          const SizedBox(height: 16),
+          const CarteTauxAib(cles: {aibCleTauxSalaires}, titre: 'Taux général de l’AIB sur les salaires'),
           const SizedBox(height: 16),
           TableauSigh(
             key: ValueKey('cotisations:$_m'),

@@ -22,7 +22,7 @@ class EcranTaches extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le planificateur (api/cron.php) tourne sans écran ouvert. Il lit les registres, n’en écrit aucun, et applique les seuils que la clinique a fixés. Une alerte disparaît quand sa cause cesse ; elle n’est jamais supprimée (RG-14). Installer la tâche du système toutes les 5 minutes ; à défaut, le serveur se déclenche lui-même quand un poste est ouvert.';
+      'Le planificateur (api/cron.php) tourne sans écran ouvert. Il lit les registres, n’en écrit aucun, et applique les seuils que la clinique a fixés. Une alerte disparaît quand sa cause cesse ; elle n’est jamais supprimée. Installer la tâche du système toutes les 5 minutes ; à défaut, le serveur se déclenche lui-même quand un poste est ouvert.';
 
   void _executer(BuildContext ctx, Fiche t) {
     ToastsSigh.afficher(ctx, 'Exécution refusée : ce poste n’a pas de planificateur.',

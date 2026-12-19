@@ -32,10 +32,20 @@ Widget monoTexte(String t,
     Text(t,
         style: TextStyle(fontFamily: _mono, fontSize: taille, color: couleur));
 
-/// Laborantins (`fonction: tsl`) et médecins du personnel, comme `laborantins()` / `medecins()` de la maquette.
-List<OptionChamp> laborantins(Magasin m) => [
+/// Laborantins (`fonction: tsl` ou `biologiste`) et médecins du personnel, comme `laborantins()` / `medecins()` de la maquette.
+List<OptionChamp> laborantins(Magasin m) => _personnelDe(m, const {'tsl', 'biologiste'});
+
+/// QUI PEUT PRÉLEVER (pilotage du 05/12/2026 : la liste ne retenait que `tsl`, et une clinique sans technicien de laboratoire, ou dont le biologiste prélève, ne pouvait
+/// enregistrer AUCUN prélèvement) : le laboratoire (technicien, biologiste) et les soignants qui prélèvent en salle (infirmier, sage-femme).
+List<OptionChamp> preleveurs(Magasin m) => _personnelDe(m, const {'tsl', 'biologiste', 'infirmier', 'sage_femme'});
+
+/// QUI RÉALISE ET VALIDE UN RÉSULTAT AU LABORATOIRE (Direction, 06/12/2026) : le technicien et le biologiste (pilotage du 05/12/2026), et les médecins du personnel, s'ils sont
+/// renseignés en RH. La liste ne décide d'aucun droit : la validation biologique reste réservée par le profil du laboratoire.
+List<OptionChamp> validateursLabo(Magasin m) => _personnelDe(m, const {'tsl', 'biologiste', 'medecin'});
+
+List<OptionChamp> _personnelDe(Magasin m, Set<String> fonctions) => [
       for (final e in m.collection('personnel').actives)
-        if (e['fonction'] == 'tsl')
+        if (fonctions.contains(e['fonction']))
           OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
     ];
 
@@ -44,6 +54,75 @@ List<OptionChamp> medecins(Magasin m) => [
         if (e['fonction'] == 'medecin')
           OptionChamp('${e['nomComplet']}', '${e['nomComplet']}')
     ];
+
+/// UN PRATICIEN PROPOSÉ DANS UNE LISTE (prescripteur, réalisateur d'un examen) : son identifiant (celui de sa fiche de soignant habilité, à défaut celui de sa fiche d'agent),
+/// son nom et son poste. Jamais un droit : c'est la FONCTION de l'agent qui le range ici, le rôle de la session n'y est pour rien.
+typedef Praticien = ({String id, String nom, String poste});
+
+/// QUI PEUT PRESCRIRE UN EXAMEN (Direction, 06/12/2026 : sur un poste installé, la liste « Prescripteur » n'offrait que « Prescripteur extérieur à la clinique », parce qu'elle
+/// ne lisait que les soignants habilités à « Sécurité > Soignants » et jamais le PERSONNEL saisi en RH) : les soignants habilités à prescrire ET les agents actifs dont la
+/// fonction est médecin, infirmier ou sage-femme. Un agent présent des deux côtés n'apparaît qu'une fois (sa fiche de soignant l'emporte).
+List<Praticien> praticiensPrescripteurs(Magasin m) => _praticiens(m,
+    soignant: (s) => vrai(s['prescrit']), agent: (e) => const {'medecin', 'infirmier', 'sage_femme'}.contains(e['fonction']));
+
+/// QUI RÉALISE UN EXAMEN D'IMAGERIE (06/12/2026) : les soignants habilités à l'imagerie ou médecins, les médecins du personnel, et tout agent dont la fonction ou le poste,
+/// LUS DE SA FICHE (code, libellé de la fonction, intitulé du poste), dit l'échographie, la radiologie ou l'imagerie.
+List<Praticien> praticiensImagerie(Magasin m) =>
+    _praticiens(m, soignant: (s) => s['realiseImagerie'] == true || _estMedecin(s), agent: (e) => _estMedecin(e) || _ditImagerie(e));
+
+bool _estMedecin(Fiche f) => (f['fonction'] ?? f['qualite']) == 'medecin';
+
+/// La fonction ou le poste de l'agent nomme-t-il l'imagerie ? Lu sur les données de la fiche (`fonction`, son libellé à « Organisation > Fonctions », `poste`), sans accents ni casse.
+bool _ditImagerie(Fiche e) {
+  final t = normaliser('${e['fonction'] ?? ''} ${FonctionsClinique.libelle(e['fonction'])} ${e['poste'] ?? ''}');
+  return t.contains('echograph') || t.contains('radiolog') || t.contains('imagerie');
+}
+
+String _nomAgent(Fiche e) {
+  final n = '${e['nomComplet'] ?? ''}'.trim();
+  return n.isNotEmpty ? n : '${e['nom'] ?? ''} ${e['prenom'] ?? ''}'.trim();
+}
+
+String _posteAgent(Fiche e) {
+  final p = '${e['poste'] ?? ''}'.trim();
+  return p.isNotEmpty ? p : FonctionsClinique.libelle(e['fonction']);
+}
+
+List<Praticien> _praticiens(Magasin m, {required bool Function(Fiche) soignant, required bool Function(Fiche) agent}) {
+  // Par ordre alphabétique dans chaque groupe (soignants habilités, puis personnel) : l'ordre du magasin est celui de la saisie, illisible dans une liste.
+  List<Fiche> tries(String collection) =>
+      m.collection(collection).actives.toList()..sort((a, b) => comparerNaturel(normaliser(_nomAgent(a)), normaliser(_nomAgent(b))));
+  final out = <Praticien>[];
+  final agents = <String>{};
+  final noms = <String>{};
+  for (final s in tries('soignants')) {
+    if (!soignant(s)) continue;
+    final nom = _nomAgent(s);
+    if (nom.isEmpty || !noms.add(normaliser(nom))) continue;
+    if (vrai(s['personnelId'])) agents.add('${s['personnelId']}');
+    out.add((id: '${s['id']}', nom: nom, poste: _posteAgent(s)));
+  }
+  for (final e in tries('personnel')) {
+    if (!agent(e) || agents.contains('${e['id']}')) continue;
+    final nom = _nomAgent(e);
+    if (nom.isEmpty || !noms.add(normaliser(nom))) continue;
+    out.add((id: '${e['id']}', nom: nom, poste: _posteAgent(e)));
+  }
+  return out;
+}
+
+/// Le libellé d'un praticien dans une liste : « nom — poste » (le nom seul quand la fiche ne porte ni poste ni fonction).
+String libellePraticien(Praticien p) => p.poste.isEmpty ? p.nom : '${p.nom} — ${p.poste}';
+
+/// Le nom d'un praticien par son identifiant, qu'il soit celui d'une fiche de soignant ou d'une fiche d'agent ; « — » s'il est introuvable.
+String nomPraticien(Magasin m, Object? id) {
+  if (!vrai(id)) return '—';
+  for (final col in const ['soignants', 'personnel']) {
+    final f = m.collection(col).actives.where((x) => x['id'] == id).firstOrNull;
+    if (f != null && _nomAgent(f).isNotEmpty) return _nomAgent(f);
+  }
+  return '—';
+}
 
 /// `optionsPatients()` : le répertoire trié par code, « code — nom prénom ».
 List<OptionChamp> optionsPatients(Magasin m) => [

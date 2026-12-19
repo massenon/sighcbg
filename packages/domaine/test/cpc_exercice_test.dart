@@ -18,6 +18,21 @@ List<F> jeu(String nom) => liste(jsonDecode(File('../../apps/poste/test/fixtures
 String _v(Object? x) => x is num && x == x.truncate() ? '${x.toInt()}' : '${x ?? ''}';
 String cle(F e) => [for (final k in ['numero', 'date', 'journal', 'compte', 'compteLibelle', 'debit', 'credit', 'libelle', 'statut', 'origine', 'origineCloture', 'pieceOrigine']) _v(e[k])].join('|');
 
+/// Comptes validés par le comptable (07/12/2026) : les vecteurs de la maquette portent la caisse 571000 « Caisse » et la banque 521000 « Banque » ; le jeu
+/// de référence porte 571100 « Caisse siège social » et 521100 « Banques locales ». Numéro, intitulé et identifiant dérivé du numéro sont relus ; les
+/// montants restent ceux de la maquette.
+const _valides = {'571000': ('571100', 'Caisse siège social'), '521000': ('521100', 'Banques locales')};
+F maq(F att) {
+  final v = _valides['${att['compte']}'];
+  if (v == null) return att;
+  return {
+    ...att,
+    'compte': v.$1,
+    if (att.containsKey('compteLibelle')) 'compteLibelle': v.$2 else if (att.containsKey('libelle')) 'libelle': v.$2,
+    if (att['id'] is String) 'id': (att['id'] as String).replaceAll('${att['compte']}', v.$1),
+  };
+}
+
 void main() {
   brancherDocumentsFiscauxDeTest();
   final f = File('test/vecteurs/exercice.json');
@@ -84,7 +99,7 @@ void main() {
       expect([for (final x in cpcListeExercices(exo)) x['annee']], [for (final x in att) x['annee']]);
       expect(cpcListeExercices([for (final x in exo) {...x, if (x['annee'] == 2025) 'statut': 'archive'}]).map((x) => x['annee']), [2026, 2024]);
     });
-    test('l\'état de chaque année est celui de la maquette ; une fiche archivée ne ferme rien (RG-14)', () {
+    test('l\'état de chaque année est celui de la maquette ; une fiche archivée ne ferme rien', () {
       final e = carte(v['etats']);
       for (final k in e.keys) {
         expect(cpcEtatExercice(exo, int.parse(k)), e[k], reason: k);
@@ -130,7 +145,7 @@ void main() {
     test('brouillons validés : plus aucun blocage', () {
       verifie('valide2026', valides(actives(ecr)), 2026);
     });
-    test('une ligne validée sans contrepartie : journal ET pièce déséquilibrés (RG-10)', () {
+    test('une ligne validée sans contrepartie : journal ET pièce déséquilibrés', () {
       final l = [
         {'id': 'X-DESEQ', 'numero': 'ODX', 'date': '2026-05-05', 'journal': 'OD', 'compte': '661100', 'debit': 5000, 'credit': 0, 'statut': 'validee'},
         ...valides(actives(ecr))
@@ -169,7 +184,7 @@ void main() {
       expect(cpcResultatDe(cpcEcrituresDe(valides(actives(ecr)), 2026)), closeTo(v['resultat2026'] as num, 0.001));
     });
     test('les soldes par compte, triés comme Object.keys().sort()', () {
-      final att = liste(v['soldes2026']);
+      final att = liste(v['soldes2026']).map(maq).toList();
       final s = cpcSoldesParCompte(cpcEcrituresDe(valides(actives(ecr)), 2026));
       expect(s.length, att.length);
       for (var i = 0; i < s.length; i++) {
@@ -179,7 +194,7 @@ void main() {
     });
     test('les à-nouveaux provisoires de 2027 sont calculés, jamais stockés ; 2026 n\'en a pas (2025 vient de la liasse)', () {
       final p = cpcANouveauxProvisoires(exo, valides(actives(ecr)), 2027);
-      final att = liste(v['provisoires2027']);
+      final att = liste(v['provisoires2027']).map(maq).toList();
       expect(p.length, att.length);
       for (var i = 0; i < p.length; i++) {
         expect([p[i]['compte'], p[i]['compteLibelle'], p[i]['debit'], p[i]['credit'], p[i]['lettrable'], p[i]['id'], p[i]['libelle']],
@@ -249,8 +264,8 @@ void main() {
       CpcValidation val(List<F> e, int a, String motif, String role, String acteur) =>
           cpcValiderCloture(e, tout, a, motif: motif, acteur: acteur, role: role, maintenant: maintenant, toutesEcritures: tout);
       // Q1 (17/11/2026) : le refus de rôle n'est plus celui de la maquette (« Direction ou Directrice ») : le circuit est un geste réservé de la fiche de rôle.
-      expect(val(enC, 2026, 'Conforme', 'comptable', 'KALOU Avolutu').motif, contains('circuit de clôture'));
-      expect(carte(cl['validerDemandeur'])['motif'], val(enC, 2026, 'Conforme', 'da', 'KALOU Avolutu').motif);
+      expect(val(enC, 2026, 'Conforme', 'caissier', 'KALOU Avolutu').motif, contains('circuit de clôture'));
+      expect(carte(cl['validerDemandeur'])['motif'], val(enC, 2026, 'Conforme', 'da', 'KALOU Avolutu').motif.toString().split(' Seul un rôle').first);
       expect(carte(cl['validerSansMotif'])['motif'], val(enC, 2026, '', 'da', 'BICHIASI Cezoune Sichovian').motif);
       expect(carte(cl['validerInconnue'])['motif'], val(enC, 2030, 'Conforme', 'da', 'BICHIASI Cezoune Sichovian').motif);
       final r = val(enC, 2026, 'Exercice 2026 conforme', 'da', 'BICHIASI Cezoune Sichovian');
@@ -308,8 +323,9 @@ void main() {
       expect(ok.patch!['etat'], 'en_cloture');
       expect(ok.patch!['demandePar'], 'Comptable Sonde');
       expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Caissier', role: 'caissier', maintenant: maintenant).motif, contains('réservé aux rôles'));
-      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant).motif, contains('Un comptable seul'), reason: 'Q2 : un comptable seul ne démarre pas');
-      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant, autorise: true).ok, isTrue, reason: 'sauf si la fiche de rôle lui accorde le droit');
+      // Décision AG du 23/11/2026 (écart daté avec Q2 du 17/11) : le comptable fait partie du circuit, il démarre ; un rôle sans le droit, ou dont la fiche le retire, non.
+      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant).ok, isTrue, reason: 'AG : le comptable démarre');
+      expect(cpcDemarrerCloture(ouvert, journal, 2030, acteur: 'Comptable', role: 'comptable', maintenant: maintenant, autorise: false).motif, contains('réservé aux rôles'), reason: 'sauf si la fiche de rôle lui retire le droit');
       expect(cpcDemarrerCloture(enCloture(), journal, 2030, acteur: 'X', role: 'da', maintenant: maintenant).motif, contains('déjà en clôture'));
       expect(cpcDemarrerCloture([{...ouvert.first, 'source': 'liasse', 'etat': 'clos'}], journal, 2030, acteur: 'X', role: 'da', maintenant: maintenant).motif, contains('liasse'));
     });
@@ -330,6 +346,11 @@ void main() {
       // Point 7 du 17/11/2026 : le geste `cloture_inventaire` (comptable et DAF d'origine) remplace la liste de rôles réglée ; l'administrateur système ne l'a plus d'origine.
       expect(g(cl, origine: 'Saisie manuelle', role: 'da'), isNull);
       expect(g(cl, origine: 'Saisie manuelle', role: 'admin'), contains('en clôture'));
+      // AG (23/11/2026) : les écritures d'inventaire en clôture sont PILOTÉES PAR LE RBAC, rien en dur : l'administrateur les obtient par la fiche de rôle ; une fiche les retire aussi au comptable d'origine.
+      final accordeAdmin = DroitsGestes(fiches: [{'id': 'R-ADM', 'role': 'admin', 'droitsGestes': {gesteClotureInventaire: true}}]);
+      expect(cpcGardeEcritures(cl, '2030-05-01', origine: 'Saisie manuelle', role: 'admin', gestes: accordeAdmin), isNull);
+      final retireComptable = DroitsGestes(fiches: [{'id': 'R-CPT', 'role': 'comptable', 'droitsGestes': {gesteClotureInventaire: false}}]);
+      expect(cpcGardeEcritures(cl, '2030-05-01', origine: 'Saisie manuelle', role: 'comptable', gestes: retireComptable), contains('en clôture'));
       expect(g(cl, origine: 'Saisie manuelle', role: 'stock'), contains('en clôture'));
       final clos = [{...ouvert.first, 'etat': 'clos', 'valideLe': '2030-12-31T09:00:00Z'}];
       expect(g(clos, origine: 'Saisie manuelle', role: 'comptable'), contains('clôturé'));
@@ -342,9 +363,14 @@ void main() {
         cpcValiderCloture(exo, ecr, 2030, motif: motif, acteur: acteur, role: role, maintenant: maintenant, toutesEcritures: ecr);
 
     test('clôturer : refus nommés (rôle, motif, même personne, exercice pas en clôture, contrôles bloquants)', () {
-      expect(cloturer(enCloture(), journal, role: 'comptable').motif, contains('circuit de clôture'));
+      expect(cloturer(enCloture(), journal, role: 'caissier').motif, contains('circuit de clôture'));
       expect(cloturer(enCloture(), journal, motif: '').motif, contains('motif'));
       expect(cloturer(enCloture(), journal, acteur: 'Comptable Sonde').motif, contains('autre personne'));
+      // AG (23/11/2026) : un comptable peut démarrer ET clôturer seul ; la DAF, sans ce droit, reste soumise à la séparation des personnes.
+      expect(cloturer(enCloture(), journal, acteur: 'Comptable Sonde', role: 'comptable').ok, isTrue, reason: 'AG : le comptable clôture seul');
+      expect(cloturer(enCloture(), journal, acteur: 'Comptable Sonde', role: 'comptable').ok, isTrue);
+      expect(cpcValiderCloture(enCloture(), journal, 2030, motif: 'Clôture de la sonde', acteur: 'Comptable Sonde', role: 'comptable', maintenant: maintenant, toutesEcritures: journal, seul: false).motif,
+          contains('autre personne'), reason: 'la fiche de rôle retire le droit « clôturer seul » : la séparation revient');
       expect(cloturer(ouvert, journal).motif, contains('n’est pas en clôture'));
       final brouillon = [...journal, l('S30-B', '2030-06-01', '706000', 0, 5, statut: 'brouillon')];
       expect(cloturer(enCloture(), brouillon).motif, contains('Contrôles bloquants en échec'));
@@ -411,8 +437,9 @@ void main() {
       ];
       CpcReouverture rouvrir({String role = 'da', String motif = 'Erreur de caisse découverte', List<F>? exo}) =>
           cpcRouvrirExercice(exo ?? clos, apres, 2030, motif: motif, acteur: 'Comptable Sonde', role: role, maintenant: maintenant, toutesEcritures: apres);
-      expect(rouvrir(role: 'comptable').motif, contains('réservée aux rôles'));
-      expect(rouvrir(role: 'comptable').ok, isFalse, reason: 'Q1 : le comptable seul ne rouvre plus d\'office');
+      expect(rouvrir(role: 'caissier').motif, contains('réservée aux rôles'));
+      expect(rouvrir(role: 'caissier').ok, isFalse, reason: 'sans le droit du circuit, on ne rouvre pas');
+      expect(rouvrir(role: 'comptable').ok, isTrue, reason: 'AG (23/11/2026) : le comptable détient le droit du circuit');
       expect(rouvrir(motif: 'trop bref').motif, contains('dix caractères'));
       expect(rouvrir(motif: 'dix carac.').ok, true, reason: 'dix caractères exactement passent');
       expect(rouvrir(exo: [{...clos.first, 'source': 'liasse'}, clos.last]).motif, contains('liasse'));
@@ -524,7 +551,9 @@ void main() {
       final res = cpcLignesOuverture(s, 2026);
       expect(res.length, lignes.length);
       for (var i = 0; i < res.length; i++) {
-        final cel = (lignes[i]['cellules'] as List).cast<String>();
+        final cel0 = (lignes[i]['cellules'] as List).cast<String>();
+        final m = _valides[nt(cel0[0])];
+        final cel = m == null ? cel0 : [m.$1, m.$2, ...cel0.skip(2)];
         final solde = res[i]['solde'] as double;
         expect([res[i]['compte'], res[i]['libelle'], solde > 0 ? nt(money(solde, avecDevise: false)) : '', solde < 0 ? nt(money(-solde, avecDevise: false)) : ''], cel.map(nt).toList());
       }
@@ -539,14 +568,14 @@ void main() {
       final r = cpcReporterANouveaux(s, 2026, dejaEcrits: 0);
       expect(r.ok, true);
       expect(r.numero, 'AN-2027-00001');
-      final ins = liste(carte(carte(o['ecart'])['inserts'])['ecritures']);
+      final ins = liste(carte(carte(o['ecart'])['inserts'])['ecritures']).map(maq).toList();
       expect(r.lignes.map(cle).toList()..sort(), ins.map(cle).toList()..sort());
       expect(r.lignes.every((l) => l['statut'] == 'brouillon' && l['journal'] == 'AN'), true);
       expect(r.lignes.last['compte'], s.resultat >= 0 ? '131000' : '139000');
       expect(cpcCompteResultat(-1), '139000');
       expect(cpcCompteResultat(0), '131000');
     });
-    test('REFUSÉ s\'il ne s\'équilibre pas (RG-10), REFUSÉ une seconde fois (double report) — avec les mots de l\'écran', () {
+    test('REFUSÉ s\'il ne s\'équilibre pas, REFUSÉ une seconde fois (double report) — avec les mots de l\'écran', () {
       final deseq = [
         {'id': 'X-DESEQ', 'numero': 'ODX', 'date': '2026-05-05', 'journal': 'OD', 'compte': '571000', 'compteLibelle': 'Caisse', 'debit': 5000, 'credit': 0, 'statut': 'validee'},
         ...actif

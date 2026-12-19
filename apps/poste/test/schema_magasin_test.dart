@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
+import 'aide_nettoyage.dart';
 
 typedef F = Map<String, Object?>;
 
@@ -34,12 +35,13 @@ void main() {
       expect(p.meta[schemaCleMeta], schemaDonneesCourant);
       final rel = m.collection('releves').toutes;
       expect(rel[0]['tensionSys'], 12);
-      expect(rel[1]['statut'], 'archive', reason: 'RG-14 : l’archivée reste archivée');
+      expect(rel[1]['statut'], 'archive', reason: 'L’archivée reste archivée');
       expect(m.collection('constantes').toutes.single['diurese'], 1500);
       final journal = (p.meta[schemaCleJournal] as List).cast<Map>();
-      expect(journal.single['numero'], 1);
-      expect(journal.single['nom'], 'constantes-lot-b');
-      expect(journal.single.toString().contains('ALPHA'), isFalse, reason: 'le journal ne porte que des comptes');
+      // 24/11/2026 (module RH, lot 3) : la chaîne va jusqu'au schéma 3 (reprise du dossier du personnel, sans effet ici : aucun personnel).
+      expect(journal.map((e) => e['numero']), [1, 2, 3], reason: 'schéma 0 → 3 : constantes, champs nuls, reprise RH');
+      expect(journal.first['nom'], 'constantes-lot-b');
+      expect(journal.first.toString().contains('ALPHA'), isFalse, reason: 'le journal ne porte que des comptes');
       // NON DESTRUCTIVE : l'ancienne forme est conservée, intacte.
       final avant = p.avantMigration[1]!;
       expect(avant['releves']![0]['tension'], '12/8');
@@ -51,12 +53,12 @@ void main() {
       expect(m2.collection('releves').toutes[0]['tensionSys'], 12);
       expect(m2.collection('constantes').toutes.single['diurese'], 1500, reason: 'IDEMPOTENTE : jamais reconvertie');
       expect(m2.migrationsJouees, isEmpty);
-      expect((p.meta[schemaCleJournal] as List).length, 1);
+      expect((p.meta[schemaCleJournal] as List).length, 3);
     });
 
     test('sur disque : la forme d’origine est rangée sous migrations/avant-1/ (relisible), la forme migrée remplace dans le magasin', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-schema-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final seed = PersistanceFichiers('${tmp.path}/magasin');
       for (final e in ancien().entries) {
         await seed.ecrire(e.key, e.value);
@@ -75,7 +77,7 @@ void main() {
 
     test('chiffré : la forme d’origine conservée est chiffrée comme le reste', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-schema-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final cle = List<int>.generate(32, (i) => i + 1);
       final seed = PersistanceFichiers('${tmp.path}/magasin', cle: cle);
       for (final e in ancien().entries) {
@@ -100,7 +102,7 @@ void main() {
 
     test('sur disque : les octets du dossier sont identiques avant et après le refus', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-schema-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final seed = PersistanceFichiers('${tmp.path}/magasin');
       for (final e in ancien().entries) {
         await seed.ecrire(e.key, e.value);
@@ -128,7 +130,7 @@ void main() {
   group('méta illisible sur un magasin peuplé (E4603)', () {
     test('sur disque : méta corrompue + collections = refus META_ILLISIBLE, octets identiques, diurèse non reconvertie', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-meta-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final seed = PersistanceFichiers('${tmp.path}/magasin');
       for (final e in ancien().entries) {
         await seed.ecrire(e.key, e.value);
@@ -151,7 +153,7 @@ void main() {
 
     test('magasin neuf (aucun fichier) et magasin sain : non touchés par la garde', () async {
       final tmp = Directory.systemTemp.createTempSync('sigh-meta-ok-');
-      addTearDown(() => tmp.deleteSync(recursive: true));
+      addTearDown(() => supprimerTemp(tmp));
       final neuf = PersistanceFichiers('${tmp.path}/neuf');
       await poste().brancherPersistance(neuf, delai: Duration.zero);
       expect((await neuf.lireMeta())[schemaCleMeta], schemaDonneesCourant);

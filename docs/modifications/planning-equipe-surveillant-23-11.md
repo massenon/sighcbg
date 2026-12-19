@@ -1,0 +1,37 @@
+# Planning personnalisé et équipe du Surveillant (décisions BF 1 à 7 et AW du 23/11/2026)
+
+Branche `tr-pln`. Portage, depuis le projet d'origine (lecture seule, rien n'a été copié : ni donnée, ni nom, ni tarif), des décisions consignées dans `docs/prd/DECISIONS-2026-11-21.md` (sections « équipe du Surveillant », « reprises du projet d'origine »).
+
+## Ce qui existait déjà ici (non refait)
+
+Le régime individuel (versions datées immuables, dérogation, remplacement, retour à la catégorie, valeurs d'attente champ par champ, honoraire RG-11, onglet « Planning individuel », synchronisation `regimesIndividuels` en famille B), les valeurs d'attente du dossier (`salaireProvisoire`…, confirmation sur motif `rh_confirmer_valeur`), les gestes réservés `rh_planning_individuel` et `rh_encadrer` (poser, retirer une vacation : déjà un GESTE, rôles d'origine = surveillant, DAF, administrateur, donc la règle BF 7 était déjà tenue).
+
+## Ce qui est ajouté
+
+| Sujet | Où | Preuve |
+|---|---|---|
+| **Fiche d'équipe** : trois portées tirées des droits (`complete`, `equipe`, `aucune`) ; équipe = agents des services du Surveillant (plusieurs : `servicesEquipe`) sans lui-même ; `EQUIPE_INDETERMINEE` sans fiche de personnel ou sans service ; `AGENT_HORS_EQUIPE` ; `FICHE_EQUIPE_RESERVEE` (droit de planning sans lecture complète ni fiche d'équipe) | `packages/domaine/lib/src/rh/fiche_equipe.dart` | `packages/domaine/test/fiche_equipe_test.dart` |
+| **Masquage de la paie au domaine** : fonction pure `masquerFichePersonnelEquipeRh`, LISTE BLANCHE (`champsPersonnelVisiblesEquipeRh`) ; salaire, catégorie, date d'embauche, CNSS, assurance, primes, valeurs d'attente et confirmations sont classés « paie » ; un champ inconnu est masqué, jamais montré | idem | cliquet domaine (clés de `jeu/personnel.json` toutes classées) et cliquet poste (`fiche_equipe_ecran_test.dart` : champs du formulaire `m10-personnel`, et tout nom en salaire, cnss, assurance, prime, retenue, catégorie, embauche doit être classé « paie ») : il a déjà attrapé `titreOrganigramme` |
+| **Valeurs d'attente hors portée** : `VALEUR_ATTENTE_HORS_PORTEE` (ni lue ni confirmée depuis la portée d'équipe) ; geste `rh_confirmer_valeur` ramené à l'administrateur et la DAF seulement (BF 3) | `controlerPorteeValeurAttenteRh`, `gestes_reserves.dart`, `rha_fiche_employe.dart` | `fiche_equipe_test.dart`, `rha_valeurs_attente_test.dart` |
+| **Droits du Surveillant** : gestes `ouvrir_fiche_personnel_equipe` (surveillant) et `rh_planning_personnalise` (surveillant, DAF, administrateur) ajoutés au référentiel des gestes ; il garde `rh_planning_individuel` (régime individuel) et `rh_encadrer` (vacations) | `gestes_reserves.dart` | `gestes_reserves_test.dart`, cliquet `roles_en_dur_global_test.dart` (203 à 206 sites, motif écrit) |
+| **Planning personnalisé** : modèle semaine ou mois, versions datées immuables, date d'effet jamais passée (`DATE_PASSEE`), semaine lue en boucle (garde le dimanche puis le lundi refusée), mois non ; application = vacations écrites VALIDÉES par celui qui applique, jour déjà occupé (`JOUR_OCCUPE`) ou refusé par la grille jamais écrasé, dit et nommé sans bloquer les autres ; période au plus 366 jours (`PERIODE_TROP_LONGUE`) | `planning_perso.dart` (domaine), `PlanningRhPoste.definirPlanningPerso / apercuPlanningPerso / appliquerPlanningPerso`, collection `planningsPersonnalises` | `planning_perso_test.dart`, `planning_perso_poste_test.dart` |
+| **Mode « remplace »** du régime individuel : exige les vacations ET le repos (« aucun » se dit) ; cycle, honoraire et périodicité non dits restent « non défini » (affichés ainsi) | `regime_individuel.dart`, `rha_planning_individuel.dart` | `regime_individuel_test.dart` |
+| **Périmètre d'équipe sur le régime individuel** : `poserRegime` et `deroger` refusent un agent hors équipe | `planning_rh_poste.dart` | `planning_perso_poste_test.dart`, `m10_planning_individuel_test.dart` |
+| **Écrans** : liste `m10-personnel` limitée à l'équipe pour la portée d'équipe (catégorie, ancienneté, CNSS, salaire « réservé », impression de la fiche absente) ; fiche ouverte masquée par le domaine ; carte « Planning personnalisé » (modèle de la semaine ou du mois, versions, application avec aperçu et bilan) ; champ « Autres services dont l'agent a la charge » | `rha_personnel.dart`, `rha_fiche_employe.dart`, `rha_planning_perso.dart` | `fiche_equipe_ecran_test.dart`, `m10_planning_individuel_test.dart` |
+| **Jeu de démonstration** : les quatre valeurs d'attente de chaque agent marquées (`categorieProvisoire`, `cnssProvisoire` en plus des deux existantes ; catégorie et CNSS restent VIDES, « à renseigner », rien n'est inventé) ; un agent créé sans valeur n'en porte aucune qui soit inventée | `apps/poste/tool/jeu_baguidi/personnes.dart`, jeu régénéré | `generer_jeu_baguidi_test.dart` |
+| **Synchronisation** : `planningsPersonnalises` en famille B (ajout seul, immuable) à la mère Dart et au banc Node, au pont du poste, jamais vers un téléphone ; `regimesIndividuels` déjà déclarée, désormais éprouvée au banc | `mere.dart`, `mere.js`, `pont_activite.dart` | `planning_perso_sync_test.dart`, banc `PPE1` (4 vérifications) |
+
+## Écarts assumés (datés)
+
+- **23/11/2026, aucun écran ajouté au manifeste.** Le projet d'origine ouvrait un écran `m10-fiche-equipe`. Ici, la fiche d'équipe est `m10-personnel` en portée « équipe » : le manifeste et la matrice engendrés (`DonneesNavigation.adapterManifeste*`, `adapterMatrice`) ne sont pas touchés, donc aucun écart de parité à consigner dans `adaptations_navigation_test.dart`. Conséquence : le Surveillant doit toujours LIRE `m10-personnel` (c'est le cas dans la matrice engendrée) ; si la clinique le lui retire, la fiche d'équipe disparaît avec.
+- **23/11/2026, la portée « complète » = lire `m10-personnel` ET voir la rémunération** (écrire l'écran ou lire `m10-primes`) : administrateur, DAF, Direction. Sans matrice branchée (test nu, mère qui applique un dépôt de vacation), aucune portée n'est opposée.
+- **23/11/2026, `rh_confirmer_valeur` : la Direction n'est plus d'origine** (BF 3 : administrateur et DAF seulement). Une fiche de rôle peut le lui rendre. À confirmer par la Direction : la phrase de BF 3 pouvait aussi se lire « le Surveillant n'y a pas droit ».
+- **23/11/2026, la borne de 366 jours est tolérée** dans `valeurs-en-dur.plafonds.json` (famille C) avec son motif : plafond de règle décidé par la Direction, pas une valeur de clinique. Elle n'est pas un réglage en base.
+- « Un agent créé sans valeur n'en porte aucune » : la création garde la décision du 16/11/2026 (une catégorie ou un CNSS laissés VIDES sont marqués « à renseigner »), qui n'invente rien. Aucune valeur par défaut n'est écrite.
+
+## Limites (non vérifié)
+
+- La mère ne REFAIT pas le périmètre d'équipe sur une version de modèle venue d'un fileul (famille B : elle garde l'ajout seul et l'immutabilité) ; le contrôle est celui du poste émetteur. Même limite que les autres gestes déposés.
+- Chez un fileul, l'application du modèle dépose chaque vacation (une validation par jour, comme une pose isolée) ; jusqu'à 366 dépôts pour une année pleine. Non éprouvé en charge.
+- Le banc avec la mère Dart (`banc:dart`, `banc:cible`) n'a pas été lancé (les exécutables `sync_dart/build` ne sont pas construits ici) ; `mere.dart` compile et la déclaration est contrôlée par `planning_perso_sync_test.dart`. Le banc Node (`PPE1`, `PLN1`) passe.
+- Aucun essai dans l'application réelle (écrans éprouvés par tests de widgets).

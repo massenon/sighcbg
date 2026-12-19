@@ -134,6 +134,12 @@ bool jourTravailleRh(RegimeRhResolu r, String dateIso) {
             'Un régime de remplacement remplace TOUT le régime de la catégorie : il porte au moins ses vacations (rien n’est hérité de la catégorie).',
             'Choisir le régime adopté, ou renseigner les vacations du régime individuel.'));
       }
+      // AW (23/11/2026) : le mode « remplace » exige les vacations ET le repos ; cycle, honoraire et périodicité non dits restent « non défini » (rien n'est hérité ni inventé).
+      if (!_renseigne(retenus['repos'] ?? adopte?['repos'])) {
+        return non(const RefusRh('REMPLACEMENT_INCOMPLET',
+            'Un régime de remplacement remplace TOUT le régime de la catégorie : il porte ses vacations ET son repos (« aucun » se dit, il ne se déduit pas).',
+            'Choisir le repos du régime individuel (24 h, 48 h ou aucun), ou un régime adopté qui le porte.'));
+      }
       if (libelle.isNotEmpty) retenus['libelle'] = libelle;
     }
   }
@@ -208,8 +214,15 @@ List<JourPlanningRh> calendrierAgentRh({
   required String au,
 }) {
   final out = <JourPlanningRh>[];
-  var d = DateTime.parse(du);
-  final fin = DateTime.parse(au);
+  // Les deux bornes sont des jours CALENDAIRES portés à minuit UTC, comme le pas de la boucle : `DateTime.parse('2026-11-22')` seul est un minuit LOCAL,
+  // antérieur d'une heure au minuit UTC du même jour sur un poste en UTC+1, et la boucle perdait alors le dernier jour.
+  DateTime jour(String t) {
+    final x = DateTime.parse(t);
+    return DateTime.utc(x.year, x.month, x.day);
+  }
+
+  var d = jour(du);
+  final fin = jour(au);
   while (!d.isAfter(fin)) {
     final iso = _iso(d);
     final r = regimeDe(iso);
@@ -244,7 +257,7 @@ class HonoraireRegimeRh {
   /// Le détail : date, type, montant retenu, périodicité, version de régime.
   final List<Map<String, Object?>> lignes;
 
-  /// Les lignes ÉCARTÉES parce qu'elles répétaient une prime de la note NS 132 déjà versée (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : la ligne et la répétition qui la nomme.
+  /// Les lignes ÉCARTÉES parce qu'elles répétaient une prime de la note de service des primes déjà versée (`DOUBLE_PAIEMENT_PRIME`, 17/11/2026) : la ligne et la répétition qui la nomme.
   final List<Map<String, Object?>> exclus;
 }
 

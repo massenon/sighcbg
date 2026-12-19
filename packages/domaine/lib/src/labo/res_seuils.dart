@@ -388,7 +388,7 @@ String? gardeSeuil(String operation, FicheLabo fiche, FicheLabo? avant) {
   if (avant == null) return null;
   if (operation == 'archiver') {
     return avant['etat'] == 'valide'
-        ? 'Une version de seuil validée ne s’archive pas : elle se remplace par une nouvelle version, et reste lisible (RG-14).'
+        ? 'Une version de seuil validée ne s’archive pas : elle se remplace par une nouvelle version, et reste lisible.'
         : null;
   }
   if (operation != 'modifier') return null;

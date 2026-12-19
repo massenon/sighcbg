@@ -11,27 +11,27 @@
   {
    "libelle": "Tableau de bord comptable",
    "rect": [
-    703.6,
+    741.3,
     141.0,
     243.0,
     38.0
    ]
   },
   {
-   "libelle": "Plan comptable OHADA",
+   "libelle": "Dépenses journalières",
    "rect": [
-    954.6,
+    992.3,
     141.0,
-    216.8,
+    208.5,
     38.0
    ]
   },
   {
-   "libelle": "Comptabilité SYSCOHADA",
+   "libelle": "Comptabilité courante",
    "rect": [
-    1179.4,
+    1208.8,
     141.0,
-    236.6,
+    207.2,
     38.0
    ]
   },
@@ -39,7 +39,7 @@
    "libelle": "Parcourir",
    "rect": [
     1301.2,
-    673.0,
+    410.0,
     93.8,
     38.0
    ]
@@ -48,7 +48,7 @@
    "libelle": "Vérifier le fichier (sans rien écrire)",
    "rect": [
     45.0,
-    723.0,
+    460.0,
     291.7,
     38.0
    ]
@@ -57,7 +57,7 @@
    "libelle": "Importer ce document",
    "rect": [
     45.0,
-    927.0,
+    664.0,
     205.5,
     36.0
    ]
@@ -66,7 +66,7 @@
    "libelle": "Archiver",
    "rect": [
     1306.6,
-    1101.0,
+    838.0,
     96.4,
     30.0
    ]
@@ -75,7 +75,7 @@
    "libelle": "Archiver",
    "rect": [
     1306.6,
-    1274.0,
+    1011.0,
     96.4,
     30.0
    ]
@@ -83,6 +83,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   1500.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -103,7 +109,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -125,22 +131,52 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   349.8,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   995.6,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   1099.0,
+   859.7,
    10.0,
    36.0,
    36.0
+  ],
+  "barre-plein-ecran": [
+   899.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   943.7,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1103.0,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1208.4,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1233.4,
+   14.0,
+   9.0,
+   9.0
   ],
   "barre-cloche": [
    1248.4,
@@ -181,61 +217,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   162.4,
    60.0,
-   126.2,
+   101.7,
    36.0
   ],
-  "domaine-Financier": [
-   331.9,
+  "domaine-Caisse": [
+   264.1,
    60.0,
-   119.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   342.8,
+   60.0,
+   86.0,
+   36.0
+  ],
+  "domaine-Assurance": [
+   428.9,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   450.8,
+   531.9,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   524.8,
+   586.8,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   679.5,
+   714.0,
    60.0,
-   110.2,
+   87.4,
    36.0
   ],
-  "raccourci-Patients": [
-   806.7,
+  "raccourci-Assistant": [
+   818.4,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Pharmacie": [
-   907.7,
-   60.0,
-   115.9,
-   36.0
-  ],
-  "raccourci-Facturation": [
-   1025.6,
-   60.0,
-   120.7,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -275,9 +311,9 @@
    17.0
   ],
   "fil-lien:2": [
-   170.1,
+   161.7,
    116.0,
-   155.5,
+   92.2,
    17.0
   ],
   "titre-page": [
@@ -286,87 +322,75 @@
    266.4,
    28.0
   ],
-  "kit:note": [
-   24.0,
-   251.0,
-   1392.0,
-   50.0
-  ],
   "kit:carte-entete": [
    25.0,
-   318.0,
+   270.0,
    1390.0,
    49.0
   ],
   "kit:carte-titre": [
    45.0,
-   332.0,
+   284.0,
    1350.0,
    20.0
   ],
   "kit:carte-corps": [
    25.0,
-   367.0,
+   319.0,
    1390.0,
-   148.0
-  ],
-  "liasse:en-force-liasse": [
-   45.0,
-   387.0,
-   1350.0,
-   50.0
-  ],
-  "liasse:en-force-classeur": [
-   45.0,
-   445.0,
-   1350.0,
-   50.0
+   401.0
   ],
   "liasse:fichier": [
    45.0,
-   673.0,
+   410.0,
    1248.2,
    38.0
   ],
   "liasse:verifier": [
    45.0,
-   723.0,
+   460.0,
    291.7,
    38.0
   ],
   "liasse:resume": [
    45.0,
-   773.0,
+   510.0,
+   1350.0,
+   50.0
+  ],
+  "kit:note": [
+   45.0,
+   510.0,
    1350.0,
    50.0
   ],
   "liasse:date": [
    45.0,
-   856.0,
+   593.0,
    446.0,
    38.0
   ],
   "liasse:source": [
    503.0,
-   856.0,
+   593.0,
    892.0,
    38.0
   ],
   "liasse:importer": [
    45.0,
-   927.0,
+   664.0,
    205.5,
    36.0
   ],
   "liasse:archiver:doc-fiscal-liasse-2025-2026-04-30": [
    1306.6,
-   1101.0,
+   838.0,
    96.4,
    30.0
   ],
   "liasse:archiver:doc-fiscal-classeur-2025-2026-04-30": [
    1306.6,
-   1274.0,
+   1011.0,
    96.4,
    30.0
   ],
@@ -387,23 +411,50 @@
   {
    "message": "Actions rapides",
    "rect": [
-    995.6,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    1099.0,
+    859.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "5 alerte(s) en attente",
+   "message": "Plein écran (F11)",
+   "rect": [
+    899.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    943.7,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1103.0,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1208.4,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "7 alerte(s) en attente",
    "rect": [
     1248.4,
     10.0,

@@ -9,15 +9,6 @@
  "echelle": 1.25,
  "boutons": [
   {
-   "libelle": "Espace patient",
-   "rect": [
-    1007.6,
-    141.0,
-    156.7,
-    38.0
-   ]
-  },
-  {
    "libelle": "Tableaux de bord par poste",
    "rect": [
     1172.3,
@@ -30,7 +21,7 @@
    "libelle": "Fermer",
    "icone": true,
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0
@@ -39,6 +30,12 @@
  ],
  "cles": {
   "cap-manuel": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
    0.0,
    0.0,
    1440.0,
@@ -59,7 +56,7 @@
   "barre-marque": [
    12.0,
    0.0,
-   270.0,
+   220.0,
    56.0
   ],
   "barre-logo": [
@@ -81,34 +78,52 @@
    17.0
   ],
   "recherche-globale": [
-   294.0,
+   244.0,
    10.0,
-   324.1,
+   448.0,
    36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
   ],
   "barre-actions": [
-   944.2,
-   10.0,
-   99.4,
-   36.0
-  ],
-  "barre-plein-ecran": [
-   1047.7,
+   967.7,
    10.0,
    36.0,
    36.0
+  ],
+  "barre-plein-ecran": [
+   1007.7,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "pastille-sync": [
+   1051.7,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1157.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1182.0,
+   14.0,
+   9.0,
+   9.0
   ],
   "barre-cloche": [
    1197.0,
    10.0,
    36.0,
    36.0
-  ],
-  "cloche-badge": [
-   1217.0,
-   12.0,
-   16.0,
-   14.0
   ],
   "barre-profil": [
    1243.0,
@@ -137,49 +152,61 @@
   "domaine-Accueil": [
    8.0,
    60.0,
-   105.4,
+   83.1,
    36.0
   ],
   "domaine-Soins": [
-   113.4,
+   91.1,
    60.0,
-   92.2,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
    36.0
   ],
   "domaine-Logistique": [
-   205.7,
+   384.7,
    60.0,
-   126.2,
+   101.7,
+   36.0
+  ],
+  "domaine-Assurance": [
+   486.4,
+   60.0,
+   103.0,
    36.0
   ],
   "domaine-RH": [
-   331.9,
+   589.4,
    60.0,
-   74.0,
+   54.9,
    36.0
   ],
   "domaine-Administration": [
-   405.9,
+   644.3,
    60.0,
-   154.7,
+   127.2,
    36.0
   ],
   "domaine-Pilotage": [
-   560.5,
+   771.5,
    60.0,
-   111.0,
+   88.1,
    36.0
   ],
-  "raccourci-Patients": [
-   688.5,
+  "raccourci-Assistant": [
+   876.6,
    60.0,
-   99.1,
-   36.0
-  ],
-  "raccourci-Consultations": [
-   789.6,
-   60.0,
-   137.3,
+   107.0,
    36.0
   ],
   "ruban-bascule": [
@@ -303,45 +330,135 @@
    16.0
   ],
   "kit:modale-panneau": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
-   297.0
+   896.0,
+   505.0
   ],
   "kit:modale-entete": [
-   384.0,
+   272.0,
    48.0,
-   672.0,
+   896.0,
    69.0
   ],
   "kit:modale-titre": [
-   404.0,
+   292.0,
    64.0,
    148.0,
    24.0
   ],
   "kit:modale-corps": [
-   384.0,
+   272.0,
    117.0,
-   672.0,
-   228.0
+   896.0,
+   436.0
   ],
   "recherche-champ": [
-   404.0,
+   292.0,
    133.0,
-   632.0,
+   856.0,
    48.0
   ],
-  "resultat:cfg-tarifs#analyses:AKOP": [
+  "recherche-type:patient": [
+   292.0,
+   189.0,
+   77.2,
+   30.0
+  ],
+  "recherche-type:facture": [
+   375.2,
+   189.0,
+   80.4,
+   30.0
+  ],
+  "recherche-type:fournisseur": [
+   461.6,
+   189.0,
+   103.4,
+   30.0
+  ],
+  "recherche-type:compagnie": [
+   571.1,
+   189.0,
+   101.2,
+   30.0
+  ],
+  "recherche-type:agent": [
+   678.3,
+   189.0,
+   87.6,
+   30.0
+  ],
+  "recherche-type:produit": [
+   771.9,
+   189.0,
+   106.3,
+   30.0
+  ],
+  "recherche-type:acte": [
+   884.2,
+   189.0,
+   64.6,
+   30.0
+  ],
+  "recherche-type:piece": [
+   954.8,
+   189.0,
+   89.8,
+   30.0
+  ],
+  "recherche-type:resultat": [
+   1050.7,
+   189.0,
+   83.4,
+   30.0
+  ],
+  "recherche-type:prescripteur": [
+   292.0,
+   223.0,
+   106.0,
+   30.0
+  ],
+  "recherche-type:analyse": [
    404.0,
    223.0,
-   632.0,
+   82.9,
+   30.0
+  ],
+  "recherche-type:compte": [
+   492.9,
+   223.0,
+   82.0,
+   30.0
+  ],
+  "resultat:cfg-analyse-fiche:AKOP": [
+   292.0,
+   295.0,
+   856.0,
    53.0
   ],
-  "resultat:cfg-tarifs#analyses:GE-DP / FROTTIS SANGUIN": [
-   404.0,
-   276.0,
-   632.0,
+  "pastille:analyse": [
+   1002.4,
+   312.5,
+   121.6,
+   18.0
+  ],
+  "resultat:cfg-analyse-fiche:GE-DP / FROTTIS SANGUIN": [
+   292.0,
+   348.0,
+   856.0,
+   53.0
+  ],
+  "resultat:cfg-parametres-poste:Paramètres de ce poste": [
+   292.0,
+   431.0,
+   856.0,
+   53.0
+  ],
+  "resultat:m3-sorties:Sorties d’hospitalisation": [
+   292.0,
+   484.0,
+   856.0,
    53.0
   ]
  },
@@ -349,23 +466,41 @@
   {
    "message": "Actions rapides",
    "rect": [
-    944.2,
-    10.0,
-    99.4,
-    36.0
-   ]
-  },
-  {
-   "message": "Plein écran (F11)",
-   "rect": [
-    1047.7,
+    967.7,
     10.0,
     36.0,
     36.0
    ]
   },
   {
-   "message": "1 alerte(s) en attente",
+   "message": "Plein écran (F11)",
+   "rect": [
+    1007.7,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1051.7,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1157.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Notifications : aucune alerte en attente",
    "rect": [
     1197.0,
     10.0,
@@ -394,7 +529,7 @@
   {
    "message": "Fermer",
    "rect": [
-    1000.0,
+    1112.0,
     64.0,
     36.0,
     36.0

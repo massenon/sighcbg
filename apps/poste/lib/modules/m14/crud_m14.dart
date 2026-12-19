@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../shell/contexte_ecran.dart';
 import 'commun_m14.dart';
 
@@ -41,7 +42,11 @@ class CrudM14 extends StatefulWidget {
     this.valeursCreation = const {},
     this.provenance,
     this.ongletsApres,
+    this.moduleJournal = 'M14',
   });
+
+  /// Le module sous lequel le MOTIF d'archivage est journalisé (RG-12) : celui de l'écran (`M12` pour les documents comptables) ; `M14` par défaut.
+  final String moduleJournal;
 
   final CollectionMagasin collection;
   final String entite;
@@ -196,7 +201,7 @@ class _CrudM14State extends State<CrudM14> {
     if (!ctx.mounted) return;
     final annulations = [for (final f in fiches) widget.collection.archiver(f['id'])];
     if (motif != null) {
-      c.magasin.journaliser('Motif d’archivage', 'M14', widget.entite,
+      c.magasin.journaliser('Motif d’archivage', widget.moduleJournal, widget.entite,
           _identifiant(fiches.first), null, {'motif': motif});
     }
     ToastsSigh.afficher(
@@ -268,7 +273,7 @@ class _CrudM14State extends State<CrudM14> {
       lignes: lignes,
       filtres: widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: !archive,
+      selectionnable: !archive || peutSuppressionDefinitive(c),
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
@@ -287,7 +292,7 @@ class _CrudM14State extends State<CrudM14> {
       // « Imprimer la sélection » : celle du tableau commun (geste réservé, journal) ; la pièce de sélection propre à l'écran est conservée (E3503).
       imprimerSelectionTableau: (_, sel) => _imprimerSelection(ctx, sel),
       actionsGroupe: archive
-          ? null
+          ? actionsGroupeSuppressionDefinitive(ctx, c, widget.collection)
           : (context, sel, effacer) => [
                 if (c.droit.annuler)
                   BoutonSigh(
@@ -310,6 +315,7 @@ class _CrudM14State extends State<CrudM14> {
                       widget.collection.restaurer(f['id']);
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.', type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, widget.collection, f),
             ]
           : [
               BoutonIcone(

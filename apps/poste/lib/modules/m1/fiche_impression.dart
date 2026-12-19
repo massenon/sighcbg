@@ -39,8 +39,10 @@ List<BlocPiece> blocsDossierComplet(ContexteEcran c, Fiche p) {
   final couvertures = m.collection('couverturesAssurance').actives;
   final valide = patCarteValide(p, couvertures, maintenant);
   final age = patAge(p, maintenant);
-  final consultations = sien('consultations').where((x) => x['type'] != 'Domicile').toList();
-  final domicile = sien('consultations').where((x) => x['type'] == 'Domicile').toList();
+  // Une consultation à domicile : le type « Domicile » d'avant, ou un type tarifé dont le libellé le dit (« Tarifs de consultation »).
+  bool aDomicile(Map<String, Object?> x) => '${x['type']}'.toLowerCase().contains('domicile');
+  final consultations = sien('consultations').where((x) => !aDomicile(x)).toList();
+  final domicile = sien('consultations').where(aDomicile).toList();
   final admissions = sien('admissions');
   final observations = sien('observations');
   final idsAdm = admissions.map((a) => a['id']).toSet();
@@ -233,11 +235,11 @@ List<BlocPiece> blocsDossierComplet(ContexteEcran c, Fiche p) {
       ('Date', (x) => dateFrM1(x['dateSortie'] ?? x['date'])),
       ('Diagnostic', (x) => t(x['diagnosticEntree'] ?? x['motif'])),
       ('État à la sortie', (x) => t(x['etatSortie'])),
-      ('Solde (RG-06)', (x) => patVrai(x['derogation']) ? 'Dérogation' : 'Apuré'),
+      ('Solde', (x) => patVrai(x['derogation']) ? 'Dérogation' : 'Apuré'),
     ], tri(sorties, 'dateSortie')));
   }
   if (sortiesAvis.isNotEmpty) {
-    blocs.add(tab('Sorties contre avis médical (RG-08)', [
+    blocs.add(tab('Sorties contre avis médical', [
       ('Date', (x) => dateFrM1(x['date'] ?? x['dateSortie'])),
       ('Motif invoqué', (x) => t(x['motif'])),
       ('Décharge', (x) => patVrai(x['decharge']) ? 'Signée' : 'Manquante'),
@@ -418,11 +420,11 @@ List<BlocPiece> blocsDossierComplet(ContexteEcran c, Fiche p) {
           ('Numéro de police', t(p['numeroPolice'])),
           ('Taux de prise en charge', '${p['tauxPriseEnCharge']} %'),
           ('Expiration de la carte', dateFrM1(p['carteExpiration'])),
-          ('Validité (RG-09)', valide ? 'Carte valide' : 'Carte expirée'),
+          ('Validité', valide ? 'Carte valide' : 'Carte expirée'),
         ]));
   garde(debAssurance, 'couverture_assurance', 'Assurance');
   blocs.add(kv('Traçabilité', [
-    ('Dossier créé', 'Code ${p['code']} attribué automatiquement (RG-01), le ${dateFrM1(p['dateCreation'])}'),
+    ('Dossier créé', 'Code ${p['code']} attribué automatiquement, le ${dateFrM1(p['dateCreation'])}'),
     if (patVrai(p['_modifieLe'])) ('Dossier modifié', 'Par ${p['_modifiePar']}, le ${dateHeureM1(p['_modifieLe'])}'),
     if (patVrai(p['_archiveLe'])) ('Dossier archivé', '${t(p['_motifArchivage'])}, le ${dateHeureM1(p['_archiveLe'])}'),
   ]));
@@ -443,5 +445,39 @@ void imprimerDossierComplet(BuildContext ctx, Fiche p) {
         ('Groupe sanguin', a.texteSi('groupe_serologies', patVrai(p['groupeSanguin']) ? '${p['groupeSanguin']}' : '—')),
       ],
       blocs: blocsDossierComplet(c, p),
-      signatures: const [Signature('Le Secrétaire Médical'), Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]);
+      signatures: const [Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)]);
+}
+
+/// LA CARTE PATIENT (Direction, 06/12/2026) : l'identité, le code du dossier, le groupe sanguin, les allergies, la couverture et la personne à prévenir — sur une
+/// pièce imprimée à découper. Ce que le profil ne peut pas lire n'y figure pas : la mention réservée le remplace. Aucun QR n'y est encore porté.
+void imprimerCartePatient(BuildContext ctx, Fiche p) {
+  final c = ContexteEcran.of(ctx);
+  final a = AccesSensible.de(c);
+  final b = patBandeau(p);
+  String t(Object? v) => patVrai(v) ? '$v' : '—';
+  imprimerM1(ctx,
+      titre: 'Carte patient',
+      sousTitre: 'Dossier ${p['code']}',
+      cartouche: [
+        ('Patient', '${p['nom']} ${p['prenom']}'),
+        ('Code dossier', '${p['code']}'),
+        ('Sexe', p['sexe'] == 'F' ? 'Féminin' : 'Masculin'),
+        ('Né(e) le', a.texteSi('identite_detaillee', patVrai(p['dateNaissance']) ? dateFrM1(p['dateNaissance']) : ageTexte(p, c.aujourdhui))),
+      ],
+      blocs: [
+        BlocTableau(
+            TableauEtat(colonnes: [
+              ColonneEtat(libelle: 'Rubrique', valeur: (l) => l['k']),
+              ColonneEtat(libelle: 'Information', valeur: (l) => l['v']),
+            ], lignes: [
+              {'k': 'Groupe sanguin et rhésus', 'v': a.texteSi('groupe_serologies', b.groupeSanguin ?? 'non renseigné')},
+              {'k': 'Allergies', 'v': a.texteSi('allergies_traitements', b.allergies.isEmpty ? 'Aucune allergie connue' : b.allergies.join(', '))},
+              {'k': 'Maladies chroniques', 'v': a.texteSi('antecedents', b.chroniques.isEmpty ? '—' : b.chroniques.join(', '))},
+              {'k': 'Téléphone', 'v': a.texteSi('coordonnees', t(p['telephone']))},
+              {'k': 'Personne à prévenir', 'v': a.texteSi('coordonnees', [t(p['personneAPrevenir']), if (patVrai(p['telephonePersonneAPrevenir'])) '${p['telephonePersonneAPrevenir']}'].join(' — '))},
+              {'k': 'Couverture', 'v': a.texteSi('couverture_assurance', patVrai(p['assureur']) ? '${p['assureurNom'] ?? p['assureur']}${patVrai(p['numeroPolice']) ? ' — police ${p['numeroPolice']}' : ''}' : (patVrai(p['personnelId']) ? 'Personnel de la clinique' : 'Non assuré'))},
+            ]),
+            titre: 'Carte du patient'),
+        const BlocTexte('À présenter à chaque venue. En cas de perte, la signaler à l’accueil : le code du dossier ne change jamais.', italique: true),
+      ]);
 }

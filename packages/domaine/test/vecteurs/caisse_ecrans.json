@@ -1,0 +1,93 @@
+{
+  "source": "Écrans de caisse complétés le 06/12/2026 : journal par transaction, état de caisse journalier, écart de clôture par modalité, opérations libres, échéancier, export d'écritures, rapprochement des paiements. Données fictives.",
+  "types": [
+    {"id": "T1", "code": "especes", "libelle": "Espèces", "compteTresorerie": "571000", "statut": "actif"},
+    {"id": "T2", "code": "tpe", "libelle": "TPE", "compteTresorerie": "521000", "statut": "actif"},
+    {"id": "T3", "code": "mobile_money", "libelle": "Mobile Money", "compteTresorerie": "521000", "referenceExigee": true, "statut": "actif"}
+  ],
+  "sessions": [
+    {"id": "S1", "numero": "SES-1", "utilisateur": "u.caisse", "nomUtilisateur": "Agent Caisse Un", "date": "2026-12-05", "ouvreLe": "2026-12-05T07:30:00.000", "montantOuverture": 20000, "montantReel": 31000, "statut": "CLOTUREE"},
+    {"id": "S2", "numero": "SES-2", "utilisateur": "u.caisse2", "nomUtilisateur": "Agent Caisse Deux", "date": "2026-12-05", "ouvreLe": "2026-12-05T08:00:00.000", "montantOuverture": 10000, "statut": "OUVERTE"}
+  ],
+  "factures": [
+    {"id": "F1", "numero": "FAC-1", "patient": "Patient Fictif Un", "patientCode": "DOS-1", "patientId": "P1", "date": "2026-12-05", "montantTTC": 15000, "partPatient": 15000, "montantPaye": 15000, "reliquat": 0, "statutPaiement": "soldee",
+      "lignes": [
+        {"designation": "Consultation", "categorie": "consultation", "serviceLigne": "Médecine générale", "partPatient": 5000},
+        {"designation": "Bilan", "categorie": "analyse", "serviceLigne": "Laboratoire", "partPatient": 10000}
+      ]},
+    {"id": "F2", "numero": "FAC-2", "patient": "Patient Fictif Deux", "patientCode": "DOS-2", "patientId": "P2", "assureur": "ASSUR-X", "date": "2026-12-05", "montantTTC": 9000, "partPatient": 3000, "montantPaye": 3000, "reliquat": 0, "statutPaiement": "soldee",
+      "lignes": [{"designation": "Prestation diverse", "categorie": "divers", "partPatient": 3000}]},
+    {"id": "F0", "numero": "FAC-0", "patient": "Patient Fictif Ancien", "patientCode": "DOS-9", "patientId": "P9", "date": "2026-11-02", "montantTTC": 4000, "partPatient": 4000, "montantPaye": 4000, "reliquat": 0, "statutPaiement": "soldee", "modePaiement": "especes", "lignes": []}
+  ],
+  "versements": [
+    {"id": "V1", "numero": "VRS-2026-00001", "factureId": "F1", "factureNumero": "FAC-1", "patient": "Patient Fictif Un", "patientCode": "DOS-1", "sens": "versement", "montant": 9000, "type": "mobile_money", "typeLibelle": "Mobile Money", "modaliteLibelle": "MTN", "reference": "MP051201", "date": "2026-12-05", "dateHeure": "2026-12-05T09:15:00.000", "sessionId": "S1", "encaissePar": "Agent Caisse Un", "statut": "actif"},
+    {"id": "V2", "numero": "VRS-2026-00002", "factureId": "F1", "factureNumero": "FAC-1", "patient": "Patient Fictif Un", "patientCode": "DOS-1", "sens": "versement", "montant": 6000, "type": "especes", "typeLibelle": "Espèces", "date": "2026-12-05", "dateHeure": "2026-12-05T09:15:00.000", "sessionId": "S1", "encaissePar": "Agent Caisse Un", "statut": "actif"},
+    {"id": "V3", "numero": "VRS-2026-00003", "factureId": "F2", "factureNumero": "FAC-2", "patient": "Patient Fictif Deux", "patientCode": "DOS-2", "sens": "versement", "montant": 3000, "type": "tpe", "typeLibelle": "TPE", "reference": "TK7781", "date": "2026-12-05", "dateHeure": "2026-12-05T10:40:00.000", "sessionId": "S1", "statut": "actif"},
+    {"id": "V4", "numero": "VRS-2026-00004", "factureId": "F2", "factureNumero": "FAC-2", "sens": "versement", "montant": 2000, "type": "especes", "typeLibelle": "Espèces", "date": "2026-12-05", "dateHeure": "2026-12-05T11:00:00.000", "sessionId": "S1", "encaissePar": "Agent Caisse Un", "statut": "actif"},
+    {"id": "V5", "numero": "VRS-2026-00005", "factureId": "F2", "factureNumero": "FAC-2", "sens": "contrepassation", "annule": "V4", "montant": 2000, "type": "especes", "typeLibelle": "Espèces", "date": "2026-12-05", "dateHeure": "2026-12-05T11:05:00.000", "sessionId": "S1", "caissier": "Comptable Fictif", "statut": "actif"}
+  ],
+  "mouvements": [
+    {"id": "M1", "numero": "MVC-2026-00001", "sens": "alimentation", "montant": 8000, "sessionId": "S1", "date": "2026-12-05", "statut": "actif"},
+    {"id": "M2", "numero": "MVC-2026-00002", "sens": "remboursement", "nature": "operation_libre", "categorie": "remise_banque", "montant": 3000, "sessionId": "S1", "date": "2026-12-05", "statut": "actif"}
+  ],
+  "journal": {
+    "nombre": 6,
+    "lignesFacture1": 2,
+    "premiere": {"numeroRecu": "VRS-2026-00005", "heure": "11:05", "montant": -2000},
+    "ancienne": {"factureNumero": "FAC-0", "date": "2026-11-02", "heure": "", "numeroRecu": "", "montant": 4000, "type": "especes"},
+    "caissierSession": "Agent Caisse Un"
+  },
+  "etatJournalier": {
+    "jour": "2026-12-05",
+    "soldeOuverture": 30000,
+    "encaissementsEspeces": 6000,
+    "encaissementsDigital": 12000,
+    "entrees": 8000,
+    "decaissements": 3000,
+    "soldeTheorique": 41000,
+    "parService": {"Laboratoire": 10000, "Médecine générale": 5000, "~": 3000},
+    "parCaissier": {"Agent Caisse Un": 18000},
+    "parTypeVente": {"comptant": 15000, "assurance": 3000},
+    "parModalite": {"Mobile Money — MTN": 9000, "Espèces": 6000, "TPE": 3000}
+  },
+  "cloture": {
+    "session": "S1",
+    "especesComptees": 31000,
+    "declares": {"tpe": 3000, "mobile_money": 8500},
+    "attendu": [
+      {"type": "especes", "theorique": 31000, "declare": 31000, "ecart": 0},
+      {"type": "mobile_money", "theorique": 9000, "declare": 8500, "ecart": -500},
+      {"type": "tpe", "theorique": 3000, "declare": 3000, "ecart": 0}
+    ]
+  },
+  "echeanciers": [
+    {"nom": "trois échéances égales, le reste sur la dernière", "proposer": {"montant": 10000, "nombre": 3, "premiere": "2026-12-10", "pasJours": 30}, "attendu": [["2026-12-10", 3333], ["2027-01-09", 3333], ["2027-02-08", 3334]], "refus": null},
+    {"nom": "total différent du reste dû", "saisie": "10/12/2026 ; 4000\n10/01/2027 ; 5000", "reliquat": 10000, "refus": "ECHEANCIER_TOTAL_DIFFERENT"},
+    {"nom": "dates désordonnées", "saisie": "10/01/2027 ; 5000\n10/12/2026 ; 5000", "reliquat": 10000, "refus": "ECHEANCIER_DATES_DESORDONNEES"},
+    {"nom": "date illisible", "saisie": "bientôt ; 10000", "reliquat": 10000, "refus": "ECHEANCIER_DATE_INVALIDE"},
+    {"nom": "échéancier exact", "saisie": "10/12/2026 ; 4 000\n2027-01-10\t6000", "reliquat": 10000, "refus": null}
+  ],
+  "export": {
+    "ecritures": [
+      {"journal": "CAI", "date": "2026-12-05", "numero": "MVC-2026-00002", "compte": "521000", "libelle": "Remise en banque ; bordereau 12", "debit": 3000, "credit": 0},
+      {"journal": "CAI", "date": "2026-12-05", "numero": "MVC-2026-00002", "compte": "571000", "libelle": "Remise en banque ; bordereau 12", "debit": 0, "credit": 3000}
+    ],
+    "generique": "Journal;Date;N° de pièce;Compte;Libellé;Débit;Crédit\r\nCAI;05/12/2026;MVC-2026-00002;521000;\"Remise en banque ; bordereau 12\";3000;0\r\nCAI;05/12/2026;MVC-2026-00002;571000;\"Remise en banque ; bordereau 12\";0;3000\r\n",
+    "colonnes": "date, compte, sens, montant",
+    "formatDate": "JJMMAA",
+    "separateur": ",",
+    "personnalise": "051226,521000,D,3000\r\n051226,571000,C,3000\r\n"
+  },
+  "rapprochement": {
+    "csv": "Date;Identifiant;Client;Montant\n05/12/2026;MP051201;22900000000;9 000,00\n05/12/2026;TK7781;;3500\n06/12/2026;ZZ999;;1000\n05/12/2026;MP051201;;9000\n;;;\n05/12/2026;;;100",
+    "colReference": 2,
+    "colMontant": 4,
+    "colDate": 1,
+    "concordants": ["MP051201"],
+    "anomaliesReleve": ["MONTANT_DIFFERENT", "RELEVE_SANS_VERSEMENT", "DOUBLON_DANS_LE_RELEVE", "LIGNE_ILLISIBLE", "LIGNE_ILLISIBLE"],
+    "anomaliesJournal": [],
+    "totalReleve": 22500,
+    "totalJournal": 12000,
+    "especes": {"compte": 31000, "ouvertures": 20000, "bordereaux": 3000, "generees": 14000, "resteAVerser": 11000, "sessionsCloses": 1, "sessionsOuvertes": 1}
+  }
+}

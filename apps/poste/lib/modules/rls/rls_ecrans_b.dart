@@ -26,7 +26,7 @@ class EcranRlsJournal extends EcranRls {
   String get description => 'Qui a fait quoi sur le panneau : connexions, révocations, codes, changements de paramètres.';
   @override
   String get regle =>
-      'Aucune action anonyme (RG-12). Conservation 365 jours (30 au minimum) ; la purge ne touche jamais aux enveloppes. '
+      'Aucune action anonyme. Conservation 365 jours (30 au minimum) ; la purge ne touche jamais aux enveloppes. '
       'Le journal du panneau (connexions, paramètres) n’est lisible que sur le panneau web ; ici, les évènements de la mère qui concernent le relais.';
   @override
   State<EcranRlsJournal> createState() => _EtatJournalRls();

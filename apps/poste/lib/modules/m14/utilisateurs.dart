@@ -15,6 +15,15 @@ import 'commun_m14.dart';
 import 'crud_m14.dart';
 import 'mot_de_passe.dart';
 
+/// Le double facteur est-il EXIGÉ pour le rôle de ce compte ? La règle de la matrice en force (geste réservé « Double facteur imposé au rôle »), la même que l'écran
+/// « Sécurité des comptes » : un seul comportement (24/11/2026). Exigé et pas encore activé : « À activer », jamais « Non requis » ; la connexion n'est pas bloquée.
+bool _doubleFacteurExige(ContexteEcran c, Map<String, Object?> u) => secDoubleFacteurExige('${u['role']}', gestes: gestesEcran(c));
+
+/// Le dernier accès d'un compte, ou « Jamais connecté » (aucun accès n'est inventé à la création).
+String _dernierAcces(Map<String, Object?> u) => dateIso(u['dernierAcces']) == null ? jamaisConnecte : dateFrOuVide(u['dernierAcces']);
+
+String _etatDoubleFacteur(ContexteEcran c, Map<String, Object?> u) => secVrai(u['mfa']) ? 'Activé' : (_doubleFacteurExige(c, u) ? 'À activer' : 'Non requis');
+
 /// `m14-utilisateurs` — « Utilisateurs » : les comptes individuels, leur rôle, leur état et le double facteur.
 ///
 /// LE MOT DE PASSE EST SAISI, IL N'EST PAS GARDÉ : il n'existe qu'à la création (champ masqué, huit caractères au minimum, confirmation), et ce qui
@@ -28,9 +37,8 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
   String get description =>
       'Registre des comptes individuels : rôles attribués, état d’activation et double facteur (fiches de gestion).';
 
-  @override
-  String get regle =>
-      'Aucun compte partagé : chaque agent dispose d’un identifiant individuel. Le double facteur est exigé pour les profils à privilèges élevés (Administrateur et Direction).';
+  // Aucun bandeau explicatif (Direction, 24/11/2026). La règle reste : un compte par agent ; le double facteur exigé pour les rôles qui portent le geste réservé
+  // « Double facteur imposé au rôle » se dit « À activer » tant qu'il n'est pas activé, sans jamais bloquer la connexion.
 
   @override
   Widget build(BuildContext context) {
@@ -119,20 +127,26 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
         ColonneTableau(
           cle: 'mfa',
           libelle: 'Double facteur',
-          texte: (u) => secVrai(u['mfa']) ? 'Activé' : 'Non requis',
+          texte: (u) => _etatDoubleFacteur(c, u),
           rendu: (_, u) => secVrai(u['mfa'])
               ? const BadgeSigh('Activé', ton: TonSigh.info)
-              : const Text('Non requis',
-                  style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12)),
+              : (_doubleFacteurExige(c, u)
+                  ? const BadgeSigh('À activer', ton: TonSigh.attention)
+                  : const Text('Non requis',
+                      style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12))),
         ),
         ColonneTableau(
           cle: 'dernierAcces',
           libelle: 'Dernier accès',
           sansCoupure: true,
-          texte: (u) => dateFrOuVide(u['dernierAcces']),
+          // Un compte jamais connecté n'a AUCUN dernier accès (24/11/2026) : « Jamais connecté », pas la date de création.
+          texte: (u) => dateIso(u['dernierAcces']) == null ? jamaisConnecte : dateFrOuVide(u['dernierAcces']),
           rendu: (_, u) {
             final d = dateIso(u['dernierAcces']);
-            final j = d == null ? 0 : nbJoursEntre(d, c.aujourdhui);
+            if (d == null) {
+              return const Text(jamaisConnecte, style: TextStyle(color: JetonsShell.slate400, fontSize: 12, height: 16 / 12));
+            }
+            final j = nbJoursEntre(d, c.aujourdhui);
             return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -188,7 +202,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
               nom: 'service',
               libelle: 'Service',
               type: TypeChamp.select,
-              options: [for (final s in secServices) OptionChamp(s)]),
+              options: optionsServices()),
           const ChampDef(nom: 'actif', libelle: 'Compte actif', type: TypeChamp.case_),
           const ChampDef(
               nom: 'mfa',
@@ -249,8 +263,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
             libelle: 'État',
             options: const [OptionChamp('oui', 'Actifs'), OptionChamp('non', 'Désactivés')],
             correspond: (u, v) => v == 'oui' ? secVrai(u['actif']) : !secVrai(u['actif'])),
-        FiltreTableau(
-            nom: 'service', libelle: 'Service', options: [for (final s in secServices) OptionChamp(s)]),
+        filtreService(),
       ],
       kpis: (rows) => [
         KpiSigh(
@@ -302,9 +315,9 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
               'Double facteur',
               secVrai(u['mfa'])
                   ? const BadgeSigh('Activé', ton: TonSigh.info)
-                  : const BadgeSigh('Non requis')
+                  : (_doubleFacteurExige(c, u) ? const BadgeSigh('À activer : exigé pour ce rôle', ton: TonSigh.attention) : const BadgeSigh('Non requis'))
             ),
-            ('Dernier accès', dateFrOuVide(u['dernierAcces'])),
+            ('Dernier accès', _dernierAcces(u)),
             ('Mot de passe', etatIdentifiant(m, '${u['id']}', c.aujourdhui)),
             ('Tentatives infructueuses', '${u['echecs'] ?? 0}'),
             ('Compte créé le', dateFrOuVide(u['creeLe'])),
@@ -364,7 +377,7 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
                 ('Rôle', libelleRole(m, u['role'])),
                 ('Service', '${u['service'] ?? ''}'),
                 ('État', secVrai(u['actif']) ? 'Actif' : 'Désactivé'),
-                ('Double facteur', secVrai(u['mfa']) ? 'Activé' : 'Non requis'),
+                ('Double facteur', _etatDoubleFacteur(c, u)),
               ],
               blocs: [
                 BlocTableau(TableauEtat(colonnes: [
@@ -374,14 +387,14 @@ class EcranUtilisateurs extends StatelessWidget with EcranMaquette {
                   {'k': 'Matricule de l’agent', 'v': '${u['matricule'] ?? '—'}'},
                   {'k': 'Poste occupé', 'v': '${u['poste'] ?? '—'}'},
                   {'k': 'Date de création du compte', 'v': dateFrOuVide(u['creeLe'])},
-                  {'k': 'Dernier accès', 'v': dateFrOuVide(u['dernierAcces'])},
+                  {'k': 'Dernier accès', 'v': _dernierAcces(u)},
                   {
                     'k': 'Modules accessibles',
                     'v': modulesOuverts(m, '${u['role']}').join(', ')
                   },
                 ])),
                 const BlocTexte(
-                    'L’utilisateur s’engage à ne pas communiquer ses identifiants et reconnaît que toute action réalisée sous son compte lui est imputable, conformément à la politique de sécurité de l’établissement (RG-12).',
+                    'L’utilisateur s’engage à ne pas communiquer ses identifiants et reconnaît que toute action réalisée sous son compte lui est imputable, conformément à la politique de sécurité de l’établissement.',
                     italique: true),
               ],
               signatures: [

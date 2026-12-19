@@ -14,7 +14,7 @@ import 'aide_grand_stock.dart';
 String classe(String c) => collectionsConfiguration().contains(c) ? 'R' : (collectionsActivite.contains(c) ? 'A' : 'L');
 
 void main() {
-  test('les quinze familles de référentiels à valider sont TOUTES de classe R : toutes passent par le dépôt (aucune ne reste « réglée sur la mère »)', () {
+  test('les quatorze familles de référentiels à valider sont TOUTES de classe R : toutes passent par le dépôt (aucune ne reste « réglée sur la mère »)', () {
     for (final f in valFamilles) {
       final cols = f.mode == 'fiche' ? [valCollectionValidations] : f.collections;
       for (final c in cols) {
@@ -22,7 +22,7 @@ void main() {
       }
       expect(valVoyageDeLaMere(f), isTrue, reason: f.id);
     }
-    expect(valFamilles.length, 15);
+    expect(valFamilles.length, 14, reason: 'la famille « jeux d’importation » est retirée (Direction, 23/11/2026 : plus de validation manuelle des jeux d’import)');
     expect(classe(valCollectionDepots), 'A', reason: 'le dépôt voyage du fileul à la mère par le pont d\'activité');
   });
 
@@ -31,16 +31,19 @@ void main() {
       // tarifs, droits, lots d'import : déjà portés par un dépôt appliqué par la mère (lots T6, droits, IMP-C)
       'versionsTarif': 'R', 'propositionsTarif': 'A', 'rbac': 'R', 'decisionsDroits': 'A', 'demandesImport': 'A',
       // configuration fiscale et décisions de l'AIB : écrites par la mère seule, aucun dépôt (reste à décider)
-      'identiteLegale': 'R', 'obligationsFiscales': 'R', 'parametresAib': 'R',
+      'identiteLegale': 'R', 'obligationsFiscales': 'R', 'parametresAib': 'R', 'referentielsEmcf': 'R',
       // activité synchronisée : le validateur écrit depuis n'importe quel poste
       'ecritures': 'A', 'presences': 'A', 'avoirs': 'A', 'factures': 'A', 'lecturesOcr': 'A',
       // LE PLANNING (17/11/2026, décision 12) : vacations, propositions, congés, missions ont rejoint le pont ; la validation se dépose (genre `planning_rh`) — preuve : `planning_sync_test.dart`
       'planning': 'A', 'propositionsPlanning': 'A', 'conges': 'A', 'missions': 'A',
       // CIRCUITS D'ACHAT (16/11/2026) : le bon de besoins et la commande ont rejoint le pont ; l'arbitrage et la validation DA se déposent (genre `circuit_achat`) — preuve : `circuit_achats_sync_test.dart`
       'besoins': 'A', 'commandes': 'A',
-      // locale au poste : la validation ne traverse pas les postes tant que la collection ne rejoint pas le pont
-      'facturesFournisseurs': 'L', 'bulletins': 'L', 'depenses': 'L', 'clotures': 'L',
-      'demandesAnalyses': 'L', 'resultatsImagerie': 'L', 'demandesImagerie': 'L', 'pieces': 'L', 'documents': 'L', 'badges': 'L', 'seuilsDelta': 'L', 'cpa': 'L', 'crAnesthesie': 'L',
+      // PASSE D'INTÉGRATION (07/12/2026, relevé du module Configuration) : demandes d'analyses et d'imagerie, badges ont rejoint le pont (`cfbActiviteSynchroniseeVague2`).
+      'demandesAnalyses': 'A', 'demandesImagerie': 'A', 'badges': 'A',
+      // TOUT SYNCHRONISER (décision de l'utilisateur du 10/12/2026) : ces collections, locales jusque-là, ont rejoint le pont (`syncV3Fiches`, `tout_synchroniser.dart`) : la validation
+      // s'écrit à n'importe quel poste et voyage, champ à champ.
+      'facturesFournisseurs': 'A', 'bulletins': 'A', 'depenses': 'A', 'clotures': 'A',
+      'resultatsImagerie': 'A', 'pieces': 'A', 'documents': 'A', 'seuilsDelta': 'A', 'cpa': 'A', 'crAnesthesie': 'A',
     };
     for (final e in attendu.entries) {
       expect(classe(e.key), e.value, reason: e.key);

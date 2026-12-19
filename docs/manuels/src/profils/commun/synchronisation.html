@@ -1,0 +1,35 @@
+<h1 id="synchronisation">Travailler hors ligne : la synchronisation</h1>
+<p>Les postes de la clinique sont reliés à un ordinateur central, le <strong>poste mère</strong>. Les autres postes sont des <strong>postes fileuls</strong>. Ce que vous saisissez sur votre poste est <strong>enregistré tout de suite sur ce poste</strong>, puis part vers la mère, puis vers les autres postes : c’est la <strong>synchronisation</strong>. Une coupure de réseau n’interrompt donc jamais votre travail.</p>
+
+<h2 id="sync-pastille">La pastille de synchronisation</h2>
+<p>Dans la barre supérieure, une <strong>pastille</strong> dit où en est l’échange de votre poste.</p>
+<table class="simple">
+  <tr><th style="width:28%">La pastille affiche</th><th>Cela signifie</th></tr>
+  <tr><td><strong>À jour</strong></td><td>Tout ce qui devait partir est parti : votre poste est à jour.</td></tr>
+  <tr><td><strong>Envoi en cours</strong></td><td>Un échange est en cours ; vous pouvez continuer à travailler.</td></tr>
+  <tr><td><strong>En retard</strong></td><td>La liaison répond, mais plus lentement que d’habitude. Le poste réessaie seul.</td></tr>
+  <tr><td><strong>Hors ligne</strong></td><td>La liaison est coupée (réseau, mère éteinte). Vos saisies restent sur le poste et partiront au retour de la liaison.</td></tr>
+  <tr><td><strong>Échec</strong></td><td>Un échange a échoué. Vos saisies ne sont pas perdues ; la fenêtre de synchronisation nomme la cause.</td></tr>
+  <tr><td><strong>Autonome</strong></td><td>Ce poste travaille seul : il n’a rien à synchroniser. Ce n’est pas une panne.</td></tr>
+</table>
+
+<h2 id="sync-icone">L’icône de synchronisation et sa fenêtre</h2>
+<p>À côté de la cloche, l’<strong>icône de synchronisation</strong> change de couleur selon l’état de la pastille. Un clic ouvre la fenêtre <strong>Synchronisation</strong>, qui montre :</p>
+<ul>
+  <li>l’<strong>état global</strong> et une phrase qui l’explique ;</li>
+  <li>la <strong>dernière synchronisation réussie</strong>, datée ;</li>
+  <li>ce qui est <strong>en attente d’envoi</strong>, et les opérations <strong>refusées à traiter</strong> ;</li>
+  <li>les <strong>échecs récents</strong>, nommés en français courant ;</li>
+  <li>les boutons <strong>Actualiser</strong> (relire l’état), <strong>Envoyer</strong> et <strong>Recevoir</strong> (lancer l’échange à la main) et <strong>Détails</strong>. Sur la mère seulement : <strong>Envoi sur tous les postes fileuls</strong>.</li>
+</ul>
+<div class="encadre info"><span class="titre">Information</span><p>Les boutons <strong>Envoyer</strong>, <strong>Recevoir</strong> et <strong>Envoi sur tous les postes fileuls</strong> n’existent que pour un rôle qui détient le geste réservé de synchronisation. Sans ce geste ils sont absents ; la pastille et l’état restent lisibles.</p></div>
+
+<h2 id="sync-hors-ligne">Que faire quand vous êtes hors ligne</h2>
+<ol class="etapes">
+  <li><strong>Continuez à travailler normalement.</strong> Vos saisies sont enregistrées sur le poste.</li>
+  <li><strong>Ne ressaisissez rien</strong> : elles partiront d’elles-mêmes dès que la liaison revient. Une saisie en double crée une pièce en double.</li>
+  <li>Un dossier ou une pièce peut porter un numéro <strong>provisoire</strong> (par exemple un code patient commençant par <code>PROV-</code>) : la mère le remplace par le numéro définitif après la synchronisation. N’écrivez pas ce numéro sur du papier avant.</li>
+  <li>Si la situation dure, ou si la pastille affiche <strong>Échec</strong>, ouvrez la fenêtre de synchronisation, lisez la cause et prévenez l’administrateur.</li>
+</ol>
+<p>Certaines décisions ne peuvent être prises que par la mère : une validation, une demande de prix, une demande d’importation. Sur un poste fileul, ces décisions sont <strong>déposées</strong> et restent <strong>en attente de la mère</strong>. Une seconde pastille compte ces décisions et indique l’âge de la plus ancienne ; elle disparaît quand plus rien n’attend.</p>
+<div class="encadre attention"><span class="titre">Attention</span><p>Tant qu’une décision attend la mère, elle n’est pas encore appliquée. Si la pastille passe au rouge, le délai d’alerte est dépassé : le validateur concerné et l’administrateur sont prévenus. Rien n’est bloqué sur votre poste. Un compteur <strong>à traiter</strong> signale une opération que la mère a refusée : la cause est nommée et le geste de correction indiqué.</p></div>

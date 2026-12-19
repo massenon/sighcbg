@@ -686,7 +686,7 @@
    ]
   },
   "tiroirSolde": {
-   "texte": "TIAMOU Bodje H00001 Référence H00001 Patient TIAMOU Bodje Dossier CBG/1/25 Lit A1 LIT1 Chambre Standard Date d’entrée 06/08/2026 Date de sortie En cours Durée 10 jour(s) Diagnostic d’entrée Diagnostic 1 Symptômes Symptômes 1 Prise en charge Plus de 8h Infirmier référent GEVAMIAN Yelia Statut En cours RG-06 — Reste à régler : 7 500 FCFA avant finalisation de la sortie. Imprimer Modifier Archiver",
+   "texte": "TIAMOU Bodje H00001 Référence H00001 Patient TIAMOU Bodje Dossier CBG/1/25 Lit A1 LIT1 Chambre Standard Date d’entrée 06/08/2026 Date de sortie En cours Durée 10 jour(s) Diagnostic d’entrée Diagnostic 1 Symptômes Symptômes 1 Prise en charge Plus de 8h Infirmier référent GEVAMIAN Yelia Statut En cours Reste à régler : 7 500 FCFA avant finalisation de la sortie. Imprimer Modifier Archiver",
    "boutons": [
     "Fermer",
     "Imprimer",
@@ -695,7 +695,7 @@
    ]
   },
   "tiroirApure": {
-   "texte": "BIALI Buke H00002 Référence H00002 Patient BIALI Buke Dossier CBG/2/26 Lit C1 LIT1 Chambre VIP Date d’entrée 14/08/2026 Date de sortie En cours Durée 2 jour(s) Diagnostic d’entrée Diagnostic 2 Symptômes Symptômes 2 Prise en charge Moins de 8h Infirmier référent GEVAMIAN Yelia Statut En cours RG-06 — Situation financière apurée. Imprimer Modifier Archiver",
+   "texte": "BIALI Buke H00002 Référence H00002 Patient BIALI Buke Dossier CBG/2/26 Lit C1 LIT1 Chambre VIP Date d’entrée 14/08/2026 Date de sortie En cours Durée 2 jour(s) Diagnostic d’entrée Diagnostic 2 Symptômes Symptômes 2 Prise en charge Moins de 8h Infirmier référent GEVAMIAN Yelia Statut En cours Situation financière apurée. Imprimer Modifier Archiver",
    "boutons": [
     "Fermer",
     "Imprimer",
@@ -1785,7 +1785,7 @@
     ]
    },
    "tiroirLong": {
-    "texte": "N’ACHOU Yacha CBG/3/26 — Lit A3 LIT2 Dossier CBG/3/26 Lit A3 LIT2 Chambre Standard Date d’entrée 10/08/2026 Durée de séjour 6 jour(s) Diagnostic d’entrée Diagnostic 7 Prise en charge Plus de 8h Infirmier référent GEVAMIAN Yelia RG-06 — Solde apuré : la sortie peut être finalisée. Feuille de température Préparer la sortie",
+    "texte": "N’ACHOU Yacha CBG/3/26 — Lit A3 LIT2 Dossier CBG/3/26 Lit A3 LIT2 Chambre Standard Date d’entrée 10/08/2026 Durée de séjour 6 jour(s) Diagnostic d’entrée Diagnostic 7 Prise en charge Plus de 8h Infirmier référent GEVAMIAN Yelia Solde apuré : la sortie peut être finalisée. Feuille de température Préparer la sortie",
     "boutons": [
      "Fermer"
     ]
@@ -8843,7 +8843,7 @@
    ]
   },
   "archivage": {
-   "dialogue": "Archiver cet enregistrement ? Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver"
+   "dialogue": "Archiver cet enregistrement ? Archivage logique : la donnée reste consultable et l’opération est annulable. Motif (consigné dans le journal d’audit) Annuler Archiver"
   },
   "vide": {
    "kpis": [

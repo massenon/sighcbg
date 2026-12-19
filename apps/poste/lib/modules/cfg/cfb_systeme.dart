@@ -5,9 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show ExportPortable;
 
 import '../../documents/parametres_scans.dart';
+import '../../core/donnees_navigation.dart';
 import '../../core/jetons_shell.dart';
+import '../../core/service_installation.dart';
+import '../../donnees/base_portable_poste.dart';
+import '../../donnees/installation_poste.dart';
 import '../../donnees/magasin.dart';
 import '../../donnees/persistance.dart' show CleLocale;
 import '../../kit/kit.dart';
@@ -15,6 +20,7 @@ import '../../shell/contexte_ecran.dart';
 import '../../shell/ecran_hub.dart';
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
+import 'cfb_livraison.dart';
 import 'cfg_parametres.dart';
 
 const _mono = 'LiberationMono';
@@ -26,8 +32,13 @@ const _idBareme = 'baremeModifiable';
 /// `cfbEssentielles` du domaine, tenue par ses vecteurs, ne la porte pas encore : elle survit donc au vidage ici, comme les autres collections techniques. Elles survivent à tout vidage et ne figurent ni au « Contenu du jeu de données » ni à la corbeille.
 const cfbCollectionsTechniques = {'rolesBase', 'modulesManifeste', 'reglages', valCollectionValidations, parCollectionParametres, parCollectionUsages, ...tarCollectionsReferentiel, ...ptaReferentiels};
 
+/// Tout ce que le vidage du jeu de démonstration CONSERVE, par l'archivage comme par la suppression physique : les collections essentielles (paramétrage, référentiels, droits, modules…), l'ORGANISATION de la
+/// clinique ([cfbConfigurationOrganisation] : spécialités, chambres, lits ; Direction, 23/11/2026) et les collections techniques. Une seule fonction, lue par tous les gestes : aucune configuration n'est effacée.
+Set<String> cfbCollectionsConservees() => {...cfbEssentielles, ...cfbConfigurationOrganisation, ...cfbCollectionsTechniques};
+
 /// Les noms des collections du poste (celles de la maquette qu'il connaît).
-List<String> cfbNomsCollections() => [for (final n in Magasin.collectionsDuJeu) if (!cfbCollectionsTechniques.contains(n)) n];
+/// Le jeu livré plus les collections d'activité créées à l'usage ([cfbActiviteHorsJeu]) : toutes passent par l'archivage, la Corbeille et le vidage.
+List<String> cfbNomsCollections() => [for (final n in [...Magasin.collectionsDuJeu, ...cfbActiviteHorsJeu]) if (!cfbCollectionsTechniques.contains(n)) n];
 
 /// L'état de la persistance du poste : `disponible` reste faux tant que la base locale chiffrée n'est pas branchée derrière le magasin (plan S4).
 class CfbPersistance {
@@ -53,6 +64,43 @@ class CfbJeu {
   static Future<String> Function(String nom) charger = (nom) => rootBundle.loadString('assets/donnees/jeu/$nom.json');
 }
 
+/// LES COMPTES DU JEU (Direction, 23/11/2026 : « vider les comptes utilisateurs système avec le jeu de démonstration »). Les comptes que le vidage ou l'archivage retire :
+/// ceux que le jeu livré MARQUE `fictif: true` ([cfbFichesDuJeuConservees]) ; en suppression physique ([regleHeritee]), aussi ceux qui n'ont ni mot de passe ni origine « installation »
+/// (règle du 03/11/2026). Ne sont JAMAIS retirés : le compte connecté, ni un compte créé par l'assistant d'installation (`source: installation`).
+Set<String> cfbComptesARetirer(Magasin m, {required bool regleHeritee}) {
+  final connecte = m.acteur?.utilisateurId;
+  final avecMotDePasse = {for (final f in m.collection('identifiants').toutes) '${f['utilisateurId'] ?? f['id']}'};
+  return {
+    for (final u in m.collection('utilisateurs').toutes)
+      if ('${u['source']}' != 'installation' && '${u['id']}' != connecte && (cfbEstFicheDuJeuConservee('utilisateurs', u) || (regleHeritee && !avecMotDePasse.contains('${u['id']}')))) '${u['id']}'
+  };
+}
+
+/// Refus NOMMÉ : l'opération laisserait la clinique SANS administrateur actif. `null` : il en reste un (ou aucun compte n'est retiré). Le « second administrateur » reste une règle de
+/// clôture de l'assistant : ce refus ne demande que le premier.
+MrbRefus? cfbRefusSansAdministrateur(Magasin m, {required bool regleHeritee}) {
+  final retires = cfbComptesARetirer(m, regleHeritee: regleHeritee);
+  if (retires.isEmpty) return null;
+  // « Administrateur » se décide sur le geste réservé de la matrice (administrer le système), jamais sur un nom de rôle.
+  final gestes = DroitsGestes(fiches: m.collection('rbac').actives);
+  final reste = [for (final u in m.collection('utilisateurs').actives) if (!retires.contains('${u['id']}') && u['actif'] != false && gestes.peut('${u['role']}', gesteSystemeAdministrer)) u];
+  if (reste.isNotEmpty) return null;
+  return MrbRefus('sans_administrateur', 'Cette opération retirerait les comptes du jeu de démonstration, dont le dernier administrateur actif : la clinique n’aurait plus personne pour se connecter en administrateur. Rien n’est modifié.',
+      geste: 'Créer d’abord un administrateur réel (assistant d’installation, ou Sécurité › Utilisateurs), puis recommencer.');
+}
+
+/// Retire les fiches LIÉES aux comptes retirés : identifiants (mots de passe hachés), sessions, codes de secours, droits individuels, tentatives de connexion. Le compte connecté n'est jamais dans [ids].
+void cfbRetirerLiensComptes(Magasin m, Set<String> ids, Set<String> identifiants) {
+  if (ids.isEmpty) return;
+  for (final n in const ['identifiants', 'sessionsUtilisateur', 'codesSecours', 'decisionsDroits', 'tentativesConnexion']) {
+    final col = m.collection(n);
+    if (col.toutes.isEmpty) continue;
+    bool lie(Fiche f) => [f['utilisateurId'], f['compteId'], f['userId'], if (n == 'identifiants') f['id']].any((v) => ids.contains('$v')) || identifiants.contains('${f['identifiant']}');
+    final reste = [for (final f in col.toutes) if (!lie(f)) f];
+    if (reste.length != col.toutes.length) col.remplacerContenu(reste);
+  }
+}
+
 /// LE GESTE PAR DÉFAUT DE MISE EN PRODUCTION (décision D6 de la Direction, 09/11/2026) : ARCHIVER le jeu de démonstration, ne rien effacer (RG-14).
 ///
 /// Pour chaque collection d'ACTIVITÉ (la même liste que [cfbViderActivite] : ni essentielle, ni technique), TOUTES les fiches actives passent à l'état archivé
@@ -70,8 +118,10 @@ class CfbJeu {
 CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) {
   final refus = cfbRefusArchivage(autorisee: cfbReglage(m, _idReinit, false) == true, motif: motifDuGeste);
   if (refus != null) throw CfbRefusArchivage(refus);
+  final sansAdmin = cfbRefusSansAdministrateur(m, regleHeritee: false);
+  if (sansAdmin != null) throw CfbRefusArchivage(sansAdmin.motif, code: sansAdmin.code, geste: sansAdmin.geste);
   const motif = cfbMotifArchivageJeuDemo;
-  final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+  final conservees = cfbCollectionsConservees();
   final par = m.utilisateur;
   final le = m.horloge();
   final marques = cfbMarquesArchivage(motif: motif, par: par, le: le);
@@ -105,6 +155,23 @@ CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) 
     brouillons[n] = r.brouillons;
     m.journaliser('Archivage du jeu de démonstration', col.module, col.entite ?? n, n, {'actives': avant}, cfbApresArchivageCollection(r.archivees, r.brouillons, motif));
   }
+  // Les fiches FICTIVES des collections conservées (les vacataires « fictifs de démonstration » des prestataires externes) sont du jeu : archivées avec lui (Direction, 21/11/2026).
+  // Les fiches réelles de ces collections ne bougent pas.
+  cfbFichesDuJeuConservees.forEach((nom, _) {
+    final col = m.collection(nom);
+    // Les comptes : jamais le compte connecté ni un compte d'installation (cfbComptesARetirer) ; leurs agents rattachés suivent le jeu.
+    final retirables = nom == 'utilisateurs' ? cfbComptesARetirer(m, regleHeritee: false) : null;
+    bool duJeu(Fiche f) => cfbEstFicheDuJeuConservee(nom, f) && (retirables == null || retirables.contains('${f['id']}'));
+    final avant = col.actives.where(duJeu).length;
+    if (avant == 0) return;
+    final r = col.archiverTout(marques: marques, estBrouillon: cfbEstBrouillon, filtre: duJeu);
+    archivees[nom] = r.archivees;
+    brouillons[nom] = r.brouillons;
+    m.journaliser('Archivage du jeu de démonstration', col.module, col.entite ?? nom, nom, {'actives': avant, 'fichesFictives': true}, cfbApresArchivageCollection(r.archivees, r.brouillons, motif));
+  });
+  // La mise en production est l'installation de la clinique (Direction, 21/11/2026) : les paiements fictifs retirés, les échéances d'avant ce jour n'existent plus pour elle
+  // (elles ne s'affichent plus en retard) ; la date d'installation est enregistrée ou corrigée par une version motivée, au journal.
+  reinitialiserEcheancesPoste(m, le);
   final bilan = CfbBilanArchivage(parCollection: archivees, brouillons: brouillons, paiementsRetires: paiementsRetires, motif: motif);
   m.journaliser('Archivage du jeu de démonstration (synthèse)', 'CFG', 'Base', 'archivage', null, {
     'tables': bilan.tables,
@@ -120,8 +187,8 @@ CfbBilanArchivage cfbArchiverJeuDemo(Magasin m, {required String motifDuGeste}) 
 
 /// `S.viderActivite(motif)` : vide les données d'ACTIVITÉ, garde l'essentiel (paramétrage, référentiels, comptes, droits, catalogues, journal), et le DIT au
 /// journal — l'entrée de vidage est la première du journal conservé (RG-12). Le calendrier fiscal, dérivé d'un document, revient aussitôt SANS règlement.
-CfbPlanVidage cfbViderActivite(Magasin m, String motif) {
-  final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+CfbPlanVidage cfbViderActivite(Magasin m, String motif, {Map<String, Object?> trace = const {}}) {
+  final conservees = cfbCollectionsConservees();
   final plan = cfbPlanVidage({for (final n in cfbNomsCollections()) n: m.collection(n).toutes.length}, conservees);
   for (final n in plan.collections) {
     final col = m.collection(n);
@@ -131,6 +198,21 @@ CfbPlanVidage cfbViderActivite(Magasin m, String motif) {
       col.remplacerContenu(const []);
     }
   }
+  // Les fiches FICTIVES des collections conservées (vacataires « fictifs de démonstration » des prestataires externes) sont du jeu : EFFACÉES, archivées ou non. Les fiches réelles restent.
+  var fichesDuJeuRetirees = 0;
+  final collectionsTouchees = [...plan.collections];
+  // Les COMPTES du jeu partent avec lui, sauf le compte connecté et les comptes d'installation ; leurs fiches liées (identifiants, sessions, droits individuels…) avec eux.
+  final comptesRetires = cfbComptesARetirer(m, regleHeritee: true);
+  final identifiantsRetires = {for (final u in m.collection('utilisateurs').toutes) if (comptesRetires.contains('${u['id']}')) '${u['identifiant']}'};
+  cfbFichesDuJeuConservees.forEach((nom, _) {
+    final col = m.collection(nom);
+    final reste = [for (final f in col.toutes) if (!cfbEstFicheDuJeuConservee(nom, f) || (nom == 'utilisateurs' && !comptesRetires.contains('${f['id']}'))) f];
+    final retirees = col.toutes.length - reste.length;
+    if (retirees == 0) return;
+    fichesDuJeuRetirees += retirees;
+    collectionsTouchees.add(nom);
+    col.remplacerContenu(reste);
+  });
   // Les référentiels CONSERVÉS perdent leurs valeurs de démonstration (`S.CHAMPS_DE_TEST_CONSERVES`) : l'effectif reste, pas la rémunération tirée pour le jeu.
   var valeursRetirees = 0;
   cfbChampsDeTestConserves.forEach((nom, champs) {
@@ -158,7 +240,7 @@ CfbPlanVidage cfbViderActivite(Magasin m, String motif) {
   for (final n in cfbNomsCollections()) {
     if (gardees.contains(n)) continue;
     final col = m.collection(n);
-    final arch = col.archivees.length;
+    final arch = col.archiveesAvecJeu.length;
     if (arch > 0) {
       archiveesRetirees += arch;
       col.remplacerContenu(col.actives);
@@ -166,36 +248,114 @@ CfbPlanVidage cfbViderActivite(Magasin m, String motif) {
   }
   // LES COMPTES DE DÉMONSTRATION PARTENT (Direction, 03/11/2026) : les fiches du jeu, qui n'ont ni mot de passe ni été créées par l'installation, ne servent
   // à personne. Un compte qui a un mot de passe, ou que l'assistant d'installation a créé, reste : le vidage ne doit jamais fermer la porte à celui qui l'a lancé.
-  final avecMotDePasse = {for (final f in m.collection('identifiants').toutes) '${f['utilisateurId'] ?? f['id']}'};
   final comptes = m.collection('utilisateurs');
-  final gardes = [for (final u in comptes.toutes) if ('${u['source']}' == 'installation' || avecMotDePasse.contains('${u['id']}')) u];
+  final gardes = [for (final u in comptes.toutes) if (!comptesRetires.contains('${u['id']}')) u];
   final comptesDemoRetires = comptes.toutes.length - gardes.length;
   comptes.remplacerContenu(gardes);
+  cfbRetirerLiensComptes(m, comptesRetires, identifiantsRetires);
   final entreesJournal = m.collection('audit').toutes.length;
   m.collection('audit').remplacerContenu(const []);
   // La première entrée du journal neuf dit ce qui vient d'être fait (RG-12) : le vidage lui-même ne s'efface pas.
+  final bilan = CfbPlanVidage(collectionsTouchees, plan.enregistrements + fichesDuJeuRetirees);
   m.journaliser('Réinitialisation des jeux de test', 'CFG', 'Base', 'vidage', null, {
-    'tables': plan.tables,
-    'enregistrements': plan.enregistrements,
+    'tables': bilan.tables,
+    'enregistrements': bilan.enregistrements,
+    'fichesFictivesRetirees': fichesDuJeuRetirees,
     'valeursRetirees': valeursRetirees,
     'archiveesRetirees': archiveesRetirees,
     'comptesDemoRetires': comptesDemoRetires,
     'entreesJournalRetirees': entreesJournal,
-    'motif': motif
+    'motif': motif,
+    ...trace,
   });
-  return plan;
+  return bilan;
+}
+
+/// LA SUPPRESSION PHYSIQUE GARDÉE (seconde porte, hors RG-14) : les gardes sont TENUES ICI, non seulement par le bouton. Refus NOMMÉ ([CfbRefusArchivage]) AVANT toute écriture si
+/// la bascule « autoriser la réinitialisation » est fermée, si la suppression n'est pas CONFIRMÉE explicitement, si le nom de la clinique saisi n'est pas à l'identique, si le second
+/// profil manque ou est la même personne, ou si le motif est vide (mêmes règles et mêmes codes que la mère : `mrbRefusReinit`). La SAUVEGARDE préalable est faite par l'appelant
+/// (le bouton l'écrit, le nom du fichier va au journal) : elle ne dépend pas de ce geste. Rend le bilan du vidage ([cfbViderActivite]).
+MrbRefus? cfbRefusSuppressionPhysique(Magasin m, {required String motif, required String confirmation, required String second, required bool confirme}) {
+  final refus = mrbRefusReinit(
+      // Un poste RATTACHÉ à une mère ne supprime pas chez lui : la suppression physique se lance depuis la mère, qui la diffuse (Direction, 21/11/2026).
+      fileulRattache: ServiceInstallation.de(m).rattache,
+      droitAnnuler: true,
+      fenetreOuverte: cfbReglage(m, _idReinit, false) == true,
+      confirmation: confirmation,
+      nomClinique: IdentiteClinique.confirmationReinit,
+      second: second,
+      auteur: m.utilisateur,
+      mode: mrbModeSupprimer,
+      motif: motif,
+      suppressionConfirmee: confirme);
+  if (refus != null) return refus;
+  if (motif.trim().isEmpty) return const MrbRefus('motif_requis', 'Motif obligatoire : dire pourquoi le jeu de test est supprimé physiquement (journalisé).');
+  // Les comptes du jeu partent avec lui : jamais au prix de la dernière porte d'administrateur (Direction, 23/11/2026).
+  return cfbRefusSansAdministrateur(m, regleHeritee: true);
+}
+
+/// La sauvegarde qui précède la suppression est-elle une sauvegarde CHIFFRÉE du poste (`.sghx`, l'en-tête de l'export complet) qui existe ? Refus NOMMÉ sinon (`sauvegarde_absente`).
+/// Contrôle de structure, sans clé ; la RELECTURE par la clé de la clinique est faite à l'écriture ([ServiceBasePortable.exporterAvantSuppression]).
+MrbRefus? cfbRefusSauvegarde(String? sauvegarde) {
+  const refus = MrbRefus('sauvegarde_absente', 'La suppression physique ne s’exécute que si une sauvegarde CHIFFRÉE du poste (fichier .sghx) a été écrite et relue : aucune n’est fournie, rien n’est supprimé.',
+      geste: 'Recommencer : le poste écrit la sauvegarde chiffrée (clé de la clinique) avant de supprimer.');
+  if (sauvegarde == null || sauvegarde.trim().isEmpty || !sauvegarde.endsWith('.sghx')) return refus;
+  try {
+    ExportPortable.lireManifeste(File(sauvegarde).readAsBytesSync());
+    return null;
+  } catch (_) {
+    return refus;
+  }
+}
+
+/// LA SAUVEGARDE CHIFFRÉE d'avant la suppression physique (Direction, 21/11/2026) : celle du poste (`ServiceBasePortable`, fichier `.sghx`, clé de la clinique), écrite PUIS RELUE (empreinte).
+/// Rend son chemin ; lève un refus nommé (`ErreurExport`) si le service n'est pas en place, si la clé manque, si l'écriture échoue ou si la relecture échoue : l'appelant ne supprime alors rien.
+Future<String> cfbSauvegardeChiffreeAvantSuppression(Magasin m) async {
+  final s = ServiceBasePortable.de(m);
+  if (s == null) {
+    throw refusPoste('SAUVEGARDE_INDISPONIBLE', 'le service de sauvegarde chiffrée n’est pas en place sur ce poste : rien n’est supprimé', 'Redémarrer le poste, puis recommencer.');
+  }
+  return (await s.exporterAvantSuppression()).chemin;
+}
+
+/// LA SUPPRESSION PHYSIQUE COMPLÈTE : (1) les gardes, AVANT toute écriture (refus nommé : fileul rattaché, fenêtre fermée, nom, second profil, motif, confirmation) ; (2) la sauvegarde CHIFFRÉE du poste,
+/// écrite PUIS RELUE ; (3) la suppression, seulement si (2) a réussi. Une écriture ou une relecture qui échoue lève (`ErreurExport` ou l'exception du disque) et RIEN n'est supprimé.
+Future<({CfbPlanVidage bilan, String sauvegarde})> cfbSupprimerAvecSauvegardeChiffree(Magasin m, {required String motif, required String confirmation, required String second}) async {
+  final refus = cfbRefusSuppressionPhysique(m, motif: motif, confirmation: confirmation, second: second, confirme: true);
+  if (refus != null) throw CfbRefusArchivage(refus.motif, code: refus.code, geste: refus.geste);
+  final chemin = await cfbSauvegardeChiffreeAvantSuppression(m);
+  final bilan = cfbSupprimerJeuPhysiquement(m, motif: motif, confirmation: confirmation, second: second, confirme: true, sauvegarde: chemin);
+  return (bilan: bilan, sauvegarde: chemin);
+}
+
+/// LA SUPPRESSION PHYSIQUE REÇUE DE LA MÈRE (Direction, 21/11/2026) : la mère annonce, par son changement d'époque, qu'elle a supprimé physiquement son jeu de test ; ce poste fileul RATTACHÉ purge
+/// alors l'activité de son magasin (mêmes collections, mêmes conservées, mêmes fiches fictives des référentiels que [cfbViderActivite]) et le dit en une ligne de trace (RG-12). Les gardes (second
+/// profil, nom de la clinique, sauvegarde chiffrée) ont été tenues à la mère : ce poste n'a rien à confirmer, il suit. Sans effet sur un poste NON rattaché. Les saisies non encore envoyées ont
+/// été exportées par le moteur avant (fichier `.export-*.json` à côté de la base de synchronisation). Rend le bilan, ou `null` si ce poste n'est pas rattaché.
+CfbPlanVidage? cfbPurgerSurSuppressionDeLaMere(Magasin m, int epoque) {
+  if (!ServiceInstallation.de(m).rattache) return null;
+  return cfbViderActivite(m, 'Suppression physique décidée à la mère (époque $epoque)', trace: {'origine': 'mere', 'epoque': epoque});
+}
+
+/// Le geste : les mêmes gardes que [cfbRefusSuppressionPhysique], levées ici en [CfbRefusArchivage] avant toute écriture.
+CfbPlanVidage cfbSupprimerJeuPhysiquement(Magasin m,
+    {required String motif, required String confirmation, required String second, required bool confirme, required String? sauvegarde}) {
+  final refus = cfbRefusSuppressionPhysique(m, motif: motif, confirmation: confirmation, second: second, confirme: confirme) ?? cfbRefusSauvegarde(sauvegarde);
+  if (refus != null) throw CfbRefusArchivage(refus.motif, code: refus.code, geste: refus.geste);
+  // UNE seule ligne de trace dans le journal neuf (RG-12) : qui (l'acteur de la session), quand, combien, avec qui en second et quelle sauvegarde précède.
+  return cfbViderActivite(m, motif.trim(), trace: {'secondProfil': second.trim(), 'sauvegardePrealable': sauvegarde!, 'sauvegardeChiffree': true});
 }
 
 /// Le geste complet, de la confirmation au toast : motif obligatoire, confirmation dangereuse qui DIT que rien n'est supprimé, puis l'archivage. Partagé par
 /// l'onglet « Jeux de test » et le bouton de l'onglet « Installation » : un seul chemin, un seul bilan. Rend le bilan, ou `null` si l'agent renonce.
 Future<CfbBilanArchivage?> cfbLancerArchivage(BuildContext ctx, ContexteEcran c) async {
   final m = c.magasin;
-  final conservees = {...cfbEssentielles, ...cfbCollectionsTechniques};
+  final conservees = cfbCollectionsConservees();
   final nb = [for (final n in cfbNomsCollections()) if (!conservees.contains(n) && m.collection(n).actives.isNotEmpty) n].length;
   final motif = await confirmerAvecMotif(ctx,
       titre: 'Archiver le jeu de démonstration ?',
       message:
-          'Les fiches actives des $nb tables d’activité (patients, consultations, factures, écritures, brouillons compris, files d’attente, notifications…) passent à l’état archivé, avec le motif « $cfbMotifArchivageJeuDemo ». Rien n’est supprimé (RG-14) : tout se retrouve et se restaure depuis la Corbeille, à une seule exception : les paiements de démonstration des échéances fiscales, données fictives et non pièces comptables, sont SUPPRIMÉS (le journal dit combien). Le personnel, les tarifs, le plan comptable, les comptes, les droits, l’identité et le journal d’audit ne bougent pas. Générer une sauvegarde d’abord.',
+          'Les fiches actives des $nb tables d’activité (patients, consultations, factures, écritures, brouillons compris, files d’attente, notifications…) passent à l’état archivé, avec le motif « $cfbMotifArchivageJeuDemo ». Rien n’est supprimé : tout se retrouve et se restaure depuis la Corbeille, à une seule exception : les paiements de démonstration des échéances fiscales, données fictives et non pièces comptables, sont SUPPRIMÉS (le journal dit combien). Le personnel, les tarifs, le plan comptable, les comptes, les droits, l’identité et le journal d’audit ne bougent pas. Générer une sauvegarde d’abord.',
       libelleOk: 'Archiver le jeu de démonstration',
       dangereux: true);
   if (motif == null || !ctx.mounted) return null;
@@ -212,7 +372,8 @@ Future<CfbBilanArchivage?> cfbLancerArchivage(BuildContext ctx, ContexteEcran c)
 /// `S.reset()` : la base revient au jeu initial, paramétrage compris. L'autorisation de réinitialiser (une bascule du poste, non une donnée du jeu) survit.
 Future<void> cfbRegenererJeu(Magasin m, String motif) async {
   for (final n in cfbNomsCollections()) {
-    final lignes = [for (final f in (jsonDecode(await CfbJeu.charger(n)) as List)) (f as Map).cast<String, Object?>()];
+    // Une collection d'activité créée à l'usage (`cfbActiviteHorsJeu`) n'a pas de fichier de jeu : elle revient VIDE, comme au jeu livré.
+    final lignes = Magasin.collectionsDuJeu.contains(n) ? [for (final f in (jsonDecode(await CfbJeu.charger(n)) as List)) (f as Map).cast<String, Object?>()] : <Fiche>[];
     m.collection(n).remplacerContenu(lignes);
   }
   final reglages = m.collection('reglages');
@@ -238,7 +399,7 @@ List<CfbLigneCorbeille> cfbCorbeille(Magasin m) {
   for (final n in cfbNomsCollections()) {
     final col = m.collection(n);
     final (mod, ent) = cfbLibelleCollection(n);
-    for (final f in col.archivees) {
+    for (final f in col.archiveesAvecJeu) {
       final i = cfbInfosArchivage(m, col, f);
       out.add(CfbLigneCorbeille(collection: n, module: mod, entite: ent, libelle: cfbLibelleElement(f), refId: '${f['id']}', archiveLe: i.le, archivePar: i.par, motif: i.motif));
     }
@@ -258,7 +419,7 @@ class EcranSysteme extends StatefulWidget with EcranMaquette {
   String get description => 'Configuration technique, environnement d’exécution et outils de maintenance du prototype.';
   @override
   String get regle =>
-      'Les paramètres décrivent l’installation technique et ne se saisissent pas ici. L’onglet Corbeille, lui, agit : RG-14 — rien n’est jamais supprimé, tout ce qui a été archivé dans n’importe quel module s’y retrouve et s’y restaure.';
+      'Les paramètres décrivent l’installation technique et ne se saisissent pas ici. L’onglet Corbeille, lui, agit : rien n’est jamais supprimé, tout ce qui a été archivé dans n’importe quel module s’y retrouve et s’y restaure.';
 
   @override
   State<EcranSysteme> createState() => _EtatSysteme();
@@ -276,11 +437,19 @@ class _Relais extends StatelessWidget {
     if (nav == null) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const NoteSigh(
-          'Le relais en ligne (apps/web) est opaque : il transporte les opérations chiffrées entre la mère, les fileuls et les mobiles, sans jamais les lire. Ses écrans ne sont plus au ruban : ils sont ici.',
+          'Le relais en ligne (apps/web) est opaque : il transporte les opérations chiffrées entre la mère, les fileuls et les mobiles, sans jamais les lire. Ses écrans sont aussi au ruban « Poste mère ».',
           ton: TonSigh.info,
           icone: LucideIcons.cloud),
       const SizedBox(height: 12),
-      GroupesCartes(domaines: nav.manifeste.cartesParametres(nav.matrice, c.role, estMere: estMere, domaines: const {'Relais en ligne'}), nav: nav, aller: c.aller),
+      // 08/12/2026 (nuit) : le ruban « Relais en ligne » disparaît, son méga-menu passe au ruban « Poste mère » ; les cartes de cet onglet restent celles du relais (module RLS).
+      GroupesCartes(
+          domaines: [
+            for (final d in nav.manifeste.cartesParametres(nav.matrice, c.role,
+                estMere: estMere, domaines: const {DonneesNavigation.domaineRubanRelais, DonneesNavigation.domaineRubanPosteMere}))
+              if (d.rangees.any((r) => r.code == 'RLS')) DomaineRuban(nom: d.nom, icone: d.icone, rangees: [for (final r in d.rangees) if (r.code == 'RLS') r]),
+          ],
+          nav: nav,
+          aller: c.aller),
     ]);
   }
 }
@@ -297,8 +466,9 @@ class _EtatSysteme extends State<EcranSysteme> {
               OngletDef(id: 'installation', libelle: 'Installation et données', construire: (_) => _Installation(c: c, rafraichir: () => setState(() {}))),
               OngletDef(id: 'corbeille', libelle: 'Corbeille', compte: cfbCorbeille(c.magasin).length, construire: (_) => _Corbeille(c: c)),
               OngletDef(id: 'activites', libelle: 'Primes et évaluations', construire: (_) => _ActivitesPaie(c: c)),
-              OngletDef(id: 'bareme', libelle: 'Barème NS 131', construire: (_) => _Bareme(c: c)),
-              OngletDef(id: 'reinitialisation', libelle: 'Jeux de test', construire: (_) => _JeuxDeTest(c: c, rafraichir: () => setState(() {}))),
+              OngletDef(id: 'bareme', libelle: 'Barème d’évaluation', construire: (_) => _Bareme(c: c)),
+              // Build « sans jeu » : l'onglet est ABSENT (il n'y a plus de jeu à régénérer, archiver ou supprimer).
+              if (LivraisonJeu.avecJeu) OngletDef(id: 'reinitialisation', libelle: 'Jeux de test', construire: (_) => _JeuxDeTest(c: c, rafraichir: () => setState(() {}))),
               OngletDef(id: 'relais', libelle: 'Relais en ligne', construire: (_) => _Relais(c: c, estMere: widget.estMere)),
               OngletDef(id: 'scans', libelle: 'Scans numérisés', construire: (_) => const PanneauScansPoste()),
               OngletDef(id: 'parametres', libelle: 'Paramètres', construire: (_) => PanneauParametres(c: c, estMere: widget.estMere)),
@@ -449,7 +619,7 @@ class _Installation extends StatelessWidget {
       CarteSigh(
           titre: 'Maintenance du prototype',
           child: Wrap(spacing: 8, runSpacing: 8, children: [
-            if (c.droit.editer) BoutonSigh(libelle: 'Réinitialiser le jeu de données', icone: LucideIcons.rotateCcw, variante: VarianteBouton.danger, onPressed: () => _reinitialiser(context)),
+            if (c.droit.editer && LivraisonJeu.avecJeu) BoutonSigh(libelle: 'Réinitialiser le jeu de données', icone: LucideIcons.rotateCcw, variante: VarianteBouton.danger, onPressed: () => _reinitialiser(context)),
             BoutonSigh(libelle: 'Exporter les données', icone: LucideIcons.download, variante: VarianteBouton.secondaire, onPressed: () => _exporter(context)),
             if (CleLocale.courante != null)
               BoutonSigh(
@@ -461,10 +631,6 @@ class _Installation extends StatelessWidget {
             if (cfbPlanDuSiteActif(c.magasin)) BoutonSigh(libelle: 'Plan du site', icone: LucideIcons.map, variante: VarianteBouton.secondaire, onPressed: () => c.aller('plan-du-site')),
             BoutonSigh(libelle: 'Sauvegardes', icone: LucideIcons.databaseBackup, variante: VarianteBouton.secondaire, onPressed: () => c.aller('m14-sauvegardes')),
           ])),
-      cfbNote(
-          'Ce prototype fonctionne intégralement hors ligne : la feuille de style, les polices, la bibliothèque de graphiques et les icônes sont hébergées dans le dossier du projet. Aucune requête réseau n’est émise.',
-          ton: 'success',
-          icone: LucideIcons.wifiOff),
     ]);
   }
 }
@@ -482,7 +648,7 @@ class _Corbeille extends StatelessWidget {
     final note = r.collection == 'postes' && fiche != null ? cfaNoteRestaurationPoste(fiche, c.magasin.collection('postes').actives) : null;
     final ok = await confirmerSigh(ctx,
         titre: 'Restaurer « ${r.libelle} » ?',
-        message: 'La fiche réapparaîtra dans ${r.entite} (${r.module}) et redeviendra modifiable. La restauration est journalisée (RG-12).${note == null ? '' : ' $note'}',
+        message: 'La fiche réapparaîtra dans ${r.entite} (${r.module}) et redeviendra modifiable. La restauration est journalisée.${note == null ? '' : ' $note'}',
         libelleOk: 'Restaurer');
     if (!ok || !ctx.mounted) return;
     c.magasin.collection(r.collection).restaurer(r.refId);
@@ -497,10 +663,10 @@ class _Corbeille extends StatelessWidget {
       cfaKpis([
         CfaKpi('Fiches archivées', nombre(rows.length), 'trash-2', rows.isNotEmpty ? 'warning' : 'success'),
         CfaKpi('Modules concernés', nombre(modules.length), 'layers', 'info'),
-        const CfaKpi('Suppression définitive', 'Impossible', 'shield-check', 'success', 'RG-14 — archivage logique'),
+        const CfaKpi('Suppression définitive', 'Impossible', 'shield-check', 'success', 'Archivage logique'),
       ]),
       cfbNote(
-          'RG-14 — aucune donnée n’est jamais supprimée physiquement. Archiver retire la fiche des listes de travail ; la restaurer la remet exactement où elle était, et l’opération est journalisée dans les deux sens.'),
+          'Aucune donnée n’est jamais supprimée physiquement. Archiver retire la fiche des listes de travail ; la restaurer la remet exactement où elle était, et l’opération est journalisée dans les deux sens.'),
       if (rows.isEmpty)
         const CarteSigh(titre: 'Corbeille', child: VideSigh('La corbeille est vide — aucune fiche archivée.', icone: LucideIcons.trash2))
       else
@@ -571,7 +737,7 @@ class _Bareme extends StatelessWidget {
       return;
     }
     final motif = await confirmerAvecMotif(ctx,
-        titre: 'Autoriser la modification du barème NS 131 ?',
+        titre: 'Autoriser la modification du barème d’évaluation ?',
         message:
             'Le barème fixe les retenues sur salaire. L’ouvrir rend ses critères et ses taux modifiables depuis l’écran « Évaluations ».\n\nChaque modification demandera sa portée — évaluations à venir seulement, ou évaluations déjà prononcées comprises. Refermer la porte après usage évite qu’elle reste ouverte des mois durant.',
         libelleOk: 'Autoriser la modification',
@@ -592,7 +758,7 @@ class _Bareme extends StatelessWidget {
         cfbNote('L’activité « ${paiBasculeNs131.libelle} » est fermée (onglet « Primes et évaluations ») : le barème reste consultable ici, mais aucune retenue ne remonte à la paie et l’écran des évaluations est retiré du menu.',
             ton: 'warning', icone: LucideIcons.toggleLeft),
       cfbNote(
-          'Le barème d’évaluation ${cfbNs131.reference} fixe les retenues appliquées au salaire brut. Sa modification est fermée par défaut. L’ouvrir ici rend le barème modifiable à l’écran « Évaluations » — et l’ouverture est journalisée. Chaque modification demandera ensuite sa portée : évaluations à venir seulement, ou évaluations déjà prononcées comprises.',
+          'Le barème d’évaluation fixe les retenues appliquées au salaire brut. Sa modification est fermée par défaut. L’ouvrir ici rend le barème modifiable à l’écran « Évaluations » — et l’ouverture est journalisée. Chaque modification demandera ensuite sa portée : évaluations à venir seulement, ou évaluations déjà prononcées comprises.',
           ton: ouverte ? 'warning' : 'info',
           icone: ouverte ? LucideIcons.lockOpen : LucideIcons.lock),
       CarteSigh(
@@ -600,7 +766,6 @@ class _Bareme extends StatelessWidget {
           child: cfaPile([
             DescListeSigh([
               ('État', ouverte ? const BadgeSigh('Ouverte', ton: TonSigh.attention) : const BadgeSigh('Fermée', ton: TonSigh.succes)),
-              ('Référence', cfbNs131.reference),
               ('En vigueur depuis', dateFR(DateTime.parse(cfbNs131.dateEffet))),
               ('Critères au barème', nombre(c.magasin.collection('baremeNS131').actives.length)),
               ('Versions antérieures', nombre(c.magasin.collection('historiqueBareme').actives.length)),
@@ -666,7 +831,7 @@ class _ActivitesPaie extends StatelessWidget {
     }
     final ok = await confirmerSigh(ctx,
         titre: 'Rouvrir l’activité « ${b.libelle} » ?',
-        message: 'Les écrans concernés reviennent au menu avec leurs données, et le calcul de la paie reprend la note ${b.source}.',
+        message: 'Les écrans concernés reviennent au menu avec leurs données, et le calcul de la paie reprend la note de service.',
         libelleOk: 'Rouvrir l’activité');
     if (!ok || !ctx.mounted) return;
     _col.mettreAJour(fiche['id'], {'actif': true, 'rouvertLe': cfbIso(c.aujourdhui), 'rouvertPar': acteur(c).nom});
@@ -686,7 +851,7 @@ class _ActivitesPaie extends StatelessWidget {
     final lignes = <(String, Object)>[
       ('État', ouverte ? const BadgeSigh('Ouverte', ton: TonSigh.succes) : const BadgeSigh('Fermée', ton: TonSigh.attention)),
       ('Écrans concernés', b.ecrans.join(', ')),
-      ('Barème', 'Note de service ${b.source}, reprise du logiciel d’origine et non encore remplacée par une note de la clinique.'),
+      ('Barème', 'Note de service reprise du logiciel d’origine et non encore remplacée par une note de la clinique.'),
       if (!ouverte && fermante != null) ...[
         ('Fermée le', _date(fermante['fermeLe'])),
         ('Par', '${fermante['fermePar'] ?? '—'}'),
@@ -722,7 +887,7 @@ class _ActivitesPaie extends StatelessWidget {
     final fermetures = CfbFermetures.depuis(_col.toutes);
     return cfaPile([
       cfbNote(
-          'Deux activités de la paie s’ouvrent et se ferment ici. Elles arrivent OUVERTES à l’installation. Fermer l’une retire ses écrans du menu pour tous les rôles, et le calcul de la paie cesse de l’appliquer : plus aucune prime de la note NS 132, ou plus aucune retenue d’évaluation NS 131. Les bulletins déjà enregistrés ne sont jamais recalculés. Chaque geste est daté, signé et journalisé.',
+          'Deux activités de la paie s’ouvrent et se ferment ici. Elles arrivent OUVERTES à l’installation. Fermer l’une retire ses écrans du menu pour tous les rôles, et le calcul de la paie cesse de l’appliquer : plus aucune prime de la note de service, ou plus aucune retenue d’évaluation. Les bulletins déjà enregistrés ne sont jamais recalculés. Chaque geste est daté, signé et journalisé.',
           icone: LucideIcons.slidersHorizontal),
       for (final b in paiBascules) _carte(context, b, fermetures),
     ]);
@@ -775,42 +940,99 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
   }
 
   /// LA SUPPRESSION PHYSIQUE : seconde porte, nommée, qui CONTREDIT RG-14 et le dit. Gardée pour un poste d'essai qu'on remet à neuf (jamais pour la mise en
-  /// production, qui archive) : le motif d'abord, puis une confirmation à part dont le titre et le bouton disent « suppression physique ».
+  /// production, qui archive). Prudence : une SAUVEGARDE de tout le magasin est écrite d'abord (le geste s'arrête si elle échoue), le NOM DE LA CLINIQUE est saisi à l'identique, un SECOND PROFIL
+  /// (une autre personne) confirme, le motif est obligatoire, puis une dernière confirmation dont le titre et le bouton disent « suppression physique ».
   Future<void> _viderPhysiquement(BuildContext ctx, CfbPlanVidage plan) async {
-    final motif = await confirmerAvecMotif(ctx,
-        titre: 'Suppression physique des jeux de test ?',
-        message:
-            'Les ${plan.tables} tables d’activité seront VIDÉES, la Corbeille et le journal d’audit aussi. Ce n’est pas l’archivage : c’est une suppression physique, qui contredit RG-14 et ne se défait pas. Pour mettre le poste en production, utiliser « Archiver le jeu de démonstration ».',
-        libelleOk: 'Continuer',
-        dangereux: true);
-    if (motif == null || !ctx.mounted) return;
+    // Un poste fileul RATTACHÉ ne supprime pas chez lui : refus nommé, dit où aller, avant même le formulaire.
+    final depuisFileul = ServiceInstallation.de(c.magasin).rattache ? mrbRefusSuppressionDepuisFileul : null;
+    if (depuisFileul != null) {
+      ToastsSigh.afficher(ctx, 'Suppression refusée (${depuisFileul.code}).', type: TypeToast.erreur, detail: '${depuisFileul.motif} ${depuisFileul.geste}');
+      return;
+    }
+    final saisie = await _saisirSuppression(ctx, plan);
+    if (saisie == null || !ctx.mounted) return;
     final sure = await confirmerSigh(ctx,
         titre: 'Suppression physique : dernière confirmation',
         message:
-            'Vous allez SUPPRIMER PHYSIQUEMENT ${nombre(plan.enregistrements)} enregistrements, sans archivage ni retour possible depuis la Corbeille. Les numéros de dossier et de pièce repartiront du début. Une sauvegarde préalable est indispensable.',
+            'Vous allez SUPPRIMER PHYSIQUEMENT ${nombre(plan.enregistrements)} enregistrements : toutes les fiches d’activité, ARCHIVÉES COMPRISES, la Corbeille et le journal d’audit, sans retour possible. Second profil : ${saisie.second}. Une sauvegarde CHIFFRÉE de tout le magasin (clé de la clinique) est écrite puis relue d’abord : si elle échoue, rien n’est supprimé. Les numéros de dossier et de pièce repartiront du début.',
         libelleOk: 'Supprimer physiquement',
         libelleAnnuler: 'Renoncer',
         dangereux: true);
     if (!sure || !ctx.mounted) return;
-    final bilan = cfbViderActivite(c.magasin, motif);
-    setState(() => _bilan = null);
-    ToastsSigh.afficher(ctx, cfbToastVidage(bilan), type: TypeToast.succes, detail: 'Suppression physique faite. Paramétrage, référentiels, comptes et droits conservés.');
+    try {
+      final r = await cfbSupprimerAvecSauvegardeChiffree(c.magasin, motif: saisie.motif, confirmation: saisie.confirmation, second: saisie.second);
+      setState(() => _bilan = null);
+      if (ctx.mounted) {
+        ToastsSigh.afficher(ctx, cfbToastVidage(r.bilan), type: TypeToast.succes, detail: 'Suppression physique faite. Sauvegarde chiffrée préalable : ${r.sauvegarde}. Paramétrage, référentiels, comptes et droits conservés.');
+      }
+    } on CfbRefusArchivage catch (e) {
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Suppression refusée (${e.code}).', type: TypeToast.erreur, detail: '${e.motif} ${e.geste}'.trim());
+    } on ErreurExport catch (e) {
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Suppression annulée : la sauvegarde chiffrée préalable a échoué, rien n’est supprimé.', type: TypeToast.erreur, detail: '${e.refus.motif} ${e.refus.geste}');
+    } catch (e) {
+      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Suppression annulée : la sauvegarde chiffrée préalable a échoué, rien n’est supprimé.', type: TypeToast.erreur, detail: '$e');
+    }
     rafraichir();
   }
 
+  /// Le formulaire de la suppression physique : nom de la clinique, second profil, motif. Le bouton ne part que si les gardes du domaine ([cfbRefusSuppressionPhysique]) passent.
+  Future<({String confirmation, String second, String motif})?> _saisirSuppression(BuildContext ctx, CfbPlanVidage plan) {
+    final nom = TextEditingController(), second = TextEditingController(), motif = TextEditingController();
+    final erreur = ValueNotifier<String?>(null);
+    InputDecoration deco(String libelle) => InputDecoration(isDense: true, filled: true, fillColor: Colors.white, labelText: libelle, border: const OutlineInputBorder());
+    return afficherModale<({String confirmation, String second, String motif})>(ctx,
+        titre: 'Suppression physique des jeux de test ?',
+        taille: TailleModale.sm,
+        corps: ValueListenableBuilder<String?>(
+            valueListenable: erreur,
+            builder: (_, e, __) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(
+                      'Les ${plan.tables} tables d’activité seront VIDÉES, archives comprises (y compris ce que les utilisateurs ou la mise en production ont archivé), ainsi que la Corbeille et le journal d’audit (une seule ligne de trace reste). Ce n’est pas l’archivage : c’est une suppression physique, qui ne se défait pas. Pour mettre le poste en production, utiliser « Archiver le jeu de démonstration ».',
+                      style: const TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
+                  const SizedBox(height: 12),
+                  TextField(key: const Key('cfb:supprimer:clinique'), controller: nom, decoration: deco('Nom de la clinique, à l’identique *'), onChanged: (_) => erreur.value = null),
+                  const SizedBox(height: 8),
+                  TextField(key: const Key('cfb:supprimer:second'), controller: second, decoration: deco('Second profil (Direction), une autre personne *'), onChanged: (_) => erreur.value = null),
+                  const SizedBox(height: 8),
+                  TextField(key: const Key('cfb:supprimer:motif'), controller: motif, minLines: 2, maxLines: 3, decoration: deco('Motif *'), onChanged: (_) => erreur.value = null),
+                  if (e != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(e, key: const Key('cfb:supprimer:erreur'), style: const TextStyle(color: JetonsShell.danger600, fontSize: 12, height: 16 / 12))),
+                ])),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('cfb:supprimer:continuer'),
+                  libelle: 'Continuer',
+                  variante: VarianteBouton.danger,
+                  onPressed: () {
+                    final refus = cfbRefusSuppressionPhysique(c.magasin, motif: motif.text, confirmation: nom.text, second: second.text, confirme: true);
+                    if (refus != null) {
+                      erreur.value = refus.motif;
+                      return;
+                    }
+                    Navigator.of(ctx, rootNavigator: true).pop((confirmation: nom.text.trim(), second: second.text.trim(), motif: motif.text.trim()));
+                  }),
+            ]);
+  }
+
+  /// RÉGÉNÉRER n'est PAS vider : c'est `S.reset()`, qui REMET le jeu de démonstration LIVRÉ (les fiches fictives reviennent, les saisies réelles disparaissent). Le message et le toast le disent,
+  /// pour qu'on ne le prenne pas pour une purge (Direction, 21/11/2026). Pour retirer les données de test : « Archiver le jeu de démonstration » (rien n'est perdu) ou la suppression physique.
   Future<void> _regenerer(BuildContext ctx) async {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Régénérer entièrement le jeu de démonstration ?',
-        message: 'Toute la base est remplacée par le jeu initial, paramétrage compris. À n’utiliser que sur un poste de démonstration.',
+        message:
+            'Toute la base est remplacée par le jeu initial, paramétrage compris. ATTENTION : cette commande REMET LES DONNÉES DE TEST (patients, factures, prestataires fictifs…) ; elle ne vide rien. Pour RETIRER les données de test d’un poste, utiliser « Archiver le jeu de démonstration » (mise en production) ou, pour un poste d’essai, la suppression physique. À n’utiliser que sur un poste de démonstration.',
         libelleOk: 'Régénérer',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
     try {
       await cfbRegenererJeu(c.magasin, motif);
-      if (ctx.mounted) ToastsSigh.afficher(ctx, 'Jeu de démonstration régénéré.', type: TypeToast.succes);
+      if (ctx.mounted) {
+        ToastsSigh.afficher(ctx, 'Jeu de démonstration régénéré.', type: TypeToast.succes, detail: 'Les données de test sont de retour. Pour les retirer : « Archiver le jeu de démonstration ».');
+      }
     } catch (e) {
       if (ctx.mounted) ToastsSigh.afficher(ctx, 'Régénération impossible : $e', type: TypeToast.erreur);
     }
+    setState(() => _bilan = null);
     rafraichir();
   }
 
@@ -837,8 +1059,8 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
     final m = c.magasin;
     final noms = cfbNomsCollections();
     final tailles = {for (final n in noms) n: m.collection(n).toutes.length};
-    final plan = cfbPlanVidage(tailles, {...cfbEssentielles, ...cfbCollectionsTechniques});
-    final conservees = [for (final n in cfbEssentielles) if (tailles.containsKey(n)) n];
+    final plan = cfbPlanVidage(tailles, cfbCollectionsConservees());
+    final conservees = [for (final n in cfbCollectionsConservees()) if (tailles.containsKey(n) && !cfbCollectionsTechniques.contains(n)) n];
     final actives = {for (final n in plan.collections) n: m.collection(n).actives.length};
     // `echeancesFiscales` reste en service (ses paiements fictifs sont retirés, la fiche n'est pas archivée) : elle ne figure pas parmi les collections archivées.
     final aArchiver = [for (final e in actives.entries) if (e.value > 0 && e.key != 'echeancesFiscales') e.key];
@@ -880,7 +1102,7 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
                 : cfaPile([a, b], espace: 12);
           })),
       cfbNote(
-          'Mettre le poste en production, c’est ARCHIVER le jeu de démonstration (RG-14 : rien n’est supprimé). Chaque fiche active garde son contenu, passe à l’état archivé avec le motif « $cfbMotifArchivageJeuDemo », l’auteur et la date, et se restaure depuis la Corbeille. Seule exception : le paiement de démonstration d’une échéance fiscale est une donnée fictive, il est SUPPRIMÉ (échéance remise à non payée, une ligne du journal dit combien) et n’est rangé nulle part. Les brouillons sont archivés comme les autres, jamais validés. L’administrateur, les réglages, les référentiels, le journal d’audit et les compteurs de numérotation ne sont pas touchés : un code archivé n’est jamais réattribué (RG-01).'),
+          'Mettre le poste en production, c’est ARCHIVER le jeu de démonstration (rien n’est supprimé). Chaque fiche active garde son contenu, passe à l’état archivé avec le motif « $cfbMotifArchivageJeuDemo », l’auteur et la date, et se restaure depuis la Corbeille. Seule exception : le paiement de démonstration d’une échéance fiscale est une donnée fictive, il est SUPPRIMÉ (échéance remise à non payée, une ligne du journal dit combien) et n’est rangé nulle part. Les brouillons sont archivés comme les autres, jamais validés. L’administrateur, les réglages, les référentiels, le journal d’audit et les compteurs de numérotation ne sont pas touchés : un code archivé n’est jamais réattribué.'),
       if (_bilan != null) _carteBilan(_bilan!),
       if (autorisee)
         CarteSigh(
@@ -900,10 +1122,10 @@ class _EtatJeuxDeTest extends State<_JeuxDeTest> {
         const CarteSigh(titre: 'Mise en production', child: VideSigh('Réinitialisation verrouillée — activer l’autorisation ci-dessus pour la rendre possible.', icone: LucideIcons.lock)),
       if (autorisee && c.droit.editer)
         CarteSigh(
-            titre: 'Suppression physique (hors RG-14)',
+            titre: 'Suppression physique',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const NoteSigh(
-                  'La suppression physique CONTREDIT RG-14 : les fiches d’activité, la Corbeille et le journal d’audit sont vidés, sans retour possible, et les numéros de dossier et de pièce repartent du début. Elle ne sert qu’à remettre à neuf un poste d’essai. Pour la mise en production, archiver.',
+                  'La suppression physique CONTREDIT le principe « rien ne se supprime » : les fiches d’activité, la Corbeille et le journal d’audit sont vidés, sans retour possible, et les numéros de dossier et de pièce repartent du début. Elle ne sert qu’à remettre à neuf un poste d’essai. Pour la mise en production, archiver.',
                   ton: TonSigh.attention,
                   icone: LucideIcons.triangleAlert),
               const SizedBox(height: 12),

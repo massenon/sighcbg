@@ -18,8 +18,8 @@
     "stock": 10,
     "emplacement": "Rayon B — Casier 2",
     "fournisseur": "UBIPHARM",
-    "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-    "lotImport": "IMPORT-SAGE-20260715",
+    "source": "Reprise de stock (jeu de démonstration)",
+    "lotImport": "IMPORT-DEMO-20260715",
     "dateImport": "2026-07-15",
     "quantiteImportee": 50,
     "valoriseSage": true,
@@ -42,8 +42,8 @@
     "stock": 2,
     "emplacement": "Rayon C — Casier 3",
     "fournisseur": "NATIFOURN",
-    "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-    "lotImport": "IMPORT-SAGE-20260715",
+    "source": "Reprise de stock (jeu de démonstration)",
+    "lotImport": "IMPORT-DEMO-20260715",
     "dateImport": "2026-07-15",
     "quantiteImportee": 24,
     "valoriseSage": true,
@@ -66,8 +66,8 @@
     "stock": 50,
     "emplacement": "Rayon D — Casier 4",
     "fournisseur": "MEDIPLUS",
-    "source": "SAGE_100_GESTION_COMMERCIALE_15.01",
-    "lotImport": "IMPORT-SAGE-20260715",
+    "source": "Reprise de stock (jeu de démonstration)",
+    "lotImport": "IMPORT-DEMO-20260715",
     "dateImport": "2026-07-15",
     "quantiteImportee": 50,
     "valoriseSage": true,
@@ -724,7 +724,7 @@
  },
  "cas": [
   {
-   "nom": "médecin, patient non assuré : ordonnance, facture, tâches encaissement et dispensation, au PRIX D’ACHAT du catalogue (RG-02)",
+   "nom": "médecin, patient non assuré : ordonnance, facture, tâches encaissement et dispensation, au PRIX D’ACHAT du catalogue",
    "params": {
     "piece": {
      "id": "PIECE-1",
@@ -1233,7 +1233,7 @@
    }
   },
   {
-   "nom": "carte EXPIRÉE : facturation intégrale au patient (RG-09)",
+   "nom": "carte EXPIRÉE : facturation intégrale au patient",
    "params": {
     "piece": {
      "id": "PIECE-1",
@@ -3366,7 +3366,7 @@
    }
   },
   {
-   "nom": "stock insuffisant : refus nommé (RG-03), jamais un stock négatif",
+   "nom": "stock insuffisant : refus nommé, jamais un stock négatif",
    "params": {
     "piece": {
      "id": "PIECE-1",
@@ -3398,7 +3398,7 @@
    },
    "preparation": null,
    "sortie": {
-    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3 (RG-03).",
+    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3.",
     "code": "STOCK_INSUFFISANT",
     "geste": "Corriger la quantité ou demander un transfert du gros.",
     "retour": null,
@@ -3446,7 +3446,7 @@
    },
    "preparation": null,
    "sortie": {
-    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3 (RG-03).",
+    "erreur": "Stock insuffisant pour « ACE MISO 200 µg 1 CP » : disponible : 2 ; demandé : 3.",
     "code": "STOCK_INSUFFISANT",
     "geste": "Corriger la quantité ou demander un transfert du gros.",
     "retour": null,

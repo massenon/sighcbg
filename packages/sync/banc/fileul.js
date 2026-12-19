@@ -100,7 +100,7 @@ function liste(c) {
 /* Séries annuelles (E3830) : la plage sert les dossiers créés l'année de la plage ; sinon un numéro provisoire, que la mère remplace en lisant la date de création. */
 function prochainNumero(annee) {
   const p = db.prepare("SELECT * FROM plage WHERE nom='patients'").get();
-  if (p && p.annee === annee && p.prochain <= p.fin) { db.prepare("UPDATE plage SET prochain=prochain+1 WHERE nom='patients'").run(); return `CBG/${p.prochain}/${String(annee).slice(-2)}`; }
+  if (p && p.annee === annee && p.prochain <= p.fin) { db.prepare("UPDATE plage SET prochain=prochain+1 WHERE nom='patients'").run(); return `CBG/${String(p.prochain).padStart(3, '0')}/${String(annee).slice(-2)}`; } // format du 09/12/2026 : rang sur 3 chiffres au moins
   return 'PROV-' + crypto.randomBytes(4).toString('hex');
 }
 

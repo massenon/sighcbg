@@ -46,7 +46,7 @@ void main() {
     final m = magasin(const []);
     await ouvrirM14(t, m, 'cfg-fiches-aide', role: validateur);
     expect(find.byKey(const Key('aide:attendues')), findsOneWidget);
-    expect(find.textContaining('Aucune des 9 fiches attendues n’est encore écrite'), findsOneWidget);
+    expect(find.textContaining('Sur les 9 fiches attendues : 0 rédigée, 0 validée. 9 reste(nt) à écrire.'), findsOneWidget);
     expect(find.text('Pas encore écrite'), findsNWidgets(9));
     for (final a in fichesAideAttendues) {
       expect(find.text('Q${a.numero}'), findsOneWidget, reason: 'Q${a.numero}');
@@ -60,9 +60,10 @@ void main() {
 
   casM14('rédiger : le gabarit s’ouvre, la fiche naît PROPOSÉE avec son auteur, rien n’est validé ; le rôle sans le geste ne voit pas « Valider »', (t) async {
     // un rôle qui écrit l'écran (matrice) mais n'a pas le geste de validation d'origine
-    final redacteur = ['admin', 'da', 'direction'].firstWhere((r) => !gesteReserve(gesteFichesAideValider)!.rolesDefaut.contains(r), orElse: () => '');
-    expect(redacteur, isNotEmpty, reason: 'au moins un rôle de l’écran n’a pas le geste d’origine');
+    // Depuis le 21/11/2026 l'administrateur détient le geste d'origine (Direction) : le rôle sans le geste est l'administrateur dont la fiche de rôle RETIRE le geste (décision de droits).
+    const redacteur = 'admin';
     final m = magasin(const []);
+    m.collection('rbac').inserer({'id': 'RBAC-TEST', 'role': redacteur, 'statut': 'actif', 'droitsGestes': {gesteFichesAideValider: false}});
     await ouvrirM14(t, m, 'cfg-fiches-aide', role: redacteur);
     expect(find.byKey(const Key('aide:sans-geste')), findsOneWidget);
     await toucherM14(t, find.byKey(const Key('aide:nouvelle')));
@@ -76,7 +77,7 @@ void main() {
     expect(f['titre'], 'Enregistrer un courrier entrant');
     expect(f['motsCles'], ['courrier entrant', 'courrier arrivée']);
     expect(f['etapes'], ['Ouvrir l’écran du courrier', 'Choisir « arrivée »']);
-    expect('${f['auteurId']}', isNotEmpty, reason: 'l’auteur est nommé (RG-12) : sa comparaison au validateur se fait sur l’identifiant');
+    expect('${f['auteurId']}', isNotEmpty, reason: 'l’auteur est nommé : sa comparaison au validateur se fait sur l’identifiant');
     expect(f.containsKey('validePar'), isFalse);
     expect('${f['id']}', startsWith('FAI'), reason: 'identifiant attribué par la collection du poste');
     expect(find.text('Proposée'), findsOneWidget);
@@ -222,7 +223,7 @@ void main() {
     expect(m.collection(colFichesAide).toutes.single['questionAttendue'], 58);
     expect(find.text('Pas encore écrite'), findsNWidgets(8));
     expect(find.text('Écrite, en attente de validation'), findsOneWidget);
-    expect(find.textContaining('8 pas encore écrite(s), 1 écrite(s) en attente'), findsOneWidget);
+    expect(find.textContaining('Sur les 9 fiches attendues : 1 rédigée, 0 validée. 8 reste(nt) à écrire.'), findsOneWidget);
   });
 
   casM14('un poste rattaché peut rédiger ET valider : la validation est TRANSMISE à la mère, la fiche reste proposée, la commande disparaît et le badge dit « en attente » ; la mère jamais nommée comme seule porte', (t) async {

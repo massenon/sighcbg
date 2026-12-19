@@ -1,0 +1,114 @@
+{
+  "_source": "Conversion d'un classeur Excel (.xlsx, feuilles déjà lues) vers le schéma des documents d'import (documents_fiscaux_classeur.dart, 11/12/2026). Données fictives. Chaque cas part de la base de son genre ; « remplacer » pose une cellule (feuille, ligne du classeur à partir de 1, colonne à partir de 0), « retirer » enlève une feuille, « ajouter » ajoute une feuille.",
+  "baseLiasse": [
+    {"nom": "Instructions", "lignes": [["Modèle d’import"], ["Cette feuille est ignorée."]]},
+    {"nom": "DEPOT", "lignes": [
+      ["champ", "valeur"],
+      ["denomination", "CLINIQUE FICTIVE DE TEST"],
+      ["ifu", 1234567890123],
+      ["dateDepot", 46142],
+      ["code", "TEST-01"],
+      ["exerciceN", 2025],
+      ["exerciceN1", 2024],
+      ["administration", "Direction Générale des Impôts"],
+      ["source", "Classeur de test"]
+    ]},
+    {"nom": "BILAN_ACTIF", "lignes": [
+      ["ref", "libelle", "note", "t", "brut", "amort", "net", "netN1", "comptes"],
+      ["BS", "Banques", 11, "", 1000, 0, 1000, 800, "521;522"],
+      ["BZ", "TOTAL GÉNÉRAL", "", "grand", 1000, 0, 1000, 800, ""]
+    ]},
+    {"nom": "BILAN_PASSIF", "lignes": [
+      ["ref", "libelle", "note", "t", "net", "netN1", "comptes"],
+      ["CA", "Capital", "13", "", "1 000", 1000, "101; 102"],
+      ["DZ", "TOTAL GÉNÉRAL", "", "grand", 1000, 1000, ""]
+    ]},
+    {"nom": "RESULTAT", "lignes": [
+      ["ref", "libelle", "signe", "repere", "note", "t", "n", "n1", "comptes"],
+      ["TC", "Travaux, services vendus", "+", "C", "21", "", 5000, 4000, "705;706"],
+      [],
+      ["XB", "CHIFFRE D’AFFAIRES", "", "", "", "total", 5000, 4000, ""],
+      ["XI", "RÉSULTAT NET", "", "", "", "grand", 5000, 4000, ""]
+    ]},
+    {"nom": "FLUX", "lignes": [
+      ["section", "ref", "libelle", "repere", "t", "ecart", "n", "n1"],
+      ["", "ZA", "Trésorerie nette au 1er janvier", "A", "grand", "", 800, 600],
+      ["Flux de trésorerie provenant des activités opérationnelles"],
+      ["", "FA", "Capacité d’Autofinancement Globale (CAFG)", "", "total", "zb", 200, 200]
+    ]},
+    {"nom": "DISPONIBILITES", "lignes": [
+      ["libelle", "t", "n", "n1", "comptes"],
+      ["Banques locales", "", 1000, 800, "521"],
+      ["Chèques postaux", "", "", "", "531"]
+    ]},
+    {"nom": "SYNTHESE", "lignes": [
+      ["section", "section2", "controle", "libelle", "t", "unite", "ecart", "variation", "n", "n1"],
+      ["ANALYSE DE L’ACTIVITÉ"],
+      ["", "SOLDES INTERMÉDIAIRES DE GESTION"],
+      ["", "", "", "CHIFFRE D’AFFAIRES", "", "", "", 25, 5000, 4000],
+      ["", "", "", "MARGE COMMERCIALE", "", "", "", "", "", ""],
+      ["", "", "oui", "CONTRÔLE : TRÉSORERIE NETTE"]
+    ]},
+    {"nom": "ECARTS", "lignes": [
+      ["cle", "titre", "constat", "lecture"],
+      ["zb", "Flux opérationnels", "Le sous-total ne se recalcule pas.", "Écart du document, conservé."]
+    ]},
+    {"nom": "NOTES", "lignes": [
+      ["champ", "valeur"],
+      ["disponibilites.note", "NOTE 11 : DISPONIBILITÉS"],
+      ["disponibilites.nb", "Commentaire de bas de note."],
+      ["disponibilites.commentaire", "Premier commentaire"],
+      ["disponibilites.commentaire", "Second commentaire"],
+      ["synthese.note", "(a) Note de synthèse."]
+    ]}
+  ],
+  "baseClasseur": [
+    {"nom": "CLASSEUR", "lignes": [
+      ["champ", "valeur"],
+      ["annee", 2025],
+      ["totalChiffreAffaires", 1200],
+      ["totalDepenses", 360],
+      ["totalHorsExploitation", 120],
+      ["totalCharges", 240],
+      ["resultat", 960],
+      ["controle.totalDetail", 360],
+      ["controle.totalClasseur", 360],
+      ["controle.ecart", 0],
+      ["controle.postesSansCompte", 1],
+      ["controle.montantSansCompte", 120]
+    ]},
+    {"nom": "CHIFFRE_AFFAIRES", "lignes": [
+      ["mois", "montant"],
+      ["janvier", 100], ["février", 100], ["mars", 100], ["avril", 100], ["mai", 100], ["juin", 100],
+      ["juillet", 100], ["août", 100], ["septembre", 100], ["octobre", 100], ["novembre", 100], ["décembre", 100]
+    ]},
+    {"nom": "DEPENSES", "lignes": [
+      ["num", "libelle", "aRattacher", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "total"],
+      [661000, "Salaires", "non", 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 120],
+      ["162000", "Remboursement d’emprunt", "non", 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 120],
+      ["", "Échéance à rattacher", "oui", 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 120]
+    ]},
+    {"nom": "HORS_EXPLOITATION", "lignes": [
+      ["num", "libelle"],
+      ["162000", "Remboursement d’emprunt — poste de bilan"]
+    ]}
+  ],
+  "cas": [
+    {"nom": "la liasse au gabarit est acceptée (IFU numérique, date Excel, nombres en texte, ligne vide sautée, feuille Instructions ignorée)", "base": "liasse",
+     "attendu": {"genre": "liasse", "exercice": 2025, "dateDepot": "2026-04-30", "ifu": "1234567890123", "lignesResultat": 3, "comptesPassif": ["101", "102"], "netPassif": 1000, "commentaires": 2, "flux1": {"section": "Flux de trésorerie provenant des activités opérationnelles"}}},
+    {"nom": "le classeur au gabarit est accepté", "base": "classeur", "attendu": {"genre": "classeur", "exercice": 2025}},
+    {"nom": "un classeur sans feuille DEPOT ni CLASSEUR : gabarit inconnu", "base": "liasse", "seul": [{"nom": "Feuil1", "lignes": [["a", "b"]]}], "refus": {"code": "GABARIT_INCONNU"}},
+    {"nom": "une feuille du gabarit manque", "base": "liasse", "retirer": "FLUX", "refus": {"code": "FEUILLE_MANQUANTE", "chemin": "feuille FLUX"}},
+    {"nom": "une feuille inconnue est refusée (rien n’est ignoré en silence)", "base": "liasse", "ajouter": {"nom": "Brouillon", "lignes": [["x"]]}, "refus": {"code": "FEUILLE_INCONNUE", "chemin": "feuille Brouillon"}},
+    {"nom": "des en-têtes inattendus", "base": "liasse", "remplacer": {"feuille": "RESULTAT", "ligne": 1, "colonne": 6, "valeur": "montant"}, "refus": {"code": "ENTETES_INATTENDUES", "chemin": "feuille RESULTAT, ligne 1"}},
+    {"nom": "un montant illisible se nomme à la cellule", "base": "liasse", "remplacer": {"feuille": "RESULTAT", "ligne": 2, "colonne": 6, "valeur": "cinq mille"}, "refus": {"code": "CELLULE_NON_NUMERIQUE", "chemin": "feuille RESULTAT, ligne 2, colonne « n »"}},
+    {"nom": "une case obligatoire vide : le validateur la refuse, à l’endroit du classeur", "base": "liasse", "remplacer": {"feuille": "RESULTAT", "ligne": 4, "colonne": 7, "valeur": ""}, "refus": {"code": "TYPE_INVALIDE", "chemin": "feuille RESULTAT, ligne 4, colonne « n1 »"}},
+    {"nom": "un champ inconnu de la feuille DEPOT", "base": "liasse", "remplacer": {"feuille": "DEPOT", "ligne": 9, "colonne": 0, "valeur": "origine"}, "refus": {"code": "CHAMP_INCONNU", "chemin": "feuille DEPOT, ligne 9, colonne « champ »"}},
+    {"nom": "un IFU qui n’a pas 13 chiffres", "base": "liasse", "remplacer": {"feuille": "DEPOT", "ligne": 3, "colonne": 1, "valeur": 12345}, "refus": {"code": "IFU_INVALIDE", "chemin": "feuille DEPOT, champ « ifu »"}},
+    {"nom": "une valeur au-delà des colonnes du gabarit", "base": "liasse", "remplacer": {"feuille": "BILAN_ACTIF", "ligne": 2, "colonne": 9, "valeur": "note libre"}, "refus": {"code": "CELLULE_HORS_GABARIT", "chemin": "feuille BILAN_ACTIF, ligne 2, colonne 10"}},
+    {"nom": "un intertitre qui porte un montant est ambigu", "base": "liasse", "remplacer": {"feuille": "FLUX", "ligne": 3, "colonne": 6, "valeur": 12}, "refus": {"code": "LIGNE_AMBIGUE", "chemin": "feuille FLUX, ligne 3, colonne « n »"}},
+    {"nom": "un « oui/non » illisible", "base": "classeur", "remplacer": {"feuille": "DEPENSES", "ligne": 2, "colonne": 2, "valeur": "peut-être"}, "refus": {"code": "CELLULE_OUI_NON", "chemin": "feuille DEPENSES, ligne 2, colonne « aRattacher »"}},
+    {"nom": "un classeur qui ne se recoupe pas est refusé par le validateur", "base": "classeur", "remplacer": {"feuille": "DEPENSES", "ligne": 2, "colonne": 15, "valeur": 999}, "refus": {"code": "TOTAL_POSTE_INCOHERENT", "chemin": "feuille DEPENSES, ligne 2, colonne « total »"}},
+    {"nom": "DEPOT et CLASSEUR dans le même fichier", "base": "classeur", "ajouter": {"nom": "DEPOT", "lignes": [["champ", "valeur"]]}, "refus": {"code": "GABARIT_AMBIGU"}}
+  ]
+}

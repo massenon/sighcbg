@@ -73,7 +73,7 @@ void main() {
     await t.tap(find.byKey(const Key('patient-p2')));
     await t.pumpAndSettle();
     expect(find.text('CARTE NON VALIDE'), findsOneWidget);
-    expect(find.textContaining('facturation intégrale au patient (RG-09)'), findsOneWidget);
+    expect(find.textContaining('facturation intégrale au patient'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('patient-p3')));
@@ -205,7 +205,7 @@ void main() {
     expect(find.textContaining('Ordonnance : PARACETAMOL 500 MG'), findsOneWidget, reason: 'la prescription se relit au dossier');
   });
 
-  testWidgets('le catalogue du lot : stock insuffisant refusé en le nommant (RG-03), médicament hors catalogue, quantité exigée', (t) async {
+  testWidgets('le catalogue du lot : stock insuffisant refusé en le nommant, médicament hors catalogue, quantité exigée', (t) async {
     final m = await ouvrir(t);
     await m.soignant!.enregistrerNote('p1', {'motif': 'm', 'diagnostic': 'Gastro-entérite'});
     await ouvrirDossierDe(t, 'p1');
@@ -224,7 +224,7 @@ void main() {
     await t.enterText(find.byKey(const Key('champ-duree')), '3');
     await t.tap(find.byKey(const Key('envoyer-prescription')));
     await t.pumpAndSettle();
-    expect(find.text('Stock insuffisant pour « AMOXICILLINE 500 MG » : disponible : 2 ; demandé : 3 (RG-03).'), findsWidgets);
+    expect(find.text('Stock insuffisant pour « AMOXICILLINE 500 MG » : disponible : 2 ; demandé : 3.'), findsWidgets);
     expect(m.source.de('prescriptions'), isEmpty, reason: 'rien n\'est écrit');
   });
 
@@ -248,13 +248,13 @@ void main() {
     expect(find.textContaining('Prescrire génère l’ordonnance et la facture de la caisse.'), findsOneWidget);
 
     m.source.donnees['transcriptions'] = [
-      LigneLot('t2', {'prescriptionId': id, 'etat': 'refusee', 'code': 'STOCK_INSUFFISANT', 'motif': 'Stock insuffisant (RG-03).', 'geste': 'Corriger la quantité.', 'date': '2026-10-31T11:00'})
+      LigneLot('t2', {'prescriptionId': id, 'etat': 'refusee', 'code': 'STOCK_INSUFFISANT', 'motif': 'Stock insuffisant.', 'geste': 'Corriger la quantité.', 'date': '2026-10-31T11:00'})
     ];
     await t.pageBack();
     await t.pumpAndSettle();
     await ouvrirDossierDe(t, 'p1');
     await t.scrollUntilVisible(find.byKey(Key('transcription-$id')), 300, scrollable: find.byType(Scrollable).last);
-    expect(find.textContaining('Refusée par la clinique : Stock insuffisant (RG-03).'), findsOneWidget);
+    expect(find.textContaining('Refusée par la clinique : Stock insuffisant.'), findsOneWidget);
     expect(find.textContaining('À faire : Corriger la quantité. (STOCK_INSUFFISANT)'), findsOneWidget);
     expect(find.textContaining('Prescrire génère'), findsNothing);
   });

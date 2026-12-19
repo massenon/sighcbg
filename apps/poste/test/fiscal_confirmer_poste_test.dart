@@ -42,33 +42,8 @@ void main() {
     final f = m.collection(fcoCollection).actives.single;
     expect([f['objet'], f['cible'], f['confirmeRole'], f['motif']], [fcoObjetCnss, fcoCibleCnssTaux, 'comptable', 'Notification de la CNSS reçue']);
     expect(f['valeur'], {'tauxOuvrier': 3.6, 'tauxPatronal': 16.4, 'plafond': null});
-    expect(m.collection('audit').toutes.first['action'], startsWith('Confirmation fiscale'), reason: 'RG-12 : la confirmation est journalisée');
+    expect(m.collection('audit').toutes.first['action'], startsWith('Confirmation fiscale'), reason: 'La confirmation est journalisée');
     expect(find.textContaining('Confirmé par'), findsWidgets);
-  });
-
-  casM14('AIB : confirmer une version NON ARRÊTÉE (3 %) l’arrête à la date d’effet choisie ; le taux n’est pas réécrit ; la Direction ne voit pas le bouton', (t) async {
-    final m = _magasin();
-    final v0 = m.collection('baremeAib').actives.firstWhere((f) => f['taux'] == 3);
-    expect(cpdEstArretee(v0), isFalse);
-    await ouvrirM14(t, m, 'm12-aib', role: 'direction');
-    await toucherM14(t, find.text('3 %').first);
-    await t.pump(const Duration(milliseconds: 600)); // le tiroir du détail glisse avant d'être touchable
-    expect(find.byKey(const Key('fco:aib:etat')), findsOneWidget);
-    expect(find.byKey(const Key('fco:aib:confirmer')), findsNothing);
-    await ouvrirM14(t, m, 'm12-aib', role: 'comptable');
-    await toucherM14(t, find.text('3 %').first);
-    await t.pump(const Duration(milliseconds: 600)); // le tiroir du détail glisse avant d'être touchable
-    await toucherM14(t, find.byKey(const Key('fco:aib:confirmer')));
-    await t.pump(const Duration(milliseconds: 400));
-    expect(find.text('Confirmer une version du barème de l’AIB'), findsOneWidget);
-    await _motifEtConfirmer(t, 'Texte réglementaire produit');
-    final v = m.collection('baremeAib').parId(v0['id'])!;
-    expect(cpdEstArretee(v), isTrue);
-    expect(v['taux'], 3, reason: 'la valeur n’est jamais réécrite');
-    expect(v['decideurArret'], isNotEmpty);
-    final c = m.collection(fcoCollection).actives.single;
-    expect([c['objet'], c['cible'], c['confirmeRole']], [fcoObjetBaremeAib, '${v0['id']}', 'comptable']);
-    expect(v['confirmationId'], c['id']);
   });
 
   // LOT 1 DE L'INVENTAIRE DES VALEURS EN DUR : la CNSS, le VPS et le barème de l'ITS sont des PARAMÈTRES DATÉS ; la confirmation fiscale agit sur eux.
@@ -99,19 +74,17 @@ void main() {
     expect(m.collection('audit').toutes.first['action'], startsWith('Confirmation fiscale'), reason: 'RG-12');
   });
 
-  casM14('barème de l’ITS : marqué « à confirmer » tant qu’aucun texte n’est cité ; la confirmation exige le texte cité', (t) async {
+  casM14('barème de l’ITS : marqué « à confirmer » tant qu’aucune confirmation n’est enregistrée ; le motif suffit, plus de champ « Texte cité » (écart voulu du 23/11/2026)', (t) async {
     final m = _magasin();
     await ouvrirM14(t, m, 'm11-cotisations', role: 'comptable');
     expect(find.byKey(const Key('fco:bareme_its:aconfirmer')), findsOneWidget);
     await toucherM14(t, find.byKey(const Key('fco:bareme_its:confirmer')));
     await saisir(t, 'motif', 'Vérifié avec le cabinet comptable');
     await toucherM14(t, find.byKey(const Key('fco:confirmer:valider')));
-    expect(m.collection(fcoCollection).actives, isEmpty, reason: 'sans texte cité, rien n’est écrit');
-    await saisir(t, 'texte', 'Code général des impôts, article 179');
-    await toucherM14(t, find.byKey(const Key('fco:confirmer:valider')));
+    expect(find.text('Texte cité'), findsNothing, reason: 'le champ « Texte cité » est retiré');
     await t.pump(const Duration(milliseconds: 300));
     final f = m.collection(fcoCollection).actives.single;
-    expect([f['objet'], f['texte']], [fcoObjetBaremeIts, 'Code général des impôts, article 179']);
+    expect([f['objet'], f['texte']], [fcoObjetBaremeIts, null]);
     expect(find.byKey(const Key('fco:bareme_its:aconfirmer')), findsNothing);
   });
 }

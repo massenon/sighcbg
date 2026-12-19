@@ -11,6 +11,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m7/pv_crud.dart';
 import 'commun.dart';
+import 'grille_assure.dart' show champsFamillesGrille, lireFamillesGrille, valeursFamillesGrille;
 
 /// Le taux de couverture n'est PAS unique par patient : il varie d'une convention à l'autre et, pour un même assuré, selon la nature de la
 /// prestation. Trois niveaux, tels que les pièces réelles les montrent : compagnie → souscripteur (n° de police) → assuré, et c'est le SOUSCRIPTEUR
@@ -49,7 +50,7 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Le taux de couverture n’est pas unique par patient : il varie d’une convention à l’autre et, pour un même assuré, selon la nature de la prestation. Tant qu’une convention n’est pas saisie, la facturation reste intégralement à la charge du patient — et l’écran le dit. RG-09 — la prise en charge ne s’applique que si la carte est valide à la date de facturation.';
+      'Le taux de couverture n’est pas unique par patient : il varie d’une convention à l’autre et, pour un même assuré, selon la nature de la prestation. Tant qu’une convention n’est pas saisie, la facturation reste intégralement à la charge du patient — et l’écran le dit. La prise en charge ne s’applique que si la carte est valide à la date de facturation.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -149,11 +150,152 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
     );
   }
 
+  /// LA CASCADE DES TAUX (Direction, 06/12/2026) : poser une règle HORS FAMILLE — une prestation précise, un régime d'hospitalisation (type de chambre), un service exécutant ou le taux
+  /// par défaut du contrat. La règle est une garantie comme les autres (datée, versionnée par `assPoserGarantie`) ; aucun taux ni plafond n'est proposé : la clinique les saisit.
+  void _nouvelleRegleCascade(BuildContext ctx, ContexteEcran c, List<Fiche> sous) {
+    final m = c.magasin;
+    final jour = c.aujourdhui;
+    // La prestation précise se choisit au CATALOGUE (actes, analyses, médicaments et consommables) : `acte|…`, `analyse|…`, ou `produit|<id>|…` (un produit se reconnaît à son identifiant).
+    final prestations = <OptionChamp>[
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour)) OptionChamp('acte|${a['libelle']}', 'Acte — ${a['libelle']}'),
+      for (final a in TarifsPoste.analyses(m, aujourdhui: jour)) OptionChamp('analyse|${a['designation']}', 'Analyse — ${a['designation']}'),
+      for (final p in m.collection('produits').actives) OptionChamp('produit|${p['id']}|${p['designation']}', 'Produit — ${p['designation']}'),
+    ];
+    final regimes = [for (final t in TarifsPoste.typesChambre(m, aujourdhui: jour)) '${t['label']}'];
+    final services = ({
+      ...ListesReference.valeurs('listes.cfg.secteursActivite'),
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour))
+        if (a['secteur'] != null && '${a['secteur']}'.isNotEmpty) '${a['secteur']}'
+    }.toList()
+      ..sort());
+    final ctl = ControleurFormulaire([
+      ChampDef(nom: 'souscripteurId', libelle: 'Souscripteur', type: TypeChamp.select, requis: true, col: ColChamp.plein, recherche: true, options: [for (final s in sous) OptionChamp('${s['id']}', '${s['nom']}')]),
+      ChampDef(
+          nom: 'portee',
+          libelle: 'La règle vise',
+          type: TypeChamp.select,
+          requis: true,
+          col: ColChamp.plein,
+          options: [for (final n in niveauxCascade) if (n.portee != null) OptionChamp(n.portee!, '${n.rang}. ${n.libelle}')],
+          aide: 'La cascade retient la première règle trouvée : 1. prestation précise, 2. famille de prestation (la grille de garanties), 3. régime d’hospitalisation, 4. service exécutant, 5. taux par défaut du contrat.'),
+      ChampDef(
+          nom: 'prestation',
+          libelle: 'Prestation',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          recherche: true,
+          options: prestations,
+          condition: (controle: 'portee', quand: const [porteeCascadePrestation])),
+      ChampDef(
+          nom: 'regime',
+          libelle: 'Type de chambre',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          options: [for (final r in regimes) OptionChamp(r)],
+          condition: (controle: 'portee', quand: const [porteeCascadeRegime])),
+      ChampDef(
+          nom: 'service',
+          libelle: 'Service exécutant',
+          type: TypeChamp.select,
+          col: ColChamp.plein,
+          recherche: true,
+          options: [for (final s in services) OptionChamp(s)],
+          condition: (controle: 'portee', quand: const [porteeCascadeService])),
+      const ChampDef(nom: 'taux', libelle: 'Taux (%)', type: TypeChamp.nombre, requis: true, aide: 'Le taux de la convention. Aucune valeur n’est proposée : il se lit sur le contrat.'),
+      const ChampDef(nom: 'plafond', libelle: 'Plafond (FCFA)', type: TypeChamp.nombre, aide: 'Vide : sans plafond. Au-delà du plafond, l’excédent passe à la charge du patient.'),
+      ChampDef(nom: 'unitePlafond', libelle: 'Unité du plafond', type: TypeChamp.select, indicatif: '— Sans plafond —', options: [for (final u in assUnitesPlafond.entries) OptionChamp(u.key, u.value)]),
+      const ChampDef(nom: 'dateEffet', libelle: 'Date d’effet', type: TypeChamp.date, aide: 'Vide : la règle vaut depuis l’ouverture (première règle de sa série seulement). Les pièces déjà émises gardent leur taux.'),
+      const ChampDef(nom: 'motif', libelle: 'Motif', col: ColChamp.plein, aide: 'Par exemple : article de la convention, avenant.'),
+    ], {
+      'portee': porteeCascadePrestation,
+      'taux': '',
+      'plafond': '',
+      'unitePlafond': '',
+      'dateEffet': '',
+      'motif': '',
+    });
+    afficherModale<void>(ctx,
+        titre: 'Règle de la cascade des taux',
+        sousTitre: 'Du plus précis au plus général : la première règle trouvée s’applique à la ligne',
+        taille: TailleModale.lg,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const NoteSigh(
+              'Une règle ne se réécrit jamais : un changement de taux ou de plafond ajoute une version datée, et chaque ligne de facture garde le taux, la règle et le plafond sous lesquels elle a été encaissée.',
+              icone: LucideIcons.history),
+          const SizedBox(height: 12),
+          FormulaireSigh(controleur: ctl),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('cascade:poser'),
+                  libelle: 'Poser la règle',
+                  icone: LucideIcons.save,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final portee = '${v['portee']}';
+                    String cible = '';
+                    String? cibleId;
+                    if (portee == porteeCascadePrestation) {
+                      final morceaux = '${v['prestation'] ?? ''}'.split('|');
+                      if (morceaux.length >= 3 && morceaux.first == 'produit') {
+                        cibleId = morceaux[1];
+                        cible = morceaux.sublist(2).join('|');
+                      } else if (morceaux.length >= 2) {
+                        cible = morceaux.sublist(1).join('|');
+                      }
+                    } else if (portee == porteeCascadeRegime) {
+                      cible = '${v['regime'] ?? ''}';
+                    } else if (portee == porteeCascadeService) {
+                      cible = '${v['service'] ?? ''}';
+                    }
+                    final date = '${v['dateEffet'] ?? ''}'.trim();
+                    final r = poserGarantie(c, {
+                      'souscripteurId': v['souscripteurId'],
+                      'categorie': portee,
+                      'libelle': cible,
+                      if (cibleId != null) 'cibleId': cibleId,
+                      'taux': v['taux'],
+                      'plafond': v['plafond'],
+                      'unitePlafond': v['unitePlafond'],
+                      'dateEffet': date.isEmpty ? null : date,
+                      'sansDate': date.isEmpty,
+                      'motif': '${v['motif'] ?? ''}'.trim().isEmpty ? null : '${v['motif']}'.trim(),
+                      'source': 'Saisie à l’écran « Conventions & garanties » (cascade des taux)',
+                    });
+                    if (!r.ok) {
+                      ToastsSigh.afficher(ctx, '${r.code} : ${r.motif}', type: TypeToast.erreur, detail: r.geste);
+                      return;
+                    }
+                    final g = c.magasin.collection('garanties').inserer(r.fiche!, prefixe: 'GAR').fiche;
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Règle posée (version v${g['version']}).', type: TypeToast.succes, detail: '${assLibelleCategorie(portee)}${cible.isEmpty ? '' : ' : $cible'} — ${g['taux']} %.');
+                  }),
+            ]);
+  }
+
   Widget _ongletGaranties(BuildContext ctx0, ContexteEcran c, List<AssSerieGarantie> series, List<Fiche> sous) {
+    // La commande d'écriture est ABSENTE sans le droit d'écrire, et sans souscripteur auquel rattacher la règle.
+    final boutonCascade = !c.droit.editer || sous.isEmpty
+        ? null
+        : Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: BoutonSigh(
+                    key: const Key('cascade:nouvelle'),
+                    libelle: 'Règle de la cascade',
+                    icone: LucideIcons.listTree,
+                    variante: VarianteBouton.secondaire,
+                    onPressed: () => _nouvelleRegleCascade(ctx0, c, sous))));
     if (series.isEmpty) {
-      return const VideSigh(
-          'Aucune convention saisie. Ouvrir un souscripteur pour saisir sa grille.',
-          icone: LucideIcons.percent);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (boutonCascade != null) boutonCascade,
+        const CorpsVideSigh(
+            'Aucune convention saisie. Ouvrir un souscripteur pour saisir sa grille.',
+            icone: LucideIcons.percent),
+      ]);
     }
     final rows = [
       for (final x in series)
@@ -176,8 +318,9 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // Le bouton « Importer » des garanties vit dans l'onglet qu'il alimente : l'en-tête de la page porte déjà quatre commandes.
       if (actionsImporter(ctx0, 'garanties').isNotEmpty) Align(alignment: Alignment.centerRight, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 8, children: actionsImporter(ctx0, 'garanties')))),
+      if (boutonCascade != null) boutonCascade,
       const NoteSigh(
-          'Une ligne par garantie : la version en vigueur aujourd’hui. Une garantie ne se réécrit jamais — un changement de taux ou de plafond AJOUTE une version avec sa date d’effet, et chaque pièce garde la garantie sous laquelle elle a été émise (RG-09). Cliquer une ligne pour lire son historique.',
+          'Une ligne par garantie : la version en vigueur aujourd’hui. Une garantie ne se réécrit jamais — un changement de taux ou de plafond AJOUTE une version avec sa date d’effet, et chaque pièce garde la garantie sous laquelle elle a été émise. Cliquer une ligne pour lire son historique.',
           icone: LucideIcons.history),
       const SizedBox(height: 12),
       TableauSigh(
@@ -188,7 +331,11 @@ class EcranConventions extends StatelessWidget with EcranMaquette {
         alClicLigne: (r) => _historique(ctx0, c, r['_serie'] as AssSerieGarantie, sous),
         filtres: [
           FiltreTableau(nom: 'souscripteur', libelle: 'Souscripteur', options: [for (final x in noms) OptionChamp(x)]),
-          FiltreTableau(nom: 'categorie', libelle: 'Catégorie', options: [for (final x in assCategoriesGarantie) OptionChamp(x.$1, x.$2)]),
+          FiltreTableau(nom: 'categorie', libelle: 'Catégorie', options: [
+            for (final x in assCategoriesGarantie) OptionChamp(x.$1, x.$2),
+            // Les règles de la cascade hors famille se filtrent par leur niveau.
+            for (final n in niveauxCascade) if (n.portee != null) OptionChamp(n.portee!, n.libelle),
+          ]),
         ],
         colonnes: [
           const ColonneTableau(cle: 'souscripteur', libelle: 'Souscripteur'),
@@ -615,8 +762,9 @@ class _OngletSouscripteurs extends StatelessWidget {
                                     if (c.droit.editer)
                                       Center(
                                           child: BoutonSigh(
-                                              libelle:
-                                                  'Saisir la grille depuis le barème de référence',
+                                              libelle: _bareme.vide
+                                                  ? 'Saisir la grille'
+                                                  : 'Saisir la grille depuis le barème de référence',
                                               icone: LucideIcons.filePlus,
                                               onPressed: () =>
                                                   _proposerBareme(context, s))),
@@ -682,7 +830,8 @@ class _OngletSouscripteurs extends StatelessWidget {
   void _proposerBareme(BuildContext ctx, Fiche s) {
     final bareme = _bareme;
     if (bareme.vide) {
-      ToastsSigh.afficher(ctx, 'Aucun barème de référence n’est installé sur ce poste : la grille se saisit ligne à ligne.', type: TypeToast.attention);
+      // Sans barème de référence sur le poste, la grille se saisit LIGNE À LIGNE (correction du 11/12/2026 : le bouton n'affichait qu'un avertissement).
+      _saisirGrilleLibre(ctx, s);
       return;
     }
     final g = bareme.garanties;
@@ -753,6 +902,9 @@ class _OngletSouscripteurs extends StatelessWidget {
       _proposerBareme(ctx, s);
       return;
     }
+    // Les familles de garanties que la grille ne porte pas encore s'ajoutent dans la même version (taux vide : la famille n'est pas posée).
+    final dejaPosees = {for (final x in g) '${x['categorie']}'};
+    final manquantes = [for (final cat in assCategoriesGarantie) if (!dejaPosees.contains(cat.$1)) cat];
     final ctl = ControleurFormulaire([
       const ChampDef(
           nom: 'dateEffet',
@@ -762,8 +914,11 @@ class _OngletSouscripteurs extends StatelessWidget {
           col: ColChamp.plein,
           aide: 'Les pièces antérieures gardent les taux de leur date. Seules les lignes modifiées reçoivent une nouvelle version.'),
       ..._champsGrille([for (final x in g) x['libelle']!]),
+      if (manquantes.isNotEmpty) const ChampDef(nom: 'sectionNouvelles', libelle: 'Ajouter des familles de garanties', type: TypeChamp.section),
+      ..._champsFamilles(manquantes),
     ], {
       'dateEffet': '',
+      ..._valeursFamilles(manquantes),
       for (var i = 0; i < g.length; i++) ...{
         'taux_$i': '${g[i]['taux']}',
         'plafond_$i': g[i]['plafond'] == null ? '' : '${g[i]['plafond']}',
@@ -802,6 +957,9 @@ class _OngletSouscripteurs extends StatelessWidget {
                         'source': 'Saisie à l’écran « Conventions & garanties »',
                       });
                     }
+                    final nouvelles = _lignesFamilles(ctx, s, manquantes, v, dateEffet: '${v['dateEffet']}');
+                    if (nouvelles == null) return;
+                    aPoser.addAll(nouvelles);
                     if (aPoser.isEmpty) {
                       ToastsSigh.afficher(ctx, 'Aucune ligne n’a changé : aucune version n’est posée.', type: TypeToast.info);
                       return;
@@ -826,33 +984,159 @@ class _OngletSouscripteurs extends StatelessWidget {
             ]);
   }
 
-  void _editerExclusions(BuildContext ctx, Fiche s) {
-    final actes = [
-      ..._bareme.actesExclus,
-      for (final a in TarifsPoste.actes(c.magasin, aujourdhui: c.aujourdhui)) '${a['libelle']}'
+  // Les champs des familles de garanties sont PARTAGÉS avec la grille propre d'un assuré (`grille_assure.dart`, 11/12/2026) : une seule source.
+  List<ChampDef> _champsFamilles(List<(String, String)> familles) => champsFamillesGrille(familles);
+
+  Map<String, Object?> _valeursFamilles(List<(String, String)> familles) => valeursFamillesGrille(familles);
+
+  /// Les lignes saisies (taux renseigné) ; `null` quand une ligne est refusée (le refus est dit, rien n'est écrit).
+  List<Map<String, Object?>>? _lignesFamilles(BuildContext ctx, Fiche s, List<(String, String)> familles, Map<String, Object?> v, {String? dateEffet}) {
+    final lues = lireFamillesGrille(ctx, familles, v);
+    if (lues == null) return null;
+    return [
+      for (final l in lues)
+        {
+          'souscripteurId': s['id'],
+          ...l,
+          if (dateEffet != null && dateEffet.isNotEmpty) 'dateEffet': dateEffet else 'sansDate': true,
+          'source': 'Saisie à l’écran « Conventions & garanties »',
+        }
     ];
+  }
+
+  /// SAISIE DE LA GRILLE LIGNE À LIGNE, sans barème de référence (correction du 11/12/2026) : une rangée par famille de garanties, la clinique saisit les taux et les plafonds
+  /// lus sur le contrat. Chaque ligne est la version 1 de sa série, « depuis l'ouverture » (aucune date inventée) ; tout est contrôlé AVANT la première écriture.
+  void _saisirGrilleLibre(BuildContext ctx, Fiche s) {
+    final familles = assCategoriesGarantie;
+    final ctl = ControleurFormulaire(_champsFamilles(familles), _valeursFamilles(familles));
+    afficherModale<void>(ctx,
+        titre: 'Saisir la grille de ${s['nom']}',
+        sousTitre: 'Une ligne par famille de garanties : un taux vide laisse la famille hors de la convention',
+        taille: TailleModale.xl,
+        corps: Column(key: const Key('conventions:grille-libre'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const NoteSigh(
+              'Aucun barème de référence n’est installé sur ce poste : saisir les taux et les plafonds lus sur le contrat. Aucune valeur n’est proposée. Une famille sans taux n’est pas prise en charge.',
+              ton: TonSigh.attention,
+              icone: LucideIcons.circleHelp),
+          const SizedBox(height: 12),
+          FormulaireSigh(controleur: ctl),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('conventions:grille-libre:enregistrer'),
+                  libelle: 'Enregistrer la convention',
+                  icone: LucideIcons.save,
+                  onPressed: () {
+                    final v = ctl.valider();
+                    if (v == null) return;
+                    final lignes = _lignesFamilles(ctx, s, familles, v);
+                    if (lignes == null) return;
+                    if (lignes.isEmpty) {
+                      ToastsSigh.afficher(ctx, 'Aucun taux saisi : la grille n’est pas enregistrée.', type: TypeToast.attention, detail: 'Saisir le taux d’au moins une famille.');
+                      return;
+                    }
+                    for (final spec in lignes) {
+                      final r = poserGarantie(c, spec, essai: true);
+                      if (!r.ok) {
+                        ToastsSigh.afficher(ctx, '« ${spec['libelle']} » : ${r.motif}', type: TypeToast.erreur, detail: '${r.geste} Rien n’a été écrit.');
+                        return;
+                      }
+                    }
+                    final cg = c.magasin.collection('garanties');
+                    for (final spec in lignes) {
+                      cg.inserer(poserGarantie(c, spec).fiche!, prefixe: 'GAR');
+                    }
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Convention de ${s['nom']} enregistrée.', type: TypeToast.succes, detail: '${lignes.length} garantie(s) posée(s).');
+                  }),
+            ]);
+  }
+
+  /// EXCLUSIONS ET ACCORDS (correction du 11/12/2026) : chaque liste se lit au CATALOGUE À JOUR du poste (actes et prestations, analyses, certificats et attestations,
+  /// produits), plus le barème de référence s'il est installé et les valeurs déjà écrites. Analyses, certificats et attestations sont des prestations : elles s'enregistrent
+  /// dans `actesExclus` (la forme que lit la prise en charge, inchangée) et se reclassent dans leur champ à l'ouverture.
+  void _editerExclusions(BuildContext ctx, Fiche s) {
+    final m = c.magasin;
+    final jour = c.aujourdhui;
     List<String> liste(Object? v) => [for (final x in (v as List? ?? const [])) '$x'];
+    List<String> trie(Iterable<String> x) => ({for (final e in x) if (e.trim().isNotEmpty) e.trim()}.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())));
+    final certificats = trie([
+      for (final g in TarifsPoste.grille(m, aujourdhui: jour, famille: 'CERTIFICAT')) '${g['libelle'] ?? ''}',
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour))
+        if (RegExp('certificat|attestation', caseSensitive: false).hasMatch('${a['libelle']} ${a['famille'] ?? ''}')) '${a['libelle']}',
+    ]);
+    final analyses = trie([
+      for (final a in TarifsPoste.analyses(m, aujourdhui: jour)) '${a['designation'] ?? a['libelle'] ?? ''}',
+    ]);
+    final setCert = certificats.toSet();
+    final setAna = analyses.toSet();
+    final existantsActes = liste(s['actesExclus']);
+    final actes = trie([
+      ..._bareme.actesExclus,
+      for (final a in TarifsPoste.actes(m, aujourdhui: jour)) '${a['libelle']}',
+      for (final x in existantsActes)
+        if (!setCert.contains(x) && !setAna.contains(x)) x,
+    ]).where((x) => !setCert.contains(x) && !setAna.contains(x)).toList();
+    final produits = trie([
+      ..._bareme.produitsExclus,
+      for (final p in m.collection('produits').actives) '${p['designation'] ?? p['libelle'] ?? ''}',
+      ...liste(s['produitsExclus']),
+    ]);
+    final accords = trie([
+      ..._bareme.accordPrealable,
+      ...actes,
+      ...analyses,
+      ...certificats,
+      ...produits,
+      ...liste(s['accordPrealable']),
+    ]);
+    List<OptionChamp> opts(List<String> l) => [for (final x in l) OptionChamp(x)];
     final ctl = ControleurFormulaire([
       ChampDef(
           nom: 'actesExclus',
-          libelle: 'Actes exclus',
+          libelle: 'Actes et prestations exclus',
           type: TypeChamp.multiselect,
           col: ColChamp.plein,
-          options: [for (final x in {...actes}) OptionChamp(x)]),
+          recherche: true,
+          indicatif: actes.isEmpty ? 'Aucun acte au catalogue' : null,
+          options: opts(actes)),
+      ChampDef(
+          nom: 'analysesExclues',
+          libelle: 'Analyses exclues',
+          type: TypeChamp.multiselect,
+          col: ColChamp.plein,
+          recherche: true,
+          indicatif: analyses.isEmpty ? 'Aucune analyse au catalogue' : null,
+          options: opts(analyses)),
+      ChampDef(
+          nom: 'certificatsExclus',
+          libelle: 'Certificats et attestations exclus',
+          type: TypeChamp.multiselect,
+          col: ColChamp.plein,
+          recherche: true,
+          indicatif: certificats.isEmpty ? 'Aucun certificat ni attestation au catalogue' : null,
+          options: opts(certificats)),
       ChampDef(
           nom: 'produitsExclus',
-          libelle: 'Produits exclus',
+          libelle: 'Produits exclus (médicaments et consommables)',
           type: TypeChamp.multiselect,
           col: ColChamp.plein,
-          options: [for (final x in _bareme.produitsExclus) OptionChamp(x)]),
+          recherche: true,
+          indicatif: produits.isEmpty ? 'Aucun produit au catalogue' : null,
+          options: opts(produits)),
       ChampDef(
           nom: 'accordPrealable',
           libelle: 'Soumis à accord préalable',
           type: TypeChamp.multiselect,
           col: ColChamp.plein,
-          options: [for (final x in _bareme.accordPrealable) OptionChamp(x)]),
+          recherche: true,
+          aide: 'Actes, analyses, certificats ou produits : la ligne est facturée au patient tant que l’accord n’est pas obtenu.',
+          options: opts(accords)),
     ], {
-      'actesExclus': liste(s['actesExclus']),
+      'actesExclus': [for (final x in existantsActes) if (!setCert.contains(x) && !setAna.contains(x)) x],
+      'analysesExclues': [for (final x in existantsActes) if (setAna.contains(x)) x],
+      'certificatsExclus': [for (final x in existantsActes) if (setCert.contains(x) && !setAna.contains(x)) x],
       'produitsExclus': liste(s['produitsExclus']),
       'accordPrealable': liste(s['accordPrealable']),
     });
@@ -877,7 +1161,7 @@ class _OngletSouscripteurs extends StatelessWidget {
                     final v = ctl.valider();
                     if (v == null) return;
                     c.magasin.collection('souscripteurs').mettreAJour(s['id'], {
-                      'actesExclus': liste(v['actesExclus']),
+                      'actesExclus': trie([...liste(v['actesExclus']), ...liste(v['analysesExclues']), ...liste(v['certificatsExclus'])]),
                       'produitsExclus': liste(v['produitsExclus']),
                       'accordPrealable': liste(v['accordPrealable']),
                     });
@@ -929,7 +1213,7 @@ class _OngletSouscripteurs extends StatelessWidget {
                     ], lignes: g)
                   ],
             signatures: [
-              const Signature('Pour la clinique', nom: 'La Directrice Administrative'),
+              const Signature('Pour la clinique', nom: 'La Direction'),
               Signature('Pour le souscripteur', nom: '${s['contact'] ?? ''}'),
             ]));
   }
@@ -973,7 +1257,7 @@ class _EtatSimulateur extends State<_Simulateur> {
           libelle: 'Date de la pièce',
           type: TypeChamp.date,
           col: ColChamp.plein,
-          aide: 'La grille et la couverture se lisent À CETTE DATE (RG-09) : une version de garantie datée après elle ne compte pas.')
+          aide: 'La grille et la couverture se lisent À CETTE DATE : une version de garantie datée après elle ne compte pas.')
     ], {
       'assure': _assures.isEmpty ? '' : '${_assures.first['id']}',
       'date': iso(c.aujourdhui),

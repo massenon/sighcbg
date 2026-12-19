@@ -14,6 +14,7 @@ import 'package:sigh_poste/sync/service_demandes_import.dart';
 import 'package:sigh_sync/sigh_sync.dart';
 
 import 'aide_comptes.dart';
+import 'aide_nettoyage.dart';
 
 /// LES PRESTATAIRES EXTERNES, JEU « DIRECT ET DEMANDE » (décision de la Direction du 14/11/2026, option 2 : traités comme les natures de facture, tarif par acte compris), à travers le
 /// VRAI poste : vraie mère, DEUX vrais moteurs de fileul, vrais ponts, vraie configuration diffusée.
@@ -45,7 +46,7 @@ void main() {
   test('BOUT EN BOUT, VRAIE MÈRE ET DEUX FILEULS : prestataires importés par F1, appliqués par la mère, reçus par F2 ; doublon refusé et restitué ; rien vers un téléphone', () async {
     const port = 19613;
     final d = Directory.systemTemp.createTempSync('demandes-import-prest');
-    addTearDown(() => d.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(d));
     final mere0 = await Mere.creer(ConfigMere(port: port, dbChemin: '${d.path}/mere.db', admin: 'secret-test', dossierSauvegardes: '${d.path}/sauv'));
     await mere0.demarrer();
     addTearDown(() async {
@@ -166,11 +167,13 @@ void main() {
 
     Future<List<String>> recues(String role, Map<String, Object?> extra) async {
       final c = (await appel('POST', '/admin/code', corps: {'etiquette': role, 'role': role, ...extra}, entetes: {'x-admin': 'secret-test'}))['code'];
-      final jetons = await appel('POST', '/appairage', corps: {'code': c, 'uuid': 'dev-$role', 'plateforme': 'test'});
+      // Le canal local chiffré (10/12/2026) : l'appareil « brut » parle dans l'enveloppe, comme un poste.
+      final uuidCanal = 'dev-$role';
+      final (_, jetons) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'POST', '/appairage', corps: {'code': c, 'uuid': uuidCanal, 'plateforme': 'test'}, code: '$c');
       final noms = <String>[];
       var depuis = 0;
       while (true) {
-        final pull = await appel('GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', entetes: {'authorization': 'Bearer ${jetons['jeton']}'});
+        final (_, pull) = await appelCanalLocal('http://127.0.0.1:$port', uuidCanal, 'GET', '/sync/pull?depuis=$depuis&limite=500&epoch=${jetons['epoch']}', jeton: '${jetons['jeton']}');
         if (pull['ops'] == null) fail('pull de $role à $depuis : $pull');
         final ops = (pull['ops'] as List).cast<Map>();
         for (final o in ops) {
@@ -183,7 +186,7 @@ void main() {
     }
 
     expect(await recues('fileul', {}), contains('prestataires'), reason: 'un fileul reçoit les prestataires');
-    final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier'});
+    final mobile = await recues('mobile', {'profil': 'soignant', 'fonction': 'infirmier', 'service': 'Aile A — Médecine'});
     expect(mobile, isNotEmpty, reason: 'le téléphone lit bien le journal : l\'absence des prestataires est une EXCLUSION, pas un journal vide');
     expect(mobile, isNot(contains('prestataires')), reason: 'la rémunération d\'un prestataire ne part jamais vers un téléphone (RG-13)');
     svcM.arreter();

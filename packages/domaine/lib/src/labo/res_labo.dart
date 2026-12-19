@@ -11,3 +11,6 @@ export 'res_stats.dart';
 export 'res_saisie.dart';
 export 'res_seuils.dart';
 export 'res_anteriorites.dart';
+export 'res_reactifs.dart';
+export 'dem_facture.dart';
+export 'labo_securite.dart';

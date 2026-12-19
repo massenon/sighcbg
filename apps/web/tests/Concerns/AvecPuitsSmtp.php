@@ -27,15 +27,18 @@ trait AvecPuitsSmtp
         $args = ['--port=0', '--dossier='.$this->puitsDossier];
         if (($options['tls'] ?? 'aucun') !== 'aucun') {
             $this->puitsCert = $this->puitsDossier.'/cert.pem';
-            $cmd = sprintf('openssl req -x509 -newkey rsa:2048 -nodes -keyout %1$s -out %1$s.crt -days 1 -subj /CN=127.0.0.1 2>/dev/null && cat %1$s.crt >> %1$s && mv %1$s %2$s', escapeshellarg($this->puitsDossier.'/k.pem'), escapeshellarg($this->puitsCert));
+            $cle = $this->puitsDossier.'/k.pem';
+            $cmd = sprintf('openssl req -x509 -newkey rsa:2048 -nodes -keyout %1$s -out %1$s.crt -days 1 -subj "/CN=127.0.0.1" 2>&1', escapeshellarg($cle));
             exec($cmd);
+            // Assemblage en PHP (pas de `cat`/`mv` : le test doit aussi tourner sous Windows).
+            file_put_contents($this->puitsCert, file_get_contents($cle).file_get_contents($cle.'.crt'));
             $args[] = '--cert='.$this->puitsCert;
         }
         foreach ($options as $k => $v) {
             $args[] = "--$k=$v";
         }
         $cmd = array_merge([PHP_BINARY, __DIR__.'/../outils/puits_smtp.php'], $args);
-        $this->puitsProcessus = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'a']], $pipes);
+        $this->puitsProcessus = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'a']], $pipes);
         stream_set_timeout($pipes[1], 10);
         $ligne = fgets($pipes[1]);
         if (! $ligne || ! preg_match('/PRET (\d+)/', $ligne, $m)) {

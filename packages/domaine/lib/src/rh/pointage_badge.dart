@@ -95,7 +95,7 @@ ResultatPointage pointerParBadge({
   ResultatPointage refus(String code, String motif, String geste, [Map<String, Object?> extra = const {}]) => ResultatPointage.refuse(RefusRh(code, motif, geste, extra));
 
   if (!(gestes ?? gestesOrigine()).peut(role, gesteRhPointerBadge)) {
-    return refus('POINTAGE_RESERVE', 'Le pointage par badge se fait au poste d’un habilité (surveillant, Directrice Administrative, Direction, administrateur).', 'Présenter le badge à un habilité.');
+    return refus('POINTAGE_RESERVE', 'Le pointage par badge se fait au poste d’un rôle qui détient le droit « Pointer par badge » (fiche de droits du rôle).', 'Présenter le badge à un habilité.');
   }
   if (!actif) {
     return refus('POINTAGE_DESACTIVE', 'Le badge ne sert pas de pointage : le réglage est coupé au poste de la mère.',

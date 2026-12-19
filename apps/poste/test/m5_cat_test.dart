@@ -157,7 +157,7 @@ void main() {
       await toucher(t, find.widgetWithText(BoutonSigh, 'Imprimer le catalogue'));
       expect(find.text('48 désignations — tarifs en vigueur'), findsOneWidget);
       expect(find.text('Le Laborantin chef'), findsOneWidget);
-      expect(find.text('La Directrice Administrative'), findsOneWidget);
+      expect(find.text('La Direction'), findsOneWidget);
     });
 
     cas('E186 : « Imprimer l\'état » ne fait rien dans la maquette — la commande est ABSENTE ici', (t) async {
@@ -194,9 +194,9 @@ void main() {
       expect(
           m.collection('audit').toutes.any((e) => e['module'] == 'M5' && e['action'] == 'Création'),
           isTrue,
-          reason: 'RG-12 : aucune action anonyme');
+          reason: 'Aucune action anonyme');
       await toucher(t, find.text('Annuler').last);
-      expect(kpi(t, 'Analyses au catalogue'), '48', reason: 'l\'annulation ARCHIVE, elle ne supprime pas (RG-14)');
+      expect(kpi(t, 'Analyses au catalogue'), '48', reason: 'l\'annulation ARCHIVE, elle ne supprime pas');
       expect(ficheAnalyse(m, (x) => x['code'] == 'L99')['statut'], 'archive');
     });
 
@@ -224,7 +224,7 @@ void main() {
       expect(f['tarifProvisoire'], true, reason: 'modifier ne confirme pas un tarif');
     });
 
-    cas('archiver est annulable (RG-14) et passe l\'analyse dans l\'onglet « Archivés »', (t) async {
+    cas('archiver est annulable et passe l\'analyse dans l\'onglet « Archivés »', (t) async {
       final m = jeu();
       await ouvrir(t, m, 'm5-catalogue');
       await toucher(t, find.byTooltip('Archiver').first);
@@ -393,8 +393,8 @@ void main() {
       });
       await ouvrir(t, m, 'm5-valeurs-reference');
       expect(find.text('Documentée'), findsWidgets);
-      // Une variable validée porte l'état LU du moteur commun : « Validé » avec la date (et le rôle quand la fiche le porte).
-      expect(find.textContaining('Validé ('), findsOneWidget);
+      // Une variable validée porte l'état LU du moteur commun. ADAPTÉ (décision du 09/12, K4) : « Validé par <nom> (<rôle>) le JJ/MM/AAAA ».
+      expect(find.textContaining('Validé par '), findsOneWidget);
       expect(find.text('À valider'), findsWidgets);
       expect(find.text('Fermée'), findsWidgets);
       expect(find.text('Commentaire de l’examen'), findsOneWidget);
@@ -480,7 +480,7 @@ void main() {
       expect(v['actif'], false);
       expect(v['fermeeLe'], '2026-10-30');
       expect(v['fermeePar'], qui);
-      expect(m.collection('variablesLabo').toutes.length, 163, reason: 'RG-14 : rien n\'est supprimé');
+      expect(m.collection('variablesLabo').toutes.length, 163, reason: 'Rien n\'est supprimé');
       expect(find.text('Variable fermée.'), findsOneWidget);
       expect(kpi(t, 'Variables fermées'), '1');
       expect(find.byTooltip('Rouvrir cette variable'), findsOneWidget);
@@ -546,7 +546,7 @@ void main() {
         expect(m.collection('audit').toutes.first['action'], 'Plage par lot créée');
       });
 
-      cas('archiver une plage : confirmé, la plage reste au registre (RG-14)', (t) async {
+      cas('archiver une plage : confirmé, la plage reste au registre', (t) async {
         final m = jeu();
         m.collection('plagesReactif').inserer({
           'statut': 'actif', 'variableId': 'VAR-NFS-GB', 'variableLibelle': 'Globules blancs', 'examenLibelle': 'NFS complète (hémogramme)', 'lot': 'LOT-X',
@@ -711,7 +711,7 @@ void main() {
       expect(kpi(t, 'Références suivies'), '8', reason: 'l\'annulation ARCHIVE');
     });
 
-    cas('RG-03 : un stock négatif est refusé en le disant, rien n\'est écrit (E185)', (t) async {
+    cas('Un stock négatif est refusé en le disant, rien n\'est écrit (E185)', (t) async {
       final m = jeuPose();
       await ouvrir(t, m, 'm5-reactifs');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Nouveau réactif'));
@@ -721,7 +721,7 @@ void main() {
       await saisir(t, 'seuilAlerte', '3');
       await toucher(t, find.widgetWithText(BoutonSigh, 'Créer'));
       expect(find.text('Le stock ne peut pas être négatif.'), findsOneWidget);
-      expect(find.text('RG-03 — corriger la quantité saisie.'), findsOneWidget);
+      expect(find.text('Corriger la quantité saisie.'), findsOneWidget);
       expect(m.collection('produits').toutes.any((x) => x['designation'] == 'NEG'), isFalse);
     });
 

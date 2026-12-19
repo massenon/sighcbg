@@ -93,6 +93,9 @@ Map<String, Uint8List> lireZip(List<int> o) {
 Fiche dernier(Magasin m, String action) => m.collection('audit').toutes.firstWhere((j) => j['action'] == action);
 
 void main() {
+  // Les polices se chargent UNE fois (setUpAll) : chargées dans le corps d'un testWidgets, leur avis « polices système changées » arrive après le
+  // démontage de l'arbre (« An animation is still running even after the widget tree was disposed »).
+  setUpAll(chargerPolices);
   final ecrits = <String, List<int>>{};
   late Future<String> Function(List<int>, String) avant;
   setUp(() {
@@ -254,7 +257,6 @@ void main() {
     });
 
     testWidgets('l’impression de la sélection est journalisée avec les identifiants, et refusée (journalisée) sans le droit', (t) async {
-      await chargerPolices();
       final m = magasinNu();
       await monter(t, tableau(), m: m);
       await t.tap(find.bySemanticsLabel('Sélectionner la ligne').at(0));
@@ -375,19 +377,15 @@ void main() {
     }
 
     cas('les factures (M8)', (t) async {
-      await chargerPolices();
       await lot(t, magasinDe({'factures': jeuJson('factures')}), 'm8-factures');
     });
     cas('les bons de commande (M7)', (t) async {
-      await chargerPolices();
       await lot(t, magasinDe({'commandes': jeuJson('commandes')}), 'm7-commandes');
     });
     cas('les ordonnances (M2)', (t) async {
-      await chargerPolices();
       await lot(t, magasinDe({'ordonnances': jeuJson('ordonnances')}), 'm2-ordonnances');
     });
     cas('les certificats et attestations (M1)', (t) async {
-      await chargerPolices();
       await lot(t, magasinDe({'pieces': jeuJson('pieces')}), 'm1-pieces');
     });
   });

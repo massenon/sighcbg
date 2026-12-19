@@ -189,7 +189,8 @@ void main() {
         if (nots.isEmpty) {
           expect(g.notification, isNull);
         } else {
-          memes(g.notification, nots.first, 'notification', ignorer: {'demandeId'});
+          // `_adapte` : la mention d'un vecteur ADAPTÉ (décision J4 du 09/12/2026), pas un champ de la notification.
+          memes(g.notification, nots.first, 'notification', ignorer: {'demandeId', '_adapte'});
           expect(g.notification!['demandeId'], 'D1');
         }
       });
@@ -272,7 +273,10 @@ void main() {
       expect(r.contains('Globules rouges'), isFalse, reason: 'zéro est falsy, comme dans la maquette');
     });
     test('l\'âge s\'écrit comme sur une pièce : exact, ou déclaré et vieilli depuis sa déclaration', () {
-      final auj = DateTime(2026, 10, 30, 12);
+      // L'horloge figée de la maquette est l'INSTANT 30/10/2026 12:00 UTC (le banc tournait en UTC) : `agePatient` et `ageAnnees` comptent en instants,
+      // comme `new Date()` (une date seule vaut minuit UTC). Un `DateTime` local tomberait à 11:00 UTC sur un poste en UTC+1 : 730,46 jours au lieu de 730,5,
+      // arrondis à 730, et l'âge déclaré perdait un an le jour anniversaire de sa déclaration, à midi.
+      final auj = DateTime.utc(2026, 10, 30, 12);
       expect(ageTexte({'dateNaissance': '1990-05-01'}, auj), '36 ans');
       expect(ageTexte({'dateNaissance': '2026-01-01'}, auj), '0 an');
       expect(ageTexte({'age': 45}, auj), '45 ans (âge déclaré)');
@@ -317,7 +321,7 @@ void main() {
       expect([for (final p in obtenu) p.libelle], [for (final a in att) a['libelle']]);
     });
     test('un profil sans accès aux résultats ne compare rien (et le dit)', () {
-      expect(comparables(demandes, const SessionLabo(role: 'infirmier', fonction: 'infirmier')), isEmpty);
+      expect(comparables(demandes, const SessionLabo(role: 'comptable', fonction: 'comptable')), isEmpty);
     });
     for (final c in cas.where((c) => c['lignes'] != null)) {
       test('${c['patient']} / ${c['examen']} (${(c['choisi'] as Map)['a']} → ${(c['choisi'] as Map)['b']})', () {

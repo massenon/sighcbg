@@ -117,7 +117,7 @@ void main() {
       expect({for (final e in attendu.entries) if (!session.contains(e.key)) e.key: f[e.key]}, {for (final e in attendu.entries) if (!session.contains(e.key)) e.key: e.value});
       expect(f['statut'], 'validee');
       expect([f['validationEtat'], f['origine'], f['valideLe']], ['validee', 'poste', '2026-08-16']);
-      expect('${f['validePar']}'.isNotEmpty, isTrue, reason: 'RG-12 : la pose est attribuée');
+      expect('${f['validePar']}'.isNotEmpty, isTrue, reason: 'La pose est attribuée');
       expect(find.text('Vacation enregistrée.'), findsOneWidget);
     });
 
@@ -175,7 +175,7 @@ void main() {
       expect(m.collection('regimesTravail').actives.firstWhere((x) => x['id'] == 'REG01')['portee'], 'tout');
     });
 
-    casM14('archiver un régime : le MOTIF est exigé, puis le régime part à la corbeille (RG-14), restaurable', (t) async {
+    casM14('archiver un régime : le MOTIF est exigé, puis le régime part à la corbeille, restaurable', (t) async {
       final m = magasinRhb();
       await ouvrirM14(t, m, 'm10-planning', horloge: auj16);
       final avant = m.collection('regimesTravail').actives.length;

@@ -6,6 +6,9 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'dem_commun.dart' show validateursLabo;
+import 'labo_cq_soustraitance_ecrans.dart' show refusCqSeriePatient;
+import 'labo_securite_poste.dart';
 import 'res_commun.dart';
 
 /// Les états qu'un échantillon traverse AVANT que le laboratoire ait quelque chose à saisir (`aTraiter`).
@@ -51,8 +54,7 @@ class EcranResultats extends StatefulWidget with EcranMaquette {
       'Enregistrement, validation biologique et archivage numérique des résultats d’analyses.';
 
   @override
-  String get regle =>
-      'Un résultat d’analyse n’est pas visible de tous. Le médecin y accède intégralement ; la sage-femme aux seuls résultats demandés par son secteur ; l’infirmier, l’aide-soignant et l’accueil n’y accèdent pas. Le laboratoire produit les résultats et les remet directement aux patients adressés de l’extérieur. Ce qui est masqué est signalé comme tel, jamais présenté comme absent.';
+  String? get regle => null;
 
   @override
   State<EcranResultats> createState() => _EtatResultats();
@@ -253,6 +255,7 @@ class _EtatResultats extends State<EcranResultats> {
       lignes: rows,
       taillePage: 12,
       nomExport: 'resultats-a-saisir',
+      filtres: filtresResultatsLabo(c, rows),
       messageVide: 'Aucun résultat en attente de saisie.',
       // Un bouton désactivé que le clic sur la ligne contournerait ne protégerait rien.
       alClicLigne: (r) {
@@ -339,6 +342,7 @@ class _EtatResultats extends State<EcranResultats> {
         lignes: lignes,
         taillePage: 12,
         nomExport: 'resultats-a-valider',
+        filtres: filtresResultatsLabo(c, lignes),
         messageVide: 'Aucun résultat en attente de validation biologique.',
         alClicLigne: (r) => afficherTiroir<void>(ctx,
             titre: '${r['analyse']}',
@@ -464,6 +468,7 @@ class _EtatResultats extends State<EcranResultats> {
       triInitial: 'dateHeure',
       sensInitial: 'desc',
       nomExport: 'resultats-valides',
+      filtres: filtresResultatsLabo(c, rows),
       alClicLigne: (r) => afficherTiroir<void>(ctx,
           titre: '${r['analyse']}',
           sousTitre: '${r['patient']} — ${r['reference']}',
@@ -525,6 +530,18 @@ class _EtatResultats extends State<EcranResultats> {
       ToastsSigh.afficher(ctx, cont.motif ?? '', type: TypeToast.erreur);
       return;
     }
+    // Les réactifs non visés par le biologiste bloquent AUSSI la validation biologique (un PV peut avoir perdu son visa entre la saisie et la validation : jamais présumé).
+    final refusReactifs = refusReactifsNonVises(c, variablesExamen(codeExamenSaisie(r, examensLabo(c)), variablesLabo(c)), ((r['valeurs'] as Map?) ?? const {}).cast<String, Object?>());
+    if (refusReactifs != null) {
+      ToastsSigh.afficher(ctx, '${refusReactifs.code} : ${refusReactifs.motif}', type: TypeToast.erreur, detail: refusReactifs.geste, duree: const Duration(seconds: 10));
+      return;
+    }
+    // Un contrôle qualité REJETÉ par le biologiste bloque la validation des résultats de sa série (09/12/2026), refus nommé.
+    final refusCq = refusCqSeriePatient(c, r, codeSaisie: codeExamenSaisie(r, examensLabo(c)));
+    if (refusCq != null) {
+      ToastsSigh.afficher(ctx, '${refusCq.code} : ${refusCq.motif}', type: TypeToast.erreur, detail: refusCq.geste, duree: const Duration(seconds: 10));
+      return;
+    }
     final evals = evaluationsDe(r, jeuLaboDe(c, p.session));
     final alertes = [for (final x in evals) if (x.alerte.alerte) x];
     final nonEvalues = [for (final x in evals) if (x.alerte.nonEvalue == 'delai') x];
@@ -552,12 +569,15 @@ class _EtatResultats extends State<EcranResultats> {
       final undo = _ecrire(c, r, g);
       c.magasin.journaliser('Validation biologique', 'M5', 'ResultatAnalyse',
           '${r['reference']}', {'etat': 'valide_technique'}, {'etat': 'valide', 'interim': g.interim});
+      // VALEURS CRITIQUES (Spécification Laboratoire, 08/12/2026) : alerte critique au prescripteur et au service, par le mécanisme existant des notifications.
+      final critiques = valeursCritiquesLabo(c, r);
+      notifierValeursCritiques(c, r, critiques);
       _repeindre();
-      ToastsSigh.afficher(ctx, 'Validation biologique portée.',
-          type: TypeToast.succes,
+      ToastsSigh.afficher(ctx, critiques.isEmpty ? 'Validation biologique portée.' : 'Validation biologique portée — VALEUR CRITIQUE notifiée.',
+          type: critiques.isEmpty ? TypeToast.succes : TypeToast.erreur,
           duree: const Duration(seconds: 8),
           detail:
-              '${g.interim ? 'Intérim tracé sur la pièce. ' : ''}Le prescripteur ${r['prescripteur'] ?? ''} en est notifié.',
+              '${g.interim ? 'Intérim tracé sur la pièce. ' : ''}Le prescripteur ${r['prescripteur'] ?? ''} en est notifié.${critiques.isEmpty ? '' : ' Valeur(s) critique(s) : ${critiques.join(' ; ')}. Prévenir aussi le service par téléphone.'}',
           annuler: () {
             undo();
             _repeindre();
@@ -568,7 +588,7 @@ class _EtatResultats extends State<EcranResultats> {
   // --- La rectification ---------------------------------------------------------------------------------------------
 
   void _demanderRectification(BuildContext ctx, ContexteEcran c, Fiche r,
-      Map<String, Object?> valeurs, String commentaire) {
+      Map<String, Object?> valeurs, String commentaire, [Map<String, Object?> riches = const {}]) {
     final motif = ControleurFormulaire([
       const ChampDef(
           nom: 'motif',
@@ -641,6 +661,8 @@ class _EtatResultats extends State<EcranResultats> {
                     return;
                   }
                   _ecrire(c, r, g);
+                  // La mise en forme des textes rédigés suit la version rectificative (le texte brut, lui, est dans les valeurs que la rectification écrit).
+                  if (riches.values.any((x) => x != null)) c.magasin.collection('demandesAnalyses').mettreAJour(r['id'], riches, journaliser: false);
                   c.magasin.journaliser('Rectification de résultat', 'M5', 'ResultatAnalyse',
                       '${r['reference']}', {'version': version, 'valeurs': r['valeurs']},
                       {'version': version + 1, 'motif': v['motif']});
@@ -681,14 +703,14 @@ class _EtatResultats extends State<EcranResultats> {
             ecran: ctx,
             demande: r,
             variables: variables,
-            surEnregistrer: (valeurs, resume, anormales, general, valideur, valider) =>
-                _enregistrer(ctx, c, r, valeurs, resume, anormales, general, valideur, valider),
-            surRectifier: (valeurs, general) =>
-                _demanderRectification(ctx, c, r, valeurs, general)));
+            surEnregistrer: (valeurs, resume, anormales, general, valideur, valider, riches) =>
+                _enregistrer(ctx, c, r, valeurs, resume, anormales, general, valideur, valider, riches),
+            surRectifier: (valeurs, general, riches) =>
+                _demanderRectification(ctx, c, r, valeurs, general, riches)));
   }
 
   void _enregistrer(BuildContext ctx, ContexteEcran c, Fiche r, Map<String, Object?> valeurs,
-      String resume, int anormales, String general, String valideur, bool valider) {
+      String resume, int anormales, String general, String valideur, bool valider, [Map<String, Object?> riches = const {}]) {
     final maintenant = c.aujourdhui.toUtc().toIso8601String();
     final undo = c.magasin.collection('demandesAnalyses').mettreAJour(r['id'], {
       'valeurs': valeurs,
@@ -697,6 +719,7 @@ class _EtatResultats extends State<EcranResultats> {
       'conclusion': anormales > 0 ? 'Anormal' : 'Normal',
       'anormales': anormales,
       'commentaireGeneral': general.isEmpty ? null : general,
+      ...riches,
       'laborantin': valideur,
       // PREMIER VERROU SEULEMENT. La validation biologique est un second geste, porté depuis l'onglet dédié après relecture.
       'etatAnalyse': valider ? 'valide_technique' : 'saisi',
@@ -721,7 +744,7 @@ class _EtatResultats extends State<EcranResultats> {
 }
 
 typedef _SurEnregistrer = void Function(Map<String, Object?> valeurs, String resume,
-    int anormales, String general, String valideur, bool valider);
+    int anormales, String general, String valideur, bool valider, Map<String, Object?> riches);
 
 /// Le corps de la modale de saisie : une ligne par variable (champ qui convient au type, unité, références du LOT en service à la date de la
 /// demande, écart calculé À LA SAISIE), le commentaire général du compte rendu et le validateur.
@@ -740,7 +763,7 @@ class _ModaleSaisie extends StatefulWidget {
   final Fiche demande;
   final List<Fiche> variables;
   final _SurEnregistrer surEnregistrer;
-  final void Function(Map<String, Object?> valeurs, String general) surRectifier;
+  final void Function(Map<String, Object?> valeurs, String general, Map<String, Object?> riches) surRectifier;
 
   @override
   State<_ModaleSaisie> createState() => _EtatModaleSaisie();
@@ -752,12 +775,17 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
   };
   final Map<String, TextEditingController> _libres = {};
   final TextEditingController _general = TextEditingController();
+
+  /// LA MISE EN FORME DES TEXTES RÉDIGÉS (décision de la Direction du 25/11/2026 : résultats « texte » et commentaire du laboratoire à l'éditeur riche). Le texte brut reste où il était
+  /// (`valeurs[code]`, `commentaireGeneral` : bornes, résumé, impression, exports inchangés) ; le document Delta est rangé à côté (`valeursRiche[code]`, `commentaireGeneralRiche`).
+  late final Map<String, String> _riches = {
+    for (final e in ((widget.demande['valeursRiche'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}',
+  };
+  String _generalRiche = '';
   String _motif = '';
   late String _valideur;
-  late final List<String> _valideurs = [
-    for (final e in widget.contexte.magasin.collection('personnel').actives)
-      if (e['fonction'] == 'tsl') '${e['nomComplet']}'
-  ];
+  // Le technicien de laboratoire ET le biologiste (pilotage du 05/12/2026), puis les médecins du personnel (Direction, 06/12/2026) : une seule liste, `validateursLabo`.
+  late final List<String> _valideurs = [for (final o in validateursLabo(widget.contexte.magasin)) o.valeur];
 
   Fiche get _r => widget.demande;
   ContexteEcran get _c => widget.contexte;
@@ -765,7 +793,9 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
   @override
   void initState() {
     super.initState();
-    _valideur = _valideurs.isNotEmpty ? _valideurs.first : '';
+    // Le valideur technique est l'AGENT CONNECTÉ par défaut (anomalie de pilotage du 05/12/2026) : préselectionné s'il figure dans la liste ; sinon la liste reste libre et
+    // son nom est écrit tel quel à l'enregistrement.
+    _valideur = _valideurs.contains(widget.contexte.agent.nom) ? widget.contexte.agent.nom : '';
     for (final v in widget.variables) {
       _libres['${v['code']}'] = TextEditingController(text: _initial(v));
     }
@@ -785,8 +815,12 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
     super.dispose();
   }
 
-  Fiche _auDate(Fiche v) => variableALaDate(v, plagesLabo(_c), _r['dateHeure'],
-      aujourdhui: _c.aujourdhui);
+  Fiche _auDate(Fiche v) => _auPatient(v).variable;
+
+  /// La variable à la date de la demande (lot en service), puis AU PATIENT (finitions du 07/12/2026) : une borne réglée pour son sexe et sa tranche d'âge sur la fiche analyse
+  /// remplace celle du lot ou de la variable ; sinon l'ancienne référence reste. Sert au badge d'écart et à la liste des anomalies ; un résultat validé n'est jamais réécrit.
+  /// Une patiente ENCEINTE à la date de la demande reçoit la ligne « Femme enceinte » (Spécification Laboratoire, 08/12/2026) ; seuils critiques compris.
+  ({Fiche variable, bool ajustee, bool aValider}) _auPatient(Fiche v) => variablePatientLabo(_c, v, _r);
 
   List<String> _options(Fiche v) {
     final propres = v['valeurs'];
@@ -839,14 +873,16 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
           onChanged: (t) => setState(() => _saisies[code] = t));
     }
     if (type == 'texte') {
-      return TextField(
+      // Un résultat RÉDIGÉ : l'éditeur riche (25/11/2026). Un ancien résultat en texte brut s'ouvre converti sans perte ; le texte brut reste la valeur du résultat.
+      return EditeurTexteRiche(
           key: Key('res:champ:$code'),
-          controller: ctl,
-          minLines: 2,
-          maxLines: 2,
-          style: styleSaisie,
-          decoration: deco(),
-          onChanged: (t) => setState(() => _saisies[code] = t));
+          valeur: _riches[code] ?? deltaDeValeur(_saisies[code]),
+          hauteur: 120,
+          onChanged: (d) => setState(() {
+                _riches[code] = d;
+                _saisies[code] = texteRicheVide(d) ? '' : texteRicheEnTexte(d);
+                ctl.text = '${_saisies[code]}';
+              }));
     }
     return TextField(
         key: Key('res:champ:$code'),
@@ -863,6 +899,9 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
   Widget _badgeEcart(Fiche v) {
     final val = _saisies[v['code']];
     final e = ecart(_auDate(v), val);
+    // VALEUR CRITIQUE (seuil saisi par le biologiste sur la fiche analyse, Spécification Laboratoire 08/12/2026) : le drapeau le dit à la saisie.
+    final d = laboDrapeau(_auDate(v), val);
+    if (laboDrapeauCritique(d)) return BadgeSigh(laboLibelleDrapeau(d), ton: TonSigh.danger);
     if (e == null) {
       return _vrai(val) ? const BadgeSigh('Normal', ton: TonSigh.succes) : const SizedBox.shrink();
     }
@@ -892,16 +931,42 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
       for (final v in widget.variables)
         if (ecart(_auDate(v), _saisies[v['code']]) != null) v
     ];
+    // Un lot de réactifs sans le visa du biologiste ne s'utilise pas (refus nommé, rien n'est écrit).
+    // 07/12/2026 : à la saisie, un lot de réactif reçu sans PV de réception est refusé aussi ; les lots déjà enregistrés sur ce résultat ne sont pas rejugés.
+    final refusReactifs =
+        refusReactifsNonVises(_c, widget.variables, _saisies, nouvelleSaisie: true, valeursAvant: (_r['valeurs'] as Map?)?.cast<String, Object?>());
+    if (refusReactifs != null) {
+      ToastsSigh.afficher(widget.ecran, '${refusReactifs.code} : ${refusReactifs.motif}', type: TypeToast.erreur, detail: refusReactifs.geste, duree: const Duration(seconds: 10));
+      return;
+    }
+    // Un contrôle qualité REJETÉ bloque la VALIDATION technique des résultats de sa série (09/12/2026) ; enregistrer sans valider reste possible.
+    final refusCq = valider ? refusCqSeriePatient(_c, _r, codeSaisie: codeExamenSaisie(_r, examensLabo(_c))) : null;
+    if (refusCq != null) {
+      ToastsSigh.afficher(widget.ecran, '${refusCq.code} : ${refusCq.motif}', type: TypeToast.erreur, detail: refusCq.geste, duree: const Duration(seconds: 10));
+      return;
+    }
     final resume = resumeResultat(widget.variables, _saisies, (u) => symbole(_c, u));
     // Une RECTIFICATION si le résultat était déjà validé biologiquement — jamais un écrasement.
     if (estRendu(_r['etatAnalyse'])) {
       Navigator.of(context).pop();
-      widget.surRectifier({..._saisies}, _general.text);
+      widget.surRectifier({..._saisies}, _general.text, _champsRiches);
       return;
     }
     Navigator.of(context).pop();
     widget.surEnregistrer(
-        {..._saisies}, resume, anormales.length, _general.text, _valideur, valider);
+        {..._saisies}, resume, anormales.length, _general.text, _valideur.isEmpty ? _c.agent.nom : _valideur, valider, _champsRiches);
+  }
+
+  /// Les champs de mise en forme à écrire à côté du texte brut (vides : `null`, rien n'est gardé d'un texte effacé).
+  Map<String, Object?> get _champsRiches {
+    final valeurs = {
+      for (final e in _riches.entries)
+        if (!texteRicheVide(e.value) && widget.variables.any((v) => '${v['code']}' == e.key && v['type'] == 'texte')) e.key: e.value
+    };
+    return {
+      'valeursRiche': valeurs.isEmpty ? null : valeurs,
+      'commentaireGeneralRiche': texteRicheVide(_generalRiche) || _general.text.trim().isEmpty ? null : _generalRiche,
+    };
   }
 
   Widget _cellule(Widget w, {bool droite = false}) => Padding(
@@ -999,15 +1064,23 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
                                     couleur: JetonsShell.slate500, police: 'monospace')),
                             droite: true),
                         _cellule(
-                            Text(
-                                // La référence affichée est celle du LOT en service à la date de la demande — pas forcément celle de la variable.
-                                referenceALaDate(v, plages, _r['dateHeure'],
-                                        aujourdhui: _c.aujourdhui)
-                                    .ifEmpty('—'),
-                                style: styleLabo(12,
-                                    couleur: _vrai(v['aValider'])
-                                        ? JetonsShell.warning700
-                                        : JetonsShell.slate500)),
+                            Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                              Text(
+                                  // La référence affichée est celle du LOT en service à la date de la demande — pas forcément celle de la variable — sauf borne réglée pour
+                                  // le sexe et l'âge du patient (fiche analyse, 07/12/2026).
+                                  (_auPatient(v).ajustee
+                                          ? '${libelleReference(_auDate(v))} (sexe et âge)'
+                                          : referenceALaDate(v, plages, _r['dateHeure'], aujourdhui: _c.aujourdhui))
+                                      .ifEmpty('—'),
+                                  style: styleLabo(12,
+                                      couleur: _vrai(v['aValider'])
+                                          ? JetonsShell.warning700
+                                          : JetonsShell.slate500)),
+                              if (_auPatient(v).aValider)
+                                Text(borneAValiderBiologiste,
+                                    key: Key('res:borne-a-valider:${v['code']}'),
+                                    style: styleLabo(11, couleur: JetonsShell.slate400)),
+                            ]),
                             droite: true),
                         _cellule(KeyedSubtree(key: Key('res:ecart:${v['code']}'), child: _badgeEcart(v)), droite: true),
                       ]),
@@ -1030,17 +1103,22 @@ class _EtatModaleSaisie extends State<_ModaleSaisie> {
                 ],
                 surChange: (x) => setState(() {
                       _motif = x;
-                      if (_motif.isNotEmpty) _general.text = _motif;
+                      if (_motif.isNotEmpty) {
+                        _general.text = _motif;
+                        _generalRiche = texteRicheDepuisTexte(_motif);
+                      }
                     })),
             const SizedBox(height: 8),
-            TextField(
+            // Le commentaire du laboratoire est un texte rédigé : l'éditeur riche (25/11/2026), texte brut gardé sous `commentaireGeneral`.
+            EditeurTexteRiche(
                 key: const Key('res:general'),
-                controller: _general,
-                minLines: 2,
-                maxLines: 2,
-                style: styleSaisie,
-                decoration: decorationChamp(
-                    indicatif: 'Commentaire libre sur l’échantillon ou le compte rendu')),
+                valeur: _generalRiche,
+                hauteur: 120,
+                indicatif: 'Commentaire libre sur l’échantillon ou le compte rendu',
+                onChanged: (d) => setState(() {
+                      _generalRiche = d;
+                      _general.text = texteRicheVide(d) ? '' : texteRicheEnTexte(d);
+                    })),
           ])),
       const SizedBox(height: 12),
       const LibelleChamp('Validé par'),

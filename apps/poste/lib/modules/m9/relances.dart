@@ -7,8 +7,10 @@ import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../pil/filtres_tableau_bord.dart';
 import '../m7/pv_crud.dart';
 import 'commun.dart';
+import 'suivi.dart';
 
 String? _montantMin(Object? v, Map<String, Object?> _) =>
     (num.tryParse('${v ?? ''}'.trim()) ?? 0) >= 1 ? null : 'Valeur minimale : 1';
@@ -76,6 +78,9 @@ List<ChampDef> champsRelance(List<Fiche> assureurs,
 
 /// `m9-relances` — « Relances » : le suivi des relances adressées aux compagnies pour les créances en souffrance. La lettre (relance ou mise en
 /// demeure) s'imprime depuis le registre ; une relance se corrige (montant réévalué, niveau qui monte, suite donnée) et s'archive, jamais ne se supprime.
+///
+/// Direction, 06/12/2026 : la FILE AUTOMATIQUE des relevés échus non soldés (le niveau du prochain courrier y est proposé, le relevé est joint au courrier), et le JOURNAL des relances
+/// (appel, promesse de paiement, date de suivi, chargé) tenu dans le même registre.
 class EcranRelances extends StatelessWidget with EcranMaquette {
   const EcranRelances({super.key});
 
@@ -91,7 +96,7 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('relances');
     return ListenableBuilder(
-      listenable: ecoute(c, ['relances', 'assureurs', 'factures']),
+      listenable: ecoute(c, ['relances', 'assureurs', 'factures', 'facturesMere']),
       builder: (context, _) {
         final rows = col.actives;
         final assureurs = actives(c, 'assureurs');
@@ -111,8 +116,9 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
                       : 'Lettre de relance',
                   sousTitre: '${r['reference']} — ${r['assureurNom']}',
                   cartouche: [
-                    ('Destinataire', '${r['assureurNom']}'),
-                    ('Courriel', '${a['email'] ?? '—'}'),
+                    // Le contact facturation de la compagnie, à défaut son contact général (décision de l'utilisateur du 10/12/2026) ; sans courriel connu, le refus est NOMMÉ.
+                    ('Destinataire', '${r['assureurNom']}${assDestinataireRelance(a).isEmpty ? '' : ' — à l’attention de ${assDestinataireRelance(a)}'}'),
+                    ('Courriel', assRefusCourrielRelance(a) == null ? assCourrielRelance(a) : '${assRefusCourrielRelance(a)!.motif} ${assRefusCourrielRelance(a)!.geste}'),
                     ('Référence', '${r['reference']}'),
                     ('Date', dateDe(r['date'])),
                     ('Période concernée', '${r['periode']}'),
@@ -122,11 +128,47 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
                     for (final p in assLettreRelance(r))
                       BlocTexte(p, italique: p == '${r['observations']}')
                   ],
+                  // LE RELEVÉ JOINT : le courrier établi depuis la file porte le détail du relevé impayé.
+                  tableaux: [
+                    if (r['mereId'] != null && c.magasin.collection('facturesMere').parId(r['mereId']) != null) tableauReleveJoint(c, c.magasin.collection('facturesMere').parId(r['mereId'])!),
+                  ],
                   signatures: const [
-                    Signature('La Directrice Administrative',
+                    Signature('La Direction',
                         qualite: PaiQualite.daf, mention: 'Signature et cachet')
                   ]));
         }
+
+        // LE COURRIER DE LA FILE : niveau proposé (1, 2, 3 : la liste des niveaux réglée), montant = le reste dû réel du relevé, relevé joint.
+        void courrierDeLaFile(BuildContext ctx, Fiche e) {
+          final canaux = assCanauxRelance;
+          final ref = assReferenceRelance(col.toutes);
+          final x = col.inserer({
+            'statut': 'actif',
+            'genre': 'courrier',
+            'assureur': e['compagnieCode'],
+            'assureurNom': e['compagnie'],
+            'date': iso(c.aujourdhui),
+            'periode': 'relevé ${e['numero']}',
+            'montant': n(e['reste']).round(),
+            'niveau': e['niveauProchain'],
+            'rangRelance': e['rangProchain'],
+            'canal': canaux.isEmpty ? '' : canaux.first,
+            'mereId': e['mereId'],
+            'mereNumero': e['numero'],
+            'mereDate': e['dateEmission'],
+            'charge': acteur(c).nom,
+            'observations': '',
+            'reference': ref,
+            'statutRelance': 'en_attente',
+          }, prefixe: 'REL');
+          ToastsSigh.afficher(ctx, 'Relance $ref (${e['niveauProchain']}) enregistrée pour ${e['numero']}.', type: TypeToast.succes, annuler: x.annuler);
+          lettre(ctx, x.fiche);
+        }
+
+        final aSuivre = assSuivisRelance(rows, c.aujourdhui, soldes: {
+          for (final mm in actives(c, 'facturesMere'))
+            if (assResteDuMere(mm) <= 0) '${mm['id']}'
+        });
 
         void ouvrir(BuildContext ctx) {
           final creances = {
@@ -230,7 +272,25 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
                     ton: TonSigh.info),
               ]),
               const SizedBox(height: 16),
+              FileRelances(surCourrier: courrierDeLaFile, surAction: (ctx, e, genre) => ouvrirActionRelance(ctx, c, genre, entree: e)),
+              if (aSuivre.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                CarteSigh(
+                    key: const Key('relances:a-suivre'),
+                    titre: 'À suivre aujourd’hui',
+                    child: MiniTableauSigh(colonnes: [
+                      ColonneMini('Échéance', (r) => '${r['aSuivre']}'),
+                      ColonneMini('Compagnie', (r) => '${r['assureurNom'] ?? r['assureur']}'),
+                      ColonneMini('Action', (r) => '${assLibelleGenreRelance(assGenreRelance(r))} du ${dateDe(r['date'])}'),
+                      ColonneMini('Relevé', (r) => '${r['mereNumero'] ?? '—'}'),
+                      ColonneMini('Chargé', (r) => '${r['charge'] ?? '—'}'),
+                      ColonneMini('Montant', (r) => m(r['montant']), droite: true),
+                    ], lignes: aSuivre)),
+              ],
+              const SizedBox(height: 16),
               TableauSigh(
+                archivage: ArchivageLot(collection: col, droit: c.droit.annuler, entite: 'relance'),
+                // Le titre de la maquette (parité) ; le registre porte aussi le journal des relances envoyées.
                 titre: 'Registre des relances',
                 lignes: rows,
                 taillePage: 12,
@@ -247,8 +307,26 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
                         icone: LucideIcons.plus,
                         taille: TailleBouton.sm,
                         onPressed: () => ouvrir(context)),
+                  if (c.droit.editer)
+                    BoutonSigh(
+                        key: const Key('relance:appel'),
+                        libelle: 'Consigner un appel',
+                        icone: LucideIcons.phone,
+                        taille: TailleBouton.sm,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () => ouvrirActionRelance(context, c, 'appel')),
+                  if (c.droit.editer)
+                    BoutonSigh(
+                        key: const Key('relance:promesse'),
+                        libelle: 'Consigner une promesse',
+                        icone: LucideIcons.handshake,
+                        taille: TailleBouton.sm,
+                        variante: VarianteBouton.secondaire,
+                        onPressed: () => ouvrirActionRelance(context, c, 'promesse')),
                 ],
                 filtres: [
+                  // Filtres avancés (Direction, 06/12/2026) : la période, jouée sur la date de la ligne ; l'export du tableau la suit.
+                  tbFiltrePeriode('date', () => c.aujourdhui),
                   FiltreTableau(nom: 'assureur', libelle: 'Compagnie', options: [
                     for (final a in assureurs)
                       OptionChamp('${a['code']}', '${a['nom']}')
@@ -256,6 +334,7 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
                   FiltreTableau(nom: 'niveau', libelle: 'Niveau', options: [
                     for (final x in assNiveauxRelance) OptionChamp(x)
                   ]),
+                  FiltreTableau(nom: 'genre', libelle: 'Nature de l’action', options: [for (final g in assGenresRelance) OptionChamp(g.$1, g.$2)], correspond: (r, v) => assGenreRelance(r) == v),
                 ],
                 colonnes: [
                   ColonneTableau(
@@ -296,6 +375,15 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
                           })),
                   const ColonneTableau(cle: 'canal', libelle: 'Canal'),
                   ColonneTableau(
+                      cle: 'suivi',
+                      libelle: 'Journal',
+                      texte: (r) => [
+                            if ('${r['mereNumero'] ?? ''}'.isNotEmpty) 'relevé ${r['mereNumero']}',
+                            if ('${r['datePromesse'] ?? ''}'.isNotEmpty) 'promis pour le ${dateDe(r['datePromesse'])}',
+                            if ('${r['dateSuivi'] ?? ''}'.isNotEmpty) 'suivi le ${dateDe(r['dateSuivi'])}',
+                            if ('${r['charge'] ?? ''}'.isNotEmpty) 'chargé : ${r['charge']}',
+                          ].join(' ; ')),
+                  ColonneTableau(
                       cle: 'statutRelance',
                       libelle: 'Suite',
                       texte: (r) => assSuitesRelance
@@ -313,12 +401,14 @@ class EcranRelances extends StatelessWidget with EcranMaquette {
                       }),
                 ],
                 actionsLigne: (ctx, r) => [
-                  BoutonIcone(
-                      icone: LucideIcons.printer,
-                      libelle: 'Imprimer la lettre',
-                      onPressed: () => lettre(ctx, r)),
+                  // Un appel ou une promesse se lit au journal : il n'a pas de lettre, et sa correction passe par l'archivage puis une nouvelle ligne.
+                  if (assGenreRelance(r) == 'courrier')
+                    BoutonIcone(
+                        icone: LucideIcons.printer,
+                        libelle: 'Imprimer la lettre',
+                        onPressed: () => lettre(ctx, r)),
                   // Une relance se corrige : montant réévalué, niveau qui monte, suite donnée par la compagnie.
-                  if (c.droit.editer)
+                  if (c.droit.editer && assGenreRelance(r) == 'courrier')
                     BoutonIcone(
                         icone: LucideIcons.pencil,
                         libelle: 'Modifier la relance',

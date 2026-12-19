@@ -26,7 +26,9 @@ void main() {
     for (final c in liste(j['impressions'])) {
       test('${c['regime']} · ${c['nom']}', () {
         final p = ParamFiscal(regimeTva: '${c['regime']}');
-        final fac = factureNormalisee((c['facture']! as Map).cast(), p);
+        // ÉCART VOULU (décision du 01/12/2026 : l'AIB est un taux SAISI, aucun taux semé) : les pièces de la maquette portaient l'AIB de 1 % du régime ; elles sont rejouées
+        // comme une pièce dont le taux de 1 % a été SAISI (même montant, même libellé « AIB 1 % »).
+        final fac = factureNormalisee({...(c['facture']! as Map).cast<String, Object?>(), 'aibTaux': 1}, p);
         final tables = (c['tables']! as List)
             .map((t) => (t as List).map((r) => (r as List).cast<String>()).toList())
             .toList();
@@ -109,6 +111,12 @@ void main() {
         final a = attendus.single;
         for (final k in a.keys) {
           if (k == 'ecritureIds' || k.startsWith('_')) continue;
+          // Une pièce non transmise ne se dit jamais « transmise » (Direction, 06/12/2026) : la maquette disait l'avoir `valide` d'office ; le moteur le laisse au statut
+          // que `emettreAvoir` lui donne, il ne devient `valide` qu'avec le code rendu par l'appareil ou la DGI.
+          if (k == 'statutMecef') {
+            expect(r.fiche[k], fac['statutMecef'] == 'valide' ? 'en_attente' : 'sans_objet', reason: 'jamais valide sans code rendu');
+            continue;
+          }
           final x = a[k], y = r.fiche[k];
           if (x is num) {
             expect((y as num).toDouble(), x.toDouble(), reason: k);
@@ -144,7 +152,7 @@ void main() {
   group('IFU client (E14)', () {
     test('l\'IFU du client, vide si inconnu, jamais celui de la clinique', () {
       expect(ifuClientDe({'ifuClient': '3201912345678'}), '3201912345678');
-      expect(ifuClientDe({}, {'ifu': '3200000000001'}), '3200000000001');
+      expect(ifuClientDe({}, {'ifu': '3200000000001'}), '', reason: 'un patient n’a pas d’IFU (01/12/2026) : son dossier n’est plus lu');
       expect(ifuClientDe({}), '');
       expect(ifuClientDe({}), isNot(IdentiteClinique.ifu));
     });
@@ -197,11 +205,14 @@ void main() {
       expect(fac.netAPayer, 10500);
       expect(lignes(fac.taxes).last, ['AIB 5 % (AIB2)', money(500, avecDevise: false)]);
     });
-    test('le taux du régime reste le défaut, aucune mention changée', () {
+    // Décision du 01/12/2026 : plus aucun taux d'AIB semé ; sans taux saisi sur la pièce, aucune ligne d'AIB n'est imprimée et le net est le total.
+    test('sans taux saisi : aucun AIB, aucune ligne d’AIB ; un taux saisi s’imprime avec son libellé', () {
       final base = factureNormalisee(f, const ParamFiscal());
-      final egal = factureNormalisee({...f, 'aibTaux': 1}, const ParamFiscal());
-      expect(egal.netAPayer, base.netAPayer);
-      expect(lignes(egal.taxes), lignes(base.taxes));
+      expect(base.netAPayer, 10000);
+      expect(lignes(base.taxes).where((l) => l.first.startsWith('AIB')), isEmpty);
+      final un = factureNormalisee({...f, 'aibTaux': 1}, const ParamFiscal());
+      expect(un.netAPayer, 10100);
+      expect(lignes(un.taxes).last.first, 'AIB 1 % (AIB2)');
     });
     test('0 % : aucun AIB', () {
       final fac = factureNormalisee({...f, 'aibTaux': 0}, const ParamFiscal());

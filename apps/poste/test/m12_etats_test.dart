@@ -158,7 +158,8 @@ void main() {
       expect(find.text('écart du document'), findsNWidgets(2), reason: 'deux lignes du tableau portent le badge ; trois écarts sont détaillés dessous');
       expect(find.text('Flux des activités opérationnelles (ZB)'), findsOneWidget);
       expect(find.text(money(-54324951, avecDevise: false)), findsOneWidget);
-      expect(find.textContaining('les corriger ici ferait diverger le logiciel de ce que la clinique a réellement déposé', findRichText: true), findsOneWidget);
+      // ÉCART DATÉ 23/11/2026 : la note « Le formulaire déposé ne se recoupe pas partout… » est retirée de l'affichage (Direction) ; les écarts, eux, restent détaillés et non corrigés.
+      expect(find.textContaining('les corriger ici ferait diverger', findRichText: true), findsNothing);
       expect(find.text('FLUX DE TRÉSORERIE PROVENANT DES ACTIVITÉS OPÉRATIONNELLES'), findsOneWidget);
     });
 

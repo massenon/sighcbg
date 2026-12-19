@@ -396,7 +396,7 @@ List<({String ton, String texte})> agNotesDetail(AgFiche r, DateTime aujourdhui)
 /// La note d'assurance du détail : le patient couvert, le taux (RG-09 — la répartition se fait à la facturation).
 String? agNoteAssurance(AgFiche? patient) {
   if (patient == null || !agVrai(patient['assureur'])) return null;
-  return 'Patient couvert par ${patient['assureurNom']} à hauteur de ${patient['tauxPriseEnCharge']} %. La facturation appliquera la répartition patient / assureur (RG-09).';
+  return 'Patient couvert par ${patient['assureurNom']} à hauteur de ${patient['tauxPriseEnCharge']} %. La facturation appliquera la répartition patient / assureur.';
 }
 
 // --- interventions à domicile, appels, agenda du médecin -----------------------------------------------------------------------------------

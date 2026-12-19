@@ -20,7 +20,9 @@ const List<(String, String, int, String, String)> cpaPlanComptable = [
   ('401120', 'Fournisseurs OMEGA', 4, 'ACH', 'DOC'),
   ('401130', 'Fournisseurs MINAH Sarl', 4, 'ACH', 'DOC'),
   ('408000', 'fournisseur fact non parvenue', 4, 'ACH', 'DOC'),
-  ('411110', 'Clients compagnie d\'assurance', 4, 'VTE', 'DOC'),
+  // Comptes validés par le comptable (07/12/2026) : 411110 patients, 411120 tiers payant assurances.
+  ('411110', 'Clients, patients', 4, 'VTE', 'DOC'),
+  ('411120', 'Clients, tiers payant assurances', 4, 'VTE', 'DOC'),
   ('428101', 'Personnel locaux congés à payer', 4, 'SAL', 'DOC'),
   ('431000', 'Caisse de sécurité social', 4, 'SAL', 'DOC'),
   ('431300', 'Caisse de retraite', 4, 'SAL', 'DOC'),
@@ -112,6 +114,9 @@ const List<(String, String, int, String, String)> cpaPlanComptable = [
   ('443000', 'État — TVA facturée', 4, 'VTE', 'CDCT'),
   ('521000', 'Banque', 5, 'BQ', 'CDCT'),
   ('571000', 'Caisse', 5, 'CAI', 'CDCT'),
+  // Comptes validés par le comptable (07/12/2026) : banques locales 521100, caisse siège social 571100 (les comptes d'avant restent au plan : des écritures les portent).
+  ('521100', 'Banques locales', 5, 'BQ', 'CDCT'),
+  ('571100', 'Caisse siège social', 5, 'CAI', 'CDCT'),
   ('706000', 'Prestations de services — Consultations', 7, 'VTE', 'CDCT'),
   ('706100', 'Prestations — Actes et hospitalisation', 7, 'VTE', 'CDCT'),
   ('706200', 'Prestations — Analyses de laboratoire', 7, 'VTE', 'CDCT'),

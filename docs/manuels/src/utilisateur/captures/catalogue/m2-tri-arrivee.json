@@ -1,0 +1,17 @@
+{
+ "id": "m2-tri-arrivee",
+ "titre": "Tri à l’arrivée",
+ "libelle": "Tri à l’arrivée",
+ "domaine": "Accueil",
+ "module": "M2",
+ "moduleLibelle": "Accueil du jour",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m2-tri-arrivee"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 860
+}

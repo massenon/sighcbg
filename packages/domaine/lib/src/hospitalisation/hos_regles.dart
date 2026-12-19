@@ -67,8 +67,17 @@ List<HosChambre> _plan() {
   ];
 }
 
-/// `D.CHAMBRES` : 12 chambres, 19 lits.
-final List<HosChambre> hosChambres = _plan();
+/// Le plan par défaut (`D.CHAMBRES` : 12 chambres, 19 lits) : la GRAINE d'un poste neuf. Une clinique le modifie ensuite à l'écran « Chambres & lits » ; le poste pose alors le plan en vigueur par
+/// [hosPoserChambres], et tout ce qui compte des lits (plan, admissions, taux d'occupation, pilotage) le suit.
+List<HosChambre> hosChambresParDefaut() => _plan();
+
+List<HosChambre> _chambresEnVigueur = _plan();
+
+/// Le plan des chambres EN VIGUEUR : le plan par défaut tant que le poste n'en a pas posé un autre.
+List<HosChambre> get hosChambres => _chambresEnVigueur;
+
+/// Pose le plan en vigueur (appelé par le poste à l'ouverture des collections `chambres` et `lits`, puis à chacune de leurs modifications).
+void hosPoserChambres(Iterable<HosChambre> plan) => _chambresEnVigueur = List.unmodifiable(plan);
 
 class HosLit {
   const HosLit(this.chambre, this.label);
@@ -87,12 +96,80 @@ class HosUnite {
   final int places;
 }
 
+/// LES UNITÉS D'AVANT LE 09/12/2026 (maquette) : leurs places étaient écrites en dur. Elles ne servent plus qu'à LIRE le libellé d'une observation déjà enregistrée sous une de
+/// ces unités ; une nouvelle mise en observation se fait sur un LIT DE TYPE « OBSERVATION » ([hosLitsObservation]).
 const hosUnitesObservation = [
   HosUnite('urgences', 'Salle d’observation — urgences', 4),
   HosUnite('medecine', 'Salle d’observation — médecine générale', 3),
   HosUnite('maternite', 'Salle d’observation — maternité', 2),
   HosUnite('pediatrie', 'Salle d’observation — pédiatrie', 2),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// F11 (VD-22, Direction, 09/12/2026) : LES LITS D'OBSERVATION. Un lit de « Chambres & lits » peut être de TYPE « observation » (champ `typeLit` de la fiche du lit) ; la clinique crée
+// ses places, AUCUN nombre n'est écrit dans le code ; « Mise en observation » propose ces lits, le plan des lits d'hospitalisation ne les compte pas.
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+const String hosChampTypeLit = 'typeLit';
+const String hosTypeLitHospitalisation = 'hospitalisation';
+const String hosTypeLitObservation = 'observation';
+
+/// Les types d'un lit (le défaut, sans champ : hospitalisation, le comportement d'avant).
+const hosTypesLit = [(hosTypeLitHospitalisation, 'Hospitalisation'), (hosTypeLitObservation, 'Observation')];
+
+/// Le type d'une fiche de lit.
+String hosTypeLit(HosFiche lit) => lit[hosChampTypeLit] == hosTypeLitObservation ? hosTypeLitObservation : hosTypeLitHospitalisation;
+
+bool _litActif(HosFiche l) => l['statut'] != 'archive' && l['statut'] != 'archivé';
+
+/// Les lits d'observation ACTIFS (fiches de la collection `lits`), dans l'ordre de leur chambre puis de leur rang.
+List<HosFiche> hosLitsObservation(Iterable<HosFiche> lits) {
+  final r = [for (final l in lits) if (_litActif(l) && hosTypeLit(l) == hosTypeLitObservation) l];
+  r.sort((a, b) {
+    final c = '${a['chambre'] ?? ''}'.compareTo('${b['chambre'] ?? ''}');
+    return c != 0 ? c : '${a['code'] ?? ''}'.compareTo('${b['code'] ?? ''}');
+  });
+  return r;
+}
+
+/// Une observation occupe-t-elle encore sa place ? (en cours, non archivée)
+bool hosObservationEnCours(HosFiche o) => o['statut'] != 'archive' && (o['statutObservation'] ?? 'en_cours') == 'en_cours';
+
+/// Les lits d'observation LIBRES : ceux qu'aucune observation en cours n'occupe (champ `lit` de l'observation).
+List<HosFiche> hosLitsObservationLibres(Iterable<HosFiche> lits, Iterable<HosFiche> observations) {
+  final pris = {for (final o in observations) if (hosObservationEnCours(o) && '${o['lit'] ?? ''}'.isNotEmpty) '${o['lit']}'};
+  return [for (final l in hosLitsObservation(lits)) if (!pris.contains('${l['code']}')) l];
+}
+
+/// Le refus NOMMÉ d'une mise en observation sur le lit [lit] (code du lit), ou `null`.
+({String code, String motif, String geste})? hosRefusLitObservation(Object? lit, Iterable<HosFiche> lits, Iterable<HosFiche> observations) {
+  final obs = hosLitsObservation(lits);
+  if (obs.isEmpty) {
+    return (
+      code: 'AUCUN_LIT_OBSERVATION',
+      motif: 'Aucun lit d’observation n’est déclaré : à renseigner par la clinique, qui crée ses places.',
+      geste: 'Dans « Chambres & lits », passer un lit en type « Observation », puis recommencer.',
+    );
+  }
+  final code = '${lit ?? ''}'.trim();
+  if (code.isEmpty || !obs.any((l) => '${l['code']}' == code)) {
+    return (code: 'LIT_PAS_OBSERVATION', motif: 'Le lit « $code » n’est pas un lit d’observation.', geste: 'Choisir un lit d’observation dans la liste proposée.');
+  }
+  if (observations.any((o) => hosObservationEnCours(o) && '${o['lit'] ?? ''}' == code)) {
+    return (code: 'LIT_OBSERVATION_OCCUPE', motif: 'Le lit d’observation « $code » est déjà occupé.', geste: 'Choisir un lit d’observation libre, ou clore l’observation en cours.');
+  }
+  return null;
+}
+
+/// Changer le type d'un lit : refusé tant qu'il est occupé (une admission en cours, ou une observation en cours), le refus nommé ; `null` : permis.
+({String code, String motif, String geste})? hosRefusChangerTypeLit(HosFiche lit, Iterable<HosFiche> admissionsActives, Iterable<HosFiche> observations) {
+  final code = '${lit['code'] ?? ''}';
+  final occupe = hosLitOccupePar(code, admissionsActives) != null || observations.any((o) => hosObservationEnCours(o) && '${o['lit'] ?? ''}' == code);
+  if (occupe) {
+    return (code: 'LIT_OCCUPE_TYPE', motif: 'Le lit « $code » est occupé : son type ne change pas pendant un séjour ou une observation.', geste: 'Changer le type après la sortie du patient.');
+  }
+  return null;
+}
 
 class HosOrientation {
   const HosOrientation(this.id, this.label, this.ton);
@@ -213,8 +290,10 @@ int hosHeuresEcoulees(HosFiche o, DateTime maintenant) {
   return math.max(0, arrondiJs(fin.difference(d).inMilliseconds / 3600000).toInt());
 }
 
-bool hosDepasse(HosFiche o, DateTime maintenant) =>
-    hosHeuresEcoulees(o, maintenant) > hosDureeObservationReference;
+/// [heures] : la durée de référence EN VIGUEUR (paramètre daté `hospitalisation.observationDureeHeures`, Spécification Hospitalisation & Bloc du 08/12/2026) ;
+/// à défaut, la valeur d'attente [hosDureeObservationReference], qui est aussi la graine du paramètre.
+bool hosDepasse(HosFiche o, DateTime maintenant, {int? heures}) =>
+    hosHeuresEcoulees(o, maintenant) > (heures ?? hosDureeObservationReference);
 
 HosOrientation? hosOrientation(Object? id) {
   for (final o in hosOrientations) {
@@ -651,6 +730,9 @@ HosAdministration hosAdministrer(
     'prescriptionRef': prescription['reference'],
     'ligneIndex': ligneIndex,
     'libelle': ligne['libelle'],
+    // La FACTURE DE SORTIE (02/12/2026) : l'administration porte son séjour et le code de la prestation tarifée (champs facultatifs : absents, la ligne n'est pas facturable automatiquement).
+    if ('${prescription['admissionId'] ?? ''}'.isNotEmpty) 'admissionId': prescription['admissionId'],
+    if ('${ligne['acteCode'] ?? ligne['codePrestation'] ?? ''}'.isNotEmpty) 'codePrestation': ligne['acteCode'] ?? ligne['codePrestation'],
     'patientId': prescription['patientId'],
     'patientCode': prescription['patientCode'],
     'patient': prescription['patient'],

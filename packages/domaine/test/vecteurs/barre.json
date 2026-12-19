@@ -551,7 +551,7 @@
     "domaine": "Stock",
     "priorite": "critique",
     "titre": "AMOXICILLINE 500 MG : 0 en stock",
-    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": false,
     "nombre": 1
@@ -601,7 +601,7 @@
     "domaine": "Stock",
     "priorite": "important",
     "titre": "3 article(s) sous leur seuil d’alerte",
-    "detail": "Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": true,
     "nombre": 3
@@ -751,7 +751,7 @@
     "domaine": "Stock",
     "priorite": "critique",
     "titre": "AMOXICILLINE 500 MG : 0 en stock",
-    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": false,
     "nombre": 1
@@ -771,7 +771,7 @@
     "domaine": "Stock",
     "priorite": "important",
     "titre": "3 article(s) sous leur seuil d’alerte",
-    "detail": "Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": true,
     "nombre": 3
@@ -781,7 +781,7 @@
     "domaine": "Pharmacie",
     "priorite": "important",
     "titre": "Péremption proche : PARACETAMOL 500 MG",
-    "detail": "Appliquer le principe FEFO (RG-05).",
+    "detail": "Appliquer le principe FEFO.",
     "lien": "m6-lots",
     "groupe": false,
     "nombre": 1
@@ -791,7 +791,7 @@
     "domaine": "Pharmacie",
     "priorite": "important",
     "titre": "Péremption proche : Z9",
-    "detail": "Appliquer le principe FEFO (RG-05).",
+    "detail": "Appliquer le principe FEFO.",
     "lien": "m6-lots",
     "groupe": false,
     "nombre": 1
@@ -813,7 +813,7 @@
     "domaine": "Stock",
     "priorite": "critique",
     "titre": "AMOXICILLINE 500 MG : 0 en stock",
-    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Seuil d’alerte fixé à 10. Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": false,
     "nombre": 1
@@ -823,7 +823,7 @@
     "domaine": "Stock",
     "priorite": "important",
     "titre": "3 article(s) sous leur seuil d’alerte",
-    "detail": "Établir un bon de commande, validation de la Direction requise (RG-04).",
+    "detail": "Établir un bon de commande, validation de la Direction requise.",
     "lien": "m6-alertes",
     "groupe": true,
     "nombre": 3
@@ -1340,11 +1340,6 @@
     "ecran": "m5-demandes"
    },
    {
-    "libelle": "Mouvement de stock",
-    "icone": "package",
-    "ecran": "m6-mouvements"
-   },
-   {
     "libelle": "Bon d’expression de besoins",
     "icone": "clipboard-list",
     "ecran": "m7-besoins"
@@ -1806,7 +1801,7 @@
      "groupe": "Rubriques",
      "resultats": [
       {
-       "label": "Secteurs de la clinique (NS 145)",
+       "label": "Secteurs de la clinique",
        "detail": "Organisation & organigramme, onglet",
        "icone": "network",
        "ecran": "cfg-organisation",
@@ -2096,7 +2091,7 @@
        "onglet": "actes"
       },
       {
-       "label": "Primes (NS 132)",
+       "label": "Primes",
        "detail": "Tableau de bord RH, onglet",
        "icone": "gauge",
        "ecran": "m10-dashboard",
@@ -3024,18 +3019,6 @@
        "onglet": null
       }
      ]
-    },
-    {
-     "groupe": "Produits",
-     "resultats": [
-      {
-       "label": "PARACETAMOL 500 MG",
-       "detail": "MED002, stock 3 boîte",
-       "icone": "pill",
-       "ecran": "m6-produits",
-       "onglet": null
-      }
-     ]
     }
    ],
    "actes": [],
@@ -3068,20 +3051,7 @@
      ]
     }
    ],
-   "amox": [
-    {
-     "groupe": "Produits",
-     "resultats": [
-      {
-       "label": "AMOXICILLINE 500 MG",
-       "detail": "MED001, stock 0 boîte",
-       "icone": "pill",
-       "ecran": "m6-produits",
-       "onglet": null
-      }
-     ]
-    }
-   ],
+   "amox": [],
    "sage": [],
    "accou": [
     {
@@ -3194,7 +3164,7 @@
      "groupe": "Rubriques",
      "resultats": [
       {
-       "label": "Secteurs de la clinique (NS 145)",
+       "label": "Secteurs de la clinique",
        "detail": "Organisation & organigramme, onglet",
        "icone": "network",
        "ecran": "cfg-organisation",
@@ -3470,7 +3440,7 @@
        "onglet": "actes"
       },
       {
-       "label": "Primes (NS 132)",
+       "label": "Primes",
        "detail": "Tableau de bord RH, onglet",
        "icone": "gauge",
        "ecran": "m10-dashboard",

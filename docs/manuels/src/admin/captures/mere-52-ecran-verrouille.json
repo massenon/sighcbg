@@ -1,0 +1,131 @@
+{
+ "nom": "mere-52-ecran-verrouille",
+ "ecran": "auth-lock",
+ "role": "admin",
+ "taille": [
+  1440.0,
+  900.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Déverrouiller",
+   "rect": [
+    874.4,
+    493.5,
+    448.0,
+    44.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-mere": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "autonome|auth-lock": [
+   0.0,
+   0.0,
+   1440.0,
+   900.0
+  ],
+  "acces:lisere-coeur": [
+   32.0,
+   32.0,
+   1376.0,
+   3.0
+  ],
+  "acces:lisere-sante": [
+   32.0,
+   35.0,
+   1376.0,
+   3.0
+  ],
+  "acces:panneau-contenu": [
+   130.4,
+   190.0,
+   560.0,
+   497.0
+  ],
+  "logo-clinique": [
+   135.4,
+   195.0,
+   54.0,
+   54.0
+  ],
+  "acces:nom-clinique": [
+   208.4,
+   194.0,
+   358.3,
+   24.0
+  ],
+  "acces:carte": [
+   874.4,
+   229.5,
+   448.0,
+   418.0
+  ],
+  "acces:motdepasse": [
+   874.4,
+   437.5,
+   448.0,
+   40.0
+  ],
+  "acces:motdepasse:oeil": [
+   1282.4,
+   437.5,
+   40.0,
+   40.0
+  ],
+  "acces:securite": [
+   874.4,
+   553.5,
+   448.0,
+   50.0
+  ],
+  "kit:note": [
+   874.4,
+   553.5,
+   448.0,
+   50.0
+  ],
+  "pied-legal": [
+   0.0,
+   871.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   878.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Afficher le mot de passe",
+   "rect": [
+    1286.4,
+    441.5,
+    32.0,
+    32.0
+   ]
+  }
+ ],
+ "onglets": []
+}

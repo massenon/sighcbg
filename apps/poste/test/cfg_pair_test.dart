@@ -12,6 +12,7 @@ import 'package:sigh_poste/sync/etat_pair.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
+import 'aide_nettoyage.dart';
 
 /// cfg-pair : le réglage du mode pair d'un poste (ADR-0006). Ce que l'écran écrit dans `pair.json`, la clé qui ne s'affiche qu'UNE fois, les refus nommés
 /// (adresse sans schéma, activation sans clé, phrase secrète trop courte), le droit (admin et DAF seulement), et la récupération par courriel fermée par défaut.
@@ -33,7 +34,7 @@ void main() {
     d = Directory.systemTemp.createTempSync('cfg-pair');
     EtatPairPoste.dossier = d.path;
   });
-  tearDown(() => d.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(d));
 
   Map<String, Object?> fichier() => ConfigPairPoste.lireBrut(d.path);
   final enregistrer = find.widgetWithText(BoutonSigh, 'Enregistrer la configuration');
@@ -153,7 +154,7 @@ void main() {
     ConfigPairPoste.ecrire(d.path, code: '');
     expect(fichier().containsKey('code'), isFalse);
     final sansCle = Directory.systemTemp.createTempSync('cfg-pair-sans');
-    addTearDown(() => sansCle.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(sansCle));
     expect(() => ConfigPairPoste.ecrire(sansCle.path, actif: true, relais: 'https://r'), throwsA(isA<FormatException>()));
     expect(ConfigPairPoste.genererCle(), isNot(ConfigPairPoste.genererCle()));
   });

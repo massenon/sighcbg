@@ -11,6 +11,9 @@ import '../tool/src/assistant_mesure.dart';
 
 Map<String, Object?> _json(String chemin) => (jsonDecode(File(chemin).readAsStringSync()) as Map).cast<String, Object?>();
 
+/// 65 : décision qui nomme une autre personne que celle qui la pose. Le reste : questions de stock du médecin et de l'anesthésiste, dont les écrans de pharmacie sont retirés du rôle (Direction, 30/11/2026) : la relecture les refuse, comme il se doit.
+const Set<int> _sansDroitDepuisLe30Novembre = {65, 24, 95};
+
 void main() {
   final rbac = _json('../rbac/data/rbac.json');
   final manifeste = Manifeste.depuisJson(_json('../referentiels/data/manifeste.json'));
@@ -60,7 +63,8 @@ void main() {
         expect(q['role'], l.role, reason: 'Q${q['n']} : rôle');
         expect(q['questionOriginale'], l.question.replaceAll('CNT/…/26', 'CBG/…/26'), reason: 'Q${q['n']} : texte');
         expect(q['intentionDirection'], l.intention, reason: 'Q${q['n']} : intention');
-        expect(q['decision'], l.decision, reason: 'Q${q['n']} : décision');
+        // Écart voulu (23/11/2026) : le sigle interne RG-xx ne s'affiche plus ; le document de la Direction le garde, le jeu ne le porte pas.
+        expect(q['decision'], l.decision.replaceAll(RegExp(r' ?\(RG-\d+\)'), '').replaceAll(RegExp(r'RG-\d+ : '), ''), reason: 'Q${q['n']} : décision');
       }
     });
     test('les gabarits sont instanciés par des valeurs fictives : ni « … », ni « tel / telle », ni nom de la clinique sœur, ni identité réelle', () {
@@ -89,7 +93,7 @@ void main() {
   group('décisions « Validée » : chaque question répond par SA bonne intention, avec sa source, sous le droit de la matrice', () {
     test('toutes les questions de catégorie « bonne intention » reçoivent leur intention et une réponse (ou « aucun enregistrement ») — Q1 à Q100', () {
       // Q65 est la SEULE question mesurée en échec, et dite : la décision nomme une autre personne que celle qui la pose (voir le test des ouvertures de droits).
-      for (final q in questions.where((q) => q['categorie'] == 'bonne_intention' && q['n'] != 65)) {
+      for (final q in questions.where((q) => q['categorie'] == 'bonne_intention' && !_sansDroitDepuisLe30Novembre.contains(q['n']))) {
         final r = pose(q['n'] as int);
         final attendue = (q['reaction'] as Map)['intention'];
         expect(r.intention, attendue, reason: 'Q${q['n']} « ${q['question']} » : ${r.titre}');
@@ -113,7 +117,6 @@ void main() {
       83: ['m2-stats-consultations', 'm3-stats-hospitalisations'],
       85: ['m6-point-ventes'],
       89: ['m10-planning'],
-      95: ['m6-stock-detail', 'm6-lots'],
     };
     test('l’écran ouvert est VISIBLE du rôle, sans droit d’écrire ni d’annuler (la matrice dit [1,0,0])', () {
       for (final e in ecransOuverts.entries) {
@@ -126,7 +129,7 @@ void main() {
       }
     });
     test('et la question reçoit une RÉPONSE (plus le refus LECTURE_NON_AUTORISEE de la relecture)', () {
-      for (final n in [15, 30, 33, 35, 49, 54, 60, 63, 75, 79, 83, 85, 89, 95]) {
+      for (final n in [15, 30, 33, 35, 49, 54, 60, 63, 75, 79, 83, 85, 89]) {
         final r = pose(n);
         expect(r.statut, isNot('refus'), reason: 'Q$n : ${r.code} ${r.titre}');
         expect(['reponse', 'pas_de_donnees'], contains(r.statut), reason: 'Q$n');
@@ -152,7 +155,7 @@ void main() {
     });
   });
 
-  group('refus gardés : Q25 (AVIS_MEDICAL_REFUSE) et Q69 (RG-13)', () {
+  group('refus gardés : Q25 (AVIS_MEDICAL_REFUSE) et Q69', () {
     test('Q25 : une dose se refuse nommément, sans lire une seule donnée', () {
       final lectures = <String>[];
       final base = cx('medecin');
@@ -419,7 +422,7 @@ void main() {
     });
   });
 
-  group('fiches d’aide (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94) et de définition (Q99) : le MÉCANISME est prêt, AUCUN contenu n’est livré', () {
+  group('fiches d’aide (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94) et de définition (Q99) : le MÉCANISME, sur le magasin de mesure qui ne porte aucune fiche (les fiches livrées, toutes les neuf validées par la Direction le 25/11/2026, sont éprouvées dans fiches_aide_redigees_test)', () {
     const aides = [4, 29, 58, 64, 68, 80, 84, 94];
     test('sans fiche validée : « pas de fiche », jamais une réponse de mémoire (les neuf questions)', () {
       for (final n in [...aides, 99]) {
@@ -445,7 +448,7 @@ void main() {
       expect(def.statut, 'reponse');
       expect(tout(def), contains('Définition d’exemple.'));
     });
-    test('Q94 (check-liste du bloc) : aucune fiche ne s’écrit avant la validation du professionnel nommé — la réponse reste « pas de fiche »', () {
+    test('Q94 (check-liste du bloc) : sans fiche au magasin de mesure, la réponse reste « pas de fiche » (la fiche livrée validée est éprouvée dans fiches_aide_redigees_test)', () {
       final r = pose(94);
       expect(r.code, 'PAS_DE_FICHE');
     });

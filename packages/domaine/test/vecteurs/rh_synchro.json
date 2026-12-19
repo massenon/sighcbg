@@ -1,0 +1,100 @@
+{
+  "_doc": "MODULE RH, lot 6 (Direction, 24/11/2026) : décisions de la mère pour une version d'affectation écrite par un poste. Rejoués par packages/domaine/test/rh_synchro_test.dart et par le banc Node (packages/sync/banc/rh-synchro.test.js). Données fictives.",
+  "identites": [
+    {"nom": "même contenu, même identité (début ISO avec heure ignorée)", "a": ["AG1", "PO1", "2026-11-01", "principale"], "b": ["AG1", "PO1", "2026-11-01T08:00:00Z", "principale"], "egales": true},
+    {"nom": "un autre type : une autre identité", "a": ["AG1", "PO1", "2026-11-01", "principale"], "b": ["AG1", "PO1", "2026-11-01", "interim"], "egales": false}
+  ],
+  "origines": {"rh_affecter_poste": ["rh", "da", "direction"], "rh_cloturer_affectation": ["rh", "da", "direction"]},
+  "droits": [
+    {"nom": "ouverture : le geste d'affecter", "champs": {"version": 1, "roleAuteur": "R"}, "geste": "rh_affecter_poste"},
+    {"nom": "clôture : le geste de clôturer", "champs": {"version": 2, "fin": "2026-12-31", "roleAuteur": "R"}, "geste": "rh_cloturer_affectation"},
+    {"nom": "archivage : le geste de clôturer", "champs": {"version": 2, "statut": "archive", "roleAuteur": "R"}, "geste": "rh_cloturer_affectation"},
+    {"nom": "correction sans fin : le geste d'affecter", "champs": {"version": 2, "motif": "corrigé", "roleAuteur": "R"}, "geste": "rh_affecter_poste"}
+  ],
+  "decisions": [
+    {
+      "nom": "première arrivée, sans chevauchement : écrite telle quelle",
+      "type": "creer",
+      "champs": {"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "motif": "embauche", "roleAuteur": "R"},
+      "actuel": null,
+      "existantes": [{"id": "AFP-9", "lignee": "AFP-9", "version": 1, "agentId": "AG1", "posteId": "PO2", "debut": "2026-01-01", "type": "principale"}],
+      "maintenant": "2026-11-24T10:00:00Z",
+      "attendu": {"refus": null, "ecrire": {}, "alertes": [], "rejeu": false}
+    },
+    {
+      "nom": "(d) chevauchement né hors ligne : accepté, signalé AFFECTATION_CHEVAUCHANTE",
+      "type": "creer",
+      "champs": {"id": "AFP-2", "lignee": "AFP-2", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-15", "type": "interim", "motif": "renfort"},
+      "actuel": null,
+      "existantes": [{"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale"}],
+      "maintenant": "2026-11-24T10:00:00Z",
+      "attendu": {"refus": null, "ecrire": {"conflitAffectation": {"code": "AFFECTATION_CHEVAUCHANTE", "avec": "AFP-1", "le": "2026-11-24T10:00:00Z"}}, "alertes": ["AFFECTATION_CHEVAUCHANTE"], "rejeu": false}
+    },
+    {
+      "nom": "(d) une lignée close avant le début de la nouvelle : aucun conflit",
+      "type": "creer",
+      "champs": {"id": "AFP-2", "lignee": "AFP-2", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-15", "type": "principale", "motif": "retour"},
+      "actuel": null,
+      "existantes": [
+        {"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale"},
+        {"id": "AFP-1#v2", "lignee": "AFP-1", "version": 2, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "fin": "2026-11-10", "type": "principale"}
+      ],
+      "maintenant": "2026-11-24T10:00:00Z",
+      "attendu": {"refus": null, "ecrire": {}, "alertes": [], "rejeu": false}
+    },
+    {
+      "nom": "(a) la même affectation saisie sur deux postes : une fiche, la seconde saisie gardée à part",
+      "type": "creer",
+      "champs": {"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "motif": "recrutement", "auteur": "Agent B"},
+      "actuel": {"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "motif": "embauche", "auteur": "Agent A"},
+      "existantes": [],
+      "maintenant": "2026-11-24T11:00:00Z",
+      "attendu": {"refus": null, "ecrire": {"saisiesConcurrentes": [{"le": "2026-11-24T11:00:00Z", "champs": {"motif": "recrutement", "auteur": "Agent B"}}]}, "alertes": [], "rejeu": false}
+    },
+    {
+      "nom": "(a) la même saisie renvoyée à l'identique : sans effet",
+      "type": "creer",
+      "champs": {"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "motif": "embauche"},
+      "actuel": {"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "motif": "embauche"},
+      "existantes": [],
+      "maintenant": "2026-11-24T11:00:00Z",
+      "attendu": {"refus": null, "ecrire": {}, "alertes": [], "rejeu": true}
+    },
+    {
+      "nom": "(c) deux clôtures concurrentes : la plus récente l'emporte, l'ancienne en historique",
+      "type": "creer",
+      "champs": {"id": "AFP-1#v2", "lignee": "AFP-1", "version": 2, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "fin": "2026-12-15", "motifCloture": "départ"},
+      "actuel": {"id": "AFP-1#v2", "lignee": "AFP-1", "version": 2, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "fin": "2026-12-31", "motifCloture": "fin de contrat"},
+      "existantes": [],
+      "maintenant": "2026-11-24T12:00:00Z",
+      "attendu": {"refus": null, "ecrire": {"fin": "2026-12-15", "motifCloture": "départ", "historique": [{"remplaceeLe": "2026-11-24T12:00:00Z", "champs": {"fin": "2026-12-31", "motifCloture": "fin de contrat"}}]}, "alertes": [], "rejeu": false}
+    },
+    {
+      "nom": "(b) une version concurrente qui rouvrirait : la clôture est maintenue",
+      "type": "creer",
+      "champs": {"id": "AFP-1#v2", "lignee": "AFP-1", "version": 2, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "fin": null, "motif": "corrigé"},
+      "actuel": {"id": "AFP-1#v2", "lignee": "AFP-1", "version": 2, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale", "fin": "2026-12-31", "motif": "embauche"},
+      "existantes": [],
+      "maintenant": "2026-11-24T12:00:00Z",
+      "attendu": {"refus": null, "ecrire": {"motif": "corrigé", "historique": [{"remplaceeLe": "2026-11-24T12:00:00Z", "champs": {"fin": "2026-12-31", "motif": "embauche"}, "versionRefusee": {"fin": null, "motif": "corrigé"}}]}, "alertes": ["CLOTURE_MAINTENUE"], "rejeu": false}
+    },
+    {
+      "nom": "une version ne change pas d'agent : refus nommé",
+      "type": "creer",
+      "champs": {"id": "AFP-1#v2", "lignee": "AFP-1", "version": 2, "agentId": "AG2", "posteId": "PO1", "debut": "2026-11-01", "type": "principale"},
+      "actuel": {"id": "AFP-1#v2", "lignee": "AFP-1", "version": 2, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale"},
+      "existantes": [],
+      "maintenant": "2026-11-24T12:00:00Z",
+      "attendu": {"refus": "AFFECTATION_IMMUABLE", "ecrire": {}, "alertes": [], "rejeu": false}
+    },
+    {
+      "nom": "un archivage sur place : refus nommé",
+      "type": "archiver",
+      "champs": {},
+      "actuel": {"id": "AFP-1", "lignee": "AFP-1", "version": 1, "agentId": "AG1", "posteId": "PO1", "debut": "2026-11-01", "type": "principale"},
+      "existantes": [],
+      "maintenant": "2026-11-24T12:00:00Z",
+      "attendu": {"refus": "AFFECTATION_IMMUABLE", "ecrire": {}, "alertes": [], "rejeu": false}
+    }
+  ]
+}

@@ -63,7 +63,8 @@ void main() {
       expect(CfaNs145.dateSignature, n['dateSignature']);
       expect(CfaNs145.dateEffet, n['dateEffet']);
       // Le signataire de la note est une QUALITÉ (son nom se lit au personnel) : le vecteur de la maquette porte « NOM Prénom, qualité ».
-      expect('${n['signataire']}', endsWith(CfaNs145.signataire));
+      // ÉCART VOULU (Direction, 07/12/2026) : la qualité affichée est « La Direction » (plus de « Directrice Administrative » à l'écran) ; le vecteur garde la qualité d'origine.
+      expect('${n['signataire']}'.replaceAll('Directrice Administrative', 'La Direction'), endsWith(CfaNs145.signataire));
       expect(CfaNs145.source, n['source']);
     });
     test('familles tarifaires et types de variable', () {
@@ -75,7 +76,7 @@ void main() {
     test('identité : une seule, celle de la Clinique Baguidi (forme juridique VIDE tant que la Direction ne l’a pas saisie)', () {
       final b = obj(constantes['brand']);
       // Forme juridique et adresse VIVENT dans IdentiteClinique (surchargeables) : CfaIdentite les relit, jamais une seconde vérité.
-      expect(CfaIdentite.forme, '');
+      expect(CfaIdentite.forme, 'Établissement');
       expect(CfaIdentite.forme, IdentiteClinique.forme);
       expect(CfaIdentite.adresse, b['adresse'], reason: 'vecteur passé par tools/baguidi/neutraliser-identite.mjs');
       expect(CfaIdentite.adresse, IdentiteClinique.adresse);
@@ -153,10 +154,28 @@ void main() {
       expect(compte, attendu);
       expect(cfaFiltresTarifActe.map((o) => o.$2).toList(), [for (final f in liste(t['filtres'])) f['libelle']]);
     });
-    test('onglet des certificats : les pièces sans tarif sont nommées', () {
-      final n = cfaNoteSansTarif(actives('typesPiece'));
-      expect(s(n), s((t['notesCertificats'] as List)[1]));
-      expect(cfaNoteSansTarif([]), isNull);
+    test('onglet des certificats : les pièces sans tarif sont nommées (état court, sans l’explication de fin)', () {
+      final types = actives('typesPiece');
+      final codes = {for (final x in types) if (cfaVrai(x['tarifCode'])) '${x['tarifCode']}'};
+      final n = cfaNoteSansTarif(types, codesCatalogue: codes);
+      // La liste du vecteur reste la référence ; seule la phrase explicative de fin est retirée (image 183, 25/11/2026).
+      expect(s((t['notesCertificats'] as List)[1]).startsWith(s(n)), isTrue, reason: '$n');
+      expect(n, isNot(contains('se délivre')));
+      expect(cfaNoteSansTarif([], codesCatalogue: codes), isNull);
+    });
+    test('image 183 : catalogue vide, aucun bandeau ; catalogue rempli, seuls les types réellement sans tarif ; la liste est calculée', () {
+      final types = [
+        {'libelle': 'Pièce fictive A', 'tarifCode': 'TA'},
+        {'libelle': 'Pièce fictive B', 'tarifCode': null},
+        {'libelle': 'Pièce fictive C', 'tarifCode': 'TC'},
+      ];
+      expect(cfaNoteSansTarif(types, codesCatalogue: const {}), isNull, reason: 'catalogue vide : rien à comparer');
+      expect(cfaNoteSansTarif(types, codesCatalogue: const {'TA'}), '2 type(s) de pièce sans tarif au catalogue : Pièce fictive B, Pièce fictive C.');
+      expect(cfaNoteSansTarif(types, codesCatalogue: const {'TA', 'TC'}), '1 type(s) de pièce sans tarif au catalogue : Pièce fictive B.');
+      // Jamais un texte en dur : un libellé inventé à l'instant figure dans le bandeau.
+      final libre = 'Type ${DateTime.now().microsecondsSinceEpoch}';
+      expect(cfaNoteSansTarif([{'libelle': libre}], codesCatalogue: const {'TA'}), contains(libre));
+      expect(cfaNoteSansTarif([{'libelle': 'X', 'tarifCode': 'TA'}], codesCatalogue: const {'TA'}), isNull);
     });
     test('créations : RG-02 sur le médicament, code PRD, analyse toujours provisoire, acte sans prix = absent', () {
       final c = obj(v['tarifsCreations']);
@@ -224,7 +243,8 @@ void main() {
       final an = int.parse(jour.substring(0, 4));
       for (final d in liste(tp['details'])) {
         final t = types.firstWhere((x) => '${x['libelle']}' == '${(d['ligne'] as List)[1]}');
-        expect(s(d['tiroir']).contains(s('Numérotation${cfaNumerotationPiece(t, an)}')), isTrue, reason: '${t['sigle']}');
+        // ÉCART VOULU (Direction, 07/12/2026) : le segment « DA » des numéros FUTURS devient « DIR » ; le tiroir de la maquette porte l'ancien segment.
+        expect(s(d['tiroir']).replaceAll('/DA/', '/DIR/').contains(s('Numérotation${cfaNumerotationPiece(t, an)}')), isTrue, reason: '${t['sigle']}');
       }
     });
     test('création sans tarif', () {
@@ -255,6 +275,15 @@ void main() {
         expect(x['libelle'], p.$2);
         expect(x['texte'], p.$3);
       }
+    });
+    test('modèles semés encore à valider : retenus une fois, corrigés, idempotent ; un texte réécrit garde son état', () {
+      final p = cfaModelesProposes.first;
+      final seme = {'id': 'M1', 'occasion': p.$1, 'texte': p.$3, 'aValider': true, 'source': 'Modèle proposé — à valider par la Direction'};
+      final reecrit = {'id': 'M2', 'occasion': p.$1, 'texte': 'Texte de la clinique', 'aValider': true};
+      expect(cfaModelesSemesAValider([seme, reecrit]), ['M1']);
+      final apres = {...seme, ...cfaCorrectionModeleSeme(seme, DateTime.utc(2026, 12, 2))};
+      expect([apres['aValider'], apres['source']], [false, cfaSourceModeleValide]);
+      expect(cfaModelesSemesAValider([apres, reecrit]), isEmpty);
     });
     test('variables et occasions', () {
       final lignes = (obj(liste(r['variables']).first)['lignes'] as List).cast<List>();
@@ -344,10 +373,9 @@ void main() {
         expect(i, greaterThanOrEqualTo(0), reason: '$l : ${g[l]}');
         pos = i;
       }
-      expect(g['Dénomination'], IdentiteClinique.nom, reason: 'forme juridique vide : rien n’est accolé à la dénomination');
-      for (final l in ['Forme juridique', 'Autorisation d’ouverture']) {
-        expect(g[l], cfaMentionARenseigner, reason: l);
-      }
+      expect(g['Dénomination'], '${IdentiteClinique.nom} — ${IdentiteClinique.forme}', reason: 'la forme juridique (Établissement, 26/11/2026) est accolée à la dénomination');
+      expect(g['Forme juridique'], IdentiteClinique.forme);
+      expect(g['Autorisation d’ouverture'], cfaMentionARenseigner);
       IdentiteClinique.appliquer({'forme': 'SARL', 'autorisation': 'N° 001/MS/2026'});
       final g2 = {for (final p in cfaGrilleIdentite()) p.$1: p.$2};
       expect(g2['Dénomination'], '${IdentiteClinique.nom} — SARL');
@@ -363,7 +391,7 @@ void main() {
         if (k == 'forme' || k == 'autorisation') continue;
         expect(v0[k], champs[k], reason: k);
       }
-      expect([v0['forme'], v0['autorisation']], ['', '']);
+      expect([v0['forme'], v0['autorisation']], ['Établissement', '']);
       expect(v0['formulePolitesse'], 'Votre bien-être est notre raison d’être.');
       expect(v0['nomCourt'], 'CLINIQUE BAGUIDI');
       expect(cfaValeursIdentite(options: {'doubleLogo': false, 'filigrane': 'Confidentiel'})['doubleLogo'], false);

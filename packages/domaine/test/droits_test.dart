@@ -42,12 +42,24 @@ void main() {
     expect(m.roleConnu('role-invente'), isFalse);
   });
 
-  test('rôles archivés (RG-14) : aucun écran, mais le rôle reste connu', () {
-    for (final r in ['pharmacien', 'rh']) {
+  test('rôles archivés : aucun écran, mais le rôle reste connu', () {
+    for (final r in ['pharmacien']) {
       expect(m.roleConnu(r), isTrue, reason: r);
       expect(m.estArchive(r), isTrue, reason: r);
       expect(m.ecransVisibles(r), isEmpty, reason: r);
       expect(m.peutVoir(r, 'm8-caisse'), isFalse, reason: r);
+    }
+  });
+
+  // CLIQUET (Direction, 24/11/2026 : « donne la matrice des droits avec la fiche du personnel ») : le rôle RH, rouvert, a ses écrans dans la matrice engendrée.
+  test('rôle RH : actif, la fiche du personnel et son accueil, ni caisse ni comptabilité', () {
+    expect(m.estArchive('rh'), isFalse);
+    expect(m.ecransVisibles('rh'), isNotEmpty, reason: 'le rôle RH n\'a AUCUN écran');
+    for (final e in ['m10-personnel', 'm10-employe-profil', 'm11-calcul', 'dash-rh']) {
+      expect(m.peutVoir('rh', e) && m.peutEditer('rh', e), isTrue, reason: e);
+    }
+    for (final e in ['m8-caisse', 'm12-journal', 'm6-stock-detail', 'm1-patients', 'cfg-modules']) {
+      expect(m.peutVoir('rh', e), isFalse, reason: e);
     }
   });
 
@@ -87,6 +99,17 @@ void main() {
     expect(vus, isNotEmpty);
     for (final e in vus) {
       expect(m.peutVoir('medecin', e), isTrue);
+    }
+  });
+
+  test('avecAnnulationPourQuiEdite : qui édite archive aussi ; qui lit reste en lecture ; un rôle sans l’écran ne le reçoit pas', () {
+    final d = m.avecDroitDeriveDeModeles('essai-derive', ['m12-ecritures']).avecAnnulationPourQuiEdite('essai-derive');
+    for (final role in m.roles) {
+      final avant = m.droit(role, 'm12-ecritures');
+      final apres = d.droit(role, 'essai-derive');
+      expect(apres.voir, avant.voir, reason: role);
+      expect(apres.editer, avant.editer, reason: role);
+      expect(apres.annuler, avant.editer || avant.annuler, reason: role);
     }
   });
 }

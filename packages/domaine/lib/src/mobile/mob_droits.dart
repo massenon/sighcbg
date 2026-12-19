@@ -16,9 +16,12 @@ import 'dart:convert' show JsonCodec;
 
 import '../droits/a_chaud.dart';
 import '../droits/donnees_sensibles.dart';
+import '../droits/gestes_reserves.dart' show DroitsGestes;
 import '../droits/matrice.dart';
 import '../navigation/manifeste.dart';
+import 'mob_direction.dart' show mobEcransDirection, mobFonctionsDirection, mobLibellesEcransDirection;
 import 'mob_regles.dart' show RefusMobile, mobLibelleEcran;
+import 'mob_service.dart' show mobEcransService, mobEcransServiceDerives, mobLibelleMonService;
 
 typedef MobFicheDroits = Map<String, Object?>;
 
@@ -38,6 +41,10 @@ const mobEcransManifeste = <String, String>{
   'orientation': 'm2-file-attente',
   // L'agenda du jour de la tournée : l'agenda de l'accueil.
   'agenda': 'm2-agenda',
+  // Le téléphone de la Direction (23/11/2026) : tableau de bord, pilotage et validations, reliés à l'écran du poste qui tient la même donnée.
+  ...mobEcransDirection,
+  // « Mon service » (23/11/2026) : le poste de soins par service, relié à l'écran du poste qui tient la même donnée (ses droits sont dérivés de la feuille de soins : [mobEcransServiceDerives]).
+  ...mobEcransService,
 };
 
 /// Les écrans du téléphone que la matrice NE gouverne pas : l'appairage, le verrou, la synchronisation, les refus à traiter, le lot et les réglages sont
@@ -53,6 +60,9 @@ String? mobRoleDroits({required bool reception, String fonction = ''}) {
     'sage_femme' => 'sage_femme',
     'infirmier' => 'infirmier',
     'aide_soignant' => 'aide_soignant',
+    // Direction (23/11/2026) : la fonction du téléphone de la Direction est le rôle de la matrice (identifiant technique), fixé par la mère à l'appairage ;
+    // elle ne porte un rôle que si ce rôle détient d'origine le geste réservé de consultation (`consulter_tableau_mobile`).
+    _ when mobFonctionsDirection.contains(fonction) => fonction,
     _ => null,
   };
 }
@@ -107,7 +117,8 @@ class MatriceMobile {
   factory MatriceMobile.graine(GraineDroits g) => MatriceMobile._(
       g,
       superposerDroits(g.base, g.manifeste,
-          rbac: g.rbacLivre, modulesActifs: g.modulesLivres, referenceRbac: g.referenceRbac, referenceModules: g.referenceModules),
+              rbac: g.rbacLivre, modulesActifs: g.modulesLivres, referenceRbac: g.referenceRbac, referenceModules: g.referenceModules)
+          .avecDroitsDerives(mobEcransServiceDerives),
       false,
       g.rbacLivre);
 
@@ -121,7 +132,8 @@ class MatriceMobile {
   MatriceMobile avecFiches({required Iterable<MobFicheDroits> rbac, required Iterable<MobFicheDroits> modulesActifs}) {
     if (rbac.isEmpty && modulesActifs.isEmpty) return MatriceMobile.graine(graine);
     final m = superposerDroits(graine.base, graine.manifeste,
-        rbac: rbac, modulesActifs: modulesActifs, referenceRbac: graine.referenceRbac, referenceModules: graine.referenceModules);
+            rbac: rbac, modulesActifs: modulesActifs, referenceRbac: graine.referenceRbac, referenceModules: graine.referenceModules)
+        .avecDroitsDerives(mobEcransServiceDerives);
     return MatriceMobile._(graine, m, true, [...rbac]);
   }
 
@@ -131,6 +143,11 @@ class MatriceMobile {
   /// Les droits sur les DONNÉES SENSIBLES du patient (`donnees_sensibles.dart`) : le MÊME calcul que le poste, sur les fiches que la mère a livrées. Évalué à
   /// chaque appel : une décision livrée par la synchronisation s'applique à la lecture suivante, sans réappairage.
   DroitsSensibles get donneesSensibles => DroitsSensibles(fiches: _fiches, peutVoirEcran: matrice.peutVoir);
+
+  /// Le rôle détient-il ce GESTE RÉSERVÉ (fiches `rbac` en force sur ce téléphone, rôle archivé et activité fermée compris) ? Un rôle inconnu (`null`) : non. Évalué à chaque appel : la commande
+  /// d'un geste que la clinique a retiré disparaît à chaud.
+  bool peutGeste(String? role, String geste) =>
+      role != null && DroitsGestes(fiches: _fiches, estArchive: matrice.estArchive, ecranActif: matrice.ecranActif).peut(role, geste);
 
   /// Le rôle peut-il lire la catégorie ? Un rôle inconnu (`null`) ne lit rien de sensible.
   bool peutLireSensible(String? role, String categorie) => role != null && donneesSensibles.peut(role, categorie);
@@ -165,7 +182,7 @@ const _json = JsonCodec();
 /// Le refus d'un geste ou d'un écran dont le droit a été retiré par la clinique : il se NOMME (code, motif, geste), il ne s'ouvre pas à moitié. Refait à CHAQUE
 /// geste : une commande absente de l'écran ne protège rien, et un droit retiré pendant que l'écran était ouvert doit refuser le geste suivant.
 RefusMobile mobRefusDroitRetire(String ecranMobile, {required bool ecriture}) {
-  final nom = ecranMobile == 'agenda' ? 'Agenda du jour' : mobLibelleEcran(ecranMobile);
+  final nom = ecranMobile == 'agenda' ? 'Agenda du jour' : (mobLibellesEcransDirection[ecranMobile] ?? (ecranMobile == 'mon-service' ? mobLibelleMonService : mobLibelleEcran(ecranMobile)));
   return RefusMobile(
       'DROIT_RETIRE',
       ecriture ? 'Les droits de votre profil ne permettent plus d’écrire dans « $nom » : la clinique les a modifiés.' : 'Les droits de votre profil ne permettent plus de voir « $nom » : la clinique les a modifiés.',

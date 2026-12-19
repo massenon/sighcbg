@@ -8,6 +8,7 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/magasin.dart';
 import '../../impression/pdf.dart' show PolicesPdf;
+import '../../shell/logo_clinique.dart' show LogoClinique;
 import 'rhc_badge_carte.dart' show rhcPhoto;
 
 /// Le PDF du badge : la carte CR80 (85,6 × 54 mm), recto puis verso — UNE page par face, aux cotes exactes. Mêmes données que l'aperçu (`CarteBadgeSigh`) : le papier ne peut pas
@@ -97,7 +98,7 @@ pw.Widget _carte(Fiche badge, RhcModele modele, Fiche? agent, PolicesPdf p, pw.M
       image = null;
     }
   }
-  final charge = rhcBadgeQR(badge);
+  final charge = rh2ChargeBadge(rhcBadgeQR(badge), badge['jeton'], octetsMax: rhcQrOctetsMax);
   return pw.Container(
       width: l * _mm,
       height: h * _mm,
@@ -156,9 +157,11 @@ pw.Widget _carte(Fiche badge, RhcModele modele, Fiche? agent, PolicesPdf p, pw.M
 const rhcLargeurCr80Pdf = 85.6;
 const rhcHauteurCr80Pdf = 54.0;
 
+/// LE LOGO DE L'IDENTITÉ (Direction, 06/12/2026) : celui de l'en-tête des pièces ; aucun logo quand l'identité n'en déclare pas.
 Future<pw.MemoryImage?> _logo() async {
+  if (IdentiteClinique.logo.trim().isEmpty) return null;
   try {
-    return pw.MemoryImage((await rootBundle.load('assets/img/logo.jpeg')).buffer.asUint8List());
+    return pw.MemoryImage((await rootBundle.load(LogoClinique.assetImpression)).buffer.asUint8List());
   } catch (_) {
     return null;
   }

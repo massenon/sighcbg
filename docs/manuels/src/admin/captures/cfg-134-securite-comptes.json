@@ -1,0 +1,820 @@
+{
+ "nom": "cfg-134-securite-comptes",
+ "ecran": "m14-securite-utilisateurs",
+ "ecrans": [
+  "m14-securite-utilisateurs"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1300.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Prescripteurs & exécutants de soins",
+   "rect": [
+    649.3,
+    141.0,
+    302.7,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Fiche prescripteur / exécutant",
+   "rect": [
+    960.0,
+    141.0,
+    262.6,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Personnel de soins",
+   "rect": [
+    1230.5,
+    141.0,
+    185.5,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    1191.6,
+    495.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1301.9,
+    495.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    621.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    621.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    655.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    706.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    706.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    740.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    791.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    791.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    825.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    876.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    876.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    910.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    961.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    961.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    995.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    1046.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    1046.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    1080.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    1131.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    1131.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    1165.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Bloquer",
+   "rect": [
+    1111.5,
+    1216.0,
+    92.2,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Imposer la réinitialisation",
+   "rect": [
+    1207.7,
+    1216.0,
+    195.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Clôturer les sessions",
+   "rect": [
+    1231.9,
+    1250.0,
+    171.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    645.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    730.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    815.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    900.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    985.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1070.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1155.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    1240.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1300.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   582.8,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   849.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   904.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.1,
+   60.0,
+   91.4,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1256.6,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1361.0,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "m14-securite-utilisateurs|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   1171.0
+  ],
+  "fil-ariane": [
+   24.0,
+   116.0,
+   1392.0,
+   17.0
+  ],
+  "fil-lien:0": [
+   24.0,
+   116.0,
+   43.6,
+   17.0
+  ],
+  "fil-lien:2": [
+   166.5,
+   116.0,
+   130.7,
+   17.0
+  ],
+  "titre-page": [
+   24.0,
+   141.0,
+   253.4,
+   28.0
+  ],
+  "kit:note": [
+   24.0,
+   251.0,
+   1392.0,
+   50.0
+  ],
+  "kit:kpi": [
+   24.0,
+   317.0,
+   339.0,
+   86.0
+  ],
+  "kit:kpi-libelle": [
+   41.0,
+   334.0,
+   89.9,
+   16.0
+  ],
+  "kit:kpi-valeur": [
+   41.0,
+   354.0,
+   14.9,
+   32.0
+  ],
+  "kit:kpi-pastille": [
+   310.0,
+   334.0,
+   36.0,
+   36.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   419.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:politique": [
+   24.0,
+   419.0,
+   88.2,
+   42.0
+  ],
+  "kit:onglet:comptes:actif": [
+   112.2,
+   419.0,
+   90.0,
+   42.0
+  ],
+  "kit:onglet:tentatives": [
+   202.2,
+   419.0,
+   196.9,
+   42.0
+  ],
+  "kit:onglet:sessions": [
+   399.1,
+   419.0,
+   114.9,
+   42.0
+  ],
+  "kit:tableau": [
+   24.0,
+   478.0,
+   1392.0,
+   940.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   479.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   284.0,
+   491.0,
+   297.2,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   542.0,
+   1390.0,
+   834.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   558.0,
+   210.3,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   924.1,
+   611.0,
+   490.9,
+   85.0
+  ],
+  "pied-legal": [
+   0.0,
+   1271.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   1278.0,
+   1392.0,
+   16.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Situation",
+   "rect": [
+    589.2,
+    491.0,
+    297.2,
+    38.0
+   ]
+  }
+ ],
+ "onglets": []
+}

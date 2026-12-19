@@ -116,7 +116,7 @@ void main() {
       expect(ok.fiche['id'], 'G9');
     });
 
-    test('une version ne s’archive pas sous la suivante, ni sous une facture émise ; la dernière s’archive (RG-14) tant qu’aucune pièce ne s’appuie dessus', () {
+    test('une version ne s’archive pas sous la suivante, ni sous une facture émise ; la dernière s’archive tant qu’aucune pièce ne s’appuie dessus', () {
       final col = avec(base).collection('garanties');
       expect(() => col.archiver('G1'), throwsA(isA<EcritureRefusee>()));
       col.archiver('G2');

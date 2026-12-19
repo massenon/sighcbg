@@ -6,11 +6,13 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
+import 'aide_remuneration.dart';
 import 'm14_aide.dart';
 
 /// Les VALEURS D'ATTENTE de M10 (jeu LIVRÉ de Baguidi) : le salaire, la date d'embauche et le tarif d'un vacataire que la Direction n'a pas encore remis sont
 /// marqués « provisoire » / « à fournir » (icône ET libellé) ; les modifier les ARRÊTE, dans la même écriture, donc au même journal (RG-12).
-Magasin magasinLivre() => Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu');
+// Module RH, lot 4 (24/11/2026) : l'administrateur lit la rémunération par sa fiche de rôle (le geste n'est plus d'origine que pour la DAF et la Direction).
+Magasin magasinLivre() => accorderConsultationRemuneration(Magasin.depuisDossier(Magasin.collectionsDuJeu, 'assets/donnees/jeu'));
 
 void main() {
   setUpAll(chargerPolices);
@@ -104,7 +106,9 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));
     expect(m.collection('personnel').toutes.length, n0, reason: 'refus : salaire et date manquent');
     ctl.poser('fonction', 'infirmier');
-    ctl.poser('service', ctl['service']);
+    // Le service n'est plus présélectionné (05/12/2026) : on choisit le premier proposé.
+    final svc = ctl.champs.firstWhere((c) => c.nom == 'service').options;
+    if (svc.isNotEmpty) ctl.poser('service', svc.first.valeur);
     await saisir(t, 'salaireBase', '95000');
     ctl.poser('dateEmbauche', '2026-11-02');
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Créer'));

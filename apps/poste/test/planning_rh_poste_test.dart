@@ -193,7 +193,7 @@ void main() {
       expect(m.collection('planning').parId(v['id'])!['type'], 'permanence');
     });
 
-    test('retirer une vacation archive (RG-14), annulablement ; refus nommés', () {
+    test('retirer une vacation archive, annulablement ; refus nommés', () {
       final m = _magasin();
       final id = m.collection('planning').inserer({'employeId': 'A', 'date': '2026-11-20', 'type': 'garde', 'statut': 'actif'}, prefixe: 'PLN').fiche['id'];
       expect(_p(m, role: 'medecin', nom: 'Dr Aaa').retirerVacation(id)['code'], 'PLANNING_RESERVE');

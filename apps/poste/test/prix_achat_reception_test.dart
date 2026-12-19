@@ -5,7 +5,7 @@ import 'package:sigh_poste/donnees/tarifs_poste.dart';
 import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
-import 'm7_achats_test.dart' show ouvrir, toucher, bouton, ecrire, cas, magasin, aujourdhui;
+import 'm7_achats_test.dart' show ouvrir, toucher, bouton, ecrire, cas, magasin, aujourdhui, saisirLots;
 
 /// UNE RÉCEPTION D'ACHAT À UN AUTRE PRIX PROPOSE le changement du prix d'achat : une seule proposition ouverte par produit, jamais d'écriture directe du prix de la fiche, jamais de réception bloquée,
 /// l'entrée en stock et le CUMP inchangés, le retour d'une annulation de réception qui retire la proposition, l'autorité de MODIFIER les réceptions (pas celle de « Référentiel produits »).
@@ -24,8 +24,11 @@ Map<String, Object?> commande(Magasin m, {num prix2 = 1100, num prix1 = 650}) =>
       'montant': 20 * prix1 + 7 * prix2,
     }, prefixe: 'COM').fiche;
 
-Magasin monde({num prix2 = 1100, num prix1 = 650}) {
+/// ACCUZON est un médicament dans le jeu sobre : cédé au prix d'achat (RG-02), il prend son PAMP DÈS la réception (cas « ZÉRO DÉCALAGE »). Les cas de la PROPOSITION portent sur un
+/// article d'une autre catégorie ([medicament] faux), dont le prix d'achat ne change qu'au Oui.
+Magasin monde({num prix2 = 1100, num prix1 = 650, bool medicament = false}) {
   final m = magasin();
+  if (!medicament) m.collection('produits').mettreAJour('PRD0002', {'categorie': 'conso_medical'});
   TarifsPoste.assurerProduits(m);
   commande(m, prix1: prix1, prix2: prix2);
   return m;
@@ -37,6 +40,8 @@ Future<void> receptionner(WidgetTester t, Magasin m, {String role = 'stock', Str
   await ouvrir(t, m, 'm7-receptions', role: role);
   await toucher(t, bouton('Réceptionner').first);
   await ecrire(t, 'referenceBL', bl);
+  // 06/12/2026 : lot et péremption obligatoires pour toute quantité acceptée.
+  await saisirLots(t, 2);
   await toucher(t, bouton('Valider la réception'));
 }
 
@@ -62,6 +67,21 @@ void main() {
     expect(apres['cump'], isNot(cump), reason: 'le CUMP suit l\'entrée, comme avant');
     expect(TarifsPoste.prixProduit(m, apres, aujourdhui: aujourdhui, date: '2026-10-30').achat, 1000);
     expect(find.textContaining('proposition(s) de changement du prix d’achat ouverte(s)'), findsOneWidget);
+  });
+
+  cas('RG-02, ZÉRO DÉCALAGE (arbitrage de clôture, 07/12/2026) : un article cédé au prix d’achat prend son PAMP comme prix de cession DÈS la validation de la réception', (t) async {
+    final m = monde(medicament: true);
+    expect(m.collection('produits').parId('PRD0002')!['categorie'], tarCategorieSansMarge);
+    await receptionner(t, m);
+    final apres = m.collection('produits').parId('PRD0002')!;
+    final pamp = stkPampVersion(apres);
+    expect(pamp, isNotNull, reason: 'la réception a recalculé le PAMP');
+    final vs = [for (final v in TarifsPoste.lire(m).versionsDe('${apres['code']}')) if (v['pampReception'] == true) v];
+    expect(vs, hasLength(1));
+    expect([vs.single['statut'], vs.single['dateEffet']], ['valide', '2026-10-30'], reason: 'validée aussitôt, sans Oui à attendre');
+    expect(vs.single['motif'], stkMotifVersionPamp('26LNA00777'));
+    expect(TarifsPoste.prixProduit(m, apres, aujourdhui: aujourdhui, date: '2026-10-30').achat, pamp, reason: 'la pièce de caisse lit le PAMP le jour même');
+    expect(propositions(m, '${apres['code']}'), isEmpty, reason: 'aucune proposition en attente pour cet article');
   });
 
   cas('une seule proposition ouverte par produit : une seconde réception à un autre prix n\'en ouvre pas une deuxième', (t) async {
@@ -105,5 +125,67 @@ void main() {
     final ok = TarifsPoste(m, role: 'x', auteur: () => 'X', peutProposerPrixAchat: false, peutProposerReception: true, horloge: () => aujourdhui)
         .proposerPrixReception(produit: m.collection('produits').parId('PRD0002')!, prixRecu: 1100, date: '2026-10-30', reference: 'BL');
     expect(ok.issue.etat, 'ouverte', reason: 'modifier les réceptions suffit, sans modifier le référentiel produits');
+  });
+
+  cas('RG-02 : annuler la réception d’un médicament retire la version au PAMP (lisible, RG-14) et le prix d’avant revient ; la veille de la réception, le prix reste celui d’avant', (t) async {
+    final m = monde(medicament: true);
+    await receptionner(t, m);
+    final p = m.collection('produits').parId('PRD0002')!;
+    final pamp = stkPampVersion(p)!;
+    expect(TarifsPoste.prixProduit(m, p, aujourdhui: aujourdhui, date: '2026-10-30').achat, pamp);
+    expect(TarifsPoste.prixProduit(m, p, aujourdhui: aujourdhui, date: '2026-10-29').achat, 1000, reason: 'les prix passés ne sont pas réécrits');
+    expect(find.textContaining('Prix de cession au PAMP de cette réception'), findsOneWidget);
+    await toucher(t, find.text('Annuler').last);
+    final v = TarifsPoste.lire(m).versionsDe('ACC').where((x) => x['pampReception'] == true).single;
+    expect(v['statut'], 'retire');
+    expect(TarifsPoste.prixProduit(m, m.collection('produits').parId('PRD0002')!, aujourdhui: aujourdhui, date: '2026-10-30').achat, 1000);
+  });
+
+  cas('RG-02 L’EMPORTE sur une proposition ouverte : la réception d’un médicament CLÔT la proposition en attente (tracée) et pose la version au PAMP validée, jamais « deja_ouverte »', (t) async {
+    final m = monde(medicament: true);
+    TarifsPoste(m, role: 'stock', auteur: () => 'Gestionnaire', peutProposerPrixAchat: true, horloge: () => aujourdhui)
+        .proposerPrixAchat(DemandeProduit(code: 'ACC', prixAchat: 1050, dateEffet: tarIso(aujourdhui), motif: 'Déjà proposé'));
+    expect(propositions(m, 'ACC'), hasLength(1));
+    await receptionner(t, m);
+    expect(propositions(m, 'ACC'), isEmpty);
+    final close = TarifsPoste.lire(m).versionsDe('ACC').where((v) => v['prixNonAssure'] == 1050).single;
+    expect([close['statut'], close['motifDecision']], ['retire', TarifsPoste.motifRemplaceeParPamp('26LNA00777')]);
+    final p = m.collection('produits').parId('PRD0002')!;
+    final vs = [for (final v in TarifsPoste.lire(m).versionsDe('ACC')) if (v['pampReception'] == true) v];
+    expect([vs.single['statut'], vs.single['prixNonAssure']], ['valide', stkPampVersion(p)]);
+    expect(TarifsPoste.prixProduit(m, p, aujourdhui: aujourdhui, date: '2026-10-30').achat, stkPampVersion(p));
+    expect(find.textContaining('attend déjà sa décision'), findsNothing);
+  });
+
+  test('RG-02 sur un FILEUL avec une proposition ouverte : la mère la clôt et écrit la version au PAMP validée', () {
+    final m = monde(medicament: true);
+    TarifsPoste(m, role: 'stock', auteur: () => 'Gestionnaire', peutProposerPrixAchat: true, horloge: () => aujourdhui)
+        .proposerPrixAchat(DemandeProduit(code: 'ACC', prixAchat: 1050, dateEffet: tarIso(aujourdhui), motif: 'Déjà proposé'));
+    m.collection('produits').mettreAJour('PRD0002', {'cump': 1012.4});
+    final f = TarifsPoste(m, role: 'stock', auteur: () => 'Gestionnaire', fileul: true, peutProposerReception: true, horloge: () => aujourdhui)
+        .proposerPrixReception(produit: m.collection('produits').parId('PRD0002')!, prixRecu: 1100, date: '2026-10-30', reference: 'BL-F');
+    expect(f.issue.etat, 'ouverte');
+    expect(propositions(m, 'ACC'), hasLength(1), reason: 'un fileul n’écrit rien : la mère clôt');
+    TarifsPoste(m, role: 'mere', auteur: () => 'Poste mère', peutProposerReceptionPour: (_) => true, horloge: () => aujourdhui).appliquerDemandes();
+    expect(propositions(m, 'ACC'), isEmpty);
+    expect(TarifsPoste.lire(m).versionsDe('ACC').where((v) => v['prixNonAssure'] == 1050).single['motifDecision'], TarifsPoste.motifRemplaceeParPamp('BL-F'));
+    final v = TarifsPoste.lire(m).versionsDe('ACC').where((x) => x['pampReception'] == true).single;
+    expect([v['statut'], v['prixNonAssure']], ['valide', 1012]);
+  });
+
+  test('RG-02 sur un FILEUL : la réception dépose sa version au PAMP, que la MÈRE écrit VALIDÉE (jamais une proposition à attendre)', () {
+    final m = monde(medicament: true);
+    m.collection('produits').mettreAJour('PRD0002', {'cump': 1012.4});
+    final f = TarifsPoste(m, role: 'stock', auteur: () => 'Gestionnaire', fileul: true, peutProposerReception: true, horloge: () => aujourdhui)
+        .proposerPrixReception(produit: m.collection('produits').parId('PRD0002')!, prixRecu: 1100, date: '2026-10-30', reference: 'BL-F');
+    expect(f.issue.etat, 'ouverte');
+    expect(f.demande, isNotNull);
+    expect(f.demande!['pampReception'], true);
+    expect(TarifsPoste.lire(m).versionsDe('ACC').where((x) => x['pampReception'] == true), isEmpty, reason: 'un fileul n’écrit aucune version');
+    final n = TarifsPoste(m, role: 'mere', auteur: () => 'Poste mère', peutProposerReceptionPour: (_) => true, horloge: () => aujourdhui).appliquerDemandes();
+    expect(n, 1);
+    final v = TarifsPoste.lire(m).versionsDe('ACC').where((x) => x['pampReception'] == true).single;
+    expect([v['statut'], v['prixNonAssure'], v['dateEffet']], ['valide', 1012, '2026-10-30']);
+    expect(propositions(m, 'ACC'), isEmpty);
   });
 }

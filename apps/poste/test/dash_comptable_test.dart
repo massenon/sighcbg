@@ -30,7 +30,7 @@ void main() {
       'statut': 'brouillon'
     });
     await ouvrir(t, m, 'dash-comptable', role: 'comptable');
-    expect(kpis(t).last, ('Équilibre (RG-10)', '1 234 FCFA'));
+    expect(kpis(t).last, ('Équilibre', '1 234 FCFA'));
     expect(find.text('Écart à régulariser'), findsOneWidget);
     expect(find.text('Débit = Crédit'), findsNothing);
     await finir(t);
@@ -38,7 +38,9 @@ void main() {
 
   testWidgets('sans brouillon : la phrase positive remplace le compte', (t) async {
     final m = magasin();
+    // Le jeu porte déjà des pièces VALIDÉES (intangibles, AUDCIF art. 19-20) : seules les autres se valident ici.
     for (final e in m.collection('ecritures').actives.toList()) {
+      if (e['statut'] == 'validee') continue;
       m.collection('ecritures').mettreAJour(e['id'], {'statut': 'valide', 'etat': 'valide'});
     }
     await ouvrir(t, m, 'dash-comptable', role: 'comptable');

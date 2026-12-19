@@ -56,7 +56,7 @@ void main() {
     final bons = liste(vues['bons']);
     const libelles = {
       'miennes': 'Mes demandes',
-      'arbitrage': 'Arbitrage & validation DAF',
+      'arbitrage': 'Arbitrage & validation DAF', // libellé de la maquette (vecteur) ; à l'écran : « Arbitrage & validation Direction » (25/11/2026)
       'achats': 'Besoins validés — achats & logistique',
       'tous': 'Tous les bons',
     };
@@ -103,8 +103,9 @@ void main() {
         ]);
         // Le ruban du circuit.
         final circuit = compteCircuit(bons);
+        // Écart voulu (Direction, 25/11/2026, images 187 et 188) : « Validation DA » de la maquette s'écrit « Validation Direction » à l'écran ; le compte est celui du vecteur.
         expect([for (final (e, n) in circuit) [e.libelle, n]],
-            [for (final x in (c['circuit'] as List)) x]);
+            [for (final x in (c['circuit'] as List)) [('${(x as List)[0]}').replaceAll('Validation DA', 'Validation ${LibellesRoles.libelle(roleArbitreBesoins)}'), x[1]]]); // libellé réglable (point E, 09/12/2026)
       });
     }
     test('un profil qui n\'achète ni n\'arbitre ne voit que ses demandes', () {
@@ -287,7 +288,7 @@ void main() {
     });
   });
 
-  group('commandes (RG-04)', () {
+  group('commandes', () {
     final produits = liste(cmd['produits']);
     final fournisseurs = liste(rec['fournisseurs']);
     final jour = '${cmd['jour']}';
@@ -333,7 +334,8 @@ void main() {
           expect(refus, [for (final t in liste(c['toasts'])) t['message']]);
         } else {
           expect(refus, isEmpty);
-          memes(obtenue, nette((c['commande']! as Map).cast<String, Object?>()), 'commande');
+          // Écart daté (Direction, 23/11/2026, BB 1-2) : la création pose l'`empreinte` (identité par le contenu), que la maquette ignorait ; le reste est comparé tel quel.
+          memes({...?obtenue}..remove('empreinte'), nette((c['commande']! as Map).cast<String, Object?>()), 'commande');
           serie.add(obtenue!);
         }
       });

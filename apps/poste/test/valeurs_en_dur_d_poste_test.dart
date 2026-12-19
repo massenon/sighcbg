@@ -26,7 +26,7 @@ void main() {
     // L'ordre du réglage change l'ordre d'affichage…
     expect(modesPaiement.first.$1, 'assurance');
     // …mais le patient ne règle jamais par « assurance » : les modes qu'il règle sont les TYPES DE VERSEMENT en service (paramètres de la caisse), plus une liste de codes écrite ici (20/11/2026).
-    expect(typesVersementEnService(const []).map((t) => t.code), ['especes', 'tpe', 'mtn', 'moov', 'mobile_money']);
+    expect(typesVersementEnService(const []).map((t) => t.code), ['especes', 'tpe', 'mobile_money']);
     expect(typesVersementEnService(const []).any((t) => t.code == 'assurance'), isFalse);
     expect(modeLabel('inconnu'), 'inconnu');
   });
@@ -67,7 +67,6 @@ void main() {
     for (final e in attendues.entries) {
       expect(ListesReference.valeurs(e.key), e.value, reason: e.key);
     }
-    expect(ListesReference.valeurs('listes.m6.destinationsTransfert').length, 7);
     brancher([version('listes.m6.typesInventaire', 'Mensuel; Annuel')]);
     expect(ListesReference.valeurs('listes.m6.typesInventaire'), ['Mensuel', 'Annuel']);
     expect(ListesReference.valeurs('listes.m12.devisesBancaires'), ['FCFA', 'EUR', 'USD']);

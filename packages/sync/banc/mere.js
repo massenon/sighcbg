@@ -20,8 +20,7 @@ const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith('--' + n
 const PORT = +arg('port', 0);
 const DB = arg('db', ':memory:');
 const ADMIN = arg('admin', 'admin-banc');
-/* SURCHARGE de lancement (millisecondes) de la validité d'un code d'appairage : un banc d'essai qui éprouve l'expiration. Absente (production) : la durée est le RÉGLAGE de la mère, voir `validiteCodeMs`. */
-const CODE_TTL_ARG = arg('code-ttl', '') === '' ? null : +arg('code-ttl', '');
+/* Un code d'appairage n'a PAS de durée de validité (décision de la Direction) : plus de surcharge `--code-ttl`, plus de réglage ; usage unique et annulable seulement. */
 const JETON_TTL = +arg('jeton-ttl', 24 * 3600 * 1000);
 const CLINIQUE = 'BAGUIDI'; // la même phrase que IdentiteClinique.confirmationReinit (Dart)
 const DERIVE_MAX_MS = 2 * 60 * 1000;
@@ -35,6 +34,10 @@ const FAMILLES = {
   patients: 'A', rendezvous: 'A',
   /* les FICHES des scans (courriers, documents du dossier patient) et leur registre par empreinte : des fiches descriptives ; le FICHIER reste chez la mère (voir fichiers-ref.js) */
   courriers: 'A', documentsPatient: 'A', fichiers: 'A',
+  /* les documents comptables numérisés (Direction, 01/12/2026) : mêmes fiches de scan ; miroir de `sync_dart/lib/src/mere.dart`. */
+  documentsComptables: 'A',
+  /* LES ÉLÉMENTS DE RÉFÉRENCE (23/11/2026) : allergies, antécédents, natures de visite (A, fiches descriptives) ; miroir de `sync_dart/lib/src/mere.dart`. */
+  elementsReference: 'A',
   /* Lot OCR-C : les LECTURES du texte des scans (lecture machine, correction signée d'une personne) : ajout seul, identité commune, jamais vers un téléphone. Le RÉGLAGE de la lecture est un
      référentiel (R : la mère seule l'écrit, les fileuls le reçoivent). La file de lecture (`fileOcr`) reste locale au poste. */
   lecturesOcr: 'B', reglagesOcr: 'R',
@@ -53,6 +56,7 @@ const FAMILLES = {
   versionsTarif: 'R', propositionsTarif: 'A',
   /* T13 : la couverture d'assurance datée suit les fiches patient (A) ; miroir de `sync_dart/lib/src/mere.dart`. */
   couverturesAssurance: 'A',
+  garantiesAssure: 'B',
   /* Les DROITS (10/11/2026) : la fiche de chaque rôle et les activités fermées sont de la configuration (R : la mère seule écrit, les fileuls reçoivent) ; les
      DÉCISIONS de droits sont une fiche descriptive (A) qu'un poste habilité dépose à la mère, qui la juge, l'applique à `rbac` et marque l'issue sur la même fiche. */
   rbac: 'R', modulesActifs: 'R', decisionsDroits: 'A',
@@ -68,14 +72,32 @@ const FAMILLES = {
   lots: 'A', mouvements: 'A', deltasCompteurs: 'A',
   /* Décision du 14/11/2026 : les PRESTATAIRES externes (jeu d'import « direct et demande », comme les natures de facture) sont de la configuration : la mère seule écrit, les fileuls reçoivent. */
   prestataires: 'R',
+  /* MODULE RH, lot 3 (24/11/2026) : les lignes de rémunération et les versions de la grille salariale sont de la configuration : la mère seule écrit, les fileuls reçoivent (un fileul les DÉPOSE,
+     genre `rh_remuneration`) ; jamais vers un téléphone (MOBILE_JAMAIS). Lot 6 (24/11/2026) : les AFFECTATIONS (une fiche par version de lignée) suivent le dossier du personnel vers la mère :
+     famille A, la mère relit le droit puis applique `decider` de `rh-synchro.js` (miroir du domaine, mêmes vecteurs). */
+  affectations: 'A', lignesRemuneration: 'R', grillesSalariales: 'R',
   /* CIRCUITS D'ACHAT (16/11/2026) : miroir de `sync_dart/lib/src/mere.dart` — fiches complétées par plusieurs postes, état protégé (voir `refusCircuitAchat`). */
   besoins: 'A', commandes: 'A',
   /* Q26 (16/11/2026) : budgets et immobilisations rejoignent la synchronisation (famille A) ; miroir de `mere.dart`. Jamais vers un téléphone (donnée financière, RG-13). */
   budgets: 'A', immobilisations: 'A',
   /* LES VERSEMENTS (20/11/2026, §13) : lignes de journal (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
   versements: 'B',
+  /* LE RAPPROCHEMENT MOBILE MONEY (23/11/2026) : lignes de journal (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
+  rapprochementsVersement: 'B',
+  /* L'INSTANTANÉ DATÉ DU STOCK (23/11/2026) : une fiche par jour figée par la mère (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
+  instantanesStock: 'B',
+  /* LES MODÈLES DE RAPPORTS (23/11/2026) : versions immuables et datées (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
+  modelesRapports: 'B',
+  /* LA CAISSE PAR SESSIONS (23/11/2026) : sessions et bons de retour (A), mouvements de caisse (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
+  sessionsCaisse: 'A', bonsRetour: 'A', mouvementsCaisse: 'B',
+  // Programmation du bloc (23/11/2026) : fiches descriptives (A), jamais vers un téléphone.
+  sallesBloc: 'A', interventionsBloc: 'A', consentementsBloc: 'A', textesConsentementBloc: 'A',
+  /* L'HOSPITALISATION DES FILEULS (23/11/2026) : miroir de mere.dart. Soins, ordres (`taches` de type `acte`), administrations en famille A ; les prescriptions (C) reçoivent aussi celles des postes. La mère applique `decider` de `hos-fusion.js`. */
+  soins: 'A', taches: 'A', administrations: 'A',
   /* PLANNING INDIVIDUEL (16/11/2026) : une version de régime individuel est immuable et datée (B, ajout seul), jamais vers un téléphone (honoraire de l'agent). Miroir de `mere.dart`. */
   regimesIndividuels: 'B',
+  /* PLANNING PERSONNALISÉ (AW, 23/11/2026) : une version du modèle d'un agent est immuable et datée (B, ajout seul), jamais vers un téléphone ; miroir de `sync_dart/lib/src/mere.dart`. */
+  planningsPersonnalises: 'B',
   /* PLAN DE TRAVAIL ANNUEL (lot PTA, 17/11/2026) : actions, en-têtes de plan et trois référentiels administrables, fiches descriptives (A). Miroir de `mere.dart` ; l'adoption et la clôture
      ne s'écrivent que par le dépôt du détenteur du geste (voir `refusPlanTravail`), jamais vers un téléphone (une action porte un budget). */
   planAnnuel: 'A', plansTravail: 'A', ptaAxes: 'A', ptaEtats: 'A', ptaFinancements: 'A',
@@ -85,6 +107,9 @@ const FAMILLES = {
   /* LA FACTURE À UNE ENTREPRISE (17/11/2026, point 2) : la pièce émise et son avoir, fiches d'identité commune lues par tous les postes (A) ; l'ÉMISSION reste à la mère (refus nommé à un poste,
      `refusEcritureFactureTiers`), un fileul dépose une demande (`validationsDeposees`, genre `facture_tiers`) ; jamais vers un téléphone. Miroir de `mere.dart`. */
   facturesTiers: 'A', avoirsTiers: 'A',
+  /* 23/11/2026 (BE 4, 7, 8, 12) : fiche du tiers, règlement reçu et lettrage, fiches d'identité commune (A) ; la pièce née des LIGNES s'écrit sur le poste émetteur sous un numéro PROVISOIRE que la mère remplace par le rang
+     DÉFINITIF à la création ; l'avoir d'un tiers est dans `avoirs`, qui ne part plus vers un téléphone. Miroir de `mere.dart`. */
+  tiersPayeurs: 'A', reglementsTiers: 'A', lettragesTiers: 'A',
   /* LES FICHES D'AIDE DE L'ASSISTANT (17/11/2026) : fiches descriptives écrites depuis n'importe quel poste (A) ; la VALIDATION ne s'écrit que par la mère : un fileul la DÉPOSE (`validationsDeposees`, genre
      `fiche_aide_valider`, 18/11/2026) et la mère l'applique ; une fiche validée ne se réécrit pas (`refusEcritureFicheAide`) ; jamais vers un téléphone. Miroir de `mere.dart`. */
   fichesAide: 'A',
@@ -92,19 +117,68 @@ const FAMILLES = {
 /* Miroir de `packages/domaine/lib/src/assistant/fiches_aide.dart` (`refusEcritureFicheAide`) : la mère REFAIT le contrôle d'une fiche d'aide écrite par un poste. */
 const FICHE_AIDE_CHAMPS_VALIDATION = ['validateurId', 'validePar', 'valideLe', 'professionnel', 'professionnelLe'];
 const FICHE_AIDE_CHAMPS_CONTENU = ['type', 'titre', 'motsCles', 'roles', 'ecrans', 'etapes', 'definition', 'domainePro', 'questionAttendue', 'remplace'];
+/* LA VALIDATION LIVRÉE DE LA DIRECTION (25/11/2026) : posée à l'identique par chaque poste au chargement des fiches rédigées (Q4, Q29, Q58, Q64, Q68, Q80, Q84, Q94, Q99 : toutes, décision du 25/11/2026, suite), validateur « Direction »,
+   date du 25/11/2026, auteur = la rédaction livrée. Miroir de `estValidationLivreeDirection` (domaine). */
+const FICHES_AIDE_VALIDEES_DIRECTION = [4, 29, 58, 64, 68, 80, 84, 94, 99];
+function estValidationLivreeDirection(champs, actuelle) {
+  const v = (k) => (Object.prototype.hasOwnProperty.call(champs, k) ? champs[k] : actuelle ? actuelle[k] : undefined);
+  const plein = (x) => x != null && String(x).trim() !== '';
+  if (String(v('validateurId')) !== 'validation-livree-direction' || String(v('validePar')) !== 'Direction' || String(v('valideLe')) !== '2026-11-25') return false;
+  if (String(v('statut')) !== 'validee' || String(v('auteurId')) !== 'redaction-livree') return false;
+  if (plein(v('professionnel')) || plein(v('professionnelLe'))) return false; // le domaine pro (Q94) ne bloque plus (25/11/2026, suite)
+  return FICHES_AIDE_VALIDEES_DIRECTION.some((n) => String(n) === String(v('questionAttendue')));
+}
 function refusFicheAideEcriture(type, champs, actuelle) {
   const change = (k) => Object.prototype.hasOwnProperty.call(champs, k) && champs[k] != null && String(champs[k]) !== String(actuelle ? actuelle[k] : undefined);
   const validation = FICHE_AIDE_CHAMPS_VALIDATION.some(change) || (champs.statut === 'validee' && !(actuelle && actuelle.statut === 'validee'));
-  if (validation) return ['validation_reservee_mere', 'La validation d’une fiche d’aide ne s’écrit pas depuis un poste rattaché : elle se dépose, et la mère la rejoue (elle seule écrit la validation, après avoir vérifié le geste réservé et que l’auteur n’est pas le validateur).', 'Utiliser « Valider » : la demande est transmise à la mère, qui répond sur la fiche.'];
-  if (type === 'creer' && champs.statut != null && champs.statut !== 'proposee') return ['validation_reservee_mere', 'Une fiche naît « proposée » : seule la mère l’écrit validée, sur une demande de validation déposée.', 'Écrire la fiche, puis demander sa validation.'];
+  const livree = validation && estValidationLivreeDirection(champs, actuelle) && (!actuelle || !FICHE_AIDE_CHAMPS_CONTENU.some(change));
+  if (validation && !livree) return ['validation_reservee_mere', 'La validation d’une fiche d’aide ne s’écrit pas depuis un poste rattaché : elle se dépose, et la mère la rejoue (elle seule écrit la validation, après avoir vérifié le geste réservé et que l’auteur n’est pas le validateur).', 'Utiliser « Valider » : la demande est transmise à la mère, qui répond sur la fiche.'];
+  if (type === 'creer' && champs.statut != null && champs.statut !== 'proposee' && !livree) return ['validation_reservee_mere', 'Une fiche naît « proposée » : seule la mère l’écrit validée, sur une demande de validation déposée.', 'Écrire la fiche, puis demander sa validation.'];
   if (actuelle && actuelle.statut === 'validee' && FICHE_AIDE_CHAMPS_CONTENU.some(change)) return ['fiche_validee', 'Une fiche validée ne se réécrit pas : ce que la Direction a relu est ce que l’assistant cite.', 'La réviser : une fiche nouvelle la remplacera quand elle sera validée à son tour.'];
   return null;
 }
-/* Miroir de `packages/domaine/lib/src/mecef/facture_tiers_synchro.dart` (`refusEcritureFactureTiers`) : un poste n'écrit ni la facture à une entreprise ni son avoir, la mère seule émet. */
-const FACTURES_TIERS_COLLECTIONS = ['facturesTiers', 'avoirsTiers'];
-function refusFactureTiersEcriture(collection, mere) {
+/* Miroir de `packages/domaine/lib/src/mecef/facture_tiers_synchro.dart` (`refusEcritureFactureTiers`) : la pièce née du RELEVÉ de M9 et l'ancienne collection d'avoirs ne s'écrivent que sur la mère ; la pièce née des LIGNES
+   (origine `lignes`) s'écrit sur le poste émetteur, seul le numéro MECeF du boîtier lui est refusé ; tiers, règlements et lettrages s'écrivent sur tout poste. */
+const FACTURES_TIERS_COLLECTIONS = ['facturesTiers', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirsTiers'];
+const TIERS_LIBRES = ['tiersPayeurs', 'reglementsTiers', 'lettragesTiers'];
+function refusFactureTiersEcriture(collection, mere, champs, actuelle) {
   if (mere || !FACTURES_TIERS_COLLECTIONS.includes(collection)) return null;
-  return ['emission_reservee_mere', 'Une facture à une entreprise et son avoir ne s’écrivent que sur le poste mère : elle seule tient la numérotation et la normalisation fiscale.', 'Déposer une demande (« Émettre une facture à une entreprise ») : la mère l’applique sous votre rôle.'];
+  if (TIERS_LIBRES.includes(collection)) return null;
+  if (collection === 'facturesTiers') {
+    const origine = (champs && champs.origine) || (actuelle && actuelle.origine);
+    if (origine === 'lignes') {
+      if (champs && champs.numeroMecef != null && String(champs.numeroMecef) !== '' && champs.numeroMecef !== (actuelle && actuelle.numeroMecef)) {
+        return ['emission_reservee_mere', 'Le numéro MECeF d’une facture à un tiers est posé par le boîtier de la mère : un poste ne le certifie pas.', 'Laisser la mère transmettre la pièce au dispositif fiscal.'];
+      }
+      return null;
+    }
+  }
+  return ['emission_reservee_mere', 'Une facture à une entreprise née du relevé de M9 ne s’écrit que sur le poste mère : elle seule tient la numérotation et la normalisation fiscale.', 'Déposer une demande (« Émettre une facture à une entreprise ») : la mère l’applique sous votre rôle.'];
+}
+/* Miroir de `packages/domaine/lib/src/comptabilite/tiers_payeurs.dart` (`tiersNumeroProvisoire`, `tiersNumeroDefinitifDe`, `tiersRefusRejeu`). Le format du rang définitif est celui de la série `caisse.factures-tiers` (préfixe FT, année, 4 chiffres). */
+const TIERS_CHAMPS_FIGES = ['tiersCode', 'tiersVersionId', 'tiersVersion', 'tiersNom', 'acheteurIfu', 'acheteurNom', 'tiersAdresse', 'delaiPaiementJours', 'date', 'lignes', 'base', 'montantHT', 'tva', 'montantTTC', 'aibDecision', 'aibTaux', 'aibMontant', 'netAPayer', 'montantDu', 'modeMontantDu', 'partPatientRestante', 'sourcesCle', 'patients'];
+const tiersNumeroProvisoire = (n) => /^[A-Z]+-\d{4}-PROV-/.test(String(n == null ? '' : n));
+function tiersNumeroDefinitifDe(provisoire, numeros) {
+  const m = /^([A-Z]+)-(\d{4})-PROV-/.exec(String(provisoire));
+  if (!m) return null;
+  let max = 0;
+  for (const n of numeros) { const d = new RegExp('^' + m[1] + '-' + m[2] + '-(\\d+)$').exec(String(n == null ? '' : n)); if (d && +d[1] > max) max = +d[1]; }
+  return m[1] + '-' + m[2] + '-' + String(max + 1).padStart(4, '0');
+}
+function tiersRefusRejeu(avant, apres) {
+  if (!avant || avant.statut !== 'actif' || avant.origine !== 'lignes') return null;
+  const j = (o) => (o === null || o === undefined ? '' : (typeof o === 'object' ? JSON.stringify(o) : String(o)));
+  for (const k of TIERS_CHAMPS_FIGES) if (Object.prototype.hasOwnProperty.call(avant, k) && j(avant[k]) !== j(apres[k])) {
+    return ['FACTURE_TIERS_FIGEE', 'La facture à un tiers ' + j(avant.numero) + ' est émise : le champ « ' + k + ' » ne se réécrit jamais (une pièce émise se corrige par un avoir).', 'Émettre un avoir, puis refaire la facture.'];
+  }
+  const na = j(avant.numero), nb = j(apres.numero);
+  if (na !== nb) {
+    const an = /^[A-Z]+-(\d{4})-/.exec(na);
+    const ok = tiersNumeroProvisoire(na) && !tiersNumeroProvisoire(nb) && an && new RegExp('^[A-Z]+-' + an[1] + '-\\d+$').test(nb);
+    if (!ok) return ['FACTURE_TIERS_NUMERO_FIGE', 'Le numéro ' + na + ' est posé : seul le rang définitif de la mère remplace un numéro provisoire.', 'Laisser le numéro tel que la mère l’a attribué.'];
+  }
+  if (j(avant.numeroMecef) !== '' && j(avant.numeroMecef) !== j(apres.numeroMecef)) return ['FACTURE_TIERS_NUMERO_MECEF_FIGE', 'Un numéro MECeF posé ne se réécrit jamais.', 'Laisser le numéro tel que l’appareil l’a rendu.'];
+  return null;
 }
 /* Miroir de `packages/domaine/lib/src/rh/planning_synchro.dart` (`refusPlanningRh`) : la mère REFAIT le contrôle d'une pièce du planning écrite par un poste (jamais validée par lui, une validation
    ne se défait pas, une vacation validée ne se réécrit pas). */
@@ -192,10 +266,11 @@ function refusPlanningRh(collection, type, champs, actuelle) {
 }
 /* Miroir de `packages/domaine/lib/src/achats/circuit_synchro.dart` (`refusCircuitAchat`) : la mère REFAIT le contrôle de l'état d'un bon écrit par un poste. */
 const RANG_BESOIN = { brouillon: 0, soumis: 1, controle_stock: 2, validation_da: 3, accorde: 4, rejete: 4, complement: 4, prepare: 5, livre: 6, distribue: 6, cloture: 7 };
-const RANG_COMMANDE = { brouillon: 0, attente_validation: 1, validee: 2, transmise: 3, livree: 4, soldee: 5 };
+// 06/12/2026 (achats v2) : la livraison partielle précède « livrée » ; l'annulation est une FIN. Miroir de `_rangCommande` du domaine.
+const RANG_COMMANDE = { brouillon: 0, attente_validation: 1, validee: 2, transmise: 3, partielle: 4, livree: 5, soldee: 6, annulee: 7 };
 const CIRCUIT = {
   besoins: { champ: 'etape', rang: RANG_BESOIN, reserves: ['accorde', 'rejete', 'complement'], aval: ['prepare', 'livre', 'distribue', 'cloture'], detenu: ['accorde', 'prepare', 'livre', 'distribue', 'cloture'], maxCreation: 3, quoi: 'un bon de besoins' },
-  commandes: { champ: 'statutCommande', rang: RANG_COMMANDE, reserves: ['validee'], aval: ['transmise', 'livree', 'soldee'], detenu: ['validee', 'transmise', 'livree', 'soldee'], maxCreation: 1, quoi: 'une commande' },
+  commandes: { champ: 'statutCommande', rang: RANG_COMMANDE, reserves: ['validee'], aval: ['transmise', 'partielle', 'livree', 'soldee'], detenu: ['validee', 'transmise', 'partielle', 'livree', 'soldee'], maxCreation: 1, quoi: 'une commande' },
 };
 function refusCircuitAchat(collection, type, champs, etatActuel) {
   const c = CIRCUIT[collection];
@@ -263,8 +338,8 @@ function refusActionPta(type, champs, actuelle, plan) {
 /* Les champs que SEULE la mère écrit sur une demande d'import (miroir de `champsVerdictDemandeImport`, packages/domaine/lib/src/import/demande_import.dart). */
 const CHAMPS_VERDICT_DEMANDE_IMPORT = ['resultatCode', 'resultatMotif', 'resultatGeste', 'resultatLot', 'resultatEcrits', 'resultatAdoptee', 'resultatSerie', 'traitePar', 'traiteLe'];
 /* Ce qu'un téléphone ne reçoit JAMAIS de la mère : les lignes d'un fichier d'import (patients, prix, soldes) et leur verdict (RG-13). */
-const MOBILE_JAMAIS = ['fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'budgets', 'immobilisations', 'versements', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) */
-/* Décision du 13/11/2026 : le journal des demandes d'import (lignes en clair jusqu'au verdict) est RÉSERVÉ à la mère et au poste AUTEUR. Une demande est lue (pull) et écrite (push) par
+
+const MOBILE_JAMAIS = ['soins', 'taches', 'administrations', 'fichesAide', 'documentsFiscaux', 'facturesTiers', 'avoirsTiers', 'besoins', 'commandes', 'demandesImport', 'validationsDeposees', 'lecturesOcr', 'reglagesOcr', 'prestataires', 'garanties', 'couverturesAssurance', 'garantiesAssure', 'budgets', 'immobilisations', 'versements', 'rapprochementsVersement', 'jetonsEnquete', 'reponsesEnquetes', 'regimesIndividuels', 'planningsPersonnalises', 'instantanesStock', 'planAnnuel', 'plansTravail', 'ptaAxes', 'ptaEtats', 'ptaFinancements', 'planning', 'propositionsPlanning', 'conges', 'missions', 'presences', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirs', 'import (lignes en clair jusqu', 'sessionsCaisse', 'bonsRetour', 'mouvementsCaisse', 'sallesBloc', 'interventionsBloc', 'consentementsBloc', 'textesConsentementBloc', 'modelesRapports', 'affectations', 'lignesRemuneration', 'grillesSalariales']; /* prestataires : la rémunération ne part jamais vers un téléphone ; garanties et couvertures : donnée conventionnée et nominative (RG-13) *//* Décision du 13/11/2026 : le journal des demandes d'import (lignes en clair jusqu'au verdict) est RÉSERVÉ à la mère et au poste AUTEUR. Une demande est lue (pull) et écrite (push) par
    la mère et par l'appareil qui l'a CRÉÉE — la fiche d'un autre fileul n'est ni reçue ni modifiable. L'auteur est l'appareil de l'opération `creer` (authentifié), jamais un champ de la fiche. */
 const PORTEE_DEMANDES_IMPORT = "collection='demandesImport'";
 function auteurDemandeImport(fiche) {
@@ -292,8 +367,6 @@ const ESSENTIELLES = new Set(['tarifs', 'versionsTarif', 'chambres']);
 const MOTIF_ARCHIVAGE = 'Jeu de démonstration, mise en production'; /* le même que cfbMotifArchivageJeuDemo (Dart) */
 
 const PARAMETRES = require('./parametres');
-/* Miroir de la définition `mere.validiteCodeAppairageMinutes` (packages/domaine/lib/src/parametres/definitions.dart) : clé, valeur d'attente et bornes. Un test de parité (domaine) lit ces trois lignes. */
-const REGLAGE_CODE = { cle: 'mere.validiteCodeAppairageMinutes', defaut: 15, min: 1, max: 120 };
 const db = new DatabaseSync(DB);
 db.exec(`
   PRAGMA journal_mode = WAL;
@@ -349,7 +422,7 @@ if (meta('series_patients_depuis') === undefined) {
 }
 /* L'année d'un code de dossier est celle de la CRÉATION du dossier (`dateCreation`, sinon l'horloge du geste en heure locale), jamais celle de la synchronisation. */
 const anneeCreation = (dateCreation, hlc) => { const m = /^(\d{4})-\d{2}-\d{2}/.exec(String(dateCreation || '').trim()); return m ? +m[1] : new Date(+hlc || Date.now()).getFullYear(); };
-const codePatientDe = (n, annee) => `CBG/${n}/${String(annee).slice(-2)}`; // le sigle de la Clinique Baguidi
+const codePatientDe = (n, annee) => `CBG/${String(n).padStart(3, '0')}/${String(annee).slice(-2)}`; // format du 09/12/2026 : rang sur 3 chiffres au moins ; // le sigle de la Clinique Baguidi
 /* Le premier rang libre d'une série : son compteur, sinon au-dessus des codes de l'année détenus et des plages de l'année allouées (donc 1 pour une année neuve). */
 function debutSerie(annee) {
   const v = meta(cleSerie(annee)); if (v !== undefined) return +v;
@@ -400,6 +473,82 @@ function journaliser(op, champs, appareil) {
 }
 const reserve = (article) => db.prepare('SELECT COALESCE(SUM(reste),0) AS s FROM baux WHERE article=?').get(article).s;
 
+const RHS = require('./rh-synchro.js');
+/* LES AFFECTATIONS D'UN POSTE (module RH, lot 6) : le droit relu dans la matrice de la mère, puis la décision du domaine (miroir). `null` : la suite ordinaire s'applique (création). */
+function traiterAffectationRh(op, app, f) {
+  const refus = (code, motif, geste) => ({ id: op.id, statut: 'refusee', code, motif, geste });
+  const champs = op.champs || (op.champs = {});
+  if (app.role !== 'mere') {
+    const rbac = db.prepare("SELECT data FROM fiches WHERE collection='rbac' AND archive=0").all().map((r) => JSON.parse(r.data));
+    const d = RHS.refusDroit(Object.assign({}, f ? f.data : {}, champs), rbac);
+    if (d) { db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'module_rh', d[0] + ' : affectation ' + op.fiche + ' refusée'); return refus(d[0], d[1], d[2]); }
+  }
+  delete champs[RHS.CHAMP_ROLE];
+  const maintenant = new Date().toISOString();
+  const agent = String(champs.agentId || (f && f.data.agentId) || '');
+  const existantes = db.prepare("SELECT id, data FROM fiches WHERE collection=? AND json_extract(data,'$.agentId')=?").all(op.collection, agent).map((r) => Object.assign(JSON.parse(r.data), { id: r.id }));
+  const actuel = f ? Object.assign({}, f.data, { id: op.fiche }) : null;
+  const dec = RHS.decider({ type: op.type === 'modifier' && !f ? 'creer' : op.type, champs: Object.assign({}, champs, { id: op.fiche }), actuel, existantes, maintenant });
+  const alertes = dec.alertes.map((a) => Object.assign({}, a, { le: maintenant }));
+  for (const a of dec.alertes) db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'module_rh', a.code + ' : affectation ' + op.fiche);
+  if (dec.refus) return refus(dec.refus[0], dec.refus[1], dec.refus[2]);
+  if (!f) { Object.assign(champs, dec.ecrire); if (alertes.length) champs.alertesRh = alertes; return null; }
+  const ecrit = Object.assign({}, dec.ecrire);
+  if (alertes.length) ecrit.alertesRh = [...(Array.isArray(f.data.alertesRh) ? f.data.alertesRh : []), ...alertes];
+  let seq = null;
+  if (Object.keys(ecrit).length) {
+    seq = journaliser(op, ecrit, app.uuid);
+    for (const [k, v] of Object.entries(ecrit)) { f.data[k] = v; f.fieldseq[k] = seq; }
+    ecrire(op.collection, op.fiche, f);
+  }
+  return Object.assign({ id: op.id, statut: 'acceptee', seq: seq === null ? Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s) : seq, fusion: true }, seq === null ? { rejeu: true } : {});
+}
+
+const HOS = require('./hos-fusion.js');
+function traiterHospitalisation(op, app, f) {
+  const refus = (code, motif, geste) => ({ id: op.id, statut: 'refusee', code, motif, geste });
+  const champs = op.champs || (op.champs = {});
+  if (app.role !== 'mere') {
+    const rbac = db.prepare("SELECT data FROM fiches WHERE collection='rbac' AND archive=0").all().map((r) => JSON.parse(r.data));
+    const d = HOS.refusDroit(op.collection, op.type, champs, rbac);
+    if (d) return refus(d[0], d[1], d[2]);
+  }
+  delete champs[HOS.CHAMP_ROLE];
+  const maintenant = new Date().toISOString();
+  let prescription = null; let administrations = [];
+  if (op.collection === 'administrations' || op.collection === 'prescriptions') {
+    const pid = op.collection === 'prescriptions' ? op.fiche : String(champs.prescriptionId || '');
+    if (op.collection === 'administrations') {
+      const p = lire('prescriptions', pid);
+      if (p) prescription = Object.assign({}, p.data, { id: pid }, p.archive ? { statut: 'archive' } : {});
+    }
+    administrations = db.prepare("SELECT data FROM fiches WHERE collection='administrations' AND archive=0 AND json_extract(data,'$.prescriptionId')=?").all(pid).map((r) => JSON.parse(r.data));
+  }
+  const actuel = f ? Object.assign({}, f.data, { id: op.fiche }, f.archive ? { statut: 'archive' } : {}) : null;
+  const fusion = !!f && op.type === 'creer' && op.collection !== 'administrations';
+  const dec = HOS.decider({ collection: op.collection, type: fusion ? 'modifier' : op.type, champs, actuel, maintenant, prescription, administrations });
+  const alertes = dec.alertes.map((a) => Object.assign({}, a, { le: maintenant }));
+  for (const a of dec.alertes) db.prepare('INSERT INTO evenements(quand,niveau,source,message) VALUES(?,?,?,?)').run(Date.now(), 'alerte', 'hospitalisation', a.code + ' : fiche ' + op.fiche + ' (' + op.collection + ')');
+  if (!f) {
+    if (dec.refus) return refus(dec.refus[0], dec.refus[1], dec.refus[2]);
+    Object.assign(champs, dec.ecrire);
+    if (alertes.length) champs.alertesHospitalisation = alertes;
+    return null;
+  }
+  if (op.type === 'archiver') return dec.refus ? refus(dec.refus[0], dec.refus[1], dec.refus[2]) : null;
+  if (op.collection === 'administrations' && op.type === 'creer') return null;
+  const ecrit = Object.assign({}, dec.ecrire);
+  if (alertes.length) ecrit.alertesHospitalisation = [...(Array.isArray(f.data.alertesHospitalisation) ? f.data.alertesHospitalisation : []), ...alertes];
+  let seq = null;
+  if (Object.keys(ecrit).length) {
+    seq = journaliser(op, ecrit, app.uuid);
+    for (const [k, v] of Object.entries(ecrit)) { f.data[k] = v; f.fieldseq[k] = seq; }
+    ecrire(op.collection, op.fiche, f);
+  }
+  if (dec.refus) return refus(dec.refus[0], dec.refus[1], dec.refus[2]);
+  return Object.assign({ id: op.id, statut: 'acceptee', seq: seq === null ? Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s) : seq }, seq === null ? { rejeu: true } : {}, fusion ? { fusion: true } : {});
+}
+
 /* --- le cœur : une opération → un résultat NOMMÉ ----------------------------- */
 function traiter(op, app) {
   const fam = FAMILLES[op.collection];
@@ -408,6 +557,17 @@ function traiter(op, app) {
   if (op.type === 'supprimer') return refus('suppression_interdite', 'Aucune suppression physique (RG-14).', 'Archiver la fiche');
   if (fam === 'R' && app.role !== 'mere') return refus('droit_refuse', 'Un référentiel ne se modifie qu’à la console de la mère.', 'Demander la modification à l’administrateur');
   const f = lire(op.collection, op.fiche);
+  /* LES AFFECTATIONS DU MODULE RH (lot 6) : un téléphone n'en écrit jamais ; d'un poste, la mère relit le droit puis applique les règles du domaine (miroir : rh-synchro.js). */
+  if (RHS.COLLECTIONS.includes(op.collection)) {
+    if (app.role === 'mobile') return refus('droit_refuse', 'Un téléphone n’écrit pas d’affectation de poste.', 'Faire le geste depuis un poste');
+    const r = traiterAffectationRh(op, app, f);
+    if (r) return r;
+  }
+  /* L'HOSPITALISATION D'UN POSTE : la mère relit le droit puis applique les règles du domaine (miroir : hos-fusion.js, mêmes vecteurs que le Dart). */
+  if (HOS.concerne(op.collection, op.champs || {}, f && f.data) && app.role !== 'mobile' && ['creer', 'modifier', 'archiver'].includes(op.type)) {
+    const r = traiterHospitalisation(op, app, f);
+    if (r) return r;
+  }
   /* CIRCUITS D'ACHAT : la mère refait le contrôle de l'état d'un bon (jamais de régression, arbitrage réservé, aval qui suppose l'arbitrage). */
   if (CIRCUIT[op.collection] && app.role !== 'mere' && ((op.type === 'creer' && !f) || op.type === 'modifier')) {
     const r = refusCircuitAchat(op.collection, op.type, op.champs || {}, f && f.data ? f.data[CIRCUIT[op.collection].champ] : undefined);
@@ -431,8 +591,13 @@ function traiter(op, app) {
     if (r) return refus(r[0], r[1], r[2]);
   }
   /* LA FACTURE À UNE ENTREPRISE : la mère seule l'écrit (refus nommé à un poste, qui dépose une demande). */
-  const reserveFT = refusFactureTiersEcriture(op.collection, app.role === 'mere');
+  const reserveFT = refusFactureTiersEcriture(op.collection, app.role === 'mere', op.champs || {}, f && f.data ? f.data : undefined);
   if (reserveFT) return refus(reserveFT[0], reserveFT[1], reserveFT[2]);
+  /* BE 8 : une pièce émise née des lignes ne se réécrit jamais ; son numéro ne change que de provisoire à définitif, une fois. */
+  if (op.collection === 'facturesTiers' && op.type === 'modifier' && f && f.data) {
+    const rj = tiersRefusRejeu(f.data, Object.assign({}, f.data, op.champs || {}));
+    if (rj) return refus(rj[0], rj[1], rj[2]);
+  }
   /* LE PLANNING : la mère refait le contrôle d'un poste (pièce jamais créée validée, validation non écrite par un poste ni défaite, vacation validée non réécrite). */
   if (PLANNING_COLLECTIONS.includes(op.collection) && app.role !== 'mere' && ((op.type === 'creer' && !f) || op.type === 'modifier')) {
     const r = refusPlanningRh(op.collection, op.type, op.champs || {}, f && f.data ? f.data : undefined);
@@ -495,11 +660,25 @@ function traiter(op, app) {
     return { id: op.id, statut: 'acceptee', seq };
   }
 
+  /* AN : l'action d'un plan de travail qui désigne un budget par sa référence provisoire désigne sa définitive (traduction au passage du pont, miroir de mere.dart). */
+  if (op.collection === 'planAnnuel' && op.champs && /^BG-\d{4}-P[A-Z0-9]+-\d{3,}$/.test(String(op.champs.budgetReference || '').trim())) {
+    const prov = String(op.champs.budgetReference).trim();
+    for (const r of db.prepare("SELECT data FROM fiches WHERE collection='budgets'").all()) { const d = JSON.parse(r.data); if (d.referenceProvisoire === prov) { op.champs.budgetReference = d.reference; break; } }
+  }
   /* A, C et R : fusion par champ */
   if (op.type === 'creer') {
     /* REJEU IDEMPOTENT (parité avec la mère Dart) : le jeu d'origine existe à l'identique sur tous les postes ; une seconde création STRICTEMENT identique à ce que la mère détient (fiche non archivée) est acceptée sans effet. Un contenu qui diffère reste refusé. */
     if (f && !f.archive && Object.entries(op.champs || {}).every(([k, v]) => JSON.stringify(f.data[k]) === JSON.stringify(v))) {
       return { id: op.id, statut: 'acceptee', seq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s), rejeu: true };
+    }
+    /* AN (23/11/2026) : budget, bien et couverture ont une identité commune par le contenu (miroir de mere.dart) : la même fiche écrite par un second poste est une MODIFICATION (fusion champ à champ, première valeur gardée, conflit nommé). */
+    if (f && !f.archive && ['budgets', 'immobilisations', 'couverturesAssurance'].includes(op.collection)) {
+      const ch = Object.assign({}, op.champs); delete ch.reference; delete ch.referenceProvisoire;
+      return traiter(Object.assign({}, op, { type: 'modifier', vu: {}, champs: ch }), app);
+    }
+    /* BB 1-2 : identité par le contenu (miroir de mere.dart) : la seconde création de la même commande (même empreinte) est FUSIONNÉE, le poste adopte la référence de la mère. */
+    if (f && !f.archive && op.collection === 'commandes' && op.champs && op.champs.empreinte != null && f.data.empreinte === op.champs.empreinte) {
+      return Object.assign({ id: op.id, statut: 'acceptee', seq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS s FROM operations').get().s), rejeu: true, fusion: true }, f.data.reference != null ? { numero: f.data.reference } : {}, { champNumero: 'reference' });
     }
     if (f) return refus('fiche_existe', 'Cette fiche existe déjà.', 'Aucun');
     const champs = Object.assign({}, op.champs);
@@ -523,6 +702,42 @@ function traiter(op, app) {
       const dup = db.prepare("SELECT 1 FROM fiches WHERE collection='patients' AND json_extract(data,'$.code')=?").get(champs.code);
       if (dup) return refus('doublon_numero', 'Code patient déjà attribué : ' + champs.code, 'Demander une nouvelle plage');
     }
+    /* BE 8 : la mère attribue le rang DÉFINITIF d'une facture à un tiers créée sur un poste (numéro provisoire). */
+    let champNumero;
+    if (op.collection === 'facturesTiers' && tiersNumeroProvisoire(champs.numero)) {
+      const refs = db.prepare("SELECT data FROM fiches WHERE collection='facturesTiers'").all().map((r) => JSON.parse(r.data).numero);
+      const def = tiersNumeroDefinitifDe(champs.numero, refs);
+      if (def) { champs.numero = def; numero = def; champNumero = 'numero'; }
+    }
+    /* BB 1-3 : la mère numérote aussi les commandes par le service (miroir de mere.dart) : la référence provisoire `BC-AAAA-PROV-…` reçoit un rang DÉFINITIF tiré du carnet `commandes` de la mère. */
+    if (op.collection === 'commandes') {
+      const pm = /^[A-Z]+-(\d{4})-(?:PROV-|P[A-Z0-9]+-\d{4,}$)/.exec(String(champs.reference == null ? '' : champs.reference));
+      if (pm) {
+        const an = +pm[1];
+        const pref = String(champs.reference).split('-')[0];
+        let max = 0;
+        for (const r of db.prepare("SELECT data FROM fiches WHERE collection='commandes'").all()) { const d = new RegExp('^[A-Z]+-' + an + '-(\\d+)$').exec(String(JSON.parse(r.data).reference || '')); if (d && +d[1] > max) max = +d[1]; }
+        const cle = `next_plage_commandes_${an}`;
+        let debut = +meta(cle) || 0;
+        if (debut < 1) debut = +db.prepare('SELECT COALESCE(MAX(fin),0) AS f FROM plages WHERE nom=? AND annee=?').get('commandes', an).f + 1;
+        debut = Math.max(1, debut, max + 1);
+        setMeta(cle, debut + 1);
+        champs.reference = pref + '-' + an + '-' + String(debut).padStart(4, '0'); numero = champs.reference; champNumero = 'reference';
+      }
+    }
+    /* AN : la mère numérote aussi budgets (BG-AAAA-NNN, par exercice) et biens (IM-NNN) créés sous une référence PROVISOIRE (miroir de mere.dart). */
+    if (op.collection === 'budgets' || op.collection === 'immobilisations') {
+      const bud = op.collection === 'budgets';
+      const pm = (bud ? /^BG-(\d{4})-P[A-Z0-9]+-\d{3,}$/ : /^IM-P[A-Z0-9]+-\d{3,}$/).exec(String(champs.reference == null ? '' : champs.reference));
+      if (pm) {
+        const an = bud ? pm[1] : null;
+        const re = bud ? new RegExp('^BG-' + an + '-(\\d+)$') : /^IM-(\d+)$/;
+        let max = 0;
+        for (const r of db.prepare('SELECT data FROM fiches WHERE collection=?').all(op.collection)) { const d = re.exec(String(JSON.parse(r.data).reference || '')); if (d && +d[1] > max) max = +d[1]; }
+        champs.referenceProvisoire = champs.reference;
+        champs.reference = (bud ? 'BG-' + an + '-' : 'IM-') + String(max + 1).padStart(3, '0'); numero = champs.reference; champNumero = 'reference';
+      }
+    }
     let doublon = null;
     if (op.collection === 'patients' && champs.nom && champs.naissance) {
       const nomK = String(champs.nom).trim().toLowerCase();
@@ -534,7 +749,7 @@ function traiter(op, app) {
     const seq = journaliser(op, champs, app.uuid);
     ecrire(op.collection, op.fiche, { data: champs, fieldseq: Object.fromEntries(Object.keys(champs).map((k) => [k, seq])), archive: false });
     if (doublon) db.prepare('INSERT INTO conflits(collection,fiche,champ,a,b,appareil) VALUES(?,?,?,?,?,?)').run(op.collection, op.fiche, 'doublon_possible', JSON.stringify(doublon), JSON.stringify(op.fiche), app.uuid);
-    return Object.assign({ id: op.id, statut: 'acceptee', seq }, numero ? { numero } : {}, doublon ? { doublon_possible: doublon } : {});
+    return Object.assign({ id: op.id, statut: 'acceptee', seq }, numero ? { numero } : {}, champNumero ? { champNumero } : {}, doublon ? { doublon_possible: doublon } : {});
   }
   if (!f) return refus('fiche_inconnue', 'Fiche inconnue : ' + op.fiche, 'Rafraîchir le poste');
   if (op.type === 'archiver' || op.type === 'restaurer') {
@@ -609,6 +824,7 @@ function refusPrescriptionMobile(op, app) {
    REÇOIT (bienvenue chiffrée) et la mère la relit dans sa propre table à chaque dépôt. Les fonctions du profil soignant sont celles de `mobFonctions`. */
 const PROFILS_MOBILE = ['soignant', 'reception'];
 const FONCTIONS_MOBILE = ['medecin', 'sage_femme', 'infirmier', 'aide_soignant'];
+const FONCTIONS_AVEC_SERVICE = ['sage_femme', 'infirmier', 'aide_soignant'];
 function affectationMobile(b) {
   const profil = String(b.profil || '');
   if (!PROFILS_MOBILE.includes(profil)) throw new Err(422, 'profil_requis', 'Choisir le profil du téléphone : soignant ou réception de secours.');
@@ -618,6 +834,10 @@ function affectationMobile(b) {
     return { profil, fonction: null };
   }
   if (!FONCTIONS_MOBILE.includes(fonction)) throw new Err(422, 'fonction_inconnue', `Fonction « ${fonction || 'vide'} » inconnue : choisir parmi ${FONCTIONS_MOBILE.join(', ')}.`);
+  // Essai piloté du 25/11/2026 (domaine `mobServiceRequis`) : une fonction qui ouvre « Mon service » exige son service ; refus nommé avec le geste.
+  if (FONCTIONS_AVEC_SERVICE.includes(fonction) && !String(b.service || '').trim()) {
+    throw new Err(422, 'SERVICE_REQUIS', 'Le service du soignant est obligatoire : sa fonction ouvre « Mon service » et, sans service (aile), la mère ne lui enverrait aucun patient. Le téléphone serait connecté mais inutilisable.', { geste: 'Choisir le service du soignant dans la liste, puis générer le code' });
+  }
   return { profil, fonction };
 }
 /* Le contrôle de fonction d'une pièce émise par un mobile soignant : refus NOMMÉS, jamais une valeur du téléphone prise pour argent comptant. */
@@ -672,18 +892,6 @@ function pousser(app, b) {
 }
 
 /* --- routes ------------------------------------------------------------------- */
-/* La DURÉE DE VALIDITÉ d'un code d'appairage (ms) : le RÉGLAGE de la mère en vigueur AUJOURD'HUI — version datée la plus récente dont la date d'effet est passée, relue dans SA base à chaque émission ;
-   hors bornes ou illisible : la valeur d'attente, jamais zéro. La surcharge de lancement l'emporte (bancs). Miroir de `Mere.validiteCodeMs` (Dart). */
-function validiteCodeMs() {
-  if (CODE_TTL_ARG !== null) return CODE_TTL_ARG;
-  const versions = db.prepare("SELECT data FROM fiches WHERE collection='parametres'").all().map((r) => JSON.parse(r.data)).filter((d) => d.statut !== 'archive');
-  const j = new Date();
-  const jour = `${String(j.getFullYear()).padStart(4, '0')}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}`;
-  const r = PARAMETRES.resoudre(REGLAGE_CODE.cle, versions, jour, REGLAGE_CODE);
-  const v = r.ok ? r.valeur : null;
-  const minutes = Number.isInteger(v) && v >= REGLAGE_CODE.min && v <= REGLAGE_CODE.max ? v : REGLAGE_CODE.defaut;
-  return minutes * 60 * 1000;
-}
 const routes = {
   /* --- les scans : la mère les range, un fileul les lit chez elle (blocs scellés). Jamais le relais. --- */
   'GET /sync/fichier/info': (req) => { fAppareil(req); return fInfo(); },
@@ -718,17 +926,14 @@ const routes = {
       if (!anc || anc.role !== 'fileul') throw new Err(404, 'appareil_inconnu', 'Le poste à reprendre est inconnu de la mère (ou n’est pas un fileul).');
       refuserSiDejaRepris(reprise);
     }
-    const ttl = validiteCodeMs();
-    const expire = Date.now() + ttl;
-    db.prepare('INSERT INTO codes(code,etiquette,role,expire,profil,fonction,reprise) VALUES(?,?,?,?,?,?,?)').run(code, b.etiquette || '', role, expire, aff.profil, aff.fonction, reprise);
-    /* La DURÉE DE VALIDITÉ est le RÉGLAGE de la mère (daté, borné), jamais une valeur écrite dans la console : elle est rendue avec le code. */
-    return { code, expire, validite_s: Math.floor(ttl / 1000) };
+    db.prepare('INSERT INTO codes(code,etiquette,role,profil,fonction,reprise) VALUES(?,?,?,?,?,?)').run(code, b.etiquette || '', role, aff.profil, aff.fonction, reprise);
+    /* Un code d'appairage n'a PAS de durée de validité (miroir de `sync_dart/lib/src/mere.dart`) : ni durée ni échéance rendue avec le code. */
+    return { code };
   },
   'POST /appairage': (req, b) => {
     const c = db.prepare('SELECT * FROM codes WHERE code=?').get(String(b.code || ''));
     if (!c) throw new Err(403, 'code_invalide', 'Code d’appairage inconnu.');
     if (c.utilise) throw new Err(403, 'code_utilise', 'Ce code a déjà servi (usage unique).');
-    if (Date.now() > c.expire) throw new Err(403, 'code_expire', 'Ce code a expiré.');
     /* Un poste ne se reprend qu'UNE fois : refus nommé AVANT de consumer le code. */
     if (c.reprise) refuserSiDejaRepris(c.reprise);
     db.prepare('UPDATE codes SET utilise=1 WHERE code=?').run(c.code);
@@ -764,7 +969,9 @@ const routes = {
     const filtre = exclues.length ? ` AND collection NOT IN (${exclues.map(() => '?').join(',')})` : '';
     /* Un fileul ne reçoit que les demandes d'import qu'il a créées (la mère reçoit tout) : le filtre est dans la requête, comme pour le téléphone. */
     const reserve = app.role === 'mere' ? '' : ` AND NOT (${PORTEE_DEMANDES_IMPORT} AND fiche NOT IN (SELECT fiche FROM operations WHERE collection='demandesImport' AND type='creer' AND appareil=?))`;
-    const ops = db.prepare(`SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?${filtre}${reserve} ORDER BY seq LIMIT ?`).all(depuis, ...exclues, ...(app.role === 'mere' ? [] : [app.uuid]), limite)
+    /* Un mobile ne voit, parmi les prescriptions, que celles créées par un appareil mobile (jamais celles des postes : hospitalisation, RG-13). */
+    const prescMobile = app.role === 'mobile' ? " AND NOT (collection='prescriptions' AND fiche NOT IN (SELECT o.fiche FROM operations o JOIN appareils a ON a.uuid=o.appareil WHERE o.collection='prescriptions' AND o.type='creer' AND a.role='mobile'))" : '';
+    const ops = db.prepare(`SELECT seq,id,appareil,collection,fiche,type,champs FROM operations WHERE seq>?${filtre}${reserve}${prescMobile} ORDER BY seq LIMIT ?`).all(depuis, ...exclues, ...(app.role === 'mere' ? [] : [app.uuid]), limite)
       .map((o) => Object.assign({}, o, { champs: JSON.parse(o.champs) }));
     db.prepare('UPDATE appareils SET dernier_seq=MAX(dernier_seq,?) WHERE uuid=?').run(depuis, app.uuid);
     return { ops, fin: ops.length < limite, epoch: +meta('epoch'), resync: meta('resync') || null };
@@ -818,13 +1025,11 @@ const routes = {
     const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     const code = Array.from(crypto.randomBytes(8)).map((x) => alphabet[x % alphabet.length]).join('');
     const aff = affectationMobile(b);
-    const ttl = validiteCodeMs();
-    const expire = Date.now() + ttl;
-    db.prepare('INSERT INTO codes(code,etiquette,role,expire,profil,fonction) VALUES(?,?,?,?,?,?)').run(code, b.etiquette || '', 'mobile', expire, aff.profil, aff.fonction);
+    db.prepare('INSERT INTO codes(code,etiquette,role,profil,fonction) VALUES(?,?,?,?,?)').run(code, b.etiquette || '', 'mobile', aff.profil, aff.fonction);
     // Le relais ne reçoit que l'empreinte ET, à titre d'étiquette d'affichage (jamais d'autorité), le profil et la fonction du code.
     await rel('POST', '/mere/code', { hash: sha(code), profil: aff.profil, fonction: aff.fonction });
-    /* Comme pour un poste : la durée de validité est celle de la mère, rendue avec le code. */
-    return { code, cle: CLE.toString('base64'), profil: aff.profil, fonction: aff.fonction, expire, validite_s: Math.floor(ttl / 1000) };
+    /* Comme pour un poste : aucune durée de validité ni échéance (usage unique seulement). */
+    return { code, cle: CLE.toString('base64'), profil: aff.profil, fonction: aff.fonction };
   },
   'POST /admin/lot': (req, b) => {
     adminOk(req);
@@ -918,7 +1123,7 @@ const routes = {
     if (mode !== 'archiver' && mode !== 'supprimer') throw new Err(422, 'mode_invalide', 'Mode de réinitialisation inconnu : ' + mode + ' (archiver ou supprimer).');
     if (meta('reinit_ouverte') !== '1') throw new Err(403, 'reinit_fermee', 'La réinitialisation est fermée : l’administrateur doit ouvrir la fenêtre.');
     if (b.confirmation !== CLINIQUE) throw new Err(422, 'confirmation_invalide', 'Saisir le nom de la clinique pour confirmer.');
-    if (!b.second) throw new Err(422, 'second_profil_requis', 'Un second profil (DAF ou Direction) doit confirmer.');
+    if (!b.second) throw new Err(422, 'second_profil_requis', 'Un second profil (Direction) doit confirmer.');
     const motif = String(b.motif || '').trim();
     if (mode === 'archiver' && !motif) throw new Err(422, 'motif_requis', 'Un motif est obligatoire pour archiver le jeu de démonstration (journalisé, RG-12).');
     if (mode === 'supprimer' && b.suppression_physique !== true) throw new Err(422, 'suppression_physique_non_confirmee', 'La suppression physique contredit RG-14 : la confirmer explicitement (suppression_physique), ou archiver le jeu de démonstration.');
@@ -945,15 +1150,20 @@ const routes = {
       });
       return { mode, sauvegarde, epoch: +meta('epoch'), archivees, brouillons, total: Object.values(archivees).reduce((a, n) => a + n, 0), motif: MOTIF_ARCHIVAGE };
     }
+    /* La suppression physique GARDE ce que l'archivage garde (essentielles du moteur, référentiels de la famille R, comptes, battement, compteurs) ; tout le reste est de l'ACTIVITÉ, archivée comprise.
+       Miroir de `Mere.reinitialiser` (mere.dart). Le journal technique part aussi : une seule ligne de trace le remplace (RG-12). */
+    const gardees = new Set([...ESSENTIELLES, ...Object.keys(FAMILLES).filter((c) => FAMILLES[c] === 'R'), 'identifiants', 'postesClinique', 'deltasCompteurs']);
+    const nFiches = db.prepare(`SELECT COUNT(*) AS n FROM fiches WHERE collection NOT IN (${Array.from(gardees).map(() => '?').join(',')})`).get(...gardees).n;
     tx(() => {
-      const liste = Array.from(ESSENTIELLES).map((c) => `'${c}'`).join(',');
+      const liste = Array.from(gardees).map((c) => `'${c}'`).join(',');
       db.exec(`DELETE FROM operations WHERE collection NOT IN (${liste});
                DELETE FROM fiches WHERE collection NOT IN (${liste});
-               DELETE FROM resultats; DELETE FROM conflits; DELETE FROM plages; DELETE FROM baux; DELETE FROM acks;`);
+               DELETE FROM resultats; DELETE FROM conflits; DELETE FROM plages; DELETE FROM baux; DELETE FROM acks; DELETE FROM evenements;`);
       db.exec('DELETE FROM portee;');
       setMeta('epoch', +meta('epoch') + 1); setMeta('reinit_ouverte', 0); db.prepare("DELETE FROM meta WHERE k LIKE 'next_patient%'").run(); setMeta(cleSerie(new Date().getFullYear()), 1000); setMeta('marqueur_epoch', 1);
     });
-    return { mode, sauvegarde, epoch: +meta('epoch') };
+    journalEvenement('alerte', 'administration', `Réinitialisation des données : SUPPRESSION PHYSIQUE du jeu de test : ${nFiches} fiche(s) supprimée(s) ; second profil : ${b.second} ; sauvegarde préalable : ${sauvegarde}`);
+    return { mode, sauvegarde, epoch: +meta('epoch'), fiches: nFiches };
   },
 };
 
@@ -1043,7 +1253,7 @@ function traiterEnveloppe(uuid, p) {
   if (p.type === 'hello') {
     const c = db.prepare('SELECT * FROM codes WHERE code=?').get(String(p.code || ''));
     if (db.prepare('SELECT 1 FROM appareils WHERE uuid=?').get(uuid)) return;
-    if (!c || c.role !== 'mobile' || c.utilise || Date.now() > c.expire) { alerter({ type: 'appareil_inconnu', appareil: uuid }); setMeta('bloque:' + uuid, 'inconnu'); return; }
+    if (!c || c.role !== 'mobile' || c.utilise) { alerter({ type: 'appareil_inconnu', appareil: uuid }); setMeta('bloque:' + uuid, 'inconnu'); return; }
     db.prepare('UPDATE codes SET utilise=1 WHERE code=?').run(c.code);
     // Le profil et la fonction viennent du CODE (table de la mère), jamais du `hello` : un profil déclaré différent est signalé.
     if (p.profil && p.profil !== c.profil) alerter({ type: 'profil_declare_different', appareil: uuid, declare: String(p.profil), code: c.profil });

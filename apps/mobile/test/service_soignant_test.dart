@@ -32,7 +32,7 @@ void main() {
       expect(a.enSouffrance.single.enSouffrance, isTrue);
     });
 
-    test('dossier en lecture : couverture à la date (RG-09), allergies, dernière constante hors bornes, motif du rendez-vous du jour', () async {
+    test('dossier en lecture : couverture à la date, allergies, dernière constante hors bornes, motif du rendez-vous du jour', () async {
       final s = service(lotDeDemonstration());
       final d = await s.dossier('p1');
       expect(d.resume.couverture, MobCouverture.carteValide);
@@ -69,7 +69,7 @@ void main() {
       expect(src.ecritures, isEmpty);
     });
 
-    test('aucune action anonyme (RG-12) : sans agent nommé, rien ne s\'écrit', () async {
+    test('aucune action anonyme : sans agent nommé, rien ne s\'écrit', () async {
       final src = lotDeDemonstration();
       final r = await refuse(() => service(src, agent: '  ').enregistrerConstantes('p1', {'temperature': '37'}));
       expect(r.code, 'ACTEUR_INCONNU');

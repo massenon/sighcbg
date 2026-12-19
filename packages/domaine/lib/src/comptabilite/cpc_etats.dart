@@ -14,8 +14,8 @@ library;
 
 import '../format/js.dart';
 import 'cpa_referentiels.dart' show CpaFiche;
+import 'cpc_etats_journal.dart' show cpcLiasseOuGabarit;
 import 'cpc_exercice.dart';
-import 'documents_fiscaux.dart';
 
 double _n(Object? v) => nombreOuZero(v);
 
@@ -66,9 +66,10 @@ class CpcLiasseDonnees {
 Object? _dSource;
 CpcLiasseDonnees? _d;
 
-/// La liasse déposée typée, lue de la base ([DocumentsFiscaux]) et mémorisée tant que la liasse en force est la même.
+/// La liasse déposée typée, lue de la base (`DocumentsFiscaux`) et mémorisée tant que la liasse en force est la même. Sans liasse importée : le GABARIT du formulaire
+/// ([cpcLiasseOuGabarit], aucun montant déposé), pour que la colonne calculée depuis le journal ait ses lignes (11/12/2026).
 CpcLiasseDonnees get cpcLiasseDonnees {
-  final l = DocumentsFiscaux.liasse;
+  final l = cpcLiasseOuGabarit;
   if (!identical(l, _dSource) || _d == null) {
     _dSource = l;
     _d = CpcLiasseDonnees(l);

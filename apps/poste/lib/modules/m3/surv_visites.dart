@@ -4,7 +4,12 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m2/cs_commun.dart' show CsNav;
+import '../m2/cs_modale.dart' show modaleFormulaire;
+import '../m5/dem_commun.dart' show praticiensPrescripteurs;
+import '../m8/facture_sortie_vue.dart' show champPrestationTarifee;
 import 'surv_commun.dart';
 
 /// `m3-visites-patients` — « Visites aux patients hospitalisés » : le registre des visites du personnel traitant et des visites familiales, avec date et
@@ -56,12 +61,122 @@ class EcranVisitesPatients extends StatelessWidget with EcranMaquette {
             requis: true,
             options: [for (final t in types) OptionChamp(t)]),
         const ChampDef(nom: 'visiteur', libelle: 'Visiteur', requis: true),
+        champPrestationTarifee(m, libelle: 'Prestation tarifée de la visite (visite du personnel traitant)'),
         const ChampDef(nom: 'observation', libelle: 'Observation', col: ColChamp.plein),
+        // LA VISITE DU PERSONNEL TRAITANT (Direction, 06/12/2026) : constantes relevées au lit (elles entrent au registre des constantes du patient) et proposition de sortie.
+        const ChampDef.section('Visite du personnel traitant'),
+        const ChampDef(nom: 'tension', libelle: 'Tension artérielle', indicatif: '120/80'),
+        const ChampDef(nom: 'pouls', libelle: 'Pouls (bpm)', type: TypeChamp.nombre),
+        const ChampDef(nom: 'temperature', libelle: 'Température (°C)', type: TypeChamp.nombre),
+        const ChampDef(nom: 'spo2', libelle: 'SpO₂ (%)', type: TypeChamp.nombre),
+        const ChampDef(nom: 'proposerSortie', libelle: 'Proposer la sortie du patient', type: TypeChamp.case_, col: ColChamp.plein),
       ];
+
+  static const _constantes = ['tension', 'pouls', 'temperature', 'spo2'];
+
+  /// Après l'enregistrement d'une visite : les constantes relevées entrent au registre des constantes (origine « visite ») ; la sortie proposée AVISE les éditeurs de
+  /// l'écran des sorties (notification de poste). Rien d'autre n'est écrit : la sortie elle-même reste le geste de l'écran des sorties.
+  static void apresVisite(ContexteEcran c, Fiche v) {
+    final m = c.magasin;
+    final a = m.collection('admissions').parId(v['admissionId']);
+    final valeurs = {for (final k in _constantes) if (vrai(v[k])) k: k == 'tension' ? '${v[k]}' : (num.tryParse('${v[k]}'.replaceAll(',', '.')) ?? v[k])};
+    final dateHeure = '${v['date'] ?? iso(c.aujourdhui)}T${v['heure'] ?? '00:00'}';
+    if (valeurs.isNotEmpty && a != null) {
+      m.collection('constantes').inserer({
+        'reference': numeroSuivant('patients.constantes', date: dateHeure, existants: m.collection('constantes').toutes),
+        'patientId': a['patientId'],
+        'patientCode': a['patientCode'],
+        'patient': a['patient'],
+        'dateHeure': dateHeure,
+        ...valeurs,
+        'releveePar': '${v['visiteur'] ?? ''}',
+        'origine': 'visite_hospitalisation',
+        'admissionId': a['id'],
+        'statut': 'actif',
+      });
+    }
+    if (v['proposerSortie'] == true && a != null) {
+      m.collection('notifications').inserer({
+        'type': 'sortie_proposee',
+        'poste': posteEditeursEcran('m3-sorties'),
+        'destinataire': null,
+        // F5 (Direction, 09/12/2026) : le nombre seul, ni patient ni visiteur ; « Voir » ouvre les sorties.
+        'libelle': notifCompte(1, 'sortie proposée', 'sorties proposées'),
+        'detail': 'Lit ${a['lit'] ?? '—'} : sortie proposée à la visite du ${dateTexte(v['date'])}. « Voir » ouvre les sorties.',
+        'priorite': 'normale',
+        'reference': '${a['reference'] ?? a['id']}',
+        'ecran': 'm3-sorties',
+        'lue': false,
+        'creeLe': c.aujourdhui.toIso8601String(),
+        'statut': 'actif',
+      }, prefixe: 'NOT');
+    }
+  }
+
+  /// PRESCRIRE À LA PHARMACIE INTERNE depuis la visite : une DOTATION au nom du séjour, contrôlée par la règle de la pharmacie (`stkControlerDotation`), « en attente »
+  /// jusqu'à ce que la pharmacie la serve (sortie FEFO, imputation au séjour). Rien ne sort du stock ici.
+  static void prescrirePharmacieInterne(BuildContext ecran, ContexteEcran c, Fiche visite) {
+    final m = c.magasin;
+    final a = m.collection('admissions').parId(visite['admissionId']);
+    if (a == null || a['statut'] != 'en_cours') {
+      ToastsSigh.afficher(ecran, 'Le séjour n’est plus en cours : rien ne s’impute à un dossier sorti. [SEJOUR_CLOS]', type: TypeToast.erreur);
+      return;
+    }
+    final produits = m.collection('produits').actives;
+    final services = optionsServices(existants: [a['service']]);
+    modaleFormulaire(ecran,
+        titre: 'Prescrire à la pharmacie interne',
+        sousTitre: '${a['patient']} — lit ${a['lit'] ?? '—'}',
+        libelleOk: 'Transmettre la demande',
+        initial: {if (vrai(a['service'])) 'service': '${a['service']}'},
+        champs: [
+          services.isEmpty
+              ? const ChampDef(nom: 'service', libelle: 'Service demandeur', requis: true)
+              : ChampDef(nom: 'service', libelle: 'Service demandeur', type: TypeChamp.select, requis: true, options: optionsServices(existants: [a['service']])),
+          ChampDef(nom: 'prescripteur', libelle: 'Prescripteur', type: TypeChamp.select, requis: true, recherche: true, options: [
+            for (final p in praticiensPrescripteurs(m)) OptionChamp(p.nom, p.poste.isEmpty ? p.nom : '${p.nom} — ${p.poste}')
+          ]),
+          ChampDef(nom: 'produitId', libelle: 'Produit', type: TypeChamp.select, requis: true, recherche: true, col: ColChamp.plein, options: [
+            for (final p in produits) OptionChamp('${p['id']}', '${p['designation'] ?? p['id']}')
+          ]),
+          const ChampDef(nom: 'quantite', libelle: 'Quantité', type: TypeChamp.nombre, requis: true),
+          const ChampDef(nom: 'observation', libelle: 'Posologie / observation', col: ColChamp.plein),
+        ],
+        valider: (v) {
+          final p = produits.where((x) => '${x['id']}' == '${v['produitId']}').firstOrNull;
+          final fiche = <String, Object?>{
+            'date': c.aujourdhui.toIso8601String(),
+            'service': '${v['service'] ?? ''}'.trim(),
+            'prescripteur': '${v['prescripteur'] ?? ''}'.trim(),
+            'observation': '${v['observation'] ?? ''}'.trim(),
+            'admissionId': a['id'],
+            'admissionReference': a['reference'] ?? a['id'],
+            'patientId': a['patientId'],
+            'patient': a['patient'],
+            'patientCode': a['patientCode'],
+            'visiteId': visite['id'],
+            'lignes': [
+              {'produitId': v['produitId'], 'produit': p?['designation'], 'quantite': num.tryParse('${v['quantite'] ?? ''}'.replaceAll(',', '.')) ?? 0}
+            ],
+            'statutDotation': 'en_attente',
+            'demandePar': acteur(c).nom,
+            'statut': 'actif',
+          };
+          try {
+            stkControlerDotation(fiche, produits: produits, admissions: m.collection('admissions').actives);
+          } on StkRefus catch (e) {
+            return '${e.motif} ${e.geste} [${e.code}]';
+          }
+          m.collection('dotations').inserer(fiche, prefixe: 'DOT');
+          ToastsSigh.afficher(ecran, 'Demande transmise à la pharmacie interne — en attente d’être servie.', type: TypeToast.succes);
+          return null;
+        });
+  }
 
   static Map<String, Object?> initiales(Fiche? r, DateTime auj) => r != null
       ? {
-          for (final k in ['admissionId', 'date', 'heure', 'type', 'visiteur', 'observation']) k: r[k] ?? ''
+          for (final k in ['admissionId', 'date', 'heure', 'type', 'visiteur', 'observation', 'codePrestation', 'tension', 'pouls', 'temperature', 'spo2']) k: r[k] ?? '',
+          'proposerSortie': r['proposerSortie'] == true,
         }
       : {
           'date': '${auj.year.toString().padLeft(4, '0')}-${auj.month.toString().padLeft(2, '0')}-${auj.day.toString().padLeft(2, '0')}',
@@ -141,6 +256,20 @@ class EcranVisitesPatients extends StatelessWidget with EcranMaquette {
                       champs: (_) => champs(c.magasin),
                       initiales: (r) => initiales(r, c.aujourdhui),
                       construire: (v, r) => construire(c.magasin, v, r),
+                      apresCreation: (r) => apresVisite(c, r),
+                      actionsLigneSupp: (ctx, r) => [
+                        if (c.droit.editer && c.magasin.collection('admissions').parId(r['admissionId'])?['statut'] == 'en_cours') ...[
+                          BoutonIcone(icone: LucideIcons.pill, libelle: 'Prescrire à la pharmacie interne', onPressed: () => prescrirePharmacieInterne(ctx, c, r)),
+                          BoutonIcone(
+                              icone: LucideIcons.filePlus,
+                              libelle: 'Ordonnance',
+                              onPressed: () {
+                                CsNav.retour = 'm3-visites-patients';
+                                CsNav.patientCode = r['patientCode'] == null ? null : '${r['patientCode']}';
+                                c.aller('m2-ordonnance-nouvelle');
+                              }),
+                        ],
+                      ],
                       titreFiche: (r) => '${r['patient']}',
                       titreModification: (r) => '${r['id']}',
                       colonnes: _colonnes,
@@ -154,6 +283,14 @@ class EcranVisitesPatients extends StatelessWidget with EcranMaquette {
                           ('Type', r['type']),
                           ('Visiteur', r['visiteur']),
                           ('Observation', r['observation']),
+                          if ([for (final k in _constantes) if (vrai(r[k])) k].isNotEmpty)
+                            ('Constantes', [
+                              if (vrai(r['tension'])) 'TA ${r['tension']}',
+                              if (vrai(r['pouls'])) 'pouls ${r['pouls']} bpm',
+                              if (vrai(r['temperature'])) '${r['temperature']} °C',
+                              if (vrai(r['spo2'])) 'SpO₂ ${r['spo2']} %',
+                            ].join(' · ')),
+                          if (r['proposerSortie'] == true) ('Sortie', 'Proposée à cette visite'),
                           ('Patient hospitalisé', a != null ? libelleAdmission(a) : null),
                         ]);
                       },
@@ -171,6 +308,8 @@ class EcranVisitesPatients extends StatelessWidget with EcranMaquette {
                       sensInitial: 'desc',
                       libelleRecherche: 'Rechercher une visite…',
                       messageVide: 'Aucun enregistrement archivé.',
+                      selectionnable: peutSuppressionDefinitive(c),
+                      actionsGroupe: actionsGroupeSuppressionDefinitive(ctx, c, col),
                       actionsLigne: (_, f) => [
                         if (c.droit.annuler)
                           BoutonIcone(
@@ -180,6 +319,7 @@ class EcranVisitesPatients extends StatelessWidget with EcranMaquette {
                                 col.restaurer(f['id']);
                                 ToastsSigh.afficher(context, 'Enregistrement restauré.', type: TypeToast.succes);
                               }),
+                          if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, col, f),
                       ],
                     )),
           ]),

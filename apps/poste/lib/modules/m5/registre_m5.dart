@@ -8,6 +8,7 @@ import 'cat_valeurs.dart';
 import 'dem_prelevement.dart';
 import 'dem_registre.dart';
 import 'dem_service.dart';
+import 'labo_cq_soustraitance_ecrans.dart';
 import 'res_comparatif.dart';
 import 'res_impression.dart';
 import 'res_resultats.dart';
@@ -26,6 +27,9 @@ final Map<String, ConstruireEcran> ecransM5 = {
   'm5-demandes-maternite': (c, cfg) => const EcranDemandesService.maternite(),
   'm5-demandes-hospitalisation': (c, cfg) => const EcranDemandesService.hospitalisation(),
   'm5-prelevement': (c, cfg) => const EcranPrelevement(),
+  // Suite du lot 1 (Direction, 08/12/2026) : analyses sous-traitées et contrôle qualité.
+  'm5-sous-traitance': (c, cfg) => const EcranSousTraitance(),
+  'm5-controle-qualite': (c, cfg) => const EcranControleQualite(),
   // Le résultat d'analyse (fichiers `res_*`) : les deux verrous, l'impression filtrée par le règlement, le comparatif des antériorités, les statistiques.
   'm5-resultats': (c, cfg) => const EcranResultats(),
   'm5-impression-resultats': (c, cfg) => const EcranImpressionResultats(),

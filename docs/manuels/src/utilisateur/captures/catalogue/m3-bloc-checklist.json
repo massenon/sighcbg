@@ -2,9 +2,9 @@
  "id": "m3-bloc-checklist",
  "titre": "Check-listes du bloc",
  "libelle": "Check-listes du bloc",
- "domaine": "Soins",
+ "domaine": "Hospitalisation",
  "module": "M3",
- "moduleLibelle": "Hospitalisation",
+ "moduleLibelle": "Bloc opératoire & anesthésie",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 444
+ "dureeMs": 637
 }

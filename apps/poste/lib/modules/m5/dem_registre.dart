@@ -2,14 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../../donnees/lecture_factures_poste.dart' show avecServiceDesLignes;
 import '../../donnees/magasin.dart';
 import '../../donnees/tarifs_poste.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m6/stock_crud.dart';
+import 'cat_commun.dart' show collectionAnalyses;
 import 'dem_commun.dart';
+import 'dem_prelevement.dart' show EcranPrelevement;
+import 'labo_securite_poste.dart' show analysesPrescriptibles, filtresRegistreLabo;
 
 const _prescripteurExterne = 'EXTERNE';
+
+/// L'écran où le catalogue des analyses se crée et s'importe (« Laboratoire > Catalogue des analyses »).
+const ecranCatalogueAnalyses = 'm5-catalogue';
+
+/// Le refus NOMMÉ d'un catalogue vide (Direction, 06/12/2026 : la liste « Analyse demandée » s'affichait vide, sans rien dire).
+const messageCatalogueAnalysesVide = 'Aucune analyse au catalogue : créez-les ou importez-les dans Laboratoire > Catalogue des analyses.';
+
+/// Les analyses ACTIVES du catalogue : la collection `analyses` (livrée), à défaut le référentiel de départ (`collectionAnalyses`).
+/// Une analyse SUSPENDUE pour rupture de réactif est absente de la saisie d'une demande (Spécification Laboratoire, 08/12/2026).
+List<Fiche> catalogueAnalyses(Magasin m) => analysesPrescriptibles(collectionAnalyses(m).actives).toList();
 
 /// `m5-demandes` — « Demandes d'analyses » : la file des prélèvements à réaliser, puis le registre des demandes (créer, corriger, archiver en
 /// annulable). Les demandes d'une ordonnance naissent d'office du parcours ; la saisie manuelle reste ouverte pour les patients adressés de l'extérieur
@@ -32,6 +46,7 @@ class EcranDemandesAnalyses extends StatelessWidget with EcranMaquette {
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
     return [
+      if (EcranPrelevement.boutonBonM10(context) case final b?) b,
       BoutonSigh(
           libelle: 'Saisie des résultats',
           icone: LucideIcons.clipboardCheck,
@@ -117,8 +132,11 @@ class EcranDemandesAnalyses extends StatelessWidget with EcranMaquette {
             type: TypeChamp.select,
             requis: true,
             col: ColChamp.plein,
+            // Le CATALOGUE des analyses (collection `analyses`, à défaut le référentiel de départ), jamais le seul référentiel statique : la livraison sans jeu le vide
+            // (24/11/2026) et la liste s'affichait VIDE sur un poste installé (Direction, 06/12/2026). Vide quand même, le champ le DIT.
+            aide: catalogueAnalyses(m).isEmpty ? messageCatalogueAnalysesVide : null,
             options: [
-              for (final a in m.referentiel('analyses'))
+              for (final a in catalogueAnalyses(m))
                 OptionChamp('${a['code']}', '${a['code']} — ${a['designation']}')
             ]),
         // Le kit du poste n'a pas de champ « date et heure » : la date et l'heure se saisissent à part et s'enregistrent ensemble (`dateHeure`).
@@ -140,8 +158,9 @@ class EcranDemandesAnalyses extends StatelessWidget with EcranMaquette {
             libelle: 'Médecin prescripteur',
             type: TypeChamp.select,
             requis: true,
+            // Soignants habilités à prescrire ET personnel saisi en RH (médecin, infirmier, sage-femme), sans doublon : la même liste que l'imagerie (06/12/2026).
             options: [
-              ...medecins(m),
+              for (final p in praticiensPrescripteurs(m)) OptionChamp(p.nom, libellePraticien(p)),
               const OptionChamp(
                   _prescripteurExterne, '— Prescripteur extérieur à la clinique —'),
             ]),
@@ -149,9 +168,7 @@ class EcranDemandesAnalyses extends StatelessWidget with EcranMaquette {
             nom: 'prescripteurExterne',
             libelle: 'Prescripteur extérieur — nom, qualification et structure',
             col: ColChamp.plein,
-            condition: (controle: 'prescripteur', quand: [_prescripteurExterne]),
-            aide:
-                'Ex. : Dr SAZO Asounouta, médecin généraliste, Centre de santé de Perma. C’est ce qui permet de lui renvoyer le compte rendu.'),
+            condition: (controle: 'prescripteur', quand: [_prescripteurExterne])),
         ChampDef(
             nom: 'laborantin',
             libelle: 'Laborantin',
@@ -212,15 +229,57 @@ class EcranDemandesAnalyses extends StatelessWidget with EcranMaquette {
         existante: existante);
   }
 
+  String? _ouvrirPiece(BuildContext ctx, Fiche demande) {
+    final c = ContexteEcran.of(ctx);
+    final m = c.magasin;
+    if (!demAppellePiece(demande)) return null;
+    final patient = m.collection('patients').parId(demande['patientId']);
+    final PieceDemandeAnalyse r;
+    try {
+      r = demOuvrirPieceDemande(
+          demande: demande,
+          patient: patient,
+          couvertures: m.collection('couverturesAssurance').actives,
+          facturesExistantes: m.collection('factures').toutes,
+          nouvelId: (p) => '$p${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+          date: c.aujourdhui);
+    } on RefusPieceDemande catch (e) {
+      return '${e.code} : ${e.motif} ${e.geste}';
+    }
+    m.collection('factures').inserer(avecServiceDesLignes(m, r.facture), prefixe: 'FAC');
+    m.collection('taches').inserer(r.tacheEncaissement, prefixe: 'TCH');
+    m.collection('demandesAnalyses').mettreAJour(demande['id'], r.patchDemande);
+    return 'pièce ${r.facture['numero']} à la caisse : le prélèvement attend son règlement';
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     final m = c.magasin;
     final categories = <String>{
-      for (final a in m.referentiel('analyses')) '${a['categorie']}'
+      for (final a in catalogueAnalyses(m)) '${a['categorie']}'
     }.toList()
       ..sort((a, b) => comparerNaturel(a, b));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Catalogue des analyses vide : l'écran le DIT et montre où le créer (lien ABSENT pour un profil auquel l'écran est fermé), au lieu d'une liste muette.
+      if (catalogueAnalyses(m).isEmpty)
+        Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const KeyedSubtree(
+                  key: Key('labo:catalogue-vide'),
+                  child: NoteSigh(messageCatalogueAnalysesVide, ton: TonSigh.attention, icone: LucideIcons.triangleAlert)),
+              if (c.ouvre?.call(ecranCatalogueAnalyses) ?? true) ...[
+                const SizedBox(height: 12),
+                BoutonSigh(
+                    key: const Key('labo:ouvrir-catalogue'),
+                    libelle: 'Ouvrir le catalogue des analyses',
+                    icone: LucideIcons.settings,
+                    variante: VarianteBouton.secondaire,
+                    taille: TailleBouton.sm,
+                    onPressed: () => c.aller(ecranCatalogueAnalyses)),
+              ],
+            ])),
       // Une marge sous la file : sans elle le tableau touche les indicateurs qui le suivent.
       Padding(
         padding: const EdgeInsets.only(bottom: 24),
@@ -256,6 +315,8 @@ class EcranDemandesAnalyses extends StatelessWidget with EcranMaquette {
               libelle: 'Priorité',
               options: const [OptionChamp('true', 'Urgentes')],
               correspond: (r, _) => vrai(r['urgent'])),
+          // Spécification Laboratoire (08/12/2026) : statut (attente de paiement, à prélever, en cours, validée), origine, urgence, période.
+          ...filtresRegistreLabo(c),
         ],
         kpis: (ctx, rows) => [
           KpiSigh(
@@ -294,6 +355,9 @@ class EcranDemandesAnalyses extends StatelessWidget with EcranMaquette {
         },
         valeursEdition: valeursEdition,
         transformer: (ctx, s) => _transformer(ctx, s, null),
+        // LA PIÈCE de la demande saisie à la main (Direction, 06/12/2026) : le circuit de l'accueil externe — une ligne payable, la demande bloquée par le paiement, la tâche
+        // d'encaissement à la caisse. Sans prix en vigueur, aucune pièce : le refus nommé est dit avec la création.
+        apresCreation: _ouvrirPiece,
         transformerExistante: _transformer,
         refuser: demRefusSaisie,
         detail: (ctx, r) => detailDemande(r),

@@ -116,7 +116,7 @@ class PageStandard extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: k.maxWidth.isFinite ? k.maxWidth * 0.6 : double.infinity),
               child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: actions)),
       ])),
-      if (regle != null) ...[
+      if (regle != null && regle!.trim().isNotEmpty) ...[
         const SizedBox(height: 14),
         NoteSigh(regle!),
       ],

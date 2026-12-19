@@ -1,0 +1,121 @@
+{
+    "clinique":  "Clinique Baguidi",
+    "format":  "WAV PCM 16 bits mono 22050 Hz",
+    "phrases":  [
+                    {
+                        "code":  "accueil_bienvenue",
+                        "libelle":  "Bienvenue à la connexion",
+                        "phrase":  "Soyez les bienvenus à la Clinique Baguidi."
+                    },
+                    {
+                        "code":  "accueil_orientation",
+                        "libelle":  "Orientation à l’accueil",
+                        "phrase":  "Veuillez vous présenter à l’accueil."
+                    },
+                    {
+                        "code":  "notification_recue",
+                        "libelle":  "Notification reçue",
+                        "phrase":  "Vous avez une nouvelle notification."
+                    },
+                    {
+                        "code":  "notification_importante",
+                        "libelle":  "Alerte importante",
+                        "phrase":  "Attention, une alerte importante demande votre attention."
+                    },
+                    {
+                        "code":  "alerte_critique",
+                        "libelle":  "Alerte critique",
+                        "phrase":  "Attention, alerte critique."
+                    },
+                    {
+                        "code":  "stock_rupture",
+                        "libelle":  "Rupture de stock",
+                        "phrase":  "Attention, un produit est en rupture de stock."
+                    },
+                    {
+                        "code":  "stock_seuil",
+                        "libelle":  "Stock sous le seuil",
+                        "phrase":  "Un produit est passé sous son seuil d’alerte."
+                    },
+                    {
+                        "code":  "stock_peremption",
+                        "libelle":  "Péremption proche",
+                        "phrase":  "Des produits arrivent à péremption."
+                    },
+                    {
+                        "code":  "rdv_rappel",
+                        "libelle":  "Rappel de rendez-vous",
+                        "phrase":  "Rappel : un rendez-vous commence dans quelques minutes."
+                    },
+                    {
+                        "code":  "labo_nouvelle_demande",
+                        "libelle":  "Nouvelle demande au laboratoire",
+                        "phrase":  "Une nouvelle demande d’analyse est arrivée au laboratoire."
+                    },
+                    {
+                        "code":  "labo_resultat_disponible",
+                        "libelle":  "Résultat disponible",
+                        "phrase":  "Un résultat d’analyse est disponible."
+                    },
+                    {
+                        "code":  "imagerie_nouvelle_demande",
+                        "libelle":  "Nouvelle demande d’imagerie",
+                        "phrase":  "Une nouvelle demande d’imagerie est arrivée."
+                    },
+                    {
+                        "code":  "demande_nouvelle",
+                        "libelle":  "Nouvelle demande",
+                        "phrase":  "Une nouvelle demande attend votre traitement."
+                    },
+                    {
+                        "code":  "validation_en_attente",
+                        "libelle":  "Validation en attente",
+                        "phrase":  "Une validation de la Direction est en attente."
+                    },
+                    {
+                        "code":  "caisse_alerte",
+                        "libelle":  "Alerte caisse",
+                        "phrase":  "Alerte caisse : une situation demande votre attention."
+                    },
+                    {
+                        "code":  "facture_rejetee",
+                        "libelle":  "Facture rejetée",
+                        "phrase":  "Une facture a été rejetée par le boîtier fiscal."
+                    },
+                    {
+                        "code":  "sortie_a_facturer",
+                        "libelle":  "Sortie à facturer",
+                        "phrase":  "Une sortie de patient est à facturer."
+                    },
+                    {
+                        "code":  "sync_terminee",
+                        "libelle":  "Synchronisation terminée",
+                        "phrase":  "La synchronisation est terminée."
+                    },
+                    {
+                        "code":  "sync_echouee",
+                        "libelle":  "Synchronisation échouée",
+                        "phrase":  "La synchronisation a échoué."
+                    },
+                    {
+                        "code":  "session_verrouillee",
+                        "libelle":  "Verrouillage de session",
+                        "phrase":  "La session est verrouillée."
+                    },
+                    {
+                        "code":  "enquete_recue",
+                        "libelle":  "Enquête reçue",
+                        "phrase":  "Une nouvelle réponse d’enquête est arrivée."
+                    },
+                    {
+                        "code":  "sauvegarde_terminee",
+                        "libelle":  "Sauvegarde terminée",
+                        "phrase":  "La sauvegarde est terminée."
+                    },
+                    {
+                        "code":  "sauvegarde_echouee",
+                        "libelle":  "Sauvegarde échouée",
+                        "phrase":  "La sauvegarde a échoué."
+                    }
+                ]
+}

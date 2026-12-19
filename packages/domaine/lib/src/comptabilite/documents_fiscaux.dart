@@ -32,7 +32,7 @@ Map<String, Object?> docFiscalFiche({
 }) {
   if (genre != docFiscalLiasse && genre != docFiscalClasseur) throw ArgumentError('genre de document fiscal inconnu : $genre');
   if (source.trim().isEmpty) throw ArgumentError('un document fiscal importé porte sa source');
-  if (auteur.trim().isEmpty) throw ArgumentError('aucune action anonyme (RG-12) : l\'import porte son auteur');
+  if (auteur.trim().isEmpty) throw ArgumentError('aucune action anonyme : l\'import porte son auteur');
   return {
     'id': 'doc-fiscal-$genre-$exercice-$dateDepot',
     'genre': genre,

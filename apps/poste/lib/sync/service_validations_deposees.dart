@@ -3,12 +3,25 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
 
+import '../donnees/execution_service_poste.dart';
 import '../donnees/facture_tiers_poste.dart';
 import '../donnees/magasin.dart';
 import '../donnees/planning_rh_poste.dart';
+import '../donnees/remunerations_poste.dart';
 import '../core/service_parametres.dart';
 import '../donnees/reglages_clinique_poste.dart';
+import '../donnees/visa_service_poste.dart' show visaRefusValidationFinalePoste;
+import '../kit/validation_poste.dart' show LigneRefusMasse;
 import '../modules/m14/commun_m14.dart' show rolesDe;
+
+/// Le bilan de la validation en masse de la numérotation : séries arrêtées sur la mère, déposées à la mère (fileul), déjà en attente d'elle, refusées (nommément), ou le refus unique du geste.
+class ResultatValidationSeries {
+  int validees = 0;
+  int deposees = 0;
+  int enAttente = 0;
+  final List<LigneRefusMasse> refusees = [];
+  RefusValidation? refusGlobal;
+}
 
 /// LA CONTINUITÉ DE SERVICE DES VALIDATIONS AU POSTE (Direction, 15/11/2026) : « une validation à faire ne doit JAMAIS empêcher le fileul de travailler ; le poste de la mère
 /// n'est pas fait pour valider, c'est un poste qui porte la clinique ». Le moteur pur est `validation_deposee.dart` (domaine) ; ce service y branche le magasin, le journal et le
@@ -586,6 +599,45 @@ class ServiceValidationsDeposees {
     return (refus: null, version: v, depot: null, dejaDepose: false);
   }
 
+  /// VALIDATION EN MASSE de la numérotation (Direction, 24/11/2026) : arrête d'un coup toutes les séries « à valider » (semences) en écrivant, pour chacune, UNE version
+  /// datée d'aujourd'hui qui reprend son format tel quel (sans le modifier), motif « Validation en masse de la numérotation », au journal (RG-12) : c'est exactement le geste
+  /// réservé `numerotation_modifier` de [modifierSerie], série par série. Sans le geste : UN refus nommé pour tout le lot, rien d'écrit. Une série au format incomplet ou invalide,
+  /// ou qui a déjà une version à cette date, est REFUSÉE nommément (code, motif, geste) et reste « à valider » ; les autres sont validées. Idempotent : une série déjà arrêtée,
+  /// ou dont la validation attend déjà la mère, n'est pas retraitée. Sur un poste rattaché, chaque validation est DÉPOSÉE à la mère (famille R) au lieu d'être écrite.
+  ResultatValidationSeries validerSeriesEnMasse({required String role, required String acteur, required bool estMere, DroitsGestes? gestes}) {
+    final g = gestes ?? this.gestes;
+    final bilan = ResultatValidationSeries();
+    if (!g.peut(role, gesteNumerotationModifier)) {
+      final geste = gesteReserve(gesteNumerotationModifier);
+      bilan.refusGlobal = RefusValidation('NUMEROTATION_RESERVEE',
+          'Valider la numérotation est le geste réservé « ${geste?.libelle ?? gesteNumerotationModifier} » : le rôle « $role » ne le détient pas.',
+          'Demander à un rôle qui détient le geste, ou à la Direction de l’accorder dans Rôles et permissions › Gestes réservés');
+      return bilan;
+    }
+    final aujourdhui = '${_maintenant.year.toString().padLeft(4, '0')}-${_maintenant.month.toString().padLeft(2, '0')}-${_maintenant.day.toString().padLeft(2, '0')}';
+    for (final s in Numerotation.semences) {
+      final serie = Numerotation.serie(s.code, date: _maintenant);
+      if (!serie.aValider) continue;
+      if (depotSerieEnAttente(s.code) != null) {
+        bilan.enAttente++;
+        continue;
+      }
+      final r = modifierSerie(s.code, const {}, aujourdhui, role: role, acteur: acteur, estMere: estMere, motif: 'Validation en masse de la numérotation', gestes: g);
+      if (r.refus != null) {
+        bilan.refusees.add(LigneRefusMasse(serie.libelle, r.refus!));
+      } else if (r.version != null) {
+        bilan.validees++;
+      } else {
+        bilan.deposees++;
+      }
+    }
+    if (bilan.validees + bilan.deposees + bilan.refusees.length > 0) {
+      magasin.journaliser('Validation en masse de la numérotation', 'CFG', 'Série de numérotation', 'numerotation', null,
+          {'validées': bilan.validees, 'transmises à la mère': bilan.deposees, 'refusées': bilan.refusees.length, 'par': acteur, 'rôle': role});
+    }
+    return bilan;
+  }
+
   /// Le dernier dépôt de CE poste pour la série [code] qui attend la mère (`null` : aucun).
   Fiche? depotSerieEnAttente(String code) {
     for (final d in depots.toutes) {
@@ -700,6 +752,132 @@ class ServiceValidationsDeposees {
             {'action': demande['action'], if (demande['decision'] != null) 'décision': demande['decision'], 'déposée par': acteur, 'rôle': role, 'dépôt': r.fiche!['id']});
         return {'ok': true, 'depot': r.fiche, 'dejaDepose': false};
       };
+
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LA RÉMUNÉRATION ET LA GRILLE SALARIALE (module RH, lot 6, Direction, 24/11/2026) : proposer, décider, régler la grille depuis un fileul
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  /// Le rappel que `RemunerationsPoste` appelle sur un poste RATTACHÉ : il écrit le dépôt (signé du compte, journalisé RG-12, sans montant) ou rend le refus nommé. Les contrôles du domaine ont
+  /// été faits à blanc par l'appelant ; la mère relit le droit paie et le geste de l'auteur dans SA matrice et les REFAIT sur ses fiches.
+  DeposeurRemuneration deposeurRemuneration({required String role, required String acteur}) => (demande) {
+        final r = rhRemunerationDeposer(
+            action: '${demande['action']}',
+            cible: '${demande['cible']}',
+            libelle: '${demande['libelle'] ?? demande['cible']}',
+            role: role,
+            acteur: acteur,
+            poste: etiquette,
+            maintenant: _maintenant,
+            depots: depots.toutes,
+            nouvelId: _nouvelId,
+            valeurs: (demande['valeurs'] as Map?)?.cast<String, Object?>() ?? const {});
+        if (!r.ok) return {'ok': false, 'code': r.refus!.code, 'motif': r.refus!.motif, 'geste': r.refus!.geste};
+        if (r.dejaDepose) return {'ok': true, 'depot': r.fiche, 'dejaDepose': true};
+        _signer(r.fiche!);
+        try {
+          depots.ajouterSansJournal(r.fiche!, enTete: true);
+        } on EcritureRefusee catch (e) {
+          return {'ok': false, 'code': 'ECRITURE_REFUSEE', 'motif': e.motif, 'geste': 'Refaire le geste depuis l’écran de la rémunération.'};
+        }
+        for (final c in rhCollectionsDeposees) {
+          magasin.collection(c).signaler();
+        }
+        // RG-12 et RG-13 : qui, quoi, quand ; jamais un montant.
+        magasin.journaliser('Rémunération transmise à la mère', 'M10', '${r.fiche!['collection']}', '${demande['cible']}', null,
+            {'action': demande['action'], 'déposée par': acteur, 'rôle': role, 'dépôt': r.fiche!['id']});
+        return {'ok': true, 'depot': r.fiche, 'dejaDepose': false};
+      };
+
+  /// Le dépôt de rémunération de CE poste qui attend encore la mère pour [cible] (`null` : aucun).
+  Fiche? depotRemunerationEnAttente(String action, String cible) {
+    final d = rhDepotEnAttente(depots.toutes, action, cible);
+    return d == null ? null : depots.parId(d['id']);
+  }
+
+  /// Le DROIT PAIE d'un rôle, relu dans la matrice EN FORCE de la mère (voir et écrire l'écran de calcul de la paie, comme pour le personnel déposé par une demande d'import).
+  bool _droitPaie(String role) {
+    final mat = matrice?.call();
+    if (mat == null) return false;
+    return mat.peutVoir(role, ecranDroitPaieImport) && mat.peutEditer(role, ecranDroitPaieImport);
+  }
+
+  /// Applique UN dépôt de rémunération sur la mère : sous le rôle et le nom de l'auteur, à la date du geste, après avoir relu le DROIT PAIE et le geste dans SA matrice ; les contrôles sont ceux
+  /// du geste direct (`RemunerationsPoste`), jamais recopiés : une validation par l'auteur de la proposition est refusée (`VALIDATEUR_EST_AUTEUR`). Une ligne visée qui n'est pas encore arrivée
+  /// attend [delaiPieceAbsente]. Rend vrai quand le dépôt a reçu un verdict.
+  bool _appliquerRemunerationRh(Fiche d) {
+    final quand = DateTime.tryParse('${d['demandeLe'] ?? ''}') ?? _maintenant;
+    final role = '${d['demandeRole'] ?? ''}', acteur = '${d['demandePar'] ?? ''}', action = '${d['action']}';
+    final v = (d['valeurs'] as Map?)?.cast<String, Object?>() ?? const <String, Object?>{};
+    final service = RemunerationsPoste(magasin);
+    final g = gestes;
+    var etat = valDepotAppliquee;
+    String? code, motif, geste;
+    void refuser(String c, String m, String gs) {
+      etat = c == 'LIGNE_DEJA_TRAITEE' || c == 'VERSION_DEJA_TENUE' ? valDepotSansEffet : valDepotRefusee;
+      code = c;
+      motif = m;
+      geste = gs;
+    }
+
+    final paie = rhRefusDroitPaie(aLeDroitPaie: _droitPaie(role), role: role);
+    if (paie != null) {
+      refuser(paie.code, paie.motif, paie.geste);
+    } else {
+      switch (action) {
+        case rhActionProposer:
+          final r = service.proposer(
+              peut: g.peut(role, gesteRhProposerRemuneration) && g.peut(role, gesteRhConsulterRemuneration),
+              agentId: '${v['agentId'] ?? ''}',
+              nouveauMontant: v['nouveauMontant'] as num?,
+              motif: v['motif'] as String?,
+              dateEffet: v['dateEffet'] as String?,
+              auteur: acteur,
+              roleAuteur: role,
+              aujourdhui: quand,
+              precision: v['precision'] as String?,
+              categorie: v['categorie'] as String?,
+              echelon: (v['echelon'] as num?)?.toInt(),
+              piece: v['piece'] as String?,
+              id: '${d['cible']}');
+          if (!r.ok) refuser(r.refus!.code, r.refus!.motif, r.refus!.geste);
+        case rhActionDecider:
+          if (magasin.collection(colLignesRemuneration).parId(d['cible']) == null && _maintenant.difference(quand) < delaiPieceAbsente) return false;
+          final r = service.decider(
+              peut: g.peut(role, gesteRhValiderRemuneration), ligneId: '${d['cible']}', valider: v['valider'] == true, valideur: acteur, aujourdhui: quand, motif: v['motif'] as String?);
+          if (!r.ok) refuser(r.refus!.code, r.refus!.motif, r.refus!.geste);
+        case rhActionGrille:
+          final fiche = (v['grille'] as Map?)?.cast<String, Object?>() ?? const <String, Object?>{};
+          final refus = service.enregistrerVersionGrille(peut: g.peut(role, gesteRhReglerGrille), grille: GrilleSalariale.depuisFiche(fiche), motif: '${v['motif'] ?? ''}', auteur: acteur);
+          if (refus.isNotEmpty) refuser(refus.first.code, refus.first.motif, refus.first.geste);
+        case rhActionDeciderGrille:
+          // Décision d'une version PROPOSÉE de la grille (25/11/2026) : geste `rh_valider_remuneration` de l'auteur relu dans la matrice de la mère ; jamais par l'auteur de la version.
+          if (magasin.collection(colGrillesSalariales).parId(d['cible']) == null && _maintenant.difference(quand) < delaiPieceAbsente) return false;
+          final refus = service.deciderVersionGrille(
+              peut: g.peut(role, gesteRhValiderRemuneration), ficheId: '${d['cible']}', valider: v['valider'] == true, valideur: acteur, aujourdhui: quand, motif: v['motif'] as String?);
+          if (refus.isNotEmpty) refuser(refus.first.code, refus.first.motif, refus.first.geste);
+        default:
+          refuser('ACTION_INCONNUE', 'Geste de rémunération inconnu de la mère : $action.', 'Refaire le geste depuis l’écran de la rémunération');
+      }
+    }
+    if (etat == valDepotAppliquee) {
+      magasin.journaliser('Rémunération appliquée par la mère', 'M10', '${d['collection']}', '${d['cible']}', null,
+          {'action': action, 'déposée par': acteur, 'rôle': role, 'appliquée par': auteurMere(), 'dépôt': d['id']});
+    }
+    depots.mettreAJour(d['id'], {
+      'etat': etat,
+      'traiteLe': _maintenant.toUtc().toIso8601String(),
+      'traitePar': auteurMere(),
+      'signeLe': d['demandeInstant'] ?? d['demandeLe'],
+      if (etat == valDepotAppliquee) 'appliqueLe': _maintenant.toUtc().toIso8601String(),
+      if (code != null) 'resultatCode': code,
+      if (motif != null) 'resultatMotif': motif,
+      if (geste != null) 'resultatGeste': geste,
+    }, journaliser: false);
+    for (final c in rhCollectionsDeposees) {
+      magasin.collection(c).signaler();
+    }
+    return true;
+  }
 
   /// Le dépôt du planning qui attend encore la mère pour cette pièce (`null` : aucun) : l'écran dit « transmise à la mère, en attente ».
   Fiche? depotPlanningEnAttente(String collection, Object? cible) {
@@ -974,7 +1152,20 @@ class ServiceValidationsDeposees {
         gestes: gestes, libelleValidateur: ReglagesClinique.libelleValidateurAchats(magasin, _maintenant));
     if (a == null) return false;
     var etat = a.etat, code = a.code, motif = a.motif, geste = a.geste;
-    final e = a.ecriture;
+    var e = a.ecriture;
+    // LE VISA DU CHEF DE SERVICE RECONTRÔLÉ PAR LA MÈRE (raccord du 07/12/2026) : paramètre actif, la validation d'un besoin déposée par un fileul est refusée (refus nommé) tant que
+    // le bon que la mère détient ne porte pas le visa du chef de son service ; rien n'est écrit.
+    if (e != null && d['famille'] == circuitBesoinArbitrage && '${d['decision'] ?? 'valider'}' == 'valider') {
+      final bon = magasin.collection(e.collection).parId(e.ficheId);
+      final visa = bon == null ? null : visaRefusValidationFinalePoste(magasin, 'besoins', bon, _maintenant);
+      if (visa != null) {
+        etat = valDepotRefusee;
+        code = visa.code;
+        motif = visa.motif;
+        geste = visa.geste;
+        e = null;
+      }
+    }
     if (e != null) {
       try {
         magasin.collection(e.collection).mettreAJour(e.ficheId, e.patch, journaliser: false);
@@ -1000,6 +1191,23 @@ class ServiceValidationsDeposees {
     return true;
   }
 
+  /// « Fait » et « Administrer » déposés depuis un téléphone de soignant (23/11/2026) : la mère les CONTRÔLE encore avec sa matrice en force puis les APPLIQUE par les gestes existants (feuille de soins,
+  /// administrations), sous le nom de l'agent, dans le service fixé à l'appairage ; le verdict (appliqué, sans effet, ou refus nommé) est écrit sur la MÊME fiche et revient au téléphone.
+  bool _appliquerServiceMobile(Fiche d) {
+    final issue = ExecutionServicePoste.appliquer(magasin, d, gestes: gestes, maintenant: _maintenant, auteurMere: auteurMere);
+    depots.mettreAJour(d['id'], {
+      'etat': issue.etat,
+      'traiteLe': _maintenant.toUtc().toIso8601String(),
+      'traitePar': auteurMere(),
+      'signeLe': d['demandeInstant'] ?? d['demandeLe'],
+      if (issue.etat == valDepotAppliquee) 'appliqueLe': _maintenant.toUtc().toIso8601String(),
+      if (issue.code != null) 'resultatCode': issue.code,
+      if (issue.motif != null) 'resultatMotif': issue.motif,
+      if (issue.geste != null) 'resultatGeste': issue.geste,
+    }, journaliser: false);
+    return true;
+  }
+
   /// Traite, dans l'ordre des gestes, chaque dépôt `deposee`. Rend le nombre de dépôts traités. Ré-entrance refusée : le verdict que l'on écrit rappelle l'écoute.
   int traiter() {
     if (_traitement) return 0;
@@ -1009,7 +1217,14 @@ class ServiceValidationsDeposees {
       final attente = [for (final d in depots.toutes) if (d['etat'] == valDepotDeposee && d['statut'] != 'archive') d]
         ..sort((a, b) => '${a['demandeLe']}${a['id']}'.compareTo('${b['demandeLe']}${b['id']}'));
       for (final d in attente) {
-        final refusCompte = _refusCompte(d);
+        // Une décision signée venue d'un TÉLÉPHONE de la Direction (23/11/2026) n'a pas de compte de poste : la mère l'a déjà contrôlée à l'arrivée (rôle fixé à l'appairage, empreinte, geste), et
+        // la contrôle encore ici ci-dessous avec SA matrice ; l'identité du rôle est celle du code d'appairage.
+        if (mobGenresService.contains(d['genre'])) {
+          if (_appliquerServiceMobile(d)) n++;
+          continue;
+        }
+        final signe = d['genre'] == valGenreReferentielSigne;
+        final refusCompte = signe ? null : _refusCompte(d);
         if (refusCompte != null) {
           _refuserDepot(d, refusCompte);
           if (d['genre'] == valGenrePlanningRh) _archiverPoseOrpheline(d);
@@ -1036,6 +1251,10 @@ class ServiceValidationsDeposees {
           if (_appliquerPlanning(d)) n++;
           continue;
         }
+        if (d['genre'] == valGenreRhRemuneration) {
+          if (_appliquerRemunerationRh(d)) n++;
+          continue;
+        }
         if (d['genre'] == valGenreFactureTiers) {
           if (_appliquerFactureTiers(d)) n++;
           continue;
@@ -1048,7 +1267,15 @@ class ServiceValidationsDeposees {
           if (_appliquerLiasse(d)) n++;
           continue;
         }
-        final a = valAppliquerDepot(d, lire: _lire, libelles: _libelles, maintenant: _maintenant);
+        final roleSigne = '${d['demandeRole'] ?? ''}';
+        final a = signe
+            ? valAppliquerDepotSigne(d,
+                lire: _lire,
+                libelles: _libelles,
+                maintenant: _maintenant,
+                gestes: gestes,
+                peutADistance: gestes.peut(roleSigne, gesteValiderADistance) && gestes.peut(roleSigne, gesteConsulterTableauMobile))
+            : valAppliquerDepot(d, lire: _lire, libelles: _libelles, maintenant: _maintenant);
         if (a == null) continue;
         var etat = a.etat, code = a.code, motif = a.motif, geste = a.geste;
         final v = a.validation;
@@ -1061,7 +1288,13 @@ class ServiceValidationsDeposees {
               col.mettreAJour(v.collection == valCollectionValidations ? 'VRF-${v.id}' : '${v.id}', v.patch, journaliser: false);
             }
             final j = v.journal!;
-            magasin.journaliser(j.action, j.module, j.entite, j.reference, j.avant, {...j.apres, 'déposée par': d['demandePar'], 'appliquée par': auteurMere(), 'dépôt': d['id']});
+            magasin.journaliser(j.action, j.module, j.entite, j.reference, j.avant, {
+              ...j.apres,
+              'déposée par': d['demandePar'],
+              'appliquée par': auteurMere(),
+              'dépôt': d['id'],
+              if (signe) 'décision signée à distance': 'depuis le téléphone de la Direction, rôle ${d['signeeRole']}, empreinte ${'${d['signeeEmpreinte']}'.substring(0, 16)}, motif : ${d['signeeMotif']}'
+            });
           } on EcritureRefusee catch (e) {
             etat = valDepotRefusee;
             code = 'ECRITURE_REFUSEE';

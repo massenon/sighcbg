@@ -4,8 +4,11 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../import/fichier_import.dart' show lireFichierImport;
+import '../../import/selecteurs_import.dart' show SelecteursImport;
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
+import '../../import/droits_import.dart' show DroitsImport;
 import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
@@ -30,6 +33,11 @@ class EcranPathologies extends StatelessWidget with EcranMaquette {
   String get regle =>
       'La pathologie est un code que la clinique compte ; le diagnostic est la phrase que le médecin rédige. Les deux coexistent sur la consultation — n’avoir que le second rendrait toute statistique impossible. La liste est administrable : c’est le tableau de morbidité qui doit la faire évoluer, pas une mise à jour du logiciel. Un libellé enregistré par le Directeur Médical ou un médecin est arrêté du même geste ; saisi par un autre profil, il attend leur relecture.';
 
+  /// Les imports des nomenclatures normées (Configuration v2, 07/12/2026) : la CIM-10 ici, les tranches d'âge du ministère à l'onglet « Par âge et sexe », par le moteur
+  /// commun (modèle, vérification, lot annulable). Absents sans le droit d'importer (droits de cet écran, dérivés par `DonneesNavigation.ecransAjoutes`).
+  @override
+  List<Widget> actionsEntete(BuildContext context) => [...actionsImporter(context, 'pathologies-cim10')];
+
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
@@ -37,6 +45,7 @@ class EcranPathologies extends StatelessWidget with EcranMaquette {
         listenable: Listenable.merge([
           c.magasin.collection('pathologies'),
           c.magasin.collection('consultations'),
+          c.magasin.collection('parametres'),
           c.magasin.collection(valCollectionValidations),
         ]),
         builder: (ctx, _) => _Corps(c: c, ecran: ctx));
@@ -109,6 +118,41 @@ class _Corps extends StatelessWidget {
         return null;
       });
 
+  /// IMPORTER LE RÉFÉRENTIEL (CIM-10 ou nomenclature de la clinique, Direction, 06/12/2026) : un fichier CSV ou Excel dont la première ligne nomme « code » et
+  /// « libellé » (« chapitre », « déclaration obligatoire » facultatifs). Le logiciel ne fabrique AUCUNE nomenclature : il lit ce que la clinique fournit. Chaque ligne
+  /// s'écrit comme une saisie à l'écran (arrêtée par le Directeur Médical ou un médecin, « à valider » sinon) ; les lignes refusées sont NOMMÉES.
+  Future<void> _importer() async {
+    final f = await SelecteursImport.choisir();
+    if (f == null || !ecran.mounted) return;
+    final lu = lireFichierImport(f);
+    if (lu.lignes == null) {
+      ToastsSigh.afficher(ecran, 'Fichier illisible.', type: TypeToast.erreur, detail: lu.motif);
+      return;
+    }
+    final r = csLireReferentielPathologies(lu.lignes!, existants: _col.toutes);
+    var ecrites = 0;
+    final refus = [for (final x in r.refus) 'ligne ${x.$1} : ${x.$2}'];
+    for (final v in r.fiches) {
+      final res = ValidationPoste(c).ecrire(const ValidationCrud('pathologies'), _col,
+          avant: null,
+          valeurs: {
+            'statut': 'actif',
+            ...v,
+            'aValider': true,
+            'source': 'Importée du fichier « ${f.nom} » le ${dateFR(c.aujourdhui)} — à arrêter par le Directeur Médical',
+          },
+          prefixeId: 'PATH');
+      if (res.ok) {
+        ecrites++;
+      } else {
+        refus.add('${v['code']} : ${res.refus!.motif}');
+      }
+    }
+    if (!ecran.mounted) return;
+    ToastsSigh.afficher(ecran, '$ecrites pathologie(s) importée(s)${refus.isEmpty ? '' : ', ${refus.length} ligne(s) refusée(s)'}.',
+        type: refus.isEmpty ? TypeToast.succes : TypeToast.erreur, detail: refus.take(8).join('\n'), duree: const Duration(seconds: 12));
+  }
+
   void _archiver(Fiche r) async {
     final ok = await confirmerSigh(ecran,
         titre: 'Archiver cet enregistrement ?',
@@ -171,7 +215,7 @@ class _Corps extends StatelessWidget {
           ],
           signatures: const [
             Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical),
-            Signature('La Directrice Administrative', qualite: PaiQualite.daf),
+            Signature('La Direction', qualite: PaiQualite.daf),
           ],
         ));
   }
@@ -216,6 +260,23 @@ class _Corps extends StatelessWidget {
           'Une pathologie notifiable relève de la déclaration obligatoire aux autorités sanitaires. Le signaler permet de repérer les cas à déclarer sans relire tout le registre — la clinique reste responsable de la déclaration elle-même, que le logiciel ne transmet pas.',
           ton: TonSigh.attention,
           icone: LucideIcons.siren),
+      // L'import du référentiel (CIM-10 ou nomenclature de la clinique) : visible même quand le référentiel est VIDE (c'est alors le premier geste).
+      if (c.droit.editer) ...[
+        const SizedBox(height: 16),
+        Align(
+            alignment: Alignment.centerLeft,
+            child: BoutonSigh(
+                key: const Key('cs:importer-pathologies'),
+                libelle: 'Importer un référentiel des pathologies (CIM-10, CSV ou Excel)',
+                icone: LucideIcons.upload,
+                variante: VarianteBouton.secondaire,
+                onPressed: _importer)),
+        if (rows.isEmpty) ...[
+          const SizedBox(height: 8),
+          const NoteSigh('Référentiel vide : aucune nomenclature n’est livrée par le logiciel. L’importer depuis le fichier fourni par la clinique (première ligne : « code », « libellé », puis « chapitre » et « déclaration obligatoire » facultatifs). En attendant, le code et le libellé se saisissent à la fiche de consultation.',
+              key: Key('cs:referentiel-vide'), icone: LucideIcons.info),
+        ],
+      ],
       const SizedBox(height: 16),
       OngletsSigh(onglets: [
         OngletDef(
@@ -223,6 +284,10 @@ class _Corps extends StatelessWidget {
             libelle: 'Tableau de morbidité',
             compte: cas.length,
             construire: (_) => _morbidite(lignesMorb)),
+        OngletDef(
+            id: 'ventilation',
+            libelle: 'Par âge et sexe — rapport mensuel',
+            construire: (_) => _VentilationMorbidite(c: c)),
         OngletDef(
             id: 'referentiel',
             libelle: 'Référentiel',
@@ -375,6 +440,7 @@ class _Corps extends StatelessWidget {
                 taille: TailleBouton.sm,
                 onPressed: () => _ouvrir(null)),
         ],
+        archivage: ArchivageLot(collection: _col, droit: c.droit.annuler, entite: 'pathologie'),
         actionsLigne: (context, r) => [
           ...ValidationPoste(c).boutons(context, 'pathologies', r['id']),
           if (c.droit.editer)
@@ -385,4 +451,118 @@ class _Corps extends StatelessWidget {
                 icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => _archiver(r)),
         ],
       );
+}
+
+
+/// LA MORBIDITÉ VENTILÉE PAR TRANCHE D'ÂGE ET SEXE, MOIS PAR MOIS (Direction, 06/12/2026). Les tranches sont celles du réglage daté `consultation.tranchesAgeMorbidite`
+/// (valeur demandée, « à valider ») ; l'âge est celui du patient à la date de la consultation. Une pathologie saisie hors référentiel est comptée et le DIT.
+class _VentilationMorbidite extends StatefulWidget {
+  const _VentilationMorbidite({required this.c});
+  final ContexteEcran c;
+
+  @override
+  State<_VentilationMorbidite> createState() => _VentilationMorbiditeState();
+}
+
+class _VentilationMorbiditeState extends State<_VentilationMorbidite> {
+  late String _mois = '${widget.c.aujourdhui.year}-${widget.c.aujourdhui.month.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final m = c.magasin;
+    final debuts = csTranchesAgeMorbidite(reglageTexteA(m.collection(parCollectionParametres).toutes, cleTranchesAgeMorbidite, iso(c.aujourdhui)));
+    final tranches = csLibellesTranches(debuts);
+    final lignes = csMorbiditeVentilee(
+        consultations: m.collection('consultations').actives,
+        referentiel: m.collection('pathologies').actives,
+        patientsParCode: {for (final p in m.collection('patients').toutes) '${p['code']}': p},
+        debuts: debuts,
+        mois: _mois);
+    final moisDispo = <String>{
+      _mois,
+      for (final x in m.collection('consultations').actives)
+        if ('${x['date'] ?? ''}'.length >= 7) '${x['date']}'.substring(0, 7)
+    }.toList()
+      ..sort((a, b) => b.compareTo(a));
+    final colonnes = <ColonneEtat>[
+      ColonneEtat(libelle: 'Code', valeur: (x) => '${x['code']}'),
+      ColonneEtat(libelle: 'Pathologie', valeur: (x) => '${x['libelle']}'),
+      for (var i = 0; i < tranches.length; i++) ColonneEtat(libelle: '${tranches[i]} M/F', valeur: (x) => '${(x['h'] as List)[i]}/${(x['f'] as List)[i]}'),
+      ColonneEtat(libelle: 'Âge inconnu', valeur: (x) => '${(x['h'] as List).last + (x['f'] as List).last + (x['a'] as List).fold<int>(0, (s, n) => s + (n as int))}'),
+      ColonneEtat(libelle: 'Total', droite: true, valeur: (x) => '${x['total']}'),
+    ];
+    final rows = [
+      for (final l in lignes)
+        {
+          'code': l.code,
+          'libelle': '${l.libelle}${l.horsReferentiel ? ' (hors référentiel)' : ''}${l.notifiable ? ' — DÉCLARATION OBLIGATOIRE' : ''}',
+          'h': l.hommes,
+          'f': l.femmes,
+          'a': l.autres,
+          'total': l.total,
+        }
+    ];
+    return CarteSigh(
+        titre: 'Morbidité du mois par tranche d’âge et sexe',
+        actions: [
+          // Le sélecteur du kit (jamais un menu natif) : le mois du rapport.
+          SizedBox(
+              width: 160,
+              child: SelecteurSigh(
+                  key: const Key('cs:morbidite-mois'),
+                  libelle: 'Mois du rapport',
+                  valeur: _mois,
+                  options: [for (final x in moisDispo) OptionChamp(x)],
+                  surChange: (v) => setState(() => _mois = v))),
+          // Les tranches du ministère s'IMPORTENT de son canevas (Configuration v2, 07/12/2026) : une nouvelle version datée du réglage, jamais une tranche inventée.
+          if (DroitsImport(c).peutImporter(jeuTranchesAge))
+            BoutonSigh(
+                key: const Key('cs:importer-tranches'),
+                libelle: 'Importer les tranches du ministère',
+                icone: LucideIcons.fileUp,
+                taille: TailleBouton.sm,
+                variante: VarianteBouton.secondaire,
+                onPressed: () => ouvrirImport(context, jeuTranchesAge)),
+          BoutonSigh(
+              key: const Key('cs:rapport-mensuel'),
+              libelle: 'Rapport mensuel',
+              icone: LucideIcons.printer,
+              taille: TailleBouton.sm,
+              variante: VarianteBouton.secondaire,
+              onPressed: () => afficherApercu(
+                  context,
+                  PieceA4(
+                    titre: 'Rapport mensuel de morbidité',
+                    sousTitre: 'Consultations du mois $_mois — tranches d’âge et sexe',
+                    reference: PieceA4.reference_(c.aujourdhui, ImpressionPoste.prochainNumero()),
+                    utilisateur: acteur(c).nom,
+                    edite: c.aujourdhui,
+                    cartouche: [
+                      ('Mois', _mois),
+                      ('Cas', nombre(lignes.fold<int>(0, (n, l) => n + l.total))),
+                      ('Dont à déclaration obligatoire', nombre(lignes.where((l) => l.notifiable).fold<int>(0, (n, l) => n + l.total))),
+                      ('Tranches', tranches.join(', ')),
+                    ],
+                    blocs: [
+                      BlocTableau(TableauEtat(colonnes: colonnes, lignes: rows)),
+                      const BlocTexte('Tranches d’âge du réglage « consultation.tranchesAgeMorbidite » (à valider). Une pathologie « hors référentiel » a été saisie à la consultation avant l’import du référentiel.',
+                          italique: true),
+                    ],
+                    signatures: const [Signature('Le Directeur Médical', qualite: PaiQualite.directeurMedical)],
+                  ))),
+        ],
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          NoteSigh('Tranches : ${tranches.join(' · ')} — réglage daté, valeur demandée par la Direction, à valider.', ton: TonSigh.attention, icone: LucideIcons.info),
+          const SizedBox(height: 12),
+          rows.isEmpty
+              ? const VideSigh('Aucune consultation codée ce mois-ci.', icone: LucideIcons.activity)
+              : MiniTableauSigh(colonnes: [
+                  ColonneMini('Code', (x) => '${x['code']}'),
+                  ColonneMini('Pathologie', (x) => '${x['libelle']}'),
+                  for (var i = 0; i < tranches.length; i++) ColonneMini(tranches[i], (x) => 'H ${(x['h'] as List)[i]} · F ${(x['f'] as List)[i]}'),
+                  ColonneMini('Total', (x) => '${x['total']}', droite: true),
+                ], lignes: rows),
+        ]));
+  }
 }

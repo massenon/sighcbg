@@ -44,12 +44,11 @@ class EcranDashAgentAdmin extends StatelessWidget with EcranMaquette {
             tbaCarte(
                 'Notes de service en vigueur',
                 tbaMiniTableau([
-                  ColonneMini('Référence', (n) => '${n['reference']}', rendu: (n) => tbaMono(n['reference'])),
                   ColonneMini('Objet', (n) => '${n['objet']}'),
                   ColonneMini('Signature', (n) => tbaDate(n['dateSignature'])),
                   ColonneMini('Statut', (n) => '', rendu: (n) => BadgeSigh('${n['statut']}', ton: TonSigh.succes)),
                 ], [
-                  for (final n in d.notes) {'reference': n.reference, 'objet': n.objet, 'dateSignature': n.dateSignature, 'statut': n.statut}
+                  for (final n in d.notes) {'objet': n.objet, 'dateSignature': n.dateSignature, 'statut': n.statut}
                 ]),
                 sansRemplissage: true),
           ],

@@ -333,7 +333,7 @@
     "intention": "I07",
     "code": "PRECISION_REQUISE"
    },
-   "revise": "16/11/2026 : le stock à une date passée se RECONSTITUE depuis les mouvements (décision du 16/11/2026, écart E3333) ; l’alerte « non calculable » n’est plus posée à la reconnaissance. Sans article nommé, la précision est demandée."
+   "revise": "16/11/2026 : le stock à une date passée se RECONSTITUE depuis les mouvements (décision du 16/11/2026, écart E3333) ; l’alerte « _____ » n’est plus posée à la reconnaissance. Sans article nommé, la précision est demandée."
   }
  ]
 }

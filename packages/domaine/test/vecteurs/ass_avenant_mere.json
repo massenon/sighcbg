@@ -1,0 +1,55 @@
+{
+  "_source": "Décision de l'utilisateur du 10/12/2026 (DECISIONS-2026-11-21.md, A-FAIRE.md) : une facture déjà reprise dans une facture mensuelle à l'assureur DÉJÀ ÉMISE se régularise par un AVENANT automatique (avoir + nouvelle facture, écart à réclamer ou à rendre), au même cycle (brouillon, Valider, Transmise, Imprimer). Vecteurs écrits À LA MAIN ; pièces et montants d'ESSAI (fictifs).",
+  "facturesMere": [
+    {"id": "FM1", "numero": "FM-2026-0007", "compagnieCode": "ASS1", "compagnie": "Assureur Essai", "periode": "mois", "periodeLabel": "Mensuelle", "debut": "2026-11-01", "fin": "2026-11-30", "etat": "transmise", "statut": "actif", "montantReclame": 50000, "piecesFilles": ["FN-2026-0010", "FN-2026-0011"]},
+    {"id": "FM2", "numero": null, "compagnieCode": "ASS1", "compagnie": "Assureur Essai", "etat": "brouillon", "statut": "actif", "montantReclame": 9000, "piecesFilles": ["FN-2026-0012"]},
+    {"id": "FM3", "numero": "FM-2026-0003", "compagnieCode": "ASS2", "compagnie": "Autre Assureur", "etat": "transmise", "statut": "archive", "montantReclame": 4000, "piecesFilles": ["FN-2026-0013"]},
+    {"id": "AV1", "nature": "avenant", "avenantDe": "FM1", "avenantDeNumero": "FM-2026-0007", "rangAvenant": 1, "numero": "FM-2026-0007-AV1", "compagnieCode": "ASS1", "etat": "transmise", "statut": "actif", "ecart": 2000, "montantReclame": 2000, "piecesFilles": ["FN-2026-0020"]}
+  ],
+  "cibles": [
+    {"nom": "fille d'une facture mensuelle émise : cette facture mensuelle, sans avenant ouvert", "numero": "FN-2026-0010", "mere": "FM1", "ouvert": null},
+    {"nom": "fille d'un avenant validé : la facture mensuelle d'origine", "numero": "FN-2026-0020", "mere": "FM1", "ouvert": null},
+    {"nom": "fille d'une facture mensuelle en brouillon : aucune cible (elle se recalcule)", "numero": "FN-2026-0012", "mere": null, "ouvert": null},
+    {"nom": "fille d'une facture mensuelle archivée : aucune cible", "numero": "FN-2026-0013", "mere": null, "ouvert": null},
+    {"nom": "facture libre : aucune cible", "numero": "FN-2026-0099", "mere": null, "ouvert": null}
+  ],
+  "avenants": [
+    {
+      "nom": "carte corrigée, l'assureur prend plus : avoir de toute la pièce, nouvelle facture, écart à réclamer",
+      "mere": "FM1",
+      "ancienne": {"numero": "FN-2026-0010", "patient": "ESSAI Patient", "patientCode": "ESSAI/001/26", "montantTTC": 20000, "partAssurance": 10000, "assureur": "ASS1"},
+      "avoir": {"reference": "AV-2026-0004", "montant": 20000, "date": "2026-12-10"},
+      "nouvelles": [{"numero": "FN-2026-0030", "date": "2026-12-10", "montantTTC": 20000, "partAssurance": 16000, "assureur": "ASS1", "numeroMecef": "MECEF-ESSAI-1"}],
+      "attendu": {"ecart": 6000, "aReclamer": 6000, "aRendre": 0, "montantReclame": 6000, "piecesFilles": ["FN-2026-0030"], "rangAvenant": 2, "lignes": [-10000, 16000], "horsAvenant": []}
+    },
+    {
+      "nom": "carte corrigée, l'assureur prend moins : écart à rendre, rien à recouvrer",
+      "mere": "FM1",
+      "ancienne": {"numero": "FN-2026-0011", "patient": "ESSAI Patiente", "patientCode": "ESSAI/002/26", "montantTTC": 30000, "partAssurance": 24000, "assureur": "Assureur Essai"},
+      "avoir": {"reference": "AV-2026-0005", "montant": 30000},
+      "nouvelles": [{"numero": "FN-2026-0031", "montantTTC": 30000, "partAssurance": 15000, "assureur": "Assureur Essai"}],
+      "attendu": {"ecart": -9000, "aReclamer": 0, "aRendre": 9000, "montantReclame": 0, "piecesFilles": ["FN-2026-0031"], "rangAvenant": 2, "lignes": [-24000, 15000], "horsAvenant": []}
+    },
+    {
+      "nom": "changement d'assureur : la nouvelle facture va à l'autre compagnie, l'avenant rend toute l'ancienne part",
+      "mere": "FM1",
+      "ancienne": {"numero": "FN-2026-0010", "montantTTC": 20000, "partAssurance": 10000, "assureur": "ASS1"},
+      "avoir": {"reference": "AV-2026-0006", "montant": 20000},
+      "nouvelles": [{"numero": "FN-2026-0032", "montantTTC": 20000, "partAssurance": 14000, "assureur": "ASS2"}],
+      "attendu": {"ecart": -10000, "aReclamer": 0, "aRendre": 10000, "montantReclame": 0, "piecesFilles": [], "rangAvenant": 2, "lignes": [-10000], "horsAvenant": ["FN-2026-0032"]}
+    },
+    {
+      "nom": "avoir partiel seul : la part de l'assureur annulée au prorata",
+      "mere": "FM1",
+      "ancienne": {"numero": "FN-2026-0010", "montantTTC": 20000, "partAssurance": 10000, "assureur": "ASS1"},
+      "avoir": {"reference": "AV-2026-0007", "montant": 5000},
+      "nouvelles": [],
+      "attendu": {"ecart": -2500, "aReclamer": 0, "aRendre": 2500, "montantReclame": 0, "piecesFilles": [], "rangAvenant": 2, "lignes": [-2500], "horsAvenant": []}
+    }
+  ],
+  "refus": [
+    {"nom": "facture mensuelle en brouillon : pas d'avenant", "mere": "FM2", "avoir": {"reference": "AV-2026-0008", "montant": 1000}, "code": "AVENANT_MERE_BROUILLON"},
+    {"nom": "facture mensuelle archivée", "mere": "FM3", "avoir": {"reference": "AV-2026-0008", "montant": 1000}, "code": "MERE_INTROUVABLE"},
+    {"nom": "sans avoir", "mere": "FM1", "avoir": null, "code": "AVENANT_SANS_AVOIR"}
+  ]
+}

@@ -9,6 +9,7 @@ import 'package:sigh_poste/kit/kit.dart';
 
 import 'aide_polices.dart';
 import 'm14_aide.dart';
+import 'aide_nettoyage.dart';
 
 typedef M = Map<String, Object?>;
 M obj(Object? o) => (o as Map).cast<String, Object?>();
@@ -82,7 +83,7 @@ void main() {
     expect(tel.controller!.text, IdentiteClinique.telephones.join(' / '));
   });
 
-  casM14('« Enregistrer » journalise la modification (RG-12) et le dit ; un nom vide est REFUSÉ, rien n’est journalisé', (t) async {
+  casM14('« Enregistrer » journalise la modification et le dit ; un nom vide est REFUSÉ, rien n’est journalisé', (t) async {
     final m = magasinM14();
     await ouvrirM14(t, m, 'cfg-branding');
     final avant = m.collection('audit').toutes.length;
@@ -95,7 +96,7 @@ void main() {
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Enregistrer'));
     expect(find.textContaining('Identité enregistrée'), findsOneWidget);
     final nouvelles = m.collection('audit').toutes.take(m.collection('audit').toutes.length - avant).where((e) => e['entite'] == 'identiteLegale').toList();
-    expect(nouvelles.length, 1, reason: 'une seule ligne de journal pour l’identité (RG-12) ; les réglages d’impression semés à l’ouverture sont à part');
+    expect(nouvelles.length, 1, reason: 'une seule ligne de journal pour l’identité ; les réglages d’impression semés à l’ouverture sont à part');
     final j = nouvelles.first;
     expect([j['action'], j['module'], j['entite']], ['Modification', 'CFG', 'identiteLegale']);
     expect(j['utilisateur'], isNotEmpty);
@@ -141,10 +142,10 @@ void main() {
     expect(find.textContaining('TACHEDI Arialu'), findsWidgets);
   });
 
-  casM14('dépôt d’une ressource : le fichier est CONSERVÉ dans le poste, la ligne passe à « Déposé » ; remplacer archive l’ancien ; retirer archive (RG-14)', (t) async {
+  casM14('dépôt d’une ressource : le fichier est CONSERVÉ dans le poste, la ligne passe à « Déposé » ; remplacer archive l’ancien ; retirer archive', (t) async {
     final m = magasinM14();
     final dossier = Directory.systemTemp.createTempSync('cfa_res');
-    addTearDown(() => dossier.deleteSync(recursive: true));
+    addTearDown(() => supprimerTemp(dossier));
     final png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
     final f1 = File('${dossier.path}/logo.png')..writeAsBytesSync(png);
     await ouvrirM14(t, m, 'cfg-branding');

@@ -19,7 +19,7 @@ class Regles
     public static function rotation(array $copies, mixed $garder, int $plancher, int $plafond): array
     {
         if (! is_int($garder) || $garder < $plancher || $garder > $plafond) {
-            return ['ok' => false, 'code' => 'ROTATION_HORS_BORNES', 'motif' => "garder ".(is_scalar($garder) ? $garder : '?')." copie(s) est hors des bornes du relais ($plancher à $plafond)", 'geste' => 'Choisir un nombre de copies dans les bornes du relais.', 'plancher' => $plancher, 'plafond' => $plafond];
+            return ['ok' => false, 'code' => 'ROTATION_HORS_BORNES', 'motif' => 'garder '.(is_scalar($garder) ? $garder : '?')." copie(s) est hors des bornes du relais ($plancher à $plafond)", 'geste' => 'Choisir un nombre de copies dans les bornes du relais.', 'plancher' => $plancher, 'plafond' => $plafond];
         }
         $completes = array_values(array_filter($copies, fn ($c) => $c['etat'] === 'complete'));
         usort($completes, fn ($a, $b) => ($b['date'] <=> $a['date']) ?: strcmp($b['id'], $a['id']));

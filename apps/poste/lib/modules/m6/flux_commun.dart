@@ -52,6 +52,8 @@ DelivranceLignes? ecrireDelivrance(BuildContext ecran, ContexteEcran c, Fiche or
       dispensationsExistantes: mag.collection('dispensations').toutes,
       lignes: lignes,
       voie: voie,
+      // Le dossier du patient : ses allergies, comparées aux allergènes des produits (ALLERGIE_PATIENT).
+      patient: mag.collection('patients').parId(ordonnance['patientId']),
       // La méthode de valorisation des sorties est un réglage d'exploitation de la Direction ; le jeu du poste n'en porte pas : prix de vente (= prix d'achat, RG-02).
       methode: 'prixVente',
       utilisateur: acteur(c).nom,
@@ -151,7 +153,7 @@ Future<String?> confirmerArchivage(BuildContext ecran) async {
       titre: 'Archiver cet enregistrement ?',
       taille: TailleModale.sm,
       corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+        const Text('Archivage logique : la donnée reste consultable et l’opération est annulable.',
             style: TextStyle(color: JetonsShell.slate600, fontSize: 14, height: 20 / 14)),
         const SizedBox(height: 12),
         const LibelleChamp('Motif (consigné dans le journal d’audit)'),

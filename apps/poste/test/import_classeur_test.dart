@@ -21,6 +21,9 @@ String _t(Object? v) => texteDe(v);
 
 Magasin magasinVecteurs() => Magasin({
       for (final e in (vecteurs['magasin'] as Map).entries) '${e.key}': [for (final f in (e.value as List)) (f as Map).cast<String, Object?>()],
+      // Les services viennent de l'organisation de la clinique (collection `secteurs`) : le jeu d'essai porte ceux de la maquette.
+      if (!(vecteurs['magasin'] as Map).containsKey('secteurs'))
+        'secteurs': [for (final l in ['Médecine générale', 'Maternité', 'Chirurgie', 'Laboratoire', 'Pharmacie', 'Imagerie / Échographie', 'Soins infirmiers', 'Accueil', 'Direction', 'Comptabilité']) {'id': 'sv-$l', 'libelle': l, 'statut': 'actif'}],
       'audit': const [],
     });
 
@@ -71,7 +74,10 @@ void main() {
         final attendu = (c['attendu'] as Map).cast<String, Object?>();
         expect(a.accepte, attendu['accepte'], reason: '${c['id']} : accepté');
         expect(a.compte.versJson(), attendu['compte']);
-        expect([for (final p in a.problemes) '${p.n}:${p.code}:${p.niveau}'],
+        // Écart voulu (08/12/2026) : les colonnes ajoutées depuis la maquette, facultatives, sont nommées absentes (avertissement) dans un fichier de la maquette.
+        final modeleMaquette = (vecteurs['modeles'] as Map)[jeu.id] as Map?;
+        final ajoutees = modeleMaquette == null ? const <String>{} : {for (final c in jeu.colonnes) if (!(modeleMaquette['cles'] as List).contains(c.cle)) c.label};
+        expect([for (final p in a.problemes) if (!(p.code == 'COLONNE_ABSENTE' && ajoutees.contains(p.colonne))) '${p.n}:${p.code}:${p.niveau}'],
             [for (final p in (attendu['problemes'] as List).cast<Map>()) '${p['n']}:${p['code']}:${p['niveau']}']);
       });
     }
@@ -101,6 +107,22 @@ void main() {
         // Patients : on retire du modèle de la maquette le code et le groupe sanguin (colonnes, lignes d'instructions, liste).
         List<List<String>> relu(int feuille) {
           var lignes = [for (final l in maquette[feuille].lignes) sansQueue(l)];
+          // Écart voulu (23/11/2026) : le jeu « catalogue des analyses » est « supporté » (plus de proposition à valider : la Direction retire la validation manuelle des jeux d'import).
+          if (j.id == 'analyses') {
+            lignes = [for (final l in lignes) [for (final x in l) x.startsWith('Statut du jeu : PROPOSITION') ? 'Statut du jeu : supporté.' : x]];
+          }
+          // Écart voulu (décisions du 21/11/2026, appliquées le 24/11/2026) : le mot SAGE quitte tout texte visible ; la source du Grand Stock ne cite plus l'inventaire daté
+          // et ses totaux. Et la source du personnel ne dit plus l'effectif en dur (« 44 agents », 24/11/2026). La maquette garde ses anciens textes.
+          if (j.id == 'grand-stock' || j.id == 'personnel') {
+            lignes = [
+              for (final l in lignes)
+                [for (final x in l) x.startsWith('Source : ') ? 'Source : ${j.source}' : x.replaceAll('Référence SAGE de', 'Référence de')]
+            ];
+          }
+          // Écart voulu (25/11/2026) : « Direction » remplace « DAF » dans les textes affichés.
+          lignes = [for (final l in lignes) [for (final x in l) x.replaceAll('Réservé à la DAF', 'Réservé à la Direction')]];
+          // Écart voulu (Direction, 08/12/2026) : l'exemple du plan comptable est le compte de caisse validé, 571100.
+          if (j.id == 'plan-comptable') lignes = [for (final l in lignes) [for (final x in l) x == '571000' ? '571100' : x]];
           if (j.id != 'patients') return lignes;
           if (feuille == 0) {
             final garde = [for (var i = 0; i < lignes.first.length; i++) if (!_retiresPatients.contains(lignes.first[i])) i];
@@ -111,13 +133,36 @@ void main() {
             final i = lignes.first.indexOf('Groupe sanguin');
             lignes = [for (final l in lignes) [for (var k = 0; k < l.length; k++) if (k != i) l[k]]];
           }
-          lignes = [for (final l in lignes) sansQueue(l)];
+          // Écart voulu (21/11/2026) : la Direction retire toute référence au CDCT des textes affichés ; la maquette garde « (CDCT x.y) ».
+          lignes = [for (final l in lignes) sansQueue(l).map((x) => x.replaceAll(RegExp(r' ?\(CDCT [^)]*\)'), '')).toList()];
           while (lignes.isNotEmpty && lignes.last.isEmpty && j.id == 'patients') {
             lignes.removeLast();
           }
           return lignes;
         }
 
+        // Écart voulu (Direction, 08/12/2026) : les modèles suivent les fiches d'aujourd'hui. Les colonnes AJOUTÉES depuis la maquette (dérivées : celles que la maquette ne
+        // déclare pas, toutes facultatives) et les listes qui suivent désormais la fiche (catégories de produit dont « Autre », états de la convention, situation familiale)
+        // sortent de la comparaison feuille à feuille : on compare ce qui reste de la maquette, colonne par colonne.
+        final ajoutees = {for (final c in j.colonnes) if (!(m['cles'] as List).contains(c.cle)) c.label};
+        const listesSuivantLaFiche = {'grand-stock', 'assureurs', 'personnel', 'analyses'};
+        if (ajoutees.isNotEmpty || listesSuivantLaFiche.contains(j.id)) {
+          for (final c in j.colonnes.where((c) => ajoutees.contains(c.label))) {
+            expect(c.obligatoire, isFalse, reason: '${c.label} : colonne ajoutée facultative');
+          }
+          final d = relu(0), i = relu(1), l = relu(2);
+          final enTetes = [for (final x in poste[0].lignes.first) _t(x)];
+          final garde = [for (var k = 0; k < enTetes.length; k++) if (!ajoutees.contains(enTetes[k])) k];
+          List<String> filtre(List<Object?> ligne) => sansQueue([for (final k in garde) k < ligne.length ? ligne[k] : '']);
+          expect(filtre(poste[0].lignes.first), d.first, reason: 'Données : en-têtes');
+          expect(filtre(poste[0].lignes[1]), sansQueue(d[1]), reason: 'Données : ligne d’exemple');
+          final colonnesDecrites = [for (final r in poste[1].lignes.skip(12)) if (r.isNotEmpty && !ajoutees.contains(_t(r.first))) _t(r.first)];
+          expect(colonnesDecrites, [for (final r in i.skip(12)) if (r.isNotEmpty) r.first], reason: 'Instructions : colonnes décrites');
+          expect([for (final x in poste[2].lignes.first) if (!ajoutees.contains(_t(x))) _t(x)]..removeWhere((x) => x == 'Aucune liste pour ce jeu'),
+              [...l.first]..removeWhere((x) => x == 'Aucune liste pour ce jeu'),
+              reason: 'Listes : titres');
+          return;
+        }
         for (var i = 0; i < 3; i++) {
           // La maquette décrit le code patient sous le sigle CBG ; le poste, sous le sigle de la clinique en vigueur.
           String sigle(String x) => x.replaceAll('${IdentiteClinique.sigle}/n/AA', 'CBG/n/AA');

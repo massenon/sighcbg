@@ -25,12 +25,14 @@ class RegistreBloc extends StatefulWidget {
     this.champs,
     this.lignes,
     this.valeursInitiales,
+    this.adapterExistante,
     this.avant,
     this.transformer,
     this.detail,
     this.titreDetail,
     this.actionsSup,
     this.modifiable = true,
+    this.modifiablePour,
     this.taille = TailleModale.lg,
     this.taillePage = 12,
     this.titre,
@@ -39,7 +41,11 @@ class RegistreBloc extends StatefulWidget {
     this.messageVide = 'Aucun enregistrement.',
     this.actionsBarre = const [],
     this.nomExport,
+    this.filtres = const [],
   });
+
+  /// Les filtres avancés du tableau (Spécification Hospitalisation & Bloc, 08/12/2026) ; vide : la recherche seule, comme avant.
+  final List<FiltreTableau> filtres;
 
   final CollectionMagasin collection;
   final List<ColonneTableau> colonnes;
@@ -53,6 +59,9 @@ class RegistreBloc extends StatefulWidget {
   final List<Fiche> Function(List<Fiche> actives)? lignes;
   final Map<String, Object?> Function(ContexteEcran)? valeursInitiales;
 
+  /// La fiche existante telle que l'ÉDITEUR la reçoit (migration d'un champ : un texte simple devient un texte riche) ; la fiche en base n'est pas touchée avant l'enregistrement.
+  final Fiche Function(Fiche)? adapterExistante;
+
   /// `opts.avant(v, record)` : le refus NOMMÉ, ou `null`.
   final BlocRefus? Function(ContexteEcran, Map<String, Object?> saisie, Fiche? existante)? avant;
 
@@ -62,6 +71,9 @@ class RegistreBloc extends StatefulWidget {
   final String Function(Fiche)? titreDetail;
   final List<Widget> Function(BuildContext, Fiche)? actionsSup;
   final bool modifiable;
+
+  /// Une fiche est-elle encore modifiable (un compte rendu VALIDÉ est verrouillé, Direction 07/12/2026) ? Faux : « Modifier » est ABSENT pour cette ligne.
+  final bool Function(Fiche)? modifiablePour;
   final TailleModale taille;
   final int taillePage;
   final String? titre;
@@ -93,7 +105,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
   Future<void> _archiver(BuildContext ctx, Fiche f) async {
     final motif = await confirmerAvecMotif(ctx,
         titre: 'Archiver cet enregistrement ?',
-        message: 'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+        message: 'Archivage logique : la donnée reste consultable et l’opération est annulable.',
         libelleOk: 'Archiver',
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
@@ -107,7 +119,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
     final c = ContexteEcran.of(ctx);
     final defs = widget.champs!(c, existante);
     final ctl = ControleurFormulaire(
-        defs, existante != null ? valeursFormulaire(existante) : (widget.valeursInitiales?.call(c) ?? const {}));
+        defs, existante != null ? valeursFormulaire(widget.adapterExistante?.call(existante) ?? existante) : (widget.valeursInitiales?.call(c) ?? const {}));
     afficherModale<void>(ctx,
         titre: existante == null ? widget.titreNouveau ?? 'Nouvel enregistrement' : 'Modifier l’enregistrement',
         sousTitre: existante == null
@@ -165,6 +177,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
     final actives = widget.collection.actives;
     final lignes = widget.lignes != null ? widget.lignes!(actives) : actives;
     return TableauSigh(
+      archivage: ArchivageLot(collection: widget.collection, droit: c.droit.annuler, archiver: effetArchivageAvecMotif(widget.collection)),
       titre: widget.titre,
       colonnes: widget.colonnes,
       lignes: lignes,
@@ -173,6 +186,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
       triInitial: widget.triInitial,
       sensInitial: widget.sensInitial,
       messageVide: widget.messageVide,
+      filtres: widget.filtres,
       actions: [
         ...widget.actionsBarre,
         if (c.droit.editer && widget.libelleNouveau != null && widget.champs != null)
@@ -186,7 +200,7 @@ class _RegistreBlocState extends State<RegistreBloc> {
         if (widget.actionsSup != null) ...widget.actionsSup!(ctx, f),
         if (widget.detail != null)
           BoutonIcone(icone: LucideIcons.eye, libelle: 'Consulter', onPressed: () => _ouvrirDetail(ctx, f)),
-        if (widget.modifiable && widget.champs != null && c.droit.editer)
+        if (widget.modifiable && (widget.modifiablePour?.call(f) ?? true) && widget.champs != null && c.droit.editer)
           BoutonIcone(icone: LucideIcons.pencil, libelle: 'Modifier', onPressed: () => _saisir(ctx, existante: f)),
         if (c.droit.annuler)
           BoutonIcone(icone: LucideIcons.archive, libelle: 'Archiver', onPressed: () => _archiver(ctx, f)),

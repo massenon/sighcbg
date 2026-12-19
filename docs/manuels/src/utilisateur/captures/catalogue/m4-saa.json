@@ -1,0 +1,17 @@
+{
+ "id": "m4-saa",
+ "titre": "Soins après avortement (SAA)",
+ "libelle": "Soins après avortement (SAA)",
+ "domaine": "Maternité",
+ "module": "M4",
+ "moduleLibelle": "Registres & comptes rendus",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m4-saa"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 840
+}

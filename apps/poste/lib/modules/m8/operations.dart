@@ -4,10 +4,12 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
+import '../../donnees/session_caisse_poste.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../../shell/gestes_ecran.dart';
 import 'commun.dart';
 
 DateTime _jour(Object? s) {
@@ -86,9 +88,16 @@ class _EcranOperationsState extends State<EcranOperations> {
     final c = ContexteEcran.of(context);
     final col = c.magasin.collection('factures');
     return ListenableBuilder(
-      listenable: Listenable.merge([col, c.magasin.collection(colVersements)]),
+      listenable: Listenable.merge([col, c.magasin.collection(colVersements), c.magasin.collection(colMouvementsCaisse), c.magasin.collection(colSessionsCaisse)]),
       builder: (context, _) {
         final b = _b();
+        // LES ENTRÉES ET SORTIES LIBRES de la période (06/12/2026) : approvisionnement, caution, petite dépense, remise en banque, versement au coffre.
+        final libres = [
+          for (final x in operationsLibres(c.magasin.collection(colMouvementsCaisse).toutes))
+            if (dansBornes(_jour(x['date']), b)) x
+        ];
+        num totalLibres(bool entree) => libres.where((x) => (x['entree'] == true) == entree).fold<num>(0, (a, x) => a + n(x['montant']));
+        final peutOperer = gestesEcran(c).peut(c.role, gesteCaisseSession) && SessionCaissePoste.ouverte(c.magasin) != null;
         final ops = [
           for (final f in col.actives)
             if (dansBornes(_jour(f['date']), b)) f
@@ -162,6 +171,48 @@ class _EcranOperationsState extends State<EcranOperations> {
                             droite: true),
                       ],
                       lignes: ventilation)),
+              const SizedBox(height: 16),
+              TableauSigh(
+                key: const Key('operations:libres'),
+                titre: 'Entrées et sorties de caisse (hors factures)',
+                lignes: libres,
+                taillePage: 10,
+                triInitial: 'dateHeure',
+                sensInitial: 'desc',
+                nomExport: 'operations-libres-caisse',
+                messageVide: 'Aucune entrée ni sortie libre sur la période.',
+                indiceVide: 'Entrées ${money(0)} — sorties ${money(0)}.',
+                selectionnable: false,
+                filtres: [
+                  FiltreTableau(nom: 'categorie', libelle: 'Catégorie', options: [for (final k in categoriesOperationLibre) OptionChamp(k.code, k.libelle)]),
+                ],
+                actions: [
+                  // Passer une opération est une ÉCRITURE dans la session ouverte : sans le geste « Tenir sa caisse » ou sans session, la commande est ABSENTE.
+                  if (peutOperer)
+                    BoutonSigh(
+                        key: const Key('operations:nouvelle'),
+                        libelle: 'Nouvelle opération de caisse',
+                        icone: LucideIcons.plus,
+                        taille: TailleBouton.sm,
+                        onPressed: () => _operationLibre(context)),
+                ],
+                colonnes: [
+                  const ColonneTableau(cle: 'numero', libelle: 'N°', sansCoupure: true),
+                  ColonneTableau(cle: 'dateHeure', libelle: 'Date et heure', sansCoupure: true, texte: (x) => '${dateDe(x['date'])} ${heureDuJournal(x['dateHeure'])}'.trim(), valeur: (x) => x['dateHeure']),
+                  ColonneTableau(cle: 'entree', libelle: 'Sens', texte: (x) => x['entree'] == true ? 'Entrée' : 'Sortie', rendu: (_, x) => BadgeSigh(x['entree'] == true ? 'Entrée' : 'Sortie', ton: x['entree'] == true ? TonSigh.succes : TonSigh.attention)),
+                  ColonneTableau(cle: 'categorie', libelle: 'Catégorie', texte: (x) => libelleCategorieOperation(x['categorie'])),
+                  ColonneTableau(cle: 'montant', libelle: 'Montant', droite: true, texte: (x) => m(x['montant']), valeurExport: (x) => valeurExportNombre(x['montant'])),
+                  const ColonneTableau(cle: 'motif', libelle: 'Motif'),
+                  ColonneTableau(cle: 'compteContrepartie', libelle: 'Contrepartie', sansCoupure: true, texte: (x) => '${x['compteContrepartie'] ?? '—'}'),
+                  ColonneTableau(cle: 'pieceJustificative', libelle: 'Pièce justificative', texte: (x) => '${x['pieceJustificative'] ?? '—'}'),
+                  ColonneTableau(cle: 'auteur', libelle: 'Auteur', texte: (x) => '${x['auteur'] ?? x['utilisateur'] ?? '—'}'),
+                ],
+              ),
+              if (libres.isNotEmpty)
+                Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('Entrées ${money(totalLibres(true))} — sorties ${money(totalLibres(false))}.',
+                        key: const Key('operations:libres:total'), style: const TextStyle(color: JetonsShell.slate600, fontSize: 13))),
               const SizedBox(height: 16),
               TableauSigh(
                 titre: 'Pièces passées en caisse',
@@ -272,6 +323,94 @@ class _EcranOperationsState extends State<EcranOperations> {
             ]);
       },
     );
+  }
+
+  /// UNE OPÉRATION LIBRE : catégorie, montant, motif, compte de contrepartie CHOISI au plan comptable (l'écriture est équilibrée par construction), pièce justificative
+  /// (nom du fichier, ou un document comptable déjà numérisé), auteur = l'agent connecté. Les refus du moteur sont nommés.
+  void _operationLibre(BuildContext ctx) {
+    final c = ContexteEcran.of(ctx);
+    final mg = c.magasin;
+    final plafond = SessionCaissePoste.plafondDecaissement(mg, c.aujourdhui);
+    final coffre = SessionCaissePoste.compteCoffre(mg, c.aujourdhui);
+    final comptes = [
+      for (final x in trierPar(mg.collection('comptes').actives, (x) => '${x['num']}'))
+        if ('${x['num']}'.length >= 6 && '${x['num']}' != compteCaisse) OptionChamp('${x['num']}', '${x['num']} — ${x['libelle'] ?? ''}')
+    ];
+    final numerises = mg.collection('documentsComptables').actives;
+    final form = ControleurFormulaire([
+      ChampDef(nom: 'categorie', libelle: 'Catégorie', type: TypeChamp.select, requis: true, col: ColChamp.demi, options: [
+        for (final k in categoriesOperationLibre) OptionChamp(k.code, '${k.entree ? 'Entrée' : 'Sortie'} — ${k.libelle}')
+      ]),
+      const ChampDef(nom: 'montant', libelle: 'Montant (FCFA)', type: TypeChamp.nombre, requis: true, col: ColChamp.demi),
+      ChampDef(nom: 'compte', libelle: 'Compte de contrepartie (plan comptable)', type: TypeChamp.select, requis: true, recherche: true, col: ColChamp.plein, options: comptes,
+          aide: 'Choisi au plan comptable : l’écriture caisse / contrepartie est équilibrée et posée en brouillon.'),
+      ChampDef(
+          nom: 'patient',
+          libelle: 'Patient (caution d’hospitalisation)',
+          type: TypeChamp.select,
+          recherche: true,
+          col: ColChamp.plein,
+          condition: (controle: 'categorie', quand: ['caution_hospitalisation']),
+          options: [for (final p in trierPar(mg.collection('patients').actives, (p) => p['code'])) OptionChamp('${p['id']}', '${p['nom']} ${p['prenom']} — ${p['code'] ?? ''}')]),
+      const ChampDef(nom: 'motif', libelle: 'Motif', type: TypeChamp.textarea, requis: true, lignes: 2, col: ColChamp.plein),
+      const ChampDef(nom: 'piece', libelle: 'Pièce justificative (nom du fichier ou référence)', col: ColChamp.demi, indicatif: 'bordereau-banque.pdf'),
+      if (numerises.isNotEmpty)
+        ChampDef(nom: 'numerise', libelle: 'ou document comptable numérisé', type: TypeChamp.select, recherche: true, sansPreselection: true, col: ColChamp.demi, options: [
+          for (final x in numerises) OptionChamp('${x['id']}', '${x['numeroPiece'] ?? x['id']} — ${x['libelle'] ?? x['nom'] ?? ''}')
+        ]),
+    ], {
+      'categorie': categoriesOperationLibre.first.code,
+      'compte': '',
+    });
+    // « Versement au coffre » : le compte du coffre réglé aux paramètres est PROPOSÉ (jamais imposé).
+    form.addListener(() {
+      if (form['categorie'] == 'versement_coffre' && '${form['compte'] ?? ''}'.isEmpty && coffre.isNotEmpty && comptes.any((o) => o.valeur == coffre)) form.poser('compte', coffre);
+    });
+    afficherModale<void>(ctx,
+        titre: 'Nouvelle opération de caisse',
+        sousTitre: 'Session ${SessionCaissePoste.ouverte(mg)?['numero'] ?? ''} — auteur : ${acteur(c).nom}',
+        taille: TailleModale.lg,
+        corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          NoteSigh(
+              plafond == null
+                  ? 'Aucun plafond de décaissement n’est réglé pour vous (Paramètres de caisse) : une sortie n’est limitée que par les espèces du tiroir.'
+                  : 'Votre plafond de décaissement : ${money(plafond)} par opération.',
+              key: const Key('operations:plafond'),
+              icone: LucideIcons.shieldCheck),
+          const SizedBox(height: 12),
+          FormulaireSigh(controleur: form),
+        ]),
+        pied: (fermer) => [
+              BoutonSigh(libelle: 'Annuler', variante: VarianteBouton.secondaire, onPressed: fermer),
+              BoutonSigh(
+                  key: const Key('operations:valider'),
+                  libelle: 'Enregistrer l’opération',
+                  icone: LucideIcons.check,
+                  onPressed: () {
+                    final v = form.valider();
+                    if (v == null) {
+                      ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
+                      return;
+                    }
+                    final numerise = numerises.where((x) => '${x['id']}' == '${v['numerise'] ?? ''}').firstOrNull;
+                    final r = SessionCaissePoste.operationLibre(mg,
+                        role: c.role,
+                        categorie: '${v['categorie']}',
+                        montant: n(v['montant']),
+                        motif: '${v['motif'] ?? ''}',
+                        compteContrepartie: '${v['compte'] ?? ''}',
+                        maintenant: mg.horloge(),
+                        piece: '${v['piece'] ?? ''}'.trim().isNotEmpty ? '${v['piece']}' : (numerise == null ? '' : 'Document numérisé ${numerise['numeroPiece'] ?? numerise['id']}'),
+                        patientId: '${v['categorie']}' == 'caution_hospitalisation' ? '${v['patient'] ?? ''}' : '');
+                    if (!r.ok) {
+                      ToastsSigh.afficher(ctx, '${r.refus!.code} : ${r.refus!.motif}', type: TypeToast.erreur, detail: r.refus!.geste, duree: const Duration(seconds: 10));
+                      return;
+                    }
+                    fermer();
+                    ToastsSigh.afficher(ctx, 'Opération ${r.mouvement!['numero']} enregistrée : ${money(r.mouvement!['montant'])}.',
+                        type: TypeToast.succes, detail: 'Écriture équilibrée posée en brouillon (caisse / ${r.mouvement!['compteContrepartie']}).');
+                  }),
+            ]);
   }
 
   /// L'inventaire arrête la caisse et confronte le THÉORIQUE (espèces encaissées sur la période) au COMPTÉ.
@@ -398,7 +537,7 @@ class _EcranOperationsState extends State<EcranOperations> {
                           signatures: [
                             Signature('L’agent de caisse',
                                 nom: '${v['agent']}'),
-                            const Signature('La Directrice Administrative',
+                            const Signature('La Direction',
                                 qualite: PaiQualite.daf)
                           ],
                         ));

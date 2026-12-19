@@ -1,0 +1,288 @@
+{
+ "_source": "Vecteurs écrits à la main le 06/12/2026 d'après la décision « Ressources humaines : écrans hybrides » (docs/prd/DECISIONS-2026-11-21.md). Agents désignés par des identifiants, aucun nom. HMAC : RFC 4231, cas 1 et 2.",
+ "aujourdhui": "2026-10-30",
+ "dureeVacation": [
+  ["08:00", "08:00", 24],
+  ["08:00", "18:30", 10.5],
+  ["18:00", "08:00", 14],
+  ["16:00", "18:00", 2],
+  ["", "", 0],
+  ["8h", "18h", 0]
+ ],
+ "sanctions": [
+  {"saisie": {"employeId": "A1", "type": "avertissement", "motif": "Retards répétés", "dateFaits": "2026-10-20"}, "code": null},
+  {"saisie": {"type": "avertissement", "motif": "x", "dateFaits": "2026-10-20"}, "code": "SANCTION_AGENT_REQUIS"},
+  {"saisie": {"employeId": "A1", "type": "amende", "motif": "x", "dateFaits": "2026-10-20"}, "code": "SANCTION_TYPE_INCONNU"},
+  {"saisie": {"employeId": "A1", "type": "blame", "motif": " ", "dateFaits": "2026-10-20"}, "code": "SANCTION_MOTIF_REQUIS"},
+  {"saisie": {"employeId": "A1", "type": "blame", "motif": "x"}, "code": "SANCTION_DATE_FAITS_REQUISE"},
+  {"saisie": {"employeId": "A1", "type": "blame", "motif": "x", "dateFaits": "2026-10-31"}, "code": "SANCTION_FAITS_FUTURS"},
+  {"saisie": {"employeId": "A1", "type": "mise_a_pied", "motif": "x", "dateFaits": "2026-10-20"}, "code": "SANCTION_DUREE_REQUISE"},
+  {"saisie": {"employeId": "A1", "type": "mise_a_pied", "motif": "x", "dateFaits": "2026-10-20", "dureeJours": "3"}, "code": "SANCTION_DEBUT_REQUIS"},
+  {"saisie": {"employeId": "A1", "type": "mise_a_pied", "motif": "x", "dateFaits": "2026-10-20", "dureeJours": "3", "dateDebut": "2026-11-02"}, "code": null}
+ ],
+ "reponses": [
+  {"sanction": {"dateFaits": "2026-10-20"}, "texte": "Je conteste.", "date": "2026-10-25", "code": null},
+  {"sanction": {"dateFaits": "2026-10-20"}, "texte": "", "piece": "", "date": "2026-10-25", "code": "SANCTION_REPONSE_VIDE"},
+  {"sanction": {"dateFaits": "2026-10-20"}, "texte": "x", "date": "2026-10-19", "code": "SANCTION_REPONSE_AVANT_FAITS"},
+  {"sanction": {"dateFaits": "2026-10-20", "reponseLe": "2026-10-22"}, "texte": "x", "date": "2026-10-25", "code": "SANCTION_REPONSE_DEJA_JOINTE"}
+ ],
+ "carriere": {
+  "liens": [["mariage", "conjoint"], ["naissance", "enfant"], ["deces", null], ["promotion", null]],
+  "controles": [
+   {"saisie": {"nature": "promotion", "beneficiaireId": "A1", "date": "2026-11-01", "nouveauPoste": "Surveillant"}, "code": null},
+   {"saisie": {"nature": "promotion", "beneficiaireId": "A1", "date": "2026-11-01"}, "code": "CARRIERE_POSTE_REQUIS"},
+   {"saisie": {"nature": "mariage", "beneficiaireId": "A1", "date": "2026-11-01"}, "code": "CARRIERE_NATURE_INCONNUE"},
+   {"saisie": {"nature": "fin_contrat", "date": "2026-11-01"}, "code": "CARRIERE_AGENT_REQUIS"},
+   {"saisie": {"nature": "depart_retraite", "beneficiaireId": "A1"}, "code": "CARRIERE_DATE_REQUISE"}
+  ],
+  "evenements": [
+   {"id": "E1", "nature": "fin_contrat", "beneficiaireId": "A1", "date": "2026-11-15"},
+   {"id": "E2", "nature": "depart_retraite", "beneficiaireId": "A2", "date": "2026-10-01"},
+   {"id": "E3", "nature": "promotion", "beneficiaireId": "A3", "date": "2027-03-01"},
+   {"id": "E4", "nature": "mariage", "beneficiaireId": "A4", "date": "2026-11-02"},
+   {"id": "E5", "nature": "fin_contrat", "beneficiaireId": "A5", "date": "2026-11-01", "traiteLe": "2026-10-29"},
+   {"id": "E6", "nature": "promotion", "beneficiaireId": "A6", "date": "2026-11-05", "statut": "archive"}
+  ],
+  "horizonJours": 60,
+  "alertes": [["E2", -29, true], ["E1", 16, false]]
+ },
+ "formations": {
+  "controles": [
+   {"saisie": {"employeId": "A1", "intitule": "Congrès", "dateDebut": "2026-11-10", "montantDemande": "150000"}, "code": null},
+   {"saisie": {"employeId": "A1", "intitule": "Congrès", "dateDebut": "2026-11-10", "dateFin": "2026-11-09", "montantDemande": "150000"}, "code": "FORMATION_DATES_INCOHERENTES"},
+   {"saisie": {"employeId": "A1", "intitule": "Congrès", "dateDebut": "2026-11-10"}, "code": "FORMATION_MONTANT_REQUIS"},
+   {"saisie": {"employeId": "A1", "dateDebut": "2026-11-10", "montantDemande": 1}, "code": "FORMATION_INTITULE_REQUIS"}
+  ],
+  "transitions": [
+   {"fiche": {"etat": "demande", "montantDemande": 150000, "demandePar": "U1"}, "vers": "approuve", "auteur": "U2", "code": null, "patch": {"etat": "approuve", "montantApprouve": 150000}},
+   {"fiche": {"etat": "demande", "montantDemande": 150000, "demandePar": "U1"}, "vers": "approuve", "auteur": "U2", "montant": "100000", "code": null, "patch": {"etat": "approuve", "montantApprouve": 100000}},
+   {"fiche": {"etat": "demande", "montantDemande": 150000, "demandePar": "U1"}, "vers": "approuve", "auteur": "U1", "code": "FORMATION_AUTO_APPROBATION"},
+   {"fiche": {"etat": "demande", "montantDemande": 150000, "demandePar": "U1"}, "vers": "approuve", "auteur": "U2", "montant": "200000", "code": "FORMATION_MONTANT_DEPASSE"},
+   {"fiche": {"etat": "demande", "montantDemande": 150000}, "vers": "paye", "auteur": "U2", "piece": "P1", "code": "FORMATION_NON_APPROUVEE"},
+   {"fiche": {"etat": "approuve", "montantApprouve": 100000}, "vers": "paye", "auteur": "U2", "code": "FORMATION_PIECE_REQUISE"},
+   {"fiche": {"etat": "approuve", "montantApprouve": 100000}, "vers": "paye", "auteur": "U2", "piece": "REC-12", "code": null, "patch": {"etat": "paye", "montantPaye": 100000, "pieceReference": "REC-12"}},
+   {"fiche": {"etat": "approuve", "montantApprouve": 100000}, "vers": "paye", "auteur": "U2", "piece": "REC-12", "montant": 120000, "code": "FORMATION_MONTANT_DEPASSE"},
+   {"fiche": {"etat": "demande", "montantDemande": 150000}, "vers": "refuse", "auteur": "U2", "code": "FORMATION_MOTIF_REQUIS"},
+   {"fiche": {"etat": "demande", "montantDemande": 150000}, "vers": "refuse", "auteur": "U2", "motif": "Budget", "code": null, "patch": {"etat": "refuse", "refusMotif": "Budget"}},
+   {"fiche": {"etat": "paye"}, "vers": "approuve", "auteur": "U2", "code": "FORMATION_ETAT"},
+   {"fiche": {"etat": "demande", "montantDemande": 1}, "vers": "approuve", "auteur": "", "code": "FORMATION_AUTEUR_REQUIS"}
+  ],
+  "bilan": {
+   "fiches": [
+    {"etat": "demande", "montantDemande": 150000},
+    {"montantDemande": 50000},
+    {"etat": "approuve", "montantDemande": 90000, "montantApprouve": 80000},
+    {"etat": "paye", "montantApprouve": 80000, "montantPaye": 70000},
+    {"etat": "refuse", "montantDemande": 999},
+    {"etat": "demande", "montantDemande": 10, "statut": "archive"}
+   ],
+   "attendu": {"demande": 200000, "approuve": 80000, "paye": 70000, "enAttente": 2}
+  }
+ },
+ "hygiene": {
+  "points": {"texte": "Sols\n\n Surfaces hautes \nSols\r\nSanitaires", "attendu": ["Sols", "Surfaces hautes", "Sanitaires"]},
+  "controles": [
+   {"saisie": {"type": "bionettoyage_chambre", "date": "2026-10-30", "lieu": "Chambre 4", "points": "Sols\nSurfaces"}, "code": null},
+   {"saisie": {"type": "bionettoyage_chambre", "date": "2026-10-30", "lieu": "Chambre 4", "points": " \n"}, "code": "HYGIENE_POINTS_REQUIS"},
+   {"saisie": {"type": "collecte_dasri", "date": "2026-10-30", "points": "Pesée"}, "code": "HYGIENE_LIEU_REQUIS"},
+   {"saisie": {"type": "lavage", "date": "2026-10-30", "lieu": "x", "points": "a"}, "code": "HYGIENE_TYPE_REQUIS"},
+   {"saisie": {"type": "ronde", "lieu": "x", "points": "a"}, "code": "HYGIENE_DATE_REQUISE"},
+   {"saisie": {"type": "incident", "date": "2026-10-30", "lieu": "Bloc"}, "code": "HYGIENE_INCIDENT_DESCRIPTION"},
+   {"saisie": {"type": "incident", "date": "2026-10-30", "lieu": "Bloc", "description": "Conteneur percé"}, "code": null}
+  ],
+  "cochages": [
+   {"operation": {"points": "Sols\nSurfaces", "etat": "planifiee"}, "point": "Sols", "auteur": "U1", "code": null, "faits": 1, "etat": "en_cours"},
+   {"operation": {"points": "Sols\nSurfaces", "etat": "en_cours", "executions": [{"point": "Sols", "par": "U1", "le": "t0"}]}, "point": "Surfaces", "auteur": "U2", "code": null, "faits": 2, "etat": "faite"},
+   {"operation": {"points": "Sols\nSurfaces", "etat": "en_cours", "executions": [{"point": "Sols", "par": "U1", "le": "t0"}]}, "point": "Sols", "auteur": "U2", "code": "HYGIENE_POINT_DEJA_FAIT", "faits": 1, "etat": "en_cours"},
+   {"operation": {"points": "Sols", "etat": "planifiee"}, "point": "Vitres", "auteur": "U2", "code": "HYGIENE_POINT_INCONNU", "faits": 0, "etat": "planifiee"},
+   {"operation": {"points": "Sols", "etat": "planifiee"}, "point": "Sols", "auteur": " ", "code": "HYGIENE_AUTEUR_REQUIS", "faits": 0, "etat": "planifiee"}
+  ]
+ },
+ "depart": {
+  "contrats": [
+   {"id": "C1", "employeId": "A1", "dateDebut": "2020-01-01", "statutContrat": "en_vigueur"},
+   {"id": "C2", "employeId": "A1", "dateDebut": "2019-01-01", "dateFin": "2019-12-31", "statutContrat": "en_vigueur"},
+   {"id": "C3", "employeId": "A2", "dateDebut": "2020-01-01", "statutContrat": "en_vigueur"},
+   {"id": "C4", "employeId": "A1", "dateDebut": "2020-01-01", "statutContrat": "resilie"},
+   {"id": "C5", "employeId": "A1", "dateDebut": "2020-01-01", "dateFin": "2027-12-31", "statutContrat": "en_vigueur"}
+  ],
+  "utilisateurs": [
+   {"id": "U1", "employeId": "A1", "actif": true},
+   {"id": "U2", "employeId": "A2", "actif": true},
+   {"id": "U3", "employeId": "A1", "actif": false}
+  ],
+  "badges": [
+   {"id": "B1", "personnelId": "A1", "etat": "remis"},
+   {"id": "B2", "personnelId": "A1", "etat": "retire"},
+   {"id": "B3", "personnelId": "A2", "etat": "remis"},
+   {"id": "B4", "personnelId": "A1", "etat": "a_editer"}
+  ],
+  "cas": [
+   {"agent": {"id": "A1", "dateEmbauche": "2019-01-01"}, "date": "2026-10-31", "motif": "Démission", "auteur": "U9", "code": null, "contrats": ["C1", "C5"], "comptes": ["U1"], "badges": ["B1", "B4"]},
+   {"agent": {"id": "A1", "dateEmbauche": "2019-01-01"}, "date": "", "motif": "Démission", "auteur": "U9", "code": "DEPART_DATE_REQUISE"},
+   {"agent": {"id": "A1", "dateEmbauche": "2019-01-01"}, "date": "2026-10-31", "motif": "", "auteur": "U9", "code": "DEPART_MOTIF_REQUIS"},
+   {"agent": {"id": "A1", "dateEmbauche": "2019-01-01"}, "date": "2026-10-31", "motif": "Démission", "auteur": "", "code": "DEPART_AUTEUR_REQUIS"},
+   {"agent": {"id": "A1", "dateEmbauche": "2019-01-01"}, "date": "2018-12-31", "motif": "Démission", "auteur": "U9", "code": "DEPART_AVANT_EMBAUCHE"},
+   {"agent": {"id": "A1", "dateEmbauche": "2019-01-01", "dateSortie": "2026-09-30", "departClotureLe": "2026-09-30T10:00:00"}, "date": "2026-10-31", "motif": "Démission", "auteur": "U9", "code": "DEPART_DEJA_CLOS"}
+  ]
+ },
+ "contrats": {
+  "horizonJours": 60,
+  "finEssai": [
+   [{"dateDebut": "2026-09-01", "essai": "3 mois"}, "2026-12-01"],
+   [{"dateDebut": "2026-09-01", "essai": "3 mois", "finEssai": "2026-10-15"}, "2026-10-15"],
+   [{"dateDebut": "2026-09-01", "essai": "selon la convention"}, null],
+   [{"dateDebut": "2026-09-01"}, null]
+  ],
+  "statuts": [
+   [{"dateDebut": "2026-09-01", "essai": "3 mois", "dateFin": "2027-08-31"}, "essai"],
+   [{"dateDebut": "2026-01-01", "essai": "3 mois", "dateFin": "2026-12-15"}, "a_echeance"],
+   [{"dateDebut": "2025-01-01", "dateFin": "2026-10-01"}, "expire"],
+   [{"dateDebut": "2025-01-01", "dateFin": "2026-10-30"}, "a_echeance"],
+   [{"dateDebut": "2020-01-01", "essai": "6 mois"}, "en_cours"],
+   [{"dateDebut": "2020-01-01", "dateFin": "2026-10-01", "statutContrat": "resilie"}, "resilie"],
+   [{"dateDebut": "2020-01-01", "dateFin": "2027-06-30"}, "en_cours"]
+  ],
+  "echeances": {
+   "contrats": [
+    {"id": "C1", "dateFin": "2026-11-15"},
+    {"id": "C2", "dateFin": "2026-12-20"},
+    {"id": "C3", "dateFin": "2026-10-29"},
+    {"id": "C4", "dateFin": "2026-11-10", "statutContrat": "resilie"},
+    {"id": "C5"},
+    {"id": "C6", "dateFin": "2026-10-30"}
+   ],
+   "a30": ["C1", "C6"],
+   "a60": ["C1", "C2", "C6"]
+  },
+  "resiliations": [
+   {"contrat": {"dateDebut": "2020-01-01"}, "date": "2026-10-31", "motif": "Faute", "auteur": "U1", "code": null},
+   {"contrat": {"dateDebut": "2020-01-01"}, "date": "2026-10-31", "motif": "", "auteur": "U1", "code": "CONTRAT_RESILIATION_MOTIF"},
+   {"contrat": {"dateDebut": "2020-01-01"}, "date": "", "motif": "x", "auteur": "U1", "code": "CONTRAT_RESILIATION_DATE"},
+   {"contrat": {"dateDebut": "2020-01-01"}, "date": "2019-12-31", "motif": "x", "auteur": "U1", "code": "CONTRAT_RESILIATION_AVANT_DEBUT"},
+   {"contrat": {"dateDebut": "2020-01-01", "statutContrat": "resilie", "resilieLe": "2026-01-01"}, "date": "2026-10-31", "motif": "x", "auteur": "U1", "code": "CONTRAT_DEJA_RESILIE"}
+  ],
+  "renouvellements": [
+   {"contrat": {"dateFin": "2026-12-31"}, "nouvelleFin": "2027-12-31", "code": null, "dateFin": "2027-12-31", "historique": 1},
+   {"contrat": {"dateFin": "2026-12-31", "renouvellements": [{"ancienneFin": "2025-12-31", "nouvelleFin": "2026-12-31"}]}, "nouvelleFin": "2027-06-30", "code": null, "dateFin": "2027-06-30", "historique": 2},
+   {"contrat": {"dateFin": "2026-12-31"}, "nouvelleFin": "2026-12-31", "code": "CONTRAT_NOUVELLE_FIN_ANTERIEURE"},
+   {"contrat": {"dateFin": "2026-12-31"}, "nouvelleFin": "", "code": "CONTRAT_NOUVELLE_FIN_REQUISE"},
+   {"contrat": {}, "nouvelleFin": "2027-12-31", "code": "CONTRAT_SANS_TERME"},
+   {"contrat": {"dateFin": "2026-12-31", "statutContrat": "resilie"}, "nouvelleFin": "2027-12-31", "code": "CONTRAT_RESILIE"}
+  ],
+  "avenants": [
+   {"avenant": {"objet": "Changement de poste", "dateEffet": "2026-11-01"}, "contrat": {"dateDebut": "2020-01-01"}, "code": null},
+   {"avenant": {"objet": "", "dateEffet": "2026-11-01"}, "contrat": {"dateDebut": "2020-01-01"}, "code": "AVENANT_OBJET_REQUIS"},
+   {"avenant": {"objet": "x"}, "contrat": {"dateDebut": "2020-01-01"}, "code": "AVENANT_DATE_REQUISE"},
+   {"avenant": {"objet": "x", "dateEffet": "2019-01-01"}, "contrat": {"dateDebut": "2020-01-01"}, "code": "AVENANT_AVANT_CONTRAT"},
+   {"avenant": {"objet": "x", "dateEffet": "2026-11-01"}, "contrat": {"statutContrat": "resilie"}, "code": "AVENANT_CONTRAT_RESILIE"},
+   {"avenant": {"objet": "x", "dateEffet": "2026-11-01"}, "contrat": null, "code": "AVENANT_CONTRAT_REQUIS"}
+  ]
+ },
+ "conges": {
+  "acquis": [
+   [{"joursParAn": 24}, 2026, "2026-07-15", 24],
+   [{"joursParAn": 24, "prorata": true}, 2026, "2026-07-15", 12],
+   [{"joursParAn": 24, "prorata": true}, 2026, "2025-03-01", 24],
+   [{"joursParAn": 24, "prorata": true}, 2026, "2027-01-01", 0],
+   [{"joursParAn": "30", "prorata": true}, 2026, "2026-12-31", 2.5],
+   [{"joursParAn": 24, "prorata": true}, 2026, null, 24]
+  ],
+  "droits": [
+   {"id": "D1", "nature": "Congé annuel", "joursParAn": 24},
+   {"id": "D2", "nature": "Congé exceptionnel", "joursParAn": 10, "statut": "archive"}
+  ],
+  "conges": [
+   {"employeId": "A1", "nature": "Congé annuel", "dateDebut": "2026-03-02", "dateFin": "2026-03-06", "duree": 5, "statutConge": "valide"},
+   {"employeId": "A1", "nature": "Congé annuel", "dateDebut": "2026-12-21", "dateFin": "2026-12-24", "duree": 4, "statutConge": "en_attente"},
+   {"employeId": "A1", "nature": "Congé annuel", "dateDebut": "2025-08-04", "dateFin": "2025-08-08", "duree": 5, "statutConge": "valide"},
+   {"employeId": "A1", "nature": "Congé de maladie", "dateDebut": "2026-05-04", "dateFin": "2026-05-05", "duree": 2, "statutConge": "valide"},
+   {"employeId": "A1", "nature": "Congé annuel", "dateDebut": "2026-06-01", "dateFin": "2026-06-02", "duree": 2, "statutConge": "refuse"},
+   {"employeId": "A2", "nature": "Congé annuel", "dateDebut": "2026-04-01", "dateFin": "2026-04-10", "duree": 10, "statutConge": "valide"}
+  ],
+  "compteurs": {"employeId": "A1", "annee": 2026, "attendu": [["Congé annuel", 24, 5, 4, 19], ["Congé de maladie", null, 2, 0, null]]},
+  "controlesDroits": [
+   {"saisie": {"nature": "Congé de maternité", "joursParAn": "98"}, "code": null},
+   {"saisie": {"nature": "Congé de maternité", "joursParAn": ""}, "code": "DROIT_CONGE_JOURS"},
+   {"saisie": {"nature": "", "joursParAn": "5"}, "code": "DROIT_CONGE_NATURE"},
+   {"saisie": {"nature": "Congé annuel", "joursParAn": "30"}, "code": "DROIT_CONGE_DOUBLON"},
+   {"saisie": {"id": "D1", "nature": "Congé annuel", "joursParAn": "30"}, "code": null},
+   {"saisie": {"nature": "Congé exceptionnel", "joursParAn": "3"}, "code": null}
+  ],
+  "couvertures": [
+   ["A1", "2026-03-02", true],
+   ["A1", "2026-03-06", true],
+   ["A1", "2026-03-07", false],
+   ["A1", "2026-12-22", false],
+   ["A2", "2026-03-03", false]
+  ],
+  "refusVacation": [
+   ["A1", "2026-03-04", true, "PLANNING_CONGE_VALIDE"],
+   ["A1", "2026-03-04", false, null],
+   ["A1", "2026-03-09", true, null]
+  ]
+ },
+ "jours": {
+  "feries": [{"id": "F1", "date": "2026-11-02", "libelle": "Jour férié du référentiel"}, {"id": "F2", "date": "2026-11-03", "libelle": "Archivé", "statut": "archive"}],
+  "types": [["2026-10-30", "semaine"], ["2026-10-31", "weekend"], ["2026-11-01", "weekend"], ["2026-11-02", "ferie"], ["2026-11-03", "semaine"], ["", ""]],
+  "vacations": [{"date": "2026-10-30"}, {"date": "2026-10-31"}, {"date": "2026-11-01"}, {"date": "2026-11-02"}, {"date": "2026-11-04"}],
+  "repartition": {"semaine": 2, "weekend": 2, "ferie": 1},
+  "controles": [
+   {"saisie": {"date": "2026-12-25", "libelle": "Jour férié"}, "code": null},
+   {"saisie": {"date": "2026-11-02", "libelle": "Doublon"}, "code": "FERIE_DOUBLON"},
+   {"saisie": {"date": "2026-11-03", "libelle": "Sur un archivé"}, "code": null},
+   {"saisie": {"date": "", "libelle": "x"}, "code": "FERIE_DATE_REQUISE"},
+   {"saisie": {"date": "2026-12-25", "libelle": ""}, "code": "FERIE_LIBELLE_REQUIS"}
+  ]
+ },
+ "badge": {
+  "hmac": [
+   {"cleHex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b", "message": "Hi There", "attendu": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"},
+   {"cleTexte": "Jefe", "message": "what do ya want for nothing?", "attendu": "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"}
+  ],
+  "charge": "XXX-BDG|MAT:12|SER:BDG-00001-2026",
+  "cle": "cle-de-verification-du-poste",
+  "autreCle": "une-autre-cle"
+ },
+ "tableauDeBord": {
+  "personnel": [{"sexe": "M"}, {"sexe": "F"}, {"sexe": "f"}, {}, {"sexe": "M", "statut": "archive"}],
+  "sexe": {"Hommes": 1, "Femmes": 2, "Non renseigné": 1},
+  "presences": [
+   {"employeId": "A1", "date": "2026-10-01", "etat": "present", "heureArrivee": "08:00", "heureDepart": "16:30"},
+   {"employeId": "A1", "date": "2026-10-02", "etat": "absent"},
+   {"employeId": "A2", "date": "2026-10-02", "etat": "retard", "heureArrivee": "20:00", "heureDepart": "06:00"},
+   {"employeId": "A2", "date": "2026-10-03", "etat": "present", "heureArrivee": "08:00"},
+   {"employeId": "A2", "date": "2026-09-30", "etat": "absent"}
+  ],
+  "absenteisme": {"mois": "2026-10", "absences": 1, "pointages": 4, "taux": 25},
+  "absenteismeVide": {"mois": "2026-01", "absences": 0, "pointages": 0, "taux": null},
+  "planning": [
+   {"employeId": "A1", "date": "2026-10-01", "type": "garde"},
+   {"employeId": "A1", "date": "2026-10-02", "type": "garde"},
+   {"employeId": "A2", "date": "2026-10-02", "type": "permanence"},
+   {"employeId": "A2", "date": "2026-10-03", "type": "garde"},
+   {"employeId": "A3", "date": "2026-10-03", "type": "garde", "remplacePar": "A2"},
+   {"employeId": "A2", "date": "2026-09-30", "type": "garde"}
+  ],
+  "gardes": {"mois": "2026-10", "types": ["garde"], "planifiees": 4, "realisees": 2},
+  "heures": {"mois": "2026-10", "durees": {"garde": 24, "permanence": 10}, "prevues": 106, "realisees": 18.5, "pointagesIncomplets": 1},
+  "permanences": [["A2", "2026-10-02", "effectuee"], ["A1", "2026-10-02", "planifiee"], ["A3", "2026-10-03", "remplacee"]]
+ },
+ "sexe": {
+  "lus": [["F", "F"], ["f", "F"], ["Féminin", "F"], ["femme", "F"], ["M", "M"], ["Masculin", "M"], ["homme", "M"], ["", null], [null, null], ["x", null]],
+  "indicateurs": [
+   [[{"sexe": "F"}, {"sexe": "M"}, {"sexe": "F"}], "2 / 1"],
+   [[{}, {"sexe": ""}, {"sexe": "F"}], "1 / 0 · 2 non renseignés"],
+   [[{}], "0 / 0 · 1 non renseigné"],
+   [[], "0 / 0"]
+  ]
+ },
+ "absences": [
+  {"saisie": {"employeId": "A1", "date": "2026-10-30", "motifAbsence": "permission"}, "code": null},
+  {"saisie": {"employeId": "A1", "date": "2026-10-30", "motifAbsence": "arret_maladie"}, "code": "ABSENCE_JUSTIFICATIF_REQUIS"},
+  {"saisie": {"employeId": "A1", "date": "2026-10-30", "motifAbsence": "arret_maladie", "justificatif": "CM-1"}, "code": null},
+  {"saisie": {"employeId": "A1", "date": "2026-10-30", "motifAbsence": "convenance"}, "code": "ABSENCE_MOTIF_REQUIS"},
+  {"saisie": {"date": "2026-10-30", "motifAbsence": "permission"}, "code": "ABSENCE_AGENT_REQUIS"},
+  {"saisie": {"employeId": "A1", "motifAbsence": "permission"}, "code": "ABSENCE_DATE_REQUISE"}
+ ]
+}

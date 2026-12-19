@@ -197,7 +197,7 @@ void main() {
     final appels = <String>[];
     mrbClientMere = clientMere(appels, etat: etatMere, code: 'ABCD2345');
     await monterSeul(t, const EcranRlsCodes(), fauxRelais());
-    for (final k in ['Codes valides', 'Utilisés (30 j)', 'Expirés']) {
+    for (final k in ['Codes valides', 'Utilisés (30 j)', 'Coupés']) {
       expect(kpi(t, k), 'non disponible', reason: k);
     }
     await t.tap(bouton('Émettre un code d’appairage'));
@@ -374,7 +374,7 @@ void main() {
       }
     });
 
-    testWidgets('un rôle sans droit sur le module RLS ne voit ni son domaine ni ses écrans (RG-13)', (t) async {
+    testWidgets('un rôle sans droit sur le module RLS ne voit ni son domaine ni ses écrans', (t) async {
       await ouvrir(t, 'rls-tableau', 'caissier');
       expect(textesVisibles(t), isNot(contains('relais en ligne')));
       expect(textesVisibles(t), isNot(contains('tableau de bord du relais')));

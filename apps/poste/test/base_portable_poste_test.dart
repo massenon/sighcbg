@@ -10,6 +10,7 @@ import 'package:sigh_poste/donnees/magasin.dart';
 import 'package:sigh_poste/donnees/persistance.dart';
 import 'package:sigh_poste/sync/moteur_fileul.dart';
 import 'package:sigh_sync/sigh_sync.dart';
+import 'aide_nettoyage.dart';
 
 typedef F = Map<String, Object?>;
 
@@ -35,7 +36,7 @@ Future<Magasin> magasinPeuple() async {
 void main() {
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('sigh-base-portable-'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => supprimerTemp(tmp));
   String chemin(String n) => '${tmp.path}/$n';
 
   Future<ServiceBasePortable> service(Magasin m,
@@ -140,7 +141,7 @@ void main() {
       expect(trace!['echec'], isNull);
       final anciens = Directory(dossierB).listSync().whereType<Directory>().where((d) => d.path.contains('magasin.avant-import-')).toList();
       expect(anciens, hasLength(1));
-      expect(File('${anciens.single.path}/vieux.txt').readAsStringSync(), 'ancien magasin', reason: 'jamais supprimé (RG-14)');
+      expect(File('${anciens.single.path}/vieux.txt').readAsStringSync(), 'ancien magasin', reason: 'jamais supprimé');
       expect(File('$dossierB/magasin/vieux.txt').existsSync(), isFalse);
       expect((await PersistanceFichiers('$dossierB/magasin').lireTout())['patients']!.length, 5);
       expect(File('$dossierB/${ServiceBasePortable.fichierMiseEnService}').existsSync(), isFalse);

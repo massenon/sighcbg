@@ -27,7 +27,7 @@ class _Appareil implements AdaptateurMecef {
 
 F piece({String id = 'FTP00001', num ttc = 24000, num aibTaux = 5, String statutMecef = 'en_attente', num avoirs = 0, String statut = 'actif', List<String> filles = const ['FP-1', 'FP-2']}) => {
       'id': id,
-      'numero': 'FT-2026-00001',
+      'numero': 'FT-2026-0001',
       'type': typeFactureTiersPayeur,
       'statut': statut,
       'date': '2026-11-16',
@@ -66,7 +66,7 @@ void main() {
       expect((e.avoir['lignesAnnulees'] as List).single, containsPair('designation', 'Prise en charge des soins — GIZ Bénin (NSIA, Mensuelle)'));
       expect(e.ecritures, hasLength(2));
       final debit = e.ecritures.fold<num>(0, (a, x) => a + (x['debit'] as num)), credit = e.ecritures.fold<num>(0, (a, x) => a + (x['credit'] as num));
-      expect([debit, credit], [24000, 24000], reason: 'RG-10 : débit = crédit, CONSTRUIT');
+      expect([debit, credit], [24000, 24000], reason: 'Débit = crédit, CONSTRUIT');
       expect(e.ecritures.every((x) => x['statut'] == 'brouillon'), isTrue);
       expect(e.avoir.containsKey('statutMecef'), isTrue);
       expect(e.avoir['statutMecef'], 'sans_objet', reason: 'pièce non normalisée : rien à régulariser au dispositif fiscal');
@@ -124,12 +124,12 @@ void main() {
       expect(p.montants!.net, 25200);
       expect([p.demande!.ifuAcheteur, p.demande!.nomAcheteur, p.demande!.aibTaux], ['1201555000123', 'GIZ Bénin SARL', 5]);
     });
-    test('refus nommés : déjà normalisée, contre-passée, archivée, pas une facture à une entreprise, IFU absent', () {
+    test('refus nommés : déjà normalisée, contre-passée, archivée, pas une facture à une entreprise, IFU invalide (l\'IFU absent est permis, 01/12/2026)', () {
       expect(preparerCertificationFactureTiers({...piece(statutMecef: 'valide'), 'numeroMecef': 'MECEF1'}).refus!.code, 'DEJA_NORMALISEE');
       expect(preparerCertificationFactureTiers(piece(avoirs: 24000)).refus!.code, 'PIECE_CONTRE_PASSEE');
       expect(preparerCertificationFactureTiers(piece(statut: 'archive')).refus!.code, 'PIECE_ARCHIVEE');
       expect(preparerCertificationFactureTiers({...piece(), 'type': 'Facture'}).refus!.code, 'PAS_UNE_FACTURE_TIERS');
-      expect(preparerCertificationFactureTiers({...piece(), 'acheteurIfu': ''}).refus!.code, 'IFU_ACHETEUR_REQUIS');
+      expect(preparerCertificationFactureTiers({...piece(), 'acheteurIfu': ''}).ok, isTrue);
       expect(preparerCertificationFactureTiers({...piece(), 'acheteurIfu': '123'}).refus!.code, 'IFU_INVALIDE');
     });
     test('aucun appareil configuré : la pièce reste EN ATTENTE avec le refus nommé du mode, aucun numéro', () async {
@@ -169,12 +169,12 @@ void main() {
       expect(refusRetransmissionFactureTiers(piece(), 'comptable'), isNull, reason: 'celui qui émet transmet sa pièce');
       expect(refusRetransmissionFactureTiers({...piece(), 'retransmissions': 3}, 'da'), isNull);
       expect(refusRetransmissionFactureTiers(piece(), 'caissier'), isNull, reason: 'origine : la caisse retransmet une fois');
-      expect(refusRetransmissionFactureTiers({...piece(), 'retransmissions': 1}, 'caissier')!.code, 'RETRANSMISSION_RESERVEE');
+      expect(refusRetransmissionFactureTiers({...piece(), 'retransmissions': 1}, 'caissier'), isNull, reason: 'BE 1 : le caissier émet, il transmet donc sa pièce sans limite');
       expect(refusRetransmissionFactureTiers(piece(), 'infirmier')!.code, 'RETRANSMISSION_INTERDITE');
       expect((refusRetransmissionFactureTiers(piece(statutMecef: 'valide')..['numeroMecef'] = 'N', 'comptable'))!.code, 'DEJA_NORMALISEE');
     });
     test('libellés d\'état : en attente, certifiée, rejetée', () {
-      expect(libelleTransmissionTiers(piece()), 'En attente de certification');
+      expect(libelleTransmissionTiers(piece()), 'Pro-forma');
       expect(libelleTransmissionTiers(piece(statutMecef: 'valide')), 'Certifiée');
       expect(libelleTransmissionTiers(piece(statutMecef: 'rejete')), 'Rejetée');
     });
@@ -193,13 +193,16 @@ void main() {
       expect(f['cible'], 'NSIA|mois|GIZ Bénin');
       expect((f['charge'] as Map)['ifu'], '1201555000123');
     });
-    test('refus nommés dès le poste : geste, relevé, IFU, nom, situation d\'AIB jamais présumée', () {
-      expect(deposer(factureTiersActionEmettre, emission, role: 'caissier').refus!.code, 'TIERS_PAYEUR_RESERVE');
+    test('refus nommés dès le poste : geste, relevé, IFU invalide, nom, taux d\'AIB illisible ou sans « qui la porte » (01/12/2026)', () {
+      expect(deposer(factureTiersActionEmettre, emission, role: 'medecin').refus!.code, 'TIERS_PAYEUR_RESERVE');
+      expect(deposer(factureTiersActionEmettre, emission, role: 'caissier').refus!.code, 'AIB_DECISION_RESERVEE', reason: 'le caissier ne décide jamais de l’AIB');
       expect(deposer(factureTiersActionEmettre, {...emission, 'souscripteur': ''}).refus!.code, 'RELEVE_VIDE');
-      expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': ''}).refus!.code, 'IFU_ACHETEUR_REQUIS');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': ''}).ok, isTrue, reason: 'l’IFU d’un tiers payeur n’est plus exigé');
       expect(deposer(factureTiersActionEmettre, {...emission, 'ifu': '12'}).refus!.code, 'IFU_INVALIDE');
       expect(deposer(factureTiersActionEmettre, {...emission, 'nom': ' '}).refus!.code, 'NOM_ACHETEUR_ABSENT');
-      expect(deposer(factureTiersActionEmettre, {...emission, 'situation': ''}).refus!.code, 'AIB_SITUATION_A_CHOISIR');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'aibTaux': 'abc'}).refus!.code, 'AIB_TAUX_INVALIDE');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'aibTaux': '5'}).refus!.code, 'AIB_MODE_ABSENT');
+      expect(deposer(factureTiersActionEmettre, {...emission, 'aibTaux': '2,5', 'aibMode': 'aib_soustrait'}).ok, isTrue);
       expect(deposer('inconnue', emission).refus!.code, 'ACTION_INCONNUE');
     });
     test('rejouable : une demande identique en attente n\'est pas doublée ; une demande refusée peut être redéposée', () {
@@ -216,7 +219,7 @@ void main() {
       expect(deposer(factureTiersActionAvoir, {'factureId': 'FTP00001', 'motif': 'x', 'montant': -3}, facture: p).refus!.code, 'AVOIR_REFUSE');
       expect(deposer(factureTiersActionAvoir, {'factureId': 'ZZ', 'motif': 'x'}).refus!.code, 'FACTURE_TIERS_INTROUVABLE');
       expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: p, role: 'caissier').ok, isTrue);
-      expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: {...p, 'retransmissions': 1}, role: 'caissier').refus!.code, 'RETRANSMISSION_RESERVEE');
+      expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: {...p, 'retransmissions': 1}, role: 'caissier').ok, isTrue);
       expect(deposer(factureTiersActionTransmettre, {'factureId': 'FTP00001'}, facture: {...p, 'retransmissions': 4}).ok, isTrue, reason: 'le comptable transmet sa pièce');
     });
     test('le dernier dépôt ouvert d\'une cible : en attente ou refusé, jamais un dépôt appliqué', () {
@@ -225,13 +228,23 @@ void main() {
       expect(depotFactureTiersOuvert([{...d, 'etat': valDepotAppliquee}], 'avoir', 'FTP00001'), isNull);
       expect(depotFactureTiersOuvert([{...d, 'etat': valDepotRefusee}], 'avoir', 'FTP00001')!['etat'], valDepotRefusee);
     });
-    test('la mère refuse l\'écriture d\'un poste sur les deux collections ; elle seule applique ; les autres collections ne sont pas concernées', () {
-      for (final c in facturesTiersCollectionsSync) {
-        expect(refusEcritureFactureTiers(c, mere: false)!.code, 'emission_reservee_mere');
+    test("la mère refuse l'écriture d'un poste sur la pièce née du RELEVÉ et l'ancienne collection d'avoirs ; elle accepte celle d'un poste sur la pièce née des LIGNES, les tiers, règlements et lettrages", () {
+      // Pièce née du relevé de M9 (origine absente ou `releve`) : réservée à la mère, qui tient la normalisation.
+      for (final c in [colFacturesTiers, colAvoirsTiersAncienne]) {
+        expect(refusEcritureFactureTiers(c, mere: false)!.code, 'emission_reservee_mere', reason: c);
+        expect(refusEcritureFactureTiers(c, mere: false, champs: {'origine': 'releve'})!.code, 'emission_reservee_mere', reason: c);
         expect(refusEcritureFactureTiers(c, mere: true), isNull);
       }
+      // BE 8 : la pièce née des lignes s'écrit sur le poste émetteur (numéro provisoire) ; seul le numéro MECeF du boîtier lui est refusé.
+      expect(refusEcritureFactureTiers(colFacturesTiers, mere: false, champs: {'origine': 'lignes', 'numero': 'FT-2026-PROV-PF1-0001'}), isNull);
+      expect(refusEcritureFactureTiers(colFacturesTiers, mere: false, champs: {'montantAvoirs': 5}, actuelle: {'origine': 'lignes'}), isNull);
+      expect(refusEcritureFactureTiers(colFacturesTiers, mere: false, champs: {'numeroMecef': 'FAUX'}, actuelle: {'origine': 'lignes'})!.code, 'emission_reservee_mere');
+      for (final c in [colTiersPayeurs, colReglementsTiers, colLettragesTiers]) {
+        expect(refusEcritureFactureTiers(c, mere: false), isNull, reason: c);
+      }
       expect(refusEcritureFactureTiers('factures', mere: false), isNull);
-      expect(facturesTiersCollectionsSync, ['facturesTiers', 'avoirsTiers']);
+      expect(facturesTiersCollectionsSync, ['facturesTiers', 'tiersPayeurs', 'reglementsTiers', 'lettragesTiers', 'avoirsTiers']);
+      expect(colAvoirsTiers, 'avoirs', reason: "BE 12 : une seule collection d'avoirs");
     });
   });
 

@@ -1,0 +1,17 @@
+{
+ "id": "cfg-analyse-fiche",
+ "titre": "Fiche analyse",
+ "libelle": "Fiche analyse",
+ "domaine": "Accueil",
+ "module": "CFG",
+ "moduleLibelle": "Tarification & information patient",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "cfg-analyse-fiche"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 1092
+}

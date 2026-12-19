@@ -1067,7 +1067,7 @@
   },
   {
    "entree": {
-    "nom": "motif vide : formulaire en erreur (le motif est obligatoire, RG-12), rien n'est écrit",
+    "nom": "motif vide : formulaire en erreur (le motif est obligatoire), rien n'est écrit",
     "facture": {
      "id": "FACxmvwc2y15q7ln8",
      "statut": "actif",

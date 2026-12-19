@@ -32,7 +32,7 @@ const String domaineComptes = 'baguidi-clinique.bj';
 /// L'identifiant de l'administrateur système.
 const String identifiantAdmin = 'admin@$domaineComptes';
 
-const String _sourcePersonnel = 'Personnel réel de la Clinique Baguidi (Direction, 08/11/2026) ; champs personnels non remis, salaire d’attente à confirmer';
+const String _sourcePersonnel = 'Personnel réel de la Clinique Baguidi (Direction) ; champs personnels non remis, salaire d’attente à confirmer';
 
 /// Les douze vacataires des spécialités (J5), FICTIFS : aucun nom de personne, aucun cabinet, aucun numéro de téléphone.
 const List<(String, String)> _vacataires = [
@@ -74,16 +74,21 @@ void _personnel(Contexte ctx) {
         'poste': a.poste,
         'service': a.service,
         'categorie': '',
+        // AW (23/11/2026) : les QUATRE valeurs d'attente de chaque agent sont marquées (catégorie et CNSS non remis : « à renseigner », jamais inventés).
+        'categorieProvisoire': true,
         'salaireBase': a.salaire,
         'salaireProvisoire': true,
         // Date d'attente : le début de la fenêtre du jeu. La vraie date d'embauche n'a pas été remise ; le moteur de paie en a besoin pour l'ancienneté.
         'dateEmbauche': Contexte.date(Contexte.debutFenetre),
         'dateEmbaucheProvisoire': true,
         'cnss': '',
+        'cnssProvisoire': true,
         'telephone': '',
         'situation': '',
         'statut': 'actif',
         'source': _sourcePersonnel,
+        // Agent rattaché à un compte du jeu : marqué fictif avec lui (Direction, 23/11/2026).
+        'fictif': true,
       }
   ]);
   ctx.note('personnes : ${_agents.length} agents réels, champs personnels vides, salaires d\'attente marqués salaireProvisoire');
@@ -105,6 +110,8 @@ void _comptes(Contexte ctx) {
       'echecs': 0,
       'creeLe': creeLe,
       'motDePasseADefinir': true,
+      // Compte du JEU : marqué fictif (Direction, 23/11/2026). Un build sans jeu ne le contient pas ; le vidage du jeu le retire (jamais le compte connecté ni un administrateur d'installation).
+      'fictif': true,
     },
     for (var i = 0; i < _agents.length; i++)
       {
@@ -122,6 +129,7 @@ void _comptes(Contexte ctx) {
         'echecs': 0,
         'creeLe': creeLe,
         'motDePasseADefinir': true,
+        'fictif': true,
       },
   ]);
   ctx.note('personnes : ${_agents.length + 1} comptes actifs sans mot de passe ni empreinte (collection `identifiants` absente du jeu)');
@@ -142,6 +150,7 @@ void _soignants(Contexte ctx) {
         'secteurs': secteurs,
         'statut': 'actif',
         'source': 'Dérivé du personnel de la Clinique Baguidi',
+        'fictif': true,
       };
   final medecin = _agents.firstWhere((a) => a.role == 'medecin');
   final infirmier = _agents.firstWhere((a) => a.role == 'infirmier');

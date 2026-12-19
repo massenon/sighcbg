@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -7,7 +9,7 @@ plugins {
 // SIGNATURE DE PRODUCTION (E4702). Aucune clé n'est dans le dépôt : elle se lit dans `android/key.properties` (ignoré par git, modèle `key.properties.exemple`) ou, à défaut,
 // dans les variables d'environnement SIGH_KEYSTORE, SIGH_KEYSTORE_PASSWORD, SIGH_KEY_ALIAS, SIGH_KEY_PASSWORD. SANS clé complète, la construction « release » ÉCHOUE (plus de
 // signature avec la clé de débogage). Le build de débogage n'est pas concerné. Procédure : docs/guides/SIGNATURE-ANDROID.md.
-val cleProprietes = java.util.Properties().apply {
+val cleProprietes = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }

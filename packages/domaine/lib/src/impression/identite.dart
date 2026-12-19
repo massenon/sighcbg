@@ -20,7 +20,7 @@ class IdentiteClinique {
     'nom': 'CLINIQUE BAGUIDI « L’AS DU CŒUR »',
     'nomCourt': 'CLINIQUE BAGUIDI',
     'activite': 'CENTRE DE MÉDECINE DU TRAVAIL, MÉDECINE GÉNÉRALE',
-    'forme': '',
+    'forme': 'Établissement',
     'slogan': 'Votre bien-être est notre raison d’être.',
     'adresse': 'Quartier Zongo II, Parakou',
     'bp': '02 BP : 105 PARAKOU (Rép. du Bénin)',
@@ -38,13 +38,19 @@ class IdentiteClinique {
     'devise': 'FCFA',
     'codeDevise': 'XOF',
     'logo': 'assets/img/logo.jpeg',
-    'regimeTva': '',
+    // Par défaut la clinique est EXONÉRÉE de TVA (décision de la Direction, 23/11/2026) ; le régime d'imposition reste à renseigner.
+    'regimeTva': 'exonere',
+    'regimeImposition': '',
   };
+
+  /// LES LIBELLÉS AFFICHÉS DES RÔLES DE CETTE INSTALLATION (décision du 09/12/2026, point E) : le DÉFAUT du réglage `roles.libellesAffiches` (`securite/libelles_roles.dart`), entrées
+  /// « identifiant=Libellé ». Les identifiants ne changent jamais ; la Direction règle les libellés par une nouvelle version datée.
+  static const String libellesRolesDefaut = 'da=Direction ; agentadmin=Agent Administratif';
 
   /// Les champs qu'une surcharge peut porter (les autres clés d'une fiche enregistrée, options d'impression comprises, sont ignorées ici).
   static const champs = [
     'sigle', 'nom', 'nomCourt', 'activite', 'forme', 'slogan', 'adresse', 'bp', 'telephones', 'email', 'ifu', 'ifuDate', 'rccm', 'rccmDate', 'enregistrement', 'autorisation', 'formuleArrete', 'formulePolitesse',
-    'pays', 'telephoneRdv', 'devise', 'codeDevise', 'logo', 'regimeTva'
+    'pays', 'telephoneRdv', 'devise', 'codeDevise', 'logo', 'regimeTva', 'regimeImposition'
   ];
 
   /// Le nom de la clinique que la mère exige en confirmation d'une réinitialisation de production (`_clinique` de `mere.dart`, `nomClinique` du
@@ -103,6 +109,7 @@ class IdentiteClinique {
 
   /// Le régime de TVA tel que `cfg-fiscalite` l'affiche : vide tant que la Direction ne l'a pas renseigné.
   static String get regimeTva => _texte('regimeTva');
+  static String get regimeImposition => _texte('regimeImposition');
 
   static String get sigle => _texte('sigle');
   static String get nom => _texte('nom');
@@ -147,6 +154,10 @@ class IdentiteClinique {
   /// N° d'enregistrement / d'inscription (0416/ONMB/ATL/2002, Ordre national des médecins du Bénin, 06/11/2026) : imprimé à l'en-tête.
   static String get enregistrement => _texte('enregistrement');
 
+  /// Le n° d'AUTORISATION D'OUVERTURE tel que les écrans le montrent (Direction, 26/11/2026) : la saisie quand il y en a une, sinon le n° d'enregistrement de la clinique
+  /// (c'est le même numéro pour la Direction). L'en-tête, lui, n'imprime que ce qui est saisi ([ligneAutorisation]) et ne répète jamais deux fois le même numéro.
+  static String get autorisationOuverture => autorisation.isNotEmpty ? autorisation : enregistrement;
+
   /// N° d'autorisation d'ouverture : vide tant que la Direction ne l'a pas renseigné.
   static String get autorisation => _texte('autorisation');
   static String get formuleArrete => _texte('formuleArrete');
@@ -181,7 +192,7 @@ class IdentiteClinique {
   static String get ligneEnregistrement => enregistrement.isEmpty ? '' : 'N° D’ENREGISTREMENT $enregistrement';
 
   /// En-tête, ligne de l'autorisation d'ouverture. Vide si le numéro n'est pas renseigné (aucun libellé orphelin).
-  static String get ligneAutorisation => autorisation.isEmpty ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
+  static String get ligneAutorisation => autorisation.isEmpty || autorisation == enregistrement ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
 
   /// En-tête, ligne fiscale : « IFU : …   RCCM : … ». Chaque mention n'apparaît qu'avec sa valeur.
   static String get ligneFiscale => [if (ifu.isNotEmpty) 'IFU : $ifu', if (rccm.isNotEmpty) 'RCCM : $rccm'].join('   ');
@@ -227,6 +238,7 @@ const List<String> champsIdentiteLegale = [
   'formuleArrete',
   'formulePolitesse',
   'regimeTva',
+  'regimeImposition',
 ];
 
 /// L'identité qu'une PIÈCE imprime : la version en force à sa date, ou la semence.
@@ -265,6 +277,7 @@ class IdentiteImprimee {
     required this.formuleArrete,
     required this.formulePolitesse,
     required this.regimeTva,
+    required this.regimeImposition,
     this.version,
     this.debut,
     this.fin,
@@ -299,6 +312,7 @@ class IdentiteImprimee {
         formuleArrete: IdentiteClinique.formuleArrete,
         formulePolitesse: IdentiteClinique.formulePolitesse,
         regimeTva: IdentiteClinique.regimeTva,
+        regimeImposition: IdentiteClinique.regimeImposition,
         version: 1,
       );
 
@@ -336,6 +350,7 @@ class IdentiteImprimee {
       formuleArrete: t('formuleArrete', semence.formuleArrete),
       formulePolitesse: t('formulePolitesse', semence.formulePolitesse),
       regimeTva: t('regimeTva', semence.regimeTva),
+      regimeImposition: t('regimeImposition', semence.regimeImposition),
       version: f['version'] is num ? (f['version'] as num).toInt() : null,
       debut: f['debut'] == null ? null : '${f['debut']}',
       fin: f['fin'] == null ? null : '${f['fin']}',
@@ -343,7 +358,7 @@ class IdentiteImprimee {
   }
 
   final String sigle, nom, nomCourtFiche, activite, slogan, forme, adresse, bp, pays, telephoneRdv, email, ifu, ifuDate, rccm, rccmDate, enregistrement, autorisation;
-  final String autorisationExerciceMotif, devise, codeDevise, logo, formuleArrete, formulePolitesse, regimeTva;
+  final String autorisationExerciceMotif, devise, codeDevise, logo, formuleArrete, formulePolitesse, regimeTva, regimeImposition;
   final String? autorisationExercice;
   final List<String> telephones;
 
@@ -372,7 +387,10 @@ class IdentiteImprimee {
 
   String get ligneCoordonnees => [if (bp.isNotEmpty) bp, if (telephones.isNotEmpty) 'TÉL. : ${telephones.join('  /  ')}'].join('   ');
   String get ligneEnregistrement => enregistrement.isEmpty ? '' : 'N° D’ENREGISTREMENT $enregistrement';
-  String get ligneAutorisation => autorisation.isEmpty ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
+  String get ligneAutorisation => autorisation.isEmpty || autorisation == enregistrement ? '' : 'AUTORISATION D’OUVERTURE $autorisation';
+
+  /// Le n° d'autorisation d'ouverture montré aux écrans : la saisie, sinon le n° d'enregistrement ([IdentiteClinique.autorisationOuverture]).
+  String get autorisationOuverture => autorisation.isNotEmpty ? autorisation : enregistrement;
   String get ligneFiscale => [if (ifu.isNotEmpty) 'IFU : $ifu', if (rccm.isNotEmpty) 'RCCM : $rccm'].join('   ');
   String get ligneEmail => email.isEmpty ? '' : 'E-mail : $email';
 
@@ -412,5 +430,6 @@ class IdentiteImprimee {
         'formuleArrete': formuleArrete,
         'formulePolitesse': formulePolitesse,
         'regimeTva': regimeTva,
+        'regimeImposition': regimeImposition,
       };
 }

@@ -9,6 +9,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../m5/res_commun.dart' show profilLabo;
 import '../m6/stock_crud.dart';
+import '../m8/facture_sortie_vue.dart' show champPrestationTarifee;
 import 'hos_commun.dart';
 
 /// `m3-soins` — « Feuille de soins » : la file des actes prescrits à exécuter (infirmiers et sages-femmes), puis le registre des actes réalisés au
@@ -29,7 +30,7 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Chaque acte est rattaché à une admission et au soignant qui l’a exécuté (RG-12). Les actes figurent dans la fiche du patient. '
+      'Chaque acte est rattaché à une admission et au soignant qui l’a exécuté. Les actes figurent dans la fiche du patient. '
       'Un acte prescrit et non coché est réputé non fait : la validation enregistre l’heure d’exécution en regard de l’heure de prescription.';
 
   /// `PR.peutExecuterSoin()` : la capacité « exécuter les soins » de la FONCTION de l'agent (déduite du rôle tant que la coque n'expose pas la fonction).
@@ -62,6 +63,7 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
             requis: true,
             col: ColChamp.plein,
             options: [for (final a in hosActesSoins) OptionChamp(a)]),
+        champPrestationTarifee(m),
         const ChampDef(nom: 'produit', libelle: 'Produit administré'),
         const ChampDef(nom: 'quantite', libelle: 'Quantité', type: TypeChamp.nombre),
         const ChampDef(nom: 'soignant', libelle: 'Soignant', requis: true),
@@ -142,7 +144,8 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
 
   /// « Marquer le soin fait » : refus NOMMÉ sans la capacité ; sinon confirmation, puis l'ordonnance reçoit `statutActes`/`actesFaitsLe`/`actesFaitsPar`
   /// et la tâche est close avec l'heure et l'agent (`PR.terminer`).
-  Future<void> _soinFait(BuildContext ctx, Fiche tache) async {
+  /// Public et statique (23/11/2026) : le poste de soins par service (`m3-poste-soins`) exécute un ordre par CE geste, avec le même refus nommé, sans le recopier.
+  static Future<void> soinFait(BuildContext ctx, Fiche tache) async {
     final c = ContexteEcran.of(ctx);
     if (!peutExecuter(c)) {
       ToastsSigh.afficher(ctx, 'Cette validation revient aux infirmiers.',
@@ -187,7 +190,7 @@ class EcranSoins extends StatelessWidget with EcranMaquette {
         vide: 'Aucun acte prescrit en attente.',
         icone: LucideIcons.check,
         action: 'Marquer le soin fait',
-        surAction: (ctx, tache) => _soinFait(ctx, tache),
+        surAction: (ctx, tache) => soinFait(ctx, tache),
       ),
       const SizedBox(height: 16),
       ListenableBuilder(

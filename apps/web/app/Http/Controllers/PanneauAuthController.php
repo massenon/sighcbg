@@ -23,9 +23,11 @@ class PanneauAuthController extends Controller
             return back()->withErrors(['courriel' => 'Identifiants refusés.'])->onlyInput('courriel');
         }
         $r->session()->regenerate();
+        // Lot K : le mot de passe seul n'ouvre pas le panneau d'un compte à double authentification ; le code du téléphone est demandé à la page suivante.
+        $r->session()->forget('panneau_totp_ok');
         DB::table('relais_audit')->insert(['quand' => (int) (microtime(true) * 1000), 'acteur' => $donnees['courriel'], 'action' => 'connexion', 'detail' => $r->ip()]);
 
-        return redirect()->route('panneau.tableau');
+        return redirect()->route($r->user()->totp_actif ? 'panneau.totp' : 'panneau.tableau');
     }
 
     public function deconnecter(Request $r): RedirectResponse

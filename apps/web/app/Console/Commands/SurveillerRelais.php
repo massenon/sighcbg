@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Relais\Format;
 use App\Relais\Surveillance;
 use App\Relais\Synchro\Historique;
+use App\Relais\Synchro\Silences;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +24,11 @@ class SurveillerRelais extends Command
         Historique::echantillonnerRelais();
         Historique::purger();
         Surveillance::evaluer();
+        // Lot G (24/11/2026) : l'alerte de silence PAR POSTE (fileul, téléphone, mère), ouverte ou fermée d'elle-même au retour de l'appareil.
+        [$ouverts, $fermes] = Silences::evaluer();
+        if ($ouverts + $fermes > 0) {
+            $this->info("Silences : $ouverts ouvert(s), $fermes fermé(s).");
+        }
         $this->info('Surveillance évaluée.');
 
         return self::SUCCESS;

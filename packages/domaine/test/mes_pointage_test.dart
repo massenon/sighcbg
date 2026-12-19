@@ -8,6 +8,11 @@ import 'aide_vecteurs.dart';
 
 Map<String, Object?> m(Object? x) => (x as Map).cast<String, Object?>();
 
+/// ÉCART DATÉ 23/11/2026 (BF 3 : aucun rôle nommé dans un refus) : la maquette liste les rôles habilités ; le domaine nomme le droit à détenir.
+Object? ecartPointage(Object? v) => v is String
+    ? v.replaceAll('au poste d’un habilité (surveillant, Directrice Administrative, Direction, administrateur).', 'au poste d’un rôle qui détient le droit « Pointer par badge » (fiche de droits du rôle).')
+    : v;
+
 void main() {
   final j = lireVecteurs('mes_pointage');
   final monde = m(j['monde']);
@@ -32,7 +37,7 @@ void main() {
     });
   });
 
-  group('lire une rubrique : l\'agent de la session, et aucun autre (RG-13)', () {
+  group('lire une rubrique : l\'agent de la session, et aucun autre', () {
     for (final c in liste(j['lectures'])) {
       test(c['nom'] as String, () {
         final r = lireMes(rubriqueId: c['rubrique'], acteur: c['acteur'] as String, personnelActif: personnelActif, collections: collections, notes: notes);
@@ -131,7 +136,7 @@ void main() {
           }
         } else {
           final extra = r.refus!.extra['delai'];
-          expect([r.refus!.code, r.refus!.motif, r.refus!.geste, extra], [a['code'], a['motif'], a['geste'], a['delai']]);
+          expect([r.refus!.code, r.refus!.motif, r.refus!.geste, extra], [a['code'], ecartPointage(a['motif']), a['geste'], a['delai']]);
         }
       });
     }

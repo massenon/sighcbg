@@ -37,7 +37,16 @@ Magasin magasin({bool vide = false}) {
   return Magasin({
     'audit': const <M>[],
     'rbac': fl(jsonDecode(File('test/fixtures/jeu_reference/rbac.json').readAsStringSync())),
-    if (!vide) for (final e in jeu.entries) e.key: fl(e.value),
+    // ÉCART DATÉ 23/11/2026 : la notification « Les choses à renseigner » (personnel sans catégorie ni CNSS) n'existe pas dans la maquette ; la sonde porte des agents COMPLETS
+    // pour que le compte du badge reste celui de la maquette (la notification a son test : `personnel_a_renseigner_notif_test.dart`).
+    if (!vide)
+      for (final e in jeu.entries)
+        e.key: e.key == 'personnel'
+            ? [
+                for (final a in fl(e.value))
+                  {...a, for (final c in const ['salaireBase', 'dateEmbauche', 'categorie', 'cnss']) c: (a[c] ?? '').toString().trim().isEmpty ? 'x' : a[c]}
+              ]
+            : fl(e.value),
   }, 'POSTE', ref);
 }
 
@@ -111,12 +120,12 @@ void main() {
       expect(find.byKey(const Key('recherche-vide')), findsOneWidget, reason: 'moins de deux caractères : le modal le dit');
       await t.enterText(find.byKey(const Key('recherche-champ')), 'amox');
       await t.pump();
-      final resultat = find.byKey(const Key('resultat:m6-produits:AMOXICILLINE 500 MG'));
+      final resultat = find.byKey(const Key('resultat:m6-produit-fiche:AMOXICILLINE 500 MG'));
       expect(resultat, findsOneWidget);
       expect(find.textContaining('MED001'), findsOneWidget, reason: 'le détail du produit : code, stock, unité');
       await toucher(t, resultat);
       expect(modaleOuverte(), isFalse, reason: 'le clic referme le modal');
-      expect(ecranCourant(t), 'm6-produits', reason: 'et ouvre l\'écran visé');
+      expect(ecranCourant(t), 'm6-produit-fiche', reason: 'et ouvre la FICHE du produit (23/11/2026), non plus la liste');
       await fin(t);
     });
 
@@ -142,7 +151,7 @@ void main() {
       await toucher(t, find.byKey(const Key('recherche-globale')));
       await t.enterText(find.byKey(const Key('recherche-champ')), 'amox');
       await t.pump();
-      expect(find.byKey(const Key('resultat:m6-produits:AMOXICILLINE 500 MG')), findsNothing, reason: 'm6-produits est fermé à la réception');
+      expect(find.byKey(const Key('resultat:m6-produit-fiche:AMOXICILLINE 500 MG')), findsNothing, reason: 'm6-produits est fermé à la réception');
       expect(find.byKey(const Key('recherche-aucun')), findsOneWidget);
       expect(find.text('Aucun résultat pour « amox ».'), findsOneWidget);
       await t.enterText(find.byKey(const Key('recherche-champ')), 'pachetol');
@@ -446,7 +455,18 @@ void main() {
         final maillons = [
           for (final w in t.widgetList<Text>(find.descendant(of: find.byKey(const Key('fil-ariane')), matching: find.byType(Text)))) w.data
         ];
-        expect(maillons, [for (final x in (e.value as List)) '$x'], reason: e.key);
+        // Écarts voulus par la Direction : « Financier » (maquette) s'appelait « Finances » (20/11/2026) ; depuis le 08/12/2026, « Caisse » pour la facturation, « Compta » pour la
+        // comptabilité et le MECeF ; « Tarifs et prix » est à l'Accueil, rangée « Tarification & information patient ».
+        // ADAPTÉ (décision du 08/12/2026, nuit, A ter) : au ruban « Caisse », l'état de caisse est rangé au méga-menu « Encaissements & caisse ».
+        const ecarts = {
+          'm8-caisse': ['Accueil', 'Caisse', 'Encaissements & caisse', 'État de caisse journalier'],
+          // ADAPTÉ (décision du 08/12/2026, nuit, « rubans par parcours ») : la rangée M12 s'appelle « Comptabilité courante » au ruban « Compta ».
+          'm12-ecritures': ['Accueil', 'Compta', 'Comptabilité courante', 'Écritures comptables'],
+          'cfg-tarifs': ['Accueil', 'Tarification & information patient', 'Tarifs et prix'],
+          // ADAPTÉ (décision du 10/12/2026, « Tableau de bord de l'Administrateur ») : du méga-menu « Pilotage & analyse » à celui des tableaux de bord par poste.
+          'dash-admin': ['Accueil', 'Pilotage', 'Tableaux de bord par poste', 'Administrateur'],
+        };
+        expect(maillons, ecarts[e.key] ?? [for (final x in (e.value as List)) '$x'], reason: e.key);
         await fin(t);
       }
     });

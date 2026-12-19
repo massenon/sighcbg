@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,8 @@ import 'package:sigh_domaine/sigh_domaine.dart';
 import '../../core/jetons_shell.dart';
 import '../../core/service_installation.dart';
 import '../../donnees/magasin.dart';
+import '../../import/classeur_xlsx.dart';
+import '../../import/selecteurs_import.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
@@ -20,10 +23,48 @@ class SelecteurLiasse {
   static void reinitialiser() => fichier = _natif;
 
   static Future<String?> _natif() async {
-    final f = await FilePicker.pickFile(dialogTitle: 'Liasse ou classeur à importer (JSON)', type: FileType.custom, allowedExtensions: const ['json']);
+    // Le classeur Excel au gabarit (11/12/2026) ou le document JSON au schéma d'import.
+    final f = await FilePicker.pickFile(dialogTitle: 'Liasse ou classeur à importer (.xlsx ou JSON)', type: FileType.custom, allowedExtensions: const ['xlsx', 'json']);
     return f?.path;
   }
 }
+
+/// Lit le fichier choisi : un classeur .xlsx (lecteur commun des modules d'importation, puis conversion du domaine au schéma d'import) ou un document JSON. La lecture des OCTETS reste
+/// ici ; la conversion et la validation sont celles du domaine ([lireDocumentFiscalClasseur], [lireDocumentFiscal]). Un fichier illisible ou d'un autre format est un refus NOMMÉ.
+VerdictLectureFiscale lireFichierFiscal(String chemin) {
+  final ext = chemin.contains('.') ? chemin.split('.').last.toLowerCase() : '';
+  if (ext != 'xlsx' && ext != 'json') {
+    return VerdictLectureFiscale.refus(RefusImportFiscal('FORMAT_NON_PRIS_EN_CHARGE',
+        'Le fichier « ${chemin.split(RegExp(r'[\\/]')).last} » n’est ni un classeur Excel (.xlsx) ni un document JSON (.json) : un ancien classeur .xls, un PDF ou un CSV ne s’importe pas ici.',
+        'Enregistrer le classeur au format .xlsx (modèle « Télécharger le modèle .xlsx »), ou choisir le document JSON.'));
+  }
+  try {
+    if (ext == 'json') return lireDocumentFiscal(File(chemin).readAsStringSync());
+    final octets = File(chemin).readAsBytesSync();
+    if (octets.isEmpty) return VerdictLectureFiscale.refus(const RefusImportFiscal('FICHIER_VIDE', 'Le fichier est vide.', 'Choisir le classeur de liasse ou de baseline à importer.'));
+    final List<FeuilleXlsx> feuilles;
+    try {
+      feuilles = lireClasseur(octets);
+    } on FormatException catch (e) {
+      return VerdictLectureFiscale.refus(RefusImportFiscal('CLASSEUR_ILLISIBLE', 'Le classeur ne peut pas être lu (${e.message}).',
+          'Ouvrir le fichier dans le tableur, l’enregistrer au format .xlsx (classeur Excel, non chiffré), puis le réimporter.'));
+    } catch (e) {
+      return VerdictLectureFiscale.refus(RefusImportFiscal('CLASSEUR_ILLISIBLE', 'Le classeur ne peut pas être lu ($e).',
+          'Ouvrir le fichier dans le tableur, l’enregistrer au format .xlsx (classeur Excel, non chiffré), puis le réimporter.'));
+    }
+    return lireDocumentFiscalClasseur([for (final f in feuilles) (nom: f.nom, lignes: f.lignes)]);
+  } on FileSystemException catch (e) {
+    return VerdictLectureFiscale.refus(RefusImportFiscal('FICHIER_ILLISIBLE', 'Le fichier ne peut pas être lu (${e.message}).', 'Vérifier le chemin et les droits du dossier.'));
+  }
+}
+
+/// Le MODÈLE .xlsx d'un genre (gabarit documenté, feuille « Instructions » ; la liasse pré-remplie de la structure des feuillets, sans aucun montant), en octets.
+Uint8List modeleFiscalXlsx(String genre) => ecrireClasseur([
+      for (final f in docFiscalModele(genre, structure: genre == docFiscalLiasse ? cpcGabaritLiasse : null))
+        FeuilleXlsx(f.nom, f.lignes,
+            entete: f.nom != docFiscalFeuilleInstructions,
+            largeurs: f.nom == docFiscalFeuilleInstructions ? const [24, 120] : [for (final _ in (f.lignes.isEmpty ? const <Object?>[] : f.lignes.first)) 18.0]),
+    ]);
 
 /// `m12-liasse-import` — « Import de la liasse fiscale » : poser une VERSION DATÉE (source, date de dépôt, auteur) de la liasse déposée à la DGI ou du classeur de baseline, voir les versions
 /// importées, en archiver une.
@@ -41,11 +82,6 @@ class EcranLiasseImport extends StatefulWidget with EcranMaquette {
   String get titre => 'Import de la liasse fiscale';
   @override
   String get description => 'Importer la liasse déposée et le classeur de baseline en versions datées (source, date de dépôt, auteur), voir les versions et celle qui fait foi.';
-  @override
-  String get regle =>
-      'Rien n’est inventé ni recalculé : le document est cité tel que déposé, avec ses propres écarts. Une version nouvelle s’ajoute, la plus récente fait foi, une version se retire par archivage motivé '
-      '(jamais supprimée, RG-14). Le journal d’audit garde l’identité, la source et des nombres de lignes, jamais un montant.';
-
   @override
   State<EcranLiasseImport> createState() => _EtatLiasseImport();
 }
@@ -93,14 +129,8 @@ class _EtatLiasseImport extends State<EcranLiasseImport> {
       setState(() => _refus = const RefusImportFiscal('FICHIER_ABSENT', 'Aucun fichier choisi.', 'Choisir le document à importer.'));
       return;
     }
-    String texte;
-    try {
-      texte = File(chemin).readAsStringSync();
-    } on FileSystemException catch (e) {
-      setState(() => _refus = RefusImportFiscal('FICHIER_ILLISIBLE', 'Le fichier ne peut pas être lu (${e.message}).', 'Vérifier le chemin et les droits du dossier.'));
-      return;
-    }
-    final v = lireDocumentFiscal(texte);
+    // Classeur .xlsx au gabarit ou document JSON (11/12/2026) : même validation stricte, refus nommés.
+    final v = lireFichierFiscal(chemin);
     setState(() {
       _refus = v.refus;
       _lu = v.document;
@@ -111,6 +141,33 @@ class _EtatLiasseImport extends State<EcranLiasseImport> {
         _source.text = d.sourcePortee ?? '';
       }
     });
+  }
+
+  /// « Télécharger le modèle .xlsx » : le gabarit documenté, enregistré par le sélecteur commun des modules d'importation (injectable en test).
+  Future<void> _telechargerModele(String genre) async {
+    final nom = genre == docFiscalLiasse ? 'modele-liasse-fiscale.xlsx' : 'modele-classeur-baseline.xlsx';
+    final chemin = await SelecteursImport.enregistrer(nom, modeleFiscalXlsx(genre));
+    if (!mounted || chemin == null) return;
+    ToastsSigh.afficher(context, 'Modèle enregistré.', type: TypeToast.succes, detail: chemin);
+  }
+
+  /// L'aperçu d'un document accepté : ce qu'il dit de lui-même (jamais un montant au journal ; ici, à l'écran de qui importe).
+  String _apercu(DocumentFiscalLu d) {
+    final x = d.contenu;
+    if (d.genre == docFiscalLiasse) {
+      final dep = (x['DEPOT'] as Map).cast<String, Object?>();
+      String res(String ref) {
+        for (final l in (x['RESULTAT'] as List).cast<Map>()) {
+          if (l['ref'] == ref) return money(l['n']);
+        }
+        return '—';
+      }
+
+      return 'Aperçu : ${dep['denomination']} (IFU ${dep['ifu']}), dépôt du ${_jour(dep['dateDepot'])}, code ${dep['code']} — exercices ${dep['exerciceN']} et ${dep['exerciceN1']} ; '
+          'chiffre d’affaires (XB) ${res('XB')}, résultat net (XI) ${res('XI')}.';
+    }
+    return 'Aperçu : classeur ${x['annee']} — chiffre d’affaires ${money(x['totalChiffreAffaires'])}, charges d’exploitation ${money(x['totalCharges'])}, résultat ${money(x['resultat'])} ; '
+        '${nombre((x['depenses'] as List).length)} poste(s) de dépense.';
   }
 
   void _importer(ContexteEcran c) {
@@ -213,23 +270,6 @@ class _EtatLiasseImport extends State<EcranLiasseImport> {
         child: NoteSigh(r.message, key: const Key('liasse:refus'), ton: TonSigh.danger, icone: LucideIcons.ban));
   }
 
-  /// Ce qui fait foi pour un genre, ou « aucune importée » : jamais un zéro qui se lirait comme un solde.
-  Widget _enForce(String genre, String quoi, List<VersionFiscale> versions) {
-    final f = versions.where((v) => v.etat == versionFiscaleEnForce).firstOrNull?.fiche;
-    if (f == null) {
-      return NoteSigh('Aucune $quoi n’est importée : les écrans qui la lisent le disent et n’inventent aucun chiffre. Importer un document ci-dessous (geste réservé), sur le poste mère.',
-          key: Key('liasse:aucune-$genre'), ton: TonSigh.attention, icone: LucideIcons.triangleAlert);
-    }
-    final demo = ((f['contenu'] as Map?)?['DEPOT'] as Map?)?['demonstration'];
-    final estDemo = f['demonstration'] == true || ('${demo ?? ''}'.isNotEmpty);
-    return NoteSigh(
-        'En force : exercice ${f['exercice']}, déposée le ${_jour(f['dateEffet'])}, source « ${f['source']} », importée par ${f['importePar']} le ${_jour(f['importeLe'])}.'
-        '${estDemo ? ' $cpbMentionDemonstration' : ''}',
-        key: Key('liasse:en-force-$genre'),
-        ton: estDemo ? TonSigh.attention : TonSigh.succes,
-        icone: estDemo ? LucideIcons.triangleAlert : LucideIcons.circleCheck);
-  }
-
   /// Les demandes d'import transmises à la mère : en attente, appliquée (avec la référence de la version écrite) ou refusée avec son motif NOMMÉ. Jamais le contenu du document.
   Widget _demandes(List<Map<String, Object?>> demandes) {
     return MiniTableauSigh(colonnes: [
@@ -309,29 +349,43 @@ class _EtatLiasseImport extends State<EcranLiasseImport> {
                 ton: TonSigh.info,
                 icone: LucideIcons.send)
           else if (!peut)
-            const NoteSigh('Lecture seule : importer ou archiver une version est le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » (comptable et DAF d’origine, réglable dans « Rôles et permissions › Gestes réservés »).',
+            const NoteSigh('Lecture seule : importer ou archiver une version est le geste réservé « Importer ou archiver la liasse fiscale déposée et le classeur de baseline » (comptable, Direction et administrateur d’origine, réglable dans « Rôles et permissions › Gestes réservés »).',
                 key: Key('liasse:lecture'), ton: TonSigh.info, icone: LucideIcons.lock),
           if ((fileul && peut) || !peut) const SizedBox(height: 12),
-          CarteSigh(titre: 'Ce qui fait foi', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _enForce(docFiscalLiasse, 'liasse déposée', liasses),
-            const SizedBox(height: 8),
-            _enForce(docFiscalClasseur, 'classeur de baseline', classeurs),
-          ])),
+          // Direction, 23/11/2026 : la carte « Ce qui fait foi » est retirée (la version en force reste lue par le code, `_enForce`).
           if (peut) ...[
             const SizedBox(height: 16),
             CarteSigh(
               titre: 'Importer un document',
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text(
-                    'Le fichier est un document JSON au schéma des documents d’import (liasse : en-tête « DEPOT », bilan, compte de résultat, flux, notes 11 et 34, écarts ; classeur : douze mois, postes de dépense, contrôle). '
-                    'Il est vérifié sans rien écrire : une clé inconnue, un type faux ou un total qui ne se recoupe pas est refusé, nommément, avec l’endroit fautif.',
+                    'Le fichier est un CLASSEUR EXCEL (.xlsx) au gabarit du modèle — une feuille par partie du document (liasse : DEPOT, BILAN_ACTIF, BILAN_PASSIF, RESULTAT, FLUX, DISPONIBILITES, SYNTHESE, ECARTS, NOTES ; '
+                    'classeur de baseline : CLASSEUR, CHIFFRE_AFFAIRES, DEPENSES, HORS_EXPLOITATION), feuille « Instructions » à l’appui — ou un document JSON au schéma des documents d’import. '
+                    'Il est vérifié sans rien écrire : une feuille ou une colonne inconnue, une cellule illisible, un type faux ou un total qui ne se recoupe pas est refusé, nommément, avec l’endroit fautif (feuille, ligne, colonne).',
                     style: TextStyle(fontSize: 13, color: JetonsShell.slate600)),
                 const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  BoutonSigh(
+                      key: const Key('liasse:modele-liasse'),
+                      libelle: 'Télécharger le modèle .xlsx (liasse)',
+                      icone: LucideIcons.fileDown,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () => _telechargerModele(docFiscalLiasse)),
+                  BoutonSigh(
+                      key: const Key('liasse:modele-classeur'),
+                      libelle: 'Télécharger le modèle .xlsx (classeur de baseline)',
+                      icone: LucideIcons.fileDown,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () => _telechargerModele(docFiscalClasseur)),
+                ]),
+                const SizedBox(height: 12),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: _champ('Fichier (JSON)', _chemin, const Key('liasse:fichier'))),
+                  Expanded(child: _champ('Fichier à téléverser (.xlsx ou .json)', _chemin, const Key('liasse:fichier'))),
                   const SizedBox(width: 8),
                   BoutonSigh(
+                      key: const Key('liasse:parcourir'),
                       libelle: 'Parcourir',
+                      icone: LucideIcons.upload,
                       variante: VarianteBouton.secondaire,
                       onPressed: () async {
                         final f = await SelecteurLiasse.fichier();
@@ -349,6 +403,8 @@ class _EtatLiasseImport extends State<EcranLiasseImport> {
                       key: const Key('liasse:resume'),
                       ton: _lu!.estDemonstration ? TonSigh.attention : TonSigh.succes,
                       icone: LucideIcons.circleCheck),
+                  const SizedBox(height: 8),
+                  Text(_apercu(_lu!), key: const Key('liasse:apercu'), style: const TextStyle(fontSize: 13, color: JetonsShell.slate700)),
                   const SizedBox(height: 12),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(child: _champ('Date de dépôt (AAAA-MM-JJ)', _date, const Key('liasse:date'), indice: 'AAAA-MM-JJ')),

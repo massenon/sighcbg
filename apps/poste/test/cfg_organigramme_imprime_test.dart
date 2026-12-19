@@ -40,15 +40,16 @@ void main() {
     IdentiteClinique.reinitialiser();
   });
 
-  test('le jeu livré : dix-neuf postes, une fiche documentaire, deux pages, dix-huit abréviations', () {
+  test('le jeu livré : dix-neuf postes réels, un poste fictif de démonstration et le poste RBO créé le 25/11/2026, une fiche documentaire, deux pages, dix-neuf abréviations', () {
     final m = livre();
-    expect(m.collection('postes').actives.length, 19);
+    expect(m.collection('postes').actives.length, 21,
+        reason: '19 postes de la fiche FCH_GRH_006 + « Assistant de Direction » (fictif, 24/11/2026) + « Responsable Bloc Opératoire » (RBO, décision du 25/11/2026, effectif 0)');
     final f = fiche(m);
     expect(f.pages.length, 2);
     expect(f.pages[0], isA<PageGraphe>());
-    expect((f.pages[0] as PageGraphe).scene.cases.length, 19);
+    expect((f.pages[0] as PageGraphe).scene.cases.length, 21);
     expect((f.pages[1] as PageLegende).lignes.map((l) => l.code).toList(), [
-      'DG/MC', 'SM', 'MG', 'MP', 'CARH', 'RE', 'RM', 'RR', 'RL', 'RSI', 'RA', 'AR', 'FC', 'ADS', 'AES', 'CVA/ AIM', 'AS', 'RI'
+      'DG/MC', 'SM', 'MG', 'MP', 'CARH', 'RE', 'RM', 'RR', 'RL', 'RSI', 'RA', 'AR', 'FC', 'ADS', 'AES', 'CVA/ AIM', 'AS', 'RI', 'RBO'
     ]);
     expect(f.cartouche(0), ['Référence : FCH_GRH_006', 'Date : 03/05/2023', 'Version 01', 'Page 1 sur 2']);
     expect(f.cartouche(1).last, 'Page 2 sur 2');
@@ -76,23 +77,24 @@ void main() {
     final id = m.collection('postes').inserer({'poste': 'Responsable Qualité', 'code': 'RQ', 'parentId': 'PST001', 'role': 'agentadmin', 'effectif': 1, 'niveau': 3}).fiche['id'];
     var f = fiche(m);
     final scene = (f.pages[0] as PageGraphe).scene;
-    expect(scene.cases.length, 20);
+    expect(scene.cases.length, 22);
     expect(scene.cases.firstWhere((c) => c.id == id).texte, 'RQ');
     expect(scene.traits.any((t) => t.x2 == scene.cases.firstWhere((c) => c.id == id).cx), isTrue, reason: 'relié à son rattachement');
-    expect((f.pages[1] as PageLegende).lignes.map((l) => l.code), contains('RQ'));
-    expect((f.pages[1] as PageLegende).lignes.length, 19);
-    expect(f.pages.length, 2, reason: 'la dix-neuvième ligne tient encore sur la page');
+    expect([for (final pg in f.pages.skip(1)) ...(pg as PageLegende).lignes.map((l) => l.code)], contains('RQ'));
+    expect((f.pages[1] as PageLegende).lignes.length, 19, reason: 'la dix-neuvième ligne tient encore sur la page');
+    expect(f.pages.length, 3, reason: 'la vingtième (RQ, après RBO du 25/11/2026) passe à la page suivante');
 
     m.collection('postes').archiver('PST003');
     m.collection('postes').archiver(id);
     f = fiche(m);
     final s2 = (f.pages[0] as PageGraphe).scene;
     expect(s2.cases.any((c) => c.id == 'PST003' || c.id == id), isFalse);
-    expect(s2.cases.length, 18);
+    expect(s2.cases.length, 20);
+    expect(f.pages.length, 2);
     final codes = (f.pages[1] as PageLegende).lignes.map((l) => l.code).toList();
     expect(codes.contains('MG'), isFalse);
     expect(codes.contains('RQ'), isFalse);
-    expect(codes.length, 17);
+    expect(codes.length, 18);
   });
 
   test('« Page n sur N » suit le nombre RÉEL de pages : la légende qui déborde passe à la page suivante', () {
@@ -103,7 +105,7 @@ void main() {
     final f = fiche(m);
     expect(f.pages.length, 3);
     expect((f.pages[1] as PageLegende).lignes.length, 19);
-    expect((f.pages[2] as PageLegende).lignes.length, 2);
+    expect((f.pages[2] as PageLegende).lignes.length, 3);
     for (var i = 0; i < 3; i++) {
       expect(f.cartouche(i).last, 'Page ${i + 1} sur 3');
     }
@@ -138,14 +140,16 @@ void main() {
   casM14('le bouton « Imprimer l’organigramme » ouvre la fiche paysage (deux pages) et son PDF est écrit ; la liste des postes reste sous son propre bouton', (t) async {
     String? nom;
     List<int>? pdf;
-    ImpressionPoste.enregistrer = (octets, n) async {
+    final avant = ImpressionPoste.telecharger;
+    addTearDown(() => ImpressionPoste.telecharger = avant);
+    ImpressionPoste.telecharger = (octets, n) async {
       pdf = octets;
       nom = n;
       return '/faux/$n.pdf';
     };
     final m = livre();
     await ouvrirM14(t, m, 'cfg-organisation');
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     expect(find.widgetWithText(BoutonSigh, 'Imprimer l’organigramme'), findsOneWidget);
     expect(find.widgetWithText(BoutonSigh, 'Imprimer la liste des postes'), findsOneWidget);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Imprimer l’organigramme'));
@@ -157,7 +161,7 @@ void main() {
     expect(find.text('Page 2 sur 2'), findsOneWidget);
     expect(find.text('ORGANIGRAMME'), findsWidgets);
     final legende = find.byKey(const Key('impression:fiche:legende'));
-    expect(find.descendant(of: legende, matching: find.byType(RichText)), findsNWidgets(18));
+    expect(find.descendant(of: legende, matching: find.byType(RichText)), findsNWidgets(19));
     for (final id in ['PST001', 'PST006', 'PST019']) {
       expect(find.byKey(Key('case:$id')), findsOneWidget);
     }
@@ -179,7 +183,7 @@ void main() {
   casM14('au geste : un poste créé à l’écran avec son code entre au graphe et à la légende de l’impression', (t) async {
     final m = livre();
     await ouvrirM14(t, m, 'cfg-organisation');
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     await toucherM14(t, find.widgetWithText(BoutonSigh, 'Nouveau'));
     await saisir(t, 'poste', 'Responsable Qualité');
     await saisir(t, 'code', 'RQ');
@@ -194,14 +198,14 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(find.byKey(Key('case:${f['id']}')), findsOneWidget);
     final legende = find.byKey(const Key('impression:fiche:legende'));
-    expect(find.descendant(of: legende, matching: find.byType(RichText)), findsNWidgets(19));
+    expect(find.descendant(of: legende, matching: find.byType(RichText)), findsNWidgets(20), reason: 'dix-neuf abréviations du jeu (RBO compris) + RQ');
     await t.pump(const Duration(seconds: 6));
   });
 
   casM14('l’édition des paramètres de la fiche se fait à l’écran et change le cartouche imprimé', (t) async {
     final m = livre();
     await ouvrirM14(t, m, 'cfg-organisation');
-    await toucherM14(t, find.text('Organigramme').first);
+    await toucherM14(t, find.text('Postes (organigramme)').first);
     expect(find.text('Fiche imprimée de l’organigramme — cartouche et mention de propriété'), findsOneWidget);
     expect(find.text('FCH_GRH_006'), findsWidgets);
     await toucherM14(t, find.byTooltip('Modifier').first);

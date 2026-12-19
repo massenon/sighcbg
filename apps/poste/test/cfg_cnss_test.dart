@@ -78,7 +78,7 @@ void main() {
       expect(theorique.endsWith(theorique.compareTo('2026-10-30') >= 0 ? '-16' : '-15'), isTrue, reason: theorique);
     }
     final archivees = echeancesVers(m, archivees: true);
-    expect(archivees.map((e) => e['echeanceTheorique']), ['2026-11-15', '2026-12-15'], reason: 'seules les non payées à partir de la date d\'effet sont archivées (RG-14)');
+    expect(archivees.map((e) => e['echeanceTheorique']), ['2026-11-15', '2026-12-15'], reason: 'seules les non payées à partir de la date d\'effet sont archivées');
     expect(m.collection('historiqueObligations').actives.where((h) => h['code'] == 'CNSS-VERS').single['jour'], 15, reason: 'la version sortante est à l\'historique');
     // la déclaration unique n'a pas bougé
     expect(m.collection('echeancesFiscales').toutes.where((e) => e['code'] == 'CNSS' && e['statut'] == 'archive'), isEmpty);
@@ -107,7 +107,7 @@ void main() {
     expect(find.byKey(const Key('cfb:arreter:CNSS-VERS')), findsNothing);
     expect(find.byKey(const Key('cfb:arretee:CNSS-VERS')), findsOneWidget, reason: 'l\'écran dit qui a arrêté et quand');
     expect(m.collection('echeancesFiscales').toutes.length, echeancesAvant, reason: 'arrêter ne régénère rien');
-    expect(m.collection('audit').toutes.length, journal + 1, reason: 'RG-12 : une ligne de journal pour l\'arrêt');
+    expect(m.collection('audit').toutes.length, journal + 1, reason: 'Une ligne de journal pour l\'arrêt');
     expect(m.collection('historiqueObligations').actives.where((h) => h['code'] == 'CNSS-VERS'), isEmpty, reason: 'arrêter n\'est pas une version datée');
   });
 

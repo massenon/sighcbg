@@ -10,6 +10,7 @@ import '../administration/adm_regles.dart' show admAleatoire;
 import '../configuration/cfb_donnees.dart' show cfbGroupesArticles;
 import '../format/format_fr.dart';
 import '../format/js.dart';
+import '../caisse/prise_en_charge_personnel.dart';
 import '../format/recherche.dart';
 import '../impression/etat.dart';
 import '../impression/identite.dart';
@@ -131,7 +132,7 @@ const rapAxesDirection = [
   RapAxe('nature', 'Par nature de facture', 'Consultation, maternité, pharmacie…'),
   RapAxe('assureur', 'Par assureur', 'Compagnies conventionnées'),
   RapAxe('article', 'Par article', 'Chaque produit ou prestation vendu'),
-  RapAxe('famille', 'Par famille d’articles', 'Sept familles de l’inventaire SAGE'),
+  RapAxe('famille', 'Par famille d’articles', 'Sept familles d’articles'),
   RapAxe('groupe', 'Par groupe d’articles', 'Regroupement proposé — à valider'),
 ];
 
@@ -197,7 +198,7 @@ List<RapPoste> rapAgreger(List<RapFiche> factures, Iterable<RapFiche> produits, 
         'nature' => rapOu(f['type'], '—'),
         _ => rapOu(f['assureur'], 'Sans assurance'),
       };
-      final g = ajouter(v, nombreOuZero(f['montantTTC']), (f['lignes'] is List ? (f['lignes'] as List).length : 0).toDouble());
+      final g = ajouter(v, montantImputeDeLaPiece(f), (f['lignes'] is List ? (f['lignes'] as List).length : 0).toDouble());
       g.pieces++;
       g.assureur += nombreOuZero(f['partAssurance']);
       g.patient += f['partPatient'] != null ? nombreOuZero(f['partPatient']) : nombreOuZero(f['montantTTC']);
@@ -318,7 +319,7 @@ List<(String, String)> rapDonneesSection(String id, RapSources s) {
       ];
     case 'financier':
       return [
-        ('Chiffre d’affaires', money(_somme(s.factures, (f) => f['montantTTC']))),
+        ('Chiffre d’affaires', money(_somme(s.factures, montantImputeDeLaPiece))),
         ('Montant encaissé', money(_somme(s.factures, (f) => f['montantPaye']))),
         ('Reste à recouvrer', money(_somme(s.factures, (f) => f['reliquat']))),
         ('Nombre de factures', num_(n(s.factures))),
@@ -527,7 +528,7 @@ const rapCatalogueEtats = <(String, List<String>)>[
   ('RH', [
     'Contrat de travail',
     'Fiche employé',
-    'Fiche d’évaluation (NS 131)',
+    'Fiche d’évaluation',
     'Planning de garde/permanence',
     'État des présences',
     'État des congés',
@@ -618,7 +619,7 @@ const rapEcransProducteurs = <(String, String)>[
   ('État des prises en charge', 'm9-prises-en-charge'),
   ('Contrat de travail', 'm10-contrats'),
   ('Fiche employé', 'm10-personnel'),
-  ('Fiche d’évaluation (NS 131)', 'm10-evaluations'),
+  ('Fiche d’évaluation', 'm10-evaluations'),
   ('Planning de garde/permanence', 'm10-planning'),
   ('État des présences', 'm10-presences'),
   ('État des congés', 'm10-conges'),

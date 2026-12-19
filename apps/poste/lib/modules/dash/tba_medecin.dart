@@ -215,7 +215,7 @@ const _parcours = [
     EtapeTba('Prescrire le traitement d’entrée', ecran: 'm2-prescriptions'),
     EtapeTba('Suivre les constantes', ecran: 'm3-surveillance'),
     EtapeTba('Rédiger le rapport médical à la sortie', ecran: 'm3-rapport'),
-    EtapeTba('Vérifier le solde avant sortie', ecran: 'm8-reliquats', detail: 'RG-06 — pas de sortie sans solde apuré.'),
+    EtapeTba('Vérifier le solde avant sortie', ecran: 'm8-reliquats', detail: 'Pas de sortie sans solde apuré.'),
   ]),
   ParcoursTba('Délivrer un certificat', 'stamp', 'Délivrer', 'Le patient réclame une pièce certifiante.', [
     EtapeTba('Établir la pièce', ecran: 'm1-pieces', detail: 'Quatorze types. Le prénuptial se remplit depuis les résultats validés.'),

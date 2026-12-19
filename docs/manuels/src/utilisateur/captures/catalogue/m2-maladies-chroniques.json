@@ -1,0 +1,17 @@
+{
+ "id": "m2-maladies-chroniques",
+ "titre": "Suivi des maladies chroniques",
+ "libelle": "Suivi des maladies chroniques",
+ "domaine": "Soins",
+ "module": "M2",
+ "moduleLibelle": "Urgences & santé publique",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m2-maladies-chroniques"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 760
+}

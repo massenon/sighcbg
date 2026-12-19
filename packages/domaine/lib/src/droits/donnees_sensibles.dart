@@ -71,7 +71,8 @@ const List<CategorieSensible> categoriesSensibles = [
       code: 'allergies_traitements',
       libelle: 'Allergies et traitement en cours',
       zone: 1,
-      champs: ['allergies', 'traitementEnCours'],
+      // `traitementEnCoursRiche` : la mise en forme du traitement en cours (éditeur riche, Direction, 08/12/2026), même catégorie que son texte brut.
+      champs: ['allergies', 'traitementEnCours', 'traitementEnCoursRiche'],
       ecranRef: 'm1-patients',
       couvre: 'Allergies déclarées, traitement en cours. Alerte de sécurité : par défaut ouverte à tout profil qui ouvre le répertoire.'),
   CategorieSensible(
@@ -123,6 +124,18 @@ const List<CategorieSensible> categoriesSensibles = [
       champs: ['grossesse', 'dateDernieresRegles', 'termeSA'],
       ecranRef: 'm4-dossier-obstetrical',
       couvre: 'Suivi de grossesse, accouchements, naissances (onglet Maternité).'),
+  // CONFIDENTIALITÉ PTME (décision de l'utilisateur du 10/12/2026) : le statut VIH de la mère et de l'enfant exposé, le traitement ARV et le suivi PCR sont une catégorie À PART,
+  // décidée par rôle comme les autres ; par défaut, elle suit le registre PTME. Un agent non habilité voit la fiche sous son CODE CONFIDENTIEL, sans le nom ni les données.
+  CategorieSensible(
+      code: 'ptme_vih',
+      libelle: 'Statut VIH et suivi PTME',
+      zone: 2,
+      champs: [
+        'vihResultat', 'vihType', 'vihTrimestre', 'statutVihConjoint', 'chargeVirale', 'chargeViraleFaite', 'chargeViraleValeur', 'protocoleARV', 'dureeARV', 'cessionArv',
+        'prophylaxieNN', 'pcrNaissance', 'pcr1', 'pcr2', 'serologie18m', 'ctm', 'pecVihDate', 'pecVihCode', 'dispensations',
+      ],
+      ecranRef: 'm4-ptme',
+      couvre: 'Registre PTME : identité de la mère (remplacée par le code confidentiel), statut VIH de la mère, du conjoint et de l’enfant exposé, ARV, charge virale, PCR, prophylaxie.'),
 ];
 
 CategorieSensible? categorieSensible(String code) {
@@ -144,7 +157,7 @@ CategorieSensible? categorieDuChamp(String champ) {
 String drCleSensible(String code) => 'sensible.$code';
 
 /// Le texte d'un champ masqué. UNE phrase pour tout le logiciel : l'écran, le papier et le téléphone disent la même chose.
-String mentionReservee(String code) => 'Information réservée — droit requis : ${categorieSensible(code)?.libelle ?? code}';
+String mentionReservee(String code) => 'Information restreinte';
 
 /// Les droits sur les catégories sensibles, évalués À CHAQUE appel depuis les fiches et la matrice EN FORCE : rien n'est mis en cache, une décision prise à
 /// l'instant s'applique à la lecture suivante.

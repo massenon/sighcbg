@@ -57,7 +57,7 @@ void main() {
         expect(lectures, isEmpty, reason: role);
       }
     });
-    test('les résultats d’un patient : refusés (RG-13) à tout rôle qui n’ouvre aucun écran du laboratoire — calculé dans la matrice, aucune valeur, aucun état', () {
+    test('les résultats d’un patient : refusés à tout rôle qui n’ouvre aucun écran du laboratoire — calculé dans la matrice, aucune valeur, aucun état', () {
       // Q69 (décision du 16/11/2026) : l'accueil lit le STATUT d'un résultat (Oui, En attente), jamais son contenu — par l'écran des patients adressés de l'extérieur (`m1-externe`). Les rôles qui l'ouvrent
       // ne sont plus REFUSÉS : ils reçoivent le statut seul (sondé dans assistant_decisions_reelles_test.dart) ; tous les autres, l'aide-soignante comprise, restent refusés.
       final sansLabo = [for (final role in roles) if (!matrice.peutVoir(role, 'm5-demandes') && !matrice.peutVoir(role, 'm5-resultats') && !matrice.peutVoir(role, 'm1-externe') && !matrice.peutVoir(role, 'm2-imagerie-demandes')) role];
@@ -154,7 +154,7 @@ void main() {
       expect(matrice.peutVoir('stock', 'm12-grand-livre') || matrice.peutVoir('stock', 'm12-balance'), isFalse);
       final r = a.repondre('notre dette fournisseurs', cx('stock'));
       expect(tout(r), contains('non lu'));
-      expect(tout(r), contains('Écart : non calculable'));
+      expect(tout(r), contains('Écart : _____'));
       expect(r.sources.map((s) => s.ecran), isNot(contains('m12-grand-livre')));
     });
   });
@@ -174,7 +174,7 @@ void main() {
       final veille = reconstituerStockA([p], m, '2026-11-01')['A']!;
       expect([veille.total, veille.gros, veille.detail], [45, 30, 15], reason: 'le jour même est compris dans l’état du soir');
     });
-    test('le garde : sens inconnu, sans date, sans quantité, stock incohérent, négatif — « non calculable », motif nommé, jamais zéro', () {
+    test('le garde : sens inconnu, sans date, sans quantité, stock incohérent, négatif — « _____ », motif nommé, jamais zéro', () {
       final p = {'id': 'A', 'stock': 10, 'stockGros': 10, 'stockDetail': 0};
       StockALaDate f(List<Map<String, Object?>> m, [Map<String, Object?>? prod]) => reconstituerStockA([prod ?? p], m, '2026-10-01')['A']!;
       expect(f([{'produitId': 'A', 'type': 'inventaire', 'stockType': 'gros', 'date': '2026-10-10', 'quantite': 4}]).motifs.single, contains('ne dit pas son sens'));
@@ -189,7 +189,7 @@ void main() {
       final sansMagasin = f([{'produitId': 'A', 'type': 'delivrance_externe', 'sens': 'sortie', 'date': '2026-10-10', 'quantite': 4}]);
       expect([sansMagasin.fiable, sansMagasin.total, sansMagasin.gros], [true, 14, null], reason: 'le total se rejoue, la répartition non');
     });
-    test('au moteur : le gestionnaire lit 25 (20 au gros, 5 au détail) ; l’article à mouvement douteux est « non calculable » ; sans l’écran des mouvements, refus nommé', () {
+    test('au moteur : le gestionnaire lit 25 (20 au gros, 5 au détail) ; l’article à mouvement douteux est « _____ » ; sans l’écran des mouvements, refus nommé', () {
       final ok = a.repondre('le stock de EXEMPLE/Article le 12 octobre', cx('stock'));
       expect(ok.titre, contains('25 en stock au 12/10/2026 (reconstitué)'));
       expect(tout(ok), contains('Magasin (gros) : 20 ; détail : 5'));
@@ -213,7 +213,7 @@ void main() {
         expect([r.statut, r.code], ['refus', 'LECTURE_NON_AUTORISEE'], reason: role);
       }
     });
-    test('la valeur à une date passée est « non calculable » (CUMP non conservé) ; les quantités, elles, se reconstituent quand elles tiennent', () {
+    test('la valeur à une date passée est « _____ » (CUMP non conservé) ; les quantités, elles, se reconstituent quand elles tiennent', () {
       final r = a.repondre('la valeur du stock le 12 octobre', cx('stock', en: {
         'produits': [
           {'id': 'A1', 'designation': 'EXEMPLE/Article', 'categorie': 'medicament', 'stock': 40, 'stockGros': 30, 'stockDetail': 10, 'cump': 100}
@@ -272,7 +272,7 @@ void main() {
     test('I30 : balance équilibrée sur les écritures VALIDÉES, brouillons écartés et dits ; la collection `comptes` n’est jamais lue', () {
       final lectures = <String>[];
       final r = a.repondre('balance des comptes du mois', cx('comptable', lectures: lectures));
-      expect(tout(r), contains('balance équilibrée (RG-10)'));
+      expect(tout(r), contains('balance équilibrée'));
       expect(tout(r), contains('2 brouillon(s) écarté(s)'));
       expect(lectures, isNot(contains('comptes')));
       final dese = a.repondre('balance des comptes du mois', cx('comptable', en: {
@@ -337,7 +337,7 @@ void main() {
       final reserve = a.repondre('tout le dossier de CBG/101/26', cx('chirurgien', fichesSensibles: const [
         {'id': 'S', 'role': 'chirurgien', 'donneesSensibles': {'hospitalisation_soins': false}}
       ]));
-      expect(tout(reserve), contains('Information réservée'));
+      expect(tout(reserve), contains('Information restreinte'));
       expect([for (final l in reserve.tableau?.lignes ?? const <List<String>>[]) l.first], isNot(contains('Compte rendu opératoire')));
     });
     test('aide (I26) et définitions (I27) : « pas de fiche » tant qu’aucune fiche n’est validée — jamais une réponse de mémoire', () {

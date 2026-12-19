@@ -21,9 +21,13 @@
 /// (`apps/poste/test/grand_stock_mesure_test.dart` à l'arbre d'avant) et levé : identité commune, valeur de DÉPART des compteurs ([champDepartCompteurs]), fiche PROPRE AU POSTE tant que la
 /// mère n'a pas confirmé ([ficheLocaleAuPoste]), rejeu SANS EFFET ([appliquerDemande]).
 ///
-/// UN JEU RESTREINT (patients, personnel, soldes, courriers, stock vivant, comptage d'inventaire) ne passe JAMAIS par une demande : ses lignes ne voyagent pas dans une fiche partagée
-/// (RG-13). Le Personnel (identité et salaire) reste réservé à la mère : l'administrateur et la DAF le gèrent au module RH, au poste de la mère. La mère le REDIT à chaque demande :
-/// une demande forgée par un fileul falsifié est refusée en le nommant.
+/// UN JEU RESTREINT (patients, soldes, courriers, stock vivant, comptage d'inventaire) ne passe JAMAIS par une demande : ses lignes ne voyagent pas dans une fiche partagée. La mère le REDIT à
+/// chaque demande : une demande forgée par un fileul falsifié est refusée en le nommant (`JEU_RESTREINT`).
+///
+/// UNE SEULE EXCEPTION, voulue par la Direction (23/11/2026, « validations une à une », P 4, qui remplace « jeu restreint jamais en demande » POUR LE PERSONNEL SEULEMENT) : le PERSONNEL (fiches des
+/// agents, salaire de base compris) VOYAGE dans la demande d'un fileul, à la condition que l'AUTEUR détienne le droit paie (`DROIT_PAIE_REQUIS`, jugé par le fileul avant toute écriture, puis RELU
+/// par la mère, rien d'écrit sinon). Le drapeau est [JeuImport.voyageSiDroitPaie], jamais un nom de jeu en dur ici. Les lignes ne sont lisibles que de la mère et du poste auteur (la collection des
+/// demandes ne se synchronise qu'entre eux : jamais un autre fileul, jamais un téléphone ; le relais ne voit que du chiffré) et le verdict les efface ; le journal d'audit ne porte ni ligne ni montant.
 ///
 /// Les lignes du fichier voyagent dans la demande EN CLAIR (la mère doit pouvoir rejouer) jusqu'au verdict, qui les EFFACE : elles sont lues, entre le dépôt et le verdict, par la mère et par
 /// les postes qui reçoivent le journal des demandes (famille A) ; jamais par un téléphone, et le relais ne voit que du chiffré.
@@ -57,6 +61,15 @@ const List<String> champsVerdictDemandeImport = ['resultatCode', 'resultatMotif'
 // LOT IMP-E : une fiche écrite par une demande porte `serieDemande` (voir `identite_lot.dart`) : la série des identifiants, la même chez le fileul et chez la mère, et, depuis le lot IDEM,
 // dérivée du CONTENU du lot. C'est ce qui lui donne une IDENTITÉ COMMUNE à tous les postes (son identifiant, jamais préfixé par l'étiquette du poste) et qui permet de reconnaître un rejeu.
 
+/// Décision AB / R 1 du 23/11/2026 (stock initial écrit par un fileul, synchronisé automatiquement) : la CAUSE d'une variation de compteur, posée sur la fiche (marqueur LOCAL, jamais au journal)
+/// par l'import qui l'a produite : `{champ: série du lot}`. La série dérive du CONTENU du lot (W 1) : le même inventaire importé par deux postes avant qu'ils se parlent porte la MÊME cause, et
+/// le pont ne compte la variation qu'UNE fois (sinon le stock initial serait doublé au rejeu du journal).
+const String champCauseCompteur = 'causeCompteur';
+
+/// Les causes à poser sur une fiche dont l'import change les compteurs [champs] ; vide quand le port n'écrit pas sous une identité de contenu (import ordinaire : aucune cause).
+Map<String, Object?> causesDeCompteur(PortImport port, Iterable<String> champs) =>
+    port is PortDemandeImport && port.identiteLot != null ? {champCauseCompteur: {for (final c in champs) c: port.demandeId}} : const {};
+
 /// LOT IMP-E : la valeur de DÉPART de chaque compteur d'une fiche écrite par une demande (stock d'un produit, quantité restante d'un lot), posée à l'écriture. C'est le point de départ
 /// COMMUN du compteur : le fileul et la mère écrivent la même valeur, aucun des deux ne la publie comme une variation (sinon elle s'additionnerait à celle de l'autre). Seules les sorties
 /// et les entrées POSTÉRIEURES voyagent, comptées depuis ce départ.
@@ -87,11 +100,22 @@ class RegimeDemandesImport {
   final Set<String> collectionsDeLaMere;
 
   /// Le jeu passe-t-il par une demande sur un fileul rattaché ? Non restreint, et une collection cible que la mère seule écrit.
-  bool exigeLaMere(JeuImport j) => !j.restreint && j.cibles.any(collectionsDeLaMere.contains);
+  bool exigeLaMere(JeuImport j) => (!j.restreint || j.voyageSiDroitPaie) && j.cibles.any(collectionsDeLaMere.contains);
 
   /// Un jeu RESTREINT qui écrit de la configuration ne s'importe qu'au poste de la mère : le fileul le dit au lieu de proposer un envoi.
-  bool reserveALaMere(JeuImport j) => j.reserveMere || (j.restreint && j.cibles.any(collectionsDeLaMere.contains));
+  bool reserveALaMere(JeuImport j) => j.reserveMere || (j.restreint && !j.voyageSiDroitPaie && j.cibles.any(collectionsDeLaMere.contains));
 }
+
+/// P 4 (Direction, 23/11/2026) : les lignes d'un jeu qui porte de la PAIE (une colonne réservée au droit paie : le salaire de base du personnel) ne voyagent dans une demande QUE si l'AUTEUR détient le droit
+/// paie (le droit de la matrice, jamais un nom de rôle). Sinon : refus nommé `DROIT_PAIE_REQUIS`, rien n'est écrit ni déposé. Le fileul le juge avant d'écrire ; la MÈRE le revérifie, sur le profil de
+/// l'auteur relu chez elle, avant tout autre refus. `null` quand le jeu ne porte pas de paie ou que l'auteur a le droit.
+({String code, String motif, String geste})? refusDroitPaieDemande(JeuImport j, ProfilImport profil) => j.colonnesReservees.isEmpty || profil.aLeDroitPaie
+    ? null
+    : (
+        code: 'DROIT_PAIE_REQUIS',
+        motif: 'le jeu « ${j.libelle} » porte des données de paie : ses lignes ne voyagent dans une demande que si l’auteur détient le droit paie',
+        geste: 'Demander à l’administrateur d’attribuer le droit paie au rôle de l’auteur (fiche de droits du rôle), ou faire l’import par un profil qui l’a, au poste de la mère.'
+      );
 
 /// Les identifiants d'une demande portent l'étiquette du poste : deux postes ne se rencontrent jamais.
 String identifiantDemandeImport(String etiquette, DateTime maintenant, int rang) => 'DIM$etiquette${maintenant.microsecondsSinceEpoch.toRadixString(36)}$rang';
@@ -243,7 +267,7 @@ Map<String, Object?> composerDemandeImport({
   String? identiteLot,
 }) {
   assert(analyse.accepte && analyse.aEcrire > 0, 'une demande ne part que d\'un fichier vérifié');
-  assert(!jeu.restreint, 'un jeu restreint ne passe jamais par une demande');
+  assert(!jeu.restreint || jeu.voyageSiDroitPaie, 'un jeu restreint ne passe jamais par une demande (seul le personnel voyage, sous le droit paie)');
   return {
     'id': id,
     'statut': 'actif',
@@ -295,6 +319,8 @@ ImportDirectEtDemande importerDirectEtDemander({
   required String poste,
   Map<String, Set<String>> compteurs = const {},
 }) {
+  final sansPaie = refusDroitPaieDemande(jeu, port.profil);
+  if (sansPaie != null) return ImportDirectEtDemande.refuse(ResultatImport.refus(sansPaie.code, sansPaie.motif, sansPaie.geste));
   if (!regime.exigeLaMere(jeu)) {
     return ImportDirectEtDemande.refuse(ResultatImport.refus(
         'JEU_NON_DEMANDABLE', 'le jeu « ${jeu.libelle} » ne passe pas par une demande à la mère', 'Importez-le par la voie ordinaire du poste, ou au poste de la mère s’il est réservé.'));
@@ -373,7 +399,7 @@ class VerdictDemandeImport {
 /// Ce que la MÈRE fait d'une demande. [port] porte le profil de l'AUTEUR (son rôle, lu de la matrice EN FORCE à la mère : elle ne lui prête pas ses propres droits), son nom, et les données
 /// de la mère. Ne rien faire d'une demande déjà traitée est l'affaire de l'appelant (`etat != en_attente`), mais la règle est redite ici : un verdict n'est jamais écrit deux fois.
 ///
-/// Refus nommés, dans l'ordre : `DEMANDE_DEJA_TRAITEE` ; `JEU_INCONNU` ; `JEU_RESTREINT` ; `JEU_NON_DEMANDABLE` ; `DROIT_IMPORT_REFUSE` (le rôle de l'auteur ne détient plus le droit, relu
+/// Refus nommés, dans l'ordre : `DEMANDE_DEJA_TRAITEE` ; `JEU_INCONNU` ; `DROIT_PAIE_REQUIS` (le jeu porte de la paie et l'auteur n'a pas le droit paie, P 4) ; `JEU_RESTREINT` ; `JEU_NON_DEMANDABLE` ; `DROIT_IMPORT_REFUSE` (le rôle de l'auteur ne détient plus le droit, relu
 /// ICI) ; `FICHIER_TROP_GROS` ; le code du premier refus de l'analyse REJOUÉE (`DOUBLON_MAGASIN`, quand un autre poste a créé la même fiche entre-temps…) ; `RESULTAT_DIFFERENT` (la
 /// mère n'écrirait pas les mêmes lignes que le fileul) ; `ECRITURE_REFUSEE`.
 ///
@@ -395,7 +421,9 @@ VerdictDemandeImport traiterDemandeImport(
   if (j == null) {
     return VerdictDemandeImport.refusee('JEU_INCONNU', 'le jeu « ${demande['jeu']} » n’existe pas à la mère', 'Refaire la demande depuis la page du jeu, avec une version à jour du poste.');
   }
-  if (j.restreint) {
+  final sansPaie = refusDroitPaieDemande(j, port.profil);
+  if (sansPaie != null) return VerdictDemandeImport.refusee(sansPaie.code, sansPaie.motif, sansPaie.geste);
+  if (j.restreint && !j.voyageSiDroitPaie) {
     return VerdictDemandeImport.refusee('JEU_RESTREINT', 'le jeu « ${j.libelle} » porte des données restreintes : il ne passe jamais par une demande', 'Importez ce jeu au poste de la mère, par un profil qui en détient le droit.');
   }
   if (!regime.exigeLaMere(j)) {
@@ -464,7 +492,8 @@ VerdictDemandeImport traiterDemandeImport(
         premier?.code ?? 'ANALYSE_REFUSEE',
         premier == null
             ? 'le fichier ne passe plus l’analyse à la mère'
-            : 'rejoué à la mère, le fichier est refusé${premier.n > 0 ? ' (ligne ${premier.n}, ${premier.colonne})' : ''} : ${premier.motif}',
+            // Un jeu restreint (le personnel : rémunération) ne cite jamais une valeur de cellule hors de la ligne : le motif du constat peut la porter, il reste donc au poste qui l'a lu.
+            : 'rejoué à la mère, le fichier est refusé${premier.n > 0 ? ' (ligne ${premier.n}, ${premier.colonne})' : ''} : ${j.restreint ? 'code ${premier.code}' : premier.motif}',
         premier?.geste ?? 'Corrigez le fichier puis refaites la demande.',
         lot: lot == null ? null : '${lot['reference']}');
   }
@@ -536,7 +565,7 @@ class ResultatRestitution {
   String get etat => gardees.isEmpty ? restitutionFaite : restitutionPartielle;
 }
 
-/// RESTITUE le lot qu'un fileul a écrit chez lui quand la mère refuse ([codeRefus], [motifRefus] : le verdict, recopié au lot). Ce n'est pas une suppression (RG-14) : les fiches sont
+/// RESTITUE le lot qu'un fileul a écrit chez lui quand la mère refuse ([codeRefus], [motifRefus] : le verdict, recopié au lot). Ce n'est pas une suppression : les fiches sont
 /// ARCHIVÉES, comme à l'annulation d'un lot (`annulerLot`), les MODIFICATIONS du lot sont restituées dans l'ordre inverse.
 ///
 /// Ce n'est pas le geste d'un agent mais la suite d'une décision de la mère : le droit d'annuler n'est donc PAS relu (un agent qui peut importer sans pouvoir annuler voit quand même

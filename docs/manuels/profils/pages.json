@@ -1,0 +1,21 @@
+{
+ "comptable": 66,
+ "stock": 42,
+ "rh": 57,
+ "direction": 62,
+ "accueil": 41,
+ "caisse": 63,
+ "laboratoire": 34,
+ "medecin": 62,
+ "sagefemme": 47,
+ "infirmier": 58,
+ "administration": 41,
+ "general": 40,
+ "radiologie": 41,
+ "assurance": 49,
+ "bloc": 41,
+ "directeur-medical": 58,
+ "secretaire": 41,
+ "infirmier-hospitalisation": 52,
+ "da": 75
+}

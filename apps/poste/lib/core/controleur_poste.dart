@@ -11,10 +11,14 @@ class ControleurPoste extends ChangeNotifier {
   final ActivationMere activation;
   ConfigPoste _config;
   DateTime? _activeDepuis;
+  String _relais = '';
   String? _avertissement;
 
   ConfigPoste get config => _config;
   DateTime? get activeDepuis => _activeDepuis;
+
+  /// Le relais déclaré à l'activation (vide : aucun).
+  String get relais => _relais;
 
   /// Dernier avertissement de désactivation (place de mère non libérée au relais).
   String? get avertissement => _avertissement;
@@ -24,6 +28,7 @@ class ControleurPoste extends ChangeNotifier {
     _config =
         ConfigPoste(mode: p.mode, role: _config.role, nomPoste: p.nomPoste);
     _activeDepuis = p.activeDepuis;
+    _relais = p.relais;
     notifyListeners();
   }
 
@@ -33,16 +38,19 @@ class ControleurPoste extends ChangeNotifier {
       required String secretMere,
       required String cleClinique,
       String? nomPoste,
-      bool remplacer = false}) async {
+      bool remplacer = false,
+      String? confirmation}) async {
     final p = await activation.activer(
         relais: relais,
         secretMere: secretMere,
         cleClinique: cleClinique,
         nomPoste: nomPoste,
-        remplacer: remplacer);
+        remplacer: remplacer,
+        confirmation: confirmation);
     _config =
         ConfigPoste(mode: p.mode, role: _config.role, nomPoste: p.nomPoste);
     _activeDepuis = p.activeDepuis;
+    _relais = p.relais;
     _avertissement = null;
     notifyListeners();
   }
@@ -54,6 +62,7 @@ class ControleurPoste extends ChangeNotifier {
         role: _config.role,
         nomPoste: r.parametres.nomPoste);
     _activeDepuis = null;
+    _relais = '';
     _avertissement = r.avertissement;
     notifyListeners();
   }

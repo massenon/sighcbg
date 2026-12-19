@@ -83,8 +83,13 @@ class ServiceDroits {
     return _poser(role, ch, journal: 'Retour des droits au défaut d’origine', motif: motif, auteurRole: auteurRole, genre: 'defaut_origine');
   }
 
+  /// UNE MIGRATION DE DROITS PAR DÉFAUT (10/12/2026, `migrations_droits.dart` du domaine) : les [changements] (forme aplatie, valeurs de la graine livrée) deviennent une décision
+  /// ordinaire, de genre `mise_a_jour`, qui porte l'identifiant de la [migration] (la trace qui empêche de la rejouer, diffusée à tous les postes).
+  ResultatPoseDroits poserMigration({required String role, required Map<String, Object?> changements, required String journal, required String motif, required String migration}) =>
+      _poser(role, changements, journal: journal, motif: motif, genre: migGenreMiseAJour, extra: {migChampMigration: migration});
+
   ResultatPoseDroits _poser(String role, Map<String, Object?> changements,
-      {required String journal, required String motif, String? auteurRole, required String genre}) {
+      {required String journal, required String motif, String? auteurRole, required String genre, Map<String, Object?> extra = const {}}) {
     final avant = ficheDuRole(role);
     final vu = drAplatir(avant);
     if (changements.isEmpty) {
@@ -92,7 +97,8 @@ class ServiceDroits {
       return ResultatPoseDroits(transmise: false, issue: 'sans_effet', decisionId: '', annuler: () {});
     }
     final id = _nouvelId();
-    final dec = drDecision(
+    final dec = <String, Object?>{
+      ...drDecision(
         id: id,
         role: role,
         changements: changements,
@@ -105,7 +111,9 @@ class ServiceDroits {
         decideLe: magasin.horloge(),
         baseVersion: (avant?['version'] as num?)?.toInt() ?? 0,
         genre: genre,
-        journal: journal);
+        journal: journal),
+      ...extra,
+    };
     VoidCallback annuler() => () {
           if (changements.isEmpty) return;
           _poser(role, {for (final k in changements.keys) k: vu[k]},

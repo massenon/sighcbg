@@ -95,11 +95,10 @@ void main() {
       expect(admTraitementCourrier('en_attente'), ('En attente', 'warning'));
       expect(admTraitementCourrier('autre'), ('—', 'neutral'));
     });
-    test('filtre Service : cinq services (liste du formulaire : sept)', () {
-      final f = (c['filtres'] as List).cast<List>().firstWhere((x) => x[0] == 'Service');
-      expect([for (final o in (f[1] as List).skip(1)) (o as List)[0]], admServicesFiltreCourrier);
-      expect(admServicesFiltreCourrier.length, 5);
-      expect(admServicesCourrier.length, 7);
+    // Écart voulu (Direction, 24/11/2026) : la maquette offrait cinq services au filtre et sept au formulaire, listes propres au courrier ; le poste offre les services de la clinique
+    // (organisation et spécialités), les mêmes partout. Le filtre et le formulaire lisent la même liste.
+    test('filtre Service : les mêmes services que le formulaire', () {
+      expect(admServicesFiltreCourrier, admServicesCourrier);
     });
   });
 

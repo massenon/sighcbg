@@ -8,6 +8,7 @@ import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../donnees/tarifs_poste.dart';
 import 'points_commun.dart';
+import 'v3_suivi.dart';
 
 /// `m6-point-ventes` — « Suivi des ventes ». Un écran CALCULÉ : le point se lit selon QUATRE axes (période, client, article, groupe) sur la MÊME
 /// population de lignes de facture. Les états imprimés portent les trois parts : celle de l'assureur (une créance sur un tiers), celle que la
@@ -309,6 +310,9 @@ class _EtatPointVentes extends State<EcranPointVentes> {
         return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Les CESSIONS DE LA PHARMACIE au PAMP (Direction, 06/12/2026) : canal, compagnie, produit, dispensateur ; volume brut, parts assureur et assuré, M10.
+              const SectionSuiviCessions(),
+              const SizedBox(height: 16),
               barre(),
               const SizedBox(height: 16),
               NoteSigh(

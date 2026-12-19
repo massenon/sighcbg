@@ -19,10 +19,6 @@ class EcranJournalTechnique extends StatefulWidget with EcranMaquette {
   String get titre => 'Journal technique';
   @override
   String get description => 'Évènements du service de la mère : démarrages, erreurs, alertes, sauvegardes, liaison avec le relais.';
-  @override
-  String get regle =>
-      'Ce journal est celui du service de la mère (table des évènements). Par construction il ne reçoit aucune donnée de santé. '
-      'La console le lit sans pouvoir le modifier : le service écrit, l’administrateur consulte et exporte.';
 
   @override
   State<EcranJournalTechnique> createState() => _EtatJournal();

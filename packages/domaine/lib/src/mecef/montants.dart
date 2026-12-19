@@ -3,11 +3,16 @@
 /// Port fidèle de `SIGH.mecefMontants` et `SIGH.mecef.validerAcheteur` (`prototype_html/assets/js/parcours.js`, E2299), rejoué sur
 /// `test/vecteurs/mecef_montants.json` (cas fixes, ventes tirées au hasard, acheteurs). Règles : prix unitaire ENTIER en FCFA (sauf quand la
 /// pièce porte son `montantBrut`, qui gouverne), quantité décimale jusqu'à trois décimales, remise globale répartie au prorata du net avec
-/// l'écart d'arrondi sur la PLUS GRANDE ligne, base MECeF = part du PATIENT seulement (ni part assureur, ni personnel, ni remise), totaux
-/// contrôlés avant tout envoi. Toute l'arithmétique est ENTIÈRE : aucune décimale ne traverse. Aucun protocole de boîtier n'est supposé.
+/// l'écart d'arrondi sur la PLUS GRANDE ligne, totaux contrôlés avant tout envoi.
+///
+/// BASE MECeF = LA FACTURE ENTIÈRE (Direction, 06/12/2026, « Normalisation MECeF et modes de règlement ») : le montant net de la pièce, part de l'assureur COMPRISE (le
+/// tiers-payant est un mode de financement, pas une réduction : la part assureur devient une créance sur la compagnie). Seule la part prise en charge du PERSONNEL reste hors
+/// base (soins gratuits non imputés en comptabilité : question OUVERTE, à trancher par la Direction) ; une remise n'y entre pas. Avant le 06/12/2026 la base était la seule
+/// part du patient : les vecteurs `mecef_montants.json` ont été recalculés sur cette décision. Toute l'arithmétique est ENTIÈRE : aucune décimale ne traverse. Aucun protocole de boîtier n'est supposé.
 library;
 
 import '../comptabilite/cpd_parametres_aib.dart';
+import '../comptabilite/aib_taux.dart' show aibLireTaux;
 
 /// Un refus nommé : code, motif lisible, geste de correction.
 class RefusMecef {
@@ -36,6 +41,7 @@ class LigneMecef {
     required this.partAssureur,
     required this.partPersonnel,
     required this.partPatient,
+    this.groupeTaxe,
   });
   final String? id;
   final String? designation;
@@ -48,6 +54,12 @@ class LigneMecef {
   final int partPersonnel;
   final int partPatient;
 
+  /// Le groupe de taxe FIGÉ sur la ligne à l'émission (`groupeTaxe`), `null` quand la ligne n'en porte pas (pièce d'avant le 06/12/2026 : le groupe en vigueur s'applique).
+  final String? groupeTaxe;
+
+  /// Ce que la normalisation retient de la ligne : son net, part de l'assureur comprise, hors part du personnel.
+  int get base => net - partPersonnel;
+
   Map<String, Object?> toJson() => {
         'id': id,
         'designation': designation,
@@ -59,6 +71,7 @@ class LigneMecef {
         'partAssureur': partAssureur,
         'partPersonnel': partPersonnel,
         'partPatient': partPatient,
+        if (groupeTaxe != null) 'groupeTaxe': groupeTaxe,
       };
 }
 
@@ -86,7 +99,7 @@ class MontantsMecef {
   final int partPersonnel;
   final int partPatient;
 
-  /// Ce que la normalisation retient : la part réglée par le patient.
+  /// Ce que la normalisation retient : la FACTURE ENTIÈRE (part patient + part assureur), hors part du personnel (décision du 06/12/2026).
   final int base;
   final int ht;
   final int tva;
@@ -121,7 +134,7 @@ class ResultatMontants {
   Map<String, Object?> toJson() => ok ? montants!.toJson() : refus!.toJson();
 }
 
-/// Les taux d'AIB offerts à la fenêtre : 0, 1 ou 5 %.
+/// Les taux d'AIB de l'ANCIENNE fenêtre (0, 1 ou 5 %) : plus aucun contrôle ne s'y borne (décision du 01/12/2026, le taux se saisit) ; gardés pour la lecture des pièces anciennes.
 const aibTauxAdmis = [0, 1, 5];
 
 /// L'écriture JavaScript d'une valeur dans un message (`1` et non `1.0`).
@@ -312,7 +325,8 @@ ResultatMontants mecefMontants({
     tAss += x.partAssureur;
     tPers += x.partPersonnel;
     tPat += pat;
-    if (compte) base += pat;
+    // LA FACTURE ENTIÈRE (06/12/2026) : part du patient ET part de l'assureur ; la part du personnel reste hors base (question ouverte).
+    if (compte) base += pat + x.partAssureur;
     sortie.add(LigneMecef(
         id: x.id,
         designation: x.designation,
@@ -323,7 +337,8 @@ ResultatMontants mecefMontants({
         net: x.net,
         partAssureur: x.partAssureur,
         partPersonnel: x.partPersonnel,
-        partPatient: pat));
+        partPatient: pat,
+        groupeTaxe: _texteOuNul(x.src['groupeTaxe'])));
   }
   if (totalAttendu != null && totalAttendu != total) {
     return ResultatMontants.refus(_refus(
@@ -341,15 +356,16 @@ ResultatMontants mecefMontants({
     }
   }
   final tva = (tauxTva ?? tauxTvaCourant).toInt();
+  // LE TAUX SE SAISIT (décision du 01/12/2026) : un pourcentage de 0 à 100, DÉCIMAL permis (deux décimales au plus) ; un taux entier garde le calcul exact d'avant.
   final aibD = aibTaux == null ? 0.0 : aibTaux.toDouble();
-  if (!_entierPositif(aibD) || aibD > 100) {
+  if (!aibD.isFinite || aibD < 0 || aibD > 100 || (aibD * 100).roundToDouble() != aibD * 100) {
     return ResultatMontants.refus(_refus(
         'AIB_TAUX_INVALIDE',
-        'Le taux d’AIB (${_js(aibTaux)}) n’est pas un pourcentage entier.',
-        'Choisir 0, 1 ou 5 %.'));
+        'Le taux d’AIB (${_js(aibTaux)}) doit être un pourcentage de 0 à 100 (deux décimales au plus).',
+        'Saisir le taux de l’AIB (exemple : 2,5).'));
   }
   final ht = tva != 0 ? _divArrondi(base * 100, 100 + tva) : base;
-  final aib = _divArrondi(ht * aibD.toInt(), 100);
+  final aib = aibD == aibD.truncateToDouble() ? _divArrondi(ht * aibD.toInt(), 100) : (ht * aibD / 100).round();
   return ResultatMontants.ok(MontantsMecef(
       lignes: sortie,
       brut: totalBrut,
@@ -367,6 +383,11 @@ ResultatMontants mecefMontants({
 
 int _partEntiere(double d) => d.isFinite ? d.truncate() : 0;
 
+String? _texteOuNul(Object? v) {
+  final t = '${v ?? ''}'.trim();
+  return t.isEmpty ? null : t;
+}
+
 String _nomLigne(Map<String, Object?> l, int i) {
   final d = l['designation'];
   if (d != null && '$d'.isNotEmpty) return '$d';
@@ -380,7 +401,7 @@ class AcheteurMecef {
   const AcheteurMecef({this.ifu, this.nom, required this.aibTaux, this.aibSituation, this.aibRepli = false});
   final String? ifu;
   final String? nom;
-  final int aibTaux;
+  final num aibTaux;
 
   /// La situation du barème de l'AIB qui a donné [aibTaux] (`ifu_actif`, `ifu_inactif_ou_absent`…), `null` pour un taux fixé hors barème (ancienne voie).
   final String? aibSituation;
@@ -439,21 +460,20 @@ class AcheteurMecef {
           'Reprendre la situation de l\u2019acheteur : le taux vient du barème de l\u2019AIB.')
     );
   }
-  final brut = aibTaux == null || aibTaux == '' ? defaut.toDouble() : _nombre(aibTaux);
-  final duDefaut = aibTaux == null || aibTaux == '';
-  final admis = duBareme || aibRepli || duDefaut ? (brut >= 0 && brut <= 100) : aibTauxAdmis.contains(brut.isFinite ? brut.toInt() : -1);
-  if (!brut.isFinite || !admis || brut != brut.truncateToDouble()) {
+  final brut = aibTaux == null || aibTaux == '' ? defaut.toDouble() : (aibLireTaux(aibTaux) ?? double.nan).toDouble();
+  // LE TAUX SE SAISIT (décision du 01/12/2026) : plus de liste fermée (0, 1, 5 %) ; un pourcentage de 0 à 100, décimal permis (deux décimales au plus).
+  if (!brut.isFinite || brut < 0 || brut > 100 || (brut * 100).roundToDouble() != brut * 100) {
     return (
       acheteur: null,
       refus: _refus(
           'AIB_TAUX_INVALIDE',
-          'Le taux d’AIB (${_js(aibTaux)}) n’est pas l’un des choix admis (0, 1 ou 5 %).',
-          'Choisir 0, 1 ou 5 %.')
+          'Le taux d’AIB (${_js(aibTaux)}) doit être un pourcentage de 0 à 100 (deux décimales au plus).',
+          'Saisir le taux de l’AIB (exemple : 2,5).')
     );
   }
   return (
     acheteur: AcheteurMecef(
-        ifu: i.isEmpty ? null : i, nom: n.isEmpty ? null : n, aibTaux: brut.toInt(), aibSituation: duBareme ? sit : null, aibRepli: aibRepli && !duBareme),
+        ifu: i.isEmpty ? null : i, nom: n.isEmpty ? null : n, aibTaux: brut == brut.truncateToDouble() ? brut.toInt() : brut, aibSituation: duBareme ? sit : null, aibRepli: aibRepli && !duBareme),
     refus: null
   );
 }
@@ -468,6 +488,7 @@ Map<String, Object?> ligneVersMecef(Map<String, Object?> l) {
     'partAssureur': _faux(l['partAssureur']) ? 0 : l['partAssureur'],
     'partPersonnel': _faux(l['partPersonnel']) ? 0 : l['partPersonnel'],
     'statutPaiement': l['statutPaiement'],
+    if ('${l['groupeTaxe'] ?? ''}'.trim().isNotEmpty) 'groupeTaxe': '${l['groupeTaxe']}'.trim(),
   };
   if (l['montantBrut'] != null) {
     o['montantBrut'] = l['montantBrut'];
@@ -480,3 +501,18 @@ Map<String, Object?> ligneVersMecef(Map<String, Object?> l) {
 }
 
 bool _faux(Object? v) => v == null || v == 0 || v == '' || v == false;
+
+
+/// LA BASE MECeF D'UNE PIÈCE (Direction, 06/12/2026) : la facture ENTIÈRE, part de l'assureur comprise, hors part prise en charge du personnel. Calculée par la fonction unique
+/// des montants quand la pièce porte des lignes lisibles ; sinon (pièce sans détail, ou ligne que la fonction refuse) le total de la pièce moins la part du personnel de l'en-tête.
+/// Elle ne dépend PAS de ce qui est déjà encaissé : la pièce est normalisée pour son montant total.
+num baseMecefDePiece(Map<String, Object?> piece) {
+  num n(Object? v) => v is num ? v : (num.tryParse('${v ?? ''}') ?? 0);
+  final ls = piece['lignes'];
+  if (ls is List && ls.isNotEmpty) {
+    final r = mecefMontants(lignes: [for (final l in ls) ligneVersMecef((l as Map).cast<String, Object?>())]);
+    if (r.ok) return r.montants!.base;
+  }
+  final base = n(piece['montantTTC']) - n(piece['partPersonnel']);
+  return base > 0 ? base : 0;
+}

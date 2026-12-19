@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import '../../core/service_installation.dart';
 
 import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
@@ -301,7 +302,8 @@ class EcranImmobilisations extends StatelessWidget with EcranMaquette {
             'dateCession': s['dateCession'] ?? '',
             'valeurCession': ('${s['valeurCession'] ?? ''}').isEmpty ? null : num.tryParse('${s['valeurCession']}'.replaceAll(',', '.')),
             'motifSortie': s['motifSortie'] ?? '',
-            if (record == null) 'reference': numeroSuivant('compta.immobilisations', date: c.aujourdhui, existants: col.toutes),
+            // AN : un fileul n'attribue que la référence PROVISOIRE (`IM-P<poste>-nnn`), la mère donne le rang définitif.
+            if (record == null) 'reference': gestionReferenceSuivante('compta.immobilisations', date: c.aujourdhui, poste: ServiceInstallation.de(c.magasin).posteProvisoire, fiches: col.toutes),
           },
           detail: (ctx, im) {
             final plan = cpbPlanAmortissement(im, auj);

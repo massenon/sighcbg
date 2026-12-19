@@ -3,8 +3,8 @@
 namespace App\Livewire\Panneau;
 
 use App\Relais\Format;
-use App\Relais\VueIndicateurs;
 use App\Relais\IndicateursClinique;
+use App\Relais\VueIndicateurs;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;

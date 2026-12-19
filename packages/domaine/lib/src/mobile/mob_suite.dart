@@ -10,11 +10,13 @@
 /// un acteur nommé (RG-12).
 library;
 
+import 'mob_direction.dart' show mobLibelleProfilDirection, mobProfilDirection;
 import '../consultation/ag_commun.dart' show agIsoLocal;
 import '../format/format_fr.dart' show dateFR, heure;
 import '../maternite/mat_regles.dart' show matCarte;
 import 'mob_bornes.dart';
 import 'mob_regles.dart';
+import 'mob_service.dart' show mobEcransAjoutesAuProfil;
 import 'mob_suite_donnees.dart';
 
 /// Les collections où la suite du mobile écrit (journaux, famille B de la mère). `cpn`, `cpon` et `surveillances` sont celles du profil clinique,
@@ -83,11 +85,12 @@ String? mobNoteEcranSuite(String ecran) => _m(_donnees[ecran])['note'] as String
 String mobProfilDe({required bool reception, String fonction = ''}) => reception ? 'reception' : mobProfilSimulateur(fonction);
 
 /// Les écrans que le simulateur ouvre à ce profil (`soignant`, `medecin`, `sagefemme`, `reception`).
-List<String> mobEcransDuProfil(String profil) => [for (final e in _l(_m(_donnees['ecransProfils'])[profil])) '$e'];
+List<String> mobEcransDuProfil(String profil) => [for (final e in _l(_m(_donnees['ecransProfils'])[profil] ?? const <Object?>[])) '$e'];
 
-bool mobEcranOuvertAuProfil(String profil, String ecran) => mobEcransDuProfil(profil).contains(ecran);
+/// L'écran est-il ouvert au profil ? Les écrans du simulateur (données engendrées) plus ceux que le logiciel ajoute ([mobEcransAjoutesAuProfil] : « Mon service »).
+bool mobEcranOuvertAuProfil(String profil, String ecran) => mobEcransDuProfil(profil).contains(ecran) || (mobEcransAjoutesAuProfil[profil]?.contains(ecran) ?? false);
 
-String mobLibelleProfil(String profil) => '${_m(_m(_donnees['profils'])[profil])['label']}';
+String mobLibelleProfil(String profil) => profil == mobProfilDirection ? mobLibelleProfilDirection : '${_m(_m(_donnees['profils'])[profil])['label']}';
 
 /// Le profil du simulateur qui accueille le lot (écran « Lot de tournée » : les profils cliniques seulement).
 String mobAccueilDuProfil(String profil) => '${_m(_m(_donnees['profils'])[profil])['accueil']}';
@@ -106,7 +109,7 @@ void mobControlerEcran(String profil, String ecran) {
 /// Aucune action anonyme (RG-12) : sans agent nommé sur ce téléphone, rien ne s'écrit.
 void mobControlerActeur(String agent) {
   if (agent.trim().isEmpty) {
-    throw const RefusMobile('ACTEUR_INCONNU', 'Aucune action anonyme : le nom de l’agent n’est pas renseigné sur ce téléphone (RG-12).', 'Réappairer le téléphone en indiquant l’agent');
+    throw const RefusMobile('ACTEUR_INCONNU', 'Aucune action anonyme : le nom de l’agent n’est pas renseigné sur ce téléphone.', 'Réappairer le téléphone en indiquant l’agent');
   }
 }
 

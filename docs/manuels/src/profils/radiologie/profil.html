@@ -1,0 +1,166 @@
+<!-- COMMUN bienvenue -->
+<!-- COMMUN connexion -->
+
+<h1 id="journee">Votre journée type à la radiologie</h1>
+<p>Le Responsable Radiologie <strong>exécute</strong> l’imagerie : il réalise les examens demandés par les médecins, rédige le compte rendu et le rend au prescripteur. Il <strong>ne prescrit pas</strong> et n’a aucun accès à la caisse ni à la comptabilité. Le logiciel verrouille chaque étape tant que la précédente n’est pas faite :</p>
+<ol class="etapes">
+  <li><strong>Le médecin demande l’examen</strong> (échographie, radiographie, mammographie, scanner ou IRM) : la demande naît bloquée par le paiement.</li>
+  <li><strong>Le patient règle à la caisse</strong> : la demande devient payée et paraît dans votre file. Sans règlement, rien ne s’exécute.</li>
+  <li><strong>Vous réalisez l’examen</strong> et vous ouvrez le compte rendu depuis la demande payée.</li>
+  <li><strong>Vous rédigez le compte rendu</strong>, avec sa conclusion, et vous l’enregistrez ; un compte rendu commencé se reprend plus tard.</li>
+  <li><strong>Vous rendez le compte rendu au prescripteur</strong> ; vous rattachez les clichés au patient dans la galerie.</li>
+</ol>
+
+<h1 id="tableau-de-bord">Votre tableau de bord</h1>
+<p class="but">À l’ouverture de votre session, le logiciel affiche votre tableau de bord : ce qui vous attend aujourd’hui, en une page. Il lit les registres de l’imagerie ; il ne montre aucun montant.</p>
+<p class="chemin">Accueil ➔ Tableau de bord — Responsable Radiologie</p>
+<figure class="capture" data-capture="captures/@accueil">
+  <figcaption>Votre <strong>tableau de bord</strong> : le premier regard, les accès rapides, vos huit indicateurs, les alertes, les demandes du jour et l’activité du mois par modalité.</figcaption>
+</figure>
+<ol class="etapes">
+  <li><strong>À regarder en premier</strong> : le nombre d’examens <strong>payés, à exécuter</strong>, avec le bouton <strong>Poste d’imagerie</strong>. À zéro, la phrase « Aucun examen payé n’attend d’être exécuté. » s’affiche en vert.</li>
+  <li><strong>Accès rapides</strong> : Poste d’imagerie, Demandes d’imagerie, Galerie des clichés, Statistiques de l’imagerie. Seuls les écrans ouverts à votre profil y figurent.</li>
+  <li><strong>Les huit indicateurs</strong> : En attente de la caisse ; Payés, à exécuter ; Demandes du jour ; Urgentes en cours ; Comptes rendus à rédiger (brouillons sans conclusion) ; Comptes rendus à rendre (conclusion rédigée, pas encore rendus) ; Rendus ce mois-ci ; Délai moyen de rendu (de la demande au compte rendu rendu, sur les comptes rendus rendus ce mois-ci).</li>
+  <li><strong>Alertes</strong> : les demandes <strong>urgentes</strong> dont le compte rendu n’est pas rendu, et les demandes payées ou exécutées <strong>sans compte rendu rendu depuis N jours</strong> ou plus, détaillées dans un tableau. N est un réglage daté de la clinique (7 jours par défaut, « seuil à valider »), modifiable par la Direction dans les paramètres.</li>
+  <li><strong>Demandes du jour</strong> (heure, patient, examen, état) et <strong>Demandes du mois par modalité</strong> (échographie, radiographie, mammographie, scanner, IRM).</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Une donnée qui manque se dit : le délai moyen de rendu affiche « non disponible » quand aucun compte rendu de ce mois n’est relié à sa demande ; une carte sans ligne dit « Aucune demande d’imagerie aujourd’hui. ». Ce n’est pas une panne.</p></div>
+
+<h1 id="scenario-poste">Scénario 1 : lire le poste d’imagerie en début de journée</h1>
+<p class="but">Vous voyez d’un coup d’œil ce qui vous attend : les examens payés à exécuter, les comptes rendus en rédaction, ceux qui attendent encore la caisse.</p>
+<p class="chemin">Soins ➔ Imagerie médicale ➔ Poste d’imagerie médicale</p>
+<figure class="capture" data-capture="captures/@ecran-m2-dashboard-imagerie">
+  <figcaption>Le <strong>Poste d’imagerie médicale</strong> : <strong>Payés — à exécuter</strong>, <strong>En attente de caisse</strong>, <strong>CR en rédaction</strong>, <strong>Rendus ce mois</strong>, la file d’attente du poste et l’activité par modalité.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Ouvrez <strong>Poste d’imagerie médicale</strong> : c’est l’écran de départ de votre journée ; votre tableau de bord d’accueil en reprend les raccourcis.</li>
+  <li>Lisez la carte <strong>À exécuter — examens réglés</strong> : chaque ligne porte le patient, l’examen, la modalité et la priorité. Une ligne <strong>Saisir le CR</strong> vous mène à la rédaction du compte rendu.</li>
+  <li>Les demandes <strong>En attente de caisse</strong> sont comptées à part : tant que le patient n’a pas réglé, vous ne pouvez rien en faire.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Cet écran <strong>lit</strong> les registres : il n’ouvre aucune saisie propre. Quand il n’y a rien à faire, il le dit : « Aucun examen réglé en attente : rien ne vous attend. »</p></div>
+
+<h1 id="scenario-cr">Scénario 2 : réaliser un examen, rédiger et rendre le compte rendu</h1>
+<p class="but">De la demande payée au compte rendu rendu au prescripteur.</p>
+<!-- SECTION imagerie -->
+<h2 id="img-verrou">Quand « Saisir le CR » ne s’ouvre pas</h2>
+<ul>
+  <li>Sur une demande <strong>demandée</strong> (pas encore payée), le bouton <strong>Saisir le CR</strong> porte un cadenas et le logiciel répond : « Saisie impossible : examen non réglé. » avec le numéro de la pièce que la caisse doit encore encaisser. Ce n’est pas une panne : prévenez la caisse ou le patient.</li>
+  <li>Le bouton <strong>Nouvelle demande</strong> n’existe pas pour votre profil : exécuter n’est pas prescrire. Si un patient arrive sans demande, il passe d’abord par le médecin (ou par l’accueil pour un patient externe adressé par un autre établissement).</li>
+  <li>Un compte rendu <strong>rendu</strong> ne se modifie plus. Si une erreur est découverte, prévenez le prescripteur : le logiciel ne réécrit pas une pièce rendue.</li>
+</ul>
+
+<h1 id="scenario-modalites">Scénario 3 : les tableaux par modalité</h1>
+<p class="but">Chaque modalité a son tableau de comptes rendus : retrouver un compte rendu, le reprendre, l’imprimer, le rendre.</p>
+<p class="chemin">Soins ➔ Imagerie médicale ➔ Tableau Échographie (ou Radiographie, Mammographie, Scanner, IRM)</p>
+<figure class="capture" data-capture="captures/@ecran-m2-imagerie">
+  <figcaption>Le <strong>Tableau Échographie</strong> : les comptes rendus avec leur référence, le patient, l’examen, le prescripteur, le réalisateur et l’état.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Choisissez le tableau de la modalité. Retrouvez le compte rendu par la recherche du tableau (patient, examen, référence).</li>
+  <li>Sur la ligne, <strong>Consulter</strong> ouvre le détail ; <strong>Poursuivre la saisie</strong> reprend un brouillon ; <strong>Imprimer le compte rendu</strong> édite la pièce ; <strong>Rendre au prescripteur</strong> la transmet.</li>
+  <li>Le bouton <strong>Nouveau compte rendu</strong> ouvre l’en-tête (examen, patient, prescripteur, réalisateur, provenance), puis <strong>Continuer vers la saisie</strong>.</li>
+  <li>Dans la page de saisie, complétez les rubriques du compte rendu et cliquez sur <strong>Enregistrer le compte rendu</strong>. <strong>Revenir au tableau</strong> ramène à la liste.</li>
+</ol>
+<div class="encadre attention"><span class="titre">Attention</span><p>Le compte rendu se saisit par <strong>variables</strong> (listes de choix) ; les mesures s’écrivent en texte (« environ 12 mm »). La <strong>conclusion est obligatoire</strong> avant de rendre : c’est celle que le prescripteur lit. Pour le scanner, l’injection de produit de contraste se consigne (produit, volume, créatininémie, allergie, réaction : « aucune réaction » s’écrit). Pour l’IRM, les contre-indications se vérifient et se consignent <strong>avant</strong> l’examen. Pour la mammographie, la classification ACR se porte <strong>sein par sein</strong>. Les listes proposées sont des examens et variables « à valider » : aucun modèle officiel de compte rendu n’a été remis.</p></div>
+
+<h1 id="scenario-galerie">Scénario 4 : conserver les clichés dans la galerie</h1>
+<p class="but">Les clichés sont rattachés au patient et, si possible, à un compte rendu.</p>
+<p class="chemin">Soins ➔ Imagerie médicale ➔ Galerie des clichés</p>
+<figure class="capture" data-capture="captures/@ecran-m2-echographie-galerie">
+  <figcaption>La <strong>Galerie des clichés</strong> : clichés conservés, patients concernés, clichés liés à un compte rendu ou sans compte rendu lié.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Cliquez sur <strong>Ajouter un cliché</strong>. Choisissez le <strong>Patient</strong>, l’<strong>Examen</strong> et, si le compte rendu existe, le <strong>Compte rendu lié</strong> ; ajoutez une <strong>Légende</strong>.</li>
+  <li>Indiquez le fichier de l’image, puis cliquez sur <strong>Conserver le cliché</strong>.</li>
+  <li>Pour retirer un cliché, cliquez sur <strong>Archiver le cliché</strong> : il sort de la galerie, rien n’est effacé.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Le logiciel conserve des images ordinaires rattachées au dossier ; il ne remplace pas un système d’archivage d’images médicales (pas de lecture de fichiers de scanner ou d’IRM dans leur format d’origine).</p></div>
+
+<h1 id="scenario-suivi">Scénario 5 : l’activité et le catalogue de l’imagerie</h1>
+<p class="but">Suivre l’activité par modalité, et consulter les examens et les variables proposés.</p>
+<figure class="capture" data-capture="captures/@ecran-m2-stats-echographie">
+  <figcaption>Les <strong>Statistiques de l’imagerie médicale</strong> : l’activité par modalité.</figcaption>
+</figure>
+<figure class="capture" data-capture="captures/@ecran-cfg-imagerie-catalogue">
+  <figcaption>Le <strong>Catalogue de l’imagerie</strong> : les examens et leurs variables.</figcaption>
+</figure>
+<ul>
+  <li><strong>Statistiques de l’imagerie médicale</strong> (Pilotage &amp; analyse) : lecture seule.</li>
+  <li><strong>Catalogue de l’imagerie</strong> (Configuration Clinique) : vous le lisez. Le geste réservé <strong>Valider le catalogue de l’imagerie</strong> vous est accordé par défaut : il porte sur les examens et les variables de l’imagerie. Les tarifs ne se lisent qu’à l’écran <strong>Tarifs et prix</strong>, en lecture ; ils ne se modifient pas à votre poste.</li>
+  <li>Un examen <strong>sans tarif</strong> est refusé à la demande, avec le nom de l’examen : prévenez la personne chargée des tarifs ; ne l’inventez jamais.</li>
+</ul>
+
+<h1 id="scenario-notifications">Scénario 6 : les notifications du poste d’imagerie</h1>
+<p>Le geste réservé <strong>Recevoir les notifications du poste d’imagerie</strong> vous est accordé par défaut : les demandes d’imagerie adressées au poste vous parviennent dans la cloche de la barre du haut.</p>
+<!-- SECTION notifications? -->
+
+<h1 id="scenario-patients">Scénario 7 : retrouver un patient et lire son dossier</h1>
+<p class="but">Vérifier l’identité du patient avant l’examen, lire ses allergies et ses antécédents.</p>
+<p class="chemin">Soins ➔ Patients &amp; Dossier médical ➔ Fiche patient</p>
+<figure class="capture" data-capture="captures/@ecran-m1-patient-profil">
+  <figcaption>La <strong>Fiche patient</strong>, telle que votre rôle la voit : en lecture.</figcaption>
+</figure>
+<ol class="etapes">
+  <li>Choisissez le patient dans <strong>Sélectionner un dossier patient</strong>, ou ouvrez-le depuis le <strong>Répertoire des patients</strong>.</li>
+  <li>Lisez l’identité et la couverture ; les allergies déclarées apparaissent dans un bandeau orange. Les rubriques à droite (<strong>Antécédents &amp; allergies</strong>, <strong>Imagerie médicale</strong>…) se consultent.</li>
+</ol>
+<div class="encadre info"><span class="titre">Information</span><p>Le dossier du patient, ses antécédents, ses consultations, ses prescriptions et les résultats d’analyses se <strong>lisent</strong> depuis votre poste sans se modifier.</p></div>
+
+<h1 id="scenario-besoins">Scénario 8 : demander du matériel pour le service</h1>
+<p class="but">Papier d’impression, produit de contraste, consommables : vous exprimez votre besoin.</p>
+<!-- SECTION besoins -->
+
+<h1 id="ne-peut-pas">Ce que votre profil ne peut pas faire</h1>
+<p>Une commande interdite est <strong>absente</strong> de l’écran, jamais grisée. Pour le Responsable Radiologie :</p>
+<table class="simple">
+  <tr><th style="width:36%">Vous ne trouvez pas…</th><th>Pourquoi, et qui le fait</th></tr>
+  <tr><td>Le bouton <strong>Nouvelle demande</strong> d’imagerie</td><td>Vous exécutez, vous ne prescrivez pas : la demande vient du médecin.</td></tr>
+  <tr><td>L’ordonnance, la fiche de consultation</td><td>Les prescriptions et les consultations se lisent seulement ; elles s’écrivent chez le médecin.</td></tr>
+  <tr><td>La caisse, les factures, les assurances, la comptabilité</td><td>Aucun accès financier : un examen ne dépend pas du paiement à votre poste ; le règlement se fait à la caisse.</td></tr>
+  <tr><td>La modification du catalogue ou des tarifs</td><td>Le catalogue de l’imagerie se lit (et se valide avec le geste réservé) ; les tarifs se lisent sans se modifier.</td></tr>
+  <tr><td>La modification d’un compte rendu rendu</td><td>Une pièce rendue ne se réécrit pas ; voir le prescripteur.</td></tr>
+  <tr><td>Les résultats d’analyses en saisie</td><td>Le laboratoire saisit ; vous pouvez seulement les lire.</td></tr>
+</table>
+
+<h1 id="scenario-signer-cr">Scénario 9 : signer et remettre les comptes rendus</h1>
+<p class="but">Vous signez les comptes rendus d’imagerie, vous y ajoutez un addendum au besoin, et vous consignez leur remise.</p>
+<!-- SECTION comptes-rendus-imagerie -->
+
+<!-- COMMUN recherche -->
+<!-- COMMUN synchronisation -->
+<!-- COMMUN refus -->
+<h2 id="refus-radiologie">Les messages que vous rencontrerez à la radiologie</h2>
+<table class="simple">
+  <tr><th style="width:36%">Le logiciel affiche</th><th>Ce que cela veut dire, et que faire</th></tr>
+  <tr><td>« Saisie impossible : examen non réglé. »</td><td>La demande n’est pas payée. La caisse doit encaisser la pièce citée par le message. Dès que le patient a réglé, le bouton <strong>Saisir le CR</strong> s’ouvre.</td></tr>
+  <tr><td>Le nom d’un examen cité dans un refus à la demande</td><td>L’examen n’a pas de tarif au catalogue. Prévenez la personne chargée des tarifs ; le logiciel n’invente aucun prix.</td></tr>
+  <tr><td><code>GESTE_RESERVE</code></td><td>Le geste est réservé à d’autres rôles. Passez la main à la personne qui le détient.</td></tr>
+  <tr><td>« Information restreinte »</td><td>Votre rôle ne donne pas accès à cette donnée du dossier.</td></tr>
+</table>
+<h1 id="nouveautes-profil">Ce qui a changé en décembre 2026</h1>
+<!-- SECTION nv-numeros~ -->
+<!-- SECTION nv-facturer-fin~ -->
+<!-- SECTION nv-archiver-masse~ -->
+<!-- SECTION nv-recherche~ -->
+<!-- SECTION nv-sonorisation~ -->
+<!-- SECTION nv-export-base~ -->
+<!-- SECTION nv-tarifs~ -->
+<!-- SECTION nv-numerotation-0912~ -->
+<!-- SECTION nv-validation-mentions~ -->
+<!-- SECTION nv-notifications-sans-nom~ -->
+<!-- COMMUN jamais -->
+
+<h1 id="memo">Aide-mémoire du Responsable Radiologie</h1>
+<table class="simple">
+  <tr><th style="width:34%">Je dois…</th><th>Où et comment</th></tr>
+  <tr><td>Voir ce qui est à exécuter</td><td><strong>Poste d’imagerie médicale</strong> : carte <strong>À exécuter — examens réglés</strong></td></tr>
+  <tr><td>Rédiger un compte rendu</td><td><strong>Demandes d’imagerie médicale</strong> ➔ <strong>Saisir le CR</strong> ; reprise avec <strong>Poursuivre le CR</strong></td></tr>
+  <tr><td>Rendre au prescripteur</td><td><strong>Rendre</strong> (demandes) ou <strong>Rendre au prescripteur</strong> (tableau de la modalité), conclusion rédigée</td></tr>
+  <tr><td>Retrouver un compte rendu</td><td>Le tableau de la modalité : <strong>Consulter</strong>, <strong>Imprimer le compte rendu</strong></td></tr>
+  <tr><td>Conserver un cliché</td><td><strong>Galerie des clichés</strong> ➔ <strong>Ajouter un cliché</strong></td></tr>
+  <tr><td>« Saisie impossible : examen non réglé »</td><td>Le patient n’a pas réglé : voir la caisse</td></tr>
+  <tr><td>Un examen sans tarif</td><td>Prévenir la personne chargée des tarifs, ne rien inventer</td></tr>
+  <tr><td>Corriger un compte rendu rendu</td><td>Impossible : voir le prescripteur</td></tr>
+  <tr><td>Retrouver un patient</td><td><span class="touche">Ctrl</span> + <span class="touche">K</span></td></tr>
+</table>
+<!-- COMMUN memo-general -->

@@ -7,6 +7,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/apercu.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
+import '../../kit/suppression_definitive.dart';
 import '../../shell/contexte_ecran.dart';
 
 /// Éléments communs aux écrans de M1 (`m1-patients.js`) : l'équivalent de `K.creer` + `K.actionsLigne` + `K.modifier` de la maquette, posé sur un
@@ -101,11 +102,20 @@ Widget bandeauLectureSeule(ContexteEcran c) => (!c.droit.editer && c.droit.voir)
             ton: TonSigh.attention))
     : const SizedBox.shrink();
 
+/// Le lien entre un registre et une commande posée AILLEURS sur la page (le bouton « Nouvelle pièce » du héros) : le registre monté s'y attache et la commande ouvre SON formulaire de création.
+/// Sans registre monté, la commande ne fait rien.
+class ControleurNouveauM1 {
+  VoidCallback? _ouvrir;
+  Object? _proprietaire;
+  void ouvrir() => _ouvrir?.call();
+}
+
 /// Un tableau adossé à une collection, avec création (modale), consultation (tiroir), modification et archivage motivé annulable.
 /// Les commandes d'écriture sont ABSENTES (jamais grisées) sans le droit : créer / modifier → `droit.editer`, archiver → `droit.annuler`.
 class RegistreM1 extends StatefulWidget {
   const RegistreM1({
     super.key,
+    this.controleurNouveau,
     required this.collection,
     required this.colonnes,
     required this.entite,
@@ -148,6 +158,9 @@ class RegistreM1 extends StatefulWidget {
 
   /// Un texte cherchable en plus des colonnes (le texte indexé d'un PDF) : transmis au tableau, jamais affiché.
   final String Function(Fiche)? rechercheExtra;
+
+  /// La commande de création posée ailleurs sur la page (héros) : elle ouvre le formulaire de ce registre.
+  final ControleurNouveauM1? controleurNouveau;
 
   /// Commandes posées dans la barre d'outils du tableau (à côté de « Nouveau »).
   final List<Widget> actionsBarre;
@@ -212,11 +225,23 @@ class _RegistreM1State extends State<RegistreM1> {
   void initState() {
     super.initState();
     widget.collection.addListener(_maj);
+    final lien = widget.controleurNouveau;
+    if (lien != null) {
+      lien._proprietaire = this;
+      lien._ouvrir = () {
+        if (mounted && widget.champs != null) _saisir(context);
+      };
+    }
   }
 
   @override
   void dispose() {
     widget.collection.removeListener(_maj);
+    final ctl = widget.controleurNouveau;
+    if (ctl != null && identical(ctl._proprietaire, this)) {
+      ctl._ouvrir = null;
+      ctl._proprietaire = null;
+    }
     super.dispose();
   }
 
@@ -226,7 +251,7 @@ class _RegistreM1State extends State<RegistreM1> {
     final motif = await confirmerAvecMotif(ctx,
         titre: widget.titreArchivage?.call(f) ?? 'Archiver cet enregistrement ?',
         message:
-            'Archivage logique (RG-14) : la donnée reste consultable et l’opération est annulable.',
+            'Archivage logique : la donnée reste consultable et l’opération est annulable.',
         libelleOk: widget.libelleArchiver,
         dangereux: true);
     if (motif == null || !ctx.mounted) return;
@@ -324,7 +349,11 @@ class _RegistreM1State extends State<RegistreM1> {
       lignes: lignes,
       filtres: widget.filtres,
       taillePage: widget.taillePage,
-      selectionnable: widget.selectionnable,
+      selectionnable: widget.archive && peutSuppressionDefinitive(c) ? true : widget.selectionnable,
+      archivage: !widget.archive && widget.archivable
+          ? ArchivageLot(collection: widget.collection, droit: c.droit.annuler, libelle: widget.libelleArchiver, archiver: effetArchivageAvecMotif(widget.collection))
+          : null,
+      actionsGroupe: widget.archive ? actionsGroupeSuppressionDefinitive(context, c, widget.collection) : null,
       documentLigne: widget.archive ? null : widget.documentLigne,
       nomExport: widget.collection.nom,
       triInitial: widget.triInitial,
@@ -351,6 +380,7 @@ class _RegistreM1State extends State<RegistreM1> {
                       widget.collection.restaurer(f['id']);
                       ToastsSigh.afficher(ctx, 'Enregistrement restauré.', type: TypeToast.succes);
                     }),
+                if (peutSuppressionDefinitive(c)) boutonLigneSuppressionDefinitive(ctx, widget.collection, f),
             ]
           : [
               if (widget.actionsSup != null) ...widget.actionsSup!(ctx, f),

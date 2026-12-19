@@ -10,6 +10,7 @@ import '../../donnees/magasin.dart';
 import '../../impression/piece.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m2/cs_modale.dart' show modaleFormulaire;
 import 'commun_m1.dart';
 
 String _t(Object? v, [String vide = '—']) => patVrai(v) ? '$v' : vide;
@@ -32,7 +33,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
 
   @override
   String get regle =>
-      'Un document se dépose depuis cet écran — PDF, PNG ou JPEG — et reste rattaché au dossier du patient. Le fichier est rangé chez la mère, sous un nom normalisé, avec son empreinte SHA-256 ; il ne passe jamais par le relais. RG-14 — retirer un document l’archive : il reste restaurable depuis la corbeille.';
+      'Un document se dépose depuis cet écran — PDF, PNG ou JPEG — et reste rattaché au dossier du patient. Le fichier est rangé chez la mère, sous un nom normalisé, avec son empreinte SHA-256 ; il ne passe jamais par le relais. Retirer un document l’archive : il reste restaurable depuis la corbeille.';
 
   @override
   List<Widget> actionsEntete(BuildContext context) {
@@ -67,7 +68,13 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
             libelle: 'Type de document',
             type: TypeChamp.select,
             requis: true,
-            options: [for (final t in patTypesDocument) OptionChamp(t)]),
+            options: [for (final t in patTypesDocumentOrdonnes(patTypesDocument)) OptionChamp(t)]),
+        ChampDef(
+            nom: 'titre',
+            libelle: 'Titre du document',
+            col: ColChamp.plein,
+            requisSi: (v) => patTitreDocumentRequis(v['type']),
+            aide: 'Facultatif, sauf pour le type « Autres » : le titre s’affiche dans la liste à la place du nom du fichier, et la recherche en tient compte.'),
         const ChampDef(nom: 'date', libelle: 'Date du document', type: TypeChamp.date, requis: true),
         const ChampDef(
             nom: 'etat',
@@ -88,7 +95,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
     }
     final defs = [
       for (final d in champs(c, null))
-        if (d.nom == 'type') ChampDef(nom: 'type', libelle: 'Type de document', type: TypeChamp.select, requis: true, options: [for (final t in types) OptionChamp(t)]) else d
+        if (d.nom == 'type') ChampDef(nom: 'type', libelle: 'Type de document', type: TypeChamp.select, requis: true, options: [for (final t in patTypesDocumentOrdonnes(types)) OptionChamp(t)]) else d
     ];
     final ctl = ControleurFormulaire(defs, {'date': iso(c.aujourdhui), 'etat': 'en_attente', 'depose': acteur(c).nom});
     ScanChoisi? choix;
@@ -138,6 +145,11 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                       ToastsSigh.afficher(ctx, 'Le formulaire comporte des erreurs.', type: TypeToast.erreur);
                       return;
                     }
+                    final refusTitre = patRefusTitreDocument(v['type'], v['titre']);
+                    if (refusTitre != null) {
+                      ctl.refuser('titre', '${refusTitre.motif} ${refusTitre.geste}');
+                      return;
+                    }
                     if (choix == null) {
                       ToastsSigh.afficher(ctx, 'Choisir un fichier à déposer.', type: TypeToast.attention);
                       return;
@@ -147,6 +159,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                     // La fiche naît D'ABORD (le nom normalisé se calcule de sa référence), puis le fichier part ; un refus du dépôt DÉFAIT la fiche — rien d'écrit à moitié.
                     final r = col.inserer({
                       ...v,
+                      'titre': '${v['titre'] ?? ''}'.trim(),
                       'statut': 'actif',
                       'reference': patReferenceDocument(col.toutes, date: c.aujourdhui),
                       'code': p?['code'],
@@ -159,7 +172,7 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                       if (!ctx.mounted) return;
                       ToastsSigh.afficher(ctx, 'Document rattaché au dossier ${r.fiche['code']}.',
                           type: TypeToast.succes,
-                          detail: '${v['type']} — ${d.scan['nomNormalise']}${d.avertissementIndexation != null ? ' — ${d.avertissementIndexation}' : ''}',
+                          detail: '${v['type']}${'${v['titre'] ?? ''}'.trim().isEmpty ? '' : ' « ${'${v['titre']}'.trim()} »'} — ${d.scan['nomNormalise']}${d.avertissementIndexation != null ? ' — ${d.avertissementIndexation}' : ''}',
                           annuler: () {
                             d.annuler();
                             r.annuler();
@@ -179,11 +192,13 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
   static void _previsualiser(BuildContext ctx, ContexteEcran c, Fiche r) {
     final acces = AccesSensible.de(c);
     afficherTiroir<void>(ctx,
-        titre: '${r['type']}',
+        titre: patVrai(r['titre']) ? '${r['titre']}' : '${r['type']}',
         sousTitre: '${r['reference']} — ${r['patient']} (${r['code']})',
         largeurMax: 768,
         corps: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DescListeSigh([
+            ('Titre', patTitreAffiche(r)),
+            ('Type', '${r['type']}'),
             ('Patient', '${r['patient']}'),
             ('Dossier', '${r['code']}'),
             ('Date du document', dateFrM1(r['date'])),
@@ -199,9 +214,10 @@ class EcranDocuments extends StatelessWidget with EcranMaquette {
                   icone: LucideIcons.printer,
                   variante: VarianteBouton.secondaire,
                   onPressed: () => imprimerM1(ctx,
-                      titre: '${r['type']}',
+                      titre: patVrai(r['titre']) ? '${r['titre']}' : '${r['type']}',
                       sousTitre: '${r['reference']}',
                       cartouche: [
+                        ('Type', '${r['type']}'),
                         ('Patient', '${r['patient']}'),
                         ('Dossier', '${r['code']}'),
                         ('Date', dateFrM1(r['date'])),
@@ -293,7 +309,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                         for (final r in toutes)
                           if (docPeutLire(acces.peut, r['type']) && docDansPlage(r['date'], du: _du, au: _au)) r
                       ],
-                      rechercheExtra: (r) => svc.texteDe(r, famille: docFamillePatient, peutCategorie: acces.peut),
+                      rechercheExtra: (r) => '${r['titre'] ?? ''} ${svc.texteDe(r, famille: docFamillePatient, peutCategorie: acces.peut)}',
                       // Le dossier peut changer à l'édition : `code` et `patient` (posés à la création) suivent `patientId`, sinon les colonnes gardent l'ancien patient.
                       transformer: (cc, saisie, existante) {
                         if (existante == null) return saisie;
@@ -304,6 +320,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                           'patient': p != null ? '${p['nom']} ${p['prenom']}' : '—',
                         };
                       },
+                      // « Supprimer » = ARCHIVER (RG-14) : « Retirer du dossier » archive le document avec son motif ; il reste restaurable.
                       libelleArchiver: 'Retirer du dossier',
                       messageArchive: 'Document retiré du dossier.',
                       titreArchivage: (f) => 'Retirer « ${f['type']} » du dossier ?',
@@ -329,7 +346,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                         BoutonIcone(icone: LucideIcons.eye, libelle: 'Prévisualiser', onPressed: () => EcranDocuments._previsualiser(ctx, c, r)),
                       ],
                       filtres: [
-                        FiltreTableau(nom: 'type', libelle: 'Type de document', options: [for (final t in patTypesDocument) if (docPeutLire(acces.peut, t)) OptionChamp(t)]),
+                        FiltreTableau(nom: 'type', libelle: 'Type de document', options: [for (final t in patTypesDocumentOrdonnes(patTypesDocument)) if (docPeutLire(acces.peut, t)) OptionChamp(t)]),
                         FiltreTableau(
                             nom: 'fichier',
                             libelle: 'Fichier',
@@ -344,6 +361,7 @@ class _CorpsDocumentsState extends State<_CorpsDocuments> {
                         ColonneTableau(cle: 'reference', libelle: 'Référence', sansCoupure: true, rendu: (_, r) => enMono('${r['reference']}'), texte: (r) => '${r['reference']}'),
                         const ColonneTableau(cle: 'code', libelle: 'Dossier', sansCoupure: true),
                         const ColonneTableau(cle: 'patient', libelle: 'Patient'),
+                        ColonneTableau(cle: 'titre', libelle: 'Titre', texte: (r) => patTitreAffiche(r), rendu: (_, r) => Text(patTitreAffiche(r), key: Key('doc:titre:${r['id']}'))),
                         ColonneTableau(cle: 'type', libelle: 'Type', texte: (r) => '${r['type']}', rendu: (_, r) => BadgeSigh('${r['type']}', ton: TonSigh.navy)),
                         ColonneTableau(cle: 'date', libelle: 'Date', sansCoupure: true, texte: (r) => dateFrM1(r['date']), valeur: (r) => r['date']),
                         ColonneTableau(
@@ -386,7 +404,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
   String get titre => 'Plan de numérisation des dossiers';
 
   @override
-  String get description => 'Suivi de la reprise progressive et priorisée des dossiers patients papier (CDCT §24).';
+  String get description => 'Suivi de la reprise progressive et priorisée des dossiers patients papier.';
 
   @override
   String get regle =>
@@ -410,7 +428,72 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
         lots: ListesReference.entrees('listes.m1.lotsNumerisation'));
   }
 
-  static String _pc(int? fait, int? total) => fait == null || total == null || total == 0 ? 'non calculable' : pourcent(fait / total * 100);
+  /// L'INDEXATION des documents scannés (Direction, 06/12/2026) : statut par document (scanné / indexé / rejeté, `patStatutNumerisation`), indexation sur un dossier du
+  /// répertoire, rejet motivé. Rien n'est supprimé (RG-14).
+  Widget _indexation(BuildContext ecran, ContexteEcran c) {
+    final m = c.magasin;
+    final patients = m.collection('patients').actives;
+    final docs = [for (final d in m.collection('documentsPatient').actives) {...d, '_num': patStatutNumerisation(d, patients)}];
+    final col = m.collection('documentsPatient');
+    return TableauSigh(
+      titre: 'Indexation des documents scannés',
+      lignes: docs,
+      taillePage: 10,
+      nomExport: 'indexation-numerisation',
+      proposerImport: false,
+      messageVide: 'Aucun document déposé.',
+      filtres: [FiltreTableau(nom: '_num', libelle: 'Statut', options: [for (final s in patStatutsNumerisation) OptionChamp(s.code, s.libelle)])],
+      colonnes: [
+        ColonneTableau(cle: 'reference', libelle: 'Référence', texte: (r) => '${r['reference'] ?? ''}'),
+        ColonneTableau(cle: 'type', libelle: 'Type', texte: (r) => '${r['type'] ?? ''}'),
+        ColonneTableau(cle: 'patient', libelle: 'Dossier', texte: (r) => r['_num'] == 'indexe' ? '${r['code'] ?? ''} — ${r['patient'] ?? ''}' : '—'),
+        ColonneTableau(
+            cle: '_num',
+            libelle: 'Numérisation',
+            texte: (r) => patLibelleNumerisation(r['_num']),
+            rendu: (_, r) => BadgeSigh(patLibelleNumerisation(r['_num']),
+                ton: switch (r['_num']) { 'indexe' => TonSigh.succes, 'rejete' => TonSigh.danger, _ => TonSigh.attention })),
+      ],
+      actionsLigne: (ctx, r) => [
+        if (c.droit.editer && r['_num'] != 'indexe')
+          BoutonIcone(
+              icone: LucideIcons.link,
+              libelle: 'Indexer sur un dossier du répertoire',
+              onPressed: () => modaleFormulaire(ecran,
+                  titre: 'Indexer — ${r['reference'] ?? ''}',
+                  libelleOk: 'Indexer',
+                  champs: [
+                    ChampDef(nom: 'patientId', libelle: 'Dossier patient', type: TypeChamp.select, requis: true, recherche: true, col: ColChamp.plein, options: [
+                      for (final p in trierPar(patients, (p) => p['code'])) OptionChamp('${p['id']}', '${p['code']} — ${p['nom']} ${p['prenom']}')
+                    ]),
+                  ],
+                  valider: (v) {
+                    final x = patIndexerDocument(r, m.collection('patients').parId(v['patientId']), acteur(c).nom, c.aujourdhui);
+                    if (x.refus != null) return x.refus;
+                    col.mettreAJour(r['id'], x.patch!);
+                    ToastsSigh.afficher(ecran, 'Document indexé.', type: TypeToast.succes);
+                    return null;
+                  })),
+        if (c.droit.editer && r['_num'] != 'rejete')
+          BoutonIcone(
+              icone: LucideIcons.fileX,
+              libelle: 'Rejeter le document',
+              onPressed: () => modaleFormulaire(ecran,
+                  titre: 'Rejeter — ${r['reference'] ?? ''}',
+                  libelleOk: 'Rejeter',
+                  champs: const [ChampDef(nom: 'motif', libelle: 'Motif (illisible, incomplet, mauvais dossier)', requis: true, col: ColChamp.plein)],
+                  valider: (v) {
+                    final x = patRejeterDocument(r, '${v['motif'] ?? ''}', acteur(c).nom, c.aujourdhui);
+                    if (x.refus != null) return x.refus;
+                    col.mettreAJour(r['id'], x.patch!);
+                    ToastsSigh.afficher(ecran, 'Document rejeté (conservé).', type: TypeToast.succes);
+                    return null;
+                  })),
+      ],
+    );
+  }
+
+  static String _pc(int? fait, int? total) => fait == null || total == null || total == 0 ? '_____' : pourcent(fait / total * 100);
 
   @override
   Widget build(BuildContext context) {
@@ -435,7 +518,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
             valeur: nombre(p.numerises),
             icone: LucideIcons.scanLine,
             ton: TonSigh.succes,
-            indice: p.fonds == 0 ? 'non calculable : fonds nul' : '${pourcent(p.numerises / p.fonds * 100)} du fonds'),
+            indice: p.fonds == 0 ? '_____ : fonds nul' : '${pourcent(p.numerises / p.fonds * 100)} du fonds'),
         KpiSigh(libelle: 'Dossiers actifs prioritaires', valeur: nombre(p.prioritaires), icone: LucideIcons.star, indice: 'Vus au cours des $fenetre derniers mois'),
         KpiSigh(libelle: 'Reste à traiter (prioritaires)', valeur: nombre(p.prioritairesRestants), icone: LucideIcons.clock, ton: TonSigh.attention),
       ]),
@@ -449,24 +532,24 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                 taille: TailleBouton.sm,
                 onPressed: () => imprimerM1(context,
                     titre: 'État d’avancement de la numérisation',
-                    sousTitre: 'Reprise des dossiers patients — CDCT §24',
+                    sousTitre: 'Reprise des dossiers patients',
                     cartouche: [
                       ('Fonds total', '${nombre(p.fonds)} dossiers'),
                       ('Numérisés', nombre(p.numerises)),
-                      ('Avancement', p.fonds == 0 ? 'non calculable' : pourcent(p.numerises / p.fonds * 100)),
+                      ('Avancement', p.fonds == 0 ? '_____' : pourcent(p.numerises / p.fonds * 100)),
                       ('Date d’édition', dateFR(c.aujourdhui)),
                     ],
                     blocs: [
                       BlocTableau(TableauEtat(colonnes: [
                         ColonneEtat(libelle: 'Lot de reprise', valeur: (l) => l['lot']),
-                        ColonneEtat(libelle: 'Total', valeur: (l) => l['total'] ?? 'non calculable', droite: true, somme: (l) => (l['total'] as num?) ?? 0),
-                        ColonneEtat(libelle: 'Numérisés', valeur: (l) => l['fait'] ?? 'non calculable', droite: true, somme: (l) => (l['fait'] as num?) ?? 0),
+                        ColonneEtat(libelle: 'Total', valeur: (l) => l['total'] ?? '_____', droite: true, somme: (l) => (l['total'] as num?) ?? 0),
+                        ColonneEtat(libelle: 'Numérisés', valeur: (l) => l['fait'] ?? '_____', droite: true, somme: (l) => (l['fait'] as num?) ?? 0),
                         ColonneEtat(libelle: 'Avancement', valeur: (l) => _pc(l['fait'] as int?, l['total'] as int?), droite: true),
                       ], lignes: [
                         for (final l in p.lots) {'lot': l.libelle, 'total': l.total, 'fait': l.fait}
                       ])),
                     ],
-                    signatures: const [Signature('Le Secrétaire Médical'), Signature('La Directrice Administrative', qualite: PaiQualite.daf)]))
+                    signatures: const [Signature('La Direction', qualite: PaiQualite.daf)]))
           ],
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final l in p.lots)
@@ -475,7 +558,7 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Text(l.libelle, style: styleM1(p: FontWeight.w500))),
-                      Text(l.calculable ? '${nombre(l.fait!)} / ${nombre(l.total!)} (${l.total == 0 ? 0 : (l.fait! / l.total! * 100).round()} %)' : 'non calculable',
+                      Text(l.calculable ? '${nombre(l.fait!)} / ${nombre(l.total!)} (${l.total == 0 ? 0 : (l.fait! / l.total! * 100).round()} %)' : '_____',
                           style: styleM1(t: 12, c: JetonsShell.slate500)),
                     ]),
                     const SizedBox(height: 6),
@@ -493,6 +576,8 @@ class EcranNumerisation extends StatelessWidget with EcranMaquette {
                                   : (l.fait! > 0 ? JetonsShell.navy500 : JetonsShell.slate300)))),
                   ])),
           ])),
+      const SizedBox(height: 16),
+      _indexation(context, c),
       const SizedBox(height: 16),
       LayoutBuilder(builder: (_, w) {
         final barres = CarteSigh(

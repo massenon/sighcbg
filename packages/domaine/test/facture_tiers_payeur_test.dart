@@ -38,6 +38,8 @@ void main() {
     Object? acheteurIfu = ifu,
     Object? acheteurNom = 'GIZ Bénin SARL',
     Object? situation = 'ifu_inactif_ou_absent',
+    Object? taux = '5',
+    String? mode = 'base_plus_aib',
     AssFilleMere? ligne,
     bool sansLigne = false,
     List<F> tiers = const [],
@@ -50,6 +52,8 @@ void main() {
           acheteurIfu: acheteurIfu,
           acheteurNom: acheteurNom,
           situationChoisie: situation,
+          aibTaux: taux,
+          aibMode: mode,
           compagnieCode: 'NSIA',
           compagnieNom: 'NSIA ASSURANCE',
           periode: 'mois',
@@ -72,10 +76,10 @@ void main() {
       final v0 = emettre();
       expect(v0.ok, isTrue, reason: '${v0.refus?.code} ${v0.refus?.motif}');
       final f = v0.fiche!;
-      expect(f['numero'], 'FT-2026-00001');
+      expect(f['numero'], 'FT-2026-0001');
       expect(f['type'], typeFactureTiersPayeur);
       expect([f['acheteurIfu'], f['acheteurNom']], [ifu, 'GIZ Bénin SARL']);
-      expect([f['aibSituation'], f['aibTaux']], ['ifu_inactif_ou_absent', 5], reason: 'la situation est celle que le comptable a choisie, le taux celui du barème arrêté');
+      expect([f['aibTaux'], f['aibMode']], [5, 'base_plus_aib'], reason: 'le taux SAISI par le comptable et qui porte l’AIB (01/12/2026)');
       expect(f['montantTTC'], 24000);
       expect(f['aibMontant'], 1200, reason: '5 % du hors taxes (produits de santé exonérés : HT = 24 000)');
       expect(f['netAPayer'], 25200, reason: 'HT + AIB, comme la facture certifiée de référence');
@@ -87,15 +91,15 @@ void main() {
 
     test('le numéro suit le plus grand rang porté, archives comprises (une fiche archivée au milieu ne redonne jamais un numéro)', () {
       final tiers = [
-        {'numero': 'FT-2026-00001', 'statut': 'actif', 'piecesFilles': ['AUTRE-1']},
-        {'numero': 'FT-2026-00006', 'statut': 'archive', 'piecesFilles': ['AUTRE-2']},
+        {'numero': 'FT-2026-0001', 'statut': 'actif', 'piecesFilles': ['AUTRE-1']},
+        {'numero': 'FT-2026-0006', 'statut': 'archive', 'piecesFilles': ['AUTRE-2']},
       ];
-      expect(emettre(tiers: tiers).fiche!['numero'], 'FT-2026-00007');
+      expect(emettre(tiers: tiers).fiche!['numero'], 'FT-2026-0007');
       // L'année suivante, la série repart à 1.
       final v1 = emettreFactureTiersPayeur(
           role: 'comptable', acheteurIfu: ifu, acheteurNom: 'GIZ', situationChoisie: 'ifu_inactif_ou_absent', compagnieCode: 'NSIA', compagnieNom: 'NSIA ASSURANCE', periode: 'mois',
           periodeLibelle: 'Mensuelle', depuis: '2026-10-17', ligne: giz(), facturesTiers: tiers, date: DateTime(2027, 1, 5), situations: situations, versions: bareme, auteur: 'T');
-      expect(v1.fiche!['numero'], 'FT-2027-00001');
+      expect(v1.fiche!['numero'], 'FT-2027-0001');
     });
 
     test('la facture du PATIENT reste sans acheteur ni AIB : le moteur de la caisse n\'est pas touché par cette pièce', () {
@@ -109,16 +113,18 @@ void main() {
 
   group('les refus NOMMÉS, dans l\'ordre, et rien d\'écrit', () {
     test('sans le geste réservé : TIERS_PAYEUR_RESERVE (le caissier, le médecin) ; le comptable et la DAF d\'origine, une fiche de rôle règle', () {
-      for (final r in ['caissier', 'medecin', 'admin', '']) {
+      for (final r in ['medecin', '']) {
         expect(emettre(role: r).refus!.code, 'TIERS_PAYEUR_RESERVE', reason: r);
       }
+      expect(emettre(role: 'caissier').refus!.code, 'AIB_DECISION_RESERVEE', reason: 'BE 1 : le caissier émet, il ne décide jamais de l’AIB');
+      expect(emettre(role: 'admin').ok, isTrue);
       expect(emettre(role: 'da').ok, isTrue);
       final retire = DroitsGestes(fiches: [
         {'role': 'comptable', 'droitsGestes': {gesteFactureTiersEmettre: false}},
         {'role': 'caissier', 'droitsGestes': {gesteFactureTiersEmettre: true}},
       ]);
       expect(emettre(role: 'comptable', gestes: retire).refus!.code, 'TIERS_PAYEUR_RESERVE');
-      expect(emettre(role: 'caissier', gestes: retire).ok, isTrue);
+      expect(emettre(role: 'caissier', gestes: retire).refus!.code, 'AIB_DECISION_RESERVEE', reason: 'le geste d’émission ne donne pas l’AIB');
     });
 
     test('un fileul n\'émet pas (la mère tient la numérotation) : FILEUL_LECTURE_SEULE', () {
@@ -133,10 +139,10 @@ void main() {
 
     test('une facture patient déjà réclamée par une autre facture à une entreprise, ou par une facture mère émise : FILLE_DEJA_FACTUREE, la pièce est nommée', () {
       final r1 = emettre(tiers: [
-        {'numero': 'FT-2026-00002', 'statut': 'actif', 'piecesFilles': ['FP-2026-00002']}
+        {'numero': 'FT-2026-0002', 'statut': 'actif', 'piecesFilles': ['FP-2026-00002']}
       ]).refus!;
       expect(r1.code, 'FILLE_DEJA_FACTUREE');
-      expect(r1.motif, allOf(contains('FP-2026-00002'), contains('FT-2026-00002')));
+      expect(r1.motif, allOf(contains('FP-2026-00002'), contains('FT-2026-0002')));
       final r2 = emettre(meres: [
         {'numero': 'FM-2026-0004', 'statut': 'actif', 'piecesFilles': ['FP-2026-00001']}
       ]).refus!;
@@ -144,34 +150,38 @@ void main() {
       expect(r2.motif, contains('FM-2026-0004'));
       // Une pièce ARCHIVÉE ne réclame plus rien (RG-14 : elle a été retirée).
       expect(emettre(tiers: [
-        {'numero': 'FT-2026-00002', 'statut': 'archive', 'piecesFilles': ['FP-2026-00002']}
+        {'numero': 'FT-2026-0002', 'statut': 'archive', 'piecesFilles': ['FP-2026-00002']}
       ]).ok, isTrue);
     });
 
-    test('l\'acheteur : IFU obligatoire, 13 chiffres, nom obligatoire', () {
-      expect(emettre(acheteurIfu: '').refus!.code, 'IFU_ACHETEUR_REQUIS');
-      expect(emettre(acheteurIfu: null).refus!.code, 'IFU_ACHETEUR_REQUIS');
+    test('l\'acheteur : IFU facultatif (01/12/2026), 13 chiffres s\'il est saisi, nom obligatoire', () {
+      expect(emettre(acheteurIfu: '').ok, isTrue);
+      expect(emettre(acheteurIfu: null).ok, isTrue);
       expect(emettre(acheteurIfu: '12345').refus!.code, 'IFU_INVALIDE');
       expect(emettre(acheteurNom: '  ').refus!.code, 'NOM_ACHETEUR_ABSENT');
     });
 
-    test('la situation d\'AIB n\'est JAMAIS présumée, même quand l\'IFU suffirait à la déduire : AIB_SITUATION_A_CHOISIR', () {
-      expect(emettre(situation: '').refus!.code, 'AIB_SITUATION_A_CHOISIR');
-      expect(emettre(situation: null).refus!.code, 'AIB_SITUATION_A_CHOISIR');
-    });
-
-    test('un taux NON ARRÊTÉ ne s\'applique jamais : AIB_SANS_BAREME (le 1 % de l\'IFU actif) ; une situation inconnue est refusée', () {
-      final r = emettre(situation: 'ifu_actif').refus!;
-      expect(r.code, 'AIB_SANS_BAREME');
-      expect(r.motif, contains('1 %'));
-      expect(emettre(situation: 'inconnue').refus!.code, 'AIB_SANS_BAREME');
+    test('le taux SE SAISIT (01/12/2026) : vide = pas d\'AIB ; décimal permis ; illisible ou sans « qui la porte », refus nommés ; plus de barème', () {
+      final sans = emettre(taux: '', mode: null).fiche!;
+      expect([sans['aibTaux'], sans['aibMontant'], sans['netAPayer']], [0, 0, 24000]);
+      final dec = emettre(taux: '2,5').fiche!;
+      expect([dec['aibTaux'], dec['aibMontant'], dec['netAPayer']], [2.5, 600, 24600]);
+      final retenue = emettre(taux: '5', mode: 'aib_soustrait').fiche!;
+      expect([retenue['aibMode'], retenue['montantDu']], ['aib_soustrait', 22800], reason: 'l’assureur paie la base moins l’AIB qu’il retient');
+      expect(emettre(taux: 'abc').refus!.code, 'AIB_TAUX_INVALIDE');
+      expect(emettre(taux: '5', mode: '').refus!.code, 'AIB_MODE_ABSENT');
+      expect(emettre(situation: 'ifu_actif', taux: '1').ok, isTrue, reason: 'l’ancien refus du 1 % non arrêté n’existe plus');
     });
   });
 
-  test('le geste est réservé au comptable et à la DAF d\'origine, rattaché à l\'écran de la facture mère', () {
-    final g = gesteReserve(gesteFactureTiersEmettre)!;
-    expect(g.rolesDefaut, ['comptable', 'da']);
-    expect(g.ecran, 'm9-facture-mere');
-    expect(DroitsGestes(fiches: const []).rolesAvec(gesteFactureTiersEmettre, const ['admin', 'da', 'direction', 'comptable', 'caissier', 'stock']), ['da', 'comptable']);
+  test('BE 1 : émettre = administrateur, caissier, DAF, comptable, Responsable Assurance (24/11/2026) ; corriger = administrateur, comptable, DAF ; le module M9 porte les deux', () {
+    final g = gesteReserve(gesteEmettreFactureTiers)!;
+    expect(g.id, 'emettre_facture_tiers');
+    expect(g.module, 'M9');
+    const tous = ['admin', 'da', 'direction', 'comptable', 'caissier', 'stock', 'responsable_assurance'];
+    expect(DroitsGestes(fiches: const []).rolesAvec(gesteEmettreFactureTiers, tous), ['admin', 'da', 'comptable', 'caissier', 'responsable_assurance']);
+    expect(gesteReserve(gesteCorrigerFactureTiers)!.id, 'corriger_facture_tiers');
+    expect(DroitsGestes(fiches: const []).rolesAvec(gesteCorrigerFactureTiers, tous), ['admin', 'da', 'comptable']);
+    expect(DroitsGestes(fiches: const []).peut('caissier', gesteAibTenir), isFalse, reason: 'le caissier ne décide jamais de l’AIB');
   });
 }

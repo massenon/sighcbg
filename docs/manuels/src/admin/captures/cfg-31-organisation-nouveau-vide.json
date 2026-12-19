@@ -1,0 +1,1651 @@
+{
+ "nom": "cfg-31-organisation-nouveau-vide",
+ "ecran": "cfg-organisation",
+ "ecrans": [
+  "cfg-organisation"
+ ],
+ "role": "admin",
+ "taille": [
+  1440.0,
+  1000.0
+ ],
+ "echelle": 1.25,
+ "boutons": [
+  {
+   "libelle": "Colonnes",
+   "rect": [
+    892.3,
+    115.0,
+    102.3,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Exporter",
+   "rect": [
+    1002.6,
+    115.0,
+    97.1,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Nouveau",
+   "rect": [
+    1107.7,
+    116.0,
+    97.2,
+    28.0
+   ]
+  },
+  {
+   "libelle": "Imprimer la répartition",
+   "rect": [
+    1212.8,
+    115.0,
+    178.8,
+    30.0
+   ]
+  },
+  {
+   "libelle": "Annuler",
+   "rect": [
+    965.4,
+    820.0,
+    84.1,
+    38.0
+   ]
+  },
+  {
+   "libelle": "Créer",
+   "rect": [
+    1057.5,
+    820.0,
+    90.5,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    288.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    288.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    288.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    422.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    422.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    422.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    483.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    483.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    483.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    544.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    544.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    544.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    727.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    727.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    727.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    849.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    849.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    849.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    910.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    910.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    910.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Désigner le chef du service",
+   "icone": true,
+   "rect": [
+    1287.0,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Modifier",
+   "icone": true,
+   "rect": [
+    1327.0,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Archiver",
+   "icone": true,
+   "rect": [
+    1367.0,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Fermer",
+   "icone": true,
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    237.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    298.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    365.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    432.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    493.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    554.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    615.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    676.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    737.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    798.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    859.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    920.0,
+    16.0,
+    16.0
+   ]
+  },
+  {
+   "libelle": "Sélectionner la ligne",
+   "case": true,
+   "rect": [
+    37.0,
+    981.0,
+    16.0,
+    16.0
+   ]
+  }
+ ],
+ "cles": {
+  "cap-cfg": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "affichage:contraste": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "actualisation-0": [
+   0.0,
+   0.0,
+   1440.0,
+   1000.0
+  ],
+  "barre-superieure": [
+   0.0,
+   0.0,
+   1440.0,
+   56.0
+  ],
+  "barre-marque": [
+   12.0,
+   0.0,
+   220.0,
+   56.0
+  ],
+  "barre-logo": [
+   16.0,
+   10.0,
+   52.0,
+   36.0
+  ],
+  "logo-clinique": [
+   19.0,
+   12.0,
+   46.0,
+   32.0
+  ],
+  "barre-nom-clinique": [
+   78.0,
+   13.0,
+   131.3,
+   17.0
+  ],
+  "recherche-globale": [
+   244.0,
+   10.0,
+   448.0,
+   36.0
+  ],
+  "recherche-invite": [
+   281.0,
+   18.0,
+   355.7,
+   20.0
+  ],
+  "barre-actions": [
+   781.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-plein-ecran": [
+   821.2,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "barre-caisse": [
+   865.2,
+   10.0,
+   151.4,
+   36.0
+  ],
+  "pastille-sync": [
+   1024.6,
+   15.5,
+   97.4,
+   25.0
+  ],
+  "barre-synchro": [
+   1130.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "synchro-point-horsLigne": [
+   1155.0,
+   14.0,
+   9.0,
+   9.0
+  ],
+  "barre-cloche": [
+   1170.0,
+   10.0,
+   36.0,
+   36.0
+  ],
+  "cloche-badge": [
+   1190.0,
+   12.0,
+   16.0,
+   14.0
+  ],
+  "barre-profil": [
+   1216.0,
+   0.0,
+   212.0,
+   56.0
+  ],
+  "nom-courant": [
+   1262.0,
+   14.5,
+   144.0,
+   14.0
+  ],
+  "role-courant": [
+   1262.0,
+   28.5,
+   122.8,
+   13.0
+  ],
+  "onglets-domaines": [
+   0.0,
+   56.0,
+   1392.0,
+   40.0
+  ],
+  "domaine-Accueil": [
+   8.0,
+   60.0,
+   83.1,
+   36.0
+  ],
+  "domaine-Soins": [
+   91.1,
+   60.0,
+   71.3,
+   36.0
+  ],
+  "domaine-Examens": [
+   162.4,
+   60.0,
+   93.0,
+   36.0
+  ],
+  "domaine-Hospitalisation": [
+   255.4,
+   60.0,
+   129.2,
+   36.0
+  ],
+  "domaine-Maternité": [
+   384.7,
+   60.0,
+   96.4,
+   36.0
+  ],
+  "domaine-Logistique": [
+   481.0,
+   60.0,
+   101.7,
+   36.0
+  ],
+  "domaine-Caisse": [
+   582.8,
+   60.0,
+   78.7,
+   36.0
+  ],
+  "domaine-Compta": [
+   661.5,
+   60.0,
+   85.5,
+   36.0
+  ],
+  "domaine-Assurance": [
+   746.9,
+   60.0,
+   103.0,
+   36.0
+  ],
+  "domaine-RH": [
+   849.9,
+   60.0,
+   54.9,
+   36.0
+  ],
+  "domaine-Administration": [
+   904.8,
+   60.0,
+   127.2,
+   36.0
+  ],
+  "domaine-Système": [
+   1032.1,
+   60.0,
+   91.4,
+   36.0
+  ],
+  "domaine-Poste mère": [
+   1123.5,
+   60.0,
+   133.1,
+   36.0
+  ],
+  "domaine-Pilotage": [
+   1256.6,
+   60.0,
+   87.4,
+   36.0
+  ],
+  "raccourci-Assistant": [
+   1361.0,
+   60.0,
+   107.0,
+   36.0
+  ],
+  "ruban-bascule": [
+   1392.0,
+   56.0,
+   48.0,
+   40.0
+  ],
+  "ruban-filet-coeur": [
+   0.0,
+   96.0,
+   1440.0,
+   2.0
+  ],
+  "ruban-filet-sante": [
+   0.0,
+   98.0,
+   1440.0,
+   2.0
+  ],
+  "cfg-organisation|fileul": [
+   0.0,
+   100.0,
+   1440.0,
+   871.0
+  ],
+  "kit:kpi": [
+   24.0,
+   -83.0,
+   339.0,
+   106.0
+  ],
+  "kit:kpi-indice": [
+   41.0,
+   -10.0,
+   186.4,
+   16.0
+  ],
+  "kit:onglets-barre": [
+   24.0,
+   39.0,
+   1392.0,
+   43.0
+  ],
+  "kit:onglet:secteurs:actif": [
+   24.0,
+   39.0,
+   117.7,
+   42.0
+  ],
+  "kit:onglet:fonctions": [
+   141.7,
+   39.0,
+   126.8,
+   42.0
+  ],
+  "kit:onglet:organigramme": [
+   268.5,
+   39.0,
+   218.5,
+   42.0
+  ],
+  "kit:onglet:roles": [
+   487.0,
+   39.0,
+   177.6,
+   42.0
+  ],
+  "kit:tableau": [
+   24.0,
+   98.0,
+   1392.0,
+   1025.0
+  ],
+  "kit:tableau-barre": [
+   25.0,
+   99.0,
+   1390.0,
+   63.0
+  ],
+  "kit:tableau-recherche": [
+   41.0,
+   111.0,
+   165.3,
+   38.0
+  ],
+  "kit:tableau-table": [
+   25.0,
+   162.0,
+   1390.0,
+   919.0
+  ],
+  "kit:tableau-entete": [
+   65.0,
+   170.0,
+   60.4,
+   37.0
+  ],
+  "kit:tableau-ligne": [
+   1271.0,
+   217.0,
+   144.0,
+   57.0
+  ],
+  "org:chef:SEC01": [
+   1287.0,
+   227.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC01": [
+   1327.0,
+   227.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC02": [
+   1287.0,
+   288.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC02": [
+   1327.0,
+   288.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC03": [
+   1287.0,
+   355.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC03": [
+   1327.0,
+   355.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC04": [
+   1287.0,
+   422.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC04": [
+   1327.0,
+   422.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC05": [
+   1287.0,
+   483.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC05": [
+   1327.0,
+   483.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC06": [
+   1287.0,
+   544.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC06": [
+   1327.0,
+   544.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC07": [
+   1287.0,
+   605.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC07": [
+   1327.0,
+   605.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC08": [
+   1287.0,
+   666.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC08": [
+   1327.0,
+   666.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC09": [
+   1287.0,
+   727.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC09": [
+   1327.0,
+   727.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC10": [
+   1287.0,
+   788.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC10": [
+   1327.0,
+   788.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC11": [
+   1287.0,
+   849.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC11": [
+   1327.0,
+   849.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC12": [
+   1287.0,
+   910.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC12": [
+   1327.0,
+   910.0,
+   36.0,
+   36.0
+  ],
+  "org:chef:SEC13": [
+   1287.0,
+   971.0,
+   36.0,
+   36.0
+  ],
+  "cfa:modifier:SEC13": [
+   1327.0,
+   971.0,
+   36.0,
+   36.0
+  ],
+  "pied-legal": [
+   0.0,
+   971.0,
+   1440.0,
+   29.0
+  ],
+  "pied-legal:texte": [
+   24.0,
+   978.0,
+   1392.0,
+   16.0
+  ],
+  "kit:modale-panneau": [
+   272.0,
+   48.0,
+   896.0,
+   822.0
+  ],
+  "kit:modale-entete": [
+   272.0,
+   48.0,
+   896.0,
+   75.0
+  ],
+  "kit:modale-titre": [
+   292.0,
+   64.0,
+   135.8,
+   24.0
+  ],
+  "kit:modale-corps": [
+   272.0,
+   123.0,
+   896.0,
+   684.0
+  ],
+  "kit:formulaire": [
+   292.0,
+   139.0,
+   856.0,
+   652.0
+  ],
+  "kit:champ:libelle": [
+   292.0,
+   139.0,
+   856.0,
+   60.0
+  ],
+  "kit:champ:pole": [
+   292.0,
+   215.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:typeUnite": [
+   728.0,
+   215.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:centreCout": [
+   292.0,
+   311.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:code": [
+   728.0,
+   311.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:role": [
+   292.0,
+   407.0,
+   420.0,
+   80.0
+  ],
+  "kit:champ:responsable": [
+   292.0,
+   503.0,
+   856.0,
+   60.0
+  ],
+  "kit:champ:adjoint": [
+   292.0,
+   579.0,
+   856.0,
+   60.0
+  ],
+  "kit:champ:qualification": [
+   292.0,
+   655.0,
+   420.0,
+   60.0
+  ],
+  "kit:champ:source": [
+   292.0,
+   731.0,
+   856.0,
+   60.0
+  ],
+  "kit:modale-pied": [
+   272.0,
+   807.0,
+   896.0,
+   63.0
+  ]
+ },
+ "infobulles": [
+  {
+   "message": "Actions rapides",
+   "rect": [
+    781.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Plein écran (F11)",
+   "rect": [
+    821.2,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Ouvrir ma caisse",
+   "rect": [
+    865.2,
+    10.0,
+    151.4,
+    36.0
+   ]
+  },
+  {
+   "message": "Hors ligne",
+   "rect": [
+    1024.6,
+    15.5,
+    97.4,
+    25.0
+   ]
+  },
+  {
+   "message": "Synchronisation : Hors ligne",
+   "rect": [
+    1130.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "1 alerte(s) en attente",
+   "rect": [
+    1170.0,
+    10.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Profil utilisateur",
+   "rect": [
+    1216.0,
+    0.0,
+    212.0,
+    56.0
+   ]
+  },
+  {
+   "message": "Déplier le menu",
+   "rect": [
+    1396.0,
+    56.0,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "message": "Pôle",
+   "rect": [
+    214.3,
+    111.0,
+    165.3,
+    38.0
+   ]
+  },
+  {
+   "message": "Type d’unité",
+   "rect": [
+    387.7,
+    111.0,
+    165.3,
+    38.0
+   ]
+  },
+  {
+   "message": "Statut",
+   "rect": [
+    561.0,
+    111.0,
+    158.0,
+    38.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    227.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    288.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    288.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    288.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    355.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    422.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    422.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    422.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    483.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    483.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    483.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    544.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    544.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    544.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    605.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    666.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    727.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    727.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    727.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    788.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    849.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    849.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    849.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    910.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    910.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    910.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Désigner le chef du service",
+   "rect": [
+    1287.0,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Modifier",
+   "rect": [
+    1327.0,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Archiver",
+   "rect": [
+    1367.0,
+    971.0,
+    36.0,
+    36.0
+   ]
+  },
+  {
+   "message": "Fermer",
+   "rect": [
+    1112.0,
+    64.0,
+    36.0,
+    36.0
+   ]
+  }
+ ],
+ "onglets": []
+}

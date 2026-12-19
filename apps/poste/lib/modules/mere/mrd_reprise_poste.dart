@@ -8,6 +8,7 @@ import '../../kit/kit.dart';
 import '../../mere/client_mere.dart';
 import '../../shell/contexte_ecran.dart';
 import '../../shell/gestes_ecran.dart';
+import 'affichage_code.dart';
 import 'mra_commun.dart' show dateHeureMra, ageDepuis, grilleKpi, kpiMra, nonDisponible, styleMraPetit, tableauMra;
 import 'mrb_source.dart' show mrbClientMere;
 
@@ -56,10 +57,6 @@ class EcranReprisePoste extends StatefulWidget with EcranMaquette {
   @override
   String get description =>
       'Remplacer un poste fileul par un poste neuf : choisir l’ancien poste, générer un code de reprise qui passe ses plages de numéros et ses baux au nouveau et révoque l’ancien.';
-  @override
-  String get regle =>
-      'Le code de reprise s’émet sur la mère, vaut le temps qu’elle annonce et ne sert qu’une fois. Il s’affiche une seule fois et n’est jamais écrit au journal : seuls le poste repris et l’échéance le sont. '
-      'Un poste ne se reprend qu’une fois ; l’ancien poste est révoqué, jamais effacé (RG-14).';
   @override
   List<Widget> actionsEntete(BuildContext context) {
     final c = ContexteEcran.of(context);
@@ -134,7 +131,7 @@ class _EtatReprise extends State<EcranReprisePoste> {
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text(
               'Le code sera saisi sur le poste NEUF, à l’écran « Rejoindre une clinique ». À son appairage, la mère lui passe les plages de numéros de dossier et les baux de stock de l’ancien poste, '
-              'puis RÉVOQUE l’ancien poste (il reste au registre, RG-14). Si l’export de l’ancien poste a été importé sur le poste neuf, sa file de saisies part à la mère sans doublon.',
+              'puis RÉVOQUE l’ancien poste (il reste au registre). Si l’export de l’ancien poste a été importé sur le poste neuf, sa file de saisies part à la mère sans doublon.',
               key: Key('rep:explication')),
           const SizedBox(height: 12),
           const Text('Nom du poste neuf', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: JetonsShell.slate600)),
@@ -147,50 +144,61 @@ class _EtatReprise extends State<EcranReprisePoste> {
             ]);
     ctl.dispose();
     if (nomNeuf == null || !mounted) return;
-    setState(() {
-      _occupe = true;
-      _refus = null;
-    });
-    CodeReprise? code;
-    try {
-      code = await s.emettre(uuid: ancien.uuid, etiquette: nomNeuf.isEmpty ? repEtiquetteProposee(ancien) : nomNeuf);
-    } on ErreurMere catch (e) {
-      _refus = repRefus(e.code, motifMere: e.motif);
-    } catch (_) {
-      _refus = repRefus('mere_injoignable');
+    // Capturé AVANT l'émission (25/11/2026) : un écran rafraîchi pendant que la mère émet ne fait plus sauter l'affichage du code en silence.
+    final aff = AffichageCodeStable.capturer(context);
+    final etiquette = nomNeuf.isEmpty ? repEtiquetteProposee(ancien) : nomNeuf;
+    Future<void> emettre() async {
+      if (mounted) {
+        setState(() {
+          _occupe = true;
+          _refus = null;
+        });
+      }
+      CodeReprise? code;
+      RepRefus? refus;
+      try {
+        code = await s.emettre(uuid: ancien.uuid, etiquette: etiquette);
+      } on ErreurMere catch (e) {
+        refus = repRefus(e.code, motifMere: e.motif);
+      } catch (_) {
+        refus = repRefus('mere_injoignable');
+      }
+      if (mounted) {
+        setState(() {
+          _occupe = false;
+          _refus = refus;
+          _dernierPoste = code == null ? null : repNomPoste(ancien);
+        });
+      }
+      if (code == null) return;
+      // RG-12 : le GESTE est tracé (qui, quel poste repris) ; le code, JAMAIS.
+      c.magasin.journaliser('Code de reprise émis', 'MERE', 'Poste', ancien.uuid, null,
+          repJournalEmission(uuidAncien: ancien.uuid, etiquetteAncien: ancien.etiquette));
+      final ref = code.ref;
+      await _afficherCode(aff, ancien, code, reemettre: () async {
+        // Non lu : l'ancien code est annulé (il reste au registre), un nouveau est émis et affiché ; jamais l'ancien.
+        if (ref != null) {
+          try {
+            await mrbClientMere?.brut('POST', '/admin/code/annuler', {'ref': ref, 'motif': 'Code de reprise non lu à son affichage : réémis', 'par': c.utilisateur});
+          } catch (_) {/* l'annulation refusée n'empêche pas la réémission ; le code non lu reste annulable à la main */}
+        }
+        await emettre();
+      });
     }
-    if (!mounted) return;
-    setState(() {
-      _occupe = false;
-      _dernierPoste = code == null ? null : repNomPoste(ancien);
-    });
-    if (code == null) return;
-    // RG-12 : le GESTE est tracé (qui, quel poste repris, jusqu'à quand) ; le code, JAMAIS.
-    c.magasin.journaliser('Code de reprise émis', 'MERE', 'Poste', ancien.uuid, null,
-        repJournalEmission(uuidAncien: ancien.uuid, etiquetteAncien: ancien.etiquette, expireMs: code.expireMs, validiteSecondes: code.validiteSecondes));
-    final emis = _maintenant();
-    await _afficherCode(ancien, code, emis);
-    code = null;
+
+    await emettre();
     await _actualiser();
   }
 
-  Future<void> _afficherCode(RepPoste ancien, CodeReprise code, DateTime emis) {
-    final duree = repDureeLisible(code.validiteSecondes);
-    final jusqua = code.expireMs == null ? null : dateHeureMra(DateTime.fromMillisecondsSinceEpoch(code.expireMs!));
-    return afficherModale<void>(context,
+  Future<void> _afficherCode(AffichageCodeStable aff, RepPoste ancien, CodeReprise code, {Future<void> Function()? reemettre}) {
+    return aff.afficher(
         titre: 'Code de reprise',
         sousTitre: repNomPoste(ancien),
-        taille: TailleModale.md,
-        fermetureParFond: false,
+        reemettre: reemettre,
         corps: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           SelectableText(code.code, key: const Key('rep:code'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: 4)),
           const SizedBox(height: 8),
-          Text(
-              duree == null
-                  ? 'À usage unique. La durée de validité n’est pas communiquée par la mère : le code expire quand elle le décide.'
-                  : 'À usage unique, valable $duree${jusqua == null ? '' : ' (jusqu’à $jusqua)'}.',
-              key: const Key('rep:validite'),
-              style: styleMraPetit),
+          Text(repPhraseValiditeCode(), key: const Key('rep:validite'), style: styleMraPetit),
           const SizedBox(height: 12),
           const NoteSigh(
               'Ce code ne s’affiche qu’UNE fois : fermé, il ne se relit plus. Cette console ne l’écrit nulle part (ni journal, ni message). '
@@ -199,17 +207,26 @@ class _EtatReprise extends State<EcranReprisePoste> {
               ton: TonSigh.attention,
               icone: LucideIcons.eyeOff),
         ]),
-        pied: (fermer) => [
-              BoutonSigh(
-                  key: const Key('rep:copier'),
-                  libelle: 'Copier le code',
-                  icone: LucideIcons.copy,
-                  variante: VarianteBouton.secondaire,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: code.code));
-                    if (mounted) ToastsSigh.afficher(context, 'Code copié (il ne figure dans aucun journal).', type: TypeToast.succes);
-                  }),
-              BoutonSigh(key: const Key('rep:fermer'), libelle: 'Fermer', onPressed: fermer),
+        pied: (noter) => [
+              Builder(
+                  builder: (ctx) => BoutonSigh(
+                      key: const Key('rep:copier'),
+                      libelle: 'Copier le code',
+                      icone: LucideIcons.copy,
+                      variante: VarianteBouton.secondaire,
+                      onPressed: () async {
+                        noter();
+                        await Clipboard.setData(ClipboardData(text: code.code));
+                        if (ctx.mounted) ToastsSigh.afficher(ctx, 'Code copié (il ne figure dans aucun journal).', type: TypeToast.succes);
+                      })),
+              Builder(
+                  builder: (ctx) => BoutonSigh(
+                      key: const Key('rep:fermer'),
+                      libelle: 'Fermer',
+                      onPressed: () {
+                        noter();
+                        Navigator.of(ctx).pop();
+                      })),
             ]);
   }
 
@@ -238,7 +255,7 @@ class _EtatReprise extends State<EcranReprisePoste> {
       if (_dernierPoste != null && _refus == null)
         Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: NoteSigh('Un code de reprise a été émis pour « $_dernierPoste ». Il n’est plus affiché : s’il est perdu, générez-en un nouveau (l’ancien reste valable jusqu’à son expiration ou son usage).',
+            child: NoteSigh('Un code de reprise a été émis pour « $_dernierPoste ». Il n’est plus affiché : s’il est perdu, générez-en un nouveau (l’ancien reste valable jusqu’à son usage ou son annulation).',
                 key: const Key('rep:emis'), ton: TonSigh.info, icone: LucideIcons.keyRound)),
       grilleKpi([
         kpiMra('Postes fileuls appairés', postes?.length, icone: LucideIcons.monitor),
@@ -289,22 +306,7 @@ class _EtatReprise extends State<EcranReprisePoste> {
               }
             : null,
       ),
-      const SizedBox(height: 16),
-      CarteSigh(
-          titre: 'Ce que fait la reprise',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('1. Sur le poste neuf : importer l’export de l’ancien poste (« Export, import et mise à jour ») pour reprendre sa file de saisies non confirmées.', key: Key('rep:etape1')),
-            const SizedBox(height: 6),
-            const Text('2. Ici : choisir l’ancien poste et générer le code de reprise ; il s’affiche une seule fois.', key: Key('rep:etape2')),
-            const SizedBox(height: 6),
-            const Text('3. Sur le poste neuf : « Rejoindre une clinique », saisir l’adresse de la mère et ce code.', key: Key('rep:etape3')),
-            const SizedBox(height: 6),
-            const Text(
-                '4. À l’appairage, la mère passe les plages de numéros et les baux de stock de l’ancien poste au nouveau, puis révoque l’ancien. Les saisies reprises partent sans doublon : leurs identifiants d’opération sont reconnus.',
-                key: Key('rep:etape4')),
-            const SizedBox(height: 6),
-            const Text('Sans reprise, un poste neuf recevrait de nouvelles plages et la mère refuserait les saisies de l’ancien (« numero_hors_plage »).', style: styleMraPetit),
-          ])),
+      // Direction, 23/11/2026 : la carte de notes « Ce que fait la reprise » est retirée (la reprise elle-même est inchangée).
     ]);
   }
 }

@@ -1,10 +1,10 @@
 {
  "id": "m10-primes",
- "titre": "Primes diverses (NS 132)",
- "libelle": "Primes (NS 132)",
+ "titre": "Primes diverses",
+ "libelle": "Primes",
  "domaine": "RH",
  "module": "M10",
- "moduleLibelle": "Ressources humaines",
+ "moduleLibelle": "Paie & Primes",
  "role": "admin",
  "mode": "fileul",
  "capture": true,
@@ -13,5 +13,5 @@
  ],
  "largeur": 1080,
  "hauteur": 675,
- "dureeMs": 560
+ "dureeMs": 915
 }

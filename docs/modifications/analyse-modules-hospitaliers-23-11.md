@@ -1,0 +1,19 @@
+# Analyse : quatre modules hospitaliers courants face à l'existant (23/11/2026)
+
+Source : liste de fonctions d'un éditeur de logiciel hospitalier, communiquée par la Direction le 23/11/2026 (retours des patients, présences, poste de soins infirmiers, théâtre des opérations). Méthode : lecture du manifeste de navigation (écrans par libellé et par module) ; **aucun écran n'a été ouvert un par un** : les cases « existe » sont à confirmer à l'écran avant tout chantier.
+
+| Fonction attendue | Ce qui existe (écrans, module) | Écart probable |
+|---|---|---|
+| **Retours des patients / satisfaction** : recueillir à chaque passage, par service ; suivre le niveau et les motifs récurrents ; tendances ; rapports pour la Direction | `adm-satisfaction` (Satisfaction des patients), `adm-enquetes`, `enquete-publique` (fiche d'enquête à lien partagé), collecte en ligne par le relais, sept points de collecte en paramètre, taux de satisfaction et de recommandation (M13) | Rapport de direction par service et par point de collecte avec tendance dans le temps ; thèmes/motifs récurrents des commentaires (modération des commentaires = priorité 1 déjà décidée, non faite) ; l'écran de collecte ne lit pas encore les sept points ; appréciation du personnel non faite |
+| **Gestion des présences** : pointage par service et par vacation, planning de garde, lecteurs biométriques, rapports RH et paie | `m10-presences` (Présences & absences), `m10-stats-presence` (taux par service), badges (`m10-badges*` : modèles, impression, vérification), planning et vacations (régime individuel, planning personnalisé porté aujourd'hui) | Pointage RAPPROCHÉ de la vacation prévue (retard, absence, heures) et export vers la paie : à vérifier ; **lecteur biométrique : aucune intégration** (matériel inconnu : marque, protocole, à décider avant tout code) |
+| **Poste de soins infirmiers (tablette)** : patients assignés, constantes, tâches de soins, observations, ordres médicaux, administration des médicaments, suivi par service ; accès sécurisé par rôle sur tablette | `dash-infirmier`, `m3-soins` (Feuille de soins), `m3-observation`, `m1-constantes`, administration des traitements, plan des lits (M3), application mobile (accueil, tournée, dossier, notes, prescriptions, sage-femme), droits par rôle | Vue UNIQUE « mon service » (patients assignés, constantes récentes, tâches dues, ordres à exécuter) ; mise en page pour TABLETTE (le poste est un logiciel de bureau, le mobile est conçu pour téléphone : à vérifier) ; suivi de l'état des soins par service |
+| **Théâtre des opérations** : programmer les interventions et les salles, coordonner équipes chirurgicale et anesthésique, documenter pré/per/post-opératoire, check-lists, consentements électroniques, dossier de l'intervention | `m3-cpa` (consultation pré-anesthésique), `m3-bloc-cro` (comptes rendus opératoires), `m3-cr-anesthesie`, `m3-bloc-checklist`, `m3-stats-bloc`, tableaux de bord chirurgien et anesthésiste ; « Consentement éclairé » existe comme TYPE de document de la GED | **Programmation du bloc** (calendrier des salles, créneaux, taux d'occupation), **équipes d'intervention** (chirurgien, anesthésiste, instrumentiste) à planifier, consentement électronique signé et rattaché à l'intervention, dossier opératoire unifié pré/per/post |
+
+## Ordre de valeur proposé
+
+1. **Programmation du bloc** (salles, créneaux, équipes, consentement lié) : le plus grand manque fonctionnel visible.
+2. **Poste de soins par service** (vue unique, tablette) : réutilise la feuille de soins, les constantes et les ordres.
+3. **Pointage rapproché des vacations + export paie** ; la biométrie attend la décision matérielle.
+4. **Rapports de satisfaction** (tendance, thèmes, modération).
+
+Chaque chantier : analyse écran par écran d'abord, puis implémentation réutilisant l'existant (règle « une source, jamais deux »), droits par la fiche RBAC, synchronisation comme les modules voisins.

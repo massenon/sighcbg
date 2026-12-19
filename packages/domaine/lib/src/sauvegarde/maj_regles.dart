@@ -14,7 +14,10 @@ import '../parametres/definitions.dart' show definitionDeParametre;
 import '../parametres/parametres_clinique.dart' show seuilSeme;
 import 'sauvegarde_horssite.dart' show RefusSauvegarde;
 
-const String cleMajSauvegardeMaxHeures = 'maj.sauvegardeMaxHeures';
+/// L'ancienneté maximale de la COPIE vérifiée (et de l'export) avant une mise à jour : réglage `maj.ageMaxCopieHeures` (Direction, 23/11/2026, BG 1 : 24 h, bornes 1 à 168).
+/// L'ancien nom `maj.sauvegardeMaxHeures` (17/11/2026) est devenu celui-ci : UN réglage, jamais deux.
+const String cleMajAgeMaxCopieHeures = 'maj.ageMaxCopieHeures';
+const String cleMajSauvegardeMaxHeures = cleMajAgeMaxCopieHeures;
 const String cleMajValiditeAutorisationHeures = 'maj.validiteAutorisationHeures';
 
 /// Défaut SEMÉ (valeur d'attente à valider par la Direction) et bornes : un réglage hors bornes est refusé, jamais rogné. La valeur n'existe qu'À UN ENDROIT : la définition
@@ -85,6 +88,24 @@ VerdictMaj majPreparation({required DateTime maintenant, required int maxHeures,
 String majMessageBlocage(VerdictMaj v) =>
     'Mise à jour BLOQUÉE : ${v.refus.map((x) => '${x.code} (${x.motif})').join(' ; ')}. Préparer la mise à jour (sauvegarde vérifiée et export portable de moins de ${v.maxHeures} heure(s)), ou lever le blocage par le geste réservé en cas de force majeure.';
 
+/// QUI PEUT « PRÉPARER LA MISE À JOUR » (Direction, 08/12/2026). Partout : le rôle qui détient le geste réservé `base_exporter` ([aLeGeste], lu à la fiche de rôle, jamais un nom
+/// de rôle). En plus, sur un poste FILEUL ([estFileul]) : l'agent CONNECTÉ ([compteSession], identifiant du compte de la session) prépare la mise à jour de SON poste quand le poste lui
+/// est ATTRIBUÉ ([utilisateurAttribue] égal à son compte) ou quand le poste est PARTAGÉ ([utilisateurAttribue] vide) : sans cela, un fileul attribué, qui n'ouvre de session que pour
+/// son utilisateur, ne pourrait jamais être mis à jour. La préparation n'est QUE ce parcours (export chiffré vérifié du poste, autorisation écrite, journal au nom de l'agent) : exporter
+/// ou importer une base hors de lui et lever le blocage restent des gestes réservés. Sur la MÈRE, rien ne change. Aucune session (compte vide) : refus (RG-12, aucune action anonyme).
+RefusSauvegarde? majControlerPreparation({required bool aLeGeste, required bool estFileul, required String compteSession, String? utilisateurAttribue}) {
+  if (aLeGeste) return null;
+  final s = compteSession.trim();
+  final a = (utilisateurAttribue ?? '').trim();
+  if (estFileul && s.isNotEmpty && (a.isEmpty || a == s)) return null;
+  if (estFileul && s.isNotEmpty) {
+    return _r('POSTE_ATTRIBUE', 'ce poste est attribué à un autre utilisateur système : seul cet utilisateur prépare sa mise à jour',
+        'Demander à l’utilisateur attribué de préparer la mise à jour, ou à l’administrateur de changer l’utilisateur attribué (Appareils et appairage).');
+  }
+  return _r('GESTE_RESERVE', 'préparer la mise à jour est un geste réservé de la fiche de rôle (« ${gesteReserve(gesteBaseExporter)?.libelle ?? gesteBaseExporter} »)'
+      '${estFileul ? ' ou celui de l’agent connecté sur son poste fileul' : ''}', estFileul ? 'Se connecter, puis préparer la mise à jour.' : 'Demander à un rôle qui détient ce droit.');
+}
+
 /// La longueur minimale du motif d'une levée de blocage.
 const int majMotifLongueurMin = 10;
 
@@ -147,4 +168,4 @@ RefusSauvegarde? majLireAutorisation(String? texte, DateTime maintenant, {int? v
 }
 
 /// Les gestes de ce lot (pour les tests de cohérence).
-const List<String> majGestes = [gesteMajLeverBlocage];
+const List<String> majGestes = [gesteMajLeverBlocage, gesteLancerMiseAJour];

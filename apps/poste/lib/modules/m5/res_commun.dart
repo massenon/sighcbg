@@ -10,6 +10,7 @@ import '../../impression/piece.dart';
 import '../../kit/acteur.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import 'labo_securite_poste.dart' show variablePatientLabo;
 
 /// Briques communes aux quatre écrans du RÉSULTAT d'analyse (`m5-resultats`, `m5-impression-resultats`, `m5-resultats-comparatif`, `m5-stats`).
 /// Les règles vivent dans `packages/domaine/lib/src/labo/res_*.dart` ; ici, ce que l'agent VOIT.
@@ -547,16 +548,19 @@ Future<void> imprimerCompteRendu(
       for (final v in variables) {
         final val = valeurs[v['code']];
         if (val == null || val == '') continue;
-        final e = ecart(
-            variableALaDate(v, plages, d['dateHeure'], aujourdhui: c.aujourdhui),
-            val);
+        // Les bornes réglées pour le sexe et l'âge du patient (fiche analyse, 07/12/2026) l'emportent ; sinon la référence du lot en service à la date.
+        // Grossesse en cours comprise (ligne « Femme enceinte », Spécification Laboratoire 08/12/2026).
+        final auPatient = variablePatientLabo(c, v, d);
+        final e = ecart(auPatient.variable, val);
         if (e != null) anormales++;
         final u = symbole(c, v['unite']);
         lignes.add({
           'a': '${v['libelle']}',
           'r': '${chaineJs(val)}${u == '—' ? '' : ' $u'}${e != null ? ' *' : ''}',
-          'ref': referenceALaDate(v, plages, d['dateHeure'],
-              aujourdhui: c.aujourdhui),
+          'ref': auPatient.ajustee
+              ? libelleReference(auPatient.variable)
+              : referenceALaDate(v, plages, d['dateHeure'],
+                  aujourdhui: c.aujourdhui),
           // LA COLONNE « ANTÉRIORITÉS » (lot A1) : la mesure rendue la plus récente du même examen, lisible par ce profil. Jamais un blanc.
           'ant': texteAnterioriteImprimee(v, d, jeu)
         });
@@ -624,3 +628,21 @@ Future<void> imprimerCompteRendu(
         ],
       ));
 }
+
+/// LES RÉACTIFS NON VISÉS SONT BLOQUÉS (Direction, 06/12/2026) : un lot saisi dans une variable « lot » dont le PV de réception de réactifs n'a pas le visa du biologiste (ou
+/// conclut « Non conforme ») refuse la saisie et la validation. La règle est celle des achats (`achRefusUtilisationReactifs`, via `resRefusLotsReactifs`).
+///
+/// [nouvelleSaisie] (décision du 07/12/2026) : à la SAISIE, un lot de réactif reçu sur un bon de livraison SANS PV de réception est refusé aussi (`PV_REACTIFS_ABSENT`) ; les lots
+/// déjà portés par le résultat enregistré ([valeursAvant]) ne sont pas rejugés sur ce point : un résultat existant n'est ni bloqué ni réécrit.
+AchRefus? refusReactifsNonVises(ContexteEcran c, Iterable<Fiche> variables, Map<String, Object?> valeurs, {bool nouvelleSaisie = false, Map<String, Object?>? valeursAvant}) =>
+    resRefusLotsReactifs(
+        variables: variables,
+        valeurs: valeurs,
+        livraisons: c.magasin.collection('livraisons').toutes,
+        pvs: c.magasin.collection('pvReceptions').toutes,
+        exigerPv: nouvelleSaisie,
+        produits: nouvelleSaisie ? c.magasin.collection('produits').toutes : const [],
+        lotsDejaSaisis: {
+          for (final v in variables)
+            if (v['type'] == 'lot' && '${valeursAvant?['${v['code']}'] ?? ''}'.trim().isNotEmpty) '${valeursAvant!['${v['code']}']}'.trim()
+        });

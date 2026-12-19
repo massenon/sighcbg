@@ -10,6 +10,7 @@ import '../droits/gestes_reserves.dart';
 import 'etats.dart';
 import 'facture_patient.dart';
 import 'montants.dart';
+import '../caisse/prise_en_charge_personnel.dart' show montantImputeDeLaPiece, partPersonnelDeLaPiece;
 
 /// Ce que la normalisation retient d'une pièce, ou le refus nommé.
 class PreparationNormalisation {
@@ -92,7 +93,28 @@ PreparationNormalisation preparerNormalisation(
         'Une pro-forma n’est pas une vente : elle ne se normalise pas.',
         'Émettre la facture de vente.'));
   }
-  if (!(_num(fac['montantPaye']) > 0)) {
+  // LA PRISE EN CHARGE DU PERSONNEL N'EST PAS FISCALISÉE (Direction, 06/12/2026) : un bon interne, jamais une vente. Refus nommé AVANT tout autre contrôle ; l'appelant
+  // n'appelle pas l'e-MCF, ne consomme ni code, ni NIM, ni compteur, et n'écrit rien sur la pièce.
+  if (estBonPriseEnChargePersonnel(fac)) {
+    return PreparationNormalisation.refus(RefusMecef(
+        codeSansBaseMecef,
+        'La pièce $num_ est un bon de prise en charge du personnel (100 % à la charge de la clinique) : non fiscalisé, il ne se normalise jamais.',
+        'Rien à faire : imprimer le « Bon de prise en charge personnel — non fiscalisé ».'));
+  }
+  // LA DOUBLE ASSURANCE (proposition du 06/12/2026, à valider par la Direction) : la facture complémentaire (rang 2) NE SE NORMALISE PAS — sa base, le ticket modérateur, est
+  // déjà dans la facture n°1 normalisée sur son montant brut ; elle porte le numéro et le code MECeF de la facture n°1 ([champsMecefDeLaParente]).
+  if (estFactureComplementaireRang2(fac)) {
+    return PreparationNormalisation.refus(RefusMecef(
+        codeRang2NonNormalisee,
+        'La facture complémentaire $num_ (rang 2) ne se normalise pas : sa base, le ticket modérateur, est déjà dans la facture n°1 ${fac['factureParenteNumero'] ?? ''} normalisée sur son montant total.',
+        'Normaliser la facture n°1 : la facture complémentaire porte son numéro et son code MECeF.'));
+  }
+  // LA FACTURE ENTIÈRE est normalisée dès le passage en caisse (06/12/2026) : une pièce dont le patient ne doit RIEN (100 % à la charge de l'assureur, ou ticket modérateur
+  // reporté sur la facture de rang 2) se normalise sans encaissement ; une pièce dont le patient doit quelque chose attend son règlement.
+  // LA FACTURE D'UN PATIENT À CRÉDIT (Direction, 06/12/2026) : normalisée dès l'émission, sans attendre son règlement ([facturePatient]) ; la part non encaissée part en CREDIT.
+  // Hors facture d'un patient (règle de la maquette, rejouée par les vecteurs), une vente sans règlement attend toujours son encaissement.
+  final sansPartPatient = fac['partPatient'] != null && !(_num(fac['partPatient']) > 0) && _num(fac['partAssurance']) > 0;
+  if (!facturePatient && !(_num(fac['montantPaye']) > 0) && !sansPartPatient) {
     return PreparationNormalisation.refus(RefusMecef(
         'VENTE_NON_ENCAISSEE',
         'La facture $num_ n’a encaissé aucun règlement : une vente se normalise à l’encaissement.',
@@ -127,7 +149,43 @@ PreparationNormalisation preparerNormalisation(
     tauxTvaCourant: tauxTvaCourant,
   );
   if (!m.ok) return PreparationNormalisation.refus(m.refus!);
+  // Une pièce sans base (cas de garde : la prise en charge du personnel est déjà écartée plus haut) ne se normalise pas.
+  if (m.montants!.base <= 0) {
+    return PreparationNormalisation.refus(RefusMecef(
+        codeSansBaseMecef,
+        'La facture $num_ ne porte aucun montant à normaliser : elle est entièrement prise en charge au titre du personnel, part que la normalisation ne retient pas.',
+        'Rien à faire : la prise en charge du personnel n’est pas fiscalisée (décision du 06/12/2026).'));
+  }
   return PreparationNormalisation.ok(ach.acheteur!, m.montants!);
+}
+
+/// Les refus nommés de la facture entière (06/12/2026).
+const String codeRang2NonNormalisee = 'FACTURE_RANG2_NON_NORMALISEE';
+const String codeSansBaseMecef = 'SANS_BASE_MECEF';
+
+/// La pièce est-elle un BON DE PRISE EN CHARGE DU PERSONNEL (Direction, 06/12/2026) : tout son montant est à la charge de la clinique (part du personnel = 100 %), ou elle
+/// est marquée `priseEnChargePersonnel` sans rien d'imputé. Une telle pièce n'est PAS fiscalisée : aucun appel e-MCF, aucun code, NIM ni compteur, aucune vente ni créance.
+bool estBonPriseEnChargePersonnel(Map<String, Object?> piece) {
+  final pers = partPersonnelDeLaPiece(piece);
+  if (pers > 0) return !(montantImputeDeLaPiece(piece) > 0);
+  return piece['priseEnChargePersonnel'] == true && !(_num(piece['montantPaye']) > 0) && !(_num(piece['partAssurance']) > 0) && !(_num(piece['partPatient']) > 0);
+}
+
+/// La pièce est-elle une facture COMPLÉMENTAIRE de la double assurance (rang 2, liée à sa facture n°1) ?
+bool estFactureComplementaireRang2(Map<String, Object?> fac) => _num(fac['rangAssurance']) == 2;
+
+/// Ce que la facture complémentaire (rang 2) PORTE de sa facture n°1 une fois celle-ci normalisée : son numéro, et le numéro, le code MECeF/DGI et le NIM que l'appareil ou la
+/// DGI lui a RENDUS (rien d'inventé : une parente non normalisée ne donne rien, la complémentaire reste « en attente de la normalisation de la facture n°1 »).
+Map<String, Object?> champsMecefDeLaParente(Map<String, Object?> parente) {
+  if (!porteBlocFiscal(parente)) return const {};
+  String? t(String k) => '${parente[k] ?? ''}'.isEmpty ? null : '${parente[k]}';
+  return {
+    'mecefParenteNumero': parente['numero'],
+    'numeroMecefParente': t('numeroMecef'),
+    if (t('codeMecefDgi') != null) 'codeMecefDgiParente': t('codeMecefDgi'),
+    if (t('nimMecef') != null) 'nimMecefParente': t('nimMecef'),
+    if (parente['mecefSimule'] == true) 'mecefSimuleParente': true,
+  };
 }
 
 /// Un numéro simulé jamais déjà porté : le tirage, avancé d'un cran tant qu'il est pris.

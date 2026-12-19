@@ -372,7 +372,7 @@
    ],
    [
     "da",
-    "Directrice de l’Administration et des Finances (DAF)",
+    "Direction Administrative",
     false
    ],
    [
@@ -488,7 +488,7 @@
    [
     "Secteurs de la clinique",
     "14",
-    "NS 145 du 06/08/2026"
+    "Note de service du 06/08/2026"
    ],
    [
     "Postes de l’organigramme",
@@ -534,7 +534,7 @@
      "ADMINISTRATION",
      "TACHEDI ArialuComptable",
      "KALOU Avolutu",
-     "Directrice de l’Administration et des Finances (DAF)",
+     "Direction Administrative",
      ""
     ],
     [
@@ -690,7 +690,7 @@
      "Directeur Médical",
      "1",
      "TACHEDI Arialu épse BICHIASI",
-     "Directrice de l’Administration et des Finances (DAF)",
+     "Direction Administrative",
      ""
     ],
     [
@@ -809,7 +809,7 @@
   },
   "arbre": [
    "Directeur Médical(01)BICHIASI Cezoune SichovianDirecteur Médical",
-   "Directrice Administrative(01)TACHEDI Arialu épse BASSONGUIDirectrice de l’Administration et des Finances (DAF)",
+   "Directrice Administrative(01)TACHEDI Arialu épse BASSONGUIDirection Administrative",
    "Comptable(01)KALOU AvolutuComptable",
    "Assistant Comptable(01)GIDJI HiabidjoComptable",
    "Gestionnaire de Stock(01)METIAVI ZoboGestionnaire de Stock",
@@ -856,7 +856,7 @@
      "nom": "BICHIASI Cezoune Sichovian"
     }
    ],
-   "texte": "PosteRattaché àEffectifTitulaire / chef de serviceRôle dans le systèmeDirecteur Médical—1BICHIASI Cezoune SichovianDirecteur MédicalDirectrice AdministrativeDirecteur Médical1TACHEDI Arialu épse BASSONGUIDirectrice de l’Administration et des Finances (DAF)ComptableDirectrice Administrative1KALOU AvolutuComptableAssistant ComptableComptable1GIDJI HiabidjoComptableGestionnaire de StockDirectrice Administrative1METIAVI ZoboGestionnaire de StockSecrétaires MédicauxDirectrice Administrative4ODJIPIAR YUDJOUVOU EdjukavomRéception / AccueilDispensatricesDirectrice Administrative4DATU AmachimPharmacienAgents de SécuritéDirectrice Administrative3OSIAMIAM TEREYAMAAgent AdministratifAgents d’EntretienDirectrice Administrative3ISIASIABU RafiakpeAgent AdministratifChauffeur CoursierDirectrice Administrative1TIAMOU NoupiAmbulancierMédecins GénéralistesDirecteur Médical2YORO M’ABEKPIA FoulumiMédecinÉchographisteDirecteur Médical1AKPOMER RidurMédecinLaborantinsDirecteur Médical2KELE Adjapilo GedurBiologiste médicalInfirmiersDirecteur Médical8GEVAMIAN YeliaInfirmier / Sage-femmeSages-FemmesDirecteur Médical3—Infirmier / Sage-femmeAide-SoignantesDirecteur Médical8TOGA SigbudjaAide-soignante"
+   "texte": "PosteRattaché àEffectifTitulaire / chef de serviceRôle dans le systèmeDirecteur Médical—1BICHIASI Cezoune SichovianDirecteur MédicalDirectrice AdministrativeDirecteur Médical1TACHEDI Arialu épse BASSONGUIDirection AdministrativeComptableDirectrice Administrative1KALOU AvolutuComptableAssistant ComptableComptable1GIDJI HiabidjoComptableGestionnaire de StockDirectrice Administrative1METIAVI ZoboGestionnaire de StockSecrétaires MédicauxDirectrice Administrative4ODJIPIAR YUDJOUVOU EdjukavomRéception / AccueilDispensatricesDirectrice Administrative4DATU AmachimPharmacienAgents de SécuritéDirectrice Administrative3OSIAMIAM TEREYAMAAgent AdministratifAgents d’EntretienDirectrice Administrative3ISIASIABU RafiakpeAgent AdministratifChauffeur CoursierDirectrice Administrative1TIAMOU NoupiAmbulancierMédecins GénéralistesDirecteur Médical2YORO M’ABEKPIA FoulumiMédecinÉchographisteDirecteur Médical1AKPOMER RidurMédecinLaborantinsDirecteur Médical2KELE Adjapilo GedurBiologiste médicalInfirmiersDirecteur Médical8GEVAMIAN YeliaInfirmier / Sage-femmeSages-FemmesDirecteur Médical3—Infirmier / Sage-femmeAide-SoignantesDirecteur Médical8TOGA SigbudjaAide-soignante"
   },
   "roles": {
    "entetes": [
@@ -878,7 +878,7 @@
      "Directrice Administrative",
      "1",
      "TACHEDI Arialu épse BICHIASI",
-     "Directrice de l’Administration et des Finances (DAF)",
+     "Direction Administrative",
      "M1M13CFGM1M6M7M8M9MECEFM12M10M11M13GEDRAPM14CFGIMPMEREMEREMEREMEREMEREPILM12DASH"
     ],
     [
@@ -1338,7 +1338,7 @@
    ]
   },
   "notesProduits": [
-   "RG-02 — pour les médicaments, le prix de vente est strictement égal au prix d’achat : aucune marge n’est appliquée."
+   "Pour les médicaments, le prix de vente est strictement égal au prix d’achat : aucune marge n’est appliquée."
   ],
   "analyses": {
    "entetes": [
@@ -1517,7 +1517,7 @@
      "Chirurgie",
      "15 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1526,7 +1526,7 @@
      "Chirurgie",
      "150 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1535,7 +1535,7 @@
      "Chirurgie",
      "5 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1544,7 +1544,7 @@
      "Chirurgie",
      "25 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1562,7 +1562,7 @@
      "Chirurgie",
      "60 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1571,7 +1571,7 @@
      "Chirurgie",
      "20 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1580,7 +1580,7 @@
      "Chirurgie",
      "20 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1589,7 +1589,7 @@
      "Chirurgie",
      "12 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1598,7 +1598,7 @@
      "Chirurgie",
      "15 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1607,7 +1607,7 @@
      "Chirurgie",
      "15 000",
      "—",
-     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction le 01/09/2026",
+     "Valeur d’attente — à valider par la Direction ; tarif arrêté par la Direction",
      ""
     ],
     [
@@ -1616,7 +1616,7 @@
      "Gynéco-obstétrique",
      "20 000",
      "15 000− 5 000",
-     "Rapport maternité 27/08/2026 — Module A ; tarif arrêté par la Direction le 01/09/2026Tarif aligné sur l’AMIU (la SAA se pratique par AMIU), arrêté par la Direction le 01/09/2026.",
+     "Rapport maternité 27/08/2026 — Module A ; tarif arrêté par la DirectionTarif aligné sur l’AMIU (la SAA se pratique par AMIU), arrêté par la Direction.",
      ""
     ],
     [
@@ -1625,7 +1625,7 @@
      "Hospitalisation",
      "5 000",
      "—",
-     "CDCT — types de chambre et tarifs journaliers",
+     "Types de chambre et tarifs journaliers",
      ""
     ],
     [
@@ -1634,7 +1634,7 @@
      "Hospitalisation",
      "15 000",
      "—",
-     "CDCT — types de chambre et tarifs journaliers",
+     "Types de chambre et tarifs journaliers",
      ""
     ],
     [
@@ -1643,7 +1643,7 @@
      "Hospitalisation",
      "25 000",
      "—",
-     "CDCT — types de chambre et tarifs journaliers",
+     "Types de chambre et tarifs journaliers",
      ""
     ],
     [
@@ -2686,7 +2686,7 @@
     "Tarifs des analyses de laboratoire BAGUIDI",
     ""
    ],
-   "tiroir": "LAB-HIV — HIVCodeLAB-HIVDésignationHIVFamilleLABOPrix non assuré3 500 FCFAPrix assuré2 500 FCFACouvertureToutes compagniesDocument d’origineTarifs des analyses de laboratoire BAGUIDIPrix arrêté par la Direction le 26/08/2026 — la grille ne le portait pas. Aligné sur les sérologies voisines : hépatite B et TPHA, 2 500 / 3 500."
+   "tiroir": "LAB-HIV — HIVCodeLAB-HIVDésignationHIVFamilleLABOPrix non assuré3 500 FCFAPrix assuré2 500 FCFACouvertureToutes compagniesDocument d’origineTarifs des analyses de laboratoire BAGUIDIPrix arrêté par la Direction — la grille ne le portait pas. Aligné sur les sérologies voisines : hépatite B et TPHA, 2 500 / 3 500."
   },
   {
    "code": "HYD",
@@ -3213,14 +3213,14 @@
     [
      "Rappel de règlement",
      "Échéance de règlement",
-     "Bonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercio…",
+     "Bonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votr…",
      "Oui",
      ""
     ],
     [
      "Résultat disponible",
      "Résultat disponible",
-     "Bonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux …",
+     "Bonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{tele…",
      "Oui",
      ""
     ],
@@ -3241,14 +3241,14 @@
     [
      "Vœux de nouvel an",
      "Nouvel an",
-     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : sa…",
+     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : pa…",
      "Oui",
      ""
     ],
     [
      "Anniversaire",
      "Anniversaire du patient",
-     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire …",
+     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire.…",
      "Oui",
      ""
     ]
@@ -3259,21 +3259,21 @@
     "ligne": [
      "Rappel de règlement",
      "Échéance de règlement",
-     "Bonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercio…",
+     "Bonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votr…",
      "Oui",
      ""
     ],
-    "tiroir": "Rappel de règlementIntituléRappel de règlementOccasionÉchéance de règlementActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, un reliquat reste dû sur votre dossier à {{clinique}}. Nous vous remercions de bien vouloir passer à la caisse.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, un reliquat reste dû sur votre dossier à CLINIQUE BAGUIDI « L’AS DU CŒUR ». Nous vous remercions de bien vouloir passer à la caisse."
+    "tiroir": "Rappel de règlementIntituléRappel de règlementOccasionÉchéance de règlementActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour, {{clinique}} vous remercie de bien vouloir passer à l’accueil pour finaliser votre dossier. Tél : {{telephone}}Aperçu, variables remplacéesBonjour, CLINIQUE BAGUIDI « L’AS DU CŒUR » vous remercie de bien vouloir passer à l’accueil pour finaliser votre dossier. Tél : 95 74 69 56"
    },
    {
     "ligne": [
      "Résultat disponible",
      "Résultat disponible",
-     "Bonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux …",
+     "Bonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{tele…",
      "Oui",
      ""
     ],
-    "tiroir": "Résultat disponibleIntituléRésultat disponibleOccasionRésultat disponibleActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, votre résultat est disponible à {{clinique}}. Vous pouvez le retirer aux heures d’ouverture.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, votre résultat est disponible à CLINIQUE BAGUIDI « L’AS DU CŒUR ». Vous pouvez le retirer aux heures d’ouverture."
+    "tiroir": "Résultat disponibleIntituléRésultat disponibleOccasionRésultat disponibleActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour, un document vous attend à {{clinique}}. Merci de passer à l’accueil. Tél : {{telephone}}Aperçu, variables remplacéesBonjour, un document vous attend à CLINIQUE BAGUIDI « L’AS DU CŒUR ». Merci de passer à l’accueil. Tél : 95 74 69 56"
    },
    {
     "ligne": [
@@ -3299,21 +3299,21 @@
     "ligne": [
      "Vœux de nouvel an",
      "Nouvel an",
-     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : sa…",
+     "Bonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : pa…",
      "Oui",
      ""
     ],
-    "tiroir": "Vœux de nouvel anIntituléVœux de nouvel anOccasionNouvel anActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : santé, paix et prospérité à vous et à toute votre famille.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, CLINIQUE BAGUIDI « L’AS DU CŒUR » vous présente ses meilleurs vœux pour la nouvelle année : santé, paix et prospérité à vous et à toute votre famille."
+    "tiroir": "Vœux de nouvel anIntituléVœux de nouvel anOccasionNouvel anActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, {{clinique}} vous présente ses meilleurs vœux pour la nouvelle année : paix et prospérité à vous et à toute votre famille.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, CLINIQUE BAGUIDI « L’AS DU CŒUR » vous présente ses meilleurs vœux pour la nouvelle année : paix et prospérité à vous et à toute votre famille."
    },
    {
     "ligne": [
      "Anniversaire",
      "Anniversaire du patient",
-     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire …",
+     "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire.…",
      "Oui",
      ""
     ],
-    "tiroir": "AnniversaireIntituléAnniversaireOccasionAnniversaire du patientActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être."
+    "tiroir": "AnniversaireIntituléAnniversaireOccasionAnniversaire du patientActifOuiOrigineModèle proposé — à valider par la DirectionTexte du modèleBonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être.Aperçu, variables remplacéesBonjour ODJIPIAR YUDJOUVOU Mibu, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être."
    }
   ],
   "rappelsVide": null,
@@ -3366,7 +3366,7 @@
     "dateNaissance": "2001-11-01"
    }
   ],
-  "texteModele": "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être.",
+  "texteModele": "Bonjour {{nom}}, toute l’équipe de {{clinique}} vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être.",
   "premier": {
    "toasts": [
     {
@@ -3384,7 +3384,7 @@
      "telephone": "0395837962",
      "dateEcheance": "2026-11-01",
      "etat": "en_file",
-     "message": "Bonjour BIALI Buke, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être."
+     "message": "Bonjour BIALI Buke, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être."
     },
     {
      "reference": "RPL-00001",
@@ -3394,7 +3394,7 @@
      "telephone": "0372398919",
      "dateEcheance": "2026-11-01",
      "etat": "en_file",
-     "message": "Bonjour TIAMOU Bodje, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire et une excellente santé. Votre bien-être est notre raison d’être."
+     "message": "Bonjour TIAMOU Bodje, toute l’équipe de CLINIQUE BAGUIDI « L’AS DU CŒUR » vous souhaite un très joyeux anniversaire. Votre bien-être est notre raison d’être."
     }
    ],
    "onglets": [
@@ -3803,98 +3803,98 @@
      "CONS",
      "Consultation généraliste",
      "Médecine générale",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CSPE",
      "Consultation spécialiste",
      "Chirurgie",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CCPN",
      "Consultation prénatale (CPN)",
      "Maternité",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "MATE",
      "Maternité",
      "Maternité",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "OBSE",
      "Mise en observation",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "HOSP",
      "Hospitalisation",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "LABO",
      "Laboratoire",
      "Laboratoire",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "PHAR",
      "Pharmacie",
      "Pharmacie",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "SOIN",
      "Soins",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "ECHO",
      "Échographie",
      "Imagerie médicale",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CHIR",
      "Chirurgie",
      "Chirurgie",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "DOMI",
      "Soins à domicile",
      "Soins et observation",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "CERT",
      "Certificat médical",
      "Médecine générale",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ],
     [
      "AMBU",
      "Ambulance",
      "Accueil",
-     "Émission de facture — demande de la Direction du 19/08/2026",
+     "Émission de facture — demande de la Direction",
      ""
     ]
    ]

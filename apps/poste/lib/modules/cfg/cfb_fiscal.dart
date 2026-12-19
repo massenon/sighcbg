@@ -8,6 +8,7 @@ import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../kit/validation_poste.dart';
 import '../../shell/contexte_ecran.dart';
+import '../mecef/commun.dart' show paramFiscal;
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
 import 'cfb_confirmations.dart';
@@ -49,14 +50,26 @@ class EcranFiscalite extends StatefulWidget with EcranMaquette {
   String get description => 'Identité fiscale de l’établissement (vérifiée et validée), numérotation des documents et calendrier des obligations.';
   @override
   String get regle =>
-      'L’identité légale se vérifie et se valide à la première configuration, puis se modifie par versions datées : une pièce émise garde l’en-tête de sa date. La validation appartient à la Direction, à la DAF ou à l’administrateur système ; elle est journalisée (RG-12) et ne modifie aucune valeur.';
+      '';
 
   @override
   State<EcranFiscalite> createState() => _EtatFiscalite();
 }
 
 /// Les champs que `cfg-fiscalite` écrit (`CHAMPS_FISCAUX`).
-const List<String> champsFiscaux = ['forme', 'ifu', 'rccm', 'autorisation', 'bp', 'devise', 'codeDevise', 'regimeTva'];
+/// Le libellé d'un régime de TVA : « Exonéré de TVA » ou « Assujetti à la TVA » (le taux appliqué est celui du paramètre fiscal daté, pas une partie du libellé).
+String libelleRegimeTva(RegimeTva r) => r.taux == 0 ? 'Exonéré de TVA' : 'Assujetti à la TVA';
+
+/// L'identifiant du régime que porte la valeur enregistrée : l'identifiant lui-même, ou l'ancien texte saisi à la main quand il en reprend le libellé ; sinon vide (à choisir).
+String idRegimeTva(String valeur, List<RegimeTva> regimes) {
+  final v = valeur.trim().toLowerCase();
+  for (final r in regimes) {
+    if (r.id.toLowerCase() == v || libelleRegimeTva(r).toLowerCase() == v || r.libelle.toLowerCase() == v) return r.id;
+  }
+  return '';
+}
+
+const List<String> champsFiscaux = ['forme', 'ifu', 'rccm', 'autorisation', 'bp', 'devise', 'codeDevise', 'regimeTva', 'regimeImposition'];
 
 class _EtatFiscalite extends State<EcranFiscalite> {
   ControleurFormulaire? _f;
@@ -82,31 +95,45 @@ class _EtatFiscalite extends State<EcranFiscalite> {
     if (_f != null && _versionFormulaire == i.version) return _f!;
     _f?.dispose();
     _versionFormulaire = i.version;
+    // Les régimes de TVA viennent du référentiel fiscal en vigueur (le taux normal se lit au paramètre daté) : aucune liste ni aucun taux écrits ici.
+    final regimes = paramFiscal(ContexteEcran.of(context).magasin).regimes;
     return _f = ControleurFormulaire([
       ChampDef.section('Identification fiscale de l’établissement (version ${i.version ?? 1} en force)'),
       const ChampDef(nom: 'nom', libelle: 'Dénomination sociale', col: ColChamp.plein, aide: 'Se modifie à l’écran Identité & papier à en-tête.'),
-      const ChampDef(nom: 'forme', libelle: 'Forme juridique', col: ColChamp.plein),
+      // Forme juridique et autorisation d'ouverture sur UNE rangée (Direction, 01/12/2026) ; la paire IFU / RCCM reste entière, sur la rangée suivante.
+      const ChampDef(nom: 'forme', libelle: 'Forme juridique', col: ColChamp.demi),
+      const ChampDef(nom: 'autorisation', libelle: 'Autorisation d’ouverture', col: ColChamp.demi),
       const ChampDef(nom: 'ifu', libelle: 'IFU (13 chiffres)', requis: true),
       const ChampDef(nom: 'rccm', libelle: 'RCCM', requis: true),
-      const ChampDef(nom: 'autorisation', libelle: 'Autorisation d’ouverture', col: ColChamp.plein),
       const ChampDef(nom: 'bp', libelle: 'Adresse fiscale (adresse postale imprimée)', col: ColChamp.plein),
       const ChampDef(nom: 'devise', libelle: 'Devise', col: ColChamp.tiers),
       const ChampDef(nom: 'codeDevise', libelle: 'Code ISO de la devise', col: ColChamp.tiers),
-      const ChampDef(
+      ChampDef(
           nom: 'regimeTva',
           libelle: 'Régime de TVA',
+          type: TypeChamp.select,
           col: ColChamp.tiers,
-          aide: 'Porté tel qu’affiché ; le MECeF applique l’exonération relevée sur la facture de référence (divergence signalée, E2272).'),
+          aide: 'Par défaut la clinique est exonérée de TVA ; assujettie, elle applique le taux du paramètre fiscal en vigueur.',
+          options: [for (final r in regimes) OptionChamp(r.id, libelleRegimeTva(r))]),
+      ChampDef(
+          nom: 'regimeImposition',
+          libelle: 'Régime d’imposition',
+          type: TypeChamp.select,
+          col: ColChamp.tiers,
+          aide: 'Le régime sous lequel l’impôt sur le bénéfice est établi (distinct de la TVA).',
+          options: [for (final r in regimesImpositionSemence) OptionChamp(r.id, r.libelle)]),
     ], {
       'nom': i.nom,
       'forme': i.forme,
       'ifu': i.ifu,
       'rccm': i.rccm,
-      'autorisation': i.autorisation,
+      'autorisation': i.autorisationOuverture,
       'bp': i.bp,
       'devise': i.devise,
       'codeDevise': i.codeDevise,
-      'regimeTva': i.regimeTva,
+      // Par défaut la clinique est EXONÉRÉE de TVA (Direction, 23/11/2026) : sans régime enregistré, la liste propose « Exonéré de TVA ».
+      'regimeTva': idRegimeTva(i.regimeTva, regimes).isNotEmpty ? idRegimeTva(i.regimeTva, regimes) : (regimes.where((r) => r.taux == 0).firstOrNull?.id ?? ''),
+      'regimeImposition': i.regimeImposition,
     });
   }
 
@@ -261,10 +288,6 @@ class _EtatFiscalite extends State<EcranFiscalite> {
                 ColonneTableau(cle: 'note', libelle: 'Règle appliquée', rendu: (_, e) => Text('${e['note']}', style: const TextStyle(fontSize: 12, height: 16 / 12, color: JetonsShell.slate500))),
               ],
             ),
-            cfbNote(
-                'Impôt sur les sociétés. L’impôt de l’exercice se paie par anticipation : l’impôt de l’année précédente est divisé en quatre acomptes, versés les 10 mars, 10 juin, 10 septembre et 10 décembre. Le 30 avril de l’année suivante, la liquidation du solde ajuste à la hausse ou à la baisse, en même temps que le dépôt des états financiers.',
-                icone: LucideIcons.landmark),
-            cfaSource('${cfbCalendrierFiscal.first.source} : le calendrier de la CCIB et des acomptes d’impôt sur les sociétés a été confirmé par la Direction le 25/08/2026 (déclaration prévisionnelle de fin de mois, puis deux tranches de 50 % aux 10 mars et 10 juin pour la CCIB ; quatre acomptes aux 10 mars, 10 juin, 10 septembre et 10 décembre pour l’impôt sur les sociétés, liquidation du solde et dépôt des états financiers au 30 avril de l’année suivante).'),
           ]);
         });
   }
@@ -723,7 +746,7 @@ class _EtatComptabilite extends State<EcranComptabilite> {
                     ColonneMini('', (e) => '', droite: true, rendu: (e) => _commandes(context, c, cf, e)),
                   ], lignes: mensuelles),
                   _encart('Assiettes en vigueur aujourd’hui (paramètres datés)',
-                      '${cfbTexteAssiettes(tauxPaieA(c, c.aujourdhui))} Ces taux sont versionnés par date d’effet (semés aux valeurs du CDCT §10.10) : ils se confirment, ou reçoivent une version nouvelle datée, dans les cartes ci-dessous, sous le geste « Confirmer un taux fiscal ». Un bulletin se calcule au taux en vigueur le premier jour de sa période.'),
+                      '${cfbTexteAssiettes(tauxPaieA(c, c.aujourdhui))} Ces taux sont versionnés par date d’effet (semés aux valeurs de départ de la clinique) : ils se confirment, ou reçoivent une version nouvelle datée, dans les cartes ci-dessous, sous le geste « Confirmer un taux fiscal ». Un bulletin se calcule au taux en vigueur le premier jour de sa période.'),
                 ], espace: 12)),
             // Les taux de la paie DATÉS (lot 1 de l'inventaire des valeurs en dur) : CNSS, VPS et barème de l'ITS, « Confirmer » et « Nouvelle version » (motif obligatoire,
             // tracés, geste réservé `fiscal_confirmer`). Le barème de l'ITS garde le bandeau de validation de la Direction (pièce `bareme-its`).
@@ -733,9 +756,6 @@ class _EtatComptabilite extends State<EcranComptabilite> {
             CarteSigh(
                 titre: 'Impôt sur les sociétés : quatre acomptes et une liquidation',
                 child: cfaPile([
-                  cfbNote(
-                      'L’impôt se paie par anticipation : l’impôt de l’exercice précédent est divisé en quatre acomptes égaux, versés au cours de l’exercice courant. Exemple donné par le comptable : un impôt de 2 000 000 FCFA en 2025 donne quatre acomptes de 500 000 FCFA en 2026.',
-                      icone: LucideIcons.landmark),
                   MiniTableauSigh(colonnes: [
                     ColonneMini('Acompte', (e) => '${e['libelle']}'),
                     ColonneMini('Échéance', _libelleEcheance),
@@ -785,7 +805,7 @@ class _EtatComptabilite extends State<EcranComptabilite> {
                   ]),
                   _encart('Ce que supporte un agent', agentOrtb, key: const Key('cfb:ortb:agent')),
                   cfbNote(
-                      'Le prélèvement est annuel, non mensuel : chaque redevance n’apparaît que sur le bulletin de son mois. Les porter chaque mois majorerait les retenues de onze douzièmes. Les deux parts restent distinguées jusqu’au bulletin et à l’état des cotisations. Paramètres ${ortb['dateEffet'] != null ? 'en vigueur depuis le ${_dateFr(ortb['dateEffet'])}' : 'd’origine (précision de la Direction du 20/08/2026)'}.'),
+                      'Le prélèvement est annuel, non mensuel : chaque redevance n’apparaît que sur le bulletin de son mois. Les porter chaque mois majorerait les retenues de onze douzièmes. Les deux parts restent distinguées jusqu’au bulletin et à l’état des cotisations. Paramètres ${ortb['dateEffet'] != null ? 'en vigueur depuis le ${_dateFr(ortb['dateEffet'])}' : 'd’origine'}.'),
                 ], espace: 12)),
             CarteSigh(titre: 'Versions antérieures des obligations et des paramètres ORTB', child: _tableHistorique(cf)),
             CarteSigh(
@@ -794,13 +814,11 @@ class _EtatComptabilite extends State<EcranComptabilite> {
                   ('Report d’échéance', 'Une échéance tombant un samedi ou un dimanche est reportée au jour ouvrable suivant.'),
                   ('Déclaration préalable', '${nombre(cal.where((e) => e['declaration'] != null).length)} obligations exigent une déclaration avant paiement : elle est signalée à l’échéance.'),
                   ('Versions datées', 'Une obligation modifiée ou retirée garde sa version antérieure à l’historique ; les échéances payées ne bougent jamais.'),
-                  ('Équilibre des écritures', 'RG-10 : aucune écriture ne se valide si le débit ne balance pas le crédit.'),
+                  ('Équilibre des écritures', 'Aucune écriture ne se valide si le débit ne balance pas le crédit.'),
                   ('Continuité de l’exercice', 'Le logiciel ne se clôture pas en fin d’année : verrouiller une période empêche d’y saisir, pas d’y lire.'),
                   ('Valorisation des sorties', 'Paramétrable, prix de vente par défaut, conformément à l’annotation du 30/12/2024.'),
-                  ('Journalisation', 'RG-12 : chaque paiement validé, chaque version et chaque validation porte son auteur et sa date.'),
+                  ('Journalisation', 'Chaque paiement validé, chaque version et chaque validation porte son auteur et sa date.'),
                 ])),
-            cfaSource(
-                'Précisions du comptable de la clinique (réunion du 19 août 2026), complétées des arbitrages de la Direction des 20 et 25 août 2026 ; validation et versions datées : décision de la Direction du 06/11/2026.'),
           ]);
         });
   }

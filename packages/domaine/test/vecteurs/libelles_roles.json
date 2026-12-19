@@ -1,0 +1,26 @@
+{
+  "_doc": "Libellés affichés des rôles réglables (décision du 09/12/2026, point E). Réglage `roles.libellesAffiches`, entrées « identifiant=Libellé » séparées par un point-virgule, versionné par date ; défaut = celui de l'installation (IdentiteClinique.libellesRolesDefaut). Les identifiants de rôle ne changent jamais. Vecteurs écrits à la main (pas de maquette pour cette règle).",
+  "lecture": [
+    {"cas": "deux entrées", "valeur": "da=Direction générale ; agentadmin=Secrétariat", "attendu": {"da": "Direction générale", "agentadmin": "Secrétariat"}},
+    {"cas": "espaces et entrées vides ignorés", "valeur": "  da = Gérance ;; ;agentadmin=  ", "attendu": {"da": "Gérance"}},
+    {"cas": "entrée sans signe égal ignorée", "valeur": "Direction ; da=Gérance", "attendu": {"da": "Gérance"}},
+    {"cas": "la dernière entrée d'un identifiant l'emporte", "valeur": "da=A ; da=B", "attendu": {"da": "B"}},
+    {"cas": "le libellé peut contenir un signe égal", "valeur": "da=Direction = Gérance", "attendu": {"da": "Direction = Gérance"}},
+    {"cas": "valeur non textuelle", "valeur": 12, "attendu": {}},
+    {"cas": "valeur nulle", "valeur": null, "attendu": {}}
+  ],
+  "versions": [
+    {"cas": "aucune version : le défaut de l'installation", "fiches": [], "date": "2026-12-09", "attendu": "defaut"},
+    {"cas": "version en vigueur à la date", "fiches": [{"cle": "roles.libellesAffiches", "famille": "securite", "type": "texte", "valeur": "da=Gérance", "dateEffet": "2026-12-01", "version": 1}], "date": "2026-12-09", "attendu": {"da": "Gérance"}},
+    {"cas": "version à effet futur : pas encore en vigueur", "fiches": [{"cle": "roles.libellesAffiches", "famille": "securite", "type": "texte", "valeur": "da=Gérance", "dateEffet": "2027-01-01", "version": 1}], "date": "2026-12-09", "attendu": "defaut"},
+    {"cas": "deux versions : la plus récente en vigueur l'emporte", "fiches": [{"cle": "roles.libellesAffiches", "famille": "securite", "type": "texte", "valeur": "da=A", "dateEffet": "2026-11-01", "version": 1}, {"cle": "roles.libellesAffiches", "famille": "securite", "type": "texte", "valeur": "da=B", "dateEffet": "2026-12-01", "version": 2}], "date": "2026-12-09", "attendu": {"da": "B"}},
+    {"cas": "version illisible : retombe sur le défaut", "fiches": [{"cle": "roles.libellesAffiches", "famille": "securite", "type": "texte", "valeur": "sans entrée", "dateEffet": "2026-12-01", "version": 1}], "date": "2026-12-09", "attendu": "defaut"},
+    {"cas": "version archivée : ignorée", "fiches": [{"cle": "roles.libellesAffiches", "famille": "securite", "type": "texte", "valeur": "da=Gérance", "dateEffet": "2026-12-01", "version": 1, "statut": "archive"}], "date": "2026-12-09", "attendu": "defaut"}
+  ],
+  "gabarits": [
+    {"cas": "rôle réglé", "regles": {"da": "Gérance"}, "gabarit": "Validation {role:da}", "attendu": "Validation Gérance"},
+    {"cas": "rôle non réglé : l'identifiant", "regles": {"da": "Gérance"}, "gabarit": "Visa {role:medecin}", "attendu": "Visa medecin"},
+    {"cas": "sans jeton : inchangé", "regles": {"da": "Gérance"}, "gabarit": "Brouillon", "attendu": "Brouillon"},
+    {"cas": "statut d'un besoin en attente d'arbitrage", "regles": {"da": "Gérance"}, "etatBesoin": "validation_da", "attendu": "Validation Gérance"}
+  ]
+}

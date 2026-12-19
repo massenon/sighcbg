@@ -66,7 +66,7 @@ void main() {
     expect((await sf.soignant!.dossier('p1')).masques, isEmpty);
   });
 
-  testWidgets('À L’ÉCRAN : le dossier dit « Information réservée » à la place de la valeur retirée', (t) async {
+  testWidgets('À L’ÉCRAN : le dossier dit « Information restreinte » à la place de la valeur retirée', (t) async {
     t.view.physicalSize = const Size(800, 2400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);

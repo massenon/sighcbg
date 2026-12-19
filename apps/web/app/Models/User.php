@@ -35,6 +35,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'totp_secret',
+        'totp_secours',
     ];
 
     /**
@@ -48,6 +50,11 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'superadmin' => 'boolean',
+            // Lot K : le secret TOTP est chiffré par APP_KEY ; les codes de secours ne sont gardés que par leur empreinte (liste JSON).
+            'totp_secret' => 'encrypted',
+            'totp_actif' => 'boolean',
+            'totp_secours' => 'array',
+            'totp_dernier_pas' => 'integer',
         ];
     }
 }

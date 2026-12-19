@@ -125,7 +125,7 @@ void main() {
       expect(c.comptesMere('MED1'), total);
       expect(f1.comptesDe('MED1'), total);
       expect(f2.comptesDe('MED1'), total, reason: 'chez le second fileul : l\'article de la mère, le sien est archivé');
-      expect(f2.m.collection('produits').toutes.where((f) => f['code'] == 'MED1' && f['statut'] == 'archive'), hasLength(1), reason: 'archivé, jamais supprimé (RG-14)');
+      expect(f2.m.collection('produits').toutes.where((f) => f['code'] == 'MED1' && f['statut'] == 'archive'), hasLength(1), reason: 'archivé, jamais supprimé');
       final inverses = [for (final x in f2.m.collection('mouvements').toutes) if (x['restitutionDe'] != null) x];
       expect(inverses, hasLength(3), reason: 'un mouvement inverse nommé par entrée');
       expect(inverses.every((x) => x['type'] == 'sortie' && '${x['justificatif']}'.contains('Restitution du lot')), isTrue);

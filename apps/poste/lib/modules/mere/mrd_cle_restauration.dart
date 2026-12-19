@@ -21,10 +21,6 @@ class EcranCleRestauration extends StatefulWidget with EcranMaquette {
   @override
   String get description => 'Sur un poste neuf : remettre la clé de chiffrement de la clinique depuis sa copie sous scellé, avec contrôle de l’empreinte.';
   @override
-  String get regle =>
-      'La clé n’est acceptée que si elle reproduit l’empreinte notée sur le scellé. Elle ne s’affiche jamais et n’est jamais écrite au journal : seule son empreinte l’est. '
-      'Une autre clé déjà en service n’est remplacée que sur confirmation explicite.';
-  @override
   State<EcranCleRestauration> createState() => _EtatCleRestauration();
 }
 
@@ -50,7 +46,11 @@ class _EtatCleRestauration extends State<EcranCleRestauration> {
   Widget _champ(String libelle, TextEditingController ctl, Key cle, {bool secret = false}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(libelle, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: JetonsShell.slate600)),
         const SizedBox(height: 4),
-        TextField(key: cle, controller: ctl, obscureText: secret, enableSuggestions: false, autocorrect: false, style: styleSaisie, decoration: decorationChamp(indicatif: libelle)),
+        secret
+            ? BasculeMotDePasse(
+                cleOeil: cleOeilDe(cle),
+                constructeur: (_, masque, oeil) => TextField(key: cle, controller: ctl, obscureText: masque, enableSuggestions: false, autocorrect: false, style: styleSaisie, decoration: decorationChamp(indicatif: libelle, suffixe: oeil)))
+            : TextField(key: cle, controller: ctl, enableSuggestions: false, autocorrect: false, style: styleSaisie, decoration: decorationChamp(indicatif: libelle)),
       ]);
 
   Future<void> _restaurer(ServiceCleClinique svc) async {

@@ -107,7 +107,7 @@ void main() {
         final d = Directory(r);
         if (!d.existsSync()) continue;
         for (final f in d.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
-          sources[f.path] = [for (final l in f.readAsLinesSync()) l.replaceFirst(RegExp(r'//.*$'), '')];
+          sources[f.path.replaceAll(r'\', '/')] = [for (final l in f.readAsLinesSync()) l.replaceFirst(RegExp(r'//.*$'), '')];
         }
       }
     });

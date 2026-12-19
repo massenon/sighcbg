@@ -1,0 +1,17 @@
+{
+ "id": "m8-dons-gratuites",
+ "titre": "Dons & gratuités",
+ "libelle": "Dons & gratuités",
+ "domaine": "Assurance",
+ "module": "M8",
+ "moduleLibelle": "Dotations & action sociale",
+ "role": "admin",
+ "mode": "fileul",
+ "capture": true,
+ "ecransAffiches": [
+  "m8-dons-gratuites"
+ ],
+ "largeur": 1080,
+ "hauteur": 675,
+ "dureeMs": 698
+}

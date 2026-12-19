@@ -6,6 +6,7 @@ import '../../core/jetons_shell.dart';
 import '../../donnees/magasin.dart';
 import '../../kit/kit.dart';
 import '../../shell/contexte_ecran.dart';
+import '../m14/commun_m14.dart' show rangeesManifeste;
 import 'cfa_commun.dart';
 import 'cfb_commun.dart';
 
@@ -27,13 +28,13 @@ class EcranModules extends StatelessWidget with EcranMaquette {
   String get description => 'Ouvrir ou fermer les activités que la clinique exerce. Un module fermé disparaît du menu sans rien perdre.';
   @override
   String get regle =>
-      'Fermer une activité la retire du méga-menu, de la recherche et de ses adresses, pour tous les rôles. Ce n’est pas une habilitation : c’est une activité que l’établissement ne pratique pas. Rien n’est supprimé — la réouverture rend l’écran et ses données en l’état. Depuis la vague 50, chaque module M1…M14 se pilote ici d’une bascule — un autre établissement active seulement ce qu’il exerce — et fermer un module n’empêche jamais un autre de travailler : les stocks, la paie ou les RH fonctionnent Accueil et Soins fermés. Seul le NOYAU (Configuration, tableaux de bord) ne se ferme pas : un interrupteur qui se coupe lui-même ne se rallume plus.';
+      '';
 
   @override
   Widget build(BuildContext context) {
     final c = ContexteEcran.of(context);
     return ListenableBuilder(
-        listenable: Listenable.merge([c.magasin.collection('modulesActifs'), c.magasin.collection('modulesManifeste')]),
+        listenable: Listenable.merge([c.magasin.collection('modulesActifs'), c.magasin.collection('modulesManifeste'), c.magasin.collection('audit')]),
         builder: (ctx, _) => _Corps(c: c));
   }
 }
@@ -64,13 +65,79 @@ IconData _icone(String nom) => switch (nom) {
       _ => LucideIcons.box,
     };
 
+/// L'USAGE DES MODULES SUR UNE PÉRIODE (finitions du 07/12/2026) : les pièces CRÉÉES par module, lues au journal d'audit (`piecesCreeesParModule` du domaine). Les OUVERTURES d'écran
+/// ne sont pas journalisées : la colonne le dit, en petit, plutôt qu'un zéro faux. Le journal du poste est plafonné : avant sa première entrée, rien ne se compte.
+class _UsageModules extends StatefulWidget {
+  const _UsageModules({required this.c, required this.modules});
+  final ContexteEcran c;
+  final List<CfbModuleRuban> modules;
+  @override
+  State<_UsageModules> createState() => _EtatUsageModules();
+}
+
+class _EtatUsageModules extends State<_UsageModules> {
+  static const _petit = TextStyle(fontSize: 12, height: 16 / 12, fontStyle: FontStyle.italic, color: JetonsShell.slate500);
+  late final ControleurFormulaire _periode = ControleurFormulaire(const [
+    ChampDef(nom: 'periode', libelle: 'Période', type: TypeChamp.select, col: ColChamp.tiers, options: [
+      OptionChamp('7', '7 derniers jours'),
+      OptionChamp('30', '30 derniers jours'),
+      OptionChamp('90', '90 derniers jours'),
+      OptionChamp('365', '12 derniers mois'),
+    ]),
+  ], const {'periode': '30'})
+    ..addListener(() {
+      if (mounted) setState(() {});
+    });
+
+  @override
+  void dispose() {
+    _periode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final jours = int.tryParse('${_periode['periode']}') ?? 30;
+    final au = cfbIso(c.aujourdhui);
+    final du = cfbIso(c.aujourdhui.subtract(Duration(days: jours - 1)));
+    final audit = c.magasin.collection('audit').toutes;
+    final pieces = piecesCreeesParModule(audit, du: du, au: au);
+    final debut = debutDuJournal(audit);
+    final libelles = {for (final m in widget.modules) m.code: m.label};
+    final codes = {...libelles.keys, ...pieces.keys}.toList()..sort((a, b) => (pieces[b] ?? 0).compareTo(pieces[a] ?? 0));
+    return CarteSigh(
+        key: const Key('cfg-modules:usage'),
+        titre: 'Usage des modules',
+        sansRemplissage: true,
+        child: cfaPile([
+          Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                SizedBox(width: 280, child: FormulaireSigh(controleur: _periode)),
+                Text(debut == null ? 'journal vide sur ce poste' : 'journal lu depuis le ${dateFR(DateTime.parse(debut))} (plafonné)', style: _petit),
+              ])),
+          MiniTableauSigh(
+              colonnes: [
+                ColonneMini('Module', (r) => '${r['code']} — ${r['libelle']}'),
+                ColonneMini('Pièces créées', (r) => '${r['pieces']}', droite: true),
+                ColonneMini('Ouvertures', (r) => 'non disponible', rendu: (r) => const Text('non disponible : non journalisées', style: _petit)),
+              ],
+              lignes: [
+                for (final k in codes) {'code': k, 'libelle': libelles[k] ?? k, 'pieces': pieces[k] ?? 0}
+              ],
+              vide: 'Aucun module.'),
+        ], espace: 8));
+  }
+}
+
 class _Corps extends StatelessWidget {
   const _Corps({required this.c});
   final ContexteEcran c;
 
   CollectionMagasin get _col => c.magasin.collection('modulesActifs');
 
-  List<Fiche> get _rangees => c.magasin.collection('modulesManifeste').toutes;
+  List<Fiche> get _rangees => rangeesManifeste(c.magasin);
 
   // --- les gestes -------------------------------------------------------------------------------------------------------------------------
 
@@ -276,6 +343,7 @@ class _Corps extends StatelessWidget {
               return Wrap(spacing: 12, runSpacing: 12, children: [for (final m in modules) SizedBox(width: l, child: _carteModule(ctx, m))]);
             }),
           ], espace: 12)),
+      _UsageModules(c: c, modules: modules),
       if (retires.isNotEmpty)
         CarteSigh(
             titre: 'Écrans actuellement retirés du méga-menu',

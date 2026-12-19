@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_poste/donnees/session_caisse_poste.dart';
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/donnees/magasin.dart';
@@ -14,6 +15,7 @@ import 'package:sigh_poste/modules/m8/commun.dart';
 import 'package:sigh_poste/modules/m8/saisie_versements.dart';
 
 import 'aide_polices.dart';
+import 'aide_session_caisse.dart';
 
 typedef F = Map<String, Object?>;
 
@@ -21,6 +23,7 @@ final donnees = DonneesNavigation.depuisDossier();
 final auj = DateTime(2026, 11, 20, 10);
 
 Magasin jeu() => Magasin({
+      'sessionsCaisse': [sessionEssai()],
       'factures': [
         {
           'id': 'F1',
@@ -80,6 +83,8 @@ const cash = VersementSaisi(montant: 1000, type: 'especes');
 double som(Iterable<Fiche> e, String compte, String sens) => e.where((x) => '${x['compte']}' == compte).fold(0.0, (a, x) => a + (x[sens]! as num));
 
 void main() {
+  // La caisse par sessions n'est pas l'objet de ce fichier : le verrou d'essai évite de rouvrir une caisse à chaque scénario (voir `m8_sessions_caisse_test.dart`).
+  setUpAll(() => SessionCaissePoste.desactiveEnEssai = true);
   setUpAll(chargerPolices);
   tearDown(ToastsSigh.viderPourTests);
 
@@ -104,10 +109,12 @@ void main() {
     expect(vs.firstWhere((v) => v['type'] == 'mobile_money')['modaliteLibelle'], 'MTN');
     expect(vs.firstWhere((v) => v['type'] == 'mobile_money')['reference'], 'MP2611.0042');
     expect({for (final v in vs) v['id']}.length, 2);
-    // Les écritures : débit 521 (type Mobile Money) 2 000, débit 571 (espèces) 1 000, crédit 706 3 000, brouillon, équilibrées.
+    // Les écritures : débit du sous-compte Mobile Money de l'opérateur MTN 2 000 (référentiel SYSCOHADA du 07/12/2026, correspondance par défaut, à valider par le
+    // comptable), débit 571 (espèces) 1 000, crédit 706 3 000, brouillon, équilibrées.
     final e = m.collection('ecritures').actives;
-    expect(som(e, '521000', 'debit'), 2000);
-    expect(som(e, '571000', 'debit'), 1000);
+    expect(som(e, '552100', 'debit'), 2000);
+    // La caisse : racine 571 (571100 validé par le comptable le 07/12/2026 ; une fiche de type semée avant porte 571000).
+    expect(e.where((x) => '${x['compte']}'.startsWith('571')).fold<num>(0, (a, x) => a + (x['debit'] as num)), 1000);
     expect(som(e, '706000', 'credit'), 3000);
     expect(e.every((x) => x['statut'] == 'brouillon'), isTrue);
     // Le reste, plus tard, par l'ancienne voie (un mode) : un versement de plus, le règlement s'achève.
@@ -121,7 +128,7 @@ void main() {
     final m = jeu();
     expect(
         () => encaisserFacture(m, 'F1', lignes: ['L1'], versements: [momo, cash], maintenant: auj),
-        throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', codeVersementsEcartLignes)));
+        throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', codeVersementSuperieurAuDu)));
     expect(
         () => encaisserFacture(m, 'F1', lignes: ['L1'], versements: [const VersementSaisi(montant: 2000, type: 'mobile_money', modalite: 'MV01')], maintenant: auj),
         throwsA(isA<RefusCaisse>().having((e) => e.code, 'code', codeVersementReferenceExigee)));
@@ -175,7 +182,7 @@ void main() {
     // DÉCISION DE LA DIRECTION : la pièce normalisée n'a que le montant total, le libellé d'arrêté et le montant en lettres.
     final fac = pieceFacture(f, mecefActif: true, utilisateur: 'Caissier', edite: auj, reference: 'F-1');
     final tout = [
-      for (final b in fac.blocs) ...[
+      for (final b in fac.blocsTousNiveaux) ...[
         if (b is BlocTexte) b.texte,
         if (b is BlocTableau) for (final l in b.tableau.lignes) '${l['k'] ?? ''} ${l['v'] ?? ''}',
       ],

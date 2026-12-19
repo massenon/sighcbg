@@ -112,7 +112,7 @@ void main() {
     Future<Mobile> appairer(String nom, String profil, {String? fonction}) async {
       final m = Mobile(ConfigMobile(port: 0, relais: 'http://127.0.0.1:$portRelais', dbChemin: '${tmp.path}/$nom.sqlite', nom: nom));
       mobiles.add(m);
-      final c = await adminPost('/admin/code-mobile', {'etiquette': nom, 'profil': profil, if (fonction != null) 'fonction': fonction});
+      final c = await adminPost('/admin/code-mobile', {'etiquette': nom, 'profil': profil, if (fonction != null) 'fonction': fonction, if (fonction != null && mobServiceRequis(profil, fonction)) 'service': hosServicesDeSoins().first});
       final (statut, corps) = await m.commande('POST /appairer', {'code': c['code'], 'cle': c['cle']}, const {});
       expect(statut, 200, reason: '$corps');
       return m;

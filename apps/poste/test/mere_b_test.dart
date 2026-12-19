@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sigh_domaine/sigh_domaine.dart';
+import 'package:sigh_sync/sigh_sync.dart' show versionProtocole;
 import 'package:sigh_poste/core/config_poste.dart';
 import 'package:sigh_poste/core/donnees_navigation.dart';
 import 'package:sigh_poste/core/service_parametres.dart';
@@ -142,12 +143,11 @@ class Faux extends MrbSource {
   }
 
   /// La durée de validité QUE LA MÈRE ANNONCE avec le code d'un mobile ; `null` : elle n'annonce rien.
-  int? validiteCodeSecondes = 2700;
 
   @override
-  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction}) async {
+  Future<MrbCodeMobile> codeMobile(String etiquette, {required String profil, String? fonction, String? service}) async {
     appels.add('codeMobile $etiquette $profil ${fonction ?? ''}'.trim());
-    return MrbCodeMobile(code: 'MOBI9999', payloadQr: mrbPayloadQrMobile(code: 'MOBI9999', cleBase64: cleBase64), validiteSecondes: validiteCodeSecondes);
+    return MrbCodeMobile(code: 'MOBI9999', payloadQr: mrbPayloadQrMobile(code: 'MOBI9999', cleBase64: cleBase64));
   }
 
   @override
@@ -263,7 +263,19 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       await t.pumpWidget(SighPoste(donnees: donnees, config: const ConfigPoste(mode: ModePoste.fileul, role: 'admin')));
       await t.pump();
-      expect(find.byKey(const Key('domaine-Poste mère')), findsNothing);
+      // ADAPTÉ (décisions de la Direction du 08/12/2026, nuit, et du 09/12/2026 « Fileul ») : un fileul voit le ruban « Réseau & Poste » avec le SEUL méga-menu « Ce poste » ;
+      // les écrans de la mère n'y sont jamais.
+      final ruban = find.byKey(const Key('domaine-Poste mère'));
+      if (ruban.evaluate().isNotEmpty) {
+        await t.ensureVisible(ruban);
+        await t.tap(ruban);
+        await t.pump();
+        for (final id in ['mere-journal-technique', 'mere-reinit', 'mere-service', 'mere-relais', 'mere-sauvegardes']) {
+          expect(find.byKey(Key('pastille-$id')), findsNothing, reason: id);
+        }
+        expect(find.byKey(const Key('pastille-cfg-poste')), findsOneWidget, reason: '« Ce poste » reste au fileul');
+      }
+      await t.pump(const Duration(seconds: 1));
     });
 
     testWidgets('un rôle sans accès à la mère (caissier) ne les ouvre pas', (t) async {
@@ -444,7 +456,7 @@ void main() {
       expect(kpi(t, 'Empreinte (SHA-256, 8 premiers)'), 'non disponible');
     });
 
-    testWidgets('l’attestation exige détenteur, scellé et contrôleur (refus nommé), puis s’enregistre au journal du poste (RG-12)', (t) async {
+    testWidgets('l’attestation exige détenteur, scellé et contrôleur (refus nommé), puis s’enregistre au journal du poste', (t) async {
       final m = await ouvrir(t, 'mere-cle-clinique', Faux());
       await t.tap(bouton('Enregistrer l’attestation'));
       await pomper(t);
@@ -464,7 +476,7 @@ void main() {
       expect(kpi(t, 'Copie papier'), 'Attestée le 31/10/2026');
       expect(find.textContaining('Détenteur de la copie papier non désigné'), findsNothing);
       expect(m.collection('audit').toutes.any((a) => a['action'] == 'Création' && a['entite'] == mrbCollectionAttestations), isTrue,
-          reason: 'RG-12 : l’attestation est journalisée avec son auteur');
+          reason: 'L’attestation est journalisée avec son auteur');
       await t.pump(const Duration(seconds: 10));
     });
 
@@ -482,24 +494,10 @@ void main() {
       expect(find.text('MOBI9999'), findsOneWidget);
       expect(toutLeTexte(t), isNot(contains(cleBase64)), reason: 'la clé ne s’affiche jamais en clair');
       expect(toutLeTexte(t), isNot(contains('sigh-mobile:')));
-      expect(t.widget<Text>(find.byKey(const Key('mrb:validite-code'))).data, startsWith('À usage unique, valable 45 minutes.'), reason: 'durée annoncée par la mère (2700 s), jamais écrite par l’écran');
+      expect(t.widget<Text>(find.byKey(const Key('mrb:validite-code'))).data, startsWith('À usage unique : le code reste valable jusqu’à son utilisation ou son annulation.'), reason: 'aucune durée de validité');
       expect(toutLeTexte(t), isNot(contains('15 minutes')));
     });
 
-    testWidgets('le QR d’appairage mobile : si la mère n’annonce aucune durée, l’écran le dit au lieu d’en supposer une', (t) async {
-      final f = Faux()
-        ..empreinte = 'ab12cd34' * 8
-        ..validiteCodeSecondes = null;
-      await ouvrir(t, 'mere-cle-clinique', f);
-      await t.tap(bouton('Afficher le QR d’appairage mobile'));
-      await pomper(t);
-      await t.enterText(find.byType(TextField).last, 'Dr Yoro');
-      await t.tap(bouton('Générer le QR'));
-      await pomper(t);
-      final dit = t.widget<Text>(find.byKey(const Key('mrb:validite-code'))).data!;
-      expect(dit, contains('n’est pas communiquée par la mère'));
-      expect(dit, isNot(contains('minutes')));
-    });
 
     testWidgets('imprimer la copie papier et faire tourner la clé : refus NOMMÉS tant que le service ne les propose pas', (t) async {
       await ouvrir(t, 'mere-cle-clinique', Faux());
@@ -665,7 +663,7 @@ void main() {
       await t.enterText(find.byKey(const Key('mrb:confirmation')), IdentiteClinique.confirmationReinit);
       await t.tap(bouton('Archiver le jeu de démonstration'));
       await pomper(t);
-      expect(find.textContaining('Un second profil (DAF ou Direction) doit confirmer'), findsOneWidget);
+      expect(find.textContaining('Un second profil (Direction) doit confirmer'), findsOneWidget);
       await t.pump(const Duration(seconds: 10));
 
       await t.enterText(find.byKey(const Key('mrb:second-profil')), 'mme tachedi');
@@ -721,7 +719,7 @@ void main() {
       await t.tap(find.byKey(const Key('mrb:suppression-physique')));
       await pomper(t);
       expect(find.text('Suppression physique : dernière confirmation'), findsOneWidget);
-      expect(find.textContaining('contredit RG-14'), findsWidgets);
+      expect(find.textContaining('rien ne se récupère ensuite'), findsWidgets);
       expect(f.appels.where((a) => a.startsWith('reinit')), isEmpty, reason: 'rien ne part avant la confirmation nommée');
       await t.tap(bouton('Supprimer physiquement'));
       await pomper(t);
@@ -846,7 +844,7 @@ void main() {
   });
 
   group('indicateurs publiés', () {
-    testWidgets('l’aperçu porte EXACTEMENT les trois champs du moteur, avec leurs valeurs lues', (t) async {
+    testWidgets('l’aperçu porte EXACTEMENT les quatre champs du moteur (dont la version du protocole), avec leurs valeurs lues', (t) async {
       final f = Faux()
         ..patients = 18042
         ..etatV = unEtat(seqMax: 500, repSeq: 480);
@@ -855,8 +853,9 @@ void main() {
       expect(apercu, contains('"patients_actifs": 18042'));
       expect(apercu, contains('"seq_max": 500'));
       expect(apercu, contains('"retard_replication": 20'));
+      expect(apercu, contains('"protocole": $versionProtocole'), reason: 'la version du protocole vient du moteur (U 9)');
       expect(RegExp(r'"(\w+)":').allMatches(apercu).map((m) => m.group(1)).toList()..remove('indicateurs'), mrbChampsPublies);
-      expect(kpi(t, 'Champs publiés'), '3');
+      expect(kpi(t, 'Champs publiés'), '4');
       expect(kpi(t, 'Données de santé'), 'Aucune');
       expect(kpi(t, 'Fréquence'), 'non disponible');
     });
@@ -881,7 +880,7 @@ void main() {
       await ouvrir(t, 'mere-indicateurs', f);
       expect(kpi(t, 'Données de santé'), 'non disponible');
       final apercu = t.widget<SelectableText>(find.byKey(const Key('mrb:apercu-indicateurs'))).data!;
-      expect('non disponible'.allMatches(apercu).length, 3);
+      expect('non disponible'.allMatches(apercu).length, 4);
     });
   });
 
@@ -929,17 +928,21 @@ void main() {
       final r = await s.reinitialiser(confirmation: IdentiteClinique.confirmationReinit, second: 'X', motif: 'Mise en production');
       expect((r.sauvegarde, r.epoch, r.mode, r.totalArchivees), ('/s/avant.db', 4, 'archiver', 2));
       expect(r.archivees, {'patients': 2});
-      // Ce que le service n'expose pas : non disponible, sans appel réseau.
+      // Essais de parcours du 25/11/2026 : l'empreinte de la clé et le dernier battement se DEMANDENT au service ; un service d'une version antérieure (route
+      // inconnue, 404) les laisse « non disponible ». « Tester la liaison » est branché (`POST /admin/synchro/envoyer`) : le refus du service remonte nommé.
       appels.clear();
       expect(await s.empreinteCle(), isNull);
+      expect(await s.dernierBattement(), isNull);
+      expect(appels, ['GET /admin/cle/empreinte', 'GET /admin/synchro/liaison']);
+      await expectLater(s.testerLiaison(), throwsA(isA<ErreurMere>().having((e) => e.code, 'code', 'route_inconnue')));
+      // Ce que le service n'expose pas : non disponible, sans appel réseau.
+      appels.clear();
       expect(await s.sauvegardes(), isNull);
       expect(await s.echanges(), isNull);
-      expect(await s.dernierBattement(), isNull);
       expect(await s.cleCreeeLe(), isNull);
       await expectLater(s.tournerCle(), throwsA(isA<MrbIndisponible>()));
       await expectLater(s.imprimerCopiePapier(), throwsA(isA<MrbIndisponible>()));
       await expectLater(s.verifierDerniereSauvegarde(), throwsA(isA<MrbIndisponible>()));
-      await expectLater(s.testerLiaison(), throwsA(isA<MrbIndisponible>()));
       await expectLater(s.tournerSecretMere(), throwsA(isA<MrbIndisponible>()));
       expect(appels, isEmpty);
     });

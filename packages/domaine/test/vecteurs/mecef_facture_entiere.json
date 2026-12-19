@@ -1,0 +1,25 @@
+{
+ "_doc": "Vecteurs ÉCRITS À LA MAIN (aucune donnée de clinique, montants fictifs) pour la décision de la Direction du 06/12/2026 « Normalisation MECeF et modes de règlement » : la FACTURE ENTIÈRE est normalisée (part de l'assureur comprise, hors part du personnel : question ouverte) ; le groupe de taxe se lit par catégorie de prestation ; la part de l'assureur est dite à l'e-MCF en créance. Les codes des groupes (X, Y, Z) et des types de paiement sont ceux d'un référentiel d'ESSAI passé en entrée : aucune correspondance réelle n'est affirmée.",
+ "montants": [
+  {"nom": "patient non assuré : la base est le total", "lignes": [{"designation": "a", "quantite": 2, "prixUnitaire": 1500}], "base": 3000, "partPatient": 3000, "partAssureur": 0, "partPersonnel": 0},
+  {"nom": "assuré à 80 % : la base est la facture entière, plus la seule part du patient", "lignes": [{"designation": "a", "quantite": 1, "prixUnitaire": 10000, "partAssureur": 8000}], "base": 10000, "partPatient": 2000, "partAssureur": 8000, "partPersonnel": 0},
+  {"nom": "100 % à la charge de l'assureur : la pièce se normalise aussi", "lignes": [{"designation": "a", "quantite": 1, "prixUnitaire": 4000, "partAssureur": 4000}], "base": 4000, "partPatient": 0, "partAssureur": 4000, "partPersonnel": 0},
+  {"nom": "part du personnel : hors base (question ouverte à la Direction)", "lignes": [{"designation": "a", "quantite": 1, "prixUnitaire": 6000, "partPersonnel": 6000}, {"designation": "b", "quantite": 1, "prixUnitaire": 2000}], "base": 2000, "partPatient": 2000, "partAssureur": 0, "partPersonnel": 6000},
+  {"nom": "remise : elle n'entre pas dans la base", "lignes": [{"designation": "a", "quantite": 1, "montantBrut": 5000, "prixUnitaire": 5000, "remise": 500, "partAssureur": 3000}], "base": 4500, "partPatient": 1500, "partAssureur": 3000, "partPersonnel": 0}
+ ],
+ "paiements": [
+  {"nom": "patient seul, espèces", "base": 3000, "partAssureur": 0, "mode": "especes", "codes": ["ESPECES", "MOBILEMONEY", "CREDIT", "AUTRE"], "attendu": [{"name": "ESPECES", "amount": 3000}]},
+  {"nom": "patient et assureur : la part de l'assureur part en créance", "base": 10000, "partAssureur": 8000, "mode": "mobilemoney", "codes": ["ESPECES", "MOBILEMONEY", "CREDIT", "AUTRE"], "attendu": [{"name": "MOBILEMONEY", "amount": 2000}, {"name": "CREDIT", "amount": 8000}]},
+  {"nom": "100 % assureur : un seul paiement, en créance", "base": 4000, "partAssureur": 4000, "mode": "especes", "codes": ["ESPECES", "CREDIT", "AUTRE"], "attendu": [{"name": "CREDIT", "amount": 4000}]},
+  {"nom": "référentiel sans CREDIT : la créance part en AUTRE", "base": 4000, "partAssureur": 1000, "mode": "especes", "codes": ["ESPECES", "AUTRE"], "attendu": [{"name": "ESPECES", "amount": 3000}, {"name": "AUTRE", "amount": 1000}]},
+  {"nom": "référentiel sans CREDIT ni AUTRE : refus nommé, aucun code inventé", "base": 4000, "partAssureur": 1000, "mode": "especes", "codes": ["ESPECES"], "refus": "MECEF_MODE_PART_ASSUREUR_ABSENT"}
+ ],
+ "groupes": [
+  {"nom": "réglage vide : le groupe global", "reglage": "", "defaut": "X", "ligne": {"categorie": "analyse"}, "attendu": "X"},
+  {"nom": "catégorie réglée", "reglage": "medicament=Y; analyse = z", "defaut": "X", "ligne": {"categorie": "analyse"}, "attendu": "Z"},
+  {"nom": "catégorie absente du réglage : le groupe global", "reglage": "medicament=Y", "defaut": "X", "ligne": {"categorie": "acte"}, "attendu": "X"},
+  {"nom": "à défaut de catégorie, la nature de la ligne", "reglage": "Medicament : Y", "defaut": "X", "ligne": {"nature": "medicament"}, "attendu": "Y"},
+  {"nom": "le groupe figé sur la ligne n'est jamais relu", "reglage": "analyse=Z", "defaut": "X", "ligne": {"categorie": "analyse", "groupeTaxe": "Y"}, "attendu": "Y"},
+  {"nom": "entrée illisible ignorée, rien de réglé : vide", "reglage": "analyse; =Z; acte=", "defaut": "", "ligne": {"categorie": "analyse"}, "attendu": ""}
+ ]
+}

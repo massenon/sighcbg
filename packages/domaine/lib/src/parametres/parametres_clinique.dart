@@ -7,7 +7,7 @@ library;
 
 import 'definitions.dart';
 import 'parametres.dart';
-import '../rh/rhc_regles.dart' show rhcCleMontantStandard, rhcMontantStandardSemence;
+import '../rh/rhc_regles.dart' show rhcCleMontantStandard, rhcCleCotisationFusionnee;
 import '../administration/adm_regles.dart' show admCleForfaitAmbulance, admClePrixKmAmbulance, admForfaitAmbulanceSemence, admPrixKmAmbulanceSemence;
 
 const String cleDelaiPreavisPeremption = 'stock.delaiPreavisPeremptionJours';
@@ -25,6 +25,7 @@ const String cleFenetreDossiersActifs = 'numerisation.fenetreDossiersActifsMois'
 const String cleDelaiVerrouOrdinaire = 'securite.delaiVerrouOrdinaireMinutes';
 const String cleRenouvellementMotDePasse = 'securite.renouvellementMotDePasseJours';
 const String cleDureeVerrouCompte = 'securite.dureeVerrouCompteMinutes';
+const String cleEchecsDeverrouillage = 'securite.echecsDeverrouillageAvantDeconnexion';
 const String cleDureeBlocageSecours = 'securite.dureeBlocageSecoursMinutes';
 const String cleValiditeMotDePasseTemporaire = 'securite.validiteMotDePasseTemporaireHeures';
 
@@ -53,6 +54,9 @@ Object? _valeurA(Iterable<Map<String, Object?>> fiches, String cle, String date)
 
 /// Un réglage OUI/NON en vigueur à [date] : la version datée qui s'applique, sinon le défaut de la définition. Seul un `true` explicite ouvre ; toute autre valeur ferme.
 bool reglageBooleenA(Iterable<Map<String, Object?>> fichesParametres, String cle, String date) => _valeurA(fichesParametres, cle, date) == true;
+
+/// Un réglage TEXTE en vigueur à [date] : la version datée qui s'applique, sinon le défaut de la définition (`null` si la clé est inconnue).
+Object? reglageTexteA(Iterable<Map<String, Object?>> fichesParametres, String cle, String date) => _valeurA(fichesParametres, cle, date);
 
 int? _entier(Object? v) => v is num && v.isFinite && v == v.truncateToDouble() ? v.toInt() : null;
 
@@ -93,6 +97,26 @@ int joursArticlesImmobilesA(Iterable<Map<String, Object?>> fichesParametres, Str
   return (borne1: balanceAgeeAssureurBorne1Semee, borne2: balanceAgeeAssureurBorne2Semee);
 }
 
+/// Un TAUX GÉNÉRAL DE L'AIB en vigueur à [date] (`aib.tauxSalaires`, `aib.tauxPrestations`, décision du 01/12/2026) : la version datée qui s'applique, 0 sans version
+/// (aucune AIB : aucun taux n'est inventé). Une valeur illisible ou hors de 0 à 100 vaut aussi 0.
+num aibTauxGeneralA(Iterable<Map<String, Object?>> fichesParametres, String cle, String date) {
+  final v = _valeurA(fichesParametres, cle, date);
+  return v is num && v.isFinite && v >= 0 && v <= 100 ? v : 0;
+}
+
+/// Le mode du montant dû par un tiers EN VIGUEUR à [date] (`tiers.modeMontantDu`, BE 2) : la version datée qui s'applique, sinon « base + AIB » (valeur d'attente, à valider).
+String tiersModeMontantDuA(Iterable<Map<String, Object?>> fichesParametres, String date) {
+  final v = _valeurA(fichesParametres, 'tiers.modeMontantDu', date);
+  return v == 'aib_soustrait' ? 'aib_soustrait' : 'base_plus_aib';
+}
+
+/// Les deux bornes de la balance âgée des TIERS EN VIGUEUR à [date] (30, 90 semées, BE 7). Une paire incohérente retombe sur les valeurs semées ENSEMBLE.
+({int borne1, int borne2}) bornesBalanceAgeeTiersA(Iterable<Map<String, Object?>> fichesParametres, String date) {
+  final a = _entier(_valeurA(fichesParametres, 'tiers.balanceAgeeBorne1Jours', date)), b = _entier(_valeurA(fichesParametres, 'tiers.balanceAgeeBorne2Jours', date));
+  if (a != null && b != null && a >= 1 && b <= 730 && a < b) return (borne1: a, borne2: b);
+  return (borne1: seuilSeme('tiers.balanceAgeeBorne1Jours'), borne2: seuilSeme('tiers.balanceAgeeBorne2Jours'));
+}
+
 /// Les quatre tranches de la balance âgée des patients pour ces bornes, dans l'ordre, sous la forme (libellé, ancienneté minimale exclue, ancienneté maximale incluse) ; la dernière est ouverte.
 /// Le milieu est celui de l'assistant historique : « 0 à 30 », « 31 à 60 », « 61 à 90 », « plus de 90 » avec les bornes semées (60 = la médiane des deux bornes, jamais lue d'un réglage).
 List<({String libelle, int min, int? max})> tranchesBalanceAgeePatient(int borne1, int borne2) {
@@ -105,11 +129,16 @@ List<({String libelle, int min, int? max})> tranchesBalanceAgeePatient(int borne
   ];
 }
 
-/// La participation standard par agent aux événements du personnel EN VIGUEUR à [date] (paramètre `rh.participationStandardParAgent`, lot 1 de l'inventaire des valeurs
-/// en dur) : la version datée qui s'applique, sinon la graine (1 000 F). Une valeur illisible ou négative retombe sur la graine.
-int participationStandardA(Iterable<Map<String, Object?>> fichesParametres, String date) {
-  final n = _entier(_valeurA(fichesParametres, rhcCleMontantStandard, date));
-  return n != null && n >= 0 ? n : rhcMontantStandardSemence;
+/// La COTISATION DES ÉVÉNEMENTS (participation standard par agent) EN VIGUEUR à [date] (paramètre `rh.participationStandardParAgent`, fusionné le 07/12/2026 avec
+/// `rh.cotisationEvenements`) : la version datée qui s'applique ; à défaut, celle de l'ancienne clé (historique conservé). `null` : MONTANT NON FIXÉ (défaut vide, à valider par
+/// la Direction) — aucun montant n'est supposé. Une valeur illisible, nulle ou négative ne fixe rien.
+int? participationStandardA(Iterable<Map<String, Object?>> fichesParametres, String date) {
+  for (final cle in const [rhcCleMontantStandard, rhcCleCotisationFusionnee]) {
+    final v = _valeurA(fichesParametres, cle, date);
+    final n = _entier(v is String ? num.tryParse(v.trim().replaceAll(' ', '')) : v);
+    if (n != null && n > 0) return n;
+  }
+  return null;
 }
 
 /// Le tarif d'une course d'ambulance sans montant saisi EN VIGUEUR à [date] (paramètres `ambulance.forfaitCourse` et `ambulance.prixKilometre`, propositions à valider, lot 1) :

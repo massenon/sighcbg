@@ -9,6 +9,7 @@ import '../../shell/contexte_ecran.dart';
 import '../m6/flux_commun.dart' show SourceFlux;
 import '../m6/stock_crud.dart';
 import 'cat_commun.dart';
+import 'labo_securite_poste.dart' show filtresUnitesLabo, laboSystemesUnite;
 
 /// Une unité à confirmer ou validée porte l'état LU du moteur de validation commun (`K.badgeValidation('labo_variables')`) ; sinon sa source.
 Widget _provenance(ValidationPoste vp, Map<String, Object?> u) => (u['aValider'] == true || (u['valideLe'] != null && u['valideLe'] != ''))
@@ -73,6 +74,7 @@ class EcranUnitesLabo extends StatelessWidget with EcranMaquette {
               nom: 'domaine',
               libelle: 'Domaine',
               options: [for (final d in catDomainesUnite) OptionChamp(d)]),
+          ...filtresUnitesLabo(c.magasin.collection('unitesLabo').actives),
         ],
         kpis: (ctx, rows) {
           final k = catKpisUnites(rows);
@@ -115,6 +117,12 @@ class EcranUnitesLabo extends StatelessWidget with EcranMaquette {
               type: TypeChamp.select,
               requis: true,
               options: [for (final d in catDomainesUnite) OptionChamp(d)]),
+          // Spécification Laboratoire (08/12/2026) : le système de l'unité, saisi (jamais déduit du symbole).
+          ChampDef(
+              nom: 'systeme',
+              libelle: 'Système',
+              type: TypeChamp.select,
+              options: [for (final s in laboSystemesUnite) OptionChamp(s.$1, s.$2)]),
         ],
         valeursInitiales: () => {},
         transformer: (_, v) => {...v},
